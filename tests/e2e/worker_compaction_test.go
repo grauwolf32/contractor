@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -36,7 +37,7 @@ const compactionReasoningCanary = "ephemeral-compaction-reasoning-canary"
 // compresses its context twice, continues the same subtask and finishes with a
 // normal trusted result (V417-003 A7).
 func TestWorkerCompactionContinuesIsolatedWorker(t *testing.T) {
-	for _, layer := range []string{"default", "binding", "escalation", "router"} {
+	for _, layer := range []string{"default", "binding", "escalation", "router", "retry", "retry-exhaustion"} {
 		t.Run(layer, func(t *testing.T) { workerCompactionSelectionScenario(t, layer) })
 	}
 }
@@ -99,6 +100,31 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 	expectedOrigin := "workflow.executionConfig.workers"
 	expectedAttempts := 1
 	expectedWorkers := 1
+	retryScenario := layer == "retry" || layer == "retry-exhaustion"
+	expectedState := "succeeded"
+	if retryScenario {
+		path := filepath.Join(configRoot, "workflows/worker_compaction.yaml")
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		original := "        failed:\n          fail: {}"
+		if strings.Count(string(data), original) != 1 {
+			t.Fatal("compaction fixture must have exactly one failed action")
+		}
+		withRetry := strings.Replace(string(data), original, `        failed:
+          retry:
+            maxAttempts: 2
+            then: {fail: {}}`, 1)
+		if err := os.WriteFile(path, []byte(withRetry), 0600); err != nil {
+			t.Fatal(err)
+		}
+		gateway.emptyCompactors = 1
+		if layer == "retry-exhaustion" {
+			gateway.emptyCompactors = 2
+			expectedState = "failed"
+		}
+	}
 	if layer == "router" || layer == "streamline" {
 		if layer == "router" {
 			expectedWorkers = 2
@@ -129,7 +155,7 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 		}
 		expectedOrigin = "workflow.executionConfig.stages.compact.agents.builder"
 	}
-	if layer != "default" && layer != "router" && layer != "streamline" {
+	if layer != "default" && layer != "router" && layer != "streamline" && !retryScenario {
 		policyPath := filepath.Join(configRoot, "model-policies/worker_compactor.yaml")
 		original, err := os.ReadFile(policyPath)
 		if err != nil {
@@ -257,8 +283,14 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 		"worker-compaction-two-checkpoints", input, map[string]string{"mode": "compaction"},
 	)
 	status := waitForRunState(
-		t, ctx, server, runtimeProcess, gateway, publicClient, publicBaseURL, runID, "succeeded",
+		t, ctx, server, runtimeProcess, gateway, publicClient, publicBaseURL, runID, expectedState,
 	)
+	if retryScenario {
+		assertCompactorRetryProcess(t, ctx, pool, gateway, publicClient, publicBaseURL, status, layer == "retry-exhaustion")
+		waitForRuntimeIdle(t, ctx, runtimeProcess, controlClient, runtimeBaseURL, workRoot)
+		assertCompactionRetentionSafe(t, ctx, pool, runID, server, runtimeProcess)
+		return
+	}
 	if failures := gateway.Failures(); len(failures) != 0 {
 		t.Fatalf("compaction Gateway fixture failures: %v", failures)
 	}
@@ -372,6 +404,125 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 	assertCompactionRetentionSafe(t, ctx, pool, runID, server, runtimeProcess)
 }
 
+// Empty compactor output aborts this invocation. Only the ordinary Workflow
+// retry starts another allocation; no checkpoint or call-window renewal happens
+// in the failed attempt. Every known failed-attempt charge remains visible.
+func assertCompactorRetryProcess(
+	t *testing.T,
+	ctx context.Context,
+	pool *pgxpool.Pool,
+	gateway *compactionGateway,
+	client *http.Client,
+	baseURL string,
+	status runStatus,
+	exhausted bool,
+) {
+	t.Helper()
+	if failures := gateway.Failures(); len(failures) != 0 {
+		t.Fatalf("retry Gateway fixture failures: %v", failures)
+	}
+	if len(status.Attempts) != 2 {
+		t.Fatalf("retry attempts = %+v, want exactly maxAttempts2", status.Attempts)
+	}
+	store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
+	executions, err := store.ListStageExecutions(ctx, status.RunID)
+	if err != nil || len(executions) != 2 {
+		t.Fatalf("retry stored attempts = %+v, %v", executions, err)
+	}
+	first, second := executions[0], executions[1]
+	if first.Attempt != 1 || second.Attempt != 2 || second.PreviousExecutionID == nil ||
+		*second.PreviousExecutionID != first.StageExecutionID || first.StageExecutionID == second.StageExecutionID ||
+		first.State != runstore.StageFailed || !reflect.DeepEqual(first.StageContext, second.StageContext) ||
+		!reflect.DeepEqual(first.StageSpecSnapshot, second.StageSpecSnapshot) ||
+		first.ExecutionConfigVariant != runstore.StageExecutionConfigBase || second.ExecutionConfigVariant != runstore.StageExecutionConfigBase {
+		t.Fatalf("fresh retry lineage/context = first%+v second%+v", first, second)
+	}
+	if first.PlannerSessionID == nil || second.PlannerSessionID == nil || *first.PlannerSessionID == *second.PlannerSessionID {
+		t.Fatal("retry reused or omitted its Planner session")
+	}
+	pinned := first.StageContext.Artifacts["source"]
+	input := status.Inputs["source"]
+	if pinned.Artifact == nil || pinned.Artifact.Namespace != "inputs" || pinned.Artifact.Name != "source" ||
+		pinned.Artifact.Revision == nil || input.Revision == nil || *pinned.Artifact.Revision != *input.Revision {
+		t.Fatalf("retry did not retain the exact original source: %+v, %+v", pinned, input)
+	}
+	var calls, tokens int64
+	allocations := map[string]bool{}
+	for index, attempt := range status.Attempts {
+		failed := index == 0 || exhausted
+		wantCalls, wantTokens := int64(9), int64(16110)
+		if failed {
+			wantCalls, wantTokens = 3, 6440
+		}
+		if attempt.Metrics == nil || !attempt.Metrics.ReportsComplete ||
+			attempt.Metrics.ModelCalls != wantCalls || attempt.Metrics.TotalTokens != wantTokens {
+			t.Fatalf("retry attempt%d known usage = %+v, want %d calls/%d tokens", index+1, attempt.Metrics, wantCalls, wantTokens)
+		}
+		calls += attempt.Metrics.ModelCalls
+		tokens += attempt.Metrics.TotalTokens
+		var result stageresult.StageContentResult
+		if err := json.Unmarshal(attempt.Result, &result); err != nil {
+			t.Fatalf("retry attempt%d result: %v", index+1, err)
+		}
+		if failed {
+			if attempt.State != "failed" || result.Outcome != stageresult.StageFailed || result.Error == nil ||
+				result.Error.Code != "worker_compaction_failed" || !result.Error.Retryable || !strings.Contains(result.Error.Message, "empty_output") {
+				t.Fatalf("retry attempt%d failure = %+v", index+1, result)
+			}
+		} else if attempt.State != "succeeded" || result.Outcome != stageresult.StageSucceeded || result.Error != nil || result.Summarized {
+			t.Fatalf("retry successful attempt = %+v", result)
+		}
+		reports, err := telemetry.NewRepository(pool).ListAllocationReports(ctx, attempt.StageExecutionID)
+		if err != nil || len(reports) != 1 {
+			t.Fatalf("retry attempt%d allocation reports = %+v %v", index+1, reports, err)
+		}
+		report := reports[0]
+		worker := report.Report.Worker
+		if allocations[report.AllocationID] || !worker.Complete || !report.Report.Runtime.Complete || worker.Metrics.ModelCalls == nil ||
+			*worker.Metrics.ModelCalls != wantCalls || worker.Metrics.TotalTokens == nil || *worker.Metrics.TotalTokens != wantTokens {
+			t.Fatalf("retry attempt%d fresh allocation/known metrics = %+v", index+1, report)
+		}
+		allocations[report.AllocationID] = true
+		phases, progress := worker.Metrics.ModelPhases, worker.Compaction
+		if phases == nil || progress == nil || phases.Main.TokenUsageUnavailable != 0 || phases.Compaction.TokenUsageUnavailable != 0 || phases.Finalization.TokenUsageUnavailable != 0 || phases.Summarization.ModelCalls != 0 ||
+			phases.Main.TotalTokens+phases.Compaction.TotalTokens+phases.Finalization.TotalTokens != uint64(wantTokens) || worker.Metrics.Summarizer != nil {
+			t.Fatalf("retry attempt%d phase accounting = %+v, progress%+v", index+1, phases, progress)
+		}
+		if failed && (progress.Phase != "failed" || progress.LastCause != "empty_output" || progress.Generation != 0 || progress.Attempts != 1 || progress.Failures != 1 || progress.AfterPrompt != nil ||
+			phases.Main.ModelCalls != 2 || phases.Compaction.ModelCalls != 1 || phases.Finalization.ModelCalls != 0) {
+			t.Fatalf("failed compactor renewed or continued the invocation: %+v, %+v", progress, phases)
+		}
+	}
+	main, compactor, finalizer := gateway.Counts()
+	wantMain, wantCompactor, wantFinalizer := 8, 3, 1
+	if exhausted {
+		wantMain, wantCompactor, wantFinalizer = 4, 2, 0
+		if status.State != "failed" || len(status.Outputs) != 0 || len(status.OutputPublications) != 0 {
+			t.Fatalf("exhausted retry falsely published output: %+v", status)
+		}
+		request, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"/v1/runs/"+status.RunID+"/outputs/result", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.Header.Set("Authorization", "Bearer "+publicToken)
+		response := do(t, client, request, http.StatusNotFound)
+		response.Body.Close()
+	} else {
+		output, ok := status.Outputs["result"]
+		if status.State != "succeeded" || !ok || len(status.Outputs) != 1 || output.Namespace != "outputs" || output.Name != "result" || output.Revision == nil {
+			t.Fatalf("recovered retry state/output = %s/%+v", status.State, status.Outputs)
+		}
+		body, mediaType := download(t, client, baseURL+"/v1/runs/"+status.RunID+"/outputs/result")
+		if string(body) != "artifact produced after compaction" || mediaType != "text/plain" {
+			t.Fatalf("recovered retry output = %q (%s)", body, mediaType)
+		}
+	}
+	if main != wantMain || compactor != wantCompactor || finalizer != wantFinalizer ||
+		calls != int64(main+compactor+finalizer) || tokens != gateway.TotalTokens() {
+		t.Fatalf("retry lost/duplicated charges: main/compactor/finalizer%d/%d/%d, reported%d calls/%d tokens, Gateway%d tokens", main, compactor, finalizer, calls, tokens, gateway.TotalTokens())
+	}
+}
+
 func assertCompactionRetentionSafe(
 	t *testing.T,
 	ctx context.Context,
@@ -419,14 +570,19 @@ type compactionGateway struct {
 
 	mu            sync.Mutex
 	failFirstMain bool
-	streamline    bool
-	main          int
-	compactor     int
-	finalizer     int
-	planner       int
-	totalTokens   int64
-	pending       map[string]string
-	failures      []string
+	// Empty compactor responses fail an invocation. Offsets restart only its
+	// script on the next Stage attempt; cumulative usage/call totals stay intact.
+	emptyCompactors int
+	mainOffset      int
+	compactorOffset int
+	streamline      bool
+	main            int
+	compactor       int
+	finalizer       int
+	planner         int
+	totalTokens     int64
+	pending         map[string]string
+	failures        []string
 }
 
 func newCompactionGateway(token string) *compactionGateway {
@@ -564,7 +720,12 @@ func (g *compactionGateway) serveRouter(w http.ResponseWriter, request map[strin
 func (g *compactionGateway) serveCompactor(w http.ResponseWriter, request map[string]any, model, text string) {
 	g.mu.Lock()
 	g.compactor++
-	call := g.compactor
+	call := g.compactor - g.compactorOffset
+	empty := g.emptyCompactors > 0
+	if empty {
+		g.emptyCompactors--
+		g.mainOffset, g.compactorOffset = g.main, g.compactor
+	}
 	g.mu.Unlock()
 	if !requestHasNoModelTools(request) || request["response_format"] == nil ||
 		requestInteger(request, "max_completion_tokens", "max_tokens") != 2048 {
@@ -583,6 +744,15 @@ func (g *compactionGateway) serveCompactor(w http.ResponseWriter, request map[st
 		if !strings.Contains(text, "note-a") || strings.Contains(text, "note-b") ||
 			!strings.Contains(text, `\"reasoning\":\"`+compactionReasoningCanary+` [REDACTED]`) {
 			g.fail(w, "first compactor input did not cover exactly group 1")
+			return
+		}
+		if empty {
+			// A thought-only STOP crosses the provider adapter but has no
+			// public summary text, exercising WRK-R189 empty_output rather
+			// than the adapter's EmptyGatewayResponse classification.
+			g.complete(w, model, map[string]any{
+				"role": "assistant", "content": "", "reasoning_content": "No summary text",
+			}, "stop", 400, 20)
 			return
 		}
 		g.complete(w, model, compactorSummary("Wrote note-a."), "stop", 400, 20)
@@ -623,7 +793,7 @@ func (g *compactionGateway) serveMain(w http.ResponseWriter, request map[string]
 	}
 	g.mu.Lock()
 	g.main++
-	call := g.main
+	call := g.main - g.mainOffset
 	g.mu.Unlock()
 	// After a checkpoint the request carries the memory and only the
 	// retained groups; reasoning is never replayed to the Worker model.

@@ -4,6 +4,7 @@ title: Verify empty compactor retry through published output on real processes
 milestone: worker-model-boundary
 epic: planner-worker
 kind: chore
+introduced_by: V417-003
 priority: P1
 status: in_progress
 depends_on: []
