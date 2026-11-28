@@ -6,7 +6,8 @@ epic: evals
 kind: defect
 introduced_by: V417-008
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: ada32f1b79203b7ba40bdc3861a9553ad2aeb775
 depends_on: []
 languages: [python, go, markdown]
 goal: "Completed context-evaluation campaigns close their external experiments instead of leaving the UI showing running with no active Runs."
@@ -16,6 +17,8 @@ context:
     experiment-e2adc76cc17d1055bf4f6321744e2c00 and automatic finalization in
     its producer. That existing experiment was finalized through the demo API;
     its 30 terminal Runs and selected historical results were preserved.
+    User decision 2026-11-29 additionally authorizes repairing the lint
+    blockers and merging codex/eval-finalize-20261129 into main with --no-ff.
   specification:
     - docs/spec/evals/managed-evals.md#EVM-R97
     - docs/spec/evals/managed-evals.md#EVM-R140
@@ -40,11 +43,13 @@ context:
     bounded membership pages; command admission has one shared 60-second
     deadline and final comparison publication one shared 10-second deadline.
   validation_blockers: >-
-    Full make lint fails on baseline code outside this patch: the generated
-    audit-workflow dependency graph is stale and ui-gates rejects the existing
-    ui/src/modules/checks/materials.ts:7 import of ../../app/pagination.
-    Do not mark this task completed while its full lint command fails; the
-    requested producer implementation and demo operation have been verified.
+    The original graph and UI import blockers are resolved by completed
+    V498-015 and V498-016, adopted from main. V503-002 repairs the later
+    shared-fixture declaration blocker. Full lint now passes without
+    exclusions. Additional wire verification found the independent existing
+    source-judgment defect tracked by V503-003; no wire success or Finding
+    feature acceptance is claimed.
+
 scope:
   in:
     - "Finalize frozen external registrations only after accepted work is reconciled; retain every expected member when dispatch stops early."
@@ -69,11 +74,13 @@ tests:
     covers: [A1, A2, A3]
 verification: >-
   tasks/evidence/v503-001-eval-finalization-20261129.json records the demo
-  transition running to finished with its original inconclusive comparison,
-  a failing pre-fix regression, 50 passing offline tests and both Go fixture
-  packages, and the entire public API package with real PostgreSQL: 1053
-  passes, zero failures and zero skips. The owned test database was explicitly
-  dropped. All remaining lint steps pass with only docs-dependencies-check and
-  ui-gates excluded; the complete lint command is blocked by the baseline
-  defects listed above. The
-  implementation is on codex/eval-finalize-20261129 and is not merged to main.
+  transition to finished, 50 passing offline tests and both Go fixture
+  packages, and 1053 passing public API/PostgreSQL tests with no skips.
+  The final combined branch passes make lint without exclusions and make
+  ui-verify: 234 files, 2656 passing UI tests, one declared expected failure,
+  17 passing static-server tests, typecheck and build. The additional wire
+  gate passes 1643 Runtime cases but fails the independent source judgment
+  from main (V503-003); one disabled heavy-I/O fixture is not passing coverage.
+  The owned test database was dropped. User-authorized --no-ff integration
+  preserves primary local files and records its actual receipt under
+  .local/eval-finalize-integration-20261129/merge-result.json.
