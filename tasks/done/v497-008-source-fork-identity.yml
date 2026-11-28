@@ -6,7 +6,8 @@ epic: findings
 kind: defect
 introduced_by: V497-005
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 685d74f0be5256ff18654d8ec892be8280616bed
 depends_on: []
 languages: [go, markdown]
 goal: Accept evidence from the selected current source input and retained source baselines across ordinary Artifact forks while rejecting a different exact revision.
@@ -49,3 +50,18 @@ tests:
     covers: [A1, A2, A3]
   - command: make test-findings-e2e test-audit-completion-e2e verify-public-api test-wire-cross-language lint
     covers: [A1, A2, A3]
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A3 pass: full auditservice/findingintake packages and real source/HTTP process roots verify exact fork identity, same-byte rejection, both reference forms, retained baselines, receipts, fences and purge; all listed shared gates pass.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/go-v497-packages.jsonl
+    - logs/go-source-owners-final.jsonl
+    - logs/runtime-wire-api.log
+    - logs/findings-full-r3.log
+    - logs/audit-completion-programs-r2.log
+    - logs/lint-stack-final.log
+  optional_skips: Only declared heavy-I/O cases are skipped in Go/wire; complete Runtime declares140 platform/live/optional capability skips. None counts as passing coverage.
+  landing: Original source regressions are in main; accepted repairs and task closure are committed on codex/v497-acceptance for final integration.
