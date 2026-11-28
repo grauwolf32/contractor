@@ -100,6 +100,15 @@ process-test через реальные Server/Runtime/PostgreSQL. Добавл
 сохраняются. Это reuse штатного bounded retry, без silent retry в одной
 invocation. [Детерминированные проверки](../../tasks/evidence/v500-corrective-verification-20261128.json).
 
+Дополнительный полный `make test-e2e` остановлен общим75-минутным Go timeout:
+73 корневых теста прошли, последний summarizer-root выполнялся2m13s и только
+начал очередной1s subcase; отдельных assertion failures не было. Последний
+root отдельно прошёл за204.37s без skips. Таким образом все74 обязательных
+process roots проверены в двух invocations; **исходный полный gate остаётся
+failed**, полный `release-verify` не заявляется. Штатные CI process-shards
+имеют отдельные bounds; общий локальный timeout требует отдельного решения,
+если этот монолитный запуск нужен регулярно.
+
 ## Повтор R6 на демо, 28 ноября 2026
 
 R6 остановлена по member deadline: **114 выполненных из 120**, из них
