@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, go, json, yaml, markdown]
 goal: A reviewable offline package compares the two real execution compositions using identical task inputs and an explicit full-cost quality protocol, without touching the running research.
@@ -58,9 +58,23 @@ acceptance_criteria:
   - id: A4
     text: The read-only gate rejects nonterminal/incomplete prior studies, busy/unready capacity, missing debug prerequisites and unverified model closure without issuing mutation requests. Offline/cross-contract checks and lint pass.
 tests:
-  - command: python3 -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
     covers: [A2, A3, A4]
   - command: go test -count=1 ./tests/eval/planner_worker_comparison
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3, A4]
+
+implementation_commit: 897537ba6847165314ca8b35891dc5ceb32b7380
+verification: >-
+  All9offline tests pass, including the real existing OpenAPI validator, strict
+  output/source/negative checks,40stable portable identities, private-resource
+  isolation and readiness rejection paths. The entire new Go package passes
+  actual catalog load and immutable lock extension with both ordinary
+  compositions, same Worker authority and explicit60minute Stage. Ruff and
+  make lint pass. Local authoring package has40members/12public resources and
+  no executable native plan. GET-only demo gate remains blocked on the current
+  campaign and future model/admission/debug proof. Zero config publications,
+  native registrations, service/deployment changes or live model calls.
+  V503-002 remains pending until V500-021 completes; actual development,
+  registration/freeze, dispatch and live quality/cost evidence are outstanding.
