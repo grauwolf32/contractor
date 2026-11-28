@@ -1336,3 +1336,40 @@ code.issues-attempt-request {
   padding-inline: var(--space-1-5);
   min-height: 1.125rem;
 }
+.issues-check-panel,
+.issues-check-record {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.issues-check-dialog {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.issues-check-dialog > *,
+.issues-check-comparison > * {
+  min-width: 0;
+}
+
+.issues-check-actions,
+.issues-check-comparison {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.issues-check-comparison > section {
+  flex: 1 1 20rem;
+}
+
+.issues-check-record pre,
+.issues-check-dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

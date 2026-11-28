@@ -14,7 +14,9 @@ import {
 import { usePublicAPI } from "../../../api/context";
 import { RecordedTime } from "../../../app/recorded-time";
 import { Button } from "../../../ui";
-import { artifactDetailPath } from "../../../app/artifact-path";
+import { FindingCheckHistoryRecord } from "../../issues/finding-check-history";
+import type { FindingCheckSelection } from "../../issues/finding-check-command";
+import { checkHistoryKey } from "../../issues/finding-check-data";
 import { SourceEvidence } from "../../issues/evidence-panel";
 import "../../issues/issues.css";
 import { ExactArtifactLink } from "./shared";
@@ -22,25 +24,30 @@ import { ExactArtifactLink } from "./shared";
 function SourceHistory({
   projectId,
   receiptId,
+  findingId,
+  onCheck,
 }: {
   projectId: string;
   receiptId: string;
+  findingId: string;
+  onCheck: (selection: FindingCheckSelection) => void;
 }) {
   const api = usePublicAPI();
   const client = useQueryClient();
-  const key = ["project-findings", projectId, "sources", receiptId, "history"];
+  const key = checkHistoryKey(projectId, receiptId);
   const refresh = () => client.resetQueries({ queryKey: key, exact: true });
   const records = useInfiniteQuery({
     queryKey: key,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ pageParam, signal }) =>
       listProjectFindingSourceHistory(
         api,
         projectId,
         receiptId,
         pageParam === undefined ? {} : { cursor: pageParam },
+        signal,
       ),
     getNextPageParam: (last) =>
       last.page.hasMore ? last.page.nextCursor : undefined,
@@ -72,15 +79,13 @@ function SourceHistory({
             <li
               key={`${record.artifact.namespace}/${record.artifact.name}@${record.artifact.revision}`}
             >
-              <Link
-                to={artifactDetailPath(
-                  { kind: "project", id: projectId },
-                  record.artifact,
-                )}
-              >
-                Open immutable record
-              </Link>{" "}
-              · <RecordedTime value={record.createdAt} />
+              <FindingCheckHistoryRecord
+                record={record}
+                projectId={projectId}
+                findingId={findingId}
+                receiptId={receiptId}
+                onCheck={onCheck}
+              />
             </li>
           ))}
       </ul>
@@ -99,14 +104,19 @@ function SourceHistory({
 function SourceDetail({
   projectId,
   receiptId,
+  findingId,
+  onCheck,
 }: {
   projectId: string;
   receiptId: string;
+  findingId: string;
+  onCheck: (selection: FindingCheckSelection) => void;
 }) {
   const api = usePublicAPI();
   const source = useQuery({
     queryKey: ["project-findings", projectId, "sources", receiptId],
-    queryFn: () => getProjectFindingSource(api, projectId, receiptId),
+    queryFn: ({ signal }) =>
+      getProjectFindingSource(api, projectId, receiptId, signal),
     retry: false,
   });
   if (source.error !== null)
@@ -170,12 +180,35 @@ function SourceDetail({
           }
         />
       )}
+      <Button
+        size="sm"
+        onClick={() =>
+          onCheck({
+            receiptId,
+            title: value.document.title,
+            assertion: value.document.title,
+          })
+        }
+      >
+        Validate on target
+      </Button>
       <SourceEvidence source={value} />
-      <SourceHistory projectId={projectId} receiptId={receiptId} />
+      <SourceHistory
+        projectId={projectId}
+        findingId={findingId}
+        receiptId={receiptId}
+        onCheck={onCheck}
+      />
     </div>
   );
 }
-export function FindingSources({ finding }: { finding: ProjectFinding }) {
+export function FindingSources({
+  finding,
+  onCheck,
+}: {
+  finding: ProjectFinding;
+  onCheck: (selection: FindingCheckSelection) => void;
+}) {
   const api = usePublicAPI();
   const [selected, setSelected] = useState(finding.firstReceiptId);
   const client = useQueryClient();
@@ -191,12 +224,13 @@ export function FindingSources({ finding }: { finding: ProjectFinding }) {
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ pageParam, signal }) =>
       listProjectFindingSources(
         api,
         finding.projectId,
         finding.findingId,
         pageParam === undefined ? {} : { cursor: pageParam },
+        signal,
       ),
     getNextPageParam: (last) =>
       last.page.hasMore ? last.page.nextCursor : undefined,
@@ -254,6 +288,8 @@ export function FindingSources({ finding }: { finding: ProjectFinding }) {
         key={selected}
         projectId={finding.projectId}
         receiptId={selected}
+        findingId={finding.findingId}
+        onCheck={onCheck}
       />
     </section>
   );

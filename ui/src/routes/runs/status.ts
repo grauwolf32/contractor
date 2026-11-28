@@ -2,7 +2,7 @@ import type { Query, QueryKey } from "@tanstack/react-query";
 
 import type { PublicAPI } from "../../api/client";
 import { queryKeys } from "../../api/query-keys";
-import { getRun, type RunStatus } from "../../api/runs";
+import { getRun, isTerminalRunState, type RunStatus } from "../../api/runs";
 import { pollInterval } from "../../app/polling";
 
 /** How often a Run that waits for its model route is read again. */
@@ -42,11 +42,22 @@ function recoveryDelay(run: RunStatus): number {
  * once it no longer waits. Failed reads back off and a permanent refusal
  * (404) stops them (pollInterval).
  */
-export function runStatusQuery(api: PublicAPI, runId: string) {
+const whileActive = pollInterval<RunStatus>({
+  interval: 2_000,
+  settled: (run) => isTerminalRunState(run.state),
+});
+
+export function runStatusQuery(
+  api: PublicAPI,
+  runId: string,
+  pollUntilTerminal = false,
+) {
   return {
     queryKey: queryKeys.runs.detail(runId),
-    queryFn: () => getRun(api, runId),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getRun(api, runId, signal),
     refetchInterval: (query: Query<RunStatus, Error, RunStatus, QueryKey>) => {
+      if (pollUntilTerminal) return whileActive(query);
       const next = whileWaiting(query);
       const run = query.state.data;
       return next === false ||
