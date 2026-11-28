@@ -5,7 +5,7 @@ milestone: runtime-telemetry-2026-10
 epic: operations
 kind: defect
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V500-007]
 languages: [python, go, json, markdown]
 goal: Native usage preserves numeric known subtotals and marks token coverage partial when any direct call is pending or has an incomplete token vector.
@@ -68,3 +68,8 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+
+progress:
+  accepted_verification: "Full Runtime 6846 passed/136 declared skips, real PostgreSQL evalservice/telemetry/planner suites, cross-language wire,68 offline fixtures and stable lint passed. Existing-demo two-member proof passed: natural55139 tokens complete; cancelled28516 known tokens partial,6 calls complete and one missing direct call. Native observed Source.Revision equals normalizer5; all120 R6 selections/executions unchanged. Evidence tasks/evidence/v500-011-012-demo-debug-usage-proof-20261128.json."
+
+implementation_commit: b89e46f6e3b097eebc7d977ef06ae2b5e50e31d7
