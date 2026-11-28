@@ -1,0 +1,89 @@
+schema_version: '1.0'
+id: V500-021
+title: Measure OpenAPI and LikeC4 effects on hypothesis quality with and without source
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V500-020]
+languages: [python, json, yaml, markdown]
+goal: Determine whether selected API and architecture materials improve useful, grounded and testable hypotheses, including when the generator has no source access.
+context:
+  authority: >-
+    User2026-11-29 requests Research8 on OpenAPI/LikeC4 threat-model effects on
+    hypothesis quality, explicitly adds no-source conditions and asks to run at
+    concurrency8. Existing demo only, debug traces, configured model unchanged,
+    results/observations retained and final push remain required. The user also
+    selects Workflow per-Stage3600seconds with omitted default30minutes.
+  specification:
+    - docs/spec/audits/hypotheses.md
+    - docs/spec/audits/common-contract.md
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/evals/format.md
+    - docs/spec/configuration/workflows.md#WFL-R98
+  boundary: >-
+    Reuse ordinary Audit Program generation, trusted proposal-role binding,
+    submit_hypothesis_proposals, Artifact/material-set selection, successful-Run
+    intake and Managed Eval external results/assessments/selections. No new
+    production backend, model-generated transport package, live target or stand.
+    A single generation Task publishes hypotheses only; no automatic checks or
+    continuation. Hypotheses are not verified Findings. Native usage owns counters.
+  protocol_proposal: >-
+    First prove a narrow generation path on a distinct development fixture.
+    Then freeze Invoice Lab application-only source and neutral source-derived
+    OpenAPI/LikeC4 documents, without private oracle/tests/truth or explicit bug
+    annotations. Documents are curated static inputs in this study, not a claim
+    about model-generated documentation quality; preparation cost is separate.
+    Seven conditions: source, source+OpenAPI, source+LikeC4, source+both,
+    OpenAPI-only, LikeC4-only, both-documents-only. Six paired experiments compare
+    each alternative with a fresh source baseline, five repeats per arm =60Runs.
+    Existing native comparisons require two variants; do not build a multi-arm
+    backend or count shared/reused baseline executions as fresh samples.
+  isolation: >-
+    Each member gets a clean Project/Audit with no prior Findings. Exact selected
+    materials alone become readable Run inputs and proposal-context handles;
+    no-source members receive no code/workspace/source-bearing analysis, hidden
+    expectations or other arm outputs. Audit Program source input is optional
+    or absent, not the shipped hypothesis-research profile's mandatory source.
+    Same Workflow/instructions/Skill/tools/model/budgets across all conditions.
+    A task-owned policy may clone the configured model/sampling verbatim and
+    bound generation to32model calls,64tool calls and2000000total tokens; freeze
+    the changed budget fields explicitly, without changing project selection.
+  assessment_proposal: >-
+    Freeze a bounded rubric before held-out execution: actor/conditions/scope,
+    falsifiability, grounding in selected materials, uncertainty versus claimed
+    proof, duplicate rate, useful unique hypotheses per Run and coverage of the
+    private known-risk denominator. Review generated items without arm labels,execution/cost outcomes; material
+    modality remains visible for grounding, so this is partial masking rather
+    than a fully blinded review. Attribute agent review explicitly and retain
+    per-item reasons/source refs.
+    Do not call this authenticated human review, use keyword overlap as semantic
+    truth, or classify every hypothesis outside known positives as false.
+    Structural checks and accepted publication are separate from semantic quality.
+    External evaluator overhead unavailable in Contractor cost is stated explicitly.
+scope:
+  in:
+    - Immutable opt-in generation-only Workflow/Program with Stage3600s and current configured model/Stride Skill.
+    - Explicit source/document pins, selected-material isolation and independent document validity/consistency checks.
+    - One development mechanism proof followed by frozen60-member debug research at concurrency8, member75minutes and wall24hours.
+    - Existing native external Eval registration/submission/collection/selection, complete denominator and safe aggregate report.
+    - Offline regressions for source isolation, pin drift, assessment boundaries and failed/partial accounting; final push and owned-resource cleanup.
+  out:
+    - Active target checks, oracle execution, vulnerability verification, production default promotion or documentation-generation quality claims.
+acceptance_criteria:
+  - id: A1
+    text: A real development Audit publishes typed hypotheses through existing Runtime tooling and successful-Run intake; source-free selection has no source-bearing readable input and debug traces are delivered.
+  - id: A2
+    text: All60 expected held-out members retain immutable material/config/model/Skill/scorer/SDK pins and selected outcomes; failures,timeouts,missing measures and all observed overhead stay in the denominator. Seven conditions are explicit and no hidden truth reaches a Worker.
+  - id: A3
+    text: A frozen rubric with explicit review-masking limits yields attributed per-item grounded/testable/unsupported/duplicate observations and paired exploratory summaries, including actual docs-only capability and limits. Native conclusions are copied rather than rewritten.
+  - id: A4
+    text: Offline recipe/isolation/scorer regressions and lint pass; a safe report/evidence/CONTINUE record and verified origin push retain results, limitations and cleanup status.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_materials -p 'test_*.py'
+    covers: [A1, A2, A3]
+  - command: runtime/.venv/bin/python tests/eval/hypothesis_materials/live.py --manifest /Users/ruslan/src/contractor/.local/eval-hypothesis-materials-demo-20261129/manifest.json
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A4]

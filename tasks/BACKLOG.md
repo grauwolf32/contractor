@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 12 in progress, 43 pending, 13 deferred. 1792 finished: 1773 completed, 19 archived.
+69 open tasks: 12 in progress, 44 pending, 13 deferred. 1792 finished: 1773 completed, 19 archived.
 
 ## In progress
 
@@ -94,6 +94,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
+| [V500-021](v500-021-hypothesis-material-ablation.yml) | chore | P2 | V500-020 | Measure OpenAPI and LikeC4 effects on hypothesis quality with and without source |
 
 ### Podman sandbox (`sandbox`)
 
@@ -177,7 +178,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 7 | 23 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
-| Evaluations (`evals`) | 3 | 26 | 53 | 28 | 59 |
+| Evaluations (`evals`) | 4 | 26 | 53 | 29 | 59 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 2 | 58 | 83 | 44 | 85 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 59 | 16 | 36 |
