@@ -22,6 +22,12 @@ import (
 )
 
 func TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge(t *testing.T) {
+	for _, method := range []string{"http", "source"} {
+		t.Run(method, func(t *testing.T) { testSharedFindingCheck(t, method == "source") })
+	}
+}
+
+func testSharedFindingCheck(t *testing.T, source bool) {
 	f := newJudgmentFixture(t, 1, true)
 	f.service.findings, _ = findingintake.New(f.pool, artifactpgtest.NewStorage())
 	ctx := t.Context()
@@ -33,6 +39,15 @@ func TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge(t *testing.T) {
 		t.Fatal(err)
 	}
 	selection := contracts.FindingCheck{FindingID: findingID, ReceiptID: "receipt-check-source", Revision: finding.Revision, Assertion: "Reader can read another account's document on the selected target"}
+	art := artifacts.NewService(storage.Repository(f.pool))
+	if source {
+		scope, _ := artifacts.ProjectScope(f.audit.ProjectID)
+		archive, err := art.CreateFrozen(ctx, scope, contracts.ArtifactRef{Namespace: "sources", Name: "current"}, artifacts.Payload{MediaType: "application/zip", Data: []byte("current normalized archive")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		selection.Source = &archive.Ref
+	}
 	workflow := f.pinned.Workflows["inspect"]
 	raw, err := resolved.EncodeResolvedWorkflowSnapshot(workflow)
 	if err != nil {
@@ -43,7 +58,6 @@ func TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	art := artifacts.NewService(storage.Repository(f.pool))
 	local, _ := art.Run(runID)
 	checkDigest, _ := contentdigest.CanonicalJSON(json.RawMessage(raw))
 	contextData, _ := json.Marshal(map[string]any{"schema": "contractor.audit.context.v1", "project_id": f.audit.ProjectID, "finding": selection, "run_id": runID, "workflow_ref": workflow.Ref.Name + "@" + workflow.Ref.Version, "workflow_digest": checkDigest, "items": []any{map[string]any{"item_key": auditcontract.ExecutionItemKey(0), "finding_id": findingID, "objective": selection.Assertion, "evidence": []any{}}}})
@@ -76,11 +90,43 @@ func TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge(t *testing.T) {
 		t.Fatal(err)
 	}
 	grant := controlplane.AllocationGrant{AllocationID: "ordinary-check-allocation", RunID: runID, StageExecutionID: stage.StageExecutionID, LogicalAgentName: "builder", Namespace: agent.Namespace, ReadPolicy: controlplane.ReadCurrentRun, WritePolicy: controlplane.WriteInputsAndIntermediates}
-	observation, err := local.Write(ctx, contracts.ArtifactRef{Namespace: agent.Namespace, Name: "observation"}, artifacts.Payload{MediaType: "text/plain", Data: []byte("Actual controlled response for reader A includes document B")}, nil)
+	payload := artifacts.Payload{MediaType: "text/plain", Data: []byte("Actual controlled response for reader A includes document B")}
+	if source {
+		payload = artifacts.Payload{MediaType: "application/zip", Data: []byte("current normalized archive")}
+	}
+	observation, err := local.Write(ctx, contracts.ArtifactRef{Namespace: agent.Namespace, Name: "observation"}, payload, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
+	if source {
+		project, _ := artifacts.ProjectScope(f.audit.ProjectID)
+		fork, err := art.Fork(ctx, artifacts.Fork{Source: project, SourceRef: *selection.Source, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: agent.Namespace, Name: "current-source"}, Kind: artifacts.LineageInputFork, Frozen: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation.Ref = fork.TargetRef
+	}
 	evidenceInput := auditcontract.EvidenceSubmission{APIVersion: contracts.APIVersion, InvocationID: "invocation", SubmissionID: "observation", ItemKey: auditcontract.ExecutionItemKey(0), Sources: []contracts.ArtifactRef{observation.Ref}, Interpretation: "Observed the selected object access", TestedConditions: []string{"reader A, fixture deployment"}, Limitations: []string{}}
+	if source {
+		old, err := local.Write(ctx, contracts.ArtifactRef{Namespace: agent.Namespace, Name: "historical"}, artifacts.Payload{MediaType: "application/zip", Data: []byte("historical normalized archive")}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		historical := evidenceInput
+		historical.SubmissionID, historical.Sources = "historical", []contracts.ArtifactRef{old.Ref}
+		accepted, err := f.service.RecordEvidence(ctx, grant, historical)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, verdict := range []string{"supported", "refuted"} {
+			update := judgmentInput(evidenceInput.ItemKey, "Historical evidence cannot establish the current source conclusion", "historical-"+verdict, 0)
+			update.Items[0].Conclusion.Verdict = &verdict
+			update.Items[0].Conclusion.Evidence = []auditcontract.Material{accepted.Material}
+			if _, err := f.service.RecordJudgments(ctx, grant, update); !errors.Is(err, ErrInvalid) {
+				t.Fatalf("%s admitted without current source evidence: %v", verdict, err)
+			}
+		}
+	}
 	evidence, err := f.service.RecordEvidence(ctx, grant, evidenceInput)
 	if err != nil {
 		t.Fatal(err)
@@ -89,7 +135,11 @@ func TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge(t *testing.T) {
 		t.Fatalf("wrong owner: %+v", evidence)
 	}
 	initialHistory, err := f.service.findings.ListProjectSourceHistory(ctx, "owner", f.audit.ProjectID, selection.ReceiptID, "", 64, nil)
-	if err != nil || len(initialHistory.Items) != 1 {
+	expectedHistory := 1
+	if source {
+		expectedHistory++
+	}
+	if err != nil || len(initialHistory.Items) != expectedHistory {
 		t.Fatalf("initial acknowledgement: %+v %v", initialHistory, err)
 	}
 	// Reuse the existing history-scale fixture. New acceptance must read only
@@ -109,6 +159,10 @@ func TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge(t *testing.T) {
 	judgment.Items[0].Conclusion.Verdict = &verdict
 	judgment.Items[0].Conclusion.TestedConditions = evidenceInput.TestedConditions
 	judgment.Items[0].Conclusion.Evidence = evidence.Sources
+	if source {
+		// The Runtime selects the admitted evidence record, not only the ZIP itself.
+		judgment.Items[0].Conclusion.Evidence = []auditcontract.Material{evidence.Material}
+	}
 	accepted, err := f.service.RecordJudgments(ctx, grant, judgment)
 	if err != nil {
 		t.Fatal(err)
@@ -130,6 +184,7 @@ func TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge(t *testing.T) {
 		t.Fatalf("stale correction: %v", err)
 	}
 	changed.Items[0].BaseGeneration = 1
+	changed.Items[0].Conclusion.Evidence = evidence.Sources
 	corrected, err := f.service.RecordJudgments(ctx, grant, changed)
 	if err != nil || corrected.Generations[0].Generation != 2 || corrected.Generations[0].FindingID != findingID {
 		t.Fatalf("Finding correction: %+v %v", corrected, err)
