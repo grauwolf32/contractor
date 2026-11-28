@@ -1,0 +1,110 @@
+schema_version: "1.0"
+id: V498-014
+title: "Verify Eval Audit submission recovery with TLC and PostgreSQL"
+milestone: managed-evals-ui
+epic: evals
+kind: chore
+priority: P2
+status: completed
+implementation_commit: 8466b67ce7b16337e03069a8bf8a98886f2b8d69
+depends_on: [V498-001, V409-014]
+languages: [go]
+goal: >-
+  Establish bounded evidence that an admitted Eval member recovers the same
+  Audit after lost create/start replies, cancellation and coordinator replacement,
+  without premature settlement or stale acknowledgements.
+context:
+  authority:
+    - "User request 2026-11-28: pilot Eval submission recovery with TLA+/TLC, lost Audit create/start replies, cancellation between steps and claim handover; link results to PostgreSQL tests."
+    - "User request 2026-11-28: artifacts live in /Users/ruslan/src/contractor/.lean/eval-submission-recovery."
+  specification:
+    - docs/spec/evals/managed-evals.md#EVM-R108
+    - docs/spec/evals/managed-evals.md#EVM-R109
+    - docs/spec/evals/managed-evals.md#EVM-R110
+    - docs/spec/evals/managed-evals.md#EVM-R111
+    - docs/spec/evals/managed-evals.md#EVM-R115
+    - docs/spec/evals/managed-evals.md#EVM-R117
+    - docs/spec/evals/managed-evals.md#EVM-R126
+    - docs/spec/evals/managed-evals.md#EVM-R127
+    - docs/spec/evals/managed-evals.md#EVM-R246
+    - docs/spec/platform/persistence.md#PER-R25
+    - docs/spec/platform/persistence.md#PER-R26
+  finding: >-
+    evalservice/audit_adapter.go, execution_operations.go and driver.go compose
+    separate durable operation intents, ordinary Audit effects and recovery
+    acknowledgements. Existing tests lose replies and restart controllers, but
+    no finite model connects those steps to cancellation and claim handover,
+    and explicit delayed real-service replies need stale-holder regression evidence.
+  decision: >-
+    Preserve the existing boundary: Cancel fences new intents, not replay of an
+    already committed intent. A late ordinary Audit effect may still commit;
+    immutable operation keys and receipts reconcile it, while current claim
+    authority fences Eval acknowledgements. Audit start binding and its receipt
+    resolve in one transaction. Outstanding work remains counted until authoritative
+    drain and resolved operations. Model finite interleavings and explicit rollback,
+    delayed/lost replies and replacement; reuse ordinary Audit APIs and existing
+    journals. This pilot does not add a stronger remote-call fencing guarantee.
+    Any implementation defect needs a separate task before a production fix.
+scope:
+  in:
+    - "Finite safety baselines, property-specific negative controls and reachable recovery/cancellation witnesses."
+    - "Real PostgreSQL create/start reply loss or delay, cancellation between steps, stale claims, atomic acknowledgement rollback and replay."
+    - "Exact non-skipped PostgreSQL mapping, source/model/log hashes and owned database cleanup."
+  out:
+    - "Unbounded or SQL refinement proof, fairness/liveness, full Audit execution or publication, live Eval campaigns, deployment and CI adoption."
+    - "Changing cancellation semantics, new receipts/leases or generalized model infrastructure."
+acceptance_criteria:
+  - id: A1
+    text: "Finite baseline graphs exhaust, mutations violate assigned properties and required lost-reply/cancel/handover traces are reachable."
+  - id: A2
+    text: "Named PostgreSQL tests exercise ordinary Audit effects and Eval journals, stale claims, cancellation fences, atomic acknowledgement and retained outstanding counts; synchronization observes events/locks rather than elapsed time."
+  - id: A3
+    text: "Full touched packages and lint pass; evidence identifies finite bounds, abstractions and skips, pins source and logs, and confirms owned database removal."
+tests:
+  - command: "python3 /Users/ruslan/src/contractor/.lean/eval-submission-recovery/run.py"
+    covers: [A1]
+  - command: "go test -json -race -tags=integration -count=1 -timeout 30m ./internal/evalstore ./internal/evalservice ./internal/evalcoordinator"
+    covers: [A2, A3]
+  - command: "python3 /Users/ruslan/src/contractor/.lean/eval-submission-recovery/verify_postgres.py"
+    covers: [A2, A3]
+  - command: "python3 /Users/ruslan/src/contractor/.lean/eval-submission-recovery/check_mutation.py"
+    covers: [A2]
+  - command: make lint
+    covers: [A3]
+  - command: env GOFLAGS=-p=2 make test-wire-cross-language
+    covers: [A2, A3]
+verification:
+  evidence: tasks/evidence/v498-014-eval-submission-recovery.json
+  local_artifacts: /Users/ruslan/src/contractor/.lean/eval-submission-recovery
+  result: >-
+    Completed verification on 2026-11-29. All 49 TLC cases meet their expected
+    outcomes: seven exhausted baseline graphs, eleven assigned-property negative
+    controls and 31 reachable scenario traces. The two-member combined graph has
+    85652 distinct states and none remaining. Full EvalStore, EvalService and
+    EvalCoordinator packages pass with real PostgreSQL, integration tags and race
+    detection: 148 top-level tests, no skips, and all 25 required mapped identities.
+    Three new test functions cover eight real-service scenarios: create/start
+    effects or replies after claim handover, Cancel before/after start intent,
+    and start acknowledgement rollback during UPDATE or deferred COMMIT.
+    Disabling the cancellation guard in a compiled Go overlay causes the intended
+    new-start-after-Cancel regression failure. The worktree source stays intact.
+    make lint passes; its 235-test script suite skips one optional Podman storage
+    fixture. The wire gate passes with 442 fixtures, 494 Go and 309 Python shared
+    identities and 1642 Python shared cases; one optional disk-heavy shared test
+    skips. Required database cases do not skip and heavy I/O remains disabled.
+    The owned database was dropped after clients stopped, its absence verified,
+    and the owned PostgreSQL server, data and socket removed.
+  limits: >-
+    No production behavior change was needed. Finite safety over one or two
+    already admitted members, fixed request identities, two claim epochs and one
+    cancellation does not establish unbounded correctness, SQL/Go refinement,
+    deadlock freedom, fairness or liveness. Retry cycles have no attempt cutoff.
+    Cancel fences new intents; previously journaled ordinary calls may commit
+    after Cancel or claim loss. Authority is proved at recovery steps while
+    locks prevent replacement, not by a physical-clock COMMIT fence. Ordinary
+    stop/deletion and never-started tombstones are abstracted; full Audit
+    execution, Project purge, initial admission, budgets and prepared input
+    interpretation retain their existing real-store evidence. Reopen the model
+    and mapping when identities, transaction boundaries, authority, cancellation,
+    tombstones or outstanding accounting change. No full release gate, live
+    campaign, deployment, push or merge is claimed.

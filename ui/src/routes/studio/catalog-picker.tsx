@@ -7,7 +7,7 @@ import {
   type ConfigurationResource,
 } from "../../api/workflows";
 import { Dialog, DialogHeader } from "../../app/dialog";
-import { nextPageCursor, type PageContinuation } from "../../app/pagination";
+import { nextPageCursor, type PageContinuation } from "../../api/pages";
 import { QueryView } from "../../app/query-view";
 import { Button, Field } from "../../ui";
 import { record, textValue } from "./document";

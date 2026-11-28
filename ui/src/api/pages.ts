@@ -1,7 +1,18 @@
-/** PageInfo, or an Eval page whose missing cursor is null. */
-interface PageInfo {
+/** The continuation part of a public API list page. */
+export interface PageContinuation {
   hasMore: boolean;
-  nextCursor?: string | null;
+  nextCursor?: string | null | undefined;
+}
+
+/** Returns the cursor of the following page, if the page has one. */
+export function nextPageCursor(
+  page: PageContinuation | undefined,
+): string | undefined {
+  return page?.hasMore === true &&
+    typeof page.nextCursor === "string" &&
+    page.nextCursor.length > 0
+    ? page.nextCursor
+    : undefined;
 }
 
 /**
@@ -34,7 +45,7 @@ class IncompleteListError extends Error {
 
 export type PageLoader<T> = (
   cursor: string | undefined,
-) => Promise<{ items: T[]; page: PageInfo }>;
+) => Promise<{ items: T[]; page: PageContinuation }>;
 
 interface LoadPagesOptions {
   signal?: AbortSignal;

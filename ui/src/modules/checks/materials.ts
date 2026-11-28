@@ -4,7 +4,7 @@ import type { ArtifactMetadata } from "../../api/artifacts";
 import { usePublicAPI } from "../../api/context";
 import { listProjectArtifacts } from "../../api/project-artifacts";
 import { queryKeys } from "../../api/query-keys";
-import { nextPageCursor } from "../../app/pagination";
+import { nextPageCursor } from "../../api/pages";
 
 const INITIAL_CURSOR = null as string | null;
 // Existing inventory owner: at most four automatic pages, then explicit continuation.

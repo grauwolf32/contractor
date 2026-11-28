@@ -9,7 +9,7 @@ import {
 } from "../../../api/audits";
 import { usePublicAPI } from "../../../api/context";
 import { queryKeys } from "../../../api/query-keys";
-import { nextPageCursor } from "../../../app/pagination";
+import { nextPageCursor } from "../../../api/pages";
 import { pollInterval } from "../../../app/polling";
 import { QueryView } from "../../../app/query-view";
 import { Button, TechnicalDetails, StatusGlyph } from "../../../ui";

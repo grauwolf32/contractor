@@ -18,7 +18,7 @@ import { queryKeys } from "../../../api/query-keys";
 import { MutationDraftKeyring } from "../../../mutations/idempotency";
 import { ErrorNotice } from "../../../app/error-notice";
 import { LoadMoreButton } from "../../../app/load-more";
-import { nextPageCursor } from "../../../app/pagination";
+import { nextPageCursor } from "../../../api/pages";
 import { hasCredentialManager } from "../llm-configurations/model";
 import { integerBounds, LABEL, validateCredentialRequest } from "./validation";
 import { compactDigest } from "../../../app/format";

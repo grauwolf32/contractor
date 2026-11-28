@@ -19,7 +19,7 @@ import {
 import { usePublicAPI } from "../../../api/context";
 import { getProject } from "../../../api/projects";
 import { queryKeys } from "../../../api/query-keys";
-import { nextPageCursor } from "../../../app/pagination";
+import { nextPageCursor } from "../../../api/pages";
 import {
   groupFamilies,
   groupRows,

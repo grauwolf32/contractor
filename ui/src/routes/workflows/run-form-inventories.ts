@@ -8,7 +8,7 @@ import { listRuntimeLabels } from "../../api/operations";
 import { listProjectArtifacts } from "../../api/project-artifacts";
 import { queryKeys } from "../../api/query-keys";
 import type { WorkflowResource } from "../../api/workflows";
-import { nextPageCursor } from "../../app/pagination";
+import { nextPageCursor } from "../../api/pages";
 import { artifactOptionKey } from "../../run-drafts/validation";
 
 interface CursorPage<T> {

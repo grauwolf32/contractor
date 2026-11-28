@@ -1,0 +1,45 @@
+{
+  "task": "V498-015",
+  "passed": true,
+  "verification_date": "2026-11-29",
+  "implementation_commit": "2e47effc3c0274d86942cafdc26dd7d8a0c3e7ae",
+  "local_artifacts": "/Users/ruslan/src/contractor/.lean/eval-submission-recovery/merge",
+  "checks": {
+    "lint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b2041e0c3a7f172f28a77eb444337d6fe4485151364e68fca08f9bcb1fb71858"
+    }
+  },
+  "failed_lint_attempts_retained": [
+    "/Users/ruslan/src/contractor/.lean/eval-submission-recovery/merge/results/attempt-1/lint.log",
+    "/Users/ruslan/src/contractor/.lean/eval-submission-recovery/merge/results/attempt-2/lint.log"
+  ],
+  "finding_feature_acceptance": "V497-005 remains in_progress; these narrow repairs do not accept that feature.",
+  "graph": {
+    "passed": true,
+    "fingerprint": "b4b43f8e9942",
+    "nodes": [
+      {
+        "id": "Workflow:finding-source-retest@1",
+        "source": "configs/workflows/finding_source_retest.yaml"
+      },
+      {
+        "id": "Workflow:finding-source-validation@1",
+        "source": "configs/workflows/finding_source_validation.yaml"
+      },
+      {
+        "id": "AgentTemplate:source_findings_reviewer@3",
+        "source": "configs/agent-templates/source_findings_retest.yaml"
+      },
+      {
+        "id": "AgentTemplate:source_findings_reviewer@2",
+        "source": "configs/agent-templates/source_findings_validation.yaml"
+      }
+    ]
+  },
+  "generation_and_check": "make docs-dependencies docs-dependencies-check: exit 0; exact graph freshness is also checked by passing make lint."
+}

@@ -1,10 +1,7 @@
 import { useLocation, useSearchParams } from "react-router";
 
-import {
-  type CursorStackControls,
-  nextPageCursor,
-  type PageContinuation,
-} from "../../app/pagination";
+import { nextPageCursor, type PageContinuation } from "../../api/pages";
+import { type CursorStackControls } from "../../app/pagination";
 
 function stateRecord(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
