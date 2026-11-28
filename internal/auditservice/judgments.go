@@ -195,6 +195,19 @@ func normalizeJudgments(ctx context.Context, o *resultOwner, updates []auditcont
 	store, _ := o.artifacts.Scoped(o.scope)
 	allowed := map[string][]auditcontract.Material{}
 	sourceEvidence := map[string]bool{}
+	currentSourceName := ""
+	if o.audit == nil && o.run.AuditCompletion.Finding.Source != nil {
+		local, _ := o.artifacts.Run(o.run.RunID)
+		current, err := local.Metadata(ctx, contracts.ArtifactRef{Namespace: "inputs", Name: "source"})
+		if err != nil {
+			return auditcontract.ResultDocument{}, err
+		}
+		if !current.Frozen || current.MediaType != "application/zip" {
+			return auditcontract.ResultDocument{}, ErrInvalid
+		}
+		// RecordEvidence publishes this exact Run revision under its existing natural key.
+		currentSourceName = evidenceSourceName(o.run.RunID, current.Ref)
+	}
 	wanted := map[string]bool{}
 	for _, update := range updates {
 		if len(update.Conclusion.Evidence) > 0 {
@@ -246,10 +259,9 @@ func normalizeJudgments(ctx context.Context, o *resultOwner, updates []auditcont
 			}
 			identity = record.Origin.Finding.FindingID
 		}
-		if o.audit == nil && o.run.AuditCompletion.Finding.Source != nil {
-			current := o.run.AuditCompletion.Finding.Source
+		if currentSourceName != "" {
 			for _, source := range record.Sources {
-				if source.MediaType == "application/zip" && source.Ref.Revision != nil && *source.Ref.Revision == *current.Revision {
+				if source.MediaType == "application/zip" && source.Ref.Namespace == o.namespace && source.Ref.Name == currentSourceName {
 					for _, admitted := range []auditcontract.Material{source, o.material(read.Ref, read.Payload)} {
 						key, _ := strictjson.Canonical(admitted)
 						sourceEvidence[string(key)] = true

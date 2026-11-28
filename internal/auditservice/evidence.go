@@ -95,7 +95,7 @@ func (s *Service) RecordEvidence(ctx context.Context, grant controlplane.Allocat
 			if sourceBytes > auditcontract.MaximumDocumentBytes {
 				return auditstore.ErrEvidenceBudgetExhausted
 			}
-			name := auditdomain.DeterministicID("source", run.RunID, ref.Namespace, ref.Name, *ref.Revision)
+			name := evidenceSourceName(run.RunID, ref)
 			outputKind, inputKind := artifacts.LineageAuditOutput, artifacts.LineageAuditInput
 			if o.audit == nil {
 				outputKind = artifacts.LineageProjectOutputPublish
@@ -153,6 +153,10 @@ func (s *Service) RecordEvidence(ctx context.Context, grant controlplane.Allocat
 		return nil
 	})
 	return receipt, err
+}
+
+func evidenceSourceName(runID string, ref contracts.ArtifactRef) string {
+	return auditdomain.DeterministicID("source", runID, ref.Namespace, ref.Name, *ref.Revision)
 }
 
 func replayEvidence(ctx context.Context, o *resultOwner, grant controlplane.AllocationGrant, input auditcontract.EvidenceSubmission) (auditcontract.EvidenceReceipt, bool, error) {

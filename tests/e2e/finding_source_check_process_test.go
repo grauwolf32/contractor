@@ -3,6 +3,7 @@
 package e2e
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -307,12 +308,20 @@ func assertFindingSourceProof(t *testing.T, h *findingsHarness, project string, 
 	if len(result.Items) != 1 || result.Items[0].Origin.Finding == nil || result.Items[0].Origin.Finding.Source == nil || !result.Items[0].Origin.Finding.Source.SameExact(source) {
 		t.Fatalf("wrong current source association: %+v", result)
 	}
+	original, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, source.Namespace, source.Name, url.QueryEscape(*source.Revision)))
+	digest := auditdomain.DigestBytes(original)
 	archive, proof := false, false
 	for _, material := range result.Items[0].Evidence {
 		var record auditcontract.EvidenceRecord
 		read(material.Ref, &record)
+		if record.Validate() != nil {
+			t.Fatal("invalid retained source evidence")
+		}
 		for _, retained := range record.Sources {
-			archive = archive || retained.MediaType == "application/zip" && *retained.Ref.Revision == *source.Revision
+			if retained.MediaType == "application/zip" && retained.Digest == digest {
+				data, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, retained.Ref.Namespace, retained.Ref.Name, url.QueryEscape(*retained.Ref.Revision)))
+				archive = archive || bytes.Equal(original, data)
+			}
 			if retained.MediaType == "application/json" {
 				var document struct {
 					Schema string `json:"schema"`
@@ -325,7 +334,12 @@ func assertFindingSourceProof(t *testing.T, h *findingsHarness, project string, 
 					} `json:"source"`
 				}
 				read(retained.Ref, &document)
-				proof = proof || document.Schema == "contractor.code-evidence.v1" && document.Source.File == "app.py" && document.Source.StartLine == 4 && document.Source.EndLine == 6 && *document.Source.Artifact.Revision == *source.Revision && document.Text == strings.Join(strings.Split(code, "\n")[3:6], "\n")+"\n"
+				selected, err := auditcontract.EvidenceSnapshotRef(document.Source.Artifact)
+				linked := false
+				for i, saved := range record.Sources {
+					linked = linked || saved.MediaType == "application/zip" && saved.Digest == digest && record.SelectedSources[i].Ref.Namespace == selected.Namespace && record.SelectedSources[i].Ref.Name == selected.Name
+				}
+				proof = proof || err == nil && linked && document.Schema == "contractor.code-evidence.v1" && document.Source.File == "app.py" && document.Source.StartLine == 4 && document.Source.EndLine == 6 && document.Text == strings.Join(strings.Split(code, "\n")[3:6], "\n")+"\n"
 			}
 		}
 	}
