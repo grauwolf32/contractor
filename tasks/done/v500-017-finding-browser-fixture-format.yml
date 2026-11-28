@@ -6,7 +6,7 @@ epic: ui
 kind: chore
 introduced_by: V497-003
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [typescript]
 goal: UI verification reaches its actual type/test/build gates on the merged current-main tree.
@@ -30,3 +30,8 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A2]
+
+progress:
+  accepted_verification: "Pinned formatting, stable full UI verification234 files/2642 passed/1 expected fail and lint passed. Only formatting of the introduced browser fixture; V497-003 remains in_progress."
+
+implementation_commit: e1e42d9cce7c769e48c01ad6f21c7073c579742a
