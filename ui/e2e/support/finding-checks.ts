@@ -117,11 +117,12 @@ export async function exerciseFindingChecks(
       .click();
     const row = history.locator(".issues-check-record").filter({
       has: page.locator(
-        `a[href="${artifactDetailPath({ kind: "project", id: projectId }, ref)}"]`,
+        `:scope > a[href="${artifactDetailPath({ kind: "project", id: projectId }, ref)}"]`,
       ),
     });
     try {
-      await row.locator(":scope > summary").click();
+      if ((await row.getAttribute("open")) === null)
+        await row.locator(":scope > summary").click();
     } catch (error) {
       const records = await history
         .locator(".issues-check-record a")
