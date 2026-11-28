@@ -28,6 +28,13 @@ context:
     - docs/spec/execution/worker.md#WRK-R13
     - docs/spec/execution/worker.md#WRK-R167
     - docs/spec/execution/worker.md#WRK-R177
+  gateway_link_followup: >-
+    Read-only Gateway audit retained311 successful terminal calls but no durable
+    link to the lost Run/trace. Add optional observed x-litellm-call-id and
+    completion id under the same strict scalar ID contract, before later
+    cost/close phases where available. Never dump headers or carry response IDs
+    to later requests; do not attribute the old temporal candidate. Reuse the
+    existing canonical exact-integer and ResourceId bounds, not copied literals.
   boundary: >-
     Existing allocation, Worker, Gateway and owned-task owners emit bounded safe
     lifecycle metadata. Local journal does not depend on OTLP success. Preserve
