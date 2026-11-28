@@ -336,11 +336,12 @@ def preflight(manifest):
             "fixtureSha256",
             "observerSha256",
             "concurrency",
+            "comparisons",
         },
         "incomplete live manifest",
     )
     require(
-        manifest["schemaVersion"] == "context-compaction-live/v2" and ID.fullmatch(manifest["id"]),
+        manifest["schemaVersion"] == "context-compaction-live/v3" and ID.fullmatch(manifest["id"]),
         "unknown manifest",
     )
     require(
@@ -389,10 +390,29 @@ def preflight(manifest):
         "finite aggregate/member budgets required",
     )
     require(budgets["memberMs"] <= budgets["wallMs"], "member deadline exceeds experiment")
-    definitions = {v["id"]: v for v in variants["variants"] if v["provider"] == "contractor"}
+    selected = manifest["comparisons"]
+    require(
+        isinstance(selected, list)
+        and 1 <= len(selected) <= len(variants["comparisons"])
+        and all(
+            isinstance(pair, list)
+            and len(pair) == 2
+            and all(isinstance(name, str) for name in pair)
+            and pair in variants["comparisons"]
+            for pair in selected
+        ),
+        "invalid selected comparisons",
+    )
+    require(len({tuple(pair) for pair in selected}) == len(selected), "duplicate selection")
+    selected_names = {name for pair in selected for name in pair}
+    definitions = {
+        v["id"]: v
+        for v in variants["variants"]
+        if v["provider"] == "contractor" and v["id"] in selected_names
+    }
     require(
         set(manifest["variants"]) == set(definitions),
-        "all production variants required",
+        "exact selected variants required",
     )
     equal = None
     for name, pin in manifest["variants"].items():
@@ -469,8 +489,7 @@ def preflight(manifest):
         require(equal is None or dimensions == equal, "unequal required dimensions")
         equal = dimensions
     require(
-        len(manifest["experiments"]) == len(variants["comparisons"])
-        and len(manifest["resources"]) <= 2048,
+        len(manifest["experiments"]) == len(selected) and len(manifest["resources"]) <= 2048,
         "incomplete/big experiment set",
     )
     seen, expected = set(), []
@@ -492,7 +511,7 @@ def preflight(manifest):
         )
         pair = tuple(experiment["variants"])
         require(
-            list(pair) in variants["comparisons"] and pair not in seen,
+            list(pair) in selected and pair not in seen,
             "invalid/duplicate comparison",
         )
         seen.add(pair)

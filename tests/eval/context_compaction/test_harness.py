@@ -69,7 +69,8 @@ def complete_manifest():
         for path, body in published_configurations().items()
     )
     return {
-        "schemaVersion": "context-compaction-live/v2",
+        "schemaVersion": "context-compaction-live/v3",
+        "comparisons": copy.deepcopy(variants["comparisons"]),
         "concurrency": 1,
         "id": "offline",
         "fixtureSha256": h.digest((h.ROOT / "variants.json").read_bytes()),
@@ -769,6 +770,80 @@ class HarnessTests(unittest.TestCase):
             result = h.live(manifest, api, observer="unused", clock=lambda: 0, pause=lambda _: None)
         self.assertEqual((result["expected"], len(api.submissions)), (120, 1))
         self.assertEqual(sum(row["state"] == "not_submitted" for row in result["members"]), 119)
+
+    def selected_manifest(self):
+        manifest = complete_manifest()
+        pair = ["controlled-compact", "masking"]
+        manifest["comparisons"] = [pair]
+        manifest["experiments"] = [e for e in manifest["experiments"] if e["variants"] == pair]
+        manifest["variants"] = {k: v for k, v in manifest["variants"].items() if k in pair}
+        return manifest
+
+    def test_selected_comparison_runs_exact_thirty_members_with_native_completion(self):
+        manifest = self.selected_manifest()
+        manifest["concurrency"] = 4
+        for field, unit in [("maxCalls", 4), ("maxTokens", 400), ("maxToolCalls", 4)]:
+            manifest["budgets"][field] = 30 * unit
+        api = FakeAPI(manifest)
+        collected = set()
+        original = api.request
+
+        def request(method, path, *args, **kwargs):
+            result = original(method, path, *args, **kwargs)
+            if method == "GET" and path == "/v1/eval-experiments/experiment-3":
+                counts = {}
+                for variant in manifest["comparisons"][0]:
+                    rows = [
+                        r for r in api.rows["experiment-3"] if r["member"]["variantId"] == variant
+                    ]
+                    settled = sum(r["member"]["memberId"] in collected for r in rows)
+                    counts[variant] = {
+                        "expected": 15,
+                        "submitted": settled,
+                        "terminal": settled,
+                        "scored": settled,
+                        "missing": 15 - settled,
+                        "conflicting": 0,
+                    }
+                result["summary"]["counts"] = counts
+            return result
+
+        def collect(_client, member, *_args):
+            if not collected:
+                self.assertEqual(len(api.submissions), 4)
+            collected.add(member["memberId"])
+            return {**member, "state": "succeeded", "calls": 4, "tokens": 400, "toolCalls": 4}
+
+        api.request = request
+        with patch.object(h, "collect_member", collect):
+            result = h.live(manifest, api, observer="unused", clock=lambda: 0, pause=lambda _: None)
+        self.assertEqual((result["expected"], len(api.submissions), len(collected)), (30, 30, 30))
+        self.assertEqual(len(result["comparisons"]), 1)
+        self.assertEqual({m["memberId"] for m in result["members"]}, collected)
+        self.assertTrue(h.measurement_complete(result))
+
+    def test_selected_scope_rejects_invalid_or_inexact_closures_before_api_reads(self):
+        def extra_variant(m):
+            m["variants"]["terminal-off"] = complete_manifest()["variants"]["terminal-off"]
+
+        changes = [
+            lambda m: m.pop("comparisons"),
+            lambda m: m.update(schemaVersion="context-compaction-live/v2"),
+            lambda m: m.update(comparisons=[]),
+            lambda m: m.update(comparisons=[["masking", "controlled-compact"]]),
+            lambda m: m["comparisons"].append(m["comparisons"][0]),
+            lambda m: m["comparisons"].append(["terminal-off", "terminal-on"]),
+            lambda m: m["experiments"].append(complete_manifest()["experiments"][0]),
+            lambda m: m["variants"].pop("masking"),
+            extra_variant,
+        ]
+        for change in changes:
+            manifest = self.selected_manifest()
+            api = FakeAPI(manifest)
+            change(manifest)
+            with self.subTest(change=change), self.assertRaises(h.Rejected):
+                h.live(manifest, api, observer="unused")
+            self.assertEqual(api.calls, [])
 
     def parallel_manifest(self, members=4):
         manifest = complete_manifest()

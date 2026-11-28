@@ -133,18 +133,19 @@ operator action through the existing catalog and Eval public APIs:
    for compact/handoff, not for a terminal-only answer. If a tiny pilot completes
    without a checkpoint, record that limitation; do not fabricate continuation.
 
-The closed `context-compaction-live/v2` manifest contains:
+The closed `context-compaction-live/v3` manifest contains:
 
 | Field | Frozen value |
 | --- | --- |
 | `id`, `repetitions`, `seed`, `thresholds` | Experiment label, 5–100 repeats, seed 417, gates above |
+| `comparisons` | Nonempty unique subset of the four fixture pairs; frozen before registration/dispatch |
 | `concurrency` | Explicit integer 1..8, fixed for the entire matrix; current OpenRouter demo study uses 4 |
 | `fixtureSha256`, `observerSha256` | Exact `variants.json` and observer bytes |
 | `runtime` | `{adk, lockSha256, build}`; `adk` equals the exact `google-adk` version in the current Runtime lock; exact lock bytes and Runtime build digest |
 | `budgets` | Positive integer `wallMs`, `memberMs`, `maxCalls`, `maxTokens`, `maxToolCalls`, `memberCalls`, `memberTokens`, `memberToolCalls` |
-| `variants` | Seven entries keyed by variant ID, each with `workflow`, `closureSha256`, `models`, `capabilitiesSha256`, `instructionsSha256`, `skillsSha256`, `reasoningAvailable`, `runtime` |
+| `variants` | Exactly the union of the selected pairs, keyed by variant ID, each with `workflow`, `closureSha256`, `models`, `capabilitiesSha256`, `instructionsSha256`, `skillsSha256`, `reasoningAvailable`, `runtime` |
 | `models` per variant | Configured provenance entries `{policyRef, alias, gatewaySha256, policySha256, weightsRevision}`; include the same policy set for main/auxiliary/Planner/retry use, without inventing another role enum |
-| `experiments` | Four entries `{id, portableId, planSha256, setupSha256, variants, casePins, memberOrder}`; `casePins` maps the three case IDs to registered digests; `memberOrder` copies frozen existing IDs |
+| `experiments` | One entry per selected pair `{id, portableId, planSha256, setupSha256, variants, casePins, memberOrder}`; `casePins` maps the three case IDs to registered digests; `memberOrder` copies frozen existing IDs |
 | `resources` | At most 2048 exact GET response pins `{path, sha256}` for `/v1/workflows/...` and `/v1/configurations/...`; include every Workflow and effective closure resource |
 
 Hashes have the `sha256:` prefix. `closureSha256` is the registered member binding digest. File pins hash exact bytes. GET/setup pins hash
@@ -223,8 +224,10 @@ and a separate 60-second cleanup deadline. Unknown or failed cleanup is retained
 Resume with the same frozen registrations/keys and a new local output path; do not
 replace members or delete an uncertain execution to improve the denominator.
 
-Local version1 manifests remain historical evidence; this consumer requires
-version2 and explicit concurrency. `peakReservedMembers` counts producer
+Local version1/version2 manifests remain historical evidence; this consumer requires
+version3, explicit comparisons and concurrency. A selected controlled/masking pair
+has30 expected members; the full four-comparison scope has120. Unselected experiments
+are separate history and never imported, resubmitted or rescored. `peakReservedMembers` counts producer
 reservations, including ambiguous submissions; native Run timestamps establish
 actual execution overlap. `stopReason` is a bounded classification without
 provider/credential text.
