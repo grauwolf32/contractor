@@ -5,7 +5,8 @@ milestone: server-runtime-review-2026-10
 epic: audits
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 833ab3c9da7db5efd2a05c94f8e79571c52bf24e
 depends_on: [V498-009]
 languages: [go]
 goal: "Connect finite Audit finalization safety evidence to deterministic real PostgreSQL races."
