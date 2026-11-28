@@ -30,15 +30,23 @@ func TestFindingSourceDiscoveryRetestAcrossProcesses(t *testing.T) {
 }
 
 func testFindingSourceChecks(t *testing.T, discovery bool) {
+	var h *findingsHarness
+	var findingPath string
+	var editOnce sync.Once
+	editFinding := func() {
+		editOnce.Do(func() {
+			basicAuditRequest(t, h, http.MethodPatch, findingPath, map[string]any{"verdict": "true_positive", "severity": "high", "rationale": "Independent assessment"}, "source-analyst", 1, http.StatusOK)
+		})
+	}
 	seed := locatedFindingProducer()
 	stages := []domainGatewayStage{seed}
 	target := ""
 	if !discovery {
 		target = startFindingValidationTarget(t)
-		stages = append(stages, findingRetestStage(target, "vulnerable", false), findingSourceCheckStage("supported", false))
+		stages = append(stages, findingRetestStage(target, "vulnerable", false), findingSourceCheckStage("supported", false, editFinding))
 	}
 	for _, outcome := range []string{"refuted", "supported", "inconclusive", "missing-path", "malformed", "cancelled"} {
-		stages = append(stages, findingSourceCheckStage(outcome, true))
+		stages = append(stages, findingSourceCheckStage(outcome, true, editFinding))
 	}
 	accepted, release := make(chan struct{}), make(chan struct{})
 	var releaseOnce, lostOnce sync.Once
@@ -48,7 +56,7 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 	if !discovery {
 		evidenceBeforeCancel, judgmentToLose = 6, 2
 	}
-	h := startFindingsHarness(t, stages, func(h *findingsHarness) {
+	h = startFindingsHarness(t, stages, func(h *findingsHarness) {
 		h.proxyPrivateAPI(func(response *http.Response) error {
 			if response.StatusCode != http.StatusOK {
 				return nil
@@ -95,6 +103,7 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 	}
 	receipt := receipts[0]
 	check := contracts.FindingCheck{FindingID: *receipt.FindingID, ReceiptID: receipt.ReceiptID, Revision: 1, Assertion: receipt.Document.Title, Source: &original}
+	findingPath = "/v1/projects/" + project.ProjectID + "/findings/" + check.FindingID
 	route := "/v1/projects/" + project.ProjectID + "/runs"
 	launch := func(t *testing.T, selection contracts.FindingCheck, retest bool, key string, status int) string {
 		method := "validation"
@@ -150,9 +159,9 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 		deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, baselineRun)
 	}
 	deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, seedRun)
-	findingPath := "/v1/projects/" + project.ProjectID + "/findings/" + check.FindingID
-	basicAuditRequest(t, h, http.MethodPatch, findingPath, map[string]any{"verdict": "true_positive", "severity": "high", "rationale": "Independent assessment"}, "source-analyst", 1, http.StatusOK)
-	check.Revision = 2
+	if !discovery {
+		check.Revision = 2
+	}
 	for _, outcome := range []string{"refuted", "supported", "inconclusive", "missing-path", "malformed", "cancelled"} {
 		t.Run(outcome, func(t *testing.T) {
 			selection, code := check.Clone(), findingsSource
@@ -187,6 +196,7 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 				if outcome == "refuted" {
 					// Repeat the exact retained v3 executor after its producer is purged.
 					check.Baseline = &ack
+					check.Revision = 2
 				}
 			}
 			if len(findingsReceipts(t, h, run)) != 0 {
@@ -234,7 +244,7 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 	}
 }
 
-func findingSourceCheckStage(outcome string, retest bool) domainGatewayStage {
+func findingSourceCheckStage(outcome string, retest bool, beforeJudgment func()) domainGatewayStage {
 	conditions := []string{"Selected exact archive and inspected app.py path; live deployment correspondence unknown"}
 	limitations := []string{"Source-only analysis does not establish live deployment identity or remediation"}
 	verdict := outcome
@@ -265,6 +275,8 @@ func findingSourceCheckStage(outcome string, retest bool) domainGatewayStage {
 		}))
 	}
 	steps = append(steps, toolGatewayStep("submit_result", func(request map[string]any) (map[string]any, error) {
+		// The first source check keeps its launch pin while the analyst advances the card.
+		beforeJudgment()
 		if outcome == "missing-path" || outcome == "malformed" {
 			tool := "read_source"
 			if outcome == "malformed" {
