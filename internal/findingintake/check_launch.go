@@ -84,7 +84,8 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 	if bytes > auditdomain.MaximumExpandedBytes {
 		return nil, ErrInvalid
 	}
-	store, _ := artifacts.NewService(storage.Repository(tx)).Project(projectID)
+	repository := storage.Repository(tx)
+	store, _ := artifacts.NewService(repository).Project(projectID)
 	inputs := map[string]contracts.ExactArtifact{"finding": *receipt.ProjectProposal}
 	for i, source := range receipt.ProjectEvidence {
 		inputs[fmt.Sprintf("finding-evidence-%03d", i+1)] = source
@@ -95,7 +96,7 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 		if err != nil {
 			return nil, err
 		}
-		baseline, err = selectCheckBaseline(ctx, store, check, projectID, workflow, inputs)
+		baseline, err = selectCheckBaseline(ctx, repository, check, projectID, workflow, inputs)
 		if err != nil {
 			return nil, err
 		}

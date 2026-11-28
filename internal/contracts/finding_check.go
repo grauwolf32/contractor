@@ -1,9 +1,10 @@
 package contracts
 
 import (
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 const MaxFindingCheckAssertionBytes = 32 << 10

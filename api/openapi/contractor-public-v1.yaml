@@ -17294,8 +17294,11 @@ components:
         findingCheck:
           description: >-
             Project Run only. Select one existing Finding revision and retained source receipt
-            for HTTP validation. Server prepares finding/context inputs and the target parameter
-            from this selection and the current Project target. The selected Workflow must have
+            for HTTP validation. With an exact baseline judgment acknowledgement, select
+            finding-http-retest@1 to repeat that accepted check. Server prepares exact finding,
+            baseline and context inputs and the target parameter from the selection and current
+            Project target. Missing/foreign baseline is 404; an unsupported executor, changed
+            assertion or exceeded input budget is 400. The selected Workflow must have
             one compatible HTTP completion Worker and fail on failed/interrupted execution.
             Parameters and artifacts must be empty; missing target or incompatible Workflow is
             400 invalid_request, foreign/missing selection is 404 not_found and stale revision is
