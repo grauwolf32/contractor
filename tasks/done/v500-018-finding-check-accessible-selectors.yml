@@ -6,7 +6,7 @@ epic: ui
 kind: chore
 introduced_by: V497-003
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages: [typescript]
 goal: The Finding launch recovery and retained-baseline tests reach their assertions using the existing accessible textbox name.
@@ -64,5 +64,8 @@ progress:
     - Complete issues component group passed, five files and 39 tests; log /tmp/v500-018-issues-tests.log.
     - Pinned Prettier 3.9.6 and ESLint passed on the changed test file using Node 24.20.0 and pnpm 11.24.0.
     - Task registry check passed with 1856 consistent records; generated backlog and git diff --check passed.
-  remaining: Parent lane runs make ui-verify and make lint on the combined tree before completion and landing.
+  remaining: None; parent full UI and lint gates passed.
   production_change: None; only the two test queries use the unchanged accessible textbox name.
+  accepted_verification: "All39 issues component tests, pinned Prettier/ESLint, stable full UI234 files/2642 passed/1 expected fail and lint passed. Both disabled assertions retained; no production UI change."
+
+implementation_commit: b44c883c5bffba355fc5c82f59c08ad50bd9b1d9
