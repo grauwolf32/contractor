@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 14 in progress, 46 pending, 13 deferred. 1774 finished: 1755 completed, 19 archived.
+74 open tasks: 15 in progress, 46 pending, 13 deferred. 1774 finished: 1755 completed, 19 archived.
 
 ## In progress
 
@@ -24,6 +24,7 @@ the epics are in [epics.yml](epics.yml).
 | [V500-011](v500-011-mixed-model-usage-availability.yml) | operations | defect | P1 | Preserve known token subtotals and mark mixed usage partial |
 | [V500-012](v500-012-bounded-runtime-stall-diagnostics.yml) | operations | defect | P1 | Preserve bounded correlated diagnostics before Runtime fencing |
 | [V500-013](v500-013-compactor-retry-publication-process.yml) | planner-worker | chore | P1 | Verify empty compactor retry through published output on real processes |
+| [V500-014](v500-014-source-backed-validation-pilot.yml) | evals | chore | P1 | Demonstrate source-backed OpenAPI validation and bounded repair on demo |
 | [V502-001](v502-001-finding-http-format-migration.yml) | findings | defect | P1 | Migrate stored HTTP Finding proposals and exact references in place |
 
 ## Pending
@@ -182,7 +183,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 77 | 106 | 44 | 184 |
-| Evaluations (`evals`) | 5 | 26 | 53 | 27 | 59 |
+| Evaluations (`evals`) | 6 | 26 | 53 | 28 | 59 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 2 | 58 | 83 | 38 | 81 |
 | Operations, authentication, CLI and deployment (`operations`) | 3 | 23 | 58 | 16 | 35 |

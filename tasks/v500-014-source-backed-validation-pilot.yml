@@ -1,0 +1,53 @@
+schema_version: '1.0'
+id: V500-014
+title: Demonstrate source-backed OpenAPI validation and bounded repair on demo
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, yaml, markdown]
+goal: Measure whether existing deterministic domain validation and bounded repair produce the required valid published OpenAPI artifact on a real source workspace.
+context:
+  authority: >-
+    User decisions 2026-11-28 assign all five quality/reliability improvements,
+    allow Workflow redesign, and require existing demo only, debug and configured
+    OpenRouter model with concurrency4. This pilot reuses shipped domain tools
+    and continuation/retry mechanisms rather than adding a backend.
+  specification:
+    - docs/spec/configuration/workflows.md
+    - docs/spec/tools/code-analysis.md
+    - docs/spec/evals/managed-evals.md
+  boundary: >-
+    Source interpretation and OpenAPI validation stay in existing Runtime
+    OpenAPI owner; Server owns ordinary Run/Artifact/Eval accounting. Existing
+    source archive and caller-selected public dependency/project reports hydrate
+    workspace. JSON-only R6 is not a source-backed validator input. Preserve
+    immutable catalog identities, source/policy pins and all original outcomes.
+  proposal: >-
+    Agent proposal accepted within authorized Workflow redesign: compare one
+    bounded source fixture under a builder-only none-context baseline and the
+    existing builder-to-validator/minimal-repair composition, five independent
+    members each. This narrow functional sample does not select defaults or
+    establish population-level quality improvement.
+scope:
+  in:
+    - New task-owned immutable configs using current configured model and existing OpenAPI tools.
+    - Fixed source ZIP with real route definitions plus public caller reports, no source application deployment.
+    - Native Managed Eval identities and full fixed ten-member denominator, debug trace delivery and cumulative failed/retry/summary/Planner overhead.
+    - Independent final artifact validation and source-route/provenance checks, separated from mere execution/output presence.
+  out:
+    - New validation/retry backend, model change, hidden answer instructions or rewriting R6.
+acceptance_criteria:
+  - id: A1
+    text: Both arms use identical pinned real source inputs/model/finite budgets; none-context baseline and existing validation/repair composition are immutable new identities, at most4 members active.
+  - id: A2
+    text: All ten expected outcomes and known costs are recorded on existing demo with debug. Final quality requires domain-valid OpenAPI and real source route/provenance, not only succeeded or a validation-report artifact.
+  - id: A3
+    text: Existing continuation and bounded retry mechanisms are reused; report identifies whether repair/summary/retry actually activated and every unproven path. Original R6 data and configured models are preserved.
+tests:
+  - command: make eval-context-compaction-fixtures
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A3]
