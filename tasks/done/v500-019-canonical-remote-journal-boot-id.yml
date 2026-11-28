@@ -6,7 +6,7 @@ epic: operations
 kind: defect
 introduced_by: V500-012
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -61,3 +61,8 @@ tests:
 - command: make lint
   covers:
   - A3
+
+progress:
+  accepted_verification: "12 private offline regressions and Ruff passed; exact task command passed. Old-kernel UUID projection regression fails once against original with zeroerrors. Both original reader/windows unchanged. New canonical four-source read captured12actual rows per remote exactunit/currentboot and78targetRun lifecycle events on local2; no new inference. Positive local debug2/native@5/OTLP evidence retained with explicit old remote coverage limitation. Source delta/hashes/bounded read receipt in tasks/evidence/v500-019-journal-reader-correction-20261128.json. Full pinned-toolchain lint passed; first final-lint attempt lacked Corepack PATH and failed before checks, setup failure retained."
+
+implementation_commit: 01316c0faafc8e0b765385e808f6bd335a1b2d87
