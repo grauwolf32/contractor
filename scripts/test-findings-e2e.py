@@ -16,6 +16,10 @@ from pathlib import Path
 import release_test_reports as reports
 
 PACKAGE = "github.com/grauwolf32/contractor/tests/e2e"
+SOURCE_PROCESS_TESTS = (
+    "TestFindingSourceValidationAndRetestAcrossProcesses",
+    "TestFindingSourceDiscoveryRetestAcrossProcesses",
+)
 PROCESS_TESTS = (
     "TestProjectFindingsReaderAcrossProcesses",
     "TestFindingsProducerAndReaderAcrossProcesses",
@@ -36,12 +40,26 @@ PROCESS_TESTS = (
     "TestFindingTargetValidationAcrossProcesses",
     "TestFindingValidationUncertainAndCancelledAcrossProcesses",
     "TestFindingHTTPRetestAfterFixAcrossProcesses",
+    *SOURCE_PROCESS_TESTS,
 )
 REQUIRED_TESTS = frozenset(
     (
         *PROCESS_TESTS,
         "TestFindingValidationUncertainAndCancelledAcrossProcesses/inconclusive",
         "TestFindingValidationUncertainAndCancelledAcrossProcesses/cancelled",
+        *(
+            name + "/" + outcome
+            for name in SOURCE_PROCESS_TESTS
+            for outcome in (
+                "admission",
+                "refuted",
+                "supported",
+                "inconclusive",
+                "missing-path",
+                "malformed",
+                "cancelled",
+            )
+        ),
         *(
             PROCESS_TESTS[2] + "/" + name
             for name in (
@@ -73,8 +91,10 @@ PYTHON_FILES = (
     "tests/test_shared_finding_facades.py",
     "tests/test_numbered_file_reads.py",
     "tests/test_project_facts.py",
+    "tests/test_source_analysis_toolset.py",
 )
 PYTHON_CASES = {
+    "test_source_check_capture_matches_shared_preview_proof": 1,
     "test_record_fact_is_separately_selected_and_retains_optional_association": 1,
     "test_shared_fact_payload_and_severity_contract": 1,
     "test_shared_project_finding_collection_source_kinds": 1,
@@ -123,7 +143,9 @@ def verify_python_report(path: Path) -> None:
         if any(case.find(tag) is not None for tag in ("skipped", "failure", "error")):
             raise GateError("Python findings test did not pass: " + name)
         counts[name] = counts.get(name, 0) + 1
-    missing = [name for name, minimum in PYTHON_CASES.items() if counts.get(name, 0) < minimum]
+    missing = [
+        name for name, minimum in PYTHON_CASES.items() if counts.get(name, 0) < minimum
+    ]
     if missing:
         raise GateError(
             "mandatory Python findings cases did not execute and pass: "
@@ -133,7 +155,9 @@ def verify_python_report(path: Path) -> None:
 
 def run(root: Path) -> None:
     if not os.environ.get("CONTRACTOR_TEST_DATABASE_URL", "").strip():
-        raise GateError("CONTRACTOR_TEST_DATABASE_URL is required; use disposable PostgreSQL")
+        raise GateError(
+            "CONTRACTOR_TEST_DATABASE_URL is required; use disposable PostgreSQL"
+        )
     python = root / "runtime/.venv/bin/python"
     if not python.is_file() or shutil.which("go") is None:
         raise GateError("Go and the prepared runtime/.venv/bin/python are required")

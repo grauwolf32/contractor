@@ -278,6 +278,39 @@ def test_source_archive_tools_return_bounded_file_line_evidence(tmp_path: Path) 
     asyncio.run(scenario())
 
 
+def test_source_check_capture_matches_shared_preview_proof(tmp_path: Path) -> None:
+    from contractor_runtime.toolsets.common.sources import CodeSource, SourcePreparer
+
+    async def scenario():
+        proof = json.loads(
+            (Path(__file__).parents[2] / "api/testdata/finding-source-evidence.json").read_text()
+        )
+        client = ReadOnlyArtifactClient()
+        ref = client.seed(
+            "inputs",
+            "source",
+            "application/zip",
+            make_zip({"app.py": "# exact archive\n\n\n" + proof["text"]}),
+        )
+        # A newer alias must not replace the explicitly selected source revision.
+        client.seed("inputs", "source", "application/zip", make_zip({"other.py": "pass\n"}))
+        state = WorkerState()
+        state.resources.selected_versions.observe(ref)
+        tools = await make_tools(tmp_path, client, state)
+        try:
+            await tools["open_source_archive"]("inputs", "source")
+            prepared = SourcePreparer(client, state.resources, "source-check", "finding-check", 5)
+            selected = CodeSource(kind="code", file="app.py", start_line=4, end_line=6)
+            captured = await prepared._prepare_code(selected, "invocation", "call", 0)
+            assert json.loads(captured.data) == proof
+            assert captured.source_ref == ref
+            assert client.read_calls == 1
+        finally:
+            await tools["read_source"].close()
+
+    asyncio.run(scenario())
+
+
 def test_source_files_named_like_ignored_directories_remain_visible(tmp_path: Path) -> None:
     async def scenario() -> None:
         client = ReadOnlyArtifactClient()
