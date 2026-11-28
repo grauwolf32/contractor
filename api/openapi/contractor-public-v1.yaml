@@ -14062,6 +14062,10 @@ components:
           type: string
           x-max-utf8-bytes: 32768
           x-maxUtf8Bytes: 32768
+        baseline:
+          $ref: '#/components/schemas/AuditCommonExactRef'
+          description: Exact same-Project accepted judgment history acknowledgement selected for HTTP retest;
+            omission selects validation.
         findingId:
           $ref: '#/components/schemas/AuditCommonResourceId'
         receiptId:

@@ -4164,6 +4164,8 @@ export interface components {
         };
         FindingCheck: {
             assertion: string;
+            /** @description Exact same-Project accepted judgment history acknowledgement selected for HTTP retest; omission selects validation. */
+            baseline?: components["schemas"]["AuditCommonExactRef"];
             findingId: components["schemas"]["AuditCommonResourceId"];
             receiptId: components["schemas"]["AuditCommonResourceId"];
             revision: number;

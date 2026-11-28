@@ -5559,6 +5559,9 @@
           "x-max-utf8-bytes": 32768,
           "x-maxUtf8Bytes": 32768
         },
+        "baseline": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/AuditCommonExactRef"
+        },
         "findingId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/AuditCommonResourceId"
         },

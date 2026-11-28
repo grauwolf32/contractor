@@ -9426,7 +9426,10 @@ type FindingCandidatesPageTargetBasis string
 
 // FindingCheck defines model for FindingCheck.
 type FindingCheck struct {
-	Assertion string                `json:"assertion"`
+	Assertion string `json:"assertion"`
+
+	// Baseline Exact same-Project accepted judgment history acknowledgement selected for HTTP retest; omission selects validation.
+	Baseline  *AuditCommonExactRef  `json:"baseline,omitempty"`
 	FindingId AuditCommonResourceId `json:"findingId"`
 	ReceiptId AuditCommonResourceId `json:"receiptId"`
 	Revision  int                   `json:"revision"`

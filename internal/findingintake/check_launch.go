@@ -3,6 +3,7 @@ package findingintake
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"reflect"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
@@ -12,94 +13,134 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore/hookstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/querystore"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/jackc/pgx/v5"
 )
 
+type checkLaunch struct {
+	Schema    string                               `json:"schema" strictjson:"required"`
+	Kind      string                               `json:"kind" strictjson:"required"`
+	ReceiptID string                               `json:"receiptId" strictjson:"required"`
+	RunID     string                               `json:"runId" strictjson:"required"`
+	Finding   contracts.FindingCheck               `json:"finding" strictjson:"required"`
+	Workflow  json.RawMessage                      `json:"workflow" strictjson:"required"`
+	Target    *runtimesettings.HTTPOriginTargetRef `json:"target" strictjson:"required"`
+	Proposal  *contracts.ExactArtifact             `json:"proposal" strictjson:"required"`
+	Evidence  []contracts.ExactArtifact            `json:"evidence" strictjson:"required"`
+	Baseline  *contracts.ExactArtifact             `json:"baseline,omitempty"`
+}
+
 // PrepareCheck captures one current selection and its launch provenance in the
 // Run creation transaction. Its ordinary Artifact acknowledgement survives Run purge.
-func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Storage, runID string, check contracts.FindingCheck) (Receipt, error) {
+func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Storage, runID string, check contracts.FindingCheck) (map[string]contracts.ExactArtifact, error) {
 	run, err := runstore.NewPostgresStore(tx, storage).GetRun(ctx, runID)
 	if err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
 	if check.Validate() != nil || run.PublicationMode != runstore.PublicationOrdinary || run.ProjectID == nil || run.ProjectHTTPTarget == nil || run.State != runstore.RunInitializing {
-		return Receipt{}, ErrInvalid
+		return nil, ErrInvalid
 	}
 	projectID := *run.ProjectID
 	events := hookstore.NewFindingEventsTx(tx, storage)
 	if err = events.LockFindingCorrelationFence(ctx, projectID); err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
 	project, err := projectstore.NewPostgresStore(tx).Get(ctx, run.OwnerID, projectID)
 	if err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
 	if !reflect.DeepEqual(project.HTTPTarget, run.ProjectHTTPTarget) {
-		return Receipt{}, ErrConflict
+		return nil, ErrConflict
 	}
 	if err = CheckSource(ctx, tx, storage, run.OwnerID, projectID, check); err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
 	finding, err := querystore.New(tx, storage).GetProjectFinding(ctx, run.OwnerID, projectID, check.FindingID)
 	if err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
 	if finding.Revision != check.Revision {
-		return Receipt{}, ErrConflict
+		return nil, ErrConflict
 	}
 	receipt, err := scanReceiptRow(tx.QueryRow(ctx, getProjectReceiptSQL, run.OwnerID, projectID, check.ReceiptID))
 	if err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
 	if receipt.ProjectProposal == nil || !sameCollectionContent(*receipt.ProjectProposal, receipt.Proposal) || len(receipt.ProjectEvidence) != len(receipt.Evidence) || len(receipt.ProjectEvidence) > MaxEvidenceRefs {
-		return Receipt{}, blob.ErrIntegrity
+		return nil, blob.ErrIntegrity
 	}
 	bytes := receipt.ProjectProposal.SizeBytes
 	for i, source := range receipt.ProjectEvidence {
 		if source.Validate() != nil || !sameCollectionContent(source, receipt.Evidence[i]) {
-			return Receipt{}, blob.ErrIntegrity
+			return nil, blob.ErrIntegrity
 		}
 		bytes += source.SizeBytes
 	}
 	if bytes > auditdomain.MaximumExpandedBytes {
-		return Receipt{}, ErrInvalid
+		return nil, ErrInvalid
 	}
-	// Verify the selected receipt against exact retained metadata, in bounded batches.
 	store, _ := artifacts.NewService(storage.Repository(tx)).Project(projectID)
-	sources := append([]contracts.ExactArtifact{*receipt.ProjectProposal}, receipt.ProjectEvidence...)
-	refs := make([]contracts.ArtifactRef, len(sources))
-	for i, source := range sources {
-		refs[i] = source.Ref
+	inputs := map[string]contracts.ExactArtifact{"finding": *receipt.ProjectProposal}
+	for i, source := range receipt.ProjectEvidence {
+		inputs[fmt.Sprintf("finding-evidence-%03d", i+1)] = source
+	}
+	var baseline *contracts.ExactArtifact
+	if check.Baseline != nil {
+		workflow, err := resolved.DecodeResolvedWorkflowSnapshot(run.WorkflowSnapshot)
+		if err != nil {
+			return nil, err
+		}
+		baseline, err = selectCheckBaseline(ctx, store, check, projectID, workflow, inputs)
+		if err != nil {
+			return nil, err
+		}
+	}
+	// Verify every input against exact metadata, including retained baseline evidence.
+	refs := make([]contracts.ArtifactRef, 0, len(inputs))
+	var sources []contracts.ExactArtifact
+	bytes = 0
+	for _, source := range inputs {
+		sources = append(sources, source)
+		refs = append(refs, source.Ref)
+		bytes += source.SizeBytes
+	}
+	if len(inputs) > MaxEvidenceRefs+1 || bytes > auditdomain.MaximumExpandedBytes {
+		return nil, ErrInvalid
 	}
 	actual, err := store.DescribeExact(ctx, refs)
 	if err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
 	for i, source := range sources {
 		if err := source.Verify(actual[i]); err != nil {
-			return Receipt{}, err
+			return nil, err
 		}
 	}
-	data, err := strictjson.Canonical(map[string]any{"schema": auditdomain.FindingSourceHistorySchema, "kind": "validation", "receiptId": check.ReceiptID, "runId": runID, "finding": check, "workflow": json.RawMessage(run.WorkflowSnapshot), "target": run.ProjectHTTPTarget, "proposal": receipt.ProjectProposal, "evidence": receipt.ProjectEvidence})
+	kind := "validation"
+	if baseline != nil {
+		kind = "retest"
+	}
+	data, err := strictjson.Canonical(checkLaunch{Schema: auditdomain.FindingSourceHistorySchema, Kind: kind, ReceiptID: check.ReceiptID, RunID: runID, Finding: check, Workflow: json.RawMessage(run.WorkflowSnapshot), Target: run.ProjectHTTPTarget, Proposal: receipt.ProjectProposal, Evidence: receipt.ProjectEvidence, Baseline: baseline})
 	if err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
 	if len(data) > auditdomain.MaximumCollectionJSONBytes {
-		return Receipt{}, ErrInvalid
+		return nil, ErrInvalid
 	}
 	scope, _ := artifacts.ProjectScope(projectID)
 	_, err = artifacts.NewService(storage.Repository(tx)).CreateFrozen(ctx, scope, contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingSourceHistoryName(check.ReceiptID, "check-launch", runID)}, artifacts.Payload{MediaType: "application/json", Data: data})
 	if err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
 	if err = events.AdvanceFindingHistory(ctx, projectID); err != nil {
-		return Receipt{}, err
+		return nil, err
 	}
-	return receipt, nil
+	return inputs, nil
 }
 
 // RetainCheckRunOutcome freezes the execution outcome before ordinary Run purge.
