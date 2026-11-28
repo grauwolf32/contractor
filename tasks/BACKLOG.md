@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 15 in progress, 43 pending, 13 deferred. 1785 finished: 1766 completed, 19 archived.
+70 open tasks: 14 in progress, 43 pending, 13 deferred. 1786 finished: 1767 completed, 19 archived.
 
 ## In progress
 
@@ -25,7 +25,6 @@ the epics are in [epics.yml](epics.yml).
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
 | [V500-009](v500-009-explicit-late-answer-format.yml) | evals | defect | P1 | Declare late-answer field names and types before judging exact answers |
 | [V500-013](v500-013-compactor-retry-publication-process.yml) | planner-worker | chore | P1 | Verify empty compactor retry through published output on real processes |
-| [V500-014](v500-014-source-backed-validation-pilot.yml) | evals | chore | P1 | Demonstrate source-backed OpenAPI validation and bounded repair on demo |
 
 ## Pending
 
@@ -180,7 +179,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
-| Evaluations (`evals`) | 6 | 26 | 53 | 28 | 59 |
+| Evaluations (`evals`) | 5 | 26 | 53 | 28 | 59 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 2 | 58 | 83 | 43 | 84 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 58 | 16 | 35 |

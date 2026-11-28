@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, yaml, markdown]
 goal: Measure whether existing deterministic domain validation and bounded repair produce the required valid published OpenAPI artifact on a real source workspace.
@@ -51,3 +51,8 @@ tests:
     covers: [A1]
   - command: make lint
     covers: [A1, A3]
+
+progress:
+  accepted_verification: "All10 expected native members executed/scored/released on existing demo,debug4,same GLM model. None4/5pass,repair5/5pass;tokens1285124 versus1746486,allcomplete. ReportedUSD0.0529148440 versus0.1267307490 complete; native verdict regressions under frozen gates.29 actual validate_openapi returns/10validatorStagecalls;no repair/retry/summary activation,explicitly unproven live.755spans,no collector/forwarding gaps.68 offline fixture tests,catalog checks and stable lint passed. Original R6 selections preserved; results/evidence and limitations in research report."
+
+implementation_commit: fd6452ba4b5bf195721f7d7218c39e105b8d1025
