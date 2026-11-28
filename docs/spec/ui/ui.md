@@ -1928,7 +1928,7 @@ producer Run deletion. The existing 390-pixel layout and three themes apply.
 
 ### Finding validation and retest
 
-**UI-R248.** The common Finding History view offers HTTP validation of one
+**UI-R250.** The common Finding History view offers HTTP validation of one
 explicit source and retest of one accepted judgment acknowledgement. Setup
 shows the assertion, current Project target and authentication type, exact
 profile/executor, configured budget and selected material revisions. Retest
