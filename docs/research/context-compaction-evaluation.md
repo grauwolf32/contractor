@@ -76,6 +76,16 @@ spans; в обоих Runtime journal сообщает `flushSettled=true`,
 `flushSucceeded=true`. Четыре incarnation сохранились. Cache usage unavailable,
 отменённый subtotal не является полным расходом.
 
+Позднее обнаружена и исправлена ошибка приватного journal-reader: kernel UUID
+с дефисами не совпадал с32hex `_BOOT_ID` journald. Прежние remote zero-row
+ответы не доказывают отсутствие логов или полный охват remote источника.
+Локальные события двух диагностических Runs, их native usage и фактический
+OTLP остаются действительными. Новая immutable версия reader и новое
+операционное окно дали реальные строки обоих remote units; целевой local2 Run
+дал78correlated events. Это проверка исправленного чтения, а не remote
+inference smoke. Новых model calls для неё нет.
+[Поправка охвата, exact delta и hashes](../../tasks/evidence/v500-019-journal-reader-correction-20261128.json).
+
 Новая bounded journal-диагностика разделяет assembly, recovery, transport,
 decode, usage, close и owned joins; перед fencing сохраняет безопасные
 pending task/frame имена. Она не меняет deadlines, joined cleanup и code70.
