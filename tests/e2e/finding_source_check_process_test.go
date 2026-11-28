@@ -83,6 +83,9 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 	missing := upload("missing-path", "application/zip", auditProgramZip(t, map[string][]byte{"other.py": []byte("pass\n")}))
 	malformed := upload("malformed", "application/zip", []byte("invalid ZIP"))
 	wrongMedia := upload("text", "text/plain", []byte(findingsSource))
+	foreignProject := createProjectResource(t, h.client, h.baseURL)
+	foreignRef := uploadProjectScopeArtifact(t, h.client, h.baseURL, foreignProject.ProjectID, "sources", "foreign", "application/zip", auditProgramZip(t, map[string][]byte{"app.py": []byte(findingsSource)}))
+	foreign := contracts.ArtifactRef{Namespace: foreignRef.Namespace, Name: foreignRef.Name, Revision: foreignRef.Revision}
 	body, _ := json.Marshal(map[string]any{"workflow": "source-findings-review@1", "artifacts": map[string]contracts.ArtifactRef{"source": original}})
 	seedRun := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "source-discovery", body, false)
 	waitForFindingsRun(t, h, seedRun, "succeeded")
@@ -93,7 +96,7 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 	receipt := receipts[0]
 	check := contracts.FindingCheck{FindingID: *receipt.FindingID, ReceiptID: receipt.ReceiptID, Revision: 1, Assertion: receipt.Document.Title, Source: &original}
 	route := "/v1/projects/" + project.ProjectID + "/runs"
-	launch := func(selection contracts.FindingCheck, retest bool, key string, status int) string {
+	launch := func(t *testing.T, selection contracts.FindingCheck, retest bool, key string, status int) string {
 		method := "validation"
 		if retest {
 			method = "retest"
@@ -113,13 +116,15 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 			{"inexact-source", func(v *contracts.FindingCheck) { v.Source.Revision = nil }, 400},
 			{"wrong-media", func(v *contracts.FindingCheck) { v.Source = &wrongMedia }, 400},
 			{"missing-source", func(v *contracts.FindingCheck) { v.Source.Name = "unavailable" }, 404},
+			{"foreign-source", func(v *contracts.FindingCheck) { v.Source = &foreign }, 404},
 			{"stale-finding", func(v *contracts.FindingCheck) { v.Revision++ }, 409},
 			{"foreign-baseline", func(v *contracts.FindingCheck) { v.Baseline = &fixed }, 404},
 		} {
 			selection := check.Clone()
 			test.edit(&selection)
-			launch(selection, selection.Baseline != nil, test.name, test.status)
+			launch(t, selection, selection.Baseline != nil, test.name, test.status)
 		}
+		basicAuditRequest(t, h, http.MethodPost, route, map[string]any{"workflow": "finding-source-validation@1", "findingCheck": check, "parameters": map[string]string{"target": "http://other.invalid"}}, "source-target-override", 0, http.StatusBadRequest)
 	})
 	var httpRun, httpBaseline, baselineRun string
 	if discovery {
@@ -135,9 +140,9 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 		httpBaseline = httpRef.Name
 		mixed := check.Clone()
 		mixed.Baseline = &httpRef
-		launch(mixed, true, "http-is-not-source-baseline", http.StatusBadRequest)
+		launch(t, mixed, true, "http-is-not-source-baseline", http.StatusBadRequest)
 		project = updateProjectTarget(t, h.client, h.baseURL, project.ProjectID, project.Revision, nil, http.StatusOK)
-		baselineRun = launch(check, false, "source-validation", http.StatusAccepted)
+		baselineRun = launch(t, check, false, "source-validation", http.StatusAccepted)
 		waitForFindingsRun(t, h, baselineRun, "succeeded")
 		baseline := findingRetestResult(t, h, project.ProjectID, check.ReceiptID, baselineRun, "supported")
 		assertFindingSourceProof(t, h, project.ProjectID, baseline, original, findingsSource)
@@ -159,7 +164,7 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 			} else if outcome == "malformed" {
 				selection.Source = &malformed
 			}
-			run := launch(selection, true, "source-"+outcome, http.StatusAccepted)
+			run := launch(t, selection, true, "source-"+outcome, http.StatusAccepted)
 			if outcome == "cancelled" {
 				select {
 				case <-accepted:
@@ -188,12 +193,12 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 				t.Fatal("source check created another Finding")
 			}
 			if outcome == "supported" {
-				replay := launch(selection, true, "source-"+outcome, http.StatusAccepted)
+				replay := launch(t, selection, true, "source-"+outcome, http.StatusAccepted)
 				if replay != run {
 					t.Fatal("replay re-executed the source check")
 				}
 				selection.Source = &fixed
-				launch(selection, true, "source-"+outcome, http.StatusConflict)
+				launch(t, selection, true, "source-"+outcome, http.StatusConflict)
 			}
 			deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, run)
 			if outcome == "refuted" || outcome == "supported" || outcome == "inconclusive" {
@@ -214,7 +219,7 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 			t.Fatalf("remove discovery provenance: %v %v", deleted, err)
 		}
 		check.Baseline = &receipt.ProjectProposal.Ref
-		launch(check, true, "missing-discovery-provenance", http.StatusBadRequest)
+		launch(t, check, true, "missing-discovery-provenance", http.StatusBadRequest)
 	} else {
 		if stats, _ := download(t, h.client, target+"/stats"); strings.TrimSpace(string(stats)) != "2" {
 			t.Fatalf("source analysis sent target traffic: %s", stats)
