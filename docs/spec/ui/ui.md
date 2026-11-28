@@ -1924,3 +1924,32 @@ after a stale traversal. A saved prior result uses the owner-provided exact
 result key and revision from ACT-R20; it never falls back to the current Task
 result. Retained model conclusions and system records remain readable after
 producer Run deletion. The existing 390-pixel layout and three themes apply.
+
+
+### Finding validation and retest
+
+**UI-R248.** The common Finding History view offers HTTP validation of one
+explicit source and retest of one accepted judgment acknowledgement. Setup
+shows the assertion, current Project target and authentication type, exact
+profile/executor, configured budget and selected material revisions. Retest
+keeps the baseline assertion and displays its reported conditions. Deployment,
+source and role mapping remain unverified unless established by evidence;
+historical sessions are never installed. Server admission owns eligibility and
+pins the current configuration. Unsupported profiles, missing materials and
+stale Finding revisions remain explicit. A deliberately refreshed selection
+requires another explicit launch; an unconfirmed launch retains its identical
+body and ordinary Run idempotency key across dialog and section changes.
+
+**UI-R249.** Source/history readers follow bounded pages, including empty
+continuation pages. Exact record bodies, result comparison and HTTP capture
+previews load on demand through ordinary Project Artifact reads. Only an
+acknowledged common result belonging to the selected Finding/source supplies a
+conclusion. Execution status, model conclusion and analyst assessment are
+separate; a refutation reads **Not reproduced under tested conditions** and
+never implies remediation. Accepted evidence and conclusions remain readable
+independently of failed, cancelled or deleted producer Runs. A retest comparison
+reads its exact baseline and selected result without recursive ancestry.
+Existing Run queries own polling/backoff and cancellation truth; an observed
+terminal transition refreshes the Finding and selected source history. Closing
+an evidence disclosure or navigating away aborts its dependent reads, without
+cancelling backend work. Technical references stay under Technical details.

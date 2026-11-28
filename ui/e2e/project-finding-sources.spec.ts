@@ -5,6 +5,10 @@ import {
   findingSourcePreview,
   project,
 } from "../src/test/builders";
+import {
+  findingCheckPolicy,
+  findingCheckWorkflow,
+} from "../src/test/finding-check-fixtures";
 import { ownerListResponse } from "../src/test/owner-lists";
 import {
   fulfillJSON,
@@ -59,13 +63,23 @@ for (const width of [390, 1440]) {
         { description: "Independent result from the second check" },
       );
       const data = {
-        projects: [project(current.projectId)],
+        projects: [
+          project(current.projectId, {
+            httpTarget: { url: "https://target.test/" },
+          }),
+        ],
         audits: [],
         findings: [current],
       };
       const reads: string[] = [];
       await mockAPI(page, async (route, request, url) => {
         expect(request.method()).toBe("GET");
+        if (url.pathname === "/v1/workflows/finding-http-validation/versions/1")
+          return fulfillJSON(route, findingCheckWorkflow());
+        if (
+          url.pathname === "/v1/configurations/model-policies/worker/versions/1"
+        )
+          return fulfillJSON(route, findingCheckPolicy);
         const owner = ownerListResponse(url, data);
         if (owner !== undefined) return fulfillJSON(route, await owner.json());
         if (url.pathname === "/v1/projects")
@@ -146,6 +160,27 @@ for (const width of [390, 1440]) {
         sources.getByRole("region", { name: "Your decision" }),
       ).toHaveCount(0);
       expect(reads).toHaveLength(2);
+      const launch = sources.getByRole("button", {
+        name: "Validate on target",
+        exact: true,
+      });
+      await launch.focus();
+      await page.keyboard.press("Enter");
+      const dialog = page.getByRole("dialog");
+      await expect(
+        dialog.getByRole("button", { name: "Start validation", exact: true }),
+      ).toBeEnabled();
+      await expect(dialog).toContainText("https://target.test/");
+      await expect(dialog).toContainText("12 model calls");
+      expect(
+        await dialog.evaluate(
+          (element) => element.scrollWidth <= element.clientWidth,
+        ),
+      ).toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(launch).toBeFocused();
+
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

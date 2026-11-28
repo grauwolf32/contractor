@@ -58,16 +58,16 @@ export function FindingEvidenceFile({
   );
 }
 
-function EvidenceFile({
+export function EvidenceFile({
   evidence,
   scope,
   label,
   caption,
-  snippet,
+  snippet = false,
 }: {
   evidence: Evidence;
   scope: ArtifactArchiveScope | undefined;
-  snippet: boolean;
+  snippet?: boolean;
   label: string;
   caption?: string | undefined;
 }) {
@@ -209,7 +209,7 @@ function AvailableEvidence({
               compact={snippet && inline}
               archiveScope={scope}
               metadata={data}
-              loadPreview={() => client.preview(data)}
+              loadPreview={(signal) => client.preview(data, signal)}
               loadOnMountKey={
                 snippet && !explicit && !inline
                   ? undefined

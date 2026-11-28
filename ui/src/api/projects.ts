@@ -220,10 +220,12 @@ export async function listProjects(
 export async function getProject(
   api: PublicAPI,
   projectId: string,
+  signal?: AbortSignal,
 ): Promise<Project> {
   requireProjectID(projectId);
   const result = await api.request((client) =>
     client.GET("/v1/projects/{projectId}", {
+      ...(signal === undefined ? {} : { signal }),
       params: { path: { projectId } },
     }),
   );

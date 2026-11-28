@@ -32,7 +32,7 @@ export function ArtifactPreviewPanel({
 }: {
   archiveScope?: ArtifactArchiveScope | undefined;
   metadata: ArtifactMetadata;
-  loadPreview: () => Promise<string>;
+  loadPreview: (signal?: AbortSignal) => Promise<string>;
   loadOnMountKey?: readonly unknown[] | undefined;
   unavailableCopy: string;
   /** Inline retained snippets keep their existing file toolbar; errors still offer Retry. */
@@ -67,18 +67,18 @@ function TextArtifactPreviewPanel({
   compact = false,
 }: {
   metadata: ArtifactMetadata;
-  loadPreview: () => Promise<string>;
+  loadPreview: (signal?: AbortSignal) => Promise<string>;
   loadOnMountKey?: readonly unknown[] | undefined;
   unavailableCopy: string;
   titleAs: "h2" | "h3";
   compact?: boolean | undefined;
 }) {
   const headingId = useId();
-  const manualPreview = useMutation({ mutationFn: loadPreview });
+  const manualPreview = useMutation({ mutationFn: () => loadPreview() });
   const canPreview = canPreviewArtifact(metadata);
   const automaticPreview = useQuery({
     queryKey: loadOnMountKey ?? ["artifact-preview", "manual"],
-    queryFn: loadPreview,
+    queryFn: ({ signal }) => loadPreview(signal),
     enabled: loadOnMountKey !== undefined && canPreview,
   });
   const automatic = loadOnMountKey !== undefined;

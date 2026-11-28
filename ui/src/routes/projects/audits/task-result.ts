@@ -1,33 +1,7 @@
-import { dereference, validate, type Schema } from "@cfworker/json-schema";
-import auditSchema from "../../../../../api/audit/v1/contract.schema.json";
-import materialSchema from "../../../../../api/v1alpha1/material-set.schema.json";
-import commonSchema from "../../../../../api/v1alpha1/common.schema.json";
+import { readCheckResult } from "../../../modules/checks/results";
 import type { ResearchTask } from "../../../modules/checks/research";
 
-const lookup = dereference(commonSchema as Schema);
-dereference(materialSchema as Schema, lookup);
-dereference(auditSchema as Schema, lookup);
-
-/** A display projection validated against the owning shared document schema. */
-interface ScopedTaskResult {
-  author: "model";
-  verdict?: "supported" | "refuted" | "inconclusive";
-  rationale: string;
-  tested_conditions: string[];
-  limitations: string[];
-  evidence: unknown[];
-  origin: {
-    audit_id: string;
-    task_id: string;
-    run_id: string;
-    hypothesis?: { id: string; revision: number };
-  };
-}
-
-export function scopedTaskResult(
-  text: string,
-  task: ResearchTask,
-): ScopedTaskResult | undefined {
+export function scopedTaskResult(text: string, task: ResearchTask) {
   let value: unknown;
   try {
     value = JSON.parse(text);
@@ -41,21 +15,9 @@ export function scopedTaskResult(
     value.schema !== "contractor.audit.result.v1"
   )
     return undefined;
-  if (
-    !validate(
-      value,
-      { $ref: `${auditSchema.$id}#/$defs/result` },
-      "2020-12",
-      lookup,
-      true,
-    ).valid
-  )
-    throw new Error(
-      "The saved check result violates its shared document contract",
-    );
-  const items = (
-    value as unknown as { items: ScopedTaskResult[] }
-  ).items.filter((item) => item.origin.task_id === task.document.task_id);
+  const items = readCheckResult(text).filter(
+    (item) => item.origin.task_id === task.document.task_id,
+  );
   const item = items[0];
   const expected = task.document.hypothesis;
   if (

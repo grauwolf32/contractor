@@ -46,9 +46,10 @@ The service exposes an authenticated HTTP route and calls the inventory service.
 )
 
 type modelGateway struct {
-	server       *httptest.Server
-	token        string
-	managedEvals bool
+	server             *httptest.Server
+	token              string
+	managedEvals       bool
+	findingTargetFixed bool
 
 	mu              sync.Mutex
 	domainStages    []gatewayStage
@@ -105,6 +106,7 @@ func newModelGateway(token string) *modelGateway {
 		releaseWorker:   make(chan struct{}),
 	}
 	gateway.server = httptest.NewServer(http.HandlerFunc(gateway.serveHTTP))
+	gateway.domainStages = append(gateway.domainStages, findingCheckStage(gateway.server.URL, false), findingCheckStage(gateway.server.URL, true))
 	return gateway
 }
 
@@ -124,6 +126,9 @@ func (g *modelGateway) snapshot() (calls, completedStages int, failures []string
 }
 
 func (g *modelGateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
+	if g.findingTarget(w, r) {
+		return
+	}
 	if r.Method != http.MethodPost || !strings.HasSuffix(r.URL.Path, "/chat/completions") {
 		g.writeFailure(w, http.StatusNotFound, "unsupported model Gateway endpoint")
 		return
@@ -639,7 +644,7 @@ func expectedResultFinalizerCandidate(result string) bool {
 		"Project inventory published",
 		"OpenAPI candidate built and validated",
 		"OpenAPI candidate is clean",
-		"Source observation recorded":
+		"Source observation recorded", "Finding check recorded":
 		return true
 	default:
 		return false

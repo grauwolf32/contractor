@@ -170,10 +170,14 @@ export async function listRuns(
 export async function getRun(
   api: PublicAPI,
   runId: string,
+  signal?: AbortSignal,
 ): Promise<RunStatus> {
   requireRunID(runId);
   const result = await api.request((client) =>
-    client.GET("/v1/runs/{runId}", { params: { path: { runId } } }),
+    client.GET("/v1/runs/{runId}", {
+      ...(signal === undefined ? {} : { signal }),
+      params: { path: { runId } },
+    }),
   );
   const run = requireData(result);
   if (
@@ -420,22 +424,24 @@ export async function downloadRunArtifact(
   api: PublicAPI,
   runId: string,
   metadata: ArtifactMetadata,
+  signal?: AbortSignal,
 ): Promise<DownloadedArtifact> {
   const path = `${runArtifactPath(
     runId,
     metadata.artifact.namespace,
     metadata.artifact.name,
   )}${exactRevisionQuery(metadata.artifact.revision)}`;
-  return downloadExactArtifact(api, metadata, path);
+  return downloadExactArtifact(api, metadata, path, signal);
 }
 
 export async function previewRunArtifact(
   api: PublicAPI,
   runId: string,
   metadata: ArtifactMetadata,
+  signal?: AbortSignal,
 ): Promise<string> {
   return previewExactArtifact(metadata, () =>
-    downloadRunArtifact(api, runId, metadata),
+    downloadRunArtifact(api, runId, metadata, signal),
   );
 }
 

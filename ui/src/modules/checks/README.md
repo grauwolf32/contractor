@@ -11,6 +11,8 @@ catalog. It contains no page components or router hooks.
 - `research.ts`: exact Program, Task, hypothesis and material queries. Cursors,
   selected hypotheses and enablement are explicit inputs. Preserve 50-row page
   limits, malformed continuation rejection, request signals and terminal reads.
+- `results.ts`: shared-schema reader for Server-assembled Task and Finding
+  results; each consumer checks its own trusted scope and identity.
 - `progress.ts`, `labels.ts`, `time-limit.ts`, `stop-reason.ts`: pure projections
   of the Server's facts. They do not invent a security verdict or missing data.
 - `links.ts`, `list-filter.ts`: pure link/filter helpers receiving values from
