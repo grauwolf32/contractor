@@ -3,6 +3,7 @@ package auditdomain
 import (
 	"crypto/sha256"
 	"encoding/base64"
+	"strings"
 )
 
 const FindingSourceHistorySchema = "contractor.finding.source-history.v1"
@@ -19,4 +20,13 @@ func FindingSourceHistoryPrefix(receiptID string) string {
 func FindingSourceHistoryName(receiptID, kind, recordID string) string {
 	digest := sha256.Sum256([]byte(recordID))
 	return FindingSourceHistoryPrefix(receiptID) + kind + "." + base64.RawURLEncoding.EncodeToString(digest[:])
+}
+
+// FindingCheckHistoryPrefix bounds a single Run's acknowledged check records.
+func FindingCheckHistoryPrefix(receiptID, runID string) string {
+	return FindingSourceHistoryPrefix(receiptID) + "check-" + strings.TrimPrefix(DigestBytes([]byte(runID)), "sha256:")[:33] + "."
+}
+
+func FindingCheckHistoryName(receiptID, runID, key string) string {
+	return FindingCheckHistoryPrefix(receiptID, runID) + strings.TrimPrefix(DigestBytes([]byte(key)), "sha256:")[:40]
 }
