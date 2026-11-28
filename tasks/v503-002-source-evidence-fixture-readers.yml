@@ -1,0 +1,58 @@
+schema_version: "1.0"
+id: V503-002
+title: "Declare the shared source-evidence fixture readers"
+milestone: release-gate-2026-10
+epic: quality
+kind: chore
+introduced_by: V497-005
+priority: P1
+status: in_progress
+depends_on: []
+languages: [json, python]
+goal: "Full lint recognizes the shared source-evidence fixture without weakening its reader gate."
+context:
+  authority: >-
+    User request 2026-11-29 authorizes repairing lint errors before merging
+    codex/eval-finalize-20261129 into main with --no-ff. The final combined
+    gate exposed this new blocker after adopting concurrent main commit
+    97e0ae8a24ca35f1c003711a7d7ae5f297791bf8.
+  finding: >-
+    Commit 21687294f for V497-005 added
+    api/testdata/finding-source-evidence.json and its Runtime and UI
+    readers but omitted its api/testdata/readers.json entry. The existing
+    test_repository_ui_imports_are_declared regression fails on that fixture.
+  boundary: >-
+    The existing manifest owns shared fixture reader declarations. Register
+    the concrete readers and give the existing Runtime reader its required
+    test_shared_ prefix; do not modify the fixture, assertions, gate,
+    production contracts or the separate V497-005 acceptance status.
+  validation_blockers: >-
+    The manifest/source checks, all 40 Runtime source-module tests and full
+    lint pass. The required wire gate was run: all 1643 selected Runtime cases
+    pass, with 493 passing Go shared tests and one explicitly disabled heavy-I/O
+    fixture. Its separate existing Go source-judgment failure reproduces on its
+    own and is tracked in V503-003. Keep this task in progress until that listed
+    command passes; do not accept V497-005 or suppress its source regression.
+scope:
+  in:
+    - "Declare the existing source-evidence readers and select its Runtime reader through the established shared-test prefix."
+    - "Run the existing manifest regression, source guard and full lint without exclusions."
+  out:
+    - "Production behavior, new tests, new API fields and acceptance of V497-005."
+acceptance_criteria:
+  - id: A1
+    text: "The existing manifest test detects the missing entry before the fix and passes after registration."
+  - id: A2
+    text: "The shared fixture source gate and full make lint pass without exceptions or suppressed assertions."
+tests:
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p test_shared_fixture_gate.py"
+    covers: [A1]
+  - command: python3 scripts/shared_fixture_gate.py --sources-only
+    covers: [A2]
+  - command: "cd runtime && uv run pytest tests/test_source_analysis_toolset.py"
+    covers: [A1, A2]
+  - command: "CONTRACTOR_TEST_DATABASE_URL=<owned-disposable-db> make test-wire-cross-language"
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2]
+implementation_commit: 86eed80decb0da4bd5105cf7678ca720130fccf7

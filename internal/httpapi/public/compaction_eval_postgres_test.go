@@ -65,20 +65,28 @@ func TestSharedCompactionEvalHarnessSelectsExactRecordsOverHTTPAndReplaysLostRep
 	before := h.get(t, e.ID)
 	var mu sync.Mutex
 	var requests []string
+	var finalizeRequests []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "POST" || r.URL.Path != base+"/selections" {
+		if r.Method != "POST" || (r.URL.Path != base+"/selections" && r.URL.Path != base+"/commands") {
 			h.handler.ServeHTTP(w, r)
 			return
 		}
 		mu.Lock()
-		requests = append(requests, r.Header.Get("Idempotency-Key")+" "+r.Header.Get("If-Match"))
-		first := len(requests) == 1
+		key := r.Header.Get("Idempotency-Key") + " " + r.Header.Get("If-Match")
+		first, status := false, http.StatusCreated
+		if r.URL.Path == base+"/commands" {
+			finalizeRequests = append(finalizeRequests, key)
+			first, status = len(finalizeRequests) == 1, http.StatusAccepted
+		} else {
+			requests = append(requests, key)
+			first = len(requests) == 1
+		}
 		mu.Unlock()
 		if first {
 			recorder := httptest.NewRecorder()
 			h.handler.ServeHTTP(recorder, r)
-			if recorder.Code != http.StatusCreated {
-				t.Errorf("selection failed before lost acknowledgement: %d", recorder.Code)
+			if recorder.Code != status {
+				t.Errorf("mutation failed before lost acknowledgement: %d", recorder.Code)
 			}
 			connection, _, err := w.(http.Hijacker).Hijack()
 			if err == nil {
@@ -100,6 +108,9 @@ p=json.load(sys.stdin)
 c=h.Client(p["api"],p["token"])
 h.select_records(c,p["member"],p["result"],p["assessment"])
 h.select_records(c,p["member"],p["result"],p["assessment"],selected={"resultSha256":p["result"],"assessmentSha256":p["assessment"]})
+experiment={"id":p["member"]["experimentId"],"planSha256":p["member"]["planSha256"]}
+h.finalize_experiment(c,experiment)
+h.finalize_experiment(c,experiment)
 `
 	input, err := json.Marshal(map[string]any{"api": server.URL, "token": testBearerToken, "member": map[string]string{"memberId": memberID, "experimentId": e.ID, "planSha256": *e.PlanSHA256}, "result": resultSHA, "assessment": assessmentSHA})
 	if err != nil {
@@ -116,6 +127,9 @@ h.select_records(c,p["member"],p["result"],p["assessment"],selected={"resultSha2
 	if len(requests) != 2 || requests[0] != requests[1] {
 		t.Errorf("ambiguous selection did not replay exact key/CAS: %v", requests)
 	}
+	if len(finalizeRequests) != 2 || finalizeRequests[0] != finalizeRequests[1] {
+		t.Errorf("ambiguous finalization did not replay exact key/CAS: %v", finalizeRequests)
+	}
 	mu.Unlock()
 	selected, err := store.Selected(t.Context(), "user-1", e.ID, memberID)
 	if err != nil || selected == nil || selected.Revision != 1 || selected.ResultSHA256 != resultSHA || selected.AssessmentSHA256 == nil || *selected.AssessmentSHA256 != assessmentSHA {
@@ -125,6 +139,9 @@ h.select_records(c,p["member"],p["result"],p["assessment"],selected={"resultSha2
 	h.request(t, "POST", base+"/selections", stale, "stale-selection", strconv.Quote(strconv.FormatInt(before.Revision, 10)), 412)
 	h.tick(t)
 	current := h.get(t, e.ID)
+	if current.State != evaldomain.StateFinished {
+		t.Fatalf("external producer did not finish after finalization: %s", current.State)
+	}
 	var summary evaldomain.Summary
 	if err := json.Unmarshal(current.Summary, &summary); err != nil {
 		t.Fatal(err)

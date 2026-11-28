@@ -223,6 +223,8 @@ class FakeAPI:
         self.timeout = False
         self.unverified_pins = False
         self.rows = {}
+        self.states = {e["id"]: "running" for e in manifest["experiments"]}
+        self.revisions = dict.fromkeys(self.states, 1)
         self.workflows = {
             r["path"]: published_workflow(r["path"].split("/")[3])
             for r in manifest["resources"]
@@ -239,7 +241,7 @@ class FakeAPI:
                         "eligibility": "eligible",
                         "bindingSha256": "sha256:" + "2" * 64,
                     },
-                    "execution": None,
+                    "execution": {"ref": None, "state": "not_submitted"},
                     "usage": None,
                 }
                 for r in rows
@@ -256,16 +258,29 @@ class FakeAPI:
         if method == "GET" and path.startswith("/v1/runs/"):
             return {"deletable": True, "outputs": {}, "attempts": []}
         if path.endswith("/commands"):
-            self.cancelled = True
-            for rows in self.rows.values():
-                for row in rows:
-                    if row["execution"]:
+            identity = path.split("/")[3]
+            if kwargs.get("revision") != self.revisions[identity]:
+                raise h.Rejected("API rejected request: 412")
+            if body["kind"] == "finalize":
+                if any(
+                    row["execution"]["state"] not in h.TERMINAL | {"not_submitted"}
+                    for row in self.rows[identity]
+                ):
+                    raise AssertionError("finalization preceded execution settlement")
+                self.states[identity] = "finished"
+            else:
+                self.cancelled = True
+                self.states[identity] = "cancelled"
+                for row in self.rows[identity]:
+                    if row["execution"]["state"] not in h.TERMINAL | {"not_submitted"}:
                         row["execution"]["state"] = "cancelled"
+            self.revisions[identity] += 1
             return {}
         if path.endswith("/submissions"):
             member = path.split("/")[-2]
             self.submissions.setdefault(
-                member, {"state": "accepted", "execution": {"kind": "run", "id": "run-1"}}
+                member,
+                {"state": "accepted", "execution": {"kind": "run", "id": "run-1"}},
             )
             for rows in self.rows.values():
                 for row in rows:
@@ -288,11 +303,14 @@ class FakeAPI:
                 "planSha256": experiment["planSha256"],
                 "setup": setup(experiment["variants"]),
                 "experimentId": experiment["id"],
-                "summary": {"conclusion": "inconclusive", "counts": {"fixture": {"expected": 30}}},
+                "summary": {
+                    "conclusion": "inconclusive",
+                    "counts": {"fixture": {"expected": 30}},
+                },
                 "freshness": "current",
                 "viewSnapshot": "view-1",
-                "state": "running",
-                "revision": 1,
+                "state": self.states[experiment["id"]],
+                "revision": self.revisions[experiment["id"]],
             }
         raise AssertionError("unexpected fake API operation")
 
@@ -663,7 +681,7 @@ class HarnessTests(unittest.TestCase):
             call.assert_not_called()
 
     def test_comparisons_wait_for_publication_and_stop_at_deadline(self):
-        for settle in (True, False):
+        for settle, active in ((True, False), (False, False), (True, True), (False, True)):
             manifest = complete_manifest()
             api = FakeAPI(manifest)
             tick, reads = [0], []
@@ -675,7 +693,8 @@ class HarnessTests(unittest.TestCase):
                 reads.append(experiment)
                 return {
                     "experimentId": experiment,
-                    "freshness": "current" if settle and tick[0] >= 2 else "stale",
+                    "state": "finished" if not active or settle and tick[0] >= 2 else "settling",
+                    "freshness": "current" if active or settle and tick[0] >= 2 else "stale",
                     "summary": {"conclusion": "pass"},
                 }
 
@@ -704,7 +723,7 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(len(result["comparisons"]), 4)
             self.assertGreater(len(reads), 4)
             self.assertEqual(
-                result["comparisons"][0]["freshness"], "current" if settle else "stale"
+                result["comparisons"][0]["freshness"], "current" if active or settle else "stale"
             )
 
     def test_lost_submission_response_replays_exact_existing_receipt(self):
@@ -738,6 +757,94 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(sum(row["state"] == "not_submitted" for row in result["members"]), 119)
         self.assertFalse(h.measurement_complete(result))
         self.assertEqual(result["comparisons"][0]["summary"]["counts"]["fixture"]["expected"], 30)
+        self.assertTrue(all(c["state"] == "finished" for c in result["comparisons"]))
+        self.assertEqual(
+            sum(
+                c[2] == {"kind": "finalize", "planSha256": e["planSha256"]}
+                for c in api.calls
+                for e in manifest["experiments"]
+                if c[0] == "POST"
+            ),
+            4,
+        )
+
+    def test_normal_campaign_finalizes_only_after_all_submissions_settle(self):
+        manifest = complete_manifest()
+        manifest["budgets"].update(maxCalls=1000, maxTokens=100000, maxToolCalls=1000)
+        api = FakeAPI(manifest)
+        with patch.object(
+            h,
+            "collect_member",
+            side_effect=lambda _client, member, *_args: {
+                **member,
+                "state": "succeeded",
+                "calls": 1,
+                "tokens": 1,
+                "toolCalls": 1,
+            },
+        ):
+            result = h.live(manifest, api, observer="unused", clock=lambda: 0, pause=lambda _: None)
+        self.assertEqual(len(api.submissions), 120)
+        self.assertTrue(all(c["state"] == "finished" for c in result["comparisons"]))
+        first_finalize = next(
+            i for i, c in enumerate(api.calls) if c[2] and c[2].get("kind") == "finalize"
+        )
+        self.assertFalse(any(c[1].endswith("/submissions") for c in api.calls[first_finalize:]))
+
+    def test_finalize_replays_identical_cas_and_surfaces_permanent_failure(self):
+        experiment = complete_manifest()["experiments"][0]
+        api = h.Client("http://127.0.0.1", "unused")
+        current = {
+            "state": "running",
+            "controlMode": "external",
+            "revision": 7,
+            "planSha256": experiment["planSha256"],
+        }
+        with patch.object(api, "pages", return_value=[]):
+            for failure in (TimeoutError(), ConnectionError()):
+                with patch.object(api, "request", side_effect=[current, failure, {}]) as call:
+                    h.finalize_experiment(api, experiment)
+                    self.assertEqual(call.call_args_list[1], call.call_args_list[2])
+                    self.assertEqual(call.call_args.kwargs["revision"], 7)
+            with patch.object(api, "request", side_effect=[current, h.Rejected("412")]) as call:
+                with self.assertRaises(h.Rejected):
+                    h.finalize_experiment(api, experiment)
+                self.assertEqual(call.call_count, 2)
+
+    def test_finalize_checks_pins_active_work_and_existing_lifecycle(self):
+        for state in ("settling", "cancelling", "finished", "cancelled"):
+            api = FakeAPI(complete_manifest())
+            experiment = api.manifest["experiments"][0]
+            api.states[experiment["id"]] = state
+            h.finalize_experiment(api, experiment)
+            self.assertTrue(all(call[0] == "GET" for call in api.calls))
+        api = FakeAPI(complete_manifest())
+        experiment = api.manifest["experiments"][0]
+        for state, ref in (("running", None), ("unknown", None), ("not_submitted", {"id": "run-1"})):
+            api.rows[experiment["id"]][0]["execution"] = {"state": state, "ref": ref}
+            with self.assertRaisesRegex(h.Rejected, "accepted execution"):
+                h.finalize_experiment(api, experiment)
+        for field, value in (("planSha256", "changed"), ("controlMode", "server")):
+            current = api.request("GET", "/v1/eval-experiments/" + experiment["id"])
+            current[field] = value
+            with patch.object(api, "request", return_value=current):
+                with self.assertRaises(h.Rejected):
+                    h.finalize_experiment(api, experiment)
+
+    def test_unresolved_cleanup_keeps_finalization_fenced(self):
+        api = FakeAPI(complete_manifest())
+        api.timeout = True
+        tick = [0]
+
+        def pause(seconds):
+            tick[0] += seconds
+
+        with patch.object(h, "cancel_and_join", side_effect=TimeoutError()):
+            result = h.live(
+                api.manifest, api, observer="unused", clock=lambda: tick[0], pause=pause
+            )
+        self.assertFalse(any(c[0] == "POST" and c[1].endswith("/commands") for c in api.calls))
+        self.assertFalse(h.measurement_complete(result))
 
     def test_member_timeout_cancels_and_joins_without_resetting_fixture(self):
         manifest = complete_manifest()
@@ -936,11 +1043,11 @@ class HarnessTests(unittest.TestCase):
 
     def test_missing_usage_stops_dispatch_without_dropping_expected_failures(self):
         manifest = complete_manifest()
-        api = FakeAPI(manifest)
         # These are registered, server-owned eligibility outcomes.
-        api.rows["experiment-0"][0]["member"]["eligibility"] = "unsupported"
-        api.rows["experiment-0"][1]["member"]["eligibility"] = "blocked"
         for state in ("failed", "cancelled", "timed_out"):
+            api = FakeAPI(manifest)
+            api.rows["experiment-0"][0]["member"]["eligibility"] = "unsupported"
+            api.rows["experiment-0"][1]["member"]["eligibility"] = "blocked"
             records = []
 
             def collected(_client, member, *_args, state=state):
@@ -1035,6 +1142,7 @@ class HarnessTests(unittest.TestCase):
             ],
             "comparisons": [
                 {
+                    "state": "finished",
                     "freshness": "current",
                     "summary": {
                         "conclusion": "regressions",
@@ -1057,6 +1165,8 @@ class HarnessTests(unittest.TestCase):
             lambda r: r["members"][1].update(state="running"),
             lambda r: r["members"][1].update(state="timed_out"),
             lambda r: r.update(comparisons=[]),
+            lambda r: r["comparisons"][0].update(state="running"),
+            lambda r: r["comparisons"][0].update(state="settling"),
             lambda r: r["comparisons"][0].update(freshness="stale"),
             lambda r: r["comparisons"][0].update(summary=None),
             lambda r: r["comparisons"][0]["summary"].update(counts={}),
@@ -1108,6 +1218,7 @@ class HarnessTests(unittest.TestCase):
                 "comparisons": [
                     {
                         "experimentId": e["id"],
+                        "state": "finished",
                         "freshness": "current",
                         "summary": {
                             "conclusion": "regressions",
