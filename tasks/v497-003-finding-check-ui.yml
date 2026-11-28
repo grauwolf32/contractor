@@ -45,7 +45,7 @@ context:
     - docs/spec/findings/findings.md#FND-R213
     - docs/spec/findings/findings.md#FND-R216
     - docs/spec/ui/ui.md
-    - docs/spec/ui/ui.md#UI-R248
+    - docs/spec/ui/ui.md#UI-R250
     - docs/spec/ui/ui.md#UI-R249
     - docs/spec/ui/journeys.md
     - docs/spec/ui/journeys.md#UIJ-R121
