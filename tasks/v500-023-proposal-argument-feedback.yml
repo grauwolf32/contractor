@@ -5,9 +5,9 @@ milestone: eval-maintenance-2026-10
 epic: audits
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V500-021]
-languages: [python, markdown]
+languages: [python, markdown, html]
 goal: A hypothesis generator can correct a malformed proposal argument after one safe field/type diagnostic rather than repeating an opaque rejection.
 demonstration: Submit a wrong hypothesis scope or work root through the real Runtime tool, observe a bounded Runtime-authored repair hint with no effect, then correct and save through the unchanged Artifact CAS path.
 context:
@@ -19,7 +19,7 @@ context:
     - docs/spec/tools/toolsets.md#TLS-R42
     - docs/spec/audits/hypotheses.md#HG-R7
     - docs/spec/audits/common-contract.md
-  boundary: The proposal adapter owns its accepted encoded JSON arguments and repair hints. Reuse strict_json_loads, decode_audit_document, ToolInputError/ToolResultDiagnostic and common argument_details. Server authority, exact selection, batch intake and Artifact receipts remain unchanged. Do not duplicate the schema validator or introduce a generic validation framework.
+  boundary: The proposal adapter owns its accepted encoded JSON arguments and repair hints. Reuse strict_json_loads, decode_audit_document, ToolInputError/ToolResultDiagnostic and common argument_details. Preserve already-classified safe ToolInputError guidance from the selected-version owner; unclassified schema/content/authority errors stay generic. Server authority, exact selection, batch intake and Artifact receipts remain unchanged. Do not duplicate the schema validator or introduce a generic validation framework.
 scope:
   in:
     - Accurate encoded-object, required scope mapping, work-array and selected-handle declaration.
@@ -52,9 +52,23 @@ acceptance_criteria:
   - id: A2
     text: Supplied aliases, values, secrets, malformed JSON/parser messages and unknown fields cannot enter diagnostic text/details; existing authority/cumulative-selection rejection remains strict.
   - id: A3
-    text: Declaration matches accepted argument representation; full touched Runtime suites and lint pass. Demo capability is exercised by the separate immutable candidate pilot.
+    text: Declaration matches accepted argument representation; full touched Runtime suites and lint pass. Live comparison belongs to the separate immutable candidate pilot and is not an acceptance dependency.
 tests:
   - command: make test-runtime
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+
+progress:
+  result: >-
+    Shared schema remains the sole accepting validator. At most128direct errors
+    from its proposals branch project one safe field/type detail, with fixed
+    placeholders for supplied map keys and no raw parser/schema text. Existing
+    classified safe selector-owner errors retain their guidance; unclassified
+    errors remain generic. Callable regression proves one failed call/no writes,
+    redaction, corrected exact CAS save and existing cumulative/role conflicts.
+    Unfixed44caa Runtime fails that regression as expected. Full Runtime6846passed/
+    136declaredskips, compaction623selectedcases and both report verifiers pass;
+    full lint passes after generated graph and Ruff corrections. No DB created
+    and no new PostgreSQL or live-model claim. Demo rollout belongs V500-024.
+  evidence: tasks/evidence/v500-023-proposal-argument-feedback-20261129.json

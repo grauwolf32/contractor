@@ -1,0 +1,73 @@
+{
+  "task": "V500-023",
+  "boundary": "Runtime proposal adapter; existing strict schema and Artifact CAS, existing ToolInputError/ToolResultDiagnostic and common argument_details; no acceptance relaxation, wire/API/migration/model/finalizer change",
+  "diagnosticExamples": [
+    {
+      "field": "hypotheses_json[<name>].scope",
+      "expected_type": "object",
+      "actual_type": "string"
+    },
+    {
+      "field": "work_json",
+      "expected_type": "array",
+      "actual_type": "object"
+    }
+  ],
+  "verification": {
+    "focusedCases": 58,
+    "negativeBaseline": "44caa63a6: original Runtime code fails the new missing field-hint assertion; expected pytest failure confirmed",
+    "runtimePassed": 6846,
+    "runtimeSkipped": 136,
+    "compactionSelectedCasesPassed": 623,
+    "runtimeReportVerifiersPassed": true,
+    "lint": "passed",
+    "skipReasons": {
+      "OPS-R1: Linux byte-exact filename/long-path fixture; excluded from macOS acceptance": 2,
+      "run make test-interactsh-protocol for the pinned upstream server": 1,
+      "live LLM Gateway environment is not configured": 4,
+      "OPS-R1: the allocation-scoped Podman backend needs Linux host capabilities (AF_UNIX SOCK_SEQPACKET socket pairs, pidfd_open)": 94,
+      "explicit real-rootless startup capability gate": 2,
+      "explicit real-rootless deployment/workflow gate": 1,
+      "explicit real-rootless command execution gate": 13,
+      "explicit real-rootless owner-process gate": 3,
+      "explicit real Podman release gate": 5,
+      "explicit real gate: make test-podman-supervisor": 11
+    },
+    "heavyIOEnabled": false,
+    "postgresTestsClaimed": false,
+    "databaseCreated": false
+  },
+  "initialLintFailures": [
+    "Generated dependency graph stale after new downward imports; regenerated using make docs-dependencies",
+    "Ruff import order and101-character docstring corrected; complete lint rerun passed"
+  ],
+  "logs": [
+    {
+      "path": "/tmp/v500-023-proposals-final.log",
+      "sha256": "b53866f7a853267d7eca16c2faa2f71689f462d5b06ee572ef078a18d6b0409a"
+    },
+    {
+      "path": "/tmp/v500-023-regression-negative.log",
+      "sha256": "c7bbe88f57f928c37882658df37d491e30fd53044a271ac0456871d9051b623e"
+    },
+    {
+      "path": "/tmp/v500-023-runtime-full.log",
+      "sha256": "fbcd06d62e8991d0c2f6b21308231aa0c804fcfe466d979d8864521020e83479"
+    },
+    {
+      "path": "/tmp/v500-023-lint-final2.log",
+      "sha256": "325bf003b01f4c3828591595f5d42a65c72593cc531fb45410e73e9cd4505405"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "runtime/src/contractor_runtime/toolsets/audit_results/proposals.py",
+      "sha256": "0a39194212b424657c2f16b20e1b952892f405dcfa0031d8712d7e687396c166"
+    },
+    {
+      "path": "runtime/tests/test_audit_proposals.py",
+      "sha256": "49e32596cb54d4223831d28d68e0fba4fb285a1317e4826c7195fd93cfc64898"
+    }
+  ],
+  "liveValidation": "Not yet deployed; separate candidate pilot owns live demo rollout and measurement. Historical R8 stays exact."
+}
