@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Any
 from weakref import WeakKeyDictionary
 
+from contractor_runtime.contracts.base import MAX_EXACT_INTEGER
 from contractor_runtime.log import DIAGNOSTIC_ID_FIELDS, safe_diagnostic_extra
 
 logger = logging.getLogger(__name__)
@@ -129,11 +130,13 @@ def _timing(
     invocation: float | None = None,
 ) -> dict[str, int]:
     now = clock()
-    result = {"durationMs": max(0, min(2**53 - 1, int((now - started) * 1000)))}
+    result = {"durationMs": max(0, min(MAX_EXACT_INTEGER, int((now - started) * 1000)))}
     if deadline is not None:
-        result["remainingMs"] = max(0, min(2**53 - 1, int((deadline - now) * 1000)))
+        result["remainingMs"] = max(0, min(MAX_EXACT_INTEGER, int((deadline - now) * 1000)))
     if invocation is not None:
-        result["invocationRemainingMs"] = max(0, min(2**53 - 1, int((invocation - now) * 1000)))
+        result["invocationRemainingMs"] = max(
+            0, min(MAX_EXACT_INTEGER, int((invocation - now) * 1000))
+        )
     return result
 
 

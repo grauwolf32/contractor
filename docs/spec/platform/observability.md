@@ -273,6 +273,16 @@ within one transport series; `recoveryPoll` counts authority acquisitions and
 changing them. Each scoped phase emits at most one slow WARNING after30seconds
 (LIM-OBS-29); cancellation and cleanup/fence failures remain WARN/ERROR without
 DEBUG. Runtime DEBUG never enables unreviewed SDK DEBUG/INFO payload dumps.
+`gatewayRequestId` observes only the exact `x-litellm-call-id` response header
+once headers arrive, before body/cost processing. `providerResponseId` observes
+only `id` from an already strictly decoded successful completion body, before
+explicit response-close settlement. These are response observations, never
+bindings inherited by later requests. Both reuse the canonical ResourceId
+syntax and bound, omit missing/unsafe IDs and IDs reflecting the request's
+allocation credential, and never dump other headers or payloads. Their names
+do not establish whether Gateway or upstream generated the IDs, or their
+relation to a billing row; that requires independent observed linkage.
+
 
 **OBS-R131.** Before controlled fencing/exit, Runtime makes a best-effort bounded
 sample of registered pending operations (LIM-OBS-29). `snapshotTruncated` marks
@@ -1117,6 +1127,16 @@ within one transport series; `recoveryPoll` counts authority acquisitions and
 changing them. Each scoped phase emits at most one slow WARNING after30seconds
 (LIM-OBS-29); cancellation and cleanup/fence failures remain WARN/ERROR without
 DEBUG. Runtime DEBUG never enables unreviewed SDK DEBUG/INFO payload dumps.
+`gatewayRequestId` observes only the exact `x-litellm-call-id` response header
+once headers arrive, before body/cost processing. `providerResponseId` observes
+only `id` from an already strictly decoded successful completion body, before
+explicit response-close settlement. These are response observations, never
+bindings inherited by later requests. Both reuse the canonical ResourceId
+syntax and bound, omit missing/unsafe IDs and IDs reflecting the request's
+allocation credential, and never dump other headers or payloads. Their names
+do not establish whether Gateway or upstream generated the IDs, or their
+relation to a billing row; that requires independent observed linkage.
+
 
 **OBS-R131.** Before controlled fencing/exit, Runtime makes a best-effort bounded
 sample of registered pending operations (LIM-OBS-29). `snapshotTruncated` marks

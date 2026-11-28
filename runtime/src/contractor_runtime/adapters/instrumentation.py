@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping, Sequence
 from typing import Protocol
+
+from contractor_runtime.log import safe_diagnostic_extra
 
 type ScalarAttribute = str | int | bool
 type TelemetryAttribute = ScalarAttribute | Sequence[ScalarAttribute]
@@ -73,4 +74,5 @@ def diagnostic_trace_id(instrumentation: RuntimeInstrumentation | None) -> str |
         value = getattr(instrumentation, "diagnostic_trace_id", None)
     except Exception:
         return None
-    return value if type(value) is str and re.fullmatch(r"[0-9a-f]{32}", value) else None
+    selected = safe_diagnostic_extra({"traceId": value}).get("traceId")
+    return selected if isinstance(selected, str) else None

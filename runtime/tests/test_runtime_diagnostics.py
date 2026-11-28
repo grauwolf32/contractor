@@ -530,3 +530,190 @@ def test_child_close_snapshot_keeps_request_and_invocation_deadlines(caplog):
 
     caplog.set_level(logging.DEBUG, logger="contractor_runtime.core.diagnostics")
     asyncio.run(scenario())
+
+
+def test_gateway_response_links_are_observed_before_owned_close_and_do_not_leak(caplog):
+    async def scenario():
+        closing, finish = asyncio.Event(), asyncio.Event()
+        requests = []
+
+        class ClosingResponse(httpx.Response):
+            async def aclose(self):
+                closing.set()
+                await finish.wait()
+                await super().aclose()
+
+        async def gateway(request):
+            requests.append(request)
+            if len(requests) == 1:
+                return ClosingResponse(
+                    200,
+                    headers={
+                        "x-litellm-call-id": "litellm-call-1234",
+                        "x-other-secret": SECRET,
+                    },
+                    json={"id": "chatcmpl-response-5678", "privateContent": SECRET},
+                )
+            return httpx.Response(200, json={"ok": True})
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(gateway)) as http:
+            handle = new_gateway_client(
+                base_url="https://private.example",
+                api_key=SECRET,
+                timeout_seconds=900,
+                http_client=http,
+            )
+            with bind_correlation(**IDENTITY):
+                first = asyncio.create_task(handle.complete({"model": "worker", "prompt": SECRET}))
+            await closing.wait()
+            try:
+                assert not first.done()
+                observed = [item for item in events(caplog) if item["outcome"] == "observed"]
+                assert len(observed) == 2
+                assert observed[0]["phase"] == "transport_headers"
+                assert observed[0]["gatewayRequestId"] == "litellm-call-1234"
+                assert observed[1]["phase"] == "response_decode"
+                assert observed[1]["providerResponseId"] == "chatcmpl-response-5678"
+                assert len({item["callId"] for item in observed}) == 1
+                assert all(item["runId"] == IDENTITY["runId"] for item in observed)
+                assert SECRET not in json.dumps(events(caplog))
+                first_call = observed[0]["callId"]
+            finally:
+                finish.set()
+            assert await first == {"id": "chatcmpl-response-5678", "privateContent": SECRET}
+            caplog.clear()
+            with bind_correlation(**IDENTITY):
+                assert await handle.complete({"model": "worker"}) == {"ok": True}
+            later = events(caplog)
+            assert all(item.get("callId") != first_call for item in later)
+            assert all(
+                "gatewayRequestId" not in item and "providerResponseId" not in item
+                for item in later
+            )
+            assert "x-litellm-call-id" not in requests[0].headers
+            assert "gatewayRequestId" not in requests[0].headers
+            assert "providerResponseId" not in requests[0].headers
+            await handle.close()
+
+    caplog.set_level(logging.DEBUG, logger="contractor_runtime.core.diagnostics")
+    asyncio.run(scenario())
+
+
+def test_gateway_header_link_survives_a_blocked_cost_observation(caplog):
+    async def scenario():
+        started, unblock = asyncio.Event(), threading.Event()
+        loop = asyncio.get_running_loop()
+
+        def cost(_model, _headers, _body):
+            loop.call_soon_threadsafe(started.set)
+            unblock.wait()
+
+        async def gateway(_request):
+            return httpx.Response(
+                200,
+                headers={"x-litellm-call-id": "litellm-header-1234"},
+                json={"id": "chatcmpl-body-5678", "privateContent": SECRET},
+            )
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(gateway)) as http:
+            handle = new_gateway_client(
+                base_url="https://private.example",
+                api_key=SECRET,
+                timeout_seconds=900,
+                http_client=http,
+            )
+            handle.cost_observer = cost
+            with bind_correlation(**IDENTITY):
+                pending = asyncio.create_task(handle.complete({"model": "worker"}))
+            await started.wait()
+            try:
+                observed = [item for item in events(caplog) if item["outcome"] == "observed"]
+                assert len(observed) == 1
+                assert observed[0]["gatewayRequestId"] == "litellm-header-1234"
+                assert "providerResponseId" not in observed[0]
+                assert not pending.done()
+                assert SECRET not in json.dumps(events(caplog))
+            finally:
+                unblock.set()
+            assert (await pending)["id"] == "chatcmpl-body-5678"
+            await handle.close()
+
+    caplog.set_level(logging.DEBUG, logger="contractor_runtime.core.diagnostics")
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "unsafe_id", ["https://private.example/secret", "bad id", "x" * 257, SECRET]
+)
+def test_gateway_response_observations_drop_unsafe_ids_and_other_headers(caplog, unsafe_id):
+    async def scenario():
+        async def gateway(_request):
+            return httpx.Response(
+                200,
+                headers={
+                    "x-litellm-call-id": unsafe_id,
+                    "x-request-id": SECRET,
+                    "x-other-secret": SECRET,
+                },
+                json={"id": unsafe_id, "privateContent": SECRET},
+            )
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(gateway)) as http:
+            handle = new_gateway_client(
+                base_url="https://private.example",
+                api_key=SECRET,
+                timeout_seconds=900,
+                http_client=http,
+            )
+            with bind_correlation(**IDENTITY):
+                assert await handle.complete({"model": "worker"}) == {
+                    "id": unsafe_id,
+                    "privateContent": SECRET,
+                }
+            await handle.close()
+
+    caplog.set_level(logging.DEBUG, logger="contractor_runtime.core.diagnostics")
+    asyncio.run(scenario())
+    observed = [item for item in events(caplog) if item["outcome"] == "observed"]
+    assert len(observed) == 2
+    assert all(
+        "gatewayRequestId" not in item and "providerResponseId" not in item for item in observed
+    )
+    assert SECRET not in json.dumps(events(caplog))
+
+
+def test_optional_gateway_header_link_failure_never_retries_a_success(caplog):
+    async def scenario():
+        calls = 0
+
+        class BrokenDiagnosticHeaders(httpx.Headers):
+            def get(self, key, default=None):
+                if key == "x-litellm-call-id":
+                    raise RuntimeError(SECRET)
+                return super().get(key, default)
+
+        async def gateway(_request):
+            nonlocal calls
+            calls += 1
+            response = httpx.Response(200, json={"id": "chatcmpl-1234", "ok": True})
+            response.headers = BrokenDiagnosticHeaders(response.headers)
+            return response
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(gateway)) as http:
+            handle = new_gateway_client(
+                base_url="https://private.example",
+                api_key=SECRET,
+                timeout_seconds=900,
+                http_client=http,
+            )
+            with bind_correlation(**IDENTITY):
+                assert await handle.complete({"model": "worker"}) == {
+                    "id": "chatcmpl-1234",
+                    "ok": True,
+                }
+            assert calls == 1
+            await handle.close()
+
+    caplog.set_level(logging.DEBUG, logger="contractor_runtime.core.diagnostics")
+    asyncio.run(scenario())
+    assert SECRET not in json.dumps(events(caplog))

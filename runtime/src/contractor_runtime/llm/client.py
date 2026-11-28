@@ -128,12 +128,13 @@ class GatewayClientHandle:
                 raise GatewayClientClosedError("LLM Gateway client is closed")
             # Build before the transport boundary: an invalid local payload is
             # not a connection failure and must not be sent repeatedly.
+            credential = self._api_key
             request = client.build_request(
                 "POST",
                 url,
                 json=payload,
                 headers={
-                    "authorization": f"Bearer {self._api_key}",
+                    "authorization": f"Bearer {credential}",
                     "accept": "application/json",
                     "x-stainless-retry-count": str(attempt),
                     "x-stainless-read-timeout": str(request_timeout_seconds),
@@ -152,6 +153,15 @@ class GatewayClientHandle:
                     requestTimeoutMs=int(request_timeout_seconds * 1000),
                 ):
                     response = await client.send(request, stream=True)
+                    with contextlib.suppress(Exception):
+                        event(
+                            "transport_headers",
+                            "observed",
+                            attempt=attempt + 1,
+                            gatewayRequestId=_observed_response_id(
+                                response.headers.get("x-litellm-call-id"), credential
+                            ),
+                        )
                 with phase("transport_body", attempt=attempt + 1):
                     body = await read_limited_body(response, MAX_GATEWAY_RESPONSE_BYTES)
             except (BodyTooLarge, httpx.DecodingError):
@@ -190,9 +200,22 @@ class GatewayClientHandle:
                     elif response.is_success:
                         try:
                             with phase("response_decode", attempt=attempt + 1):
-                                return await to_thread_until_done(
+                                decoded = await to_thread_until_done(
                                     strict_json_loads, body, name="gateway-response-json"
                                 )
+                                with contextlib.suppress(Exception):
+                                    event(
+                                        "response_decode",
+                                        "observed",
+                                        attempt=attempt + 1,
+                                        providerResponseId=_observed_response_id(
+                                            decoded.get("id")
+                                            if isinstance(decoded, dict)
+                                            else None,
+                                            credential,
+                                        ),
+                                    )
+                                return decoded
                         except (ValueError, RecursionError):
                             error = GatewayRequestError(
                                 "InvalidGatewayResponse", retryable=False, response_received=True
@@ -351,6 +374,13 @@ class GatewayClientHandle:
             return
         if owns_http_client:
             await client.aclose()
+
+
+def _observed_response_id(value: object, credential: str) -> object:
+    # A syntactically valid provider ID must not reflect the allocation key.
+    # Preserve the credential used for this request even if close erased the
+    # handle while it was in flight; the formatter owns the remaining grammar.
+    return None if type(value) is str and credential and credential in value else value
 
 
 RecoveryUpdateArguments = tuple[str, str | None, float]

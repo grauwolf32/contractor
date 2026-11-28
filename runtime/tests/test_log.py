@@ -167,3 +167,23 @@ def test_runtime_debug_does_not_enable_unreviewed_sdk_payload_logs(
     finally:
         root.handlers[:] = original_handlers
         root.setLevel(original_level)
+
+
+def test_gateway_response_links_are_bounded_ids_and_never_context_bindings() -> None:
+    from contractor_runtime.core.diagnostics import bind_correlation, correlation_fields
+
+    safe = _format(gatewayRequestId="litellm-1234", providerResponseId="chatcmpl-5678")
+    assert safe["gatewayRequestId"] == "litellm-1234"
+    assert safe["providerResponseId"] == "chatcmpl-5678"
+    for unsafe in [
+        "https://private.example/secret",
+        "bad id",
+        "x" * 257,
+        {"nested": "secret"},
+        True,
+        None,
+    ]:
+        rejected = _format(gatewayRequestId=unsafe, providerResponseId=unsafe)
+        assert "gatewayRequestId" not in rejected and "providerResponseId" not in rejected
+    with bind_correlation(gatewayRequestId="litellm-1234", providerResponseId="chatcmpl-5678"):
+        assert correlation_fields() == {}
