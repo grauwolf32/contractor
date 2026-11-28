@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V500-020, V500-022]
 languages: [python, json, yaml, markdown]
 goal: Determine whether selected API and architecture materials improve useful, grounded and testable hypotheses, including when the generator has no source access.
@@ -177,3 +177,17 @@ progress:
     Runtime IDs are idle/16slots after the post-series planned restoration.
   results_evidence: tasks/evidence/v500-021-results-demo-20261129.json
   html_evidence: tasks/evidence/v500-021-html-update-20261129.json
+
+implementation_commit: 4d0419f6684c509441ea506f05ac3a30626c2046
+verification:
+  result: passed
+  commands:
+    - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_materials -p 'test_*.py'
+      result: All26offline recipe/isolation/review/publication tests passed.
+    - command: runtime/.venv/bin/python tests/eval/hypothesis_materials/live.py --manifest /Users/ruslan/src/contractor/.local/eval-hypothesis-materials-demo-20261129/manifest.json
+      result: All60frozen members and attributed reviews verified; remote selected receipts independently matched, six native views finished/current.
+    - command: make lint
+      result: Passed with pinned Go1.26.10/Node24.20 paths. First invocation lacked go on PATH and failed before checks; corrected complete rerun passed. Heavy IO not enabled and no new database tests claimed.
+    - command: node qa-report.cjs plus R8 section render checks
+      result: Existing requested HTML passed1440/760/390px,20local links,no external requests/browser errors/body overflow; R8 tables7+6rows and desktop/mobile screenshots inspected.
+  delivery: Research branch remains unmerged; result and acceptance commits are pushed separately from primary main. All demo data and historic selections retained; owned test DB dropped.
