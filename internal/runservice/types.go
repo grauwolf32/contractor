@@ -17,7 +17,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
 	"github.com/grauwolf32/contractor/internal/credentials"
-	"github.com/grauwolf32/contractor/internal/findingintake"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
@@ -43,7 +42,7 @@ type PublicRunWriter interface {
 // FindingCheckWriter supplies the Finding owner's transaction-bound selection.
 // Ordinary Run callers need no Finding dependency until they select this mode.
 type FindingCheckWriter interface {
-	PrepareFindingCheck(context.Context, string, contracts.FindingCheck) (findingintake.Receipt, error)
+	PrepareFindingCheck(context.Context, string, contracts.FindingCheck) (map[string]contracts.ExactArtifact, error)
 	SetAuditCompletion(context.Context, string, runstore.AuditCompletionSnapshot) error
 }
 

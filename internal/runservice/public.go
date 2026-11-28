@@ -131,7 +131,11 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 				}
 				parameters["target"] = projectTarget.URL
 				inputs := contracts.CloneArtifactRefs(normalized.Inputs)
-				for _, slot := range []string{target.ContextSlot, "finding"} {
+				slots := []string{target.ContextSlot, "finding"}
+				if normalized.FindingCheck.Baseline != nil {
+					slots = append(slots, "baseline")
+				}
+				for _, slot := range slots {
 					inputs[slot] = contracts.ArtifactRef{Namespace: "inputs", Name: slot}
 				}
 				if err := validateWorkflowInputs(workflow, parameters, inputs); err != nil {
@@ -304,7 +308,7 @@ func normalizePublicCreate(params PublicCreateParams) (PublicCreateParams, error
 		if params.ProjectID == nil || params.FindingCheck.Validate() != nil {
 			return PublicCreateParams{}, fmt.Errorf("%w: Finding validation requires a valid Project selection", ErrInvalid)
 		}
-		check := *params.FindingCheck
+		check := params.FindingCheck.Clone()
 		params.FindingCheck = &check
 	}
 	if params.ProjectID != nil {

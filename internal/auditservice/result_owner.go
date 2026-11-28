@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"strings"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
@@ -131,21 +130,10 @@ func (o *resultOwner) origin(grantID, stage, agent, invocation, submission, key 
 	return v
 }
 func (o *resultOwner) prefix() string {
-	// 132-bit run partition; each decoded receipt additionally checks the full Run.
-	return auditdomain.FindingSourceHistoryPrefix(o.run.AuditCompletion.Finding.ReceiptID) + "check-" + strings.TrimPrefix(auditdomain.DigestBytes([]byte(o.run.RunID)), "sha256:")[:33] + "."
+	return auditdomain.FindingCheckHistoryPrefix(o.run.AuditCompletion.Finding.ReceiptID, o.run.RunID)
 }
 func (o *resultOwner) historyRef(key string) contracts.ArtifactRef {
-	return contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: o.prefix() + strings.TrimPrefix(auditdomain.DigestBytes([]byte(key)), "sha256:")[:40]}
-}
-
-type findingResultLink struct {
-	Schema      string                  `json:"schema"`
-	ReceiptID   string                  `json:"receiptId"`
-	Kind        string                  `json:"kind"`
-	RunID       string                  `json:"runId"`
-	Link        auditstore.ArtifactLink `json:"link"`
-	SourceCount int                     `json:"sourceCount"`
-	SourceBytes int64                   `json:"sourceBytes"`
+	return contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingCheckHistoryName(o.run.AuditCompletion.Finding.ReceiptID, o.run.RunID, key)}
 }
 
 func (o *resultOwner) readLink(ctx context.Context, key string) (auditstore.ArtifactLink, bool, error) {
@@ -164,7 +152,7 @@ func (o *resultOwner) readLink(ctx context.Context, key string) (auditstore.Arti
 	if err != nil {
 		return auditstore.ArtifactLink{}, false, err
 	}
-	var record findingResultLink
+	var record findingintake.CheckResultLink
 	if strictjson.Decode(saved.Payload.Data, &record) != nil || record.Schema != auditdomain.FindingSourceHistorySchema || record.RunID != o.run.RunID || record.ReceiptID != o.run.AuditCompletion.Finding.ReceiptID || record.Link.LogicalKey != key {
 		return auditstore.ArtifactLink{}, false, ErrInvalid
 	}
@@ -189,7 +177,7 @@ func (o *resultOwner) list(ctx context.Context, kind string) ([]auditstore.Artif
 	}
 	return links, nil
 }
-func (o *resultOwner) findingRecords(ctx context.Context) ([]findingResultLink, error) {
+func (o *resultOwner) findingRecords(ctx context.Context) ([]findingintake.CheckResultLink, error) {
 	store, _ := o.artifacts.Scoped(o.scope)
 	ns := artifactpolicy.FindingHistoryNamespace
 	query := artifacts.BindingPageQuery{Namespace: &ns, NamePrefix: o.prefix()}
@@ -226,9 +214,9 @@ func (o *resultOwner) findingRecords(ctx context.Context) ([]findingResultLink, 
 	if len(rows) != len(metas) {
 		return nil, auditstore.ErrConflict
 	}
-	result := make([]findingResultLink, 0, len(rows))
+	result := make([]findingintake.CheckResultLink, 0, len(rows))
 	for _, saved := range rows {
-		var record findingResultLink
+		var record findingintake.CheckResultLink
 		if strictjson.Decode(saved.Payload.Data, &record) != nil || record.Schema != auditdomain.FindingSourceHistorySchema || record.RunID != o.run.RunID || record.ReceiptID != o.run.AuditCompletion.Finding.ReceiptID || record.SourceCount < 0 || record.SourceCount > 256 || record.SourceBytes < 0 || record.SourceBytes > auditcontract.MaximumDocumentBytes || record.Link.Scope != o.scope.Kind() || (record.Kind != "evidence" && record.Kind != "judgment") || record.Link.Artifact.Validate() != nil {
 			return nil, ErrInvalid
 		}
@@ -273,7 +261,7 @@ func (o *resultOwner) retain(ctx context.Context, kind string, links []auditstor
 	// Source forks already own their exact bytes in Project. Only the final link
 	// is the immutable acknowledgement/history record; it commits with all forks.
 	link := links[len(links)-1]
-	record := findingResultLink{Schema: auditdomain.FindingSourceHistorySchema, ReceiptID: o.run.AuditCompletion.Finding.ReceiptID, Kind: kind, RunID: o.run.RunID, Link: link, SourceCount: count, SourceBytes: sourceBytes}
+	record := findingintake.CheckResultLink{Schema: auditdomain.FindingSourceHistorySchema, ReceiptID: o.run.AuditCompletion.Finding.ReceiptID, Kind: kind, RunID: o.run.RunID, Link: link, SourceCount: count, SourceBytes: sourceBytes}
 	data, err := json.Marshal(record)
 	if int64(len(data))+o.historyBytes > auditcontract.MaximumDocumentBytes {
 		return auditstore.ErrEvidenceBudgetExhausted

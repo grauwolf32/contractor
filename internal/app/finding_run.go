@@ -16,6 +16,6 @@ type findingRunWriter struct {
 	storage *artifactpostgres.Storage
 }
 
-func (w findingRunWriter) PrepareFindingCheck(ctx context.Context, runID string, check contracts.FindingCheck) (findingintake.Receipt, error) {
+func (w findingRunWriter) PrepareFindingCheck(ctx context.Context, runID string, check contracts.FindingCheck) (map[string]contracts.ExactArtifact, error) {
 	return findingintake.PrepareCheck(ctx, w.tx, w.storage, runID, check)
 }

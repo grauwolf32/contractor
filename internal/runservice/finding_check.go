@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"sort"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
@@ -27,16 +28,30 @@ func findingCompletionTarget(w resolved.ResolvedWorkflow, p PublicCreateParams) 
 	if p.FindingCheck == nil && !selected {
 		return nil, nil
 	}
-	if p.FindingCheck == nil || len(w.Stages) != 1 || len(w.Inputs) != 2 || len(w.Parameters) != 1 || !w.Parameters["target"].Required || len(p.Parameters) != 0 || len(p.Inputs) != 0 {
+	inputs := 2
+	if p.FindingCheck != nil && p.FindingCheck.Baseline != nil {
+		inputs++
+	}
+	if p.FindingCheck == nil || len(w.Stages) != 1 || len(w.Inputs) != inputs || len(w.Parameters) != 1 || !w.Parameters["target"].Required || len(p.Parameters) != 0 || len(p.Inputs) != 0 {
 		return nil, fmt.Errorf("%w: Finding validation requires its selection and compatible single HTTP Workflow", ErrInvalid)
 	}
-	for _, name := range []string{"context", "finding"} {
+	slots := []string{"context", "finding"}
+	if inputs == 3 {
+		slots = append(slots, "baseline")
+	}
+	for _, name := range slots {
 		slot, found := w.Inputs[name]
 		if !found || !slot.Required || slot.MaterialSet || slot.SourceScope == "user" || !slot.AcceptsInputMediaType("application/json") {
 			return nil, ErrInvalid
 		}
 	}
 	stage := w.Stages[w.EntryStage]
+	if inputs == 3 {
+		baseline := stage.Context.Artifacts["baseline"]
+		if !baseline.Required || baseline.Namespace != "inputs" || baseline.Name != "baseline" {
+			return nil, ErrInvalid
+		}
+	}
 	findingInput, hasFinding := stage.Context.Artifacts["finding"]
 	if !hasFinding || !findingInput.Required || findingInput.Namespace != "inputs" || findingInput.Name != "finding" || stage.On.Succeeded.Kind != resolved.TransitionSucceed || stage.On.Failed.Kind != resolved.TransitionFail || stage.On.Interrupted.Kind != resolved.TransitionFail {
 		return nil, ErrInvalid
@@ -69,21 +84,23 @@ func materializeFindingCheck(ctx context.Context, writer PublicRunWriter, servic
 	}
 	project, _ := artifacts.ProjectScope(*run.ProjectID)
 	local, _ := artifacts.RunScope(run.RunID)
-	sources := append([]contracts.ExactArtifact{*selected.ProjectProposal}, selected.ProjectEvidence...)
-	evidence := make([]auditcontract.Material, 0, len(selected.ProjectEvidence))
-	for i, source := range sources {
-		name := "finding"
-		if i > 0 {
-			name = fmt.Sprintf("finding-evidence-%03d", i)
-		}
+	names := make([]string, 0, len(selected))
+	for name := range selected {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	evidence := make([]auditcontract.Material, 0, len(selected)-1)
+	for _, name := range names {
+		source := selected[name]
 		fork, err := service.Fork(ctx, artifacts.Fork{Source: project, SourceRef: source.Ref, Target: local, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: name}, Kind: artifacts.LineageInputFork, Frozen: true, Replay: true})
 		if err != nil {
 			return err
 		}
-		if i > 0 {
+		if name != "finding" {
 			evidence = append(evidence, auditcontract.Material{ScopeKind: "run", ScopeID: run.RunID, Ref: fork.TargetRef, Digest: source.Digest, MediaType: source.MediaType, SizeBytes: source.SizeBytes})
 		}
 	}
+
 	digest, err := contentdigest.CanonicalJSON(workflow)
 	if err != nil {
 		return err

@@ -35,6 +35,7 @@ PROCESS_TESTS = (
     "TestProcessDatabaseIsolation",
     "TestFindingTargetValidationAcrossProcesses",
     "TestFindingValidationUncertainAndCancelledAcrossProcesses",
+    "TestFindingHTTPRetestAfterFixAcrossProcesses",
 )
 REQUIRED_TESTS = frozenset(
     (
