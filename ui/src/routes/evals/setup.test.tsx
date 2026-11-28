@@ -87,7 +87,7 @@ describe("Experiment setup vocabulary", () => {
     const user = userEvent.setup();
     start(fixture, "/evals/datasets?project=evaluation-1");
     await user.click(
-      await screen.findByRole("button", { name: "Create or import dataset" }),
+      await screen.findByRole("link", { name: "Create dataset" }),
     );
     await user.click(screen.getByText("Private human review rubrics"));
     await user.click(screen.getByRole("button", { name: "Add human rubric" }));
@@ -139,7 +139,10 @@ describe("Experiment setup navigation", () => {
       );
       await user.click(screen.getByRole("button", { name: "Next step" }));
       await screen.findByRole("option", { name: /Trace examples/ });
-      await user.selectOptions(screen.getByLabelText("Dataset revision"), "r1");
+      await user.selectOptions(
+        screen.getByLabelText("Dataset revision"),
+        screen.getByRole("option", { name: /Trace examples/ }),
+      );
       await user.click(
         await screen.findByRole("button", { name: "Select all 2 cases" }),
       );

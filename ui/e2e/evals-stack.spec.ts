@@ -48,6 +48,7 @@ async function authenticate(page: Page) {
 }
 
 async function authorWorkflowCases(page: Page) {
+  await page.getByText("Dataset settings", { exact: true }).click();
   await page.getByLabel("Dataset ID", { exact: true }).fill("release-workflow");
   await page
     .getByLabel("Dataset name", { exact: true })
@@ -55,16 +56,17 @@ async function authorWorkflowCases(page: Page) {
   for (const [index, identifier] of ["case-one", "case-two"].entries()) {
     if (index) {
       await page.getByRole("button", { name: "Add case", exact: true }).click();
-      await page.getByText("Case 2: New case", { exact: true }).click();
+      await expect(page.getByLabel("Case objective").last()).toBeFocused();
     }
-    const editor = page.locator(".eval-case").nth(index);
+    const editor = page.locator("[data-case]:visible");
+    await editor.getByText("Case settings and expected outputs").click();
     await editor.getByLabel("Case ID", { exact: true }).fill(identifier);
     await editor
-      .getByLabel("Visible task objective", { exact: true })
+      .getByLabel("Case objective", { exact: true })
       .fill("Inspect retained fixture");
     await editor.getByLabel("Input role", { exact: true }).fill("source");
     await editor
-      .getByRole("button", { name: "Choose input", exact: true })
+      .getByRole("button", { name: "Choose material", exact: true })
       .click();
     const chooser = page.getByRole("dialog", { name: "Choose input · source" });
     await chooser
@@ -73,6 +75,10 @@ async function authorWorkflowCases(page: Page) {
     await chooser
       .getByRole("button", { name: "Use input", exact: true })
       .click();
+    await expect(chooser).toHaveCount(0);
+    await expect(
+      editor.getByRole("button", { name: "Remove input source" }),
+    ).toBeVisible();
     await editor.getByLabel("Output role", { exact: true }).fill("report");
     await editor
       .getByLabel("Output media types", { exact: true })
@@ -145,30 +151,34 @@ test("real native setup, restart, exact evidence and review; independent externa
     });
     await page.goto(`/evals/datasets?project=${fixture.projectId}`);
     await page
-      .getByRole("button", { name: "Create or import dataset", exact: true })
+      .getByRole("link", {
+        name: kind === "workflow" ? "Create dataset" : "Import JSON",
+        exact: true,
+      })
       .click();
     if (kind === "workflow") await authorWorkflowCases(page);
     else {
       await page
-        .getByLabel("Import dataset JSON", { exact: true })
+        .getByLabel("Dataset document", { exact: true })
         .setInputFiles(fixture.datasets[kind]!.file);
       await page
         .getByRole("checkbox", { name: /Include private assessment rubrics/ })
         .check();
     }
     await page
-      .getByRole("button", { name: "Save dataset revision", exact: true })
+      .getByRole("button", {
+        name: kind === "workflow" ? "Save revision" : "Import revision",
+        exact: true,
+      })
       .click();
+    const revision = page.getByRole("region", { name: "Dataset revision" });
     await expect(
-      page.getByText(`Release ${kind}`, { exact: true }),
+      revision.getByRole("heading", { name: `Release ${kind}`, exact: true }),
     ).toBeVisible();
-    const datasets = await get<{
-      items: Array<{ datasetId: string; revision: string }>;
-    }>(page, `/v1/projects/${fixture.projectId}/eval-datasets`);
-    const dataset = datasets.items.find(
-      (row) => row.datasetId === `release-${kind}`,
-    )!;
-    await page.goto(`/evals/new?project=${fixture.projectId}`);
+    const saved = new URL(page.url()).searchParams;
+    expect(saved.get("dataset")).toBe(`release-${kind}`);
+    expect(saved.get("revision")).toBeTruthy();
+    await revision.getByRole("link", { name: "Use revision" }).click();
     await page
       .getByLabel("Experiment name", { exact: true })
       .fill(`Native release ${kind}`);
@@ -202,9 +212,11 @@ test("real native setup, restart, exact evidence and review; independent externa
       }
     }
     await page.getByRole("button", { name: "Next step", exact: true }).click();
-    await page
-      .getByLabel("Dataset revision", { exact: true })
-      .selectOption(dataset.revision);
+    await expect(
+      page
+        .getByLabel("Dataset revision", { exact: true })
+        .locator("option:checked"),
+    ).toHaveText(`Release ${kind} · ${saved.get("revision")} · 2 cases`);
     await page
       .getByRole("button", { name: "Select all 2 cases", exact: true })
       .click();

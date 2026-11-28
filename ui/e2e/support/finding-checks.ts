@@ -114,13 +114,11 @@ export async function exerciseFindingChecks(
     await history
       .getByRole("button", { name: "Refresh history", exact: true })
       .click();
-    const row = history
-      .locator(".issues-check-record")
-      .filter({
-        has: page.locator(
-          `a[href="${artifactDetailPath({ kind: "project", id: projectId }, ref)}"]`,
-        ),
-      });
+    const row = history.locator(".issues-check-record").filter({
+      has: page.locator(
+        `a[href="${artifactDetailPath({ kind: "project", id: projectId }, ref)}"]`,
+      ),
+    });
     await row.locator(":scope > summary").click();
     await expect(
       row.getByRole("heading", {
@@ -140,11 +138,9 @@ export async function exerciseFindingChecks(
     .getByText("Read evidence and HTTP captures", { exact: true })
     .first()
     .click();
-  const captures = result
-    .locator(".issues-evidence-file")
-    .filter({
-      has: page.getByRole("link", { name: "Open HTTP exchange", exact: true }),
-    });
+  const captures = result.locator(".issues-evidence-file").filter({
+    has: page.getByRole("link", { name: "Open HTTP exchange", exact: true }),
+  });
   await expect(captures).toHaveCount(2);
   for (const capture of await captures.all())
     await capture.getByRole("button", { name: "Preview", exact: true }).click();

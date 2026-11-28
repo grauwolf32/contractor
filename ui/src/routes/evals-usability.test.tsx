@@ -164,30 +164,23 @@ it("preserves typed capability separators and saves separate dataset capabilitie
   const fixture = createEvalFixture();
   const user = userEvent.setup();
   start(fixture, "/evals/datasets?project=evaluation-1");
-  await user.click(
-    await screen.findByRole("button", { name: "Create or import dataset" }),
-  );
-  await user.type(
-    screen.getByLabelText("Dataset ID", { exact: true }),
-    "typed-capabilities",
-  );
+  await user.click(await screen.findByRole("link", { name: "Create dataset" }));
+  await user.click(screen.getByText("Case settings and expected outputs"));
   await user.type(screen.getByLabelText("Dataset name"), "Typed capabilities");
   await user.type(
-    screen.getByLabelText("Visible task objective"),
+    screen.getByLabelText("Case objective"),
     "Inspect the source",
   );
   const input = screen.getByLabelText("Required capabilities");
-  await user.type(input, "linux, gpu");
-  expect(input).toHaveValue("linux, gpu");
-  await user.click(
-    screen.getByRole("button", { name: "Save dataset revision" }),
-  );
+  await user.type(input, "linux@1, gpu@1");
+  expect(input).toHaveValue("linux@1, gpu@1");
+  await user.click(screen.getByRole("button", { name: "Save revision" }));
   await waitFor(() => {
     const saved = fixture.state.requests.find(
       (r) => r.method === "POST" && r.path.endsWith("/eval-datasets"),
     );
     expect(saved?.body).toMatchObject({
-      cases: [expect.objectContaining({ requires: ["linux", "gpu"] })],
+      cases: [expect.objectContaining({ requires: ["linux@1", "gpu@1"] })],
     });
   });
 });
@@ -196,14 +189,12 @@ it("rejects an oversized dataset request before showing cases or sending POST", 
   const fixture = createEvalFixture();
   const user = userEvent.setup();
   start(fixture, "/evals/datasets?project=evaluation-1");
-  await user.click(
-    await screen.findByRole("button", { name: "Create or import dataset" }),
-  );
+  await user.click(await screen.findByRole("link", { name: "Import JSON" }));
   const dataset = structuredClone(fixture.state.dataset);
   dataset.name = "Oversized import";
   dataset.cases[0]!.task.objective = "x".repeat(MAX_EVAL_DOCUMENT_BYTES);
   await user.upload(
-    screen.getByLabelText("Import dataset JSON"),
+    screen.getByLabelText("Dataset document"),
     datasetFile(JSON.stringify(dataset)),
   );
 
@@ -214,8 +205,8 @@ it("rejects an oversized dataset request before showing cases or sending POST", 
     screen.queryByText(/Oversized import · \d+ cases/u),
   ).not.toBeInTheDocument();
   expect(
-    screen.queryByRole("button", { name: "Save dataset revision" }),
-  ).not.toBeInTheDocument();
+    screen.getByRole("button", { name: "Import revision" }),
+  ).toBeDisabled();
   expect(
     fixture.state.requests.some(
       (request) =>
@@ -228,31 +219,23 @@ it("imports a pretty source over 1 MiB when its compact request fits", async () 
   const fixture = createEvalFixture();
   const user = userEvent.setup();
   start(fixture, "/evals/datasets?project=evaluation-1");
-  await user.click(
-    await screen.findByRole("button", { name: "Create or import dataset" }),
-  );
+  await user.click(await screen.findByRole("link", { name: "Import JSON" }));
   const dataset = structuredClone(fixture.state.dataset);
   dataset.name = "Compact import";
-  const compactBytes = new TextEncoder().encode(JSON.stringify(dataset)).length;
-  const formattingBytes =
-    new TextEncoder().encode(JSON.stringify(dataset, null, 2)).length -
-    compactBytes;
-  dataset.cases[0]!.task.objective += "x".repeat(
-    MAX_EVAL_DOCUMENT_BYTES - compactBytes - Math.floor(formattingBytes / 2),
+  const source = JSON.stringify(dataset, null, 2).padEnd(
+    MAX_EVAL_DOCUMENT_BYTES + 1,
+    " ",
   );
-  const source = JSON.stringify(dataset, null, 2);
   const file = datasetFile(source);
   expect(file.size).toBeGreaterThan(MAX_EVAL_DOCUMENT_BYTES);
   expect(
     new TextEncoder().encode(JSON.stringify({ ...dataset, privateChecks: [] }))
       .length,
   ).toBeLessThanOrEqual(MAX_EVAL_DOCUMENT_BYTES);
-  await user.upload(screen.getByLabelText("Import dataset JSON"), file);
+  await user.upload(screen.getByLabelText("Dataset document"), file);
 
-  expect(await screen.findByText(/Compact import · \d+ cases/u)).toBeVisible();
-  await user.click(
-    screen.getByRole("button", { name: "Save dataset revision" }),
-  );
+  expect(await screen.findByText("Compact import")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Import revision" }));
   await waitFor(() =>
     expect(
       fixture.state.requests.some(
@@ -267,9 +250,7 @@ it("blocks an imported dataset when selected private checks exceed 1 MiB", async
   const fixture = createEvalFixture();
   const user = userEvent.setup();
   start(fixture, "/evals/datasets?project=evaluation-1");
-  await user.click(
-    await screen.findByRole("button", { name: "Create or import dataset" }),
-  );
+  await user.click(await screen.findByRole("link", { name: "Import JSON" }));
   const dataset = structuredClone(fixture.state.dataset);
   dataset.name = "Private-heavy import";
   dataset.privateChecks = [
@@ -281,30 +262,24 @@ it("blocks an imported dataset when selected private checks exceed 1 MiB", async
     },
   ];
   await user.upload(
-    screen.getByLabelText("Import dataset JSON"),
+    screen.getByLabelText("Dataset document"),
     datasetFile(JSON.stringify(dataset)),
   );
-  expect(
-    await screen.findByText(/Private-heavy import · \d+ cases/u),
-  ).toBeVisible();
+  expect(await screen.findByText("Private-heavy import")).toBeVisible();
 
   await user.click(
     screen.getByLabelText(/Include private assessment rubrics/u),
   );
   expect(screen.getByText(/1 MiB evaluation document limit/u)).toBeVisible();
   expect(
-    screen.getByRole("button", { name: "Save dataset revision" }),
+    screen.getByRole("button", { name: "Import revision" }),
   ).toBeDisabled();
-  expect(
-    screen.queryByText(/Private-heavy import · \d+ cases/u),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByText("Private-heavy import")).not.toBeInTheDocument();
 
   await user.click(
     screen.getByLabelText(/Include private assessment rubrics/u),
   );
-  expect(
-    screen.getByRole("button", { name: "Save dataset revision" }),
-  ).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Import revision" })).toBeEnabled();
 });
 
 it("shows both arms against all expected attempts, including missing and unscored evidence", async () => {

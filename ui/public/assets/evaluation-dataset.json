@@ -1,0 +1,20 @@
+{
+  "datasetId": "invoice-import",
+  "name": "Invoice import example",
+  "privateChecks": [],
+  "cases": [
+    {
+      "id": "check-invoice-number",
+      "task": {
+        "kind": "analysis",
+        "objective": "Read the invoice number and record its format.",
+        "parameters": {}
+      },
+      "requires": [],
+      "inputs": {},
+      "outputs": {
+        "report": { "mediaTypes": ["application/json"], "required": true }
+      }
+    }
+  ]
+}
