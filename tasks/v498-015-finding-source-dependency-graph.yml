@@ -1,0 +1,42 @@
+schema_version: "1.0"
+id: V498-015
+title: "Refresh the dependency graph for source Finding checks"
+milestone: architecture-layers-2026-10
+epic: quality
+kind: chore
+introduced_by: V497-005
+priority: P3
+status: in_progress
+depends_on: []
+languages: [html]
+goal: "The generated Audit/Workflow graph describes the current source Finding workflows and the integration lint gate passes."
+context:
+  authority: "User request 2026-11-29: merge the Eval submission recovery pilot into main; this narrow prerequisite repairs its integration gate."
+  finding: >-
+    docs/spec/audit-workflow-dependencies.html still carries the pre-source-check
+    catalog and fingerprint c60a9611d959. make lint on the combined main/pilot
+    tree bc4b91c35aff3641834ecb77e1938a6b0eaf02c3 fails docs-dependencies-check.
+  origin: >-
+    V497-005 added source Finding validation/retest templates, instructions and
+    workflows without regenerating the graph. Main debd29ea915059948c86abaa9da6708c81f2fac9
+    contains those changes; the Eval pilot changes none of the graph inputs.
+  decision: >-
+    Regenerate using the existing make docs-dependencies owner. No catalog,
+    generator or protocol changes are needed. This repair does not complete
+    V497-005 or its deferred feature acceptance. V497-005 is provenance, not
+    a dependency of this independent generated-document correction.
+scope:
+  in:
+    - "Regenerate the existing offline graph and verify its freshness and repository lint."
+  out:
+    - "Production behavior, catalog identities, graph generator changes and V497-005 feature acceptance."
+acceptance_criteria:
+  - id: A1
+    text: "The generated graph includes both source Finding workflows and templates with exact current identities and passes docs-dependencies-check."
+  - id: A2
+    text: "make lint passes on the combined tree; no production source or catalog input is changed by this task."
+tests:
+  - command: make docs-dependencies-check
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]
