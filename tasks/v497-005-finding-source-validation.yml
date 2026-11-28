@@ -203,9 +203,22 @@ test_prerequisites:
 progress:
   regression_branch: codex/v497-source-regressions
   regression_baseline: debd29ea915059948c86abaa9da6708c81f2fac9
-  regression_status: In progress; extend existing persistence/process/UI checks without executing tests.
+  regression_status: Source scenarios written; execution and acceptance remain deferred.
+  regression_commit_candidate: bf24ba4b59eabefe68e4dd2bb9f49bddcba4d1f9
+  regression_coverage:
+    - Existing shared PostgreSQL lifecycle now covers HTTP and source checks, current archive versus identical bytes under another revision, both direct-source and evidence-record selection, correction/replay, write fences, 10000-row history and failed Run purge.
+    - Existing findings process harness/gate gains source validation after retained HTTP reproduction and original-discovery retest. Real source reading/capture/publication covers supported/refuted/inconclusive, missing paths, malformed ZIP, foreign/inexact/wrong-media/stale inputs, incompatible HTTP baseline, no target/target traffic, lost judgment acknowledgement, exact launch replay, cancellation and repeated retest after producer/baseline Run purge.
+    - Original discovery requires retained protected provenance; fault injection removes that test-owned binding after Run purge and requires an explicit unsupported rejection. The first source judgment also races an analyst edit while preserving its original launch pin and the newer assessment.
+    - A single source-proof fixture is produced by actual Runtime source extraction/capture and consumed by the existing code parser, exact Project evidence preview and browser preview matrix at 390/1440 pixels in light/dark/black themes.
+    - Existing Finding component cases also cover source lost-reply reconciliation, paged exact version selection after empty progress pages, accepted source baselines and original discovery comparison/action without inventing a prior accepted verdict.
+    - The existing mandatory UI-stack journey continues from HTTP checks to source validation and fixed-archive retest, using public archive uploads, real source tools, code preview and baseline Run purge. Existing stage/retained-Run assertions require both added executions; no new runner, store, fake persistence or production behavior was added.
+  regression_static_checks:
+    - 'Compilation only: go test -c ./internal/auditservice, go test -c -tags=e2e ./tests/e2e and go test -c -tags=e2e ./tests/ui-stack passed; binaries were never executed.'
+    - pnpm run typecheck passed for application/component tests and browser scenarios; ESLint passed on changed UI fixtures/scenarios.
+    - Runtime source-analysis test file passed Ruff; changed Python files parsed without imports/test execution. Go/Python/UI formatting and git diff --check passed.
+  regression_landing: Committed on codex/v497-source-regressions; these follow-up scenarios are not merged into main or deployed.
   branch: codex/v497-source-validation
-  implementation: Written; source-specific regression coverage and acceptance remain unverified at the user's request.
+  implementation: Product code is merged; source regression scenarios are written on the follow-up branch. Acceptance remains unverified at the user's request.
   implementation_commit_candidate: 1fb2be685e9f7e288e452c4d3dc89a61c2ce9d92
   completed_code:
     - One optional exact findingCheck.source extends the shared Go/public/Runtime/UI contract and shared wire fixtures; no independent method registry, endpoint, entity, migration or receipt store.
@@ -224,8 +237,9 @@ progress:
   verification: >-
     No unit, wire, browser, process, database, live-model or acceptance tests were
     executed. Shared source contract fixtures and the existing disclosure selector
-    were updated, but source-specific regression/real-component scenarios and
-    every command in tests remain outstanding under the no-tests instruction.
+    were updated, and source-specific regression/real-component scenarios are
+    now written on regression_branch. Every command in tests remains outstanding
+    under the no-tests instruction; static compilation is not test evidence.
     Keep this task in_progress until acceptance succeeds. No owned database,
     target service or live Run was created.
   landing: >-
