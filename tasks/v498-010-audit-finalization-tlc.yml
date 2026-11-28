@@ -1,0 +1,90 @@
+schema_version: "1.0"
+id: V498-010
+title: "Verify Audit report publication cancellation and deletion with TLC"
+milestone: server-runtime-review-2026-10
+epic: audits
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V498-009]
+languages: [go]
+goal: "Connect finite Audit finalization safety evidence to deterministic real PostgreSQL races."
+context:
+  authority:
+    - "User request 2026-11-28: Audit finalization TLA+/TLC pilot, report publication versus cancellation and deletion, task and PostgreSQL mapping."
+    - "User decision 2026-11-28: implement the absent aggregate publisher first."
+  specification:
+    - docs/spec/audits/review-and-reports.md#REV-R196
+    - docs/spec/audits/review-and-reports.md#REV-R197
+    - docs/spec/audits/review-and-reports.md#REV-R159
+  boundary: >-
+    Finite safety of durable preparation and atomic publication under claims
+    and revisions, starting at the drained finalization boundary. One publisher
+    with one restart, one cancel and one delete requester, one/two pages and
+    claim epochs, one Audit/Project invalidation and one snapshot reader.
+    No unbounded, refinement, fairness, liveness or real-time COMMIT proof.
+    Rows/bytes, input validation and source interpretation are tested by the
+    prerequisite; the model abstracts their successful bounded preparation.
+  decision: >-
+    Keep checkpoint commits separate from private publication writes and the
+    final pair/link/completion commit. Model owner CAS and parent locks, stale
+    claim/revision fences, lost replies, rollback, bounded purge and snapshot
+    reads. Negative controls remove logical protocol guarantees; they are not
+    literal Go source mutations or a claim that each single guard is essential.
+    Keep V498-009 evidence pinned and add a held-table-lock test of the real
+    GetReport entry point, so changing its isolation level makes the test fail.
+    Run the full affected service/controller/store packages for the pilot. Reopen
+    this task when transaction boundaries, claims, revisions, report reads or
+    purge change; update the model and test mapping together.
+scope:
+  in:
+    - "Finite TLC baselines, invariant-specific negative controls, reachable race/recovery/lost-reply witnesses."
+    - "PostgreSQL publication/cancel/delete commit and rollback races, exact test mapping and pinned evidence."
+    - "Artifacts under /Users/ruslan/src/contractor/.lean/audit-finalization; tracked task and evidence."
+  out:
+    - "Liveness, unbounded proof, automatic CI adoption, live deployments and human approval."
+acceptance_criteria:
+  - id: A1
+    text: "Baseline graphs exhaust; named mutations fail their assigned invariants; required race and recovery witnesses are reachable."
+  - id: A2
+    text: "Named PostgreSQL tests exercise complete publication and rollback, cancel/delete ordering, stale revisions/claims and replay."
+  - id: A3
+    text: "Full touched packages and lint pass; source/model/log hashes, honest skips and owned database cleanup are recorded."
+tests:
+  - command: "python3 /Users/ruslan/src/contractor/.lean/audit-finalization/run.py"
+    covers: [A1]
+  - command: "go test -json -race -tags=integration -count=1 -timeout 30m ./internal/auditstore/... ./internal/auditcontroller ./internal/auditservice"
+    covers: [A2, A3]
+  - command: "python3 /Users/ruslan/src/contractor/.lean/audit-finalization/verify_postgres.py"
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A3]
+  - command: python3 /Users/ruslan/src/contractor/.lean/audit-finalization/check_reader_mutation.py
+    covers: [A2]
+  - command: env GOFLAGS=-p=2 make test-wire-cross-language
+    covers: [A3]
+verification:
+  evidence: tasks/evidence/v498-010-audit-finalization.json
+  local_artifacts: /Users/ruslan/src/contractor/.lean/audit-finalization
+  result: >-
+    All 42 TLC cases pass their expected outcomes: six exhausted safety graphs,
+    12 assigned-invariant negative controls and 24 reachable scenario traces.
+    The composed baseline explores 939863 distinct states with none remaining.
+    Full store/controller/service packages pass with real PostgreSQL, integration
+    tags and race detection: 169 top-level tests; 25 required mapped identities
+    run and pass. Four optional heavy-I/O tests are explicitly disabled.
+    A held table lock exercises the actual GetReport entry point across a
+    publication COMMIT. A Go overlay changing only its isolation to READ COMMITTED
+    makes that regression fail as expected; the production code passes.
+    Lint passes; its 235-test script suite has one optional Podman-storage skip.
+    The full cross-language gate passes with 442 fixtures, 491 Go shared tests,
+    309 Python shared tests and 1642 Python cases; one optional disk-heavy shared
+    test skips. Required database cases do not skip. The owned database is dropped,
+    its absence verified, and its PostgreSQL server/data/socket removed.
+  limits: >-
+    The prerequisite implements the previously absent publisher. This pilot adds
+    verification and the real public-reader regression, without another production
+    change. Finite safety does not establish unbounded correctness, SQL refinement,
+    fairness, eventual completion or a physical-clock COMMIT guarantee. Logical
+    negative controls and the compiled reader mutation are recorded separately.
+    No full release gate, deployment, push or merge is claimed.
