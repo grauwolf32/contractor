@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 13 in progress, 44 pending, 13 deferred. 1767 finished: 1748 completed, 19 archived.
+69 open tasks: 12 in progress, 44 pending, 13 deferred. 1768 finished: 1749 completed, 19 archived.
 
 ## In progress
 
@@ -23,7 +23,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V498-009](v498-009-audit-report-publication.yml) | audits | feature | P2 | Publish aggregate Audit reports on normal finalization |
-| [V498-011](v498-011-material-picker-error-fixture.yml) | ui | chore | P2 | Use a registered storage error in the material picker retry fixture |
 
 ## Pending
 
@@ -181,7 +180,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 11 | 78 | 106 | 45 | 184 |
 | Evaluations (`evals`) | 4 | 24 | 49 | 24 | 56 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 3 | 58 | 83 | 39 | 81 |
+| Web UI (`ui`) | 2 | 58 | 83 | 39 | 81 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 55 | 16 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |

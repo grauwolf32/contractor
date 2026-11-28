@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: f1c53dd6fea0beccc6d7adb33293f673922ab049
 depends_on: []
 languages: [typescript]
 goal: "The existing upload metadata retry scenario passes the public error registry gate."
