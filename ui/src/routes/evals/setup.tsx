@@ -12,7 +12,7 @@ import { useDocumentTitle } from "../../app/document-title";
 import { Button, ButtonLink, Facts, Field, TechnicalDetails } from "../../ui";
 import { EvalError, EvalFrame } from "./common";
 import { AssessmentSetup } from "./assessment-setup";
-import { DatasetAuthor } from "./datasets";
+import { DatasetAuthor } from "./dataset-author";
 import {
   KeyValueValidityProvider,
   useKeyValueValidity,
@@ -36,6 +36,10 @@ import {
 import { VariantEditor } from "./variants";
 import { useGuardedNavigate } from "../../app/page-location";
 import { EvaluationWorkspaceDialog } from "./workspace-dialog";
+
+function revisionKey(id: string, revision: string) {
+  return JSON.stringify([id, revision]);
+}
 
 const STEPS = [
   "Variants",
@@ -75,7 +79,7 @@ export function EvalSetupForm({
         },
   );
   const [step, setStep] = useState(0);
-  const [author, setAuthor] = useState(false);
+  const [author, setAuthor] = useState<"create" | "import" | null>(null);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [validation, setValidation] = useState<Error | null>(null);
@@ -402,10 +406,19 @@ export function EvalSetupForm({
                       {(control) => (
                         <select
                           {...control}
-                          value={draft.dataset.revision}
+                          value={
+                            draft.dataset.id
+                              ? revisionKey(
+                                  draft.dataset.id,
+                                  draft.dataset.revision,
+                                )
+                              : ""
+                          }
                           onChange={(e) => {
                             const dataset = datasets.data?.find(
-                              (d) => d.revision === e.target.value,
+                              (d) =>
+                                revisionKey(d.datasetId, d.revision) ===
+                                e.target.value,
                             );
                             update({
                               ...draft,
@@ -419,24 +432,36 @@ export function EvalSetupForm({
                         >
                           <option value="">Choose a revision</option>
                           {datasets.data?.map((d) => (
-                            <option key={d.revision} value={d.revision}>
+                            <option
+                              key={revisionKey(d.datasetId, d.revision)}
+                              value={revisionKey(d.datasetId, d.revision)}
+                            >
                               {d.name} · {d.revision} · {d.caseCount} cases
                             </option>
                           ))}
                         </select>
                       )}
                     </Field>
-                    <Button
-                      aria-expanded={author}
-                      aria-controls={author ? authorPanel : undefined}
-                      onClick={() => setAuthor(!author)}
-                    >
-                      Create or import dataset
-                    </Button>
+                    {(["create", "import"] as const).map((mode) => (
+                      <Button
+                        key={mode}
+                        aria-expanded={author === mode}
+                        aria-controls={
+                          author === mode ? authorPanel : undefined
+                        }
+                        onClick={() => setAuthor(author === mode ? null : mode)}
+                      >
+                        {mode === "create" ? "Create dataset" : "Import JSON"}
+                      </Button>
+                    ))}
                   </div>
                   {author ? (
                     <div id={authorPanel}>
                       <DatasetAuthor
+                        key={JSON.stringify([projectId, author])}
+                        mode={author}
+                        embedded
+                        onCancel={() => setAuthor(null)}
                         projectId={projectId}
                         onSaved={(dataset) => {
                           update({
@@ -447,7 +472,7 @@ export function EvalSetupForm({
                             },
                             caseIds: [],
                           });
-                          setAuthor(false);
+                          setAuthor(null);
                         }}
                       />
                     </div>
