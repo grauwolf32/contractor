@@ -1,0 +1,32 @@
+schema_version: '1.0'
+id: V500-017
+title: Format the current-main Finding browser fixture for UI verification
+milestone: ui-consolidation-2026-10
+epic: ui
+kind: chore
+introduced_by: V497-003
+priority: P1
+status: in_progress
+depends_on: []
+languages: [typescript]
+goal: UI verification reaches its actual type/test/build gates on the merged current-main tree.
+context:
+  authority: Necessary narrow acceptance prerequisite during the user-requested current-main refresh on2026-11-28.
+  finding: ui/e2e/support/finding-checks.ts from main92e15b916 fails the pinned Prettier check; make ui-verify stops before typecheck/tests/build. No production UI behavior changes.
+  specification: docs/spec/ui/ui.md
+scope:
+  in:
+    - Run the repository-pinned Prettier on the one new browser fixture.
+    - Full UI verification and lint on the stable combined tree.
+  out:
+    - Feature implementation or acceptance of V497-003, source/main user work and production behavior.
+acceptance_criteria:
+  - id: A1
+    text: The file conforms to the pinned formatter and make ui-verify passes all its gates.
+  - id: A2
+    text: make lint passes with no semantic change in the browser fixture or production UI.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]

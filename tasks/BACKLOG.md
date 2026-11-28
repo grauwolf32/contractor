@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 18 in progress, 44 pending, 13 deferred. 1779 finished: 1760 completed, 19 archived.
+76 open tasks: 19 in progress, 44 pending, 13 deferred. 1779 finished: 1760 completed, 19 archived.
 
 ## In progress
 
@@ -29,6 +29,7 @@ the epics are in [epics.yml](epics.yml).
 | [V500-014](v500-014-source-backed-validation-pilot.yml) | evals | chore | P1 | Demonstrate source-backed OpenAPI validation and bounded repair on demo |
 | [V500-015](v500-015-material-picker-registered-error-fixture.yml) | ui | chore | P1 | Keep material picker metadata failure fixture inside registered API codes |
 | [V500-016](v500-016-finding-ui-requirement-anchor.yml) | ui | chore | P1 | Keep the new Finding validation requirement anchor unique |
+| [V500-017](v500-017-finding-browser-fixture-format.yml) | ui | chore | P1 | Format the current-main Finding browser fixture for UI verification |
 
 ## Pending
 
@@ -186,7 +187,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
 | Evaluations (`evals`) | 6 | 26 | 53 | 28 | 59 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 4 | 58 | 83 | 41 | 82 |
+| Web UI (`ui`) | 5 | 58 | 83 | 42 | 83 |
 | Operations, authentication, CLI and deployment (`operations`) | 3 | 23 | 58 | 16 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 22 |
