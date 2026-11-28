@@ -129,7 +129,9 @@ it("keeps the identical launch after a lost reply and dialog closing", async () 
   await screen.findByText(
     "Check launch was not confirmed. Retry resolves the same request.",
   );
-  expect(dialog.getByLabelText("Assertion to check")).toBeDisabled();
+  expect(
+    dialog.getByRole("textbox", { name: "Assertion to check" }),
+  ).toBeDisabled();
   await view.user.click(dialog.getByRole("button", { name: /^Close$/ }));
   await view.user.click(
     screen.getByRole("button", { name: "Validate on target" }),
@@ -284,7 +286,9 @@ it("follows an empty history page and selects a lazy exact baseline after Run pu
   expect(
     dialog.getByText("Unauthenticated deployment before fix"),
   ).toBeVisible();
-  expect(dialog.getByLabelText("Assertion to check")).toBeDisabled();
+  expect(
+    dialog.getByRole("textbox", { name: "Assertion to check" }),
+  ).toBeDisabled();
   await waitFor(() =>
     expect(dialog.getByRole("button", { name: "Start retest" })).toBeEnabled(),
   );

@@ -1,0 +1,68 @@
+schema_version: "1.0"
+id: V500-018
+title: Query Finding check assertion controls by their accessible name
+milestone: ui-consolidation-2026-10
+epic: ui
+kind: chore
+introduced_by: V497-003
+priority: P3
+status: in_progress
+depends_on: []
+languages: [typescript]
+goal: The Finding launch recovery and retained-baseline tests reach their assertions using the existing accessible textbox name.
+context:
+  authority: >-
+    Narrow acceptance prerequisite during the user-requested current-main refresh
+    on 2026-11-28. Full UI verification of main92 plus the format repair found
+    two failures; this task repairs only their test selectors.
+  finding: >-
+    ui/src/routes/issues/finding-check.test.tsx:132 and :287 use an exact
+    getByLabelText("Assertion to check") query. The existing shared Field at
+    ui/src/ui/field.tsx:64 appends an aria-hidden required asterisk to raw label
+    text. Both queries fail although the associated disabled textarea exists.
+    The failures were introduced in V497-003 commit da92c6c2b896387444aac23700166ce39da14a73.
+  specification: docs/spec/ui/ui.md#UI-R250
+  design: ui/src/ui/README.md
+  siblings: >-
+    These are the only two exact assertion-label queries in component tests.
+    The existing browser scenario uses Playwright's non-exact getByLabel,
+    which already accepts the required marker. Shared Field associates its
+    visible label with the control and hides the marker from its accessible
+    name; no shared component or production route change is needed.
+  boundary: >-
+    Preserve the existing production Field and Finding launch behavior. Query
+    textbox role plus the exact accessible name rather than weakening the
+    disabled-state assertions or changing the product for a test helper.
+    Reopen only if accessible-name lookup itself fails or the control is not
+    disabled under the documented recovery/baseline conditions.
+scope:
+  in:
+    - Replace both failing assertion selectors with semantic textbox/name queries.
+    - Run the complete issues component test group and format the changed test file.
+    - Record this narrow prerequisite and regenerate the task backlog.
+  out:
+    - Production UI, shared Field semantics, backend, live campaign configuration and deployment.
+    - Acceptance, scope or status changes to the source V497-003 task.
+acceptance_criteria:
+  - id: A1
+    text: Both original lost-reply and retained-baseline scenarios locate the assertion textbox by its accessible name and continue to verify that it is disabled.
+  - id: A2
+    text: The complete issues component test group and pinned formatter pass, with only the two selectors changed in UI source.
+  - id: A3
+    text: Full UI verification and repository lint pass on the combined tree before task completion.
+tests:
+  - command: cd ui && corepack pnpm exec vitest run src/routes/issues
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm exec prettier --check src/routes/issues/finding-check.test.tsx
+    covers: [A2]
+  - command: make ui-verify
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A3]
+progress:
+  focused_verification:
+    - Complete issues component group passed, five files and 39 tests; log /tmp/v500-018-issues-tests.log.
+    - Pinned Prettier 3.9.6 and ESLint passed on the changed test file using Node 24.20.0 and pnpm 11.24.0.
+    - Task registry check passed with 1856 consistent records; generated backlog and git diff --check passed.
+  remaining: Parent lane runs make ui-verify and make lint on the combined tree before completion and landing.
+  production_change: None; only the two test queries use the unchanged accessible textbox name.
