@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router";
 import { Dialog, DialogHeader } from "../../app/dialog";
 import { ErrorNotice } from "../../app/error-notice";
@@ -6,6 +6,7 @@ import { Button, Field, TechnicalDetails } from "../../ui";
 import { stringRule } from "../../api/contract";
 import { isTerminalRunState } from "../../api/runs";
 import type { FindingCheckLaunch } from "./finding-check-command";
+import { FindingSourcePicker } from "./finding-source-picker";
 const assertionRule = stringRule("FindingCheck", "properties", "assertion");
 
 export function FindingCheckLauncher({
@@ -16,8 +17,13 @@ export function FindingCheckLauncher({
   projectId: string;
 }) {
   const id = useId();
+  const [choosingSource, setChoosingSource] = useState(false);
   const c = control,
     s = c.selection;
+  const close = () => {
+    setChoosingSource(false);
+    c.close();
+  };
   const budget = c.context.budget;
   const role =
     c.context.credential?.kind === "http-origin-basic@1"
@@ -28,7 +34,7 @@ export function FindingCheckLauncher({
   const error = c.project.error ?? c.workflow.error ?? c.policy.error;
   const ready =
     c.frozen ||
-    (!!c.project.data?.httpTarget &&
+    ((c.sourceMethod ? !!s?.source : !!c.project.data?.httpTarget) &&
       !!c.workflow.data &&
       !!c.policy.data &&
       !!c.context.executor &&
@@ -79,12 +85,20 @@ export function FindingCheckLauncher({
         <Dialog
           className="ui-dialog issues-check-dialog"
           labelledBy={id}
-          onRequestClose={c.close}
+          onRequestClose={close}
         >
           <DialogHeader
             id={id}
-            title={s.baseline ? "Retest on target" : "Validate on target"}
-            close={{ label: "Close check setup", onClose: c.close }}
+            title={
+              c.sourceMethod
+                ? s.baseline
+                  ? "Retest in sources"
+                  : "Validate in sources"
+                : s.baseline
+                  ? "Retest on target"
+                  : "Validate on target"
+            }
+            close={{ label: "Close check setup", onClose: close }}
           />
           <p>
             Selected source: <strong>{s.title}</strong>
@@ -119,22 +133,51 @@ export function FindingCheckLauncher({
               />
             )}
           </Field>
-          <p>
-            Target:{" "}
-            <strong>{c.context.target ?? "No target configured"}</strong>
-          </p>
-          <p>
-            Identity: {role}. A new session is used; historical cookies and
-            credentials are not copied.
-          </p>
-          <p>
-            Executor: one isolated HTTP worker. Profile version{" "}
-            {c.context.profile?.version ?? "unavailable"}.
-          </p>
-          <p>
-            Method:{" "}
-            {s.baseline ? "Repeat the selected HTTP check" : "HTTP validation"}
-          </p>
+          {c.sourceMethod ? (
+            <>
+              <p>
+                Source archive:{" "}
+                {s.source
+                  ? `${s.source.namespace}/${s.source.name}@${s.source.revision}`
+                  : "Choose an exact source version"}
+              </p>
+              {s.baselineSource && (
+                <p>
+                  Baseline source: {s.baselineSource.namespace}/
+                  {s.baselineSource.name}@{s.baselineSource.revision}
+                </p>
+              )}
+              <Button
+                disabled={c.frozen}
+                onClick={() => setChoosingSource(true)}
+              >
+                Choose source version
+              </Button>
+              <p>
+                Method: source analysis with one isolated source reviewer. No
+                live requests or historical sessions are used.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                Target:{" "}
+                <strong>{c.context.target ?? "No target configured"}</strong>
+              </p>
+              <p>
+                Identity: {role}. A new session is used; historical cookies and
+                credentials are not copied.
+              </p>
+              <p>
+                Method:{" "}
+                {s.baseline
+                  ? "Repeat the selected HTTP check"
+                  : "HTTP validation"}
+                . Executor: one isolated HTTP worker.
+              </p>
+            </>
+          )}
+          <p>Profile version {c.context.profile?.version ?? "unavailable"}.</p>
           <p>
             Budget:{" "}
             {budget && "model" in budget
@@ -147,11 +190,15 @@ export function FindingCheckLauncher({
             result will not change the analyst assessment.
           </p>
           <p className="ui-caption">
-            The current target and configuration are resolved again by the
-            Server at admission; the saved launch record is authoritative.
+            The current configuration is resolved again by the Server at
+            admission; the saved launch record is authoritative.
           </p>
-          <Link to={`/projects/${encodeURIComponent(projectId)}/settings`}>
-            Review the Project target and identity
+          <Link
+            to={`/projects/${encodeURIComponent(projectId)}/${c.sourceMethod ? "artifacts" : "settings"}`}
+          >
+            {c.sourceMethod
+              ? "Review Project source materials"
+              : "Review the Project target and identity"}
           </Link>
           {error && (
             <ErrorNotice
@@ -166,8 +213,8 @@ export function FindingCheckLauncher({
           )}
           {c.workflow.data && !c.context.worker?.modelPolicy && (
             <p role="alert">
-              This profile has no compatible HTTP validator or model policy.
-              Review its published configuration.
+              This profile has no compatible validator or model policy. Review
+              its published configuration.
             </p>
           )}
           {c.refresh.error && (
@@ -176,7 +223,7 @@ export function FindingCheckLauncher({
               context="Selection could not be refreshed."
             />
           )}
-          {!c.context.target && !c.project.isPending && (
+          {!c.sourceMethod && !c.context.target && !c.project.isPending && (
             <p role="alert">
               Configure a Project HTTP target before starting this check.
             </p>
@@ -209,7 +256,8 @@ export function FindingCheckLauncher({
             <pre>
               {JSON.stringify(
                 {
-                  source: s.receiptId,
+                  receipt: s.receiptId,
+                  source: s.source,
                   materials: s.materials,
                   executor: c.context.executor,
                   modelPolicy: c.context.worker?.modelPolicy,
@@ -233,11 +281,21 @@ export function FindingCheckLauncher({
                   ? "Start retest"
                   : "Start validation"}
             </Button>
-            <Button variant="ghost" onClick={c.close}>
+            <Button variant="ghost" onClick={close}>
               Close
             </Button>
           </div>
         </Dialog>
+      )}
+      {c.open && c.sourceMethod && choosingSource && (
+        <FindingSourcePicker
+          projectId={projectId}
+          onSelect={(ref) => {
+            c.setSource(ref);
+            setChoosingSource(false);
+          }}
+          onClose={() => setChoosingSource(false)}
+        />
       )}
     </>
   );

@@ -16,7 +16,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
 
-// A concrete public caller of the existing completion resolver: one HTTP
+// A concrete public caller of the existing completion resolver: one method
 // Worker, fixed generated inputs and no automatic repetition of target work.
 func findingCompletionTarget(w resolved.ResolvedWorkflow, p PublicCreateParams) (*auditprofile.WorkerCompletionTarget, error) {
 	selected := false

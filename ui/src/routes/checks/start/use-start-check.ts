@@ -1,3 +1,7 @@
+import {
+  useProjectMaterials,
+  type ProjectMaterials,
+} from "../../../modules/checks/materials";
 import { materialKey } from "../../artifacts/material-library-filter";
 import { useSharedConfig } from "../../../config/shared-config";
 import { isWebScanProfile } from "./web-scan-contract";
@@ -39,10 +43,8 @@ import {
   useCheckTypeCatalog,
   useProfileDetail,
   useProject,
-  useProjectMaterials,
   versionKey,
   type CheckTypeCatalog,
-  type ProjectMaterials,
 } from "./data";
 import { useLaunch, type Launch } from "./launch";
 import {

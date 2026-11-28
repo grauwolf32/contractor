@@ -21,6 +21,7 @@ import { requireData } from "./error";
 import { requireProjectID } from "./projects";
 
 interface ProjectArtifactPageRequest extends ArtifactPageRequest {
+  signal?: AbortSignal;
   order?: "material";
   limit?: number;
   projectId: string;
@@ -86,6 +87,7 @@ export async function listProjectArtifacts(
   }
   const result = await api.request((client) =>
     client.GET("/v1/projects/{projectId}/artifacts", {
+      ...(request.signal === undefined ? {} : { signal: request.signal }),
       params: {
         path: { projectId: request.projectId },
         query: {
@@ -147,6 +149,7 @@ export async function listProjectArtifactVersions(
     client.GET(
       "/v1/projects/{projectId}/artifacts/{namespace}/{name}/versions",
       {
+        ...(request.signal === undefined ? {} : { signal: request.signal }),
         params: {
           path: {
             projectId: request.projectId,

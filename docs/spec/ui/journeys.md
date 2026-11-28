@@ -765,3 +765,12 @@ the current target and new session context. Open the exact baseline comparison
 from the accepted retest. The analyst decision remains a separate action.
 Missing prerequisites and execution failures are visible; an unconfirmed
 launch is resolved with the same request before another check is started.
+
+**UIJ-R122.** From a Finding's selected source, choose **Validate in sources**,
+select a Project archive and its exact version, and explicitly start the check.
+Inspect accepted code-path evidence and limitations alongside retained HTTP
+observations. For a supported original source discovery or accepted source-check
+result, choose retest, explicitly select the current archive, and compare the
+original claim or accepted baseline with the new source conclusion. Source
+revision does not identify the deployed application and no action changes the
+analyst decision (FND-R252–R255).

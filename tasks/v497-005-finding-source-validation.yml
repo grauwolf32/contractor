@@ -45,10 +45,27 @@ context:
     - docs/spec/findings/findings.md#FND-R209
     - docs/spec/findings/findings.md#FND-R213
     - docs/spec/findings/findings.md#FND-R226
+    - docs/spec/findings/findings.md#FND-R252
+    - docs/spec/findings/findings.md#FND-R255
     - docs/spec/audits/common-contract.md#ACT-R4
     - docs/spec/configuration/agent-templates.md#TPL-R10
     - docs/spec/tools/workspace.md
     - docs/spec/tools/code-analysis.md
+  implementation_boundary: >-
+    Source method is selected by one optional exact source archive in the existing
+    FindingCheck, without a parallel method registry. Mapping remains an attributed
+    claim or unknown in the assertion/accepted conditions and limitations, never a
+    Project/branch inference. Source tools retain code and archive; Server checks
+    normalized current-archive evidence identity, not code-provider formats.
+    Supported original discovery captures its full closure during ordinary intake
+    in a protected history Artifact; no live/deleted Run reconstruction or new table
+    is used. ZIP safety/extraction/CRC remains in the existing Runtime source
+    adapter with its selected limits; the unrelated Artifact preview limits are
+    not imposed on source admission. Source reading/Skills/runtime/sandbox stay the same; common bounded
+    results replace discovery publication and terminal summarization. Missing or
+    oversized provenance explicitly makes original-discovery retest unsupported,
+    without rejecting the original Finding. These are implementation choices under
+    the assigned compactness/reuse direction; tests remain deferred by the user.
   boundary: >-
     Add one explicit supported source-analysis profile and its paired retest to
     the V497 shared launch/result/history path. Runtime source tools own archive
@@ -114,7 +131,7 @@ requirements:
       any additional abstraction and remove directly replaced duplicates.
 failure_outcomes:
   - operation: Select source inputs/profile and launch validation or retest
-    permanent: Missing/foreign archive or baseline returns ownership-not-found 404; stale/key mismatch uses existing 409/412; incompatible profile/language or oversized/corrupt archive fails with documented permanent input/capability errors before execution.
+    permanent: Missing/foreign archive or baseline returns ownership-not-found 404; stale/key mismatch uses existing 409/412; incompatible profile or oversized/wrong-media archive fails before dispatch; ZIP structural validation/extraction/CRC and unsupported interpretation remain existing Runtime source-tool errors or scoped limitations, without a new Server language/parser path.
     retryable: Existing bounded Artifact/storage retries ending in classified errors; no hidden latest-revision fallback.
     ambiguous: Replay the existing launch key and exact pinned content; never capture a newer source archive for an already accepted request.
     cancelled: Existing preparation/Worker owners join source decoding and reads before release; acknowledged evidence remains retained.

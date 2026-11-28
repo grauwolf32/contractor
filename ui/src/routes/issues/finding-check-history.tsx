@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { getProjectFindingSource } from "../../api/audits";
+import { SourceEvidence } from "./evidence-panel";
 import type { ArtifactMetadata, ExactArtifactRef } from "../../api/artifacts";
 import { usePublicAPI } from "../../api/context";
 import { schemaViolation } from "../../api/contract";
@@ -145,6 +147,19 @@ function ReadRecord({
             </>
           );
         }
+        if (value.kind === "source-discovery")
+          return (
+            <>
+              <h5>Original source discovery</h5>
+              <p>
+                This retained executor describes source discovery, not an
+                accepted check conclusion or a live deployment.
+              </p>
+              <TechnicalDetails>
+                <pre>{JSON.stringify(value, null, 2)}</pre>
+              </TechnicalDetails>
+            </>
+          );
         if (value.kind === "validation" || value.kind === "retest")
           return <LaunchRecord {...context} value={value} />;
         return (
@@ -251,11 +266,20 @@ function Conclusion({
   return (
     <section aria-label={title}>
       <h5>{title}</h5>
+      <p className="ui-caption">
+        {item.origin.finding?.source
+          ? "Source analysis · the archive does not establish live deployment identity"
+          : "HTTP observation"}
+      </p>
       <strong>
         {item.verdict === "supported"
-          ? "Reproduced under tested conditions"
+          ? item.origin.finding?.source
+            ? "Claim supported in inspected sources"
+            : "Reproduced under tested conditions"
           : item.verdict === "refuted"
-            ? "Not reproduced under tested conditions"
+            ? item.origin.finding?.source
+              ? "Refuted under inspected source conditions"
+              : "Not reproduced under tested conditions"
             : "Inconclusive"}
       </strong>
       <p className="ui-caption">
@@ -322,6 +346,12 @@ function AcceptedResult({
                 title: "Selected accepted check result",
                 assertion: data.item.origin.finding!.assertion,
                 baseline: artifact,
+                ...(data.item.origin.finding?.source
+                  ? {
+                      method: "source" as const,
+                      baselineSource: data.item.origin.finding.source,
+                    }
+                  : {}),
                 materials: [
                   data.resultRef,
                   ...data.item.evidence.map((e) => e.ref),
@@ -362,6 +392,82 @@ function Comparison({
 }
 
 function ReadComparison({
+  selected,
+  baseline,
+  ...context
+}: Context & { selected: CheckResultItem; baseline: ExactArtifactRef }) {
+  return baseline.namespace === "finding-history" ? (
+    <ReadAcceptedComparison
+      {...context}
+      selected={selected}
+      baseline={baseline}
+    />
+  ) : (
+    <ReadDiscoveryComparison
+      {...context}
+      selected={selected}
+      baseline={baseline}
+    />
+  );
+}
+
+function ReadDiscoveryComparison({
+  selected,
+  baseline,
+  ...context
+}: Context & { selected: CheckResultItem; baseline: ExactArtifactRef }) {
+  const api = usePublicAPI();
+  const source = useQuery({
+    queryKey: [
+      "project-findings",
+      context.projectId,
+      "sources",
+      context.receiptId,
+    ],
+    queryFn: ({ signal }) =>
+      getProjectFindingSource(
+        api,
+        context.projectId,
+        context.receiptId,
+        signal,
+      ),
+    retry: false,
+  });
+  return (
+    <QueryView query={source}>
+      {(value) => {
+        const ref = value.projectProposal?.ref;
+        if (
+          !selected.origin.finding?.source ||
+          ref?.namespace !== baseline.namespace ||
+          ref.name !== baseline.name ||
+          ref.revision !== baseline.revision
+        )
+          return (
+            <p role="alert">
+              The original discovery does not match this selected baseline.
+            </p>
+          );
+        return (
+          <>
+            <h5>Original source claim</h5>
+            <p>{value.document.title}</p>
+            <p>{value.document.description}</p>
+            <p className="ui-caption">
+              A discovery claim is not a prior accepted checking conclusion.
+              Retest examines the selected new archive and does not establish
+              deployment identity.
+            </p>
+            <SourceEvidence source={value} />
+            <Conclusion {...context} title="Source retest" item={selected} />
+          </>
+        );
+      }}
+    </QueryView>
+  );
+}
+
+function ReadAcceptedComparison({
   selected,
   baseline,
   ...context
@@ -461,7 +567,7 @@ function EvidenceDisclosure(
   const [open, setOpen] = useState(false);
   return (
     <details onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>Read evidence and HTTP captures</summary>
+      <summary>Read evidence and captures</summary>
       {open && <ReadEvidence {...props} />}
     </details>
   );
@@ -540,28 +646,41 @@ function LaunchRecord({
     value.finding.findingId !== context.findingId ||
     value.finding.receiptId !== context.receiptId ||
     typeof value.runId !== "string" ||
-    schemaViolation("ProjectHTTPTarget", value.target) !== undefined
+    (value.finding.source === undefined &&
+      schemaViolation("ProjectHTTPTarget", value.target) !== undefined)
   )
     return (
       <p role="alert">
         The saved launch does not match this Finding or target contract.
       </p>
     );
-  const target = value.target as components["schemas"]["ProjectHTTPTarget"];
+  const target = value.finding.source
+    ? undefined
+    : (value.target as components["schemas"]["ProjectHTTPTarget"]);
   return (
     <>
       <h5>{value.kind === "retest" ? "Retest launch" : "Validation launch"}</h5>
       <p>{String(value.finding.assertion)}</p>
-      <p>Recorded target: {target.url}</p>
-      <p>
-        Authentication:{" "}
-        {target.credential?.kind === "http-origin-basic@1"
-          ? "Basic"
-          : target.credential
-            ? "Bearer"
-            : "None configured"}
-        . Deployment and role mapping are unverified.
-      </p>
+      {target ? (
+        <>
+          <p>Recorded target: {target.url}</p>
+          <p>
+            Authentication:{" "}
+            {target.credential?.kind === "http-origin-basic@1"
+              ? "Basic"
+              : target.credential
+                ? "Bearer"
+                : "None configured"}
+            . Deployment and role mapping are unverified.
+          </p>
+        </>
+      ) : (
+        <p>
+          Source analysis of the selected exact archive; live deployment mapping
+          remains unverified. The exact source version is saved in Technical
+          details.
+        </p>
+      )}
       <CheckRun {...context} runId={value.runId} />
       <TechnicalDetails description="Exact source versions, target identity reference and resolved executor at admission.">
         <pre>{JSON.stringify(value, null, 2)}</pre>

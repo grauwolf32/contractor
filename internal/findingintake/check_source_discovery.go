@@ -71,16 +71,12 @@ func selectDiscoveryBaseline(ctx context.Context, repository *artifactpostgres.R
 		return nil, err
 	}
 	var prior sourceDiscovery
-	if strictjson.DecodeNonNull(launch.Payload.Data, &prior) != nil || prior.Schema != auditdomain.FindingSourceHistorySchema || prior.Kind != "source-discovery" || prior.ReceiptID != check.ReceiptID || prior.Origin.RunID != receipt.Origin.RunID || !reflect.DeepEqual(prior.Proposal, *receipt.ProjectProposal) || !reflect.DeepEqual(prior.Evidence, receipt.ProjectEvidence) {
+	if strictjson.DecodeNonNull(launch.Payload.Data, &prior) != nil || prior.Schema != auditdomain.FindingSourceHistorySchema || prior.Kind != "source-discovery" || prior.ReceiptID != check.ReceiptID || prior.Origin.RunID != receipt.Origin.RunID || prior.Origin.Workflow != receipt.Origin.Workflow || !reflect.DeepEqual(prior.Proposal, *receipt.ProjectProposal) || !reflect.DeepEqual(prior.Evidence, receipt.ProjectEvidence) {
 		return nil, ErrInvalid
 	}
 	old, err := resolved.DecodeResolvedWorkflowSnapshot(prior.Workflow)
 	if err != nil || !compatibleDiscoveryRetest(old, current) {
 		return nil, fmt.Errorf("%w: unsupported source-discovery executor", ErrInvalid)
-	}
-	encoded, err := resolved.EncodeResolvedWorkflowSnapshot(old)
-	if err != nil || auditdomain.DigestBytes(encoded) != receipt.Origin.Workflow.ClosureDigest {
-		return nil, ErrInvalid
 	}
 	archive := false
 	for _, ref := range prior.Evidence {

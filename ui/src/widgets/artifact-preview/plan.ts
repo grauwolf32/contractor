@@ -58,7 +58,8 @@ export async function createArtifactPreviewPlan(
         typeof value === "object" &&
         "schema" in value &&
         typeof value.schema === "string" &&
-        value.schema.startsWith("contractor.trace-finding-evidence.")
+        (value.schema.startsWith("contractor.trace-finding-evidence.") ||
+          value.schema.startsWith("contractor.code-evidence."))
       ) {
         const { parseCodeEvidence } =
           await import("./previews/code-evidence-document");

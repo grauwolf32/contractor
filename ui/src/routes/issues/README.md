@@ -144,3 +144,8 @@ it at admission. `finding-check-history` opens exact retained acknowledgements,
 common results and at most one comparison parent on demand. It reuses Run status
 queries and `EvidenceFile` previews; no Audit/Task is fabricated and the analyst
 decision remains independent. Closing a disclosure cancels its reads.
+
+Source validation/retest adds an explicit exact Project ZIP selection through
+`finding-source-picker`, using the common material chooser and ordinary version
+pages. Accepted source results retain their method; discovery retest uses the
+retained original proposal and executor, never a fabricated baseline conclusion.

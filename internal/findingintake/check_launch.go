@@ -10,7 +10,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
-	"github.com/grauwolf32/contractor/internal/artifacts/preview"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore/hookstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/querystore"
@@ -121,13 +120,6 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 		}
 		if metadata.MediaType != "application/zip" || len(inputs) >= MaxEvidenceRefs+1 || metadata.Size > auditdomain.MaximumExpandedBytes-selectedBytes {
 			return nil, ErrInvalid
-		}
-		read, err := store.ReadExact(ctx, metadata.Exact())
-		if err != nil {
-			return nil, err
-		}
-		if _, err := preview.Open(ctx, read.Payload.Data); err != nil {
-			return nil, err
 		}
 		scope, _ := artifacts.ProjectScope(projectID)
 		fork, err := artifacts.NewService(repository).Fork(ctx, artifacts.Fork{Source: scope, SourceRef: metadata.Ref, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: artifactpolicy.FindingMaterialsNamespace, Name: deterministicID("check-source", runID)}, Kind: artifacts.LineageInputFork, Frozen: true, Replay: true})
