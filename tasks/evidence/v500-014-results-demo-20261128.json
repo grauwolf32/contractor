@@ -4045,7 +4045,8 @@
       }
     },
     "tokensRatioRepairToNone": 1.3590019328874101,
-    "callsRatioRepairToNone": 1.424778761061947
+    "callsRatioRepairToNone": 1.424778761061947,
+    "nativeRunOverlapPeak": 4
   },
   "nativeMetricViews": {
     "chart-quality.json": {
