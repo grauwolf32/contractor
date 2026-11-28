@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 14 in progress, 44 pending, 13 deferred. 1785 finished: 1766 completed, 19 archived.
+71 open tasks: 15 in progress, 43 pending, 13 deferred. 1785 finished: 1766 completed, 19 archived.
 
 ## In progress
 
@@ -23,6 +23,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
+| [V500-009](v500-009-explicit-late-answer-format.yml) | evals | defect | P1 | Declare late-answer field names and types before judging exact answers |
 | [V500-013](v500-013-compactor-retry-publication-process.yml) | planner-worker | chore | P1 | Verify empty compactor retry through published output on real processes |
 | [V500-014](v500-014-source-backed-validation-pilot.yml) | evals | chore | P1 | Demonstrate source-backed OpenAPI validation and bounded repair on demo |
 
@@ -96,7 +97,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
-| [V500-009](v500-009-explicit-late-answer-format.yml) | defect | P1 | — | Declare late-answer field names and types before judging exact answers |
 
 ### Podman sandbox (`sandbox`)
 
