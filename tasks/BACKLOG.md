@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 13 in progress, 46 pending, 13 deferred. 1774 finished: 1755 completed, 19 archived.
+73 open tasks: 14 in progress, 46 pending, 13 deferred. 1774 finished: 1755 completed, 19 archived.
 
 ## In progress
 
@@ -23,6 +23,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V500-011](v500-011-mixed-model-usage-availability.yml) | operations | defect | P1 | Preserve known token subtotals and mark mixed usage partial |
 | [V500-012](v500-012-bounded-runtime-stall-diagnostics.yml) | operations | defect | P1 | Preserve bounded correlated diagnostics before Runtime fencing |
+| [V500-013](v500-013-compactor-retry-publication-process.yml) | planner-worker | chore | P1 | Verify empty compactor retry through published output on real processes |
 | [V502-001](v502-001-finding-http-format-migration.yml) | findings | defect | P1 | Migrate stored HTTP Finding proposals and exact references in place |
 
 ## Pending
@@ -169,7 +170,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 54 | 80 | 48 | 116 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 54 | 107 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 51 | 64 | 55 | 107 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 4 | 2 | 6 |

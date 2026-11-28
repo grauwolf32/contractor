@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V500-013
+title: Verify empty compactor retry through published output on real processes
+milestone: worker-model-boundary
+epic: planner-worker
+kind: chore
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, markdown]
+goal: Existing bounded Stage retry recovers an empty compactor response to a required published output, or stops at the configured attempt bound.
+context:
+  authority: >-
+    User decisions 2026-11-28 explicitly assign summarized continuation,
+    deterministic validation and bounded repair/retry including empty_output,
+    with all live checks on existing demo/debug/concurrency4. This deterministic
+    process regression uses a fake Gateway and disposable PostgreSQL, not an
+    additional live research stand.
+  specification:
+    - docs/spec/execution/worker.md
+    - docs/spec/configuration/workflows.md#WFL-R46
+  boundary: >-
+    Reuse ordinary retryable Worker failure and fresh Scheduler Stage attempts;
+    never silently retry the compactor in one invocation. Existing summarized
+    continuation process test already covers required output publication.
+    No production mechanism is added unless a regression establishes a defect.
+  history: This fills a missing composed process regression; no introducing defect task is established.
+scope:
+  in:
+    - Fake Gateway empty first compactor then valid second attempt through actual Server/Runtime/PostgreSQL.
+    - Exhaustion with both compactor responses empty and exactly maxAttempts2 total.
+    - Exact required output and cumulative usage across failed and successful attempts; original input survives retries.
+  out:
+    - New retry backend, live model substitution, separate live demo and Workflow identity mutation.
+acceptance_criteria:
+  - id: A1
+    text: With retry maxAttempts2 one empty compactor failure produces exactly two fresh attempts and a valid published required result after the second succeeds; no same-invocation retry.
+  - id: A2
+    text: Two empty responses exhaust exactly two attempts, leave no falsely successful output, and retain all known call/token usage from both attempts.
+  - id: A3
+    text: Both new cases and existing Worker compaction/summarizer process roots pass with real PostgreSQL and actual Server/Runtime processes; release-graph and lint checks recognize the root.
+tests:
+  - command: go test -tags=e2e -count=1 ./tests/e2e -run 'TestWorkerCompaction|TestWorkerSummarizerProductionBoundaries'
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A3]
