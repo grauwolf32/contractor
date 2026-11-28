@@ -213,8 +213,9 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 				if replay != run {
 					t.Fatal("replay re-executed the source check")
 				}
-				selection.Source = &fixed
-				launch(t, selection, true, "source-"+outcome, http.StatusConflict)
+				conflict := selection.Clone()
+				conflict.Source = &fixed
+				launch(t, conflict, true, "source-"+outcome, http.StatusConflict)
 			}
 			deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, run)
 			if outcome == "refuted" || outcome == "supported" || outcome == "inconclusive" {
@@ -316,9 +317,10 @@ func assertFindingSourceProof(t *testing.T, h *findingsHarness, project string, 
 	original, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, source.Namespace, source.Name, url.QueryEscape(*source.Revision)))
 	digest := auditdomain.DigestBytes(original)
 	archive, proof := false, false
-	for _, material := range result.Items[0].Evidence {
+	{
+		_, evidence := findingCheckRecord(t, h, project, result.Items[0].Origin.Finding.ReceiptID, result.Items[0].Origin.RunID, "evidence")
 		var record auditcontract.EvidenceRecord
-		read(material.Ref, &record)
+		read(evidence.Link.Artifact.Ref, &record)
 		if record.Validate() != nil {
 			t.Fatal("invalid retained source evidence")
 		}
