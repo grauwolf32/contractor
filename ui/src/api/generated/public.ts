@@ -6030,12 +6030,15 @@ export interface components {
             displayName: string;
             description: string;
         };
+        /** @description Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent. */
+        WorkflowStageTimeoutSeconds: number;
         /**
          * @description Maximum subtasks per modeled Planner invocation in this Workflow, including summary continuation; omission selects 32. Independent call, token and byte budgets still apply.
          * @default 32
          */
         PlannerSubtaskLimit: number;
         WorkflowSummary: {
+            stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             maxSubtasks?: components["schemas"]["PlannerSubtaskLimit"];
             ref: components["schemas"]["WorkflowRef"];
             presentation?: components["schemas"]["WorkflowPresentation"];
@@ -6159,6 +6162,7 @@ export interface components {
             summarized?: components["schemas"]["WorkflowSummaryTransition"];
         };
         WorkflowStageContract: {
+            stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             objective: string;
             instructions?: components["schemas"]["InstructionsRef"];
             planner?: components["schemas"]["PlannerRef"];
@@ -6312,6 +6316,7 @@ export interface components {
          *     }
          */
         WorkflowResource: {
+            stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             maxSubtasks?: components["schemas"]["PlannerSubtaskLimit"];
             ref: components["schemas"]["WorkflowRef"];
             presentation?: components["schemas"]["WorkflowPresentation"];

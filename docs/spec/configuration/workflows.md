@@ -153,6 +153,27 @@ flowchart LR
 The reusable definition owns these slot contracts; concrete input and output
 bindings belong to one WorkflowRun, not to the reusable Workflow definition.
 
+**WFL-R98.** Optional `spec.stageTimeoutSeconds` selects the execution allowance
+for each Stage attempt, including retries and explicit resumptions. It is an
+integer from 1 to 3600 seconds (LIM-WFL-13). Explicit null, zero, negative,
+fractional and non-integer values are invalid. Omission uses the Server's
+`plannerTimeout`, whose default is 30 minutes. The selection is retained in the
+immutable Workflow snapshot and copied exactly to every derived Stage snapshot;
+readers reject drift. Published changes need a new Workflow identity.
+
+The Scheduler computes the absolute deadline from that attempt's `admitted_at`;
+queue waiting consumes no execution allowance and recovery does not reset it.
+Summary continuation applies the smaller of this allowance and its own explicit
+`deadlineSeconds`. Modeled Planners and Server operation Stages honor the same
+selection. Individual model requests, call/token limits, cleanup, heartbeats,
+Eval member deadlines and whole-Audit deadlines remain independent. This is not
+a whole-Run budget or an Eval concurrency setting.
+
+```yaml
+spec:
+  stageTimeoutSeconds: 3600
+```
+
 **WFL-R87.** Optional `spec.maxSubtasks` selects the maximum number of
 subtasks in each modeled Planner invocation of this Workflow. It is an integer
 from 1 to 1000; omission has the contract-defined meaning 32. Explicit null,

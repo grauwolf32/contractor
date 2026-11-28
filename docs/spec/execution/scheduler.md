@@ -953,8 +953,8 @@ An indexed existence probe of the unique automatic root checks the strategy
 slot without loading the Run's attempt history.
 
 **SCH-R172.** The summary policy's `deadlineSeconds` is an explicit
-per-attempt allowance from `admitted_at`, capped by the enclosing
-`PlannerTimeout`. Queue/capacity waiting consumes no execution allowance.
+per-attempt allowance from `admitted_at`, capped by the Workflow-selected
+Stage allowance (WFL-R98), or `PlannerTimeout` when omitted. Queue/capacity waiting consumes no execution allowance.
 Retries and explicit user resumptions get the same pinned allowance from
 their new admission; an expired absolute deadline is never copied. Every
 attempt retains the existing finite model, token and Worker-call policy;
@@ -1910,3 +1910,13 @@ The Scheduler does not provide:
 Other non-goals of Planner and Control Plane execution, such as dynamic
 Worker pool expansion and concurrent Tasks inside one allocation, are listed in
 [Planners](planners.md) and [Control Plane](control-plane.md).
+
+**SCH-R186.** Every ordinary Stage attempt uses the Workflow's pinned
+`stageTimeoutSeconds` (WFL-R98), or the Server `PlannerTimeout` when omitted,
+from its own admission. Recovery keeps that admission and absolute deadline;
+retries and explicit resumptions receive a fresh allowance at their own admission.
+The same bound reaches model-free Planners, modeled Planners, Server operations
+and Runtime invocations through the existing absolute deadline. A modeled
+Planner must not reapply a smaller process-default wall allowance to an explicit
+Workflow selection. Summary continuation also applies SCH-R172. Physical model
+request, finalization, abort and joined cleanup budgets stay separate.

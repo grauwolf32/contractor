@@ -227,6 +227,36 @@ func TestSchedulerSummaryDeadlineStartsAtAdmissionForEveryAttempt(t *testing.T) 
 	}
 }
 
+func TestWorkflowStageDeadlineKeepsAdmissionAndSummaryCap(t *testing.T) {
+	h := newSchedulerHarness(t)
+	configureSummaryWorkflow(t, &h.workflow)
+	stage := h.workflow.Stages[h.workflow.EntryStage]
+	stage.StageTimeoutSeconds = 3600
+	admitted := h.clock.now
+	execution := runstore.StageExecution{AdmittedAt: &admitted}
+	for _, elapsed := range []time.Duration{0, 31 * time.Minute, 2 * time.Hour} {
+		h.scheduler.options.Clock = staticClock{now: admitted.Add(elapsed)}
+		if got := h.scheduler.stageDeadline(execution, stage); !got.Equal(admitted.Add(time.Hour)) {
+			t.Fatalf("recovery reset or capped explicit allowance: %v", got)
+		}
+	}
+	// A fresh admitted attempt gets its own full allowance; old admission is
+	// never reused for a retry or manual resume.
+	fresh := admitted.Add(2 * time.Hour)
+	execution.AdmittedAt = &fresh
+	if got := h.scheduler.stageDeadline(execution, stage); !got.Equal(fresh.Add(time.Hour)) {
+		t.Fatalf("fresh attempt allowance = %v", got)
+	}
+	execution.StageContext.Continuation = &stageresult.SummaryContinuation{}
+	if got := h.scheduler.stageDeadline(execution, stage); !got.Equal(fresh.Add(10 * time.Second)) {
+		t.Fatalf("summary cap lost: %v", got)
+	}
+	stage.On.Summarized.Escalate.DeadlineSeconds = 7200
+	if got := h.scheduler.stageDeadline(execution, stage); !got.Equal(fresh.Add(time.Hour)) {
+		t.Fatalf("summary extended Workflow allowance: %v", got)
+	}
+}
+
 func TestSummaryPublicationRetriesOnlyKnownTransientFailures(t *testing.T) {
 	for _, err := range []error{context.Canceled, context.DeadlineExceeded, blob.ErrIO, pgconn.ErrConnClosed, &pgconn.PgError{Code: persistencepostgres.SQLStateSerializationFailure}, &pgconn.PgError{Code: persistencepostgres.SQLStateConnectionFailure}} {
 		if !summaryPublicationRetryable(err) {

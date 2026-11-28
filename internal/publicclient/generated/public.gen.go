@@ -12299,7 +12299,10 @@ type WorkflowResource struct {
 	Parameters   map[string]ParameterSlot              `json:"parameters"`
 	Presentation *WorkflowPresentation                 `json:"presentation,omitempty"`
 	Ref          WorkflowRef                           `json:"ref"`
-	Stages       map[string]WorkflowStageContract      `json:"stages"`
+
+	// StageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
+	StageTimeoutSeconds *WorkflowStageTimeoutSeconds     `json:"stageTimeoutSeconds,omitempty"`
+	Stages              map[string]WorkflowStageContract `json:"stages"`
 }
 
 // WorkflowRetryTransition defines model for WorkflowRetryTransition.
@@ -12334,9 +12337,12 @@ type WorkflowStageContract struct {
 	ResultArtifacts          map[string]StageResultArtifactSlot `json:"resultArtifacts"`
 
 	// Session Resolved Worker session mode. Always present; omission in source Workflow YAML resolves to isolated before publication.
-	Session         WorkflowStageContractSession `json:"session"`
-	WorkflowOutputs map[string]ArtifactName      `json:"workflowOutputs"`
-	union           json.RawMessage
+	Session WorkflowStageContractSession `json:"session"`
+
+	// StageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
+	StageTimeoutSeconds *WorkflowStageTimeoutSeconds `json:"stageTimeoutSeconds,omitempty"`
+	WorkflowOutputs     map[string]ArtifactName      `json:"workflowOutputs"`
+	union               json.RawMessage
 }
 
 // WorkflowStageContractSession Resolved Worker session mode. Always present; omission in source Workflow YAML resolves to isolated before publication.
@@ -12355,6 +12361,9 @@ type WorkflowStageContract1 struct {
 
 // WorkflowStageContract1Session defines model for WorkflowStageContract.1.Session.
 type WorkflowStageContract1Session string
+
+// WorkflowStageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
+type WorkflowStageTimeoutSeconds = int
 
 // WorkflowSucceedTransition defines model for WorkflowSucceedTransition.
 type WorkflowSucceedTransition struct {
@@ -12380,6 +12389,9 @@ type WorkflowSummary struct {
 	Parameters   map[string]ParameterSlot              `json:"parameters"`
 	Presentation *WorkflowPresentation                 `json:"presentation,omitempty"`
 	Ref          WorkflowRef                           `json:"ref"`
+
+	// StageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
+	StageTimeoutSeconds *WorkflowStageTimeoutSeconds `json:"stageTimeoutSeconds,omitempty"`
 }
 
 // WorkflowSummaryTransition defines model for WorkflowSummaryTransition.
@@ -17997,6 +18009,13 @@ func (t WorkflowStageContract) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'session': %w", err)
 	}
 
+	if t.StageTimeoutSeconds != nil {
+		object["stageTimeoutSeconds"], err = json.Marshal(t.StageTimeoutSeconds)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'stageTimeoutSeconds': %w", err)
+		}
+	}
+
 	if t.WorkflowOutputs != nil {
 		object["workflowOutputs"], err = json.Marshal(t.WorkflowOutputs)
 		if err != nil {
@@ -18092,6 +18111,13 @@ func (t *WorkflowStageContract) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.Session)
 		if err != nil {
 			return fmt.Errorf("error reading 'session': %w", err)
+		}
+	}
+
+	if raw, found := object["stageTimeoutSeconds"]; found {
+		err = json.Unmarshal(raw, &t.StageTimeoutSeconds)
+		if err != nil {
+			return fmt.Errorf("error reading 'stageTimeoutSeconds': %w", err)
 		}
 	}
 

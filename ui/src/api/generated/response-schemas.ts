@@ -454,6 +454,7 @@ export type PublicSchemaName =
   | "StageResultArtifactSlot"
   | "WorkflowRef"
   | "WorkflowPresentation"
+  | "WorkflowStageTimeoutSeconds"
   | "PlannerSubtaskLimit"
   | "WorkflowSummary"
   | "AgentInstructions"

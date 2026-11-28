@@ -13,7 +13,7 @@ resolved durations and the Audit claim batch; it excludes URLs, paths and secret
 | `shutdownTimeout` | `40s` | Each shutdown phase: public request drain, Scheduler drain, private API drain |
 | `runtimeRequestTimeout` | `30s` | One private Runtime or A2A HTTP request |
 | `workerRequestTimeout` | `180s` | One Worker invocation request; also bounds each Worker model request and sizes the Worker's model recovery probe lease |
-| `plannerTimeout` | `30m` | Stage deadline from admission, covering Worker preparation and one modeled planner invocation; also bounds each planner model request and sizes the planner's model recovery probe lease |
+| `plannerTimeout` | `30m` | Default Stage deadline from admission when Workflow stageTimeoutSeconds is omitted; also bounds each planner model request and sizes the planner's model recovery probe lease |
 | `llmRecovery.initialDelay` | `1s` | First delay between model recovery probes |
 | `llmRecovery.maxDelay` | `30s` | Largest delay between model recovery probes |
 | `llmRecovery.automaticWindow` | `5m` | Automatic probing before a Run requires manual retry |
@@ -48,6 +48,15 @@ Explicit durations must be positive and parse as Go durations (for example
 A larger inner timeout is permitted where an outer deadline already bounds it:
 for example, an HTTP request with a 30s timeout inside 10s finalization still ends
 by the 10s deadline. Credential management budgets do not control LLM inference.
+
+For long analysis Workflows, publish a new immutable Workflow with
+`spec.stageTimeoutSeconds: 3600`. This gives every admitted Stage attempt up to
+60 minutes; omission keeps the process default of 30 minutes. Summary
+continuation still applies its own shorter allowance. Leave physical Worker
+request, cleanup and heartbeat settings independent. Set the outer Eval member
+or Audit deadline high enough to cover all intended stages/retries and cleanup;
+it can otherwise cancel earlier. This selection does not change Scheduler or
+Eval concurrency and does not alter already pinned Runs.
 
 ## Input precedence and PostgreSQL
 

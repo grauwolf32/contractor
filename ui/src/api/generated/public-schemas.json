@@ -11321,6 +11321,11 @@
         "description": { "type": "string", "minLength": 1, "maxLength": 2000 }
       }
     },
+    "WorkflowStageTimeoutSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3600
+    },
     "PlannerSubtaskLimit": {
       "type": "integer",
       "minimum": 1,
@@ -11332,6 +11337,9 @@
       "additionalProperties": false,
       "required": ["ref", "entryStage", "parameters", "inputs", "outputs"],
       "properties": {
+        "stageTimeoutSeconds": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowStageTimeoutSeconds"
+        },
         "maxSubtasks": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PlannerSubtaskLimit"
         },
@@ -11724,6 +11732,9 @@
         }
       ],
       "properties": {
+        "stageTimeoutSeconds": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowStageTimeoutSeconds"
+        },
         "objective": { "type": "string", "minLength": 1, "maxLength": 65536 },
         "instructions": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/InstructionsRef"
@@ -11822,6 +11833,9 @@
         "stages"
       ],
       "properties": {
+        "stageTimeoutSeconds": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowStageTimeoutSeconds"
+        },
         "maxSubtasks": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PlannerSubtaskLimit"
         },
