@@ -390,13 +390,15 @@ captured. Subsequent analyst edits never rewrite its exact bytes.
 
 ### Reports
 
-**REV-R201.** Common Task coordination may complete an Audit with ordinary
-retained Task results and no aggregate report. In that case `getAuditReport`
-returns HTTP 200 with `status: unavailable`, without report artifacts or content.
-Completion does not imply report generation or acceptance. Inbox and Reports
-treat this absence as a normal read; direct report navigation links to the
-check's Task results. A partial retained report pair or an integrity/storage
-failure remains an error.
+**REV-R201.** Normal common-Task finalization publishes an aggregate report
+and `completed` together after drain. A cancelled or failed Audit can have no
+aggregate report; `getAuditReport` then returns HTTP 200 with `status:
+unavailable`, without report artifacts or content. A finalizing Audit without
+a pair is `pending`. Completion does not imply security acceptance. Report
+reads use one PostgreSQL snapshot for the Audit, both links and exact Artifact
+metadata/bytes; publication cannot produce a transient half-pair read. A partial
+stored pair or an integrity/storage failure remains an error. The reader still
+represents an absent terminal report as unavailable; it never invents one.
 
 **REV-R71.** The human-readable report is `report.md` with media type
 `text/markdown`, headings, and coverage, finding and attempt tables.
@@ -417,14 +419,26 @@ artifact's actual media type, digest and byte length.
 **REV-R77.** Rejected reads leave report links,
 review decisions and Audit history unchanged (FAIL-REV-4).
 
-**REV-R78.** The report covers the items of every Round, ordered by
-Round ordinal and then item ordinal, and each report item names its
-`roundId`.
+**REV-R78.** The machine report has schema `contractor.audit.report.v3`.
+It carries `auditId`, `projectId`, `generatedFrom` (Audit revision, Project
+Finding revision and frozen Audit updatedAt), pinned `baseline` and `profile`,
+`limits`, `stopReason`, technical `progress`, `tasks`, `executions`, `findings`
+and explicit `limitations`. Tasks follow ordinal order and preserve their
+Task document, iteration, source, hypothesis, attempt count, last execution,
+exact retained result, Findings result, stop record and technical gap. Every
+execution follows execution-ID order with its Run identity, Workflow role,
+terminal outcome, collection receipt/disposition, exact source output and
+retained Run provenance. Run availability is not report content.
 
-**REV-R79.** The report includes baseline, profile and standard
-versions, scope, the coverage matrix, confirmed and proposed findings
-separately, unresolved questions, exclusions, incomplete evidence, human
-decisions, limits and reproducible provenance.
+**REV-R79.** Findings follow Finding-ID order within `unreviewed`, `confirmed`,
+`proposed`, `rejected`, `duplicate` and `needs-evidence` sections. Each preserves
+the canonical Project identity, captured assessment/revision and its first
+receipt's `claim` projection. The report includes the pinned baseline scope,
+profile and standard versions, limits and reproducible provenance. Technical
+Task counts and gaps do not infer semantic coverage or compliance. Semantic
+conclusions, exclusions and evidence limitations remain in the exact retained
+Task results. The Markdown report gives bounded work/attempt and Finding-state
+counts and points to the machine report for the full snapshot.
 
 **REV-R80.** Any ASVS statement is limited to the selected version, level,
 scope and evidence policy; partial automation is not described as complete
@@ -446,22 +460,32 @@ budgets. The Markdown report retains its bounded summary/counts contract.
 Previously accepted report bytes remain immutable; the retained
 projection contract is defined by [PER-R43](../platform/persistence.md#PER-R43).
 
-**REV-R196.** Finalization records the report's item and finding entries in
-pages, in report order: the items of each Round, then the findings of each
-state. A page holds at most 200 entries, a findings page ends with the
-finding whose report projection brings its projections to 8 MiB, and one
-finalization attempt records at most 32 pages (LIM-REV-9). An attempt that reaches its budget
-returns with its pages recorded; an attempt that times out or fails keeps the
-pages it recorded. The next attempt resumes after the last recorded page and
-never reads a recorded page again (FAIL-REV-13). Once every page is recorded,
-one attempt assembles both artifacts from the recorded entries and commits or
-freezes them.
+**REV-R196.** Finalization records ordered Task, execution and Finding pages
+as ordinary frozen Project Artifacts in the Audit's managed namespace. Each
+page has at most 200 entries and 8 MiB of encoded JSON; one pass commits at most
+32 pages and a build has at most 4,096 pages (LIM-REV-9). Task reads also retain
+the existing 1 MiB page bound. Candidate counts are bounded before hydration.
+Prepared page bytes together fit 64 MiB; complete report bytes retain REV-R194.
+A compact `report_progress` cursor on the Audit is committed in the same
+transaction as its page. The next attempt resumes without rereading source
+rows before that cursor. Timeout or a lost reply preserves earlier committed
+checkpoints (FAIL-REV-13). Final assembly reads only the recorded immutable
+pages, within the complete byte/page bounds.
 
-**REV-R197.** Recorded pages belong to the Audit revision they were read at.
-A revision change while `finalizing` makes them stale: the next page or the
-report commit fails its revision check, and the report is built again from
-the new revision. Every exit from `finalizing` discards the pages in the same
-transaction (LIFE-REV-6).
+**REV-R197.** Pages and their cursor pin both Audit and Project Finding fence
+revisions. A changed revision starts a different immutable build identity.
+Publication locks the live controller claim, Audit and existing Project Finding
+fence, repeats the drain checks, and commits both exact report Artifacts, both
+logical links and `completed` in one transaction. Claim expiry is checked again
+before commit. Cancel/delete winning the Audit lock prevent publication; when
+publication wins, later owner commands obey the completed revision/state CAS.
+Every exit from finalizing clears the cursor in the same transaction. Prepared
+and abandoned immutable Artifacts remain owned by the Audit until its existing
+bounded managed-namespace purge removes them (LIFE-REV-6); no new page table or
+receipt mechanism is introduced. Derived report/checkpoint bytes use the report
+bounds, independently of the retained source-evidence budget. A permanent input,
+immutable-identity collision or bound failure rolls back the attempted page/pair
+and transitions to failed with `report-invalid` under the original claim/revision.
 
 ### Finding backtrace and offline attribution
 

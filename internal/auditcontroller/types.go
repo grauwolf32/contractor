@@ -42,13 +42,14 @@ var (
 
 // Store is the claim-bound durable surface for controller claims, transitions,
 // intents, observations, round acceptance, settlement and deletion: the claim
-// seam of the Audit store. Collection and report finalization use the
-// separate collector.
+// seam of the Audit store. Collection uses the
+// collector; final report publication belongs to the claim-bound store.
 type Store interface {
 	Claim(context.Context, auditstore.ClaimParams) ([]auditstore.ControllerClaim, error)
 	ReleaseClaim(context.Context, auditstore.ControllerClaim) error
 	RenewClaim(context.Context, auditstore.ControllerClaim, time.Duration) error
 	TransitionClaimed(context.Context, auditstore.ClaimedTransitionParams) (auditstore.Audit, error)
+	FinalizeReport(context.Context, auditstore.ControllerClaim, uint64) (bool, error)
 	GetReconcileSnapshot(context.Context, auditstore.ControllerClaim) (auditstore.ReconcileSnapshot, error)
 	ObserveTerminal(context.Context, auditstore.ObserveTerminalParams) (auditstore.Execution, error)
 	ObserveSubmissionFailure(context.Context, auditstore.ObserveSubmissionFailureParams) (auditstore.Execution, error)
