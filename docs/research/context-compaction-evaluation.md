@@ -10,10 +10,29 @@
 Phoenix. Отдельный стенд не поднимался; модель и пороги сохранены.
 [Freeze до первого dispatch](../../tasks/evidence/v417-010-freeze-r6-demo-20261128.json).
 
-Серия ещё выполняется; результаты R5 ниже остаются историческими. Первые
-оценки подтверждают раздельные schema/domain checks; это пока не сравнительный
-вывод. Итоговые native denominators, usage, trace coverage и наблюдения будут
-зафиксированы после завершения всех участников.
+Серия ещё выполняется; результаты R5 ниже остаются историческими. Два первых
+сравнения завершены полностью:
+
+| Сравнение | Исполнено / scored | Execution succeeded, off / on | End-to-end pass, off / on | Native verdict |
+| --- | ---: | ---: | ---: | --- |
+| Terminal reasoning | 30 / 30 | 0/15 · 2/15 | 0/15 · 1/15 | inconclusive |
+| Compactor reasoning | 30 / 30 | 14/15 · 12/15 | 11/15 · 7/15 | inconclusive |
+
+[Terminal: все 30 исходов и наблюдения](../../tasks/evidence/v417-010-r6-terminal-observation-20261128.json),
+[compactor: все 30 исходов и наблюдения](../../tasks/evidence/v417-010-r6-compactor-observation-20261128.json).
+28 terminal Runs вернули `worker_summarized` без обязательного result.
+Compactor-блок отдельно показывает применение checkpoint, последующие действия
+и качество ответа: это разные критерии. Среди отказов — `empty_output`,
+context limit и настоящий OpenAPI-дефект (`apiKey` с `in: path`).
+
+[Первый живой handoff](../../tasks/evidence/v417-010-r6-first-handoff-usage-20261128.json)
+прошёл все checks: native usage **44378 tokens / 12 model calls, complete**.
+Сохранённый отчёт model-free executor содержит явные нули всех четырёх counters;
+6378 summarizer tokens учтены ровно один раз. Cached-input counter остаётся
+unavailable. Worker/Planner trace coverage принята исправленным observer.
+Полные handoff и controlled/masking сравнения пока не завершены. Итоговые
+native denominators, расходы, интервалы и ограничения будут зафиксированы
+после всех 120 участников; промежуточные данные не обосновывают смену defaults.
 
 ## Историческая серия R5
 
