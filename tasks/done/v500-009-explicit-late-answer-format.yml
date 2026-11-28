@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: defect
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V500-010, V500-011]
 languages: [python, json, markdown]
 goal: A controlled continuation is judged against an explicit late-answer format rather than hidden object keys or types.
@@ -22,7 +22,7 @@ context:
     answer's boolean field name; API field types also need an explicit contract.
     An unconstrained visible futureAnswer field does not disclose that late format.
   history: The original private question/equality contract is in shallow baseline14dddad61; its introducing task cannot be established. V500-006 retains it while declaring ordinary output schemas, so an earlier introduced_by is not guessed.
-  live_prerequisite: R6 cancellation exposed mixed known/unknown token subtotals; V500-011 corrects that producer before R7. Offline format code is implemented, but live A3 remains pending.
+  live_prerequisite: R6 cancellation exposed mixed known/unknown token subtotals; V500-011 corrects that producer before R7. Offline format code and all30 corrective native outcomes are complete; old R6 remains unchanged.
   siblings: All three private late questions, bounded question export, isolated Runtime projection, separate format/content checks, recorded fixtures and live controlled pair.
   specification: docs/spec/evals/format.md#EVF-R159
   design: tests/eval/context_compaction/README.md
@@ -54,3 +54,18 @@ tests:
     covers: [A1, A2]
   - command: make eval-context-compaction-live
     covers: [A3]
+
+implementation_commit: e04d69759100a754dc971a72bf383ab32bc44ad8
+progress:
+  acceptance: >-
+    A1-A3 accepted2026-11-29: all30 native R7 members scored/selected/released,
+    experiment finished/current,17/30 end-to-end pass and native inconclusive.
+    Late question activation13/15 versus15/15; format/content recorded separately,
+    all23 schema-valid late answers factually correct conditionally. One partial
+    member and all failed costs remain lower bounds. Source/lock/build pins,
+    30/30 OTLP coverage and original R6 selected identities retained in evidence.
+    Full68 offline fixtures and Go catalog/kin-openapi fixtures passed; full
+    pinned-toolchain lint passed. The live consumer completed all30 and reported
+    usage_incomplete rather than fabricating complete usage; no favorable rerun.
+  results: tasks/evidence/v500-009-results-r7-demo-20261128.json
+  report: docs/research/context-compaction-evaluation.md

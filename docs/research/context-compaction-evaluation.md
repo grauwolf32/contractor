@@ -53,6 +53,18 @@ Consumer остановился с `usage_incomplete` после всех30 уч
 experiment штатно finalized. Это не повтор старого R6 молчания/cleanup-timeout.
 Причина старого зависания остаётся неустановленной.
 
+[Дополнительный разбор tool errors](../../tasks/evidence/v500-009-r7-tool-input-observation-20261128.json)
+объясняет наблюдаемую повторную работу: в сохранённых spans есть 103 ошибки
+`read_artifact` типа `ToolInputError`, код `tool_input_invalid`, retryable=false.
+Из них 69 смешивают cursor с другими параметрами выбора, 33 используют
+недействительный либо истёкший cursor, одна не задаёт обязательный selector.
+Это ошибки входов инструмента; storage failure или artifact conflict здесь
+не наблюдались. Native report содержит 105 tool failures против 103 в spans;
+разница двух событий остаётся неатрибутированной. Корректирующая гипотеза для
+следующего исследования — сохранять cursor/envelope metadata при masking и
+ограничивать повтор одинаковых invalid-input действий. Это предложение,
+а не доказанная причина старого R6 зависания или изменение frozen R7.
+
 Debug coverage доступен для30/30,1243unique spans; collector gap не обнаружен.
 Bounded journal reader имел отдельный line cap, отмеченный в deadline evidence;
 позднее новое окно полностью охватило отмену и cleanup. SDK projection digests
