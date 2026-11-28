@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 15 in progress, 45 pending, 13 deferred. 1776 finished: 1757 completed, 19 archived.
+74 open tasks: 16 in progress, 45 pending, 13 deferred. 1776 finished: 1757 completed, 19 archived.
 
 ## In progress
 
@@ -26,6 +26,7 @@ the epics are in [epics.yml](epics.yml).
 | [V500-012](v500-012-bounded-runtime-stall-diagnostics.yml) | operations | defect | P1 | Preserve bounded correlated diagnostics before Runtime fencing |
 | [V500-013](v500-013-compactor-retry-publication-process.yml) | planner-worker | chore | P1 | Verify empty compactor retry through published output on real processes |
 | [V500-014](v500-014-source-backed-validation-pilot.yml) | evals | chore | P1 | Demonstrate source-backed OpenAPI validation and bounded repair on demo |
+| [V500-015](v500-015-material-picker-registered-error-fixture.yml) | ui | chore | P1 | Keep material picker metadata failure fixture inside registered API codes |
 
 ## Pending
 
@@ -170,7 +171,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 54 | 80 | 48 | 116 |
-| Planners and the Worker model boundary (`planner-worker`) | 6 | 51 | 64 | 55 | 107 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 51 | 64 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 4 | 2 | 6 |
@@ -184,7 +185,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 10 | 77 | 106 | 45 | 184 |
 | Evaluations (`evals`) | 6 | 26 | 53 | 28 | 59 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 2 | 58 | 83 | 38 | 81 |
+| Web UI (`ui`) | 3 | 58 | 83 | 39 | 81 |
 | Operations, authentication, CLI and deployment (`operations`) | 3 | 23 | 58 | 16 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 22 |

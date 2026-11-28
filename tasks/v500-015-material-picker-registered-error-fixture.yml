@@ -1,0 +1,38 @@
+schema_version: '1.0'
+id: V500-015
+title: Keep material picker metadata failure fixture inside registered API codes
+milestone: ui-consolidation-2026-10
+epic: ui
+kind: chore
+priority: P1
+status: in_progress
+depends_on: []
+languages: [typescript]
+goal: The material picker tests exercise a real registered retryable503 outcome and the public API contract gate passes.
+context:
+  authority: Necessary narrow verification prerequisite during the user-requested current-main research refresh on2026-11-28; no production UI or Server behavior change.
+  finding: ui/src/routes/checks/start/material-picker.test.tsx:129 answers server_unavailable, which is not registered; TestBrowserTestDoublesAnswerRegisteredCodes fails before the public API gate can run.
+  introduced_commit: 13fd0f8bc71f3c04843e47058a95cac6bfbe9995
+  provenance: The introducing UI commit contains no identifiable task file; retain its exact commit rather than invent introduced_by.
+  siblings: Repository search of UI doubles and the existing registered-code guard covers every answer; production registry remains authoritative.
+  specification: docs/spec/api/public-api.md
+scope:
+  in:
+    - Replace the one fake code with registered storage_transaction_conflict and retain HTTP503 and metadata-failure assertions.
+    - Complete public API/PostgreSQL, UI and lint gates.
+  out:
+    - New error aliases, production handlers, material picker behavior or user work in the primary checkout.
+acceptance_criteria:
+  - id: A1
+    text: Registered-code contract guard and both public API gates pass with real PostgreSQL.
+  - id: A2
+    text: Full UI verify and lint pass, preserving upload success, failed metadata refresh and exact selected revision assertions.
+tests:
+  - command: make verify-public-api
+    covers: [A1]
+  - command: make verify-public-api-postgres
+    covers: [A1]
+  - command: make ui-verify
+    covers: [A2]
+  - command: make lint
+    covers: [A2]
