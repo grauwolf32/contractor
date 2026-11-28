@@ -70,3 +70,40 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A3]
+  - command: env GOFLAGS=-p=2 make test-wire-cross-language
+    covers: [A2, A3]
+verification:
+  evidence: tasks/evidence/v498-014-eval-submission-recovery.json
+  local_artifacts: /Users/ruslan/src/contractor/.lean/eval-submission-recovery
+  result: >-
+    Completed verification on 2026-11-29. All 49 TLC cases meet their expected
+    outcomes: seven exhausted baseline graphs, eleven assigned-property negative
+    controls and 31 reachable scenario traces. The two-member combined graph has
+    85652 distinct states and none remaining. Full EvalStore, EvalService and
+    EvalCoordinator packages pass with real PostgreSQL, integration tags and race
+    detection: 148 top-level tests, no skips, and all 25 required mapped identities.
+    Three new test functions cover eight real-service scenarios: create/start
+    effects or replies after claim handover, Cancel before/after start intent,
+    and start acknowledgement rollback during UPDATE or deferred COMMIT.
+    Disabling the cancellation guard in a compiled Go overlay causes the intended
+    new-start-after-Cancel regression failure. The worktree source stays intact.
+    make lint passes; its 235-test script suite skips one optional Podman storage
+    fixture. The wire gate passes with 442 fixtures, 494 Go and 309 Python shared
+    identities and 1642 Python shared cases; one optional disk-heavy shared test
+    skips. Required database cases do not skip and heavy I/O remains disabled.
+    The owned database was dropped after clients stopped, its absence verified,
+    and the owned PostgreSQL server, data and socket removed.
+  limits: >-
+    No production behavior change was needed. Finite safety over one or two
+    already admitted members, fixed request identities, two claim epochs and one
+    cancellation does not establish unbounded correctness, SQL/Go refinement,
+    deadlock freedom, fairness or liveness. Retry cycles have no attempt cutoff.
+    Cancel fences new intents; previously journaled ordinary calls may commit
+    after Cancel or claim loss. Authority is proved at recovery steps while
+    locks prevent replacement, not by a physical-clock COMMIT fence. Ordinary
+    stop/deletion and never-started tombstones are abstracted; full Audit
+    execution, Project purge, initial admission, budgets and prepared input
+    interpretation retain their existing real-store evidence. Reopen the model
+    and mapping when identities, transaction boundaries, authority, cancellation,
+    tombstones or outstanding accounting change. No full release gate, live
+    campaign, deployment, push or merge is claimed.
