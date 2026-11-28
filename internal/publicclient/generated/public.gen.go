@@ -7425,7 +7425,7 @@ type AuditProgramWorkflow struct {
 
 // AuditReport defines model for AuditReport.
 type AuditReport struct {
-	// Machine Exact contractor.audit.report.v2 machine-readable document.
+	// Machine Exact contractor.audit.report.v3 common-Task machine-readable document.
 	Machine         *map[string]interface{} `json:"machine,omitempty"`
 	MachineArtifact *AuditExactArtifact     `json:"machineArtifact,omitempty"`
 	Status          AuditReportStatus       `json:"status"`

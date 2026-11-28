@@ -1,0 +1,239 @@
+{
+  "task": "V498-009",
+  "passed": true,
+  "source_files": {
+    "api/openapi/contractor-public-v1.yaml": "027ca592025cfa7ad19a871914c4548648b87400c94dfc88bd32f8f3a2e276e4",
+    "docs/spec/audit-workflow-dependencies.html": "333704e72a72bb05bcbcb6c8868f9809aedb6eb3e3064ccedcd916b154ad0a75",
+    "docs/spec/audits/audits.md": "65930d8d48388c4a2508d83a555e94b61d0b29e2d3218cf32dc037b5dd3640b7",
+    "docs/spec/audits/review-and-reports.md": "147076ddfc5b2b0d908dcf9ae8aa585b7c45afdf52a758a3371963b968747383",
+    "docs/spec/database-erd.html": "2982d5ab2761354ef0945d150724d162e532a46d3367ca43b0b2e552134ff04e",
+    "docs/spec/platform/failure-model.md": "17bd279e6352e5b949f1d5dc78cb46355ff5c21466ce99f4c93ab5a703212e27",
+    "docs/spec/platform/lifecycle.md": "ffb42299a9464351f4c8a21f74d0a6e6ffd8f68646d82c59964caf00d8436028",
+    "docs/spec/platform/limits.md": "fdfd183d3fdfd2b78e25275dd7f253baee3fbc90bad00773d9580aa18b09a505",
+    "internal/auditcontroller/tasks.go": "419d5df8c8fb8d43f2c7af034e37591365dd16425c46c8b93695dab97693a84e",
+    "internal/auditcontroller/tasks_postgres_test.go": "0902e58a9298cf3ffd879b6fa1b174948554b3eeb45ff38c014ed171e6bb319f",
+    "internal/auditcontroller/types.go": "323d3690ad202382f650f0b139d9a307f6dfb502b8dcb9fdc9cb7d8719c0b279",
+    "internal/auditservice/report_postgres_test.go": "15568474fc30d6b68e6756a17ad91391fa888be7ed1ec7fe60d5def1080c95e2",
+    "internal/auditservice/service.go": "f2c874ba1d114ef9af171ef4523d46397886a2e733e303078b08d98fc42abd36",
+    "internal/auditstore/internal/pgstore/project_findings.go": "d7c8c3f2001589e64ca166d305861497fe49abdada766b3ba41583c98abb00ee",
+    "internal/auditstore/internal/pgstore/report.go": "3147f1accc2504904f13865cfeee3ea6f338073ec15b202a88c54c97ace8f170",
+    "internal/auditstore/internal/pgstore/report_pages.go": "0ed4df15b4664871ada9bcdc1288528f97f8e8544872ba3d750e8dc96ff31bc2",
+    "internal/auditstore/internal/pgstore/report_postgres_test.go": "a76de3ac267af978ed2052b4d0c8c45f24f608ec56d74d2f41939d1cc8c2c11e",
+    "internal/auditstore/internal/pgstore/report_publish.go": "4a7f619c6cc81d65f5dcc7c4f63818c4271d397f8224992f1ef7e1854fb01583",
+    "internal/auditstore/internal/pgstore/report_races_postgres_test.go": "903ebe4a36cee2b171367767d4cce2218411e3d64d40375892760585ae61cd05",
+    "internal/auditstore/internal/pgstore/report_sql.go": "69e6a4c0d449c5894447082dbb7bf16f922c8840a91bc15d9ce08eafdbbb00fd",
+    "internal/auditstore/internal/pgstore/seams.go": "0fb1b29c45f1d926abf938c6a46a1ae5f385626909dd22e7354389561a52a091",
+    "internal/auditstore/querystore/querystore.go": "f99e11b01d132f4a815003ac4866d4e656f57ed32edad65aee0994546c928227",
+    "internal/auditstore/report.go": "820a3956ceb3987398f45c07aad4d4dc4a7a758e0fc2a3295c540628657e48df",
+    "internal/httpapi/public/audit_handlers_test.go": "d255b9e1b2960241925ae0871df03fd86da5d2cbb059049af198423b23436982",
+    "internal/persistence/migrations/000004_audit_report_progress.sql": "edb1cdfbfd21b903aaf807ec589c20dfd86d7c9839cfbbec4b3ed8c182b884eb",
+    "internal/publicclient/generated/public.gen.go": "ee59ddc1b9bf00b4a499f642950b69b68245ec5c8d9fad20d452a04499b30830",
+    "ui/src/api/generated/public.ts": "c11182e6e259cb97a490def278110745aae7ea719596cabfc990f90ce152218e"
+  },
+  "checks": {
+    "go": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "-tags=integration",
+        "-count=1",
+        "-timeout",
+        "30m",
+        "./internal/auditstore/...",
+        "./internal/auditcontroller",
+        "./internal/auditservice",
+        "./internal/app",
+        "./internal/httpapi/public",
+        "./internal/publicclient/..."
+      ],
+      "exit_code": 0,
+      "log_sha256": "3986cbf4b09294795d5e9fc75f9db299a8257ac71784256a109c77978076d800"
+    },
+    "lint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exit_code": 0,
+      "log_sha256": "27eb0a7dddc0a3a64cec6a0c913e2b2c6f03e5409a1e81c03cca0b3d8b1109b8"
+    },
+    "api": {
+      "command": [
+        "make",
+        "verify-public-api"
+      ],
+      "exit_code": 0,
+      "log_sha256": "6b0d57947ebdfcd6cd4e4e39e5360cd87d5a60a7caca4596c390d7105b22b541"
+    },
+    "wire": {
+      "command": [
+        "env",
+        "GOFLAGS=-p=2",
+        "make",
+        "test-wire-cross-language"
+      ],
+      "exit_code": 0,
+      "log_sha256": "25500bca4ef3cc8f631c2b4446c051588f72ee07e8b7dcdb3e7b4d0a64301bea"
+    },
+    "ui": {
+      "command": [
+        "corepack",
+        "pnpm",
+        "--dir",
+        "ui",
+        "test",
+        "--run",
+        "--maxWorkers=2"
+      ],
+      "exit_code": 0,
+      "log_sha256": "3a2f4944123aa8c0d7238a519271f8a7b811dba0361ea68436d9db3dda9c33c7"
+    },
+    "registry": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./internal/apierror"
+      ],
+      "exit_code": 0,
+      "log_sha256": "efc0b42828a5e5b6bf1b74100ab14b23718adddaddc9120087cfdad49af0db1f"
+    }
+  },
+  "top_level_go_passes": 579,
+  "required_report_tests": [
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditcontroller",
+      "test": "TestPostgresCommonControllerPauseHandoffResume"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportResumesPagesAndLostReply"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPublicationRollbackIsComplete"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportInvalidCheckpointFailsWithoutPair"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportCancelDeleteDiscardProgress/delete=false"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportCancelDeleteDiscardProgress/delete=true"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportCancelDeleteDiscardProgress"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportClaimHandoverAndRevisionRebuild"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportUsesFirstReceiptProjection"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportAuditRevisionInvalidatesPreparedBuild"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPurgeRemovesCompletedAndAbandonedArtifacts/published=false"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPurgeRemovesCompletedAndAbandonedArtifacts/published=true"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPurgeRemovesCompletedAndAbandonedArtifacts"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPublicationOwnerRace/delete=false/publisherFirst=false/commit=false"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPublicationOwnerRace/delete=false/publisherFirst=false/commit=true"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPublicationOwnerRace/delete=false/publisherFirst=true/commit=false"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPublicationOwnerRace/delete=false/publisherFirst=true/commit=true"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPublicationOwnerRace/delete=true/publisherFirst=false/commit=false"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPublicationOwnerRace/delete=true/publisherFirst=false/commit=true"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPublicationOwnerRace/delete=true/publisherFirst=true/commit=false"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPublicationOwnerRace/delete=true/publisherFirst=true/commit=true"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportPublicationOwnerRace"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportMidPairFailureRollsBackCallerTransaction/claimExpiry=false"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportMidPairFailureRollsBackCallerTransaction/claimExpiry=true"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresAuditReportMidPairFailureRollsBackCallerTransaction"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditservice",
+      "test": "TestSharedAuditReportSnapshotAcrossPublication"
+    }
+  ],
+  "optional_heavy_io_skips": [
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestPostgresAuditClaimReadsOnlyTheReconcilableAudits"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestPostgresAuditReadsAtFindingScale"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestPostgresAuditPurgeAtScaleProbesForeignKeysThroughIndexes"
+    },
+    {
+      "package": "github.com/grauwolf32/contractor/internal/auditstore/internal/pgstore",
+      "test": "TestSharedPostgresCommonTaskPagesAndPurgeAtCeiling"
+    }
+  ],
+  "no_test_files_packages": [
+    "github.com/grauwolf32/contractor/internal/auditstore/auditstoretest",
+    "github.com/grauwolf32/contractor/internal/auditstore/claimstore",
+    "github.com/grauwolf32/contractor/internal/auditstore/hookstore",
+    "github.com/grauwolf32/contractor/internal/auditstore/ownerstore",
+    "github.com/grauwolf32/contractor/internal/auditstore/querystore",
+    "github.com/grauwolf32/contractor/internal/publicclient/generated"
+  ],
+  "local_artifacts": "/Users/ruslan/src/contractor/.lean/audit-finalization",
+  "boundary": "Actual common-Task publisher precedes the dependent finite pilot; immutable preparation is separate from the atomic final pair/link/completion transaction. The disposable database remains owned by this lane until the dependent pilot finishes."
+}

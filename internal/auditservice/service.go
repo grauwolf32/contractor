@@ -15,6 +15,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstandards"
 	"github.com/grauwolf32/contractor/internal/auditstore"
+	"github.com/grauwolf32/contractor/internal/auditstore/querystore"
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -211,10 +212,20 @@ func (s *Service) Get(
 	return s.reads().Get(ctx, ownerID, auditID)
 }
 
-func (s *Service) GetReport(
-	ctx context.Context, ownerID, auditID string,
-) (ReportProjection, error) {
-	audit, err := s.reads().Get(ctx, ownerID, auditID)
+func (s *Service) GetReport(ctx context.Context, ownerID, auditID string) (ReportProjection, error) {
+	var result ReportProjection
+	err := persistencepostgres.InTx(ctx, s.pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
+		var err error
+		result, err = readReport(ctx, ownerID, auditID, querystore.New(tx, s.storage), artifacts.NewService(s.storage.Repository(tx)))
+		return err
+	})
+	return result, err
+}
+
+// A single snapshot observes both report links and completion together, even
+// when publication commits between the reader's individual SQL statements.
+func readReport(ctx context.Context, ownerID, auditID string, reads *querystore.Store, service *artifacts.Service) (ReportProjection, error) {
+	audit, err := reads.Get(ctx, ownerID, auditID)
 	if err != nil {
 		return ReportProjection{}, err
 	}
@@ -223,8 +234,8 @@ func (s *Service) GetReport(
 	if audit.State == auditstore.AuditDeleting {
 		return ReportProjection{Status: ReportUnavailable}, nil
 	}
-	machine, machineErr := s.reads().GetArtifactLink(ctx, auditID, auditstore.ReportMachineLogicalKey)
-	summary, summaryErr := s.reads().GetArtifactLink(ctx, auditID, auditstore.ReportSummaryLogicalKey)
+	machine, machineErr := reads.GetArtifactLink(ctx, auditID, auditstore.ReportMachineLogicalKey)
+	summary, summaryErr := reads.GetArtifactLink(ctx, auditID, auditstore.ReportSummaryLogicalKey)
 	status := ReportReady
 	if machineErr != nil && !errors.Is(machineErr, auditstore.ErrNotFound) {
 		return ReportProjection{}, machineErr
@@ -243,7 +254,7 @@ func (s *Service) GetReport(
 	if machineErr != nil || summaryErr != nil {
 		return ReportProjection{}, errors.New("stored Audit report link set is incomplete")
 	}
-	project, err := artifacts.NewService(s.storage.Repository(s.pool)).Project(audit.ProjectID)
+	project, err := service.Project(audit.ProjectID)
 	if err != nil {
 		return ReportProjection{}, err
 	}
@@ -263,16 +274,13 @@ func (s *Service) GetReport(
 		auditdomain.DigestBytes(summaryRead.Payload.Data) != summary.Artifact.Digest ||
 		int64(len(machineRead.Payload.Data)) != machine.Artifact.SizeBytes ||
 		int64(len(summaryRead.Payload.Data)) != summary.Artifact.SizeBytes ||
-		!json.Valid(machineRead.Payload.Data) || len(summaryRead.Payload.Data) > auditstore.MaxSummaryBytes ||
+		!json.Valid(machineRead.Payload.Data) || len(machineRead.Payload.Data) > auditstore.MaxReportMachineBytes || len(summaryRead.Payload.Data) > auditstore.MaxSummaryBytes ||
 		!utf8.Valid(summaryRead.Payload.Data) || strings.ContainsRune(string(summaryRead.Payload.Data), 0) {
 		return ReportProjection{}, errors.New("stored Audit report failed integrity validation")
 	}
 	var object map[string]json.RawMessage
-	if json.Unmarshal(machineRead.Payload.Data, &object) != nil || object == nil {
+	if strictjson.Decode(machineRead.Payload.Data, &object) != nil || object == nil || string(object["schema"]) != `"`+auditstore.ReportSchema+`"` {
 		return ReportProjection{}, errors.New("stored Audit machine report is not an object")
-	}
-	if err := s.checkPageRevision(ctx, ownerID, auditID, audit.Revision); err != nil {
-		return ReportProjection{}, err
 	}
 	machineArtifact, summaryArtifact := machine.Artifact, summary.Artifact
 	return ReportProjection{

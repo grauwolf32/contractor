@@ -291,10 +291,14 @@ func TestPostgresCommonControllerPauseHandoffResume(t *testing.T) {
 			if audit.SubmittedRunCount != 2 || audit.TaskCount != 2 || audit.OutstandingRunCount != 0 {
 				t.Fatalf("bad completion: %+v", audit)
 			}
+			report, err := h.service.GetReport(ctx, "owner", audit.AuditID)
+			if err != nil || report.Status != auditservice.ReportReady || report.MachineArtifact == nil || report.SummaryArtifact == nil {
+				t.Fatalf("completed Audit report: %+v %v", report, err)
+			}
 			return
 		}
 	}
-	t.Fatal("ordinary Audit did not complete without findings or report approval")
+	t.Fatal("ordinary Audit did not complete with its aggregate report")
 }
 
 func finishCommonChild(t *testing.T, h *postgresControllerHarness, runID string, semantic bool) auditcontract.Material {

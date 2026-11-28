@@ -6,7 +6,7 @@ epic: audits
 kind: feature
 priority: P2
 status: in_progress
-depends_on: [V498-008]
+depends_on: [V498-008, V498-011]
 languages: [go]
 goal: >-
   An owner opening a normally completed Audit receives a reproducible JSON
@@ -101,3 +101,25 @@ tests:
     covers: [A1]
   - command: env GOFLAGS=-p=2 make test-wire-cross-language
     covers: [A1, A2, A3, A4]
+verification:
+  evidence: tasks/evidence/v498-009-audit-report-publication.json
+  result: >-
+    Normal controller completion publishes contractor.audit.report.v3 and the
+    Markdown summary atomically with both logical links and completed state.
+    An 801-Task regression reaches the 32-page pass limit and resumes from
+    committed progress. Real held-transaction races cover both owner commands,
+    both lock orders, COMMIT and ROLLBACK; injected second-link failure and
+    mid-publication claim expiry roll back even when the outer caller commits.
+    First-receipt projection, Audit/Project fence rebuild, claim handover,
+    exact lost-reply replay, snapshot reads and completed/abandoned purge pass.
+    Full touched Go packages pass with race and integration tags: 579 top-level
+    tests and four explicitly disabled disk-heavy fixtures. Lint, public API
+    verification and complete shared-fixture gate pass. The separate UI fixture
+    prerequisite V498-011 is complete. Database cleanup belongs to the dependent
+    pilot, which reuses this one disposable database.
+  decisions: >-
+    No report approval or current Finding authority was introduced. Checkpoint
+    Artifacts and final report bytes use existing Artifact storage and lifecycle;
+    the Audit holds only a bounded resume cursor. Ordinary Material lists already
+    hide the managed Audit namespace. JSON/Markdown and source projections remain
+    deterministic; no model interprets or assembles the aggregate report.

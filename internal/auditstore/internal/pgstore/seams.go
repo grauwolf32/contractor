@@ -68,8 +68,7 @@ func NewOwnerTxStore(tx pgx.Tx, storage *artifactpostgres.Storage) *OwnerTxStore
 }
 
 // QueryStore holds the Audit reads: Audits, Rounds, items and their
-// attempts, executions, coverage, artifact links, preparation and the report
-// build's pages.
+// attempts, executions, coverage, artifact links and preparation.
 type QueryStore struct{ store }
 
 func NewQueryStore(db persistencepostgres.DBTX, storage *artifactpostgres.Storage) *QueryStore {

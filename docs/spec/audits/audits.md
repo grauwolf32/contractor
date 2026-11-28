@@ -1155,7 +1155,7 @@ application is secure.
 **AUD-R176.** Completion requires a durable collection receipt for every execution,
 every item settled and retention of every accepted evidence revision. Unresolved
 evidence and absent optional Project annotations do not block completion.
-An aggregate report is optional (REV-R201).
+Normal finalization publishes its aggregate report (REV-R201).
 
 **AUD-R177.** Incomplete evidence and excluded or unexecuted work remain visible
 as explicit gaps in ordinary retained Task results and progress.

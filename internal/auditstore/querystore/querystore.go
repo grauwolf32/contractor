@@ -1,6 +1,6 @@
 // Package querystore is the Audit store seam of the reads: Audits, Rounds,
 // items and their attempts, executions, coverage, artifact links,
-// preparation and the pages of a report build.
+// preparation and retained report links.
 package querystore
 
 import (
