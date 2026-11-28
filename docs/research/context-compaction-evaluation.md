@@ -1,5 +1,64 @@
 # Context compaction: live-исследование
 
+## R7: корректный поздний формат, все 30 исходов
+
+Новая серия завершена: **30/30 выполнены и scored**, 26 succeeded, 4 failed,
+**17/30 end-to-end pass**. Три фиксированных класса, пять повторов на сторону,
+OpenRouter concurrency **4**, debug `facts-ab-debug`; native Run overlap peak4.
+Server `eb44977dc`, Runtime `9d1d3443a`, ADK2.15.0 и модель сохранены на всю
+серию. Старые R6 identities/оценки не переписывались.
+[Freeze](../../tasks/evidence/v500-009-freeze-r7-demo-20261128.json),
+[все 30 исходов, selected hashes, native views и coverage](../../tasks/evidence/v500-009-results-r7-demo-20261128.json).
+
+| Вариант | Succeeded | End-to-end pass | Известные tokens | Известные model/tool calls | Известные USD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Controlled compact |14/15|11/15|1220369, complete|183 /174, complete|0.1985826821, complete|
+| Experimental masking |12/15|6/15|4945229, lower bound|299 /467, lower bounds|0.4078446194, lower bound|
+
+Native verdict остаётся **inconclusive**: полны12/15 quality pairs и14/15 token
+pairs. Denominator каждой стороны остаётся15, все неудачи и известные расходы
+включены. В одном masking member token/call/tool/cost coverage partial;
+**6165598tokens и USD0.6064273015 — нижние суммы серии**, а не полный расход.
+Cache usage unavailable. Reported USD на end-to-end pass:0.01805 для compact
+и как минимум0.06797 для masking. Точную общую экономию из неполной серии
+не выводим; native metric pair views и условные интервалы сохранены в evidence.
+
+Поздний вопрос действительно активирован в13/15 compact и15/15 masking.
+В compact получены12format-pass и12content-pass, в masking —11и11;
+дополнительно есть2/1 format/content failures и1/3 not_evaluated из-за отсутствия
+итога. Эти числа не подменяют activation: один successful compact Run не дошёл
+до checkpoint/вопроса, ещё один compact Run failed до итогового ответа.
+**Среди23 schema-valid поздних ответов нет неверного фактического ответа**;
+это условное наблюдение на fixtures, не доказательство отсутствия ошибок памяти.
+Ошибки основной структуры, constraints, factual support и OpenAPI считаются
+отдельно. Сравнивать нулевые format-confounded R6 scores с R7 как причинный
+выигрыш качества нельзя: это разные immutable серии, runtime/normalizer и budgets.
+
+Native compaction и полезное действие после checkpoint подтверждены в13/15
+compact Runs; archive retrieval был один раз. Masking — экспериментальная
+проекция tool observations, без native compaction;15/15 имеют продолжение после
+маскирования. Ни один вариант не является обычным full-context `none` baseline
+на тех же трёх кейсах; такой baseline и длинный stress input остаются предложением
+для следующего исследования, не результатом текущего.
+
+[Длинный negative-memory/masking Run](../../tasks/evidence/v500-009-r7-deadline-observation-20261128.json)
+дошёл до абсолютной30-минутной Stage границы. Новые journal-фазы показывают
+полученные ответы и новые request cycles до завершения, затем отмену ожидания
+HTTP headers в20:49:33UTC, успешный joined stop/flush в20:49:35UTC.
+Allocation released, все четыре Runtime incarnation сохранились; fencing не было.
+Worker сохранил2114745известных tokens,72model calls,147tool calls и105tool failures.
+Native measures partial: один direct call без usage и отсутствующая executor
+scope не выдаются за нули. Reported cost0.15804799USD partial,71priced calls из72.
+Consumer остановился с `usage_incomplete` после всех30 участников; затем
+experiment штатно finalized. Это не повтор старого R6 молчания/cleanup-timeout.
+Причина старого зависания остаётся неустановленной.
+
+Debug coverage доступен для30/30,1243unique spans; collector gap не обнаружен.
+Bounded journal reader имел отдельный line cap, отмеченный в deadline evidence;
+позднее новое окно полностью охватило отмену и cleanup. SDK projection digests
+не считаются транспортными байтами; общие source/lock pins не доказывают
+идентичные бинарники, provider weights или checkpoint replay.
+
 ## Source-backed OpenAPI pilot: все10 исходов
 
 На одном фиксированном FastAPI source fixture выполнены пять повторов на
@@ -56,8 +115,9 @@ backup в disposable PostgreSQL и сверки прежних бизнес-по
 
 Normalizer `contractor-output@5` сохраняет известные subtotal и читает direct
 phase flags как coverage; фазы не прибавляются к usage повторно. Неполный
-input/output/total bundle консервативно делает все три token measures partial;
-отдельный summarizer учитывается один раз. Это покрывает main, compaction,
+input/output/total bundle не позволяет назвать token measures complete:
+положительные известные subtotal получают partial, unknown-only — unavailable.
+Отдельный summarizer учитывается один раз. Это покрывает main, compaction,
 finalization и Server Planner; известный rejected response/budget failure
 settles usage, pending/cancelled call оставляет gap. История @4 не пересчитывается.
 
