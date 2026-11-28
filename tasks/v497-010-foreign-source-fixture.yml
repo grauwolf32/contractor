@@ -1,0 +1,36 @@
+schema_version: "1.0"
+id: V497-010
+title: Give the foreign source fixture a distinct Project receipt
+milestone: finding-source-validation-2026-11
+epic: findings
+kind: chore
+introduced_by: V497-005
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go]
+goal: Exercise actual cross-Project source rejection without replaying the primary Project's creation key or consuming a scripted Worker stage.
+context:
+  finding: >-
+    tests/e2e/finding_source_check_process_test.go creates its foreign Project
+    with createProjectResource, whose fixed project-workspace-e2e idempotency key
+    replays the primary Project. The supposedly foreign archive is local, so
+    admission correctly accepts it and subsequent scripted stages cascade-fail.
+  siblings: Existing callers keep their deliberately stable key; the concrete foreign fixture supplies another key through the same public helper. Name admission subcases so failures identify the selected contract.
+  authority: User request 2026-11-29 authorizes V497 acceptance and compact necessary repairs.
+scope:
+  in:
+    - Optional explicit Project creation key in the existing process helper and the foreign-source caller.
+    - Source admission subcase names and existing real process coverage.
+  out:
+    - Production ownership rules, additional harnesses or relaxed expected responses.
+acceptance_criteria:
+  - id: A1
+    text: The foreign archive belongs to a distinct Project and source launch returns 404 without dispatch.
+  - id: A2
+    text: Both source process roots and the complete findings gate pass, including fixed/still-vulnerable, unsupported input, replay and cancellation cases.
+tests:
+  - command: make test-findings-e2e
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

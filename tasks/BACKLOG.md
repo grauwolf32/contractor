@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 15 in progress, 42 pending, 13 deferred. 1775 finished: 1756 completed, 19 archived.
+71 open tasks: 16 in progress, 42 pending, 13 deferred. 1775 finished: 1756 completed, 19 archived.
 
 ## In progress
 
@@ -26,6 +26,7 @@ the epics are in [epics.yml](epics.yml).
 | [V497-005](v497-005-finding-source-validation.yml) | findings | feature | P2 | Validate a target Finding in exact sources and retest a supported source check |
 | [V497-008](v497-008-source-fork-identity.yml) | findings | defect | P1 | Validate source checks through Artifact fork identities |
 | [V497-009](v497-009-source-shared-fixture-registration.yml) | findings | chore | P2 | Register the source proof in the existing shared fixture gate |
+| [V497-010](v497-010-foreign-source-fixture.yml) | findings | chore | P2 | Give the foreign source fixture a distinct Project receipt |
 
 ## Pending
 
@@ -175,7 +176,7 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
-| Findings tools and collections (`findings`) | 5 | 27 | 19 | 16 | 35 |
+| Findings tools and collections (`findings`) | 6 | 27 | 19 | 17 | 36 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 79 |
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |

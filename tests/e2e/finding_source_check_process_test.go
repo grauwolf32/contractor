@@ -92,7 +92,10 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 	missing := upload("missing-path", "application/zip", auditProgramZip(t, map[string][]byte{"other.py": []byte("pass\n")}))
 	malformed := upload("malformed", "application/zip", []byte("invalid ZIP"))
 	wrongMedia := upload("text", "text/plain", []byte(findingsSource))
-	foreignProject := createProjectResource(t, h.client, h.baseURL)
+	foreignProject := createProjectResource(t, h.client, h.baseURL, "foreign-source-project")
+	if foreignProject.ProjectID == project.ProjectID {
+		t.Fatal("foreign source fixture replayed the primary Project")
+	}
 	foreignRef := uploadProjectScopeArtifact(t, h.client, h.baseURL, foreignProject.ProjectID, "sources", "foreign", "application/zip", auditProgramZip(t, map[string][]byte{"app.py": []byte(findingsSource)}))
 	foreign := contracts.ArtifactRef{Namespace: foreignRef.Namespace, Name: foreignRef.Name, Revision: foreignRef.Revision}
 	body, _ := json.Marshal(map[string]any{"workflow": "source-findings-review@1", "artifacts": map[string]contracts.ArtifactRef{"source": original}})
@@ -130,9 +133,11 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 			{"stale-finding", func(v *contracts.FindingCheck) { v.Revision++ }, 409},
 			{"foreign-baseline", func(v *contracts.FindingCheck) { v.Baseline = &fixed }, 404},
 		} {
-			selection := check.Clone()
-			test.edit(&selection)
-			launch(t, selection, selection.Baseline != nil, test.name, test.status)
+			t.Run(test.name, func(t *testing.T) {
+				selection := check.Clone()
+				test.edit(&selection)
+				launch(t, selection, selection.Baseline != nil, test.name, test.status)
+			})
 		}
 		basicAuditRequest(t, h, http.MethodPost, route, map[string]any{"workflow": "finding-source-validation@1", "findingCheck": check, "parameters": map[string]string{"target": "http://other.invalid"}}, "source-target-override", 0, http.StatusBadRequest)
 	})
