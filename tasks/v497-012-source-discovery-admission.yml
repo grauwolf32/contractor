@@ -17,6 +17,9 @@ context:
     instead of 202 after producer purge. The retained source-discovery JSON,
     exact proposal/evidence, original executor and configured retest closure
     independently validate and match; actual public admission still rejects.
+    PrepareCheck uses scanReceiptRow without hydrating Receipt.Document, so
+    selectDiscoveryBaseline compares every assertion against an empty title.
+  decision: Reuse readExactFindingProposal on the retained exact Project proposal; keep immutable-title equality and all provenance checks. No second hydration or latest/deleted Run lookup.
   siblings: Accepted source baseline retest and HTTP retest must keep their strict provenance and bounded shared preparation. Missing original provenance remains an explicit unsupported rejection.
 scope:
   in: [Repair the concrete original-discovery admission failure and cover the real process path.]

@@ -144,6 +144,9 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 	var httpRun, httpBaseline, baselineRun string
 	if discovery {
 		check.Baseline = &receipt.ProjectProposal.Ref
+		changed := check.Clone()
+		changed.Assertion += " changed"
+		launch(t, changed, true, "changed-discovery-assertion", http.StatusBadRequest)
 	} else {
 		project = updateProjectTarget(t, h.client, h.baseURL, project.ProjectID, project.Revision, map[string]any{"url": target}, http.StatusOK)
 		httpCheck := check.Clone()
