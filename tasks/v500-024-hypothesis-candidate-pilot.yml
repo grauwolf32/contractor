@@ -1,0 +1,44 @@
+schema_version: '1.0'
+id: V500-024
+title: Compare a bounded evidence-first hypothesis generator on fresh materials
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V500-021, V500-023]
+languages: [python, yaml, markdown, json]
+goal: Determine whether shorter outputs, explicit evidence/assumptions/checks and causal constraint discipline improve reliable useful hypothesis publication without changing the model.
+context:
+  authority: User2026-11-29 requests improvements to prompts, Skills or tool usage and asks to augment the existing HTML after analysis. Existing demo, debug, configured model unchanged, concurrency8, observations and final push remain required.
+  specification:
+    - docs/spec/tools/skills.md
+    - docs/spec/configuration/catalog.md
+    - docs/spec/audits/hypotheses.md
+    - docs/spec/execution/worker.md#WRK-R43
+    - docs/spec/evals/managed-evals.md
+  review: docs/research/hypothesis-materials-evaluation.md
+  proposal: Create an opt-in immutable template/Workflow/instruction and separate Skill identity; retain stock stride and all R8 identities. Use an unmodified fresh control and the candidate on distinct small application/material fixtures. Freeze denominator, rubric, exact pins and dispatch order before live calls; no tuning against Invoice Lab outcomes or private oracle payloads.
+  boundary: Prompt owns tool representation and short terminal text. Skill owns domain evidence and causal paths. Existing finalizer and exact successful-Run proposal intake retain authority. The new feedback capability is shared by both arms, so live comparison measures the prompt/Skill bundle, not the isolated feedback effect.
+scope:
+  in:
+    - General evidence/assumption/check discipline, actual actor/input/control/effect chain, carried size/type/encoding/method/browser conditions and compact terminal text after Save.
+    - New immutable candidate identities and exact Skill/resource pins without editing the frozen R8 scorer, history or original Skill seed.
+    - A bounded fresh control/candidate demo comparison at concurrency8 with debug and the same configured model, budgets, success/output/quality/cost accounting and all failures retained.
+    - Updated repository and requested external HTML report with measured limits, checks and verified push status.
+  out:
+    - Production default promotion, model/sampling changes, extra model review Stage, repair activation, finalizer bypass or confirmed-exploit claims.
+acceptance_criteria:
+  - id: A1
+    text: The candidate is reviewable and immutable; general guidance contains no Invoice Lab bug names, payloads, expected outcomes or private oracle facts.
+  - id: A2
+    text: Frozen fresh control/candidate members execute on the existing demo with debug/concurrency8, unchanged model and complete denominator including failures and known/unknown cost.
+  - id: A3
+    text: Attributed item review and separate publication/quality/token/tool/price/trace results support an honest exploratory conclusion; native results and R8 selections remain unchanged.
+  - id: A4
+    text: Applicable offline/catalog/Skill checks and lint pass; HTML is rendered, owned resources cleaned and changes pushed with merge status recorded.
+tests:
+  - command: make lint
+    covers: [A1, A4]
+  - command: contractor server config validate --root ./configs
+    covers: [A1, A4]
