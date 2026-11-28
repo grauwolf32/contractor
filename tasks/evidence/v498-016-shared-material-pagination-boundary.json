@@ -1,0 +1,47 @@
+{
+  "task": "V498-016",
+  "passed": true,
+  "verification_date": "2026-11-29",
+  "implementation_commit": "ed176cfffca0d2b6a9f3e62972d11a559aa90171",
+  "local_artifacts": "/Users/ruslan/src/contractor/.lean/eval-submission-recovery/merge",
+  "checks": {
+    "lint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b2041e0c3a7f172f28a77eb444337d6fe4485151364e68fca08f9bcb1fb71858"
+    },
+    "ui-test": {
+      "command": [
+        "corepack",
+        "pnpm",
+        "test",
+        "--run",
+        "--maxWorkers=2"
+      ],
+      "exit_code": 0,
+      "log_sha256": "624096c5b0af77ce34409d23d86551154216362c10434506b0d9ae4b87375f0d"
+    },
+    "ui-typecheck": {
+      "command": [
+        "corepack",
+        "pnpm",
+        "typecheck"
+      ],
+      "exit_code": 0,
+      "log_sha256": "de0b69824edfd1503db58ad487dd73ae80d570a6441c7779fa6784723e974239"
+    }
+  },
+  "failed_lint_attempts_retained": [
+    "/Users/ruslan/src/contractor/.lean/eval-submission-recovery/merge/results/attempt-1/lint.log",
+    "/Users/ruslan/src/contractor/.lean/eval-submission-recovery/merge/results/attempt-2/lint.log"
+  ],
+  "finding_feature_acceptance": "V497-005 remains in_progress; these narrow repairs do not accept that feature.",
+  "ui_test_summary": [
+    "Test Files  234 passed (234)",
+    "Tests  2642 passed | 1 expected fail (2643)",
+    "Duration  127.14s (transform 3.62s, setup 25.93s, import 17.95s, tests 117.50s, environment 74.78s)"
+  ]
+}

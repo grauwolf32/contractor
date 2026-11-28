@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 14 in progress, 42 pending, 13 deferred. 1774 finished: 1755 completed, 19 archived.
+68 open tasks: 13 in progress, 42 pending, 13 deferred. 1775 finished: 1756 completed, 19 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
 | [V497-005](v497-005-finding-source-validation.yml) | findings | feature | P2 | Validate a target Finding in exact sources and retest a supported source check |
-| [V498-016](v498-016-shared-material-pagination-boundary.yml) | ui | chore | P3 | Keep material pagination independent of router state |
 
 ## Pending
 
@@ -180,7 +179,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
 | Evaluations (`evals`) | 4 | 24 | 49 | 25 | 56 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 3 | 58 | 83 | 41 | 82 |
+| Web UI (`ui`) | 2 | 58 | 83 | 41 | 82 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 55 | 16 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |

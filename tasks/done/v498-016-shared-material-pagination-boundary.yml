@@ -6,7 +6,8 @@ epic: ui
 kind: chore
 introduced_by: V497-005
 priority: P3
-status: in_progress
+status: completed
+implementation_commit: ed176cfffca0d2b6a9f3e62972d11a559aa90171
 depends_on: []
 languages: [typescript]
 goal: "Shared material queries reuse page continuation without importing router state, and the existing UI layer gate passes."
@@ -42,3 +43,7 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  evidence: tasks/evidence/v498-016-shared-material-pagination-boundary.json
+  result: >-
+    The existing shared-module boundary gate passes after moving the unchanged pure continuation helper and type to api/pages. All consumers import the existing lower owner directly; router cursor stacks remain in app/pagination. Full UI tests and typecheck and make lint pass. Test Files  234 passed (234); Tests  2642 passed | 1 expected fail (2643).
