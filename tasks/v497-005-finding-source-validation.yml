@@ -31,6 +31,9 @@ context:
     only, no test execution, maximally compact implementation and progress commits.
     Later user instruction on the same date requires maximally compact changes,
     reuse/generalization of existing mechanisms and only necessary new code.
+    User follow-up 2026-11-29 requests source regression scenarios on merged main,
+    maximizing reuse of existing checks, preserving progress in commits and
+    continuing to defer test execution. This does not close V497-004 or V497-005.
   reassessment:
     baseline: d4b8c5112fef383a47ce3aae9abc1094e346c2e5
     verdict: Still a P2 follow-up, using one concrete existing source reviewer family.
@@ -198,6 +201,9 @@ test_prerequisites:
   - Verify 390px/light/dark/black UI, keep optional heavy I/O opt-in, save logs and report actual final coverage/skips. Drop owned database and remove owned test resources after pools/processes stop.
 
 progress:
+  regression_branch: codex/v497-source-regressions
+  regression_baseline: debd29ea915059948c86abaa9da6708c81f2fac9
+  regression_status: In progress; extend existing persistence/process/UI checks without executing tests.
   branch: codex/v497-source-validation
   implementation: Written; source-specific regression coverage and acceptance remain unverified at the user's request.
   implementation_commit_candidate: 1fb2be685e9f7e288e452c4d3dc89a61c2ce9d92
