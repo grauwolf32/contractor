@@ -6,7 +6,7 @@ epic: evals
 kind: chore
 priority: P2
 status: pending
-depends_on: [V500-020]
+depends_on: [V500-020, V500-022]
 languages: [python, json, yaml, markdown]
 goal: Determine whether selected API and architecture materials improve useful, grounded and testable hypotheses, including when the generator has no source access.
 context:
