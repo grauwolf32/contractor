@@ -197,13 +197,6 @@
   margin-left: auto;
 }
 
-.eval-count {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
 .eval-subheading {
   margin-top: var(--space-1-5);
 }
@@ -770,28 +763,6 @@
 .eval-attempt-title .eval-arm-key,
 .eval-attempt-title .eval-variant-id {
   vertical-align: -0.0625rem;
-}
-
-.eval-record-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.eval-record-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2-5);
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.eval-dataset {
-  flex-flow: row wrap;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .eval-record-disclosure > .eval-disclosure {
@@ -1416,16 +1387,6 @@
 }
 
 /* ---------- Datasets and inputs ---------- */
-
-.eval-author {
-  gap: var(--space-4);
-}
-
-.eval-import {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2-5);
-}
 
 .eval-import-summary {
   font-weight: 700;

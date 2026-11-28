@@ -233,6 +233,7 @@ export function createEvalFixture(
             ...datasetMetadata,
             datasetId: fixture.dataset.datasetId,
             name: fixture.dataset.name,
+            caseCount: fixture.dataset.cases.length,
           },
         ],
         page,

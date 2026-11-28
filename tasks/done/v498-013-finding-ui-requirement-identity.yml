@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V498-013
+title: "Give the Finding check UI requirement a unique identity"
+milestone: ui-journey-usability
+epic: ui
+kind: chore
+introduced_by: V497-003
+priority: P2
+status: completed
+implementation_commit: 9d9d7cdd1a10d52a23d9a685287c3796d48ced1a
+depends_on: []
+languages: [markdown]
+goal: "Specification validation distinguishes material preview and Finding check requirements."
+context:
+  finding: >-
+    docs/spec/ui/ui.md:1931 reuses UI-R248 for Finding validation/retest,
+    while UI-R248 at line 1763 already owns material preview. The collision
+    fails make lint on the Scheduler admission pilot's actual base main,
+    92e15b91649b8bdbff9eea52ffae6ea596000e23.
+  origin: "V497-003, commit fd54de783315ab9a46c66cedeae08dbad23fb426."
+  decision: >-
+    Keep the established UI-R248 material-preview identity and its existing
+    limits/task references. Allocate the next unused UI requirement identity,
+    UI-R250, to the newly colliding Finding-check paragraph and repair that
+    feature task's specific reference. The paragraph's behavior and V497-003
+    status/test deferral are unchanged; this task does not accept that feature.
+scope:
+  in:
+    - "The duplicate Finding UI requirement label and its task reference."
+  out:
+    - "UI behavior, original material-preview requirement and Finding feature acceptance."
+acceptance_criteria:
+  - id: A1
+    text: "Requirement identifiers are unique and Finding/material references point to their owning paragraphs."
+  - id: A2
+    text: "Specification and task checks and repository lint pass."
+tests:
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]
+verification:
+  result: >-
+    check_spec.py validates all 52 specification documents and make lint passes.
+    The established material-preview UI-R248 and its references are unchanged;
+    the Finding-check paragraph and its task now use UI-R250. V497-003 remains
+    in_progress with its previous deferred acceptance. The lint script suite
+    runs 235 tests with one explicitly optional Podman-storage fixture skip.
+  evidence: /Users/ruslan/src/contractor/.lean/scheduler-admission/results/lint-result.json

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 13 in progress, 43 pending, 13 deferred. 1788 finished: 1769 completed, 19 archived.
+69 open tasks: 13 in progress, 43 pending, 13 deferred. 1790 finished: 1771 completed, 19 archived.
 
 ## In progress
 
@@ -165,7 +165,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 54 | 80 | 48 | 116 |
+| Run execution core (`execution-core`) | 3 | 54 | 80 | 49 | 116 |
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
@@ -180,7 +180,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
 | Evaluations (`evals`) | 5 | 26 | 53 | 28 | 59 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 2 | 58 | 83 | 43 | 84 |
+| Web UI (`ui`) | 2 | 58 | 83 | 44 | 85 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 59 | 16 | 36 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 22 |

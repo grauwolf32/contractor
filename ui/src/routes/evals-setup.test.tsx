@@ -47,7 +47,10 @@ describe("Managed Evals setup", () => {
       expect(screen.getByLabelText("A version")).toHaveValue("trace-a@2");
       await user.click(screen.getByRole("button", { name: "Next step" }));
       await screen.findByRole("option", { name: /Trace examples/ });
-      await user.selectOptions(screen.getByLabelText("Dataset revision"), "r1");
+      await user.selectOptions(
+        screen.getByLabelText("Dataset revision"),
+        screen.getByRole("option", { name: /Trace examples/ }),
+      );
       await user.click(
         await screen.findByRole("button", { name: "Select all 2 cases" }),
       );

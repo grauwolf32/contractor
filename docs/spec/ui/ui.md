@@ -419,6 +419,13 @@ separately from creating an experiment; both workspace entry points reuse the
 same creation form. Ordinary Run and Audit execution and recorded materials
 remain inspectable, with shared Project editing and confirmed deletion.
 
+A dataset revision links directly to its visible cases. Desktop readers keep
+the case list alongside the objective, pinned input revisions and expected
+outputs. On narrow screens, Back to cases restores the selected row. Use
+revision carries that exact dataset and revision into experiment setup. Create
+and JSON import share the same authoring flow there and in the dataset library.
+Private import rubrics require explicit inclusion.
+
 Browser Evals setup, launch and comparison, their chart projections and
 evidence navigation, and the support for both Workflow and Audit experiments
 without Playground are owned by [Managed Evals](../evals/managed-evals.md).
