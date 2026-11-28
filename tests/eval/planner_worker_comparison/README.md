@@ -1,0 +1,181 @@
+# Streamline + terminal summary versus Passthrough + Worker compaction
+
+Preparation task: V503-001. Live execution task: V503-002 (pending).
+User authority: 2026-11-29. No live execution is part of preparation.
+
+## Question and the two actual paths
+
+Which complete composition more reliably publishes a correct analysis, and
+what does each result cost, including failed work and orchestration overhead?
+
+| Arm | Ordinary execution path |
+| --- | --- |
+| `streamline-summary` | `streamline@1` starts at Stage admission. Its sole Worker uses terminal summarization. `execute_current_subtask` returns the trusted `WorkerResult`, including `summarized`. Streamline plans remaining work and must call `finish` with the required published artifact. |
+| `passthrough-compaction` | `passthrough@1` sends the complete objective to one Worker. Native `compact@1` replaces eligible history with a checkpoint; the same invocation continues tools and publishes the required result. |
+
+This compares complete orchestration designs. Planner overhead and task
+decomposition are part of the treatment. It does not isolate compactor text
+quality alone. There is no masking, custom Runtime callback, late-question
+injection, automatic repair stage, or new production backend.
+
+The Streamline arm is **not** the old Passthrough-to-Streamline escalation.
+`on.summarized` is a passthrough-only Scheduler mechanism (WFL-R86). Here the
+ordinary modeled Planner receives the Worker's existing `summarized` flag.
+Code inspected during preparation: `internal/planner/streamline/tools.go`
+(`callWorker`, `validateWorkerResult`, `finish`) and
+`internal/planner/streamline/planner.go` (`systemInstruction`). The development
+proof below must show this path actually continues; instructions alone do not
+prove it.
+
+## Matrix, equality and bounded work
+
+Four cases × five repetitions × two arms = **40 expected members**, 20 per arm.
+One paired native experiment, seed **503001**, randomized frozen order.
+Proposed concurrency is **8**, frozen only when demo admission allows8 and
+at least16 eligible allocation slots are available. Streamline can require a
+Planner and a Worker allocation per active member. Queue time is not inference
+time and is reported separately when observable.
+
+| Case | Purpose |
+| --- | --- |
+| `source-short` | Small source review: overhead without a required context reduction. |
+| `source-long` | Larger Python source review: exact vulnerable line, parameterized safe statements, evidence versus hypotheses. Source is parsed/analyzed, never run. |
+| `negative-long` | Many scoped allowed/denied observations: preserve negative evidence and distinguish tested objects from unknown inputs. No live probes. |
+| `api-long` | Larger route/dependency inventory: valid OpenAPI with documented security/parameters and exact dependency edges. Existing deterministic validator remains evaluator-owned. |
+
+Fixtures reuse the three existing synthetic context-analysis classes, with
+new frozen length variants. They are not new real-project population evidence
+and do not make earlier outcomes directly comparable. Short and long strata
+are reported separately; no favorable case deletion after observing results.
+
+Both arms receive exact same case bytes, objective/output schema, constraints,
+Worker instruction path, namespace, two domain tools (`read_artifact`,
+`write_text_artifact`) and Worker policy. The existing native history reader
+is an inherent part of Worker compaction and its calls count as overhead.
+No private expectation, canary, expected value or rubric is uploaded to Worker
+inputs. The output is ordinary `builder/result` JSON, not a model-authored
+transport package. `builder/progress` is a bounded saved evidence ledger.
+
+Configured model and sampling are preserved for every role. Role-qualified
+aliases may differ, so freeze each actual route/policy/Gateway rather than
+claiming identical provider weights. Test-owned policies bound Worker calls64,
+tool calls128 and tokens2,000,000; Planner calls64/Worker dispatches8 and
+tokens2,500,000. Limits are ordinary native per-owner limits, not a claim of
+equal whole-Run model-call counts. The extra Planner is paid and counted.
+
+Both Workflows select `stageTimeoutSeconds: 3600`; no retry or escalation adds
+another Stage allowance. Member observation allowance is75minutes, wall24hours,
+joined cancellation/cleanup60seconds. Physical request timeouts, fencing and
+admission remain with their existing owners.
+
+Initial context threshold is the same **0.016 of the pinned model window**
+(16,000 at the current1,000,000 window), reasoning excluded from summary input.
+There is no independent cumulative-budget summary trigger. Compact retains one
+recent group and permits at most8 checkpoints. Planner context management is
+`none` to keep its independent compaction from becoming a third treatment.
+Threshold changes after development require new unpublished versions/pins and
+a final freeze; no changes during the held-out matrix.
+
+## Scoring and activation
+
+Each member gets independent fields:
+
+1. **Execution:** actual terminal state, required Run output published, exact
+   artifact revision/digest and collection coverage. A terminal summary alone
+   is incomplete work.
+2. **Content:** strict JSON/schema, exact constraints, and the existing owning
+   source/negative/OpenAPI/dependency checks. Wrong or missing output fails;
+   unavailable evidence remains unavailable. Quality is not inferred from a
+   technical `succeeded` state.
+3. **Activation:** actual Worker summary call and a later dispatch by the same
+   Streamline Stage; or actual compact checkpoint and successful later tool
+   action. No activation on the short control is a valid overhead observation,
+   not a quality failure. Report long-case nonactivation separately instead of
+   deleting those samples.
+4. **Coverage:** native tokens/calls/tools/prices, Runtime reports and delivered
+   Planner/Worker OTLP. Unobservable activation is not silently called false.
+
+`scoring.py` reuses `context_compaction.harness.score`, including its existing
+OpenAPI validator. It does not enable the old checkpoint/late-question quality
+requirements. Tool-effect observations still come from actual native reports
+and retained traces; the scorer never fabricates empty oracles for a live Run.
+
+Primary comparison: end-to-end pass /20 per arm, retaining every failure and
+unsubmitted outcome. Also show execution /20, checks by case, activation and
+short-control overhead. Five repetitions on four fixed cases support only
+descriptive paired uncertainty conditional on those fixtures. Preserve native
+verdicts/exclusions and report improvements and regressions even if the native
+gate remains inconclusive. No default or model promotion.
+
+## Full cost and failure outcomes
+
+Use native cumulative `member.usage` as the totals owner and ordinary Run
+`llm-cost` as the monetary owner. Include all allocations/attempts: Planner,
+Worker main/finalizer, terminal summary, compactor, recovery and any accidental
+repeat dispatch. Diagnostic `modelPhases` and role-cost rows are breakdowns;
+never add them to their already aggregated totals. Summarizer is included once.
+
+For each member retain input/output/total tokens, cached input, model/tool
+calls and failures, known USD/basis/coverage, wall time and queue time if
+available. Keep known positive subtotals with `partial`, unknown-only as
+`unavailable`; missing cache is not zero. Cost per successful result uses the
+entire arm's known spend, including its failures, and stays a lower bound when
+any contribution is partial. Publish complete paired-cost statistics only from
+fully comparable native pairs and state that denominator separately.
+
+| Outcome | Existing behavior and evidence |
+| --- | --- |
+| Correct final artifact | Score exact published bytes; select exact external Result/Assessment hashes. |
+| Invalid/missing final artifact | Retain execution state, failed quality checks and all known usage; no replacement member. |
+| Worker summary | Preserve existing result and ledger; Streamline must plan remaining work within its bounded dispatch budget. Summary failure retains its native error. |
+| Compactor failure/empty output | Ordinary bounded failure; no silent same-invocation retry, no candidate-specific extra Stage retry. |
+| Ambiguous submission/selection | Reconcile the existing key/receipt; do not create another sample. |
+| Deadline/cancel/runtime loss | Stop admission if required, cancel/join owned work via existing API; record partial usage and safe debug evidence. Never suppress fencing/code70. |
+| Pin/model/debug drift | Refuse further submission; preserve already executed outcomes and costs. |
+| Development fails to activate/recover | Keep its evidence/cost separately; do not launch40members or pretend the path was demonstrated. |
+
+External evaluator/preparation overhead outside native Contractor accounting
+is separately stated as measured or unavailable; it is never inferred zero.
+
+## Start gate and operator procedure
+
+Preparation is local/read-only. Do not install the catalog or run development
+until V500-021 and its six experiments are finished, current, fully retained
+and released. `prior-studies.json` records their exact IDs/plans. An operational
+gate additionally requires no allocations, all Runtime agents ready, queue not
+paused by another owner and capacity/admission for8. A quiet moment while the
+current experiment is still running is not permission to start.
+
+1. Run offline verification, catalog resolution/lock validation and lint.
+2. Run `readiness.py --api http://127.0.0.1:8080 --token-file <demo API token file>`.
+   This emits a bounded metadata report and makes GET requests only. A blocked
+   result leaves services/configuration/queue/experiments untouched. Passing
+   this first gate is not proof of new-release debug delivery.
+3. The existing demo owner publishes only the new task-owned identities. If an
+   ordinary Server reload is needed, use its existing maintenance ownership and
+   preserve business data/models. No separate Server/Runtime/PG/catalog stand.
+4. On a disjoint development fixture, run at most one member per arm with debug.
+   Prove `summarized` → Streamline continuation → required output, and native
+   checkpoint → useful continuation → output. Require actual matching
+   Planner/Worker trace delivery, correct whole-Run accounting, joined release
+   and source/config/model pins. Retain development overhead separately.
+5. Generate authoring files using `prepare.py --output <new directory>`.
+   Use the ordinary Playground planner/Contractor adapter to resolve actual
+   preflight pins and register **one new external Managed Eval**,40expected
+   members. This local package contains no fake native IDs or executable plan.
+   Supply exact uploaded Project refs, publication/version digests, current
+   normalizer/scorer, release/source/lock/model/Gateway/debug/runtime pins and
+   capacity. Retain/push the safe actual freeze before first held-out dispatch.
+6. Run the existing bounded external consumer pattern: at most8active members,
+   native submit/receipt reconciliation, wait terminal+released+native usage,
+   fetch exact output/diagnostics, score, ingest Result/Assessment, explicitly
+   select hashes, finalize and wait current comparison. No native Result is
+   auto-created in external mode; do not wait for a nonexistent record.
+7. Export all40outcomes and independent activation/trace/usage views. Report
+   every exclusion and any not-submitted member. Keep original R6/R7/pilot/current
+   research selections unchanged. Restore only owned temporary debug settings
+   after release and record final commit/push/merge status.
+
+The execution consumer and actual native registration/freeze belong to pending
+V503-002 after the prerequisite campaign; preparation does not start a watcher,
+automation, publish a campaign or consume model tokens.

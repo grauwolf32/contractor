@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 12 in progress, 43 pending, 13 deferred. 1794 finished: 1775 completed, 19 archived.
+70 open tasks: 13 in progress, 44 pending, 13 deferred. 1794 finished: 1775 completed, 19 archived.
 
 ## In progress
 
@@ -23,6 +23,7 @@ the epics are in [epics.yml](epics.yml).
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
 | [V500-021](v500-021-hypothesis-material-ablation.yml) | evals | chore | P2 | Measure OpenAPI and LikeC4 effects on hypothesis quality with and without source |
+| [V503-001](v503-001-planner-worker-eval-preparation.yml) | evals | chore | P2 | Prepare a frozen Streamline summary versus Passthrough compaction Eval |
 
 ## Pending
 
@@ -94,6 +95,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
+| [V503-002](v503-002-planner-worker-demo-evaluation.yml) | chore | P2 | V503-001, V500-021 | Evaluate Streamline summaries versus Passthrough compaction after current research |
 
 ### Podman sandbox (`sandbox`)
 
@@ -177,7 +179,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 6 | 23 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
-| Evaluations (`evals`) | 4 | 26 | 54 | 29 | 60 |
+| Evaluations (`evals`) | 6 | 26 | 54 | 31 | 60 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 2 | 58 | 83 | 44 | 85 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 59 | 16 | 36 |
