@@ -1,0 +1,72 @@
+schema_version: "1.0"
+id: V498-014
+title: "Verify Eval Audit submission recovery with TLC and PostgreSQL"
+milestone: managed-evals-ui
+epic: evals
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V498-001, V409-014]
+languages: [go]
+goal: >-
+  Establish bounded evidence that an admitted Eval member recovers the same
+  Audit after lost create/start replies, cancellation and coordinator replacement,
+  without premature settlement or stale acknowledgements.
+context:
+  authority:
+    - "User request 2026-11-28: pilot Eval submission recovery with TLA+/TLC, lost Audit create/start replies, cancellation between steps and claim handover; link results to PostgreSQL tests."
+    - "User request 2026-11-28: artifacts live in /Users/ruslan/src/contractor/.lean/eval-submission-recovery."
+  specification:
+    - docs/spec/evals/managed-evals.md#EVM-R108
+    - docs/spec/evals/managed-evals.md#EVM-R109
+    - docs/spec/evals/managed-evals.md#EVM-R110
+    - docs/spec/evals/managed-evals.md#EVM-R111
+    - docs/spec/evals/managed-evals.md#EVM-R115
+    - docs/spec/evals/managed-evals.md#EVM-R117
+    - docs/spec/evals/managed-evals.md#EVM-R126
+    - docs/spec/evals/managed-evals.md#EVM-R127
+    - docs/spec/evals/managed-evals.md#EVM-R246
+    - docs/spec/platform/persistence.md#PER-R25
+    - docs/spec/platform/persistence.md#PER-R26
+  finding: >-
+    evalservice/audit_adapter.go, execution_operations.go and driver.go compose
+    separate durable operation intents, ordinary Audit effects and recovery
+    acknowledgements. Existing tests lose replies and restart controllers, but
+    no finite model connects those steps to cancellation and claim handover,
+    and explicit delayed real-service replies need stale-holder regression evidence.
+  decision: >-
+    Preserve the existing boundary: Cancel fences new intents, not replay of an
+    already committed intent. A late ordinary Audit effect may still commit;
+    immutable operation keys and receipts reconcile it, while current claim
+    authority fences Eval acknowledgements. Audit start binding and its receipt
+    resolve in one transaction. Outstanding work remains counted until authoritative
+    drain and resolved operations. Model finite interleavings and explicit rollback,
+    delayed/lost replies and replacement; reuse ordinary Audit APIs and existing
+    journals. This pilot does not add a stronger remote-call fencing guarantee.
+    Any implementation defect needs a separate task before a production fix.
+scope:
+  in:
+    - "Finite safety baselines, property-specific negative controls and reachable recovery/cancellation witnesses."
+    - "Real PostgreSQL create/start reply loss or delay, cancellation between steps, stale claims, atomic acknowledgement rollback and replay."
+    - "Exact non-skipped PostgreSQL mapping, source/model/log hashes and owned database cleanup."
+  out:
+    - "Unbounded or SQL refinement proof, fairness/liveness, full Audit execution or publication, live Eval campaigns, deployment and CI adoption."
+    - "Changing cancellation semantics, new receipts/leases or generalized model infrastructure."
+acceptance_criteria:
+  - id: A1
+    text: "Finite baseline graphs exhaust, mutations violate assigned properties and required lost-reply/cancel/handover traces are reachable."
+  - id: A2
+    text: "Named PostgreSQL tests exercise ordinary Audit effects and Eval journals, stale claims, cancellation fences, atomic acknowledgement and retained outstanding counts; synchronization observes events/locks rather than elapsed time."
+  - id: A3
+    text: "Full touched packages and lint pass; evidence identifies finite bounds, abstractions and skips, pins source and logs, and confirms owned database removal."
+tests:
+  - command: "python3 /Users/ruslan/src/contractor/.lean/eval-submission-recovery/run.py"
+    covers: [A1]
+  - command: "go test -json -race -tags=integration -count=1 -timeout 30m ./internal/evalstore ./internal/evalservice ./internal/evalcoordinator"
+    covers: [A2, A3]
+  - command: "python3 /Users/ruslan/src/contractor/.lean/eval-submission-recovery/verify_postgres.py"
+    covers: [A2, A3]
+  - command: "python3 /Users/ruslan/src/contractor/.lean/eval-submission-recovery/check_mutation.py"
+    covers: [A2]
+  - command: make lint
+    covers: [A3]
