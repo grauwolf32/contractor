@@ -1,0 +1,73 @@
+schema_version: "1.0"
+id: V498-012
+title: "Verify Scheduler admission pause cancellation and concurrency with TLC"
+milestone: workflow-scheduler-concurrency
+epic: execution-core
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V498-002, V498-003]
+languages: [go]
+goal: >-
+  Show that Queue Pause and cancellation fence new semantic work while
+  Scheduler pool changes drain existing work and preserve cleanup eligibility.
+context:
+  authority:
+    - "User request 2026-11-28: Scheduler admission TLA+/TLC pilot covering Queue Pause, cancellation and concurrency changes, with a task and PostgreSQL mapping."
+    - "User request 2026-11-28: artifacts live in /Users/ruslan/src/contractor/.lean/scheduler-admission."
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R133
+    - docs/spec/execution/scheduler.md#SCH-R135
+    - docs/spec/execution/scheduler.md#SCH-R136
+    - docs/spec/execution/scheduler.md#SCH-R148
+    - docs/spec/execution/scheduler.md#SCH-R152
+    - docs/spec/execution/scheduler.md#SCH-R155
+    - docs/spec/execution/scheduler.md#SCH-R156
+    - docs/spec/execution/scheduler.md#SCH-R159
+    - docs/spec/platform/persistence.md#PER-R2
+  finding: >-
+    scheduler/admission.go and runstore/queue_control_store.go serialize the
+    owner gate with a claimed Run admission. scheduler/supervisor.go separately
+    limits process-local lane starts using refreshed durable settings. Existing
+    PostgreSQL tests cover resizing, separate pools and placement discard, but
+    no finite model connects their boundaries or checks explicit admission
+    COMMIT/ROLLBACK races against pause and cancellation in both orders.
+  decision: >-
+    Preserve the existing contract: concurrency counts lane attempts, not rows
+    in RunRunning, and a committed setting is applied through wake/refresh or
+    restart. A decrease may leave existing lanes above the new desired size;
+    it must not kill them or admit replacements above the applied bound.
+    Model finite interleavings with private transaction state, owner/Run locks,
+    durable versus applied settings and explicit rollback. Reuse existing
+    placement-discard and continuation tests instead of duplicating their state
+    machines. Add deterministic real-store admission races and settings visibility/
+    refresh/restart checks, a real failed PostgreSQL settings read, and maintenance
+    while paused at minimum lane sizes. No production behavior change is intended; a discovered
+    implementation defect receives a separate task before a fix.
+scope:
+  in:
+    - "Finite safety models, assigned-invariant negative controls and reachable ordering witnesses."
+    - "Pause/cancel versus actual AdmitStage, both lock orders and transaction outcomes."
+    - "Durable settings COMMIT/ROLLBACK, lost wake, refresh, restart, decrease drain and independent pools."
+    - "Pinned source/model/log hashes and exact PostgreSQL test mapping; owned database cleanup."
+  out:
+    - "Unbounded or SQL refinement proof, fairness/liveness proof, real-time refresh bounds, multi-active-Server scheduling."
+    - "Re-proving full Allocation release or StageExecution completion; live model runs, deployment and CI adoption."
+acceptance_criteria:
+  - id: A1
+    text: "Baseline finite graphs exhaust; negative controls violate their assigned properties; required races and drain/recovery witnesses are reachable."
+  - id: A2
+    text: "Named non-skipped PostgreSQL cases establish the model's admission, cancellation, pause, resize and recovery boundaries; new races use database lock observations, not elapsed-time assertions."
+  - id: A3
+    text: "Full touched packages and lint pass, evidence identifies assumptions and skips, the disposable database is removed, and artifacts remain in the canonical ignored directory."
+tests:
+  - command: "python3 /Users/ruslan/src/contractor/.lean/scheduler-admission/run.py"
+    covers: [A1]
+  - command: "go test -json -race -tags=integration -count=1 -timeout 30m ./internal/scheduler ./internal/runstore ./internal/settingsstore"
+    covers: [A2, A3]
+  - command: "python3 /Users/ruslan/src/contractor/.lean/scheduler-admission/verify_postgres.py"
+    covers: [A2, A3]
+  - command: "python3 /Users/ruslan/src/contractor/.lean/scheduler-admission/check_mutation.py"
+    covers: [A2]
+  - command: make lint
+    covers: [A3]

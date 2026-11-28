@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 12 in progress, 43 pending, 13 deferred. 1770 finished: 1751 completed, 19 archived.
+69 open tasks: 13 in progress, 43 pending, 13 deferred. 1770 finished: 1751 completed, 19 archived.
 
 ## In progress
 
@@ -23,6 +23,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
+| [V498-012](v498-012-scheduler-admission-tlc-pilot.yml) | execution-core | chore | P2 | Verify Scheduler admission pause cancellation and concurrency with TLC |
 
 ## Pending
 
@@ -164,7 +165,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 54 | 80 | 48 | 116 |
+| Run execution core (`execution-core`) | 4 | 54 | 80 | 49 | 116 |
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 54 | 107 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
