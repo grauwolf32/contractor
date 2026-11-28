@@ -5,7 +5,7 @@ milestone: finding-validation-retest-2026-11
 epic: findings
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V497-001]
 languages: [go, python, yaml, json, markdown]
 goal: >-
@@ -23,6 +23,8 @@ context:
     -> target validation -> retest after a fix. This task implements HTTP retest
     of the selected validation, not a switch from the original source agent.
     Exact profile linkage and bounded comparison are agent design proposals.
+    User request 2026-11-28 assigns this next task for implementation after
+    V497-001 is completed and merged into main.
     Later user instruction on the same date requires maximally compact changes,
     reuse/generalization of existing mechanisms, and only necessary new code.
   reassessment:
