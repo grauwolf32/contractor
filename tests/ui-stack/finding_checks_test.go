@@ -96,11 +96,16 @@ func findingCheckStage(target string, retest, source bool) gatewayStage {
 					return
 				}
 				captures[id] = true
-				control = control || strings.Contains(text, `"fixture":"up"`)
-				probe = probe || strings.Contains(text, fmt.Sprintf(`"private_key_exposed":%t`, !retest))
+				var body map[string]any
+				if json.Unmarshal([]byte(text), &body) != nil {
+					return
+				}
+				control = control || body["fixture"] == "up"
+				exposed, ok := body["private_key_exposed"].(bool)
+				probe = probe || ok && exposed == !retest
 			})
 			if len(captures) != 2 || !control || !probe {
-				return nil, fmt.Errorf("missing actual control/probe for %s", deployment)
+				return nil, fmt.Errorf("missing actual control/probe for %s: captures=%d control=%t probe=%t", deployment, len(captures), control, probe)
 			}
 			sources := []any{}
 			for id := range captures {
