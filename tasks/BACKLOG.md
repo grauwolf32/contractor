@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 15 in progress, 42 pending, 13 deferred. 1775 finished: 1756 completed, 19 archived.
+71 open tasks: 15 in progress, 43 pending, 13 deferred. 1775 finished: 1756 completed, 19 archived.
 
 ## In progress
 
@@ -65,6 +65,7 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V497-004](v497-004-finding-check-release.yml) | chore | P1 | V497-002, V497-003 | Accept the source-to-target validation and post-fix retest release |
+| [V503-003](v503-003-source-judgment-fork-identity.yml) | defect | P1 | — | Accept selected-source evidence across ordinary Artifact forks |
 
 ### Workflow catalog and document workflows (`workflows`)
 
@@ -175,7 +176,7 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
-| Findings tools and collections (`findings`) | 3 | 27 | 18 | 15 | 34 |
+| Findings tools and collections (`findings`) | 4 | 27 | 19 | 15 | 35 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 79 |
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
