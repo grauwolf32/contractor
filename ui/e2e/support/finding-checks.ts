@@ -276,7 +276,8 @@ export async function exerciseFindingChecks(
     .getByText("Read evidence and captures", { exact: true })
     .first()
     .click();
-  await expect(sourceResult.locator(".issues-evidence-file")).toHaveCount(2);
+  // The shared publication retains the ZIP, captured code proof and EvidenceRecord.
+  await expect(sourceResult.locator(".issues-evidence-file")).toHaveCount(3);
   for (const button of await sourceResult
     .getByRole("button", { name: "Preview", exact: true })
     .all())
