@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { type NavigateOptions, useSearchParams } from "react-router";
-
-/** The continuation part of a public API list page. */
-export interface PageContinuation {
-  hasMore: boolean;
-  nextCursor?: string | null | undefined;
-}
+import { nextPageCursor, type PageContinuation } from "../api/pages";
 
 /** CursorControls props for one position in a cursor stack. */
 export interface CursorStackControls {
@@ -13,17 +8,6 @@ export interface CursorStackControls {
   nextCursor?: string;
   onBack: () => void;
   onNext: (cursor: string) => void;
-}
-
-/** Returns the cursor of the following page, if the page has one. */
-export function nextPageCursor(
-  page: PageContinuation | undefined,
-): string | undefined {
-  return page?.hasMore === true &&
-    typeof page.nextCursor === "string" &&
-    page.nextCursor.length > 0
-    ? page.nextCursor
-    : undefined;
 }
 
 function stackControls(

@@ -20,7 +20,7 @@ import { queryKeys } from "../../../api/query-keys";
 import { Dialog, DialogHeader } from "../../../app/dialog";
 import { ErrorNotice } from "../../../app/error-notice";
 import { LoadMoreButton } from "../../../app/load-more";
-import { nextPageCursor } from "../../../app/pagination";
+import { nextPageCursor } from "../../../api/pages";
 import { MutationDraftKeyring } from "../../../mutations/idempotency";
 import { Button, Field } from "../../../ui";
 import { PublicationFeedback } from "../common";

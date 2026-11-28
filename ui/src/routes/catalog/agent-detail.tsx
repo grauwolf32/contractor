@@ -23,7 +23,7 @@ import {
 import { CursorControls } from "../../app/cursor-controls";
 import { ErrorNotice } from "../../app/error-notice";
 import { LoadMoreButton } from "../../app/load-more";
-import { nextPageCursor } from "../../app/pagination";
+import { nextPageCursor } from "../../api/pages";
 import { compareVersions, plural } from "../../app/format";
 import { QueryView } from "../../app/query-view";
 import { Button, ButtonLink, TechnicalDetails } from "../../ui";

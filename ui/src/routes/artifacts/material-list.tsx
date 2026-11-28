@@ -3,10 +3,8 @@ import type { ReactNode } from "react";
 import type { ArtifactMetadata } from "../../api/artifacts";
 import type { components } from "../../api/generated/public";
 import { CursorControls } from "../../app/cursor-controls";
-import type {
-  CursorStackControls,
-  PageContinuation,
-} from "../../app/pagination";
+import type { PageContinuation } from "../../api/pages";
+import type { CursorStackControls } from "../../app/pagination";
 import { QueryView } from "../../app/query-view";
 import { Button, EmptyState } from "../../ui";
 import { useNamespaceFilter } from "./namespace-filter";

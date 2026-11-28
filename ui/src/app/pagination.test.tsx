@@ -3,11 +3,8 @@ import type { ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import {
-  nextPageCursor,
-  useCursorStack,
-  useURLCursorStack,
-} from "./pagination";
+import { nextPageCursor } from "../api/pages";
+import { useCursorStack, useURLCursorStack } from "./pagination";
 
 describe("nextPageCursor", () => {
   it("returns a cursor only for pages that have more items", () => {
