@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 19 in progress, 43 pending, 13 deferred. 1776 finished: 1757 completed, 19 archived.
+76 open tasks: 20 in progress, 43 pending, 13 deferred. 1776 finished: 1757 completed, 19 archived.
 
 ## In progress
 
@@ -29,6 +29,7 @@ the epics are in [epics.yml](epics.yml).
 | [V497-010](v497-010-foreign-source-fixture.yml) | findings | chore | P2 | Give the foreign source fixture a distinct Project receipt |
 | [V497-011](v497-011-material-browser-registration.yml) | ui | chore | P2 | Register the existing Materials browser scenarios in the release gate |
 | [V497-012](v497-012-source-discovery-admission.yml) | findings | defect | P1 | Admit retests of retained original source discovery |
+| [V497-013](v497-013-ui-stack-http-proof.yml) | ui | chore | P1 | Compare controlled HTTP proof as JSON in the existing UI-stack fixture |
 | [V503-002](v503-002-source-evidence-fixture-readers.yml) | quality | chore | P1 | Declare the shared source-evidence fixture readers |
 
 ## Pending
@@ -186,7 +187,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
 | Evaluations (`evals`) | 4 | 24 | 50 | 25 | 57 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 3 | 58 | 83 | 42 | 82 |
+| Web UI (`ui`) | 4 | 58 | 83 | 43 | 83 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 55 | 16 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |

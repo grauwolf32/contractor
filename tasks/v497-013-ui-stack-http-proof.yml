@@ -1,0 +1,32 @@
+schema_version: "1.0"
+id: V497-013
+title: Compare controlled HTTP proof as JSON in the existing UI-stack fixture
+milestone: finding-validation-retest-2026-11
+epic: ui
+kind: chore
+introduced_by: V497-003
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go]
+goal: Check actual control/probe values through the existing browser stack without depending on JSON whitespace in model-facing previews.
+context:
+  authority: User request 2026-11-29 authorizes merged V497 acceptance and compact repairs of its real-component gates.
+  finding: >-
+    tests/ui-stack/finding_checks_test.go:99 uses compact-JSON substring
+    comparisons for HTTP body_preview. TestBrowserOperationsStack reaches
+    finding-check-before fix step 4, then rejects the actual control/probe.
+  siblings: Source reading remains byte-exact. HTTP fixtures still require two distinct admitted request IDs, HTTP 200, the actual control value and the expected vulnerable/fixed probe value.
+scope:
+  in: [Decode the controlled JSON response and improve bounded failure diagnostics in the existing fixture.]
+  out: [Production HTTP behavior, model changes, synthetic proof, timeout increases or relaxed outcome checks.]
+acceptance_criteria:
+  - id: A1
+    text: The real browser journey validates and retests HTTP and sources with actual evidence and unchanged assessment.
+  - id: A2
+    text: Full UI-stack and lint pass; missing, non-200 or incorrect control/probe values still fail before judgment.
+tests:
+  - command: make test-ui-stack
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]
