@@ -61,8 +61,9 @@ context:
     in a protected history Artifact; no live/deleted Run reconstruction or new table
     is used. ZIP safety/extraction/CRC remains in the existing Runtime source
     adapter with its selected limits; the unrelated Artifact preview limits are
-    not imposed on source admission. Source reading/Skills/runtime/sandbox stay the same; common bounded
-    results replace discovery publication and terminal summarization. Missing or
+    not imposed on source admission. Source reading/Skills/runtime/sandbox stay
+    the same; common bounded results replace discovery publication and terminal
+    summarization. Missing or
     oversized provenance explicitly makes original-discovery retest unsupported,
     without rejecting the original Finding. These are implementation choices under
     the assigned compactness/reuse direction; tests remain deferred by the user.
@@ -194,3 +195,32 @@ test_prerequisites:
   - Extend the existing findings/completion/browser-stack gates for source cases and affected source-language suites; no new feature-specific runner, fake storage or zero-test selectors.
   - Run all touched packages with one disposable database, use testdata catalogs/pseudo-Skills and keep configured models. Scripted Gateway acceptance is not live-model quality evidence.
   - Verify 390px/light/dark/black UI, keep optional heavy I/O opt-in, save logs and report actual final coverage/skips. Drop owned database and remove owned test resources after pools/processes stop.
+
+progress:
+  branch: codex/v497-source-validation
+  implementation: Written; source-specific regression coverage and acceptance remain unverified at the user's request.
+  implementation_commit_candidate: 1fb2be685e9f7e288e452c4d3dc89a61c2ce9d92
+  completed_code:
+    - One optional exact findingCheck.source extends the shared Go/public/Runtime/UI contract and shared wire fixtures; no independent method registry, endpoint, entity, migration or receipt store.
+    - Source validation and retest use new immutable source_findings_reviewer v2/v3 profiles with the existing source-analysis tools, common result assembly and current-archive evidence admission; HTTP target credentials are not selected.
+    - Existing frozen Artifact forks retain current/baseline archives and common launch/result/evidence history; normal Run idempotency, revision fencing and purge remain the owners.
+    - Supported original source discovery retains its full resolved executor during ordinary intake in the protected history Artifact. Retest requires that exact provenance and retained original archive; missing or oversized provenance is explicitly unsupported, without rejecting the original Finding or reconstructing its Run.
+    - Finding actions, exact source-version selection, method-specific conclusions and one-parent comparisons reuse MaterialChooser, the shared check inventory, existing version cursor pages, Run status and lazy exact history reads.
+    - The existing code-evidence parser and preview also render pinned archive file/range/text proof using the existing source renderer; no additional source engine or Server code-proof interpretation was introduced.
+  static_checks:
+    - go build -o /tmp/contractor-v497-005 ./cmd/contractor passed with Go 1.26.
+    - pnpm run typecheck passed for application and browser scenario compilation; ESLint passed on all changed TypeScript/TSX files.
+    - pnpm run build passed; Vite reported its greater-than-500-kB chunk warning.
+    - contractor server config validate --root ./configs --require-catalog-lock passed; immutable catalog identities and lock were extended without rewriting existing entries.
+    - Shared schema and both public clients were regenerated through their owning generators. Changed files were formatted; git diff --check passed.
+    - 'python3 scripts/check_spec.py fails on the pre-existing duplicate UI-R248 in docs/spec/ui/ui.md, confirmed in base main 92e15b91649b8bdbff9eea52ffae6ea596000e23; this task introduces UI-R250 and does not renumber existing requirements.'
+  verification: >-
+    No unit, wire, browser, process, database, live-model or acceptance tests were
+    executed. Shared source contract fixtures and the existing disclosure selector
+    were updated, but source-specific regression/real-component scenarios and
+    every command in tests remain outstanding under the no-tests instruction.
+    Keep this task in_progress until acceptance succeeds. No owned database,
+    target service or live Run was created.
+  landing: >-
+    Committed on the local feature branch; not merged into main or deployed.
+    The primary checkout's unrelated working files were not changed.
