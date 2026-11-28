@@ -1,0 +1,55 @@
+schema_version: '1.0'
+id: V500-009
+title: Declare late-answer field names and types before judging exact answers
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+priority: P1
+status: pending
+depends_on: [V500-010]
+languages: [python, json, markdown]
+goal: A controlled continuation is judged against an explicit late-answer format rather than hidden object keys or types.
+context:
+  authority: >-
+    User decision 2026-11-28 assigns discovered eval fixes and a debug repeat
+    on the existing demo. Agent follow-up reported during R6: preserve all R6
+    outcomes, declare late-answer schemas, then run only the corrected30-member
+    controlled pair at concurrency4 with the configured model unchanged.
+  finding: >-
+    tests/eval/context_compaction/harness.py:267 compares futureAnswer to an
+    exact private object, while private/truth.json futureQuestions specify
+    neither the source answer's complete object fields nor the negative-memory
+    answer's boolean field name; API field types also need an explicit contract.
+    A visible generic futureAnswer object does not disclose that late format.
+  history: The original private question/equality contract is in shallow baseline14dddad61; its introducing task cannot be established. V500-006 retains it while declaring ordinary output schemas, so an earlier introduced_by is not guessed.
+  siblings: All three private late questions, bounded question export, isolated Runtime projection, separate format/content checks, recorded fixtures and live controlled pair.
+  specification: docs/spec/evals/format.md#EVF-R159
+  design: tests/eval/context_compaction/README.md
+  boundary: >-
+    Evaluator owns the late format and publishes only its field/type schema
+    with the question after a checkpoint/mask. Expected answers and canaries
+    stay evaluator-private. Runtime keeps the existing bounded questions-only
+    document and callback; no extra model loop or production tool is added.
+    R6 remains unchanged and its late-answer misses are format-confounded.
+    V500-010 allows a distinct30-member corrective identity, not reuse/rescoring.
+scope:
+  in:
+    - One explicit closed late-answer schema per case and a bounded questions-only exporter.
+    - Validate expected data against that schema and separate format from factual-answer failures.
+    - New check/truth/question/build pins and a fresh30-member controlled/masking study with debug.
+  out:
+    - Changing expected factual answers, models, early instructions, old scores or the original R6 denominator.
+acceptance_criteria:
+  - id: A1
+    text: Every exported late question declares all required futureAnswer fields/types; no expected values, canaries or answer-bearing schema keywords are exported. Real isolated loader accepts the pinned bounded document.
+  - id: A2
+    text: Regression distinguishes a schema-valid wrong answer from a wrong format for all three cases; private expected answers remain unchanged. Full fixture and lint gates pass.
+  - id: A3
+    text: All30 new native members are retained and scored on the existing demo with concurrency4/debug; original R6 stays immutable. Report question activation, format/content coverage, unavailable probes and native conclusions honestly.
+tests:
+  - command: make test-context-compaction-eval-fixtures
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+  - command: make eval-context-compaction-live
+    covers: [A3]

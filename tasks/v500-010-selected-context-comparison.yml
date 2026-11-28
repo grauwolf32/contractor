@@ -1,0 +1,66 @@
+schema_version: '1.0'
+id: V500-010
+title: Freeze and run only selected context comparisons
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, json, markdown]
+goal: Validate an affected context comparison without rerunning unrelated live arms.
+demonstration: A frozen controlled-compact/masking selection admits exactly30 registered members at concurrency4 and retains all30 outcomes through the ordinary Managed Eval mechanisms.
+context:
+  authority: >-
+    User decision 2026-11-28 assigns eval fixes, debug repeat on the existing
+    demo, and OpenRouter concurrency4–8. Agent proposal reported during R6:
+    correct the late-question format and validate its affected30-member pair,
+    preserving the original120-member R6 and avoiding another120-run matrix.
+  specification: docs/spec/evals/format.md#EVF-R159
+  design: tests/eval/context_compaction/README.md
+  boundary: >-
+    Extend only local manifest admission. Existing receipts, bounded producer,
+    collection, usage and native comparisons remain their owners. New local
+    version3 freezes an explicit subset of existing fixture comparisons before
+    dispatch. Historical version2 evidence remains immutable and is not read
+    leniently. No production API, scheduler or accounting path is added.
+scope:
+  in:
+    - Explicit nonempty unique comparison selection and exact selected variant/experiment closure.
+    - Thirty-member corrective caller in V500-009 and full four-comparison mode.
+    - Full denominators, concurrency, budgets and cleanup for the selected frozen scope.
+  out:
+    - Arbitrary comparison pairs, changing model choices and rewriting R6 pins or assessments.
+requirements:
+  - id: R1
+    text: A version3 manifest selects one to four existing comparison pairs; selected variants are exactly their union and registered experiments exactly cover that selection.
+  - id: R2
+    text: Reject empty, duplicate, unknown, missing or extra selections before API writes; all existing resource/model/scorer/source/task checks remain required.
+failure_outcomes:
+  - operation: Selected comparison admission
+    permanent: Invalid manifests fail before writes; selected failed or missing members retain their outcomes.
+    retryable: Reuse the existing bounded exact-key receipt mechanisms.
+    ambiguous: Reconcile the same selected member receipt; never replace an execution.
+    cancelled: Existing producer cancels each affected experiment once and joins admitted Runs.
+    timeout: Existing frozen aggregate/member and separate cleanup deadlines apply.
+cardinality:
+  - collection: Selected comparisons and members
+    expected: One comparison and30 members for V500-009.
+    maximum: Four comparisons, three cases,100 repeats, two arms; active pool remains at most8.
+    bound: Existing paged reads, byte limits, full reservations and serialized writes.
+lifecycle:
+  - entity: Selected external experiments
+    delete: Existing native lifecycle only; preserve results for review.
+    retention: Unselected R6 experiments are separate immutable history, not imported or resubmitted.
+acceptance_criteria:
+  - id: A1
+    text: Real existing producer/FakeAPI regressions execute a selected30-member scope and consume native completion counts without requiring the other90; full selection still covers120.
+  - id: A2
+    text: Every malformed selection fails before writes; selected scope retains exact identities, bounded concurrency, unknown-usage stops and cleanup behavior.
+  - id: A3
+    text: Full fixture and lint gates pass; R6 uses its frozen source unchanged in its separate code checkout until all120 settle.
+tests:
+  - command: make test-context-compaction-eval-fixtures
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
