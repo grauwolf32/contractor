@@ -1,5 +1,52 @@
 # Context compaction: live-исследование
 
+## Исправления и диагностическая проверка после R6
+
+Research-ветка обновлена от `main` до `92e15b916`. На том же демо работают
+Server/UI `eb44977dc` (UI0.11.51) и четыре Runtime `9d1d3443a`; их полный
+source/lock/control closure проверен. Migration4 применена после восстановления
+backup в disposable PostgreSQL и сверки прежних бизнес-полей/строк, файлов и
+последовательностей. Проверочная база удалена, recoverable backup сохранён.
+Все120 выбранных R6 результатов и execution views совпали после обновления;
+модель GLM5.3Flash и reasoning defaults сохранены.
+[Проверка обновления](../../tasks/evidence/v500-main-refresh-demo-20261128.json).
+
+Normalizer `contractor-output@5` сохраняет известные subtotal и читает direct
+phase flags как coverage; фазы не прибавляются к usage повторно. Неполный
+input/output/total bundle консервативно делает все три token measures partial;
+отдельный summarizer учитывается один раз. Это покрывает main, compaction,
+finalization и Server Planner; известный rejected response/budget failure
+settles usage, pending/cancelled call оставляет gap. История @4 не пересчитывается.
+
+[Два новых диагностических участника](../../tasks/evidence/v500-011-012-demo-debug-usage-proof-20261128.json)
+прошли на демо с debug, отдельно от quality-scoring:
+
+| Диагностика | Итог Run | Известные tokens | Calls | Coverage |
+| --- | --- | ---: | ---: | --- |
+| Обычное завершение | succeeded/released |55139|8|complete|
+| Отмена следующего запроса после известного usage |cancelled/released|28516|6|partial, один direct call без usage|
+
+Native collector в обеих проекциях использовал exact digest normalizer@5.
+В первом Run восемь пар Gateway/completion response IDs связаны с теми же
+call/allocation/trace IDs в реально доставленном OTLP. Сохранено20 и17 unique
+spans; в обоих Runtime journal сообщает `flushSettled=true`,
+`flushSucceeded=true`. Четыре incarnation сохранились. Cache usage unavailable,
+отменённый subtotal не является полным расходом.
+
+Новая bounded journal-диагностика разделяет assembly, recovery, transport,
+decode, usage, close и owned joins; перед fencing сохраняет безопасные
+pending task/frame имена. Она не меняет deadlines, joined cleanup и code70.
+**Точный ожидавший owner старого R6 зависания остаётся неустановленным**;
+успешный smoke не доказывает устранение неизвестной причины.
+
+Обязательный output после summarized continuation уже проверен существующим
+process-test через реальные Server/Runtime/PostgreSQL. Добавленный regression
+проверяет `empty_output` compactor → fresh Stage retry → опубликованный result:
+ровно2 Stage attempts,22550tokens/12calls; два пустых compactor ответа
+исчерпывают2attempts без output,12880tokens/6calls. Все известные charges
+сохраняются. Это reuse штатного bounded retry, без silent retry в одной
+invocation. [Детерминированные проверки](../../tasks/evidence/v500-corrective-verification-20261128.json).
+
 ## Повтор R6 на демо, 28 ноября 2026
 
 R6 остановлена по member deadline: **114 выполненных из 120**, из них

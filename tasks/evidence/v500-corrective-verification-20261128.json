@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "context-corrective-verification/v1",
+  "integratedMain": "92e15b91649b8bdbff9eea52ffae6ea596000e23",
+  "productionRuntimeSource": "9d1d3443a922b4309fecc7f3b58ad9245298a17c",
+  "productionServerSource": "eb44977dc86181f135fffbb11243e6cc57e0b25d",
+  "checks": [
+    {
+      "name": "fullRuntime",
+      "command": "make test-runtime",
+      "status": "passed",
+      "summary": "6846 passed,136 skipped;623 selected compaction cases pass",
+      "source": "9d1d3443a922b4309fecc7f3b58ad9245298a17c",
+      "logSha256": "sha256:5d09118570fb46b79105666d28520d3bc49fb8c5bf215a65614d31b7469f179c"
+    },
+    {
+      "name": "goPostgres",
+      "command": "go test -count=1 ./internal/evalservice ./internal/evalstore ./internal/telemetry ./internal/planner/streamline",
+      "status": "passed",
+      "summary": "real PostgreSQL, all packages pass",
+      "source": "9d runtime closure",
+      "logSha256": "sha256:a703683bba00a9c79782e51ef4c81e504fc408037d567f16457624aa23a49d85"
+    },
+    {
+      "name": "wire",
+      "command": "make test-wire-cross-language",
+      "status": "passed",
+      "summary": "required shared fixtures pass",
+      "source": "9d runtime/wire closure",
+      "logSha256": "sha256:56183c010607d6f447aa41e1cab1cbdba98cbacb84b57ed5e196040631be4af0"
+    },
+    {
+      "name": "processCompactionContinuation",
+      "command": "go test -tags=e2e -count=1 ./tests/e2e -run 'TestWorkerCompaction|TestWorkerSummarizerProductionBoundaries'",
+      "status": "passed",
+      "summary": "418.761s, actual processes and PostgreSQL; retry success22550/12calls and exhaustion12880/6calls",
+      "source": "9d runtime closure",
+      "logSha256": "sha256:f853da2ab340e48033854ddbdeed6254db12684ac86f8b8202ffc64e542fd3a6"
+    },
+    {
+      "name": "publicApiPostgres",
+      "command": "make verify-public-api verify-public-api-postgres",
+      "status": "passed",
+      "summary": "API stages passed; later UI stage failures fixed separately and rerun below",
+      "source": "current main92",
+      "logSha256": "sha256:16e689b62ecf8b23bf47e7a84ae7ef0f719bc1b76f158ed3d0753a62f3f04797"
+    },
+    {
+      "name": "currentMainAuditPostgres",
+      "command": "go test -count=1 ./internal/auditcontroller ./internal/auditservice ./internal/auditstore/...",
+      "status": "passed",
+      "summary": "all packages pass with real PostgreSQL",
+      "source": "current main92",
+      "logSha256": "sha256:8041aa86916fb7a7e2eaa1b97bab34c83c899f1ef696486eff7249c5110994de"
+    },
+    {
+      "name": "fullUi",
+      "command": "make ui-verify",
+      "status": "passed",
+      "summary": "234 files;2642 passed;1 expected fail; generate/lint/types/build pass",
+      "source": "b44c883c5bffba355fc5c82f59c08ad50bd9b1d9",
+      "logSha256": "sha256:f93dfb6af904fe48af220091a2703c109e311e661e9ebf06430ea211337b3038"
+    },
+    {
+      "name": "offlineFixtures",
+      "command": "make test-context-compaction-eval-fixtures",
+      "status": "passed",
+      "summary": "68 offline tests and Go catalog/kin-openapi packages pass; no Gateway calls",
+      "source": "b44c883c5bffba355fc5c82f59c08ad50bd9b1d9",
+      "logSha256": "sha256:05cde148df0ed71b9d6ec87c0892dc478e2b7e6713e99f1d22808f5a8a387bcd"
+    },
+    {
+      "name": "lint",
+      "command": "make lint",
+      "status": "passed",
+      "summary": "stable combined source passes",
+      "source": "b44c883c5bffba355fc5c82f59c08ad50bd9b1d9",
+      "logSha256": "sha256:169c1443e613f5cdcfbd380293e4e97dc773f3f8b202e8b80b4e49b25738b94c"
+    }
+  ],
+  "additionalFullProcessGate": {
+    "command": "make test-e2e",
+    "status": "running",
+    "session": 69868,
+    "log": "/tmp/v500-final-e2e.log"
+  },
+  "skips": "136 full Runtime declared skips and disabled optional heavy I/O do not constitute passing coverage.",
+  "demoSmoke": "tasks/evidence/v500-011-012-demo-debug-usage-proof-20261128.json"
+}
