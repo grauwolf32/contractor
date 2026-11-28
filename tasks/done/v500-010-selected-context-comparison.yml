@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, json, markdown]
 goal: Validate an affected context comparison without rerunning unrelated live arms.
@@ -64,3 +64,5 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+
+implementation_commit: 17f2edbcef0c8709dea89a9763d46b11c5e61b8c

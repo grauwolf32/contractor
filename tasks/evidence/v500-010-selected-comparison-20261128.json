@@ -9,7 +9,7 @@
     "fixtureTests": 59,
     "offlineScoredSamples": 105,
     "goPackages": "both passed",
-    "lint": "running before acceptance"
+    "lint": "passed"
   },
   "R6SourceChanged": false,
   "productionAPIChanged": false
