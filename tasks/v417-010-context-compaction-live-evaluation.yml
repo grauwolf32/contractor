@@ -119,24 +119,29 @@ context:
     V500-009 explicit late format reruns only affected30 with newR7identities.
     User also authorized Workflow redesign and all5 reliability/quality pilots.
   current_state: >-
-
-    R5 stopped on 2026-11-28 after 63 of 120 expected members: 31 succeeded,
-    32 failed, 62 scored fail, one executed unscored, 57 unsubmitted. The
-    observer rejects a planner_executor diagnostic with no local adapter;
-    its real phase evidence is also filtered by the current OTLP exporter.
-    Native token coverage of the handoff member is partial. All four native
-    comparisons remain inconclusive. All experiments cancelled, Runs released,
-    owned processes joined, backup restored and 61 table digests verified,
-    owned databases/cluster and ephemeral credentials removed. Exact evidence
-    retained. Historical stop retained. All four correction prerequisites are now accepted;
-    R6 resumes in_progress on the existing demo. A1-A4 wait for actual R6 results.
+    R6 is retained incomplete:114/120executed,110scored,26/120end-to-end,
+    all4nativeverdicts inconclusive,4cancelled joined,6unsubmitted. New
+    corrective delivery incorporates main92e15b916; existing demo now uses
+    Servereb44977dc/Runtime9d1d3443a and migration4 after verified backuprestore.
+    All120 selected R6 results/executions unchanged. V500-011/012 accepted:
+    natural55139complete and cancelled28516partial known tokens prove native@5
+    plus8same-call responseIDs linked toOTLP; no Runtimeincarnation lost.
+    Exact prior R6 waiting owner remains unproven. V500-014 source pilot is
+    complete10/10: none4/5pass vsrepair5/5pass, native regressions and35.9%
+    moretokens; actual repair/summary/retry unactivated, allcosts retained.
+    V500-009 now executes the fresh corrected30member control pair on the same
+    demo/debug/configuredmodel,concurrency4. No ordinary-entrypoint restoration
+    or complete-study acceptance is claimed before those30release.
   next_study_decision: >-
-    Assigned by the user, replacing the earlier proposal: repeat the complete
-    frozen120-member matrix on the existing demo after the four prerequisites.
-    Existing retained debug deliveries provide route readiness without extra
-    model pilots; the new series validates actual new export and continuation.
+    User follow-up2026-11-28 authorizes allfive reliability/usage/continuation/
+    validation/late-format improvements and Workflow redesign, preserving
+    configuredmodel and oldoutcomes. After R6 this scope executes only the
+    affected fresh30member late-format control pair (V500-009), diagnostic2
+    (V500-011/012) and source-backed pilot10 (V500-014), not favorable reruns
+    of the original120. Record native no-improvement/regression/inconclusive
+    outcomes and allunproven paths; no production defaults are selected.
   current_results: docs/research/context-compaction-evaluation.md
-  current_results_evidence: tasks/evidence/v417-010-results-r5-20261128.json
+  current_results_evidence: tasks/evidence/v417-010-results-r6-demo-20261128.json
   cleanup_evidence: tasks/evidence/v500-002-shared-cleanup-20261128.json
   prior_state_before_r3: >-
     V417-009 is accepted and network recovery is complete. Attempt1 retains
