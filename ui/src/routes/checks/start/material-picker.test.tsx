@@ -126,7 +126,7 @@ describe("New check material chooser", () => {
       upload: () => json(artifactWrite(added), 201, { ETag: '"saved-r7"' }),
       metadata: () =>
         failRead
-          ? failure(503, "server_unavailable")
+          ? failure(503, "storage_transaction_conflict")
           : json(added, 200, { ETag: '"saved-r7"' }),
     });
     await view.user.click(
