@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 12 in progress, 43 pending, 13 deferred. 1794 finished: 1775 completed, 19 archived.
+70 open tasks: 12 in progress, 45 pending, 13 deferred. 1794 finished: 1775 completed, 19 archived.
 
 ## In progress
 
@@ -87,6 +87,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-016](v411-016-pentest-proof-report.yml) | feature | P1 | V411-015, V411-014 | Show HTTP engagement context and gaps in ordinary retained Audit reports |
 | [V425-017](v425-017-machine-report-ceiling-test.yml) | chore | P3 | — | Drive the cumulative 64 MiB machine report check to its rejection in a test |
 | [V469-004](v469-004-opencode-audit-workflow.yml) | feature | P1 | V469-003 | Ship the minimal OpenCode Audit workflow and environment view |
+| [V500-023](v500-023-proposal-argument-feedback.yml) | feature | P2 | V500-021 | Explain proposal argument shape failures through the existing tool diagnostic |
 
 ### Evaluations (`evals`)
 
@@ -94,6 +95,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
+| [V500-024](v500-024-hypothesis-candidate-pilot.yml) | chore | P2 | V500-021, V500-023 | Compare a bounded evidence-first hypothesis generator on fresh materials |
 
 ### Podman sandbox (`sandbox`)
 
@@ -176,8 +178,8 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 3 | 27 | 18 | 15 | 31 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 23 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 80 |
-| Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
-| Evaluations (`evals`) | 4 | 26 | 54 | 29 | 60 |
+| Audits (`audits`) | 11 | 79 | 106 | 46 | 184 |
+| Evaluations (`evals`) | 5 | 26 | 54 | 30 | 60 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 2 | 58 | 83 | 44 | 85 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 59 | 16 | 36 |

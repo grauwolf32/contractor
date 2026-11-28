@@ -152,3 +152,28 @@ progress:
     Owned deterministic database OID8788314 removed after0sessions; demo business
     data and all other databases preserved. Research remains in_progress until
     the full denominator, attributed semantic review, selections and report settle.
+
+  measured_results: >-
+    All60 submitted/settled/attributed-reviewed/selected/released; six native
+    experiments finished/current with exact selected receipts.56typed publications,
+    448proposals,407agent-reviewed useful unique items,53E2Epasses. Source30 has26
+    passes; alternatives source-openapi5,source-likec4 5,source-both4,openapi-only5,
+    likec4-only4,documents-only4 of5. Native verdicts pass/pass/regressions/
+    inconclusive/inconclusive/inconclusive remain exact; pass is the frozen
+    binary gate rather than proof of improved useful-item count.
+    Root cumulative usage7682125tokens/444model/658tool/17failures and reported
+    USD0.9381386027 are complete for all60; cache counters and external judging/
+    document-preparation cost remain unavailable.1286unique spans across all60;
+    observed worker tool spans538/13failures have a different coverage from
+    native counters and complete SDK capture is not claimed. Four child failures
+    are2outputlimits,1InvalidGatewayToolArguments and1post-Save finalizer mismatch.
+    The original120R6selected result/assessment/execution projections remain exact.
+  report_update: >-
+    Requested external HTML appended with R8 tables, native conclusions,
+    limitations and prompt/Skill/tool observations; rendered at1440/760/390px,
+    no external network/browser errors or body overflow,20local links verified.
+    Prior sections and repair decision preserved. Restart readiness incident is
+    recorded: stale old-incarnation heartbeat guard was corrected; all four new
+    Runtime IDs are idle/16slots after the post-series planned restoration.
+  results_evidence: tasks/evidence/v500-021-results-demo-20261129.json
+  html_evidence: tasks/evidence/v500-021-html-update-20261129.json
