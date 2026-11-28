@@ -179,3 +179,5 @@ progress:
   reused: Existing Run idempotency/transaction, common completion and collector, exact Artifact batches/forks, Project source/history and ordinary deletion; no new endpoint, table, controller or comparison projection.
   verification: Tests and acceptance gates are not run at the explicit user request. Code build and generated-file updates are recorded separately; status stays in_progress pending acceptance.
   build: go build ./cmd/... passed; no tests executed.
+  implementation_commit_candidate: c6f1dbeccee15ea524d627dbbfd5f38f200d24bd
+  resources: Previous task-owned disposable PostgreSQL database contractor_v497_002 and its cluster on port 55498 removed; no live target or model calls.
