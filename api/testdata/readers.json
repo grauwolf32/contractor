@@ -3,6 +3,7 @@
   "readers": {
     "finding-http-evidence-cases.json": {"readers": ["go", "python", "ui"]},
     "finding-trace-evidence.json": {"readers": ["python", "ui"]},
+    "finding-source-evidence.json": {"readers": ["python", "ui"]},
     "v1alpha1/strong-etag-cases.json": {"readers": ["go"], "reason": "Only public HTTP uses entity-tag syntax after private Artifact CAS moved to typed gRPC preconditions. Runtime sends opaque revisions without HTTP quoting."},
     "sitemap-editor-source-id.json": {"readers": ["go", "python"]},
     "audit-evidence-snapshot-refs.json": {"readers": ["go", "python"]},

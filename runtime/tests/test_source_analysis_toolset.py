@@ -278,7 +278,7 @@ def test_source_archive_tools_return_bounded_file_line_evidence(tmp_path: Path) 
     asyncio.run(scenario())
 
 
-def test_source_check_capture_matches_shared_preview_proof(tmp_path: Path) -> None:
+def test_shared_source_check_capture_matches_preview_proof(tmp_path: Path) -> None:
     from contractor_runtime.toolsets.common.sources import CodeSource, SourcePreparer
 
     async def scenario():
