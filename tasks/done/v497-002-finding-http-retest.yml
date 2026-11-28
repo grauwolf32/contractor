@@ -5,7 +5,8 @@ milestone: finding-validation-retest-2026-11
 epic: findings
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: c6f1dbeccee15ea524d627dbbfd5f38f200d24bd
 depends_on: [V497-001]
 languages: [go, python, yaml, json, markdown]
 goal: >-
@@ -31,6 +32,9 @@ context:
     V497-001 is completed and merged into main.
     Later user instruction on the same date requires maximally compact changes,
     reuse/generalization of existing mechanisms, and only necessary new code.
+    User request 2026-11-29 merges source regressions first, then authorizes
+    test execution and closure after successful acceptance, superseding the
+    earlier no-tests instruction.
   reassessment:
     baseline: d4b8c5112fef383a47ce3aae9abc1094e346c2e5
     verdict: Still needed; add baseline selection and changed instructions to the V497-001 path.
@@ -170,14 +174,18 @@ test_prerequisites:
   - Use testdata catalogs and a scripted Gateway with the configured model; the controlled application, Server, Runtime, public API and PostgreSQL are real.
   - Run full touched packages, save test logs, report completion/skip summaries, and remove the one owned disposable database and processes after pools stop. Never enable optional heavy I/O implicitly.
 
-progress:
-  date: '2026-11-28'
-  implementation: Written; acceptance remains unverified.
-  checkpoint_commit: c7ac6f8e06ff7ac6362b6ed6044c62fb0e9a3086
-  baseline_admission_commit: 72db9ee00bd75262afd69a6f14e9a979803b9a90
-  outcome: Code implements exact HTTP baseline admission, compatible profile selection, retained input preparation after baseline Run purge and an immutable result pair in ordinary Finding history; runtime behavior remains unverified.
-  reused: Existing Run idempotency/transaction, common completion and collector, exact Artifact batches/forks, Project source/history and ordinary deletion; no new endpoint, table, controller or comparison projection.
-  verification: Tests and acceptance gates are not run at the explicit user request. Code build and generated-file updates are recorded separately; status stays in_progress pending acceptance.
-  build: go build ./cmd/... passed; no tests executed.
-  implementation_commit_candidate: c6f1dbeccee15ea524d627dbbfd5f38f200d24bd
-  resources: Previous task-owned disposable PostgreSQL database contractor_v497_002 and its cluster on port 55498 removed; no live target or model calls.
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A4 pass: real HTTP vulnerable/fixed/still-vulnerable and uncertain/cancelled process cases, exact baseline after purge, replay, analyst edits and bounded history. All listed Go/PostgreSQL, Runtime/wire/config/API, findings/completion and lint commands pass.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/go-v497-packages.jsonl
+    - logs/go-source-owners-final.jsonl
+    - logs/runtime-wire-api.log
+    - logs/findings-full-r3.log
+    - logs/audit-completion-programs-r2.log
+    - logs/lint-stack-final.log
+  optional_skips: Only declared heavy-I/O cases are skipped in Go/wire; complete Runtime declares140 platform/live/optional capability skips. None counts as passing coverage.
+  landing: Original source regressions are in main; accepted repairs and task closure are committed on codex/v497-acceptance for final integration.
