@@ -98,6 +98,7 @@ func testSharedFindingCheck(t *testing.T, source bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	historicalSource := observation.Ref
 	if source {
 		project, _ := artifacts.ProjectScope(f.audit.ProjectID)
 		fork, err := art.Fork(ctx, artifacts.Fork{Source: project, SourceRef: *selection.Source, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: agent.Namespace, Name: "current-source"}, Kind: artifacts.LineageInputFork, Frozen: true})
@@ -108,12 +109,9 @@ func testSharedFindingCheck(t *testing.T, source bool) {
 	}
 	evidenceInput := auditcontract.EvidenceSubmission{APIVersion: contracts.APIVersion, InvocationID: "invocation", SubmissionID: "observation", ItemKey: auditcontract.ExecutionItemKey(0), Sources: []contracts.ArtifactRef{observation.Ref}, Interpretation: "Observed the selected object access", TestedConditions: []string{"reader A, fixture deployment"}, Limitations: []string{}}
 	if source {
-		old, err := local.Write(ctx, contracts.ArtifactRef{Namespace: agent.Namespace, Name: "historical"}, artifacts.Payload{MediaType: "application/zip", Data: []byte("historical normalized archive")}, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
+		// Identical bytes under another revision are not the selected exact archive.
 		historical := evidenceInput
-		historical.SubmissionID, historical.Sources = "historical", []contracts.ArtifactRef{old.Ref}
+		historical.SubmissionID, historical.Sources = "historical", []contracts.ArtifactRef{historicalSource}
 		accepted, err := f.service.RecordEvidence(ctx, grant, historical)
 		if err != nil {
 			t.Fatal(err)
