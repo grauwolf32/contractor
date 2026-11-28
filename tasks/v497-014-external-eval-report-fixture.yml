@@ -17,6 +17,7 @@ context:
     is unavailable. V498-009 now publishes a ready report on normal finalization;
     TestManagedEvalsExternalStack fails on the obsolete negative assumption.
   decision: Remove the unrelated report read/absence assertion. This fixture intentionally derives Eval evidence from the original Run conclusions and exact accepted Task wrappers; all correlation, content, digest and result checks stay authoritative.
+  regression: The standard-library producer checks also remove their unused report stub and two obsolete report-absence rejection variants; all 22 raw-evidence negative variants remain required, and a positive assertion forbids aggregate-report reads.
   siblings: Native Eval and report consumers retain their own contracts. No report-availability fallback, new envelope or manufactured evidence is introduced.
 scope:
   in: [Remove the stale aggregate-report assumption from the existing raw-evidence fixture and run its whole owning stack suite.]
