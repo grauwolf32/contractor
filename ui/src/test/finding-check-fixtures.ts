@@ -12,15 +12,25 @@ export const findingCheckPolicy = conforming("ConfigurationResource", {
   source: "managed",
 });
 
-export function findingCheckWorkflow(retest = false) {
+export function findingCheckWorkflow(
+  retest = false,
+  method: "http" | "source" = "http",
+) {
+  const source = method === "source";
   return workflowResource(
-    retest ? "finding-http-retest" : "finding-http-validation",
+    `finding-${method}-${retest ? "retest" : "validation"}`,
     "1",
     {
-      parameters: { target: { required: true } },
+      parameters: source ? {} : { target: { required: true } },
       inputs: {
         finding: { required: true, mediaTypes: ["application/json"] },
         context: { required: true, mediaTypes: ["application/json"] },
+        ...(source
+          ? { source: { required: true, mediaTypes: ["application/zip"] } }
+          : {}),
+        ...(retest
+          ? { baseline: { required: true, mediaTypes: ["application/json"] } }
+          : {}),
       },
       outputs: {
         result: {
@@ -35,8 +45,10 @@ export function findingCheckWorkflow(retest = false) {
           agents: {
             validator: {
               template: {
-                templateId: "finding_http_validator",
-                version: retest ? "2" : "1",
+                templateId: source
+                  ? "source_findings_reviewer"
+                  : "finding_http_validator",
+                version: source ? (retest ? "3" : "2") : retest ? "2" : "1",
                 digest: DIGEST,
               },
               namespace: "finding-check",
