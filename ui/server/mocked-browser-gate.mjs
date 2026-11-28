@@ -10,6 +10,7 @@ const mockedSpecs = [
   "e2e/artifact-preview.spec.ts",
   "e2e/code-evidence-preview.spec.ts",
   "e2e/material-detail-design.spec.ts",
+  "e2e/materials-workspace.spec.ts",
   "e2e/sitemap-preview.spec.ts",
   "e2e/engagement-preview.spec.ts",
   "e2e/new-check-design.spec.ts",
