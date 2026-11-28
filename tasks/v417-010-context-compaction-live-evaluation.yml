@@ -107,7 +107,19 @@ context:
   review_baseline: Local main 1142c2681d6520baa8c04bb0a90ca8fd224deb29. Current owning specifications
     and merged code take precedence over historical proposal/spike descriptions; preserve recorded implementation
     and verification history. Recheck affected contracts if main changes before execution.
+  r6_final: >-
+    R6 immutable records/evidence retained:114executed,110scored,54succeeded,
+    56failed,4cancelled joined/unscored,6unsubmitted;26/120end-to-endpass.
+    All4nativeverdicts inconclusive. First90complete; controlled shape
+    confounded and member deadline lost cloudru2 before full114Workerreport.
+    Worker tracecoverage113/114; all114haveOTLP. Ordinary Runtimeentrypoints
+    restored,4idle agents,queueopen,allocations0. Known7586097tokens/USD1.2160388392
+    are lower bounds. Three cancelled subtotals falsely complete under@4;
+    V500-011 uses knownsum+partial/@5, V500-012 safe stall diagnostics.
+    V500-009 explicit late format reruns only affected30 with newR7identities.
+    User also authorized Workflow redesign and all5 reliability/quality pilots.
   current_state: >-
+
     R5 stopped on 2026-11-28 after 63 of 120 expected members: 31 succeeded,
     32 failed, 62 scored fail, one executed unscored, 57 unsubmitted. The
     observer rejects a planner_executor diagnostic with no local adapter;
