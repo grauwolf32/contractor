@@ -1,0 +1,31 @@
+{
+  "task": "V503-002",
+  "implementationCommit": "86eed80decb0da4bd5105cf7678ca720130fccf7",
+  "manifestReaders": [
+    "python",
+    "ui"
+  ],
+  "manifestTests": {
+    "passed": 15
+  },
+  "runtimeModule": {
+    "passed": 40
+  },
+  "sourceGuard": "passed",
+  "lint": {
+    "status": "passed",
+    "log": "/tmp/v503-002-lint.log"
+  },
+  "wire": {
+    "status": "failed",
+    "fixtures": 443,
+    "passingGoSharedTests": 493,
+    "passingRuntimeCases": 1643,
+    "deselectedRuntimeCases": 5296,
+    "optionalHeavyIOSkips": 1,
+    "failedTest": "TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge/source",
+    "failureOwner": "V503-003",
+    "log": "/tmp/v503-002-wire.log"
+  },
+  "productionChanges": false
+}
