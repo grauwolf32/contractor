@@ -6,7 +6,7 @@ epic: ui
 kind: chore
 introduced_by: V497-003
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [markdown, yaml]
 goal: Current-main Finding validation guidance has a unique requirement ID without renumbering the established material-preview contract.
@@ -31,3 +31,8 @@ tests:
     covers: [A1]
   - command: make lint
     covers: [A1, A2]
+
+progress:
+  accepted_verification: "check_spec verifies52 owning documents; stable full lint passes. Only newly added Finding requirement/reference nowUI-R250. Existing UI-R248/UI-R249 and V497-003 in_progress status preserved."
+
+implementation_commit: eb44977dc86181f135fffbb11243e6cc57e0b25d
