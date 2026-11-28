@@ -278,11 +278,10 @@ export async function exerciseFindingChecks(
     .first()
     .click();
   // The shared publication retains the ZIP, captured code proof and EvidenceRecord.
-  await expect(sourceResult.locator(".issues-evidence-file")).toHaveCount(3);
-  for (const button of await sourceResult
-    .getByRole("button", { name: "Preview", exact: true })
-    .all())
-    await button.click();
+  const sourceFiles = sourceResult.locator(".issues-evidence-file");
+  await expect(sourceFiles).toHaveCount(3);
+  for (const file of await sourceFiles.all())
+    await file.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(
     sourceResult.getByRole("region", { name: "Code evidence", exact: true }),
   ).toContainText("fixture-only-key");
