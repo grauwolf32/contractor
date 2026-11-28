@@ -45,9 +45,6 @@ func findingCompletionTarget(w resolved.ResolvedWorkflow, p PublicCreateParams) 
 			return nil, ErrInvalid
 		}
 	}
-	if inputs == 3 && (w.Ref.Name != "finding-http-retest" || w.Ref.Version != "1") || inputs == 2 && w.Ref.Name == "finding-http-retest" {
-		return nil, ErrInvalid
-	}
 	stage := w.Stages[w.EntryStage]
 	if inputs == 3 {
 		baseline := stage.Context.Artifacts["baseline"]

@@ -155,9 +155,10 @@ func selectCheckBaseline(ctx context.Context, repository *artifactpostgres.Repos
 			if strictjson.Decode(read.Payload.Data, &record) != nil || record.Validate() != nil {
 				return nil, ErrInvalid
 			}
+			// Historical comparison material introduces no ancestry traversal.
 			if record.Origin.RunID != link.RunID {
 				continue
-			} // Historical comparison material introduces no ancestry traversal.
+			}
 			if !reflect.DeepEqual(record.Origin.Finding, mutation.Finding) {
 				return nil, ErrInvalid
 			}

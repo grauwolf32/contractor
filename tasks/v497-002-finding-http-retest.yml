@@ -23,6 +23,10 @@ context:
     -> target validation -> retest after a fix. This task implements HTTP retest
     of the selected validation, not a switch from the original source agent.
     Exact profile linkage and bounded comparison are agent design proposals.
+    User follow-up 2026-11-28 explicitly requests continuing in codex/v497-http-retest,
+    checkpointing progress first, and then finishing implementation. A subsequent
+    instruction says not to run tests and to finish the code only; verification
+    commands below remain pending and no acceptance or test pass is claimed.
     User request 2026-11-28 assigns this next task for implementation after
     V497-001 is completed and merged into main.
     Later user instruction on the same date requires maximally compact changes,
@@ -34,6 +38,9 @@ context:
     delta: No independent retest executor, comparison endpoint/store or generic profile-matching registry is required for the one supported pair.
   proposal: docs/proposals/0059-finding-validation-and-retest.md
   specification:
+    - docs/spec/findings/findings.md#FND-R249
+    - docs/spec/findings/findings.md#FND-R250
+    - docs/spec/findings/findings.md#FND-R251
     - docs/spec/findings/findings.md#FND-R209
     - docs/spec/findings/findings.md#FND-R213
     - docs/spec/findings/findings.md#FND-R214
@@ -162,3 +169,13 @@ test_prerequisites:
   - Extend the existing findings gate and completion matrix with the complete vulnerable-to-fixed scenario; zero selected tests or mandatory database/process skips fail. Do not add a separate retest gate runner.
   - Use testdata catalogs and a scripted Gateway with the configured model; the controlled application, Server, Runtime, public API and PostgreSQL are real.
   - Run full touched packages, save test logs, report completion/skip summaries, and remove the one owned disposable database and processes after pools stop. Never enable optional heavy I/O implicitly.
+
+progress:
+  date: '2026-11-28'
+  implementation: Written; acceptance remains unverified.
+  checkpoint_commit: c7ac6f8e06ff7ac6362b6ed6044c62fb0e9a3086
+  baseline_admission_commit: 72db9ee00bd75262afd69a6f14e9a979803b9a90
+  outcome: Code implements exact HTTP baseline admission, compatible profile selection, retained input preparation after baseline Run purge and an immutable result pair in ordinary Finding history; runtime behavior remains unverified.
+  reused: Existing Run idempotency/transaction, common completion and collector, exact Artifact batches/forks, Project source/history and ordinary deletion; no new endpoint, table, controller or comparison projection.
+  verification: Tests and acceptance gates are not run at the explicit user request. Code build and generated-file updates are recorded separately; status stays in_progress pending acceptance.
+  build: go build ./cmd/... passed; no tests executed.

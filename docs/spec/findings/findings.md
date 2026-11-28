@@ -2324,8 +2324,8 @@ independently mutable lifecycle or store.
 
 
 **FND-R246.** Public Project Run creation may select `findingCheck` with exactly
-`findingId`, the current numeric `revision`, `receiptId` and an assertion bounded
-by LIM-FND-61. Missing/foreign selection is ownership-not-found; a stale Finding
+`findingId`, the current numeric `revision`, `receiptId`, an assertion bounded
+by LIM-FND-61 and the optional exact `baseline` under FND-R249. Missing/foreign selection is ownership-not-found; a stale Finding
 revision or changed target at admission conflicts. Explicit null, invalid shape,
 missing target, incompatible Workflow or user-supplied parameters/inputs is
 `400 invalid_request`. Ordinary Run idempotency includes the complete selection:
@@ -2361,3 +2361,51 @@ source/check Run deletion and concurrent analyst edits without changing current
 Finding assessment. No check entity, controller or independent receipt store is
 introduced. Reopen this boundary for a concrete multi-Finding or new executor
 requirement rather than extending this first HTTP profile speculatively.
+
+
+**FND-R249.** HTTP retest uses the existing Project Run creation command with
+`findingCheck.baseline`: the exact frozen `finding-history` judgment
+acknowledgement returned by the selected receipt's ordinary history reader.
+The acknowledgement is the natural result receipt, not a mutable latest-result
+alias. Its trusted link supplies the accepted result and provenance without a
+history scan, comparison index or new endpoint. Server verifies its canonical
+receipt/Run/key name, same Project/Finding/receipt and unchanged assertion,
+strict result membership, retained launch and exact metadata. The request uses
+the current Finding revision independently of the baseline's historical revision.
+Explicit null or inexact baseline is invalid; missing/foreign baseline is 404;
+stale Finding or changed launch payload conflicts. A Run without an accepted
+judgment cannot serve as a baseline. An accepted judgment remains selectable
+after its producer fails, is cancelled or is purged, subject to these same bounds.
+
+**FND-R250.** The supported executor pair is `finding-http-validation@1` with
+`finding_http_validator@1` to `finding-http-retest@1` with
+`finding_http_validator@2`; an accepted retest from that pair may itself be
+selected. Both use one isolated passthrough Worker. Template runtime, tools,
+skills, sandbox, response recovery and context policy must match the retained
+executor; only its explicit version/identity and instructions change. Repeated
+retest requires the same exact v2 template digest. Resolve the selected current
+profile through ordinary catalog/model/credential admission; no latest version,
+similarity matching or historical session is substituted. Missing current
+configuration or incompatible retained executor is a permanent 400 before dispatch.
+The current Project target/credential and configured model remain selected by
+the ordinary Run owner. Historical credentials and cookies are evidence only;
+they are never installed into the new session.
+
+**FND-R251.** Retest forks the accepted baseline result into `inputs/baseline`,
+its retained launch into `inputs/baseline-launch`, and selected evidence into
+ordinary frozen Run inputs. The trusted common context lists those exact local
+materials. Only validated common evidence from the selected baseline Run can
+supply its HTTP-method evidence, which is required for this first executor pair;
+older comparison material remains opaque and introduces no ancestry traversal.
+Metadata and payload reads use existing bounded Artifact batches. Before reading
+additional payloads, admission checks LIM-FND-63. It retains `kind=retest` in
+ordinary launch history with the exact baseline acknowledgement descriptor,
+current target and full current executor closure. The two ordinary exact result
+reads plus this immutable parent link are the comparison: rationale, tested
+conditions, evidence and limitations explain supported/refuted/inconclusive.
+They preserve old/current safe target and stated deployment/role facts without
+inferring a deployment from a URL or source revision. Unknown mapping, login or
+network failure cannot imply remediation. No aggregate verification verdict,
+analyst mutation, comparison store or independent check lifecycle is added.
+Existing Run replay, acknowledgement reconciliation, write fencing and
+Run/Project purge apply unchanged to both sides of the comparison.
