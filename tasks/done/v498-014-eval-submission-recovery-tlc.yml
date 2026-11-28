@@ -5,7 +5,8 @@ milestone: managed-evals-ui
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 8466b67ce7b16337e03069a8bf8a98886f2b8d69
 depends_on: [V498-001, V409-014]
 languages: [go]
 goal: >-
