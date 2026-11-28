@@ -9,6 +9,14 @@ project:
 
 execution_policy:
   current_delivery_focus: >-
+    User2026-11-29: V417-010 concludes measured inconclusive with immutable R6
+    (114/120executed), corrected R7 all30 and source validation pilot10 retained;
+    V500-009 accepted. No model/default change. New Research8 studies selected
+    OpenAPI/LikeC4 effects including docs-only inputs; concurrency8 applied on
+    existing demo. V500-020 pins per-Stage timeout in Workflow, user-selected
+    3600seconds with omitted default30minutes. Prior campaign settings stay exact.
+    main3fdc merged after R7; delivery remains a branch pending user merge.
+    Earlier history follows.
     User follow-up 2026-11-28: V500-005/006/007/008 accepted after real export,
     output-contract, real PostgreSQL and full Runtime verification. V417-010
     resumes on the existing demo only, debug facts-ab-debug and frozen OpenRouter

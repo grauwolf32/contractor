@@ -633,7 +633,7 @@ Live-измерения V417-010 ещё не проведены; V417-004 зар
 | [V417-007](../../tasks/done/v417-007-context-compaction-state-and-ui.yml) | Числовые State/metrics, public projections и правдивое отображение в UI | V417-003 |
 | [V417-008](../../tasks/done/v417-008-context-compaction-eval-harness.yml) | Замороженные Eval fixtures/scorers и opt-in harness; без live-вызовов при реализации harness | V417-001, V417-003, V466-013, V466-014 |
 | [V417-009](../../tasks/done/v417-009-context-compaction-release-gate.yml) | Интегрированная deterministic проверка isolated compaction на реальных Server/Runtime/PostgreSQL и release gate | V417-003, V417-005, V417-006, V417-007, V466-018 |
-| [V417-010](../../tasks/v417-010-context-compaction-live-evaluation.yml) | Повторные live Eval и измеренные рекомендации отдельно для terminal summarizer и compactor | V417-008, V417-009, V466-019, V466-020 |
+| [V417-010](../../tasks/done/v417-010-context-compaction-live-evaluation.yml) | Повторные live Eval и измеренные рекомендации отдельно для terminal summarizer и compactor | V417-008, V417-009, V466-019, V466-020 |
 
 **V417-001 независима:** `depends_on: []`, собственный milestone
 `terminal-summarizer-reasoning-2026-10`. Её можно реализовать и принять без

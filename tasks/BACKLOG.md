@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 12 in progress, 43 pending, 13 deferred. 1791 finished: 1772 completed, 19 archived.
+67 open tasks: 11 in progress, 43 pending, 13 deferred. 1792 finished: 1773 completed, 19 archived.
 
 ## In progress
 
@@ -18,7 +18,6 @@ the epics are in [epics.yml](epics.yml).
 | [V407-039](v407-039-close-server-runtime-review.yml) | quality | chore | P3 | Close the validated Server and Runtime review with explicit dispositions and verification |
 | [V411-015](v411-015-http-pentest-workflow-presets.yml) | workflows | feature | P1 | Demonstrate an ordinary HTTP Workflow on the lean Audit path |
 | [V417-004](v417-004-shared-session-context-compaction.yml) | planner-worker | feature | P1 | Preserve compacted context across shared-session invocations |
-| [V417-010](v417-010-context-compaction-live-evaluation.yml) | evals | chore | P2 | Measure compaction and reasoning choices with repeated frozen live experiments |
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
@@ -177,7 +176,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
-| Evaluations (`evals`) | 4 | 26 | 53 | 28 | 59 |
+| Evaluations (`evals`) | 3 | 26 | 53 | 28 | 59 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 2 | 58 | 83 | 44 | 85 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 59 | 16 | 36 |

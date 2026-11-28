@@ -5,7 +5,7 @@ milestone: worker-context-compaction-quality-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V417-008
 - V417-009
@@ -119,19 +119,26 @@ context:
     V500-009 explicit late format reruns only affected30 with newR7identities.
     User also authorized Workflow redesign and all5 reliability/quality pilots.
   current_state: >-
-    R6 is retained incomplete:114/120executed,110scored,26/120end-to-end,
-    all4nativeverdicts inconclusive,4cancelled joined,6unsubmitted. New
-    corrective delivery incorporates main92e15b916; existing demo now uses
-    Servereb44977dc/Runtime9d1d3443a and migration4 after verified backuprestore.
-    All120 selected R6 results/executions unchanged. V500-011/012 accepted:
-    natural55139complete and cancelled28516partial known tokens prove native@5
-    plus8same-call responseIDs linked toOTLP; no Runtimeincarnation lost.
-    Exact prior R6 waiting owner remains unproven. V500-014 source pilot is
-    complete10/10: none4/5pass vsrepair5/5pass, native regressions and35.9%
-    moretokens; actual repair/summary/retry unactivated, allcosts retained.
-    V500-009 now executes the fresh corrected30member control pair on the same
-    demo/debug/configuredmodel,concurrency4. No ordinary-entrypoint restoration
-    or complete-study acceptance is claimed before those30release.
+    Accepted2026-11-29 as a measured inconclusive result, not a policy/default
+    improvement. R6 retains114/120executed and110scored with26/120end-to-end;
+    the first90 supply allthree ordinary five-repeat comparisons. Its controlled
+    pair is format-confounded and incomplete. Fresh V500-009 R7 supplies all30
+    explicit-format controlled members, scored/selected/released:17/30pass,
+    11/15compact versus6/15masking, native inconclusive. Exact source/lock/policy
+    and changed normalizer/budget pins stay separate, never pooled as same-build
+    pairs. Diagnostic2 proves knownsum+partial/@5 and correlated phase traces;
+    source pilot10 measures none4/5 versusvalidation5/5 with35.9%moretokens and
+    native regressions. No identical-checkpoint replay or same-case ordinary-none
+    baseline is claimed. All old identities and120selected R6 projections match
+    exactly after the demo migration4/main refresh; ordinary Runtime restored,
+    queue open,4idle/0allocations. Exact old R6 waiting owner remains unknown.
+  later_user_decisions: >-
+    User2026-11-29 selects a separate Research8 for OpenAPI/LikeC4 influence on
+    hypotheses, including documentation-only no-source arms; raises new-series
+    concurrency to8 (demo admission applied). The user also selects Workflow
+    configuration for per-Stage-attempt3600s, omission default30minutes. V500-020
+    implements this separately; R6/R7 and pilot frozen concurrency4/deadlines
+    remain unchanged. These later operational choices do not rescore old studies.
   next_study_decision: >-
     User follow-up2026-11-28 authorizes allfive reliability/usage/continuation/
     validation/late-format improvements and Workflow redesign, preserving
@@ -447,7 +454,7 @@ verification_requirements:
 - Do not change normative specifications or claim quality results during this planning edit; do not populate
   implementation_commit until actual completion.
 
-verification:
+historical_verification:
 - command: make test-context-compaction-eval-fixtures
   result: Passed preparation only; 43 offline cases, 105 recorded scored samples and both Go packages. No live quality claim.
 - command: make lint
@@ -478,3 +485,40 @@ verification:
     verified. Task returns pending; no implementation_commit is claimed.
 - command: make lint
   result: '2026-11-28 final full lint passed; four Runtime layer contracts kept. Subsequent status-only bookkeeping passes scripts/check_tasks.py. Full release-verify was not run.'
+
+implementation_commit: e04d69759100a754dc971a72bf383ab32bc44ad8
+verification:
+- command: make test-context-compaction-eval-fixtures
+  result: Passed68 offline fixtures plus both Go catalog/kin-openapi fixture packages on the final corrective source.
+- command: make eval-context-compaction-live
+  result: >-
+    R6 preserved incomplete as recorded; new frozen R7 completed all30 members,
+    scored/selected/released and experiment finished/current. Consumer reports
+    usage_incomplete after all30, correctly retaining one partial member. The
+    accepted measurement_complete predicate succeeds for this complete negative
+    measurement; no invented make exit receipt or monolithic120-success claim.
+- command: make lint
+  result: Full pinned-toolchain lint passed on corrective source and post-campaign main3fdc integration.
+progress:
+  acceptance: >-
+    A1 covers five-repeat evidence for each ordinary comparison in R6 plus the
+    corrected controlled pair in fresh R7, with exact per-series pins and finite
+    denominator. A2 separates activation/format/content, evidence/constraints,
+    repeated work and unsupported replay. A3 retains every timeout/unrun/partial
+    measure and all known costs. A4 keeps private truth outside model inputs,
+    makes no terminal/compactor reasoning recommendation, and changes no model.
+    Research concludes inconclusive; ordinary-none/stress/identical-replay work
+    remains an explicit proposal, not a hidden unfinished acceptance requirement.
+  evidence:
+  - tasks/evidence/v417-010-results-r6-demo-20261128.json
+  - tasks/evidence/v500-009-results-r7-demo-20261128.json
+  - tasks/evidence/v500-014-results-demo-20261128.json
+  - tasks/evidence/v417-010-r6-final-preservation-20261129.json
+  - tasks/evidence/v500-process-coverage-20261128.json
+  limitations: >-
+    Full Runtime6846passed/136declaredskips; API/wire/realPG and fullUI gates
+    passed. All74 required process roots passed across two invocations with0skips,
+    but monolithic make test-e2e failed its75minute package deadline; remaining
+    exact summary root passed204.37s separately. No full release-verify pass.
+    Owned base test DB is retained only for the active V500-020/research lane;
+    interrupted process DB and matching owned temporary directory were removed.

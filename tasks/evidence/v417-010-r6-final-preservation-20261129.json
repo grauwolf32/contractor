@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-28T21:17:40.749212+00:00",
+  "expected": 120,
+  "matched": 120,
+  "fields": [
+    "resultSha256",
+    "assessmentSha256",
+    "execution"
+  ],
+  "allEqual": true,
+  "originalFileSHA256": "sha256:40974e397514bbff88afb2122dcca7f1e921a90712a9bb2dfd955aa390b12797",
+  "finalFileSHA256": "sha256:5324adeb86369f78fa915c1f77b6e64964f63f902719173110b49df2c1df1b79"
+}
