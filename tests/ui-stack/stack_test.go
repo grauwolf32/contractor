@@ -638,7 +638,7 @@ func (s *uiStack) startControlServer() {
 		switch r.PathValue("action") {
 		case "finding-target":
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(map[string]string{"url": s.modelGateway.server.URL})
+			_ = json.NewEncoder(w).Encode(map[string]string{"url": s.modelGateway.findingServer.URL})
 			return
 		case "fix-finding-target":
 			s.modelGateway.mu.Lock()

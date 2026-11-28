@@ -9,11 +9,12 @@ import (
 	"strings"
 )
 
-// The same disposable HTTP server owns a controlled deployment, independent of
+// A separate disposable HTTP server owns a controlled deployment, independent of
 // the scripted model. Both checks must observe actual control/probe responses.
-func (g *modelGateway) findingTarget(w http.ResponseWriter, r *http.Request) bool {
+func (g *modelGateway) findingTarget(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet || (r.URL.Path != "/finding-target/control" && r.URL.Path != "/finding-target/probe") {
-		return false
+		http.NotFound(w, r)
+		return
 	}
 	g.mu.Lock()
 	fixed := g.findingTargetFixed
@@ -24,7 +25,6 @@ func (g *modelGateway) findingTarget(w http.ResponseWriter, r *http.Request) boo
 		value = map[string]any{"private_key_exposed": !fixed}
 	}
 	_ = json.NewEncoder(w).Encode(value)
-	return true
 }
 
 const findingSourceCode = "PRIVATE_KEY = 'fixture-only-key'\ndef probe(): return PRIVATE_KEY\n"

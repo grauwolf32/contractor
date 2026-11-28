@@ -47,6 +47,7 @@ The service exposes an authenticated HTTP route and calls the inventory service.
 
 type modelGateway struct {
 	server             *httptest.Server
+	findingServer      *httptest.Server
 	token              string
 	managedEvals       bool
 	findingTargetFixed bool
@@ -106,13 +107,14 @@ func newModelGateway(token string) *modelGateway {
 		releaseWorker:   make(chan struct{}),
 	}
 	gateway.server = httptest.NewServer(http.HandlerFunc(gateway.serveHTTP))
+	gateway.findingServer = httptest.NewServer(http.HandlerFunc(gateway.findingTarget))
 	gateway.domainStages = append(gateway.domainStages,
-		findingCheckStage(gateway.server.URL, false, false), findingCheckStage(gateway.server.URL, true, false),
+		findingCheckStage(gateway.findingServer.URL, false, false), findingCheckStage(gateway.findingServer.URL, true, false),
 		findingCheckStage("", false, true), findingCheckStage("", true, true))
 	return gateway
 }
 
-func (g *modelGateway) close() { g.server.Close() }
+func (g *modelGateway) close() { g.findingServer.Close(); g.server.Close() }
 func (g *modelGateway) URL() string {
 	return g.server.URL + "/v1"
 }
@@ -128,9 +130,6 @@ func (g *modelGateway) snapshot() (calls, completedStages int, failures []string
 }
 
 func (g *modelGateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
-	if g.findingTarget(w, r) {
-		return
-	}
 	if r.Method != http.MethodPost || !strings.HasSuffix(r.URL.Path, "/chat/completions") {
 		g.writeFailure(w, http.StatusNotFound, "unsupported model Gateway endpoint")
 		return

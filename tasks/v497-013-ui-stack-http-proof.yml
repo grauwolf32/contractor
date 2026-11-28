@@ -1,6 +1,6 @@
 schema_version: "1.0"
 id: V497-013
-title: Compare controlled HTTP proof as JSON in the existing UI-stack fixture
+title: Give the UI check fixture its own controlled HTTP target
 milestone: finding-validation-retest-2026-11
 epic: ui
 kind: chore
@@ -15,10 +15,14 @@ context:
   finding: >-
     tests/ui-stack/finding_checks_test.go:99 uses compact-JSON substring
     comparisons for HTTP body_preview. TestBrowserOperationsStack reaches
-    finding-check-before fix step 4, then rejects the actual control/probe.
+    finding-check-before fix step 4 with zero captures. Actual root cause:
+    the target shares the Gateway server port, which TargetPolicy correctly
+    protects as a Runtime service destination. Comparing decoded JSON alone
+    did not repair the failure. Use a separate httptest server and the same
+    fixture handler/state; close both through their existing resource owner.
   siblings: Source reading remains byte-exact. HTTP fixtures still require two distinct admitted request IDs, HTTP 200, the actual control value and the expected vulnerable/fixed probe value.
 scope:
-  in: [Decode the controlled JSON response and improve bounded failure diagnostics in the existing fixture.]
+  in: [Give the existing controlled target a distinct server/port, retaining decoded JSON value checks and bounded failure diagnostics.]
   out: [Production HTTP behavior, model changes, synthetic proof, timeout increases or relaxed outcome checks.]
 acceptance_criteria:
   - id: A1
