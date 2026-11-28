@@ -75,6 +75,16 @@ The 105 offline samples cover seven distinct variants and are not live members.
 Live Workflows are independent end-to-end samples. Identical-checkpoint replay
 is unsupported; the former local file-copy simulation has been removed.
 
+Once dispatch ends and accepted work has drained, the producer explicitly sends
+`Finalize` for each external experiment, including an accounted budget stop with
+members left unsubmitted. It uses the existing command receipt and repeats the
+same key and revision if the acknowledgement is lost. Closing submissions has a
+separate 60-second deadline; comparison publication then has a shared 10-second
+deadline. Unresolved cancellation cleanup prevents finalization. A command
+failure is surfaced, and a current comparison in an active state cannot make the
+CLI report complete measurements. Existing frozen studies keep their original
+consumer and scorer pins; this change applies to newly frozen campaigns.
+
 ## Preparing a live manifest
 
 Prepare the locked Runtime environment with `cd runtime && uv sync --locked`.

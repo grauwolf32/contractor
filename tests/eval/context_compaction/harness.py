@@ -1050,6 +1050,34 @@ def cancel_and_join(client, member, deadline, clock, pause):
     return observe_member(client, member, deadline, clock, pause)
 
 
+def finalize_experiment(client, experiment):
+    """Close a frozen producer only after every accepted execution has drained."""
+    path = "/v1/eval-experiments/" + experiment["id"]
+    current = client.request("GET", path)
+    require(
+        current["controlMode"] == "external"
+        and current["planSha256"] == experiment["planSha256"],
+        "frozen remote experiment changed before finalization",
+    )
+    if current["state"] in {"settling", "cancelling", "finished", "cancelled"}:
+        return
+    require(current["state"] in {"ready", "running"}, "experiment cannot finalize")
+    members = client.pages(path + "/members")
+    require(
+        all(
+            row["execution"] is None
+            or row["execution"]["state"] in TERMINAL
+            or row["execution"]["state"] == "not_submitted" and row["execution"]["ref"] is None
+            for row in members
+        ),
+        "accepted execution has not drained before finalization",
+    )
+    revision = current["revision"]
+    body = {"kind": "finalize", "planSha256": experiment["planSha256"]}
+    key = "cc-finalize-" + digest(encoded([experiment["id"], body, revision]))[7:]
+    keyed_post(client, path + "/commands", body, key=key, revision=revision)
+
+
 def live(
     manifest,
     client,
@@ -1152,12 +1180,21 @@ def live(
         record = observed[active["memberId"]]
         emit(record)
         observed[active["memberId"]] = record["state"]
+    if active is None or record["cleanupJoined"]:
+        # Closing intended submissions owns a separate finite transport budget.
+        # Unresolved cleanup must retain the producer's outstanding state.
+        client.deadline = clock() + 60
+        for experiment in manifest["experiments"]:
+            finalize_experiment(client, experiment)
     # Use the existing server comparison, without reconstructing denominators.
     client.deadline = clock() + 10
     comparisons = []
     for experiment in manifest["experiments"]:
         current = comparison_snapshot(client, experiment["id"])
-        while current.get("freshness") != "current" and clock() < client.deadline:
+        while (
+            current.get("freshness") != "current"
+            or current.get("state") not in {"finished", "cancelled"}
+        ) and clock() < client.deadline:
             pause(min(1, max(0, client.deadline - clock())))
             if clock() < client.deadline:
                 current = comparison_snapshot(client, experiment["id"])
@@ -1254,7 +1291,11 @@ def measurement_complete(result):
     accounted = 0
     for comparison in result["comparisons"]:
         summary = comparison["summary"]
-        if comparison["freshness"] != "current" or summary is None:
+        if (
+            comparison.get("state") not in {"finished", "cancelled"}
+            or comparison["freshness"] != "current"
+            or summary is None
+        ):
             return False
         counts = summary.get("counts", {})
         if len(counts) != 2:

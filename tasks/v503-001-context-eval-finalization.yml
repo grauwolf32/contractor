@@ -1,0 +1,77 @@
+schema_version: "1.0"
+id: V503-001
+title: "Finalize external context evaluations after their producer drains"
+milestone: worker-context-compaction-quality-2026-10
+epic: evals
+kind: defect
+introduced_by: V417-008
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, go, markdown]
+goal: "Completed context-evaluation campaigns close their external experiments instead of leaving the UI showing running with no active Runs."
+context:
+  authority: >-
+    User decision 2026-11-29 explicitly requests Finalize for
+    experiment-e2adc76cc17d1055bf4f6321744e2c00 and automatic finalization in
+    its producer. That existing experiment was finalized through the demo API;
+    its 30 terminal Runs and selected historical results were preserved.
+  specification:
+    - docs/spec/evals/managed-evals.md#EVM-R97
+    - docs/spec/evals/managed-evals.md#EVM-R140
+  finding: >-
+    tests/eval/context_compaction/harness.py:1155 reads comparison freshness
+    after dispatch but never sends Finalize. Its completion predicate also
+    accepts current comparisons in running state. The original harness was
+    introduced by V417-008; git blame now reaches the V480 baseline squash.
+  siblings: >-
+    Cover normal completion, aggregate-budget and missing-usage stops,
+    cancellation cleanup, resumed settling/terminal experiments and CLI
+    completion. The R6 launcher delegates to this Contractor harness;
+    security-playground supplies the frozen plan and needs no change.
+  boundary: >-
+    The external producer owns closing intended submissions. Contractor's
+    existing command receipt, CAS, coordinator and lifecycle own fencing and
+    finished state. Reuse keyed_post for exact ambiguous-response replay;
+    add no server state, store, endpoint or compatibility reader.
+  cardinality: >-
+    The existing fixed four comparisons contain three cases, two arms and at
+    most 100 repetitions: at most 600 members each and 2400 overall. Reuse
+    bounded membership pages; command admission has one shared 60-second
+    deadline and final comparison publication one shared 10-second deadline.
+  validation_blockers: >-
+    Full make lint fails on baseline code outside this patch: the generated
+    audit-workflow dependency graph is stale and ui-gates rejects the existing
+    ui/src/modules/checks/materials.ts:7 import of ../../app/pagination.
+    Do not mark this task completed while its full lint command fails; the
+    requested producer implementation and demo operation have been verified.
+scope:
+  in:
+    - "Finalize frozen external registrations only after accepted work is reconciled; retain every expected member when dispatch stops early."
+    - "Use a separate finite finalization deadline, wait for terminal current comparisons and surface command failures."
+    - "Regression tests through the Python producer and real HTTP/PostgreSQL command path, including response loss and active-work refusal."
+    - "Refresh the test fixture's scorer closure digest for the changed harness; preserve old frozen studies and their pinned code."
+  out:
+    - "New live model executions, changes to other experiments, deployments, historical scores, models or security-playground."
+acceptance_criteria:
+  - id: A1
+    text: "Normal completion and an accounted early stop finalize every experiment and retain unsubmitted expected members; unresolved cleanup does not finalize."
+  - id: A2
+    text: "Finalization checks mode, plan and accepted execution settlement, replays identical key/CAS after response loss, skips already closing/terminal experiments and surfaces definite failures."
+  - id: A3
+    text: "A real Python client over public HTTP/PostgreSQL finalizes once after a lost acknowledgement and the coordinator reaches finished. Active or stale comparisons cannot produce a successful CLI completion."
+tests:
+  - command: make test-context-compaction-eval-fixtures
+    covers: [A1, A2, A3]
+  - command: "CONTRACTOR_TEST_DATABASE_URL=<owned-disposable-db> go test -json -count=1 ./internal/httpapi/public"
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification: >-
+  tasks/evidence/v503-001-eval-finalization-20261129.json records the demo
+  transition running to finished with its original inconclusive comparison,
+  a failing pre-fix regression, 50 passing offline tests and both Go fixture
+  packages, and the entire public API package with real PostgreSQL: 1053
+  passes, zero failures and zero skips. The owned test database was explicitly
+  dropped. Full lint is blocked by the baseline defects listed above. The
+  implementation is on codex/eval-finalize-20261129 and is not merged to main.

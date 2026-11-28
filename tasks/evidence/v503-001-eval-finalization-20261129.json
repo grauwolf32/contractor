@@ -1,0 +1,47 @@
+{
+  "authority": "User request 2026-11-29: finalize this experiment and repair its producer.",
+  "experiment": {
+    "experimentId": "experiment-e2adc76cc17d1055bf4f6321744e2c00",
+    "beforeState": "running",
+    "afterState": "finished",
+    "afterRevision": 33
+  },
+  "commandId": "command-510615377524fce52265eb9fa9d0d422",
+  "historicalResults": "Preserved; all 30 original Runs and selections remain unchanged; conclusion inconclusive.",
+  "regressionBefore": {
+    "selectedTests": 3,
+    "failures": 1,
+    "errors": 2,
+    "log": "/tmp/v503-001-regression-before.log"
+  },
+  "checks": {
+    "make test-context-compaction-eval-fixtures": {
+      "status": "passed",
+      "pythonTests": 50,
+      "recordedSamples": 105,
+      "goPackages": 2,
+      "gatewayCalls": 0
+    },
+    "go test -json -count=1 ./internal/httpapi/public": {
+      "status": "passed",
+      "passed": 1053,
+      "failed": 0,
+      "skipped": 0,
+      "database": "owned disposable PostgreSQL database, explicitly dropped"
+    },
+    "make lint": {
+      "status": "failed on pre-existing baseline defects",
+      "blockers": [
+        "docs-dependencies-check: stale audit-workflow dependency graph",
+        "ui-gates: ui/src/modules/checks/materials.ts:7 imports ../../app/pagination"
+      ]
+    }
+  },
+  "delivery": {
+    "repository": "contractor",
+    "branch": "codex/eval-finalize-20261129",
+    "merged": false,
+    "securityPlaygroundChanged": false,
+    "oldFrozenCampaignsChanged": false
+  }
+}

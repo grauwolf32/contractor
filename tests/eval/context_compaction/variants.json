@@ -44,7 +44,7 @@
   },
   "repetitions": 5,
   "schemaVersion": "context-compaction-variants/v1",
-  "scorerSha256": "sha256:a379acf30f65ac4b71d24cec482a58ec1ba8f7c59fa5eb7cf390e7af9f51547f",
+  "scorerSha256": "sha256:7b2223041c0f9f943c0d3867947e044c2abd3505d42ced6301ae9728ab8bba5c",
   "thresholds": {
     "maxQualityDrop": 0,
     "maxTokenRatio": 1.0,
