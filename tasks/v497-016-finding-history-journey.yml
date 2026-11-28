@@ -2,13 +2,13 @@ schema_version: "1.0"
 id: V497-016
 title: Open accepted exact check history in the real Finding journey
 milestone: finding-validation-retest-2026-11
-epic: ui
+epic: findings
 kind: defect
-introduced_by: V497-003
+introduced_by: V410-021
 priority: P1
 status: in_progress
 depends_on: []
-languages: [typescript]
+languages: [go, typescript]
 goal: Open the exact accepted validation/retest result through the existing Finding history after a real Run completes.
 context:
   authority: User request 2026-11-29 authorizes merged V497 acceptance and compact prerequisites for task closure.
@@ -17,9 +17,14 @@ context:
     result row after successful real HTTP validation. Public history contains
     the accepted judgment and Runtime completes stage7 without Gateway errors;
     the browser times out locating the corresponding history disclosure.
+    Bounded diagnostics show an InvalidResponseError. The owning public history
+    handler embeds internal artifacts.Metadata, omitting the required public
+    canUploadNewVersion projection introduced by V410-021. Other public Artifact
+    pages already use artifactMetadataResponse/ownerArtifactPage.
   specification:
     - docs/spec/ui/ui.md#UI-R250
     - docs/spec/findings/findings.md#FND-R213
+  decision: Reuse the public Artifact page projection with uploads disabled for protected history. Keep internal/private metadata unchanged and retain strict UI schema validation. The existing populated canonical-edit PostgreSQL/API test must validate the actual history response before the browser journey resumes.
   siblings: HTTP and source validation/retest share the same SourceHistory view and openResult fixture. Preserve exact references, bounded history pages, analyst state and truthful unsupported/error presentation.
 scope:
   in: [Diagnose the actual retained-history browser state, repair the owning view or fixture, and run the existing real stack and affected UI gates.]
@@ -30,6 +35,10 @@ acceptance_criteria:
   - id: A2
     text: Existing exact-ref and pagination behavior remains strict; the affected full UI, browser/stack and lint checks pass.
 tests:
+  - command: go test -count=1 ./internal/httpapi/public
+    covers: [A1, A2]
+  - command: make verify-public-api verify-public-api-postgres
+    covers: [A1, A2]
   - command: make test-ui-stack
     covers: [A1, A2]
   - command: make ui-verify ui-browser-mocked lint

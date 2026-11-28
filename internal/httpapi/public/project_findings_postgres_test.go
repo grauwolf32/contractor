@@ -136,6 +136,12 @@ func TestPublicProjectFindingPagesAndDirectCanonicalEdit(t *testing.T) {
 	if replay.Header().Get("Idempotency-Replayed") != "true" {
 		t.Fatal("missing exact receipt replay")
 	}
+	// A populated source history uses the same public Artifact metadata contract.
+	history := contractCall(t, router, fixture.handler, newPublicContractRequest(http.MethodGet, "/v1/projects/"+projectID+"/finding-sources/receipt-page-000/history?limit=1", nil), http.StatusOK)
+	var historyPage projectSourceHistoryPageResponse
+	if err := json.Unmarshal(history.Body.Bytes(), &historyPage); err != nil || len(historyPage.Items) != 1 || !historyPage.Items[0].Frozen {
+		t.Fatalf("missing retained assessment history: %s: %v", history.Body.Bytes(), err)
+	}
 	for _, path := range []string{"/v1/projects/" + projectID + "/findings/" + selected, "/v1/audits/" + auditID + "/findings/" + selected} {
 		response := contractCall(t, router, fixture.handler, newPublicContractRequest(http.MethodGet, path, nil), http.StatusOK)
 		var value auditstore.ProjectFinding
