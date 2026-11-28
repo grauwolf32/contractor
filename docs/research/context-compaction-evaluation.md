@@ -2,37 +2,79 @@
 
 ## Повтор R6 на демо, 28 ноября 2026
 
-Новая серия запущена на существующем демо после обновления `main` до
-`cfe6a7217` и исправления observer, видимых output contracts и producer
-нулевого model usage. OpenRouter: замороженный параллелизм **4**, четыре
-сравнения, три класса задач, пять повторов, **120 участников**. Debug включён
-через действующий `facts-ab-debug`, исходный OTLP сохраняется и передаётся в
-Phoenix. Отдельный стенд не поднимался; модель и пороги сохранены.
-[Freeze до первого dispatch](../../tasks/evidence/v417-010-freeze-r6-demo-20261128.json).
+R6 остановлена по member deadline: **114 выполненных из 120**, из них
+110 scored (54 succeeded, 56 failed), четыре отменены с подтверждённым release,
+шесть не запускались. End-to-end pass: **26/120**. Все четыре native verdicts
+остаются **inconclusive**. Исходные выбранные assessments сохранены.
+[Все 120 исходов, native views, расходы и ограничения](../../tasks/evidence/v417-010-results-r6-demo-20261128.json).
 
-Серия ещё выполняется; результаты R5 ниже остаются историческими. Два первых
-сравнения завершены полностью:
+Серия исполнялась на существующем демо: Server `cfe6a7217`, Runtime
+`893f78667`, ADK 2.15.0, OpenRouter concurrency **4**, три фиксированных класса,
+пять повторов. Debug `facts-ab-debug`: исходный OTLP сохранён и передан в Phoenix.
+Модель и пороги сохранены; отдельного стенда нет.
+[Freeze до dispatch](../../tasks/evidence/v417-010-freeze-r6-demo-20261128.json).
 
-| Сравнение | Исполнено / scored | Execution succeeded, off / on | End-to-end pass, off / on | Native verdict |
+| Сравнение | Выполнено / scored | Succeeded, первая / вторая сторона | End-to-end pass, первая / вторая | Native verdict |
 | --- | ---: | ---: | ---: | --- |
-| Terminal reasoning | 30 / 30 | 0/15 · 2/15 | 0/15 · 1/15 | inconclusive |
-| Compactor reasoning | 30 / 30 | 14/15 · 12/15 | 11/15 · 7/15 | inconclusive |
+| Terminal reasoning off/on | 30 / 30 | 0/15 · 2/15 | 0/15 · 1/15 | inconclusive |
+| Compactor reasoning off/on | 30 / 30 | 14/15 · 12/15 | 11/15 · 7/15 | inconclusive |
+| Terminal off/handoff | 30 / 30 | 0/15 · 9/15 | 0/15 · 7/15 | inconclusive |
+| Controlled compact/masking | 24 / 20 | 12/15 · 5/15 | 0/15 · 0/15 | inconclusive |
 
-[Terminal: все 30 исходов и наблюдения](../../tasks/evidence/v417-010-r6-terminal-observation-20261128.json),
-[compactor: все 30 исходов и наблюдения](../../tasks/evidence/v417-010-r6-compactor-observation-20261128.json).
-28 terminal Runs вернули `worker_summarized` без обязательного result.
-Compactor-блок отдельно показывает применение checkpoint, последующие действия
-и качество ответа: это разные критерии. Среди отказов — `empty_output`,
-context limit и настоящий OpenAPI-дефект (`apiKey` с `in: path`).
+Последнее сравнение содержит 14 controlled и 10 masking запусков; четыре
+отменённых участника не получили assessment. Denominator каждой стороны остаётся
+15. Off/on в первых двух сравнениях переключает `includeReasoning`; обычного
+`context management=none` baseline в R6 нет.
 
-[Первый живой handoff](../../tasks/evidence/v417-010-r6-first-handoff-usage-20261128.json)
-прошёл все checks: native usage **44378 tokens / 12 model calls, complete**.
-Сохранённый отчёт model-free executor содержит явные нули всех четырёх counters;
-6378 summarizer tokens учтены ровно один раз. Cached-input counter остаётся
-unavailable. Worker/Planner trace coverage принята исправленным observer.
-Полные handoff и controlled/masking сравнения пока не завершены. Итоговые
-native denominators, расходы, интервалы и ограничения будут зафиксированы
-после всех 120 участников; промежуточные данные не обосновывают смену defaults.
+[Terminal](../../tasks/evidence/v417-010-r6-terminal-observation-20261128.json):
+28 `worker_summarized` без обязательного result.
+[Compactor](../../tasks/evidence/v417-010-r6-compactor-observation-20261128.json):
+checkpoint применён в 26/30, успешное действие после него подтверждено в 21/30.
+Среди отказов — `empty_output`, context limit и OpenAPI `apiKey` с `in: path`.
+Применение checkpoint, продолжение и валидность результата — отдельные проверки.
+[Handoff](../../tasks/evidence/v417-010-r6-handoff-observation-20261128.json)
+повысил наблюдаемый pass до 7/15, сохранив шесть ошибок исполнения. Это не
+доказательство выбора defaults. Первые три сравнения имеют по 15 полных token
+пар; описательные интервалы в evidence условны на трёх fixtures и не заменяют
+native exclusions/gates.
+
+[Первый handoff](../../tasks/evidence/v417-010-r6-first-handoff-usage-20261128.json)
+содержит **44378 tokens / 12 calls, complete**: прямые 8176 + 29824 и summarizer
+6378 ровно один раз; model-free executor явно сообщил нули. Однако четыре
+поздние отмены раскрыли другой класс accounting-дефекта: три отчёта сохранили
+183603, 43631 и 47126 известных токенов, при этом direct phase сообщает ещё
+один вызов без usage. Normalizer@4 ошибочно назвал эти subtotal complete.
+Исправление V500-011 сохраняет числа и меняет coverage на partial под новой
+immutable версией normalizer@5; история R6 не переписывается. У потерянного
+Runtime Worker report отсутствует. **7586097 известных токенов и USD1.2160388392**
+— нижние наблюдаемые суммы, не полный расход серии. Cache usage unavailable.
+Token/cost интервал для последнего сравнения не публикуется.
+
+OTLP присутствует для всех 114 Runs (2744 unique spans), полный доступный
+Worker/Planner coverage проверен для **113/114**; collector gaps и ошибки
+forwarding не обнаружены. Для 23 auditable controls 22 имеют подтверждённую
+активацию вопроса. Запись SDK callback описывает собранный запрос, не транспортные
+байты Gateway. В поздних вопросах R6 не была объявлена точная ожидаемая форма
+объекта; строковые ответы нельзя трактовать как доказанную потерю памяти.
+V500-009 вводит отдельные format/content/activation checks и новую контрольную
+пару R7 с прежними фактическими значениями.
+
+Потерянный source-review/masking Run на cloudru2 имеет единственную запись
+сборки SDK-запроса в 17:41:44 UTC. Через 20 минут member deadline отменил Run;
+joined cleanup завершился TimeoutError в 18:01:51 и Runtime корректно fenced с
+кодом70. Последняя запись не доказывает отправку inference; точный ожидающий
+owner в сохранённом journal не виден. Worker attempt timeout — 900s, абсолютный
+Stage deadline — 1800s, member — 1200s; recovery ожидание и joined cleanup имеют
+отдельные границы. V500-012 добавляет безопасные correlation/phase/task-frame
+события перед fencing, сохраняя timeout/join semantics. В R7 внешний member
+budget должен покрывать Stage deadline и cleanup.
+
+После release восстановлены ordinary entrypoints всех четырёх существующих
+Runtime; очередь открыта, allocations0, агенты idle. Данные Projects/Evals,
+модель, collector и Phoenix сохранены. Промежуточные выводы не обосновывают смену
+reasoning defaults или модели. Следующие проверки — корректная late-format
+пара, обязательный output после summarized continuation и существующая domain
+validation с bounded repair/retry на настоящем source workspace.
 
 ## Историческая серия R5
 
