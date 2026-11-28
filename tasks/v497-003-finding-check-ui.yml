@@ -5,7 +5,7 @@ milestone: finding-validation-retest-2026-11
 epic: ui
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V497-002]
 languages: [typescript, css, markdown]
 goal: >-
@@ -23,6 +23,10 @@ context:
     sources -> target validation -> retest after a fix as the first scenario.
     These UI details are agent proposals within that direction, using the API
     delivered by V497-001/002; implementation is not started by planning.
+    User assignment 2026-11-28 explicitly starts V497-003 on the merged
+    V497-002 implementation while its acceptance remains pending. This is the
+    explicit dependency exception for this task; it does not complete V497-002.
+    The user requests no test execution and progress commits.
     Later user instruction on the same date requires maximally compact changes,
     existing mechanisms or small generalizations, and only necessary new code.
   reassessment:
