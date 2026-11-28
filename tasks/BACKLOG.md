@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 14 in progress, 43 pending, 13 deferred. 1787 finished: 1768 completed, 19 archived.
+69 open tasks: 13 in progress, 43 pending, 13 deferred. 1788 finished: 1769 completed, 19 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
 | [V500-009](v500-009-explicit-late-answer-format.yml) | evals | defect | P1 | Declare late-answer field names and types before judging exact answers |
-| [V500-013](v500-013-compactor-retry-publication-process.yml) | planner-worker | chore | P1 | Verify empty compactor retry through published output on real processes |
 
 ## Pending
 
@@ -167,7 +166,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 54 | 80 | 48 | 116 |
-| Planners and the Worker model boundary (`planner-worker`) | 6 | 51 | 64 | 55 | 108 |
+| Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 4 | 2 | 6 |
