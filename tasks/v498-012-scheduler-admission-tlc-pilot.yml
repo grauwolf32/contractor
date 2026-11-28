@@ -6,7 +6,7 @@ epic: execution-core
 kind: chore
 priority: P2
 status: in_progress
-depends_on: [V498-002, V498-003]
+depends_on: [V498-002, V498-003, V498-013]
 languages: [go]
 goal: >-
   Show that Queue Pause and cancellation fence new semantic work while
@@ -71,3 +71,32 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A3]
+verification:
+  evidence: tasks/evidence/v498-012-scheduler-admission.json
+  local_artifacts: /Users/ruslan/src/contractor/.lean/scheduler-admission
+  result: >-
+    All 44 TLC cases meet their expected outcomes: seven exhausted baseline
+    graphs, 13 assigned-invariant negative controls and 24 reachable witnesses.
+    The composed baseline explores 441670 distinct states with none remaining.
+    Full Scheduler, RunStore and SettingsStore packages pass with PostgreSQL,
+    integration tags and the race detector: 345 top-level tests, no skips,
+    and all 34 required mapped test/subtest identities. Four new test functions
+    cover eight pause/cancel admission races, settings COMMIT and rollback with
+    refresh/restart, failed-read drain/recovery and maintenance while paused.
+    A compiled Go overlay ignoring ErrQueuePaused fails the intended admission
+    assertion; this expected failure is recorded separately from ordinary passes.
+    make lint passes; its 235-test script suite skips one optional Podman storage
+    fixture. The separate V498-013 prerequisite fixes a duplicate UI requirement
+    identifier introduced by the actual base, 92e15b91649b8bdbff9eea52ffae6ea596000e23.
+    The owned database was dropped after all pools stopped, its absence verified,
+    and the owned PostgreSQL server, data and socket removed. Heavy-I/O stayed off.
+  limits: >-
+    No production Scheduler behavior change was needed. Finite safety does not
+    prove unbounded correctness, SQL/Go refinement, fairness or eventual progress.
+    Concurrency bounds applied lane attempts; durable settings may precede
+    refresh and decreases preserve existing work above the new desired size.
+    Cleanup and maintenance properties establish local enabledness only.
+    Continuations, placement reconciliation and claim handover retain their
+    separate existing tests/pilots. Reopen the mapping when these boundaries,
+    settings refresh or lane accounting change. No full release gate, deployment,
+    push or merge is claimed.
