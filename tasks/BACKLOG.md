@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 12 in progress, 44 pending, 13 deferred. 1792 finished: 1773 completed, 19 archived.
+68 open tasks: 11 in progress, 44 pending, 13 deferred. 1793 finished: 1774 completed, 19 archived.
 
 ## In progress
 
@@ -22,7 +22,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
-| [V500-020](v500-020-workflow-stage-timeout.yml) | workflows | feature | P1 | Pin the execution allowance for each Stage attempt in its Workflow |
 
 ## Pending
 
@@ -94,7 +93,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
-| [V500-021](v500-021-hypothesis-material-ablation.yml) | chore | P2 | V500-020 | Measure OpenAPI and LikeC4 effects on hypothesis quality with and without source |
+| [V500-021](v500-021-hypothesis-material-ablation.yml) | chore | P2 | — | Measure OpenAPI and LikeC4 effects on hypothesis quality with and without source |
 
 ### Podman sandbox (`sandbox`)
 
@@ -175,7 +174,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 3 | 27 | 18 | 15 | 31 |
-| Workflow catalog and document workflows (`workflows`) | 7 | 23 | 18 | 17 | 30 |
+| Workflow catalog and document workflows (`workflows`) | 6 | 23 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
 | Evaluations (`evals`) | 4 | 26 | 53 | 29 | 59 |

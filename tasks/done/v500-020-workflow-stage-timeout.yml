@@ -5,7 +5,7 @@ milestone: configuration-maintenance-2026-10
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, json, markdown]
 goal: Long analysis Workflows can select a sixty-minute Stage allowance without extending unrelated Workflows or physical model requests.
@@ -132,3 +132,17 @@ progress:
     no template summarizer was then locked/validated; no existing identity was
     rewritten. This is configuration preparation history, not a model rerun.
   live_evidence: tasks/evidence/v500-020-workflow-timeout-demo-20261129.json
+
+implementation_commit: 6438f6bdce71f6a5f82507ac73591ab904b9149d
+acceptance:
+  accepted_at: '2026-11-29'
+  result: >-
+    A1-A3 complete: strict shared authoring/snapshot/public contracts, exact
+    Workflow/Stage authority, realPG/race ordinary+resume proof, injected-clock
+    summary/recovery bounds and both modeled Planner paths passed. API,fullUI,
+    generated dependency graph and final full lint pass. Same-demo natural
+    debug proof observes3600s selection and published required output,complete
+    8068tokens/4priced modelcalls; global30m/physical15m/model/schema4 unchanged.
+    All old catalog identities preserved; only new opt-in identity published.
+    Evidence records exact per-component source pins and newer-main limitation.
+    Delivery push is verified separately in the operative continuation record.

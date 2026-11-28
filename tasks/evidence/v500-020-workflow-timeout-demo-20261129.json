@@ -98,7 +98,12 @@
       "instructions/eval-stage-timeout-v500-020.md",
       "workflows/eval-stage-timeout@1"
     ],
-    "existingCatalogEntriesPreserved": 226
+    "existingCatalogEntriesPreserved": 226,
+    "pins": {
+      "agent-templates/eval_stage_timeout@1": "sha256:4e112b70d9f8969e7204d5d4a59a9d1d8d42b32176416d3967e33d14d0260b55",
+      "instructions/eval-stage-timeout-v500-020.md": "sha256:92447910f202bce75f60b021d784298ecb231f81dd8b1a3ffe1cb1aef672e9cf",
+      "workflows/eval-stage-timeout@1": "sha256:250fa9a91340bfe9308e6187f203e45a30871686669f0ac12301dad39aaf8ecb"
+    }
   },
   "unpublishedDraftCorrection": "Unpublished smoke draft incorrectly used author strategy none; strict CLI rejected before lock/startup. Correct author selection template@1 with template lacking summarizer resolves no compaction/summary.",
   "sourceHashes": {
@@ -112,5 +117,6 @@
     "Natural smoke proves selected deadline transmission and published output; it does not wait60minutes. Exact expiry/retry/resume/summary behavior is covered by injected-clock and real-PostgreSQL tests.",
     "No physical model request, cleanup, heartbeat, model selection or frozen R6/R7 deadline/concurrency changed.",
     "Newer main debd29ea9 is observed separately, not included in this source pin."
-  ]
+  ],
+  "configurationSourceCommit": "6438f6bdce71f6a5f82507ac73591ab904b9149d"
 }
