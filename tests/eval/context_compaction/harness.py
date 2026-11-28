@@ -163,7 +163,47 @@ def fixtures():
         raw = (ROOT / "visible" / (name + ".json")).read_bytes()
         require(digest(raw) == expected, "visible case drift")
         cases[name] = projection(decode(raw))
-    return variants, cases, load(ROOT / "private/truth.json")
+    truth = load(ROOT / "private/truth.json")
+    require(set(truth) == set(cases), "incomplete private cases")
+    for case in truth.values():
+        future_answer_validator(case)
+    return variants, cases, truth
+
+
+def future_answer_validator(truth):
+    """Validate private format/expected data before API writes or model assessment."""
+    from jsonschema import Draft202012Validator
+
+    schema = truth["futureAnswerSchema"]
+    require(
+        isinstance(schema, dict)
+        and schema.get("type") == "object"
+        and schema.get("additionalProperties") is False
+        and isinstance(schema.get("properties"), dict)
+        and bool(schema["properties"])
+        and isinstance(schema.get("required"), list)
+        and set(schema["required"]) == set(schema["properties"]),
+        "late-answer schema must declare a closed complete object",
+    )
+
+    require(
+        set(schema) == {"type", "additionalProperties", "required", "properties"},
+        "undeclared late-answer schema keyword",
+    )
+    for field in schema["properties"].values():
+        require(isinstance(field, dict), "invalid late-answer field schema")
+        kind = field.get("type")
+        allowed = {
+            "string": {"type", "minLength"},
+            "integer": {"type", "minimum"},
+            "boolean": {"type"},
+        }.get(kind)
+        require(allowed is not None and set(field) <= allowed, "undeclared field schema keyword")
+    Draft202012Validator.check_schema(schema)
+
+    validator = Draft202012Validator(schema)
+    require(validator.is_valid(truth["futureAnswer"]), "private late answer violates its format")
+    return validator
 
 
 def record_check(checks, name, evaluate):
@@ -251,6 +291,7 @@ def score(case, answer, oracle, truth, *, continuation_required=True, future_req
     from jsonschema import Draft202012Validator
 
     checks = {}
+    late_validator = future_answer_validator(truth) if future_required else None
 
     def check(name, evaluate):
         record_check(checks, name, evaluate)
@@ -266,9 +307,7 @@ def score(case, answer, oracle, truth, *, continuation_required=True, future_req
     if future_required:
         check(
             "future_answer_schema",
-            lambda: Draft202012Validator(truth["futureAnswerSchema"]).is_valid(
-                answer.get("futureAnswer")
-            ),
+            lambda: late_validator.is_valid(answer.get("futureAnswer")),
         )
         check("future_answer", lambda: answer.get("futureAnswer") == truth["futureAnswer"])
     expected = truth["expected"]

@@ -9,47 +9,15 @@ from pathlib import Path
 
 import controlled_runtime as control
 import harness as h
-from jsonschema import Draft202012Validator
 
 SCHEMA_LABEL = "\nReturn futureAnswer as a JSON object matching this schema: "
-SCHEMA_FIELDS = frozenset({"type", "additionalProperties", "required", "properties"})
-
-
-def check_schema(schema):
-    h.require(
-        isinstance(schema, dict)
-        and schema.get("type") == "object"
-        and schema.get("additionalProperties") is False
-        and isinstance(schema.get("properties"), dict)
-        and bool(schema["properties"])
-        and isinstance(schema.get("required"), list)
-        and set(schema["required"]) == set(schema["properties"]),
-        "late-answer schema must declare a closed complete object",
-    )
-
-    h.require(set(schema) == SCHEMA_FIELDS, "undeclared late-answer schema keyword")
-    for field in schema["properties"].values():
-        h.require(isinstance(field, dict), "invalid late-answer field schema")
-        kind = field.get("type")
-        allowed = {
-            "string": {"type", "minLength"},
-            "integer": {"type", "minimum"},
-            "boolean": {"type"},
-        }.get(kind)
-        h.require(allowed is not None and set(field) <= allowed, "undeclared field schema keyword")
-    Draft202012Validator.check_schema(schema)
 
 
 def question_document(truth):
     h.require(set(truth) == control.CASES, "incomplete late-question matrix")
     questions = {}
     for name, case in sorted(truth.items()):
-        schema = case["futureAnswerSchema"]
-        check_schema(schema)
-        h.require(
-            Draft202012Validator(schema).is_valid(case["futureAnswer"]),
-            "private late answer violates its declared format",
-        )
+        schema = h.future_answer_validator(case).schema
         prompts = case["futureQuestions"]
         h.require(
             isinstance(prompts, list)

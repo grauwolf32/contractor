@@ -473,6 +473,13 @@ class HarnessTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(h.Rejected):
                 questions.question_document(truth)
 
+    def test_invalid_private_late_format_cannot_be_assessed_as_a_model_failure(self):
+        for name, case in self.cases.items():
+            truth = copy.deepcopy(self.truth[name])
+            truth["futureAnswer"] = {"wrongField": "invalid private data"}
+            with self.subTest(case=name), self.assertRaises(h.Rejected):
+                h.score(case, self.answers[name], oracle(), truth, future_required=True)
+
     def test_late_format_and_wrong_content_are_independent_for_every_case(self):
         for name, case in self.cases.items():
             answer = copy.deepcopy(self.answers[name])
