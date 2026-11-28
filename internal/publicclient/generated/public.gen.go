@@ -9428,11 +9428,14 @@ type FindingCandidatesPageTargetBasis string
 type FindingCheck struct {
 	Assertion string `json:"assertion"`
 
-	// Baseline Exact same-Project accepted judgment history acknowledgement selected for HTTP retest; omission selects validation.
+	// Baseline Exact same-Project accepted judgment history acknowledgement selected for retest, or the selected supported source-discovery proposal when source is supplied. Omission selects validation.
 	Baseline  *AuditCommonExactRef  `json:"baseline,omitempty"`
 	FindingId AuditCommonResourceId `json:"findingId"`
 	ReceiptId AuditCommonResourceId `json:"receiptId"`
 	Revision  int                   `json:"revision"`
+
+	// Source Exact same-Project source ZIP selected for source validation or retest. Omission selects HTTP; no source revision establishes live deployment identity.
+	Source *AuditCommonExactRef `json:"source,omitempty"`
 }
 
 // FindingClaim defines model for FindingClaim.

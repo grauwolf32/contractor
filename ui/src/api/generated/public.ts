@@ -4164,11 +4164,13 @@ export interface components {
         };
         FindingCheck: {
             assertion: string;
-            /** @description Exact same-Project accepted judgment history acknowledgement selected for HTTP retest; omission selects validation. */
+            /** @description Exact same-Project accepted judgment history acknowledgement selected for retest, or the selected supported source-discovery proposal when source is supplied. Omission selects validation. */
             baseline?: components["schemas"]["AuditCommonExactRef"];
             findingId: components["schemas"]["AuditCommonResourceId"];
             receiptId: components["schemas"]["AuditCommonResourceId"];
             revision: number;
+            /** @description Exact same-Project source ZIP selected for source validation or retest. Omission selects HTTP; no source revision establishes live deployment identity. */
+            source?: components["schemas"]["AuditCommonExactRef"];
         };
         WorkflowMaterialDescriptor: {
             digest: components["schemas"]["AuditCommonDigest"];

@@ -14064,8 +14064,8 @@ components:
           x-maxUtf8Bytes: 32768
         baseline:
           $ref: '#/components/schemas/AuditCommonExactRef'
-          description: Exact same-Project accepted judgment history acknowledgement selected for HTTP retest;
-            omission selects validation.
+          description: Exact same-Project accepted judgment history acknowledgement selected for retest, or
+            the selected supported source-discovery proposal when source is supplied. Omission selects validation.
         findingId:
           $ref: '#/components/schemas/AuditCommonResourceId'
         receiptId:
@@ -14074,6 +14074,10 @@ components:
           maximum: 9007199254740991
           minimum: 1
           type: integer
+        source:
+          $ref: '#/components/schemas/AuditCommonExactRef'
+          description: Exact same-Project source ZIP selected for source validation or retest. Omission selects
+            HTTP; no source revision establishes live deployment identity.
       required:
       - findingId
       - revision

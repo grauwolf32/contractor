@@ -50,7 +50,7 @@ func selectCheckBaseline(ctx context.Context, repository *artifactpostgres.Repos
 		return nil, err
 	}
 	var prior checkLaunch
-	if strictjson.DecodeNonNull(launch.Payload.Data, &prior) != nil || prior.Schema != auditdomain.FindingSourceHistorySchema || prior.RunID != link.RunID || prior.ReceiptID != check.ReceiptID || !reflect.DeepEqual(prior.Finding, *mutation.Finding) || prior.Target == nil || prior.Target.Validate() != nil || (prior.Kind != "validation" && prior.Kind != "retest") {
+	if strictjson.DecodeNonNull(launch.Payload.Data, &prior) != nil || prior.Schema != auditdomain.FindingSourceHistorySchema || prior.RunID != link.RunID || prior.ReceiptID != check.ReceiptID || !reflect.DeepEqual(prior.Finding, *mutation.Finding) || (prior.Kind != "validation" && prior.Kind != "retest") {
 		return nil, ErrInvalid
 	}
 	if prior.Proposal == nil || !reflect.DeepEqual(*prior.Proposal, inputs["finding"]) || len(prior.Evidence) != len(inputs)-1 {
@@ -65,8 +65,19 @@ func selectCheckBaseline(ctx context.Context, repository *artifactpostgres.Repos
 		return nil, ErrInvalid
 	}
 	baseline, err := resolved.DecodeResolvedWorkflowSnapshot(prior.Workflow)
-	if err != nil || !compatibleHTTPRetest(baseline, current) {
-		return nil, fmt.Errorf("%w: unsupported retained HTTP executor", ErrInvalid)
+	if err != nil || !compatibleRetest(baseline, current, check.Source != nil) {
+		return nil, fmt.Errorf("%w: unsupported retained executor", ErrInvalid)
+	}
+	if (check.Source != nil) != (prior.Finding.Source != nil) {
+		return nil, ErrInvalid
+	}
+	if check.Source != nil {
+		if prior.Source == nil || prior.Source.Validate() != nil || prior.Source.Ref.Revision == nil || *prior.Source.Ref.Revision != *prior.Finding.Source.Revision {
+			return nil, ErrInvalid
+		}
+		inputs["baseline-source"] = *prior.Source
+	} else if prior.Target == nil || prior.Target.Validate() != nil {
+		return nil, ErrInvalid
 	}
 	inputs["baseline"], inputs["baseline-launch"] = result.Exact(), launch.Exact()
 	// Count every selected input before payload reads; follow only this result,
@@ -129,7 +140,7 @@ func selectCheckBaseline(ctx context.Context, repository *artifactpostgres.Repos
 		}
 	}
 	project, _ := artifacts.ProjectScope(projectID)
-	httpEvidence := false
+	methodEvidence := false
 	for start := 0; start < len(records); start += artifacts.MaxExactReadBatchSize {
 		batch := records[start:min(start+artifacts.MaxExactReadBatchSize, len(records))]
 		requests := make([]artifactpostgres.ExactReadRequest, len(batch))
@@ -169,20 +180,29 @@ func selectCheckBaseline(ctx context.Context, repository *artifactpostgres.Repos
 				if _, err := add(source.Exact()); err != nil {
 					return nil, err
 				}
-				httpEvidence = httpEvidence || source.MediaType == auditdomain.HTTPExchangeMediaType
+				if check.Source == nil {
+					methodEvidence = methodEvidence || source.MediaType == auditdomain.HTTPExchangeMediaType
+				} else {
+					methodEvidence = methodEvidence || source.MediaType == "application/zip" && sameCollectionContent(source.Exact(), *prior.Source)
+				}
 			}
 		}
 	}
-	if !httpEvidence {
-		return nil, fmt.Errorf("%w: baseline has no accepted HTTP evidence", ErrInvalid)
+	if !methodEvidence {
+		return nil, fmt.Errorf("%w: baseline has no accepted method evidence", ErrInvalid)
 	}
 
 	exact := ack.Exact()
 	return &exact, nil
 }
 
-func compatibleHTTPRetest(prior, current resolved.ResolvedWorkflow) bool {
-	if prior.Ref.Version != "1" || current.Ref.Name != "finding-http-retest" || current.Ref.Version != "1" || (prior.Ref.Name != "finding-http-validation" && prior.Ref.Name != "finding-http-retest") || len(prior.Stages) != 1 || len(current.Stages) != 1 {
+func compatibleRetest(prior, current resolved.ResolvedWorkflow, source bool) bool {
+	method, template, first, next := "http", "finding_http_validator", "1", "2"
+	if source {
+		method, template, first, next = "source", "source_findings_reviewer", "2", "3"
+	}
+	validation, retest := "finding-"+method+"-validation", "finding-"+method+"-retest"
+	if prior.Ref.Version != "1" || current.Ref.Name != retest || current.Ref.Version != "1" || (prior.Ref.Name != validation && prior.Ref.Name != retest) || len(prior.Stages) != 1 || len(current.Stages) != 1 {
 		return false
 	}
 	oldStage, currentStage := prior.Stages[prior.EntryStage], current.Stages[current.EntryStage]
@@ -195,15 +215,15 @@ func compatibleHTTPRetest(prior, current resolved.ResolvedWorkflow) bool {
 	}
 	old, a := before["validator"]
 	fresh, b := after["validator"]
-	version := "1"
-	if prior.Ref.Name == "finding-http-retest" {
-		version = "2"
+	version := first
+	if prior.Ref.Name == retest {
+		version = next
 	}
-	if !a || !b || old.Template.Ref.TemplateID != "finding_http_validator" || old.Template.Ref.Version != version || fresh.Template.Ref.TemplateID != "finding_http_validator" || fresh.Template.Ref.Version != "2" || !reflect.DeepEqual(old.ContextManagement, fresh.ContextManagement) {
+	if !a || !b || old.Template.Ref.TemplateID != template || old.Template.Ref.Version != version || fresh.Template.Ref.TemplateID != template || fresh.Template.Ref.Version != next || !reflect.DeepEqual(old.ContextManagement, fresh.ContextManagement) {
 		return false
 	}
 	// Identity and instructions are the only template changes allowed for this pair.
-	if old.Template.Ref.Version == "2" && old.Template.Ref != fresh.Template.Ref {
+	if old.Template.Ref.Version == next && old.Template.Ref != fresh.Template.Ref {
 		return false
 	}
 	old.Template.Ref, old.Template.Instructions = fresh.Template.Ref, fresh.Template.Instructions

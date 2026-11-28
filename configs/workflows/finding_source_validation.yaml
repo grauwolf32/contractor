@@ -1,0 +1,43 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: finding-source-validation
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [application/zip]}
+    finding: {required: true, mediaTypes: [application/json]}
+    context: {required: true, mediaTypes: [application/json]}
+  outputs:
+    result: {required: true, primary: true, mediaTypes: [application/json]}
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: worker@1
+  entryStage: check
+  stages:
+    check:
+      objective: Examine the selected assertion in the exact source revision, retaining code-path evidence, protections, root cause and deployment uncertainty
+      instructions:
+        ref: instructions/finding-source-validation-v1.md
+      planner: passthrough@1
+      agents:
+        validator: {template: source_findings_reviewer@2, namespace: finding-check}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          finding: {namespace: inputs, name: finding, required: true}
+          context: {namespace: inputs, name: context, required: true}
+      result:
+        artifacts:
+          result:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: finding-check, name: result}
+      workflowOutputs: {result: result}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

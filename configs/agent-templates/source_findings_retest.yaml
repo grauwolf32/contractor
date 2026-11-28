@@ -1,0 +1,18 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata:
+  name: source_findings_reviewer
+  version: '3'
+spec:
+  description: Checks one existing Finding in exact sources and records bounded code evidence and a scoped conclusion
+  runtime: adk@1
+  instructions:
+    ref: instructions/finding-source-retest-v1.md
+  toolsets:
+    - ref: source-analysis@1
+      tools: [open_source_archive, list_source_files, read_source, search_source]
+    - ref: audit-results@2
+      tools: [read_audit_task, evidence, submit_result, submit_results]
+    - ref: run-artifacts@1
+      tools: [read_artifact]
+  sandboxProfile: local-workdir@1

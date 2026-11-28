@@ -5572,6 +5572,9 @@
           "maximum": 9007199254740991,
           "minimum": 1,
           "type": "integer"
+        },
+        "source": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/AuditCommonExactRef"
         }
       },
       "required": ["findingId", "revision", "receiptId", "assertion"],
