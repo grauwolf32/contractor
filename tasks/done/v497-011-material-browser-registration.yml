@@ -5,7 +5,8 @@ milestone: finding-validation-retest-2026-11
 epic: ui
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: b28e4c81c2905333f6574787900091f9ce2a4c2d
 depends_on: []
 languages: [javascript]
 goal: Run the existing complete mocked browser inventory instead of failing before any V497 browser scenario executes.
@@ -37,3 +38,13 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A2]
+verification:
+  result: All acceptance criteria pass. The full mocked browser inventory executes 296 cases across 38 specs without skips, unexpected results or retries; exact material revision assertions remain intact.
+  commands:
+    - command: make ui-browser-mocked
+      result: Passed; logs/browser-mocked-r3.log.
+    - command: cd ui && corepack pnpm test:server
+      result: Passed as the identical subcommand of make ui-verify; logs/ui-verify-r2.log.
+    - command: make lint
+      result: Passed; logs/lint-final.log.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
