@@ -1,5 +1,48 @@
 # Context compaction: live-исследование
 
+## Source-backed OpenAPI pilot: все10 исходов
+
+На одном фиксированном FastAPI source fixture выполнены пять повторов на
+сторону, seed500014, debug и concurrency4 на существующем демо. Приложение
+из ZIP не запускалось. Новые immutable Workflows сохраняют одинаковый builder,
+его instruction/tools/model и full-context/no-summary режим; candidate добавляет
+существующую validation/minimal-repair Stage. Исходный builder уже может
+сам вызывать `validate_openapi`.
+[Freeze](../../tasks/evidence/v500-014-freeze-demo-20261128.json),
+[все10 outcomes и native views](../../tasks/evidence/v500-014-results-demo-20261128.json).
+
+| Вариант | Succeeded | End-to-end pass | Tokens, complete | Model calls | Tool calls | USD, reported/complete |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Builder, без дополнительной Stage |5/5|4/5|1285124|113|173|0.0529148440|
+| Builder → validation/minimal repair |5/5|5/5|1746486|161|263|0.1267307490|
+
+Candidate потратил на35.9% больше tokens и примерно в2.40раза больше reported
+USD. Native verdict — **regressions** при закреплённом требовании token ratio≤1;
+все пять quality/token pairs полны. Это наблюдение на одном fixture,
+а не оценка общего выигрыша качества или выбор defaults.
+
+Единственный baseline quality-fail — два Vacuum warnings `oas3-missing-example`.
+OpenAPI structure, source routes/statuses/provenance прошли; фиксированный
+quality check дополнительно требует отсутствие retained Vacuum issues,
+включая warnings. Эти предупреждения не означают невалидность OpenAPI schema.
+Все десять artifacts опубликованы и независимо проверены, ошибка не скрыта
+успешным Run state. Source checks не доказывают полную семантическую
+эквивалентность всех response models.
+
+Всего наблюдались29 действительных `validate_openapi` tool returns, из них10
+в добавленной validator Stage. Repair mutation между неуспешной и успешной
+проверкой, fresh Stage retry и summarized continuation **не активировались**.
+Поэтому этот пилот доказывает исполнение validator/composition и цену
+дополнительной стадии, но не live-восстановление через repair/summary/retry.
+Summary/empty compactor retry отдельно покрыты process regressions ниже.
+Debug coverage доступен для10/10,755unique spans, collector/forwarding gaps нет;
+all-known usage и reported prices complete, cache usage unavailable.
+
+Операционный старт однажды остановился до первого submit из-за отсутствующего
+Go в PATH независимого validator builder. Все10 native members оставались
+`not_submitted`; это сохранено в evidence. После исправления PATH исполнялись
+те же закреплённые участники, без замены или повторения model outcomes.
+
 ## Исправления и диагностическая проверка после R6
 
 Research-ветка обновлена от `main` до `92e15b916`. На том же демо работают
