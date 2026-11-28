@@ -1,4 +1,5 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import type { components } from "../../src/api/generated/public";
 import { artifactDetailPath } from "../../src/app/artifact-path";
 
@@ -168,6 +169,139 @@ export async function exerciseFindingChecks(
   await expect(
     repeated.getByRole("region", { name: "Retest", exact: true }),
   ).toContainText("after fix");
+
+  // Continue the same mandatory real-stack journey with exact source archives.
+  const uploadSource = async (name: string, file: string | undefined) => {
+    if (!file)
+      throw new Error("The UI stack must supply both Finding source archives");
+    const data = Array.from(await readFile(file));
+    const response = await page.evaluate(
+      async ({ apiURL, projectId, name, data }) => {
+        const session = await (
+          await fetch(apiURL + "/v1/auth/session", { credentials: "include" })
+        ).json();
+        const response = await fetch(
+          `${apiURL}/v1/projects/${projectId}/artifacts/sources/${name}`,
+          {
+            method: "PUT",
+            credentials: "include",
+            headers: {
+              "X-CSRF-Token": session.csrfToken,
+              "If-None-Match": "*",
+              "Content-Type": "application/zip",
+            },
+            body: new Uint8Array(data),
+          },
+        );
+        return {
+          status: response.status,
+          body: (await response.json()) as S["ArtifactWriteResponse"],
+        };
+      },
+      { apiURL, projectId, name, data },
+    );
+    expect(response.status).toBe(201);
+    return response.body.artifact;
+  };
+  const originalSource = await uploadSource(
+    "finding-before",
+    process.env.CONTRACTOR_UI_E2E_FINDING_SOURCE_BEFORE,
+  );
+  const fixedSource = await uploadSource(
+    "finding-after",
+    process.env.CONTRACTOR_UI_E2E_FINDING_SOURCE_AFTER,
+  );
+  const currentProject = await read<S["Project"]>(`/v1/projects/${projectId}`);
+  await write(
+    "PATCH",
+    `/v1/projects/${projectId}`,
+    { httpTarget: null },
+    currentProject.revision,
+  );
+  const selectSource = async (ref: S["ExactArtifactRef"]) => {
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Choose source version", exact: true })
+      .click();
+    let picker = page.getByRole("dialog", {
+      name: "Choose source archive",
+      exact: true,
+    });
+    await picker
+      .getByRole("searchbox", { name: "Search loaded archives", exact: true })
+      .fill(ref.name);
+    const label = `${ref.namespace}/${ref.name}@${ref.revision}`;
+    await picker.getByRole("button", { name: label, exact: true }).click();
+    await picker
+      .getByRole("button", { name: "Choose archive", exact: true })
+      .click();
+    picker = page.getByRole("dialog", {
+      name: "Choose exact source version",
+      exact: true,
+    });
+    await picker.getByRole("button", { name: label, exact: true }).click();
+    await picker
+      .getByRole("button", { name: "Use exact source version", exact: true })
+      .click();
+  };
+  await history
+    .getByRole("button", { name: "Validate in sources", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByLabel("Assertion to check")
+    .fill("The selected code's probe returns a hard-coded private key");
+  await selectSource(originalSource);
+  const sourceValidation = await launch("Start validation");
+  const sourceResult = await openResult(await accepted(sourceValidation));
+  await expect(
+    sourceResult.getByText("Claim supported in inspected sources", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await sourceResult
+    .getByText("Read evidence and captures", { exact: true })
+    .first()
+    .click();
+  await expect(sourceResult.locator(".issues-evidence-file")).toHaveCount(2);
+  for (const button of await sourceResult
+    .getByRole("button", { name: "Preview", exact: true })
+    .all())
+    await button.click();
+  await expect(
+    sourceResult.getByRole("region", { name: "Code evidence", exact: true }),
+  ).toContainText("fixture-only-key");
+  await write("DELETE", `/v1/runs/${sourceValidation}`);
+  await sourceResult
+    .getByRole("button", { name: "Retest this result", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(originalSource.revision);
+  await selectSource(fixedSource);
+  const sourceRetest = await launch("Start retest");
+  const sourceRepeated = await openResult(await accepted(sourceRetest));
+  await expect(
+    sourceRepeated.getByText("Refuted under inspected source conditions", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await sourceRepeated
+    .getByText("Compare with selected baseline", { exact: true })
+    .click();
+  await expect(
+    sourceRepeated.getByRole("region", { name: "Baseline", exact: true }),
+  ).toContainText("before fix");
+  await expect(
+    sourceRepeated.getByRole("region", { name: "Retest", exact: true }),
+  ).toContainText("after fix");
+  await expect(sourceRepeated).toContainText(
+    "does not identify the live deployment",
+  );
+  await expect(
+    (await openResult(baseline)).getByText(
+      "Reproduced under tested conditions",
+      { exact: true },
+    ),
+  ).toBeVisible();
   const after = await read<S["ProjectFinding"]>(
     `/v1/projects/${projectId}/findings/${findingId}`,
   );

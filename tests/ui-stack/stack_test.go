@@ -304,8 +304,14 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	}
 
 	sourceArchive := filepath.Join(temporaryRoot, "project-source.zip")
-	if err := os.WriteFile(sourceArchive, projectSourceArchive(t), 0o600); err != nil {
+	if err := os.WriteFile(sourceArchive, projectSourceArchive(t, projectSource), 0o600); err != nil {
 		t.Fatal(err)
+	}
+	findingSourceBefore, findingSourceAfter := filepath.Join(temporaryRoot, "finding-before.zip"), filepath.Join(temporaryRoot, "finding-after.zip")
+	for path, code := range map[string]string{findingSourceBefore: findingSourceCode, findingSourceAfter: strings.ReplaceAll(findingSourceCode, "'fixture-only-key'", "''")} {
+		if err := os.WriteFile(path, projectSourceArchive(t, code), 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	evidencePath := filepath.Join(temporaryRoot, "browser-evidence.json")
 	screenshotPath := filepath.Join(temporaryRoot, "browser-state.png")
@@ -343,20 +349,22 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		browserReport = filepath.Join(invocationDirectory, "browser-report.json")
 	}
 	playwrightEnvironment := cleanEnvironment(map[string]string{
-		"CONTRACTOR_UI_STACK":               "1",
-		"CONTRACTOR_UI_E2E_BASE_URL":        uiURL,
-		"CONTRACTOR_UI_E2E_API_URL":         serverURL,
-		"CONTRACTOR_UI_E2E_API_DIRECT_URL":  apiDirectURL,
-		"CONTRACTOR_UI_E2E_UI_DIRECT_URL":   uiDirectURL,
-		"CONTRACTOR_UI_E2E_CONTROL_URL":     stack.controlURL,
-		"CONTRACTOR_UI_E2E_CONTROL_TOKEN":   stack.controlToken,
-		"CONTRACTOR_UI_E2E_USERNAME":        "admin",
-		"CONTRACTOR_UI_E2E_PASSWORD":        uiStackPassword,
-		"CONTRACTOR_UI_E2E_SOURCE_ARCHIVE":  sourceArchive,
-		"CONTRACTOR_UI_E2E_EVIDENCE_PATH":   evidencePath,
-		"CONTRACTOR_UI_E2E_SCREENSHOT_PATH": screenshotPath,
-		"CONTRACTOR_UI_E2E_OUTPUT_DIR":      playwrightOutput,
-		"PLAYWRIGHT_JSON_OUTPUT_FILE":       browserReport,
+		"CONTRACTOR_UI_STACK":                     "1",
+		"CONTRACTOR_UI_E2E_BASE_URL":              uiURL,
+		"CONTRACTOR_UI_E2E_API_URL":               serverURL,
+		"CONTRACTOR_UI_E2E_API_DIRECT_URL":        apiDirectURL,
+		"CONTRACTOR_UI_E2E_UI_DIRECT_URL":         uiDirectURL,
+		"CONTRACTOR_UI_E2E_CONTROL_URL":           stack.controlURL,
+		"CONTRACTOR_UI_E2E_CONTROL_TOKEN":         stack.controlToken,
+		"CONTRACTOR_UI_E2E_USERNAME":              "admin",
+		"CONTRACTOR_UI_E2E_PASSWORD":              uiStackPassword,
+		"CONTRACTOR_UI_E2E_SOURCE_ARCHIVE":        sourceArchive,
+		"CONTRACTOR_UI_E2E_FINDING_SOURCE_BEFORE": findingSourceBefore,
+		"CONTRACTOR_UI_E2E_FINDING_SOURCE_AFTER":  findingSourceAfter,
+		"CONTRACTOR_UI_E2E_EVIDENCE_PATH":         evidencePath,
+		"CONTRACTOR_UI_E2E_SCREENSHOT_PATH":       screenshotPath,
+		"CONTRACTOR_UI_E2E_OUTPUT_DIR":            playwrightOutput,
+		"PLAYWRIGHT_JSON_OUTPUT_FILE":             browserReport,
 	}, "PATH", "HOME", "XDG_CACHE_HOME", "COREPACK_HOME", "TMPDIR", "LANG", "LC_ALL", "TZ")
 	assertEnvironmentHasNoSecrets(t, playwrightEnvironment, secrets)
 	browserArgs := append([]string{"pnpm", "exec", "playwright", "test", "--reporter=line,json"}, requiredBrowserSpecs...)
@@ -381,8 +389,8 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	stack.assertCredentialLifecycle()
 	stack.assertSecretBoundaries(evidencePath, tracePaths, screenshotPath)
 	calls, completedStages, gatewayFailures := modelGateway.snapshot()
-	if completedStages != 8 || len(gatewayFailures) != 0 {
-		t.Fatalf("model Gateway stages/failures = %d/%v, want 8/none including Finding validation/retest (calls=%d)",
+	if completedStages != 10 || len(gatewayFailures) != 0 {
+		t.Fatalf("model Gateway stages/failures = %d/%v, want 10/none including HTTP and source Finding validation/retest (calls=%d)",
 			completedStages, gatewayFailures, calls)
 	}
 	creates, deletes, managerFailures := credentialManager.snapshot()
@@ -444,8 +452,8 @@ func (s *uiStack) assertRunOwnerBoundaries(ownerID string) {
 	if err := rows.Err(); err != nil {
 		s.t.Fatal(err)
 	}
-	if count != 5 {
-		s.t.Fatalf("retained %d Runs, want 5 (two original, two source observations and one retest; validation was purged)", count)
+	if count != 6 {
+		s.t.Fatalf("retained %d Runs, want 6 (two original, two source observations and HTTP/source retests; both validations were purged)", count)
 	}
 	var list struct {
 		Items []json.RawMessage `json:"items"`
@@ -905,10 +913,10 @@ func adaptUIStackCopyWorkflow(t *testing.T, source []byte) []byte {
 		[]byte("      modelPolicy: ui-worker@1\n      summarizerModelPolicy: summarizer@1\n"), 1)
 }
 
-func projectSourceArchive(t *testing.T) []byte {
+func projectSourceArchive(t *testing.T, source string) []byte {
 	t.Helper()
 	files := map[string]string{
-		"app.py": projectSource,
+		"app.py": source,
 		"pyproject.toml": `[project]
 name = "widget-service"
 version = "1.0.0"

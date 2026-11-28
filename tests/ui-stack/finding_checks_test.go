@@ -27,7 +27,9 @@ func (g *modelGateway) findingTarget(w http.ResponseWriter, r *http.Request) boo
 	return true
 }
 
-func findingCheckStage(target string, retest bool) gatewayStage {
+const findingSourceCode = "PRIVATE_KEY = 'fixture-only-key'\ndef probe(): return PRIVATE_KEY\n"
+
+func findingCheckStage(target string, retest, source bool) gatewayStage {
 	verdict, deployment := "supported", "before fix"
 	if retest {
 		verdict, deployment = "refuted", "after fix"
@@ -60,6 +62,26 @@ func findingCheckStage(target string, retest bool) gatewayStage {
 	steps := []gatewayStep{toolGatewayStep("read_audit_task", fixedArguments(nil))}
 	if retest {
 		steps = append(steps, toolGatewayStep("read_artifact", fixedArguments(map[string]any{"namespace": "inputs", "name": "baseline"})))
+	}
+	if source {
+		steps = append(steps,
+			toolGatewayStep("open_source_archive", fixedArguments(map[string]any{"namespace": "inputs", "name": "source"})),
+			toolGatewayStep("read_source", fixedArguments(map[string]any{"path": "app.py", "start_line": 1, "max_lines": 2})),
+			toolGatewayStep("evidence", func(request map[string]any) (map[string]any, error) {
+				expected, found := findingSourceCode, false
+				if retest {
+					expected = strings.ReplaceAll(expected, "'fixture-only-key'", "''")
+				}
+				walkJSON(request, func(object map[string]any) { found = found || object["text"] == expected })
+				if !found {
+					return nil, fmt.Errorf("missing actual selected %s source", deployment)
+				}
+				return assigned(map[string]any{"sources": []any{map[string]any{"kind": "code", "file": "app.py", "start_line": 1, "end_line": 2}}, "interpretation": "Inspected probe return value and actual key constant", "tested_conditions": []string{"Source archive " + deployment + "; live deployment correspondence unknown"}, "limitations": []string{"Source-only conclusion does not establish live deployment identity"}})(request)
+			}),
+			toolGatewayStep("submit_result", assigned(map[string]any{"verdict": verdict, "rationale": "The actual selected source and retained baseline establish the scoped code conclusion", "limitations": []string{"This archive does not identify the live deployment"}})),
+			finalGatewayStep("Source check recorded", nil),
+		)
+		return gatewayStage{name: "finding-source-" + deployment, tools: []string{"open_source_archive", "list_source_files", "read_source", "search_source", "read_audit_task", "evidence", "submit_result", "submit_results", "read_artifact"}, steps: steps}
 	}
 	steps = append(steps,
 		toolGatewayStep("http_request", fixedArguments(map[string]any{"url": target + "/finding-target/control", "follow_redirects": false})),

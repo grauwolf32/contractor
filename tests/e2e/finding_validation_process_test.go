@@ -32,7 +32,8 @@ func TestFindingValidationUncertainAndCancelledAcrossProcesses(t *testing.T) {
 	}
 }
 
-func testFindingTargetValidation(t *testing.T, outcome string) {
+func startFindingValidationTarget(t *testing.T) string {
+	t.Helper()
 	// Execute the very same lookup function delivered to the source Worker,
 	// using real SQLite behind HTTP rather than scripting probe responses.
 	root := t.TempDir()
@@ -45,6 +46,11 @@ func testFindingTargetValidation(t *testing.T, outcome string) {
 	targetURL := "http://" + address
 	target := startProcess(t, "Finding validation target", root, nil, filepath.Join(repoRoot(t), "runtime", ".venv", "bin", "python"), "target.py", address, "app.py")
 	waitForHTTP(t, t.Context(), target, &http.Client{}, targetURL+"/health", http.StatusOK)
+	return targetURL
+}
+
+func testFindingTargetValidation(t *testing.T, outcome string) {
+	targetURL := startFindingValidationTarget(t)
 	var h *findingsHarness
 	var findingPath string
 	verdict, limitations := "supported", []string{}

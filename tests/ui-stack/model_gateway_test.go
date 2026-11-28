@@ -106,7 +106,9 @@ func newModelGateway(token string) *modelGateway {
 		releaseWorker:   make(chan struct{}),
 	}
 	gateway.server = httptest.NewServer(http.HandlerFunc(gateway.serveHTTP))
-	gateway.domainStages = append(gateway.domainStages, findingCheckStage(gateway.server.URL, false), findingCheckStage(gateway.server.URL, true))
+	gateway.domainStages = append(gateway.domainStages,
+		findingCheckStage(gateway.server.URL, false, false), findingCheckStage(gateway.server.URL, true, false),
+		findingCheckStage("", false, true), findingCheckStage("", true, true))
 	return gateway
 }
 
