@@ -45,7 +45,7 @@
             "template": "eval_stage_timeout@1",
             "namespace": "timeout-proof",
             "contextManagement": {
-              "strategy": "none"
+              "strategy": "template@1"
             }
           }
         },

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "workflow-stage-timeout-proof/v1",
+  "recordedAt": "2026-11-28T21:40:06.931610+00:00",
+  "authority": "User2026-11-29: per-admitted-Stage attempt60m; omitted default30m; Workflow-owned selection; OpenRouter admission8",
+  "serverSource": "3ac45fb51455ecf973ae908dfa18ebdf084c1e72",
+  "runtimeSource": "9d1d3443a922b4309fecc7f3b58ad9245298a17c",
+  "integratedMain": "3fdc420dbf4f7fe40844db034710095f0d2f5765",
+  "latestMainObserved": "debd29ea915059948c86abaa9da6708c81f2fac9",
+  "uiVersion": "0.11.53",
+  "schemaVersionApplied": 4,
+  "newMigrations": [],
+  "defaultStageSeconds": 1800,
+  "workerPhysicalRequestSeconds": 900,
+  "schedulerMaxConcurrentRuns": 8,
+  "toolLaneConcurrency": 8,
+  "runId": "run_baad0bfb05340d65f6e7df27bb69da6e",
+  "state": "succeeded",
+  "released": true,
+  "requiredOutputPublished": true,
+  "immutableAuthority": {
+    "runId": "run_baad0bfb05340d65f6e7df27bb69da6e",
+    "workflowStageTimeoutSeconds": "3600",
+    "derivedStageTimeoutSeconds": "3600",
+    "admittedAt": "2026-11-29T00:38:14.136958+03:00",
+    "computedDeadline": "2026-11-29T01:38:14.136958+03:00",
+    "stageState": "succeeded"
+  },
+  "runtimeObserved": {
+    "firstTransportPhase": {
+      "timestamp": "2026-11-28T21:38:14.686448+00:00",
+      "phase": "transport_headers",
+      "outcome": "started",
+      "invocationRemainingMs": 3599450,
+      "requestTimeoutMs": 900000,
+      "traceId": "19f17de590a84eeccc64f35436ecc86d"
+    },
+    "maximumInvocationRemainingMs": 3599835,
+    "safeMetadataEvents": 299,
+    "sourceWindowComplete": true,
+    "traceFlushSettledSucceeded": true,
+    "sameTraceCorrelationObserved": true
+  },
+  "traces": {
+    "spans": 11,
+    "spanNames": {
+      "contractor.worker.model": 4,
+      "contractor.worker.tool": 2,
+      "contractor.worker.a2a_task": 1,
+      "contractor.planner.session": 2,
+      "contractor.planner.worker": 1,
+      "contractor.planner.invocation": 1
+    },
+    "traceIds": [
+      "19f17de590a84eeccc64f35436ecc86d",
+      "445ddc929c569c383f27b0c577ce16ef"
+    ],
+    "files": [
+      {
+        "sha256": "sha256:54dd7a04bc94914bf0350790cdbd20e10d9389056cb21d35d4883ebf54187efe",
+        "bytes": 40377
+      },
+      {
+        "sha256": "sha256:ff2aaed07c4971a52a48aea9e79137842c83887820498c4044da8572b7419ecc",
+        "bytes": 7336
+      }
+    ]
+  },
+  "metrics": {
+    "reportsComplete": true,
+    "modelCalls": 4,
+    "inputTokens": 6424,
+    "outputTokens": 1644,
+    "totalTokens": 8068,
+    "toolCalls": 4,
+    "toolFailures": 0,
+    "errorCount": 0,
+    "truncated": false
+  },
+  "cost": {
+    "currency": "USD",
+    "amount": "0.0012651275",
+    "calls": "4",
+    "pricedCalls": "4",
+    "coverage": "complete",
+    "pending": false,
+    "historicalGap": false
+  },
+  "configuredModelSelection": {
+    "defaultModel": "glm-5.3-flash",
+    "roles": {}
+  },
+  "runtimeOwners": 4,
+  "runtimeSlots": 16,
+  "busyAllocations": 0,
+  "catalog": {
+    "catalogNewIdentities": [
+      "agent-templates/eval_stage_timeout@1",
+      "instructions/eval-stage-timeout-v500-020.md",
+      "workflows/eval-stage-timeout@1"
+    ],
+    "existingCatalogEntriesPreserved": 226
+  },
+  "unpublishedDraftCorrection": "Unpublished smoke draft incorrectly used author strategy none; strict CLI rejected before lock/startup. Correct author selection template@1 with template lacking summarizer resolves no compaction/summary.",
+  "sourceHashes": {
+    "workflow_timeout_smoke.py": "sha256:0db68d791b9682f76361da0b1011c7a644f90246e774875902db8f40660dcc05",
+    "workflow_timeout_deploy.py": "sha256:9fc945b03fcfa08f3ef4671493d5463005f6fbe4b3dc360d1e75a71a1b5d3775",
+    "journal_metadata_v2.py": "sha256:f43855a668155a137960955c8a1f0dbfc833027664ef4a2e587dbcbd1191f0f6",
+    "workflow-timeout-runtime-metadata.json": "sha256:76125213cacdead0ffd1cd74373db0942517eb9142b427abae7cd84ede2fb329",
+    "workflow-timeout-smoke.json": "sha256:a12bb342510b99ebe1da295680dea9dd7651133a9423e99bf6ca836ec02093da"
+  },
+  "limits": [
+    "Natural smoke proves selected deadline transmission and published output; it does not wait60minutes. Exact expiry/retry/resume/summary behavior is covered by injected-clock and real-PostgreSQL tests.",
+    "No physical model request, cleanup, heartbeat, model selection or frozen R6/R7 deadline/concurrency changed.",
+    "Newer main debd29ea9 is observed separately, not included in this source pin."
+  ]
+}

@@ -71,6 +71,24 @@ Bounded journal reader имел отдельный line cap, отмеченны�
 не считаются транспортными байтами; общие source/lock pins не доказывают
 идентичные бинарники, provider weights или checkpoint replay.
 
+## После серии: лимит в Workflow и параллелизм 8
+
+По решению пользователя для новых серий в демо сохранён admission8; завершённые
+R6/R7 и OpenAPI-пилот остаются со своими frozen4 и прежними deadline.
+Новая настройка `spec.stageTimeoutSeconds: 3600` задаёт час на каждую попытку
+Stage от admission, включая retry/resume. При пропуске действует Server default
+30 минут. Summary continuation дополнительно применяет свой меньший cap;
+физические Worker requests остаются 15 минутами, cleanup/heartbeat независимы.
+[Доказательство на существующем демо](../../tasks/evidence/v500-020-workflow-timeout-demo-20261129.json):
+один естественно завершившийся Run, exact Workflow/Stage snapshot3600,
+3599450ms оставшегося invocation allowance при первом transport request,
+11 debug spans, обязательный опубликованный output,8068tokens и
+USD0.0012651275 complete. Это проверка передачи deadline, не час ожидания;
+точные границы/retry/resume/summary проверены с injected clock и PostgreSQL.
+Server/UI source3ac45fb51455 включает main3fdc, Runtime source9d сохранён.
+Позднее замеченный main debd29ea9 с отдельной незавершённой V497-005 в этот
+срез не включён. Модель и schema4 сохранены.
+
 ## Source-backed OpenAPI pilot: все10 исходов
 
 На одном фиксированном FastAPI source fixture выполнены пять повторов на

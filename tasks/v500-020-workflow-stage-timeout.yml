@@ -93,7 +93,7 @@ tests:
     covers: [A1]
   - command: make lint
     covers: [A1, A2]
-  - command: Existing-demo new-identity snapshot and dispatch verification
+  - command: /Users/ruslan/src/contractor/.local/demo/runtime-current/.venv/bin/python /Users/ruslan/src/contractor/.local/eval-context-demo-r7-20261128/workflow_timeout_smoke.py
     covers: [A3]
 
 progress:
@@ -117,3 +117,18 @@ progress:
     debd29ea9 after this slice began; it adds V497-005 source-check work whose
     acceptance is still assigned/in_progress. It is not silently included in
     this tested slice; exact delivery/demo component pins will be recorded.
+
+  live_verification: >-
+    Existing demo now serves Server3ac45fb51455/UI0.11.53 and unchanged Runtime9d,
+    schema4, globalPlannerTimeout30m, physicalWorker900s, admission8. New immutable
+    eval-stage-timeout@1 snapshot and its derived persisted Stage both select3600.
+    Natural Runbaad0bfb succeeded/released with required output; first transport
+    observed3599450ms invocation allowance and900000ms physical request timeout.
+    All11spans delivered with same-trace correlation,299safe metadata events,
+    complete source window and successful trace flush;8068tokens/4modelcalls,
+    USD0.0012651275 complete. Four ordinary debug Runtime owners/16slots idle.
+    Initial unpublished smoke draft used invalid author strategy none; strict
+    config lock rejected it before publication/startup. Correct template@1 with
+    no template summarizer was then locked/validated; no existing identity was
+    rewritten. This is configuration preparation history, not a model rerun.
+  live_evidence: tasks/evidence/v500-020-workflow-timeout-demo-20261129.json
