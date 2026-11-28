@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: V497-015
+title: Bound the expanded findings process gate with a sufficient aggregate budget
+milestone: finding-validation-retest-2026-11
+epic: quality
+kind: chore
+introduced_by: V497-005
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python]
+goal: Execute every mandatory findings process root after adding two complete source-check lifecycles to the existing gate.
+context:
+  authority: User request 2026-11-29 authorizes V497 acceptance and necessary compact gate repairs.
+  finding: >-
+    scripts/test-findings-e2e.py retains its 15-minute aggregate Go timeout
+    after V497-005 adds two multi-Run source roots. The full actual run reaches
+    900 seconds during TestFindingsCollectionsRetainOrdinaryAndAuditReceipts
+    after both source roots and all preceding cases pass. No assertion fails
+    before the aggregate alarm interrupts remaining mandatory roots.
+  decision: Give the existing 21-root process selection a 25-minute aggregate ceiling. Each findings harness retains its independent four-minute deadline, and all required-case and skip validation remains in force. No new runner or retries.
+  siblings: Consolidated release process shards already have their own bounded aggregate budgets and unchanged mandatory root selection.
+scope:
+  in: [Raise the existing direct findings runner aggregate budget and execute the entire required selection.]
+  out: [Per-case deadlines, assertions, mandatory case selection, skipped coverage or production behavior.]
+acceptance_criteria:
+  - id: A1
+    text: The full findings gate completes every mandatory Python and Go case, including both source lifecycles, without selected skips or failing attempts.
+  - id: A2
+    text: Lint passes; the gate remains bounded and rejects absent or skipped required cases.
+tests:
+  - command: make test-findings-e2e
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]

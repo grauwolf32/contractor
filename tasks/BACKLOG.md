@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-76 open tasks: 20 in progress, 43 pending, 13 deferred. 1777 finished: 1758 completed, 19 archived.
+77 open tasks: 21 in progress, 43 pending, 13 deferred. 1777 finished: 1758 completed, 19 archived.
 
 ## In progress
 
@@ -30,6 +30,7 @@ the epics are in [epics.yml](epics.yml).
 | [V497-012](v497-012-source-discovery-admission.yml) | findings | defect | P1 | Admit retests of retained original source discovery |
 | [V497-013](v497-013-ui-stack-http-proof.yml) | ui | chore | P1 | Compare controlled HTTP proof as JSON in the existing UI-stack fixture |
 | [V497-014](v497-014-external-eval-report-fixture.yml) | evals | chore | P2 | Remove the obsolete missing-report assumption from raw Eval evidence |
+| [V497-015](v497-015-findings-gate-budget.yml) | quality | chore | P1 | Bound the expanded findings process gate with a sufficient aggregate budget |
 | [V503-002](v503-002-source-evidence-fixture-readers.yml) | quality | chore | P1 | Declare the shared source-evidence fixture readers |
 
 ## Pending
@@ -181,7 +182,7 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
-| Findings tools and collections (`findings`) | 8 | 27 | 21 | 17 | 39 |
+| Findings tools and collections (`findings`) | 8 | 27 | 21 | 17 | 40 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 79 |
 | Audits (`audits`) | 10 | 78 | 106 | 46 | 185 |
@@ -191,4 +192,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 55 | 16 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |
-| Quality, CI and process (`quality`) | 12 | 1 | 38 | 159 | 32 |
+| Quality, CI and process (`quality`) | 13 | 1 | 38 | 160 | 32 |
