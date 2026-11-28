@@ -16,7 +16,16 @@ export default function CodeEvidencePreview({
 }: {
   document: CodeEvidenceDocument;
 }) {
-  const { source, workspace } = document;
+  const source = document.source;
+  const trace = document.schema === "contractor.trace-finding-evidence.v1";
+  const workspace = trace
+    ? document.workspace
+    : {
+        ...source,
+        text: document.text,
+        snippetStartLine: source.startLine,
+        snippetEndLine: source.endLine,
+      };
   const highlighted = useMemo(
     () => highlightCode(workspace.text, workspace.file),
     [workspace.text, workspace.file],
@@ -29,7 +38,8 @@ export default function CodeEvidencePreview({
           <code>{workspace.file}</code>
         </strong>
         <span className="ui-caption">
-          {coordinates(workspace)} selected · saved workspace
+          {coordinates(workspace)} selected ·{" "}
+          {trace ? "saved workspace" : "pinned source archive"}
         </span>
       </header>
       <div className="code-evidence-origin">
@@ -45,8 +55,9 @@ export default function CodeEvidencePreview({
         label="Saved code"
       />
       <p className="ui-caption">
-        The saved workspace can include annotations. Original source coordinates
-        are shown separately.
+        {trace
+          ? "The saved workspace can include annotations. Original source coordinates are shown separately."
+          : "Saved code from the exact selected archive; this source revision does not identify a live deployment."}
       </p>
       <TechnicalDetails>
         <dl className="code-evidence-details">
@@ -56,14 +67,18 @@ export default function CodeEvidencePreview({
               {artifact.namespace}/{artifact.name}@{artifact.revision}
             </code>
           </dd>
-          <dt>Original file digest</dt>
-          <dd>
-            <code>{source.digest}</code>
-          </dd>
-          <dt>Workspace file digest</dt>
-          <dd>
-            <code>{workspace.digest}</code>
-          </dd>
+          {trace && (
+            <>
+              <dt>Original file digest</dt>
+              <dd>
+                <code>{document.source.digest}</code>
+              </dd>
+              <dt>Workspace file digest</dt>
+              <dd>
+                <code>{document.workspace.digest}</code>
+              </dd>
+            </>
+          )}
         </dl>
       </TechnicalDetails>
     </section>

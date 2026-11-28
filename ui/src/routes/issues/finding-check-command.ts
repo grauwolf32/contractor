@@ -18,6 +18,9 @@ import { runStatusQuery } from "../runs/status";
 import { checkHistoryKey } from "./finding-check-data";
 
 export interface FindingCheckSelection {
+  method?: "http" | "source";
+  source?: ExactArtifactRef;
+  baselineSource?: ExactArtifactRef;
   receiptId: string;
   title: string;
   assertion: string;
@@ -43,9 +46,8 @@ export function useFindingCheckLaunch(
     receiptId: string;
   }>();
   const keyring = useRef(new RunDraftKeyring());
-  const workflowName = selection?.baseline
-    ? "finding-http-retest"
-    : "finding-http-validation";
+  const sourceMethod = selection?.method === "source";
+  const workflowName = `finding-${sourceMethod ? "source" : "http"}-${selection?.baseline ? "retest" : "validation"}`;
   const project = useQuery({
     queryKey: queryKeys.projects.detail(projectId),
     queryFn: ({ signal }) => getProject(api, projectId, signal),
@@ -86,8 +88,8 @@ export function useFindingCheckLaunch(
     retry: false,
   });
   const context = {
-    target: project.data?.httpTarget?.url,
-    credential: project.data?.httpTarget?.credential,
+    target: sourceMethod ? undefined : project.data?.httpTarget?.url,
+    credential: sourceMethod ? undefined : project.data?.httpTarget?.credential,
     budget: policy.data?.body,
     executor: stage?.agents.validator?.template,
     worker,
@@ -193,7 +195,12 @@ export function useFindingCheckLaunch(
   function submit() {
     if (!selection || !finding) return;
     if (!armed.current) {
-      if (!context.target || !context.budget || !context.executor) return;
+      if (
+        (sourceMethod ? !selection.source : !context.target) ||
+        !context.budget ||
+        !context.executor
+      )
+        return;
       const request: CreateRunRequest = {
         workflow: `${workflowName}@1`,
         findingCheck: {
@@ -202,6 +209,9 @@ export function useFindingCheckLaunch(
           revision: selection.revision,
           assertion: selection.assertion,
           ...(selection.baseline ? { baseline: selection.baseline } : {}),
+          ...(sourceMethod && selection.source
+            ? { source: selection.source }
+            : {}),
         },
       };
       armed.current = {
@@ -215,6 +225,9 @@ export function useFindingCheckLaunch(
   }
   return {
     selection,
+    sourceMethod,
+    setSource: (source: ExactArtifactRef) =>
+      setSelection((old) => (old ? { ...old, source } : old)),
     configure,
     open,
     close: () => setOpen(false),

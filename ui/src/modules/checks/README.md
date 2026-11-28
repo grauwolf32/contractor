@@ -8,6 +8,8 @@ catalog. It contains no page components or router hooks.
 - `projection-refresh.ts`: reconcile dependent reads once intake changes or
   the owner settles; retain exact keys and cancel the previous read first.
 - `reports.ts`: the report's owner and report reads with their existing polling.
+- `materials.ts`: the existing bounded Project material inventory, shared by
+  check setup and Finding source selection with the same query/cache.
 - `research.ts`: exact Program, Task, hypothesis and material queries. Cursors,
   selected hypotheses and enablement are explicit inputs. Preserve 50-row page
   limits, malformed continuation rejection, request signals and terminal reads.

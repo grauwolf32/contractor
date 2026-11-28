@@ -2325,9 +2325,11 @@ independently mutable lifecycle or store.
 
 **FND-R246.** Public Project Run creation may select `findingCheck` with exactly
 `findingId`, the current numeric `revision`, `receiptId`, an assertion bounded
-by LIM-FND-61 and the optional exact `baseline` under FND-R249. Missing/foreign selection is ownership-not-found; a stale Finding
+by LIM-FND-61, the optional exact `baseline` under FND-R249, and the
+optional exact source archive under FND-R252. Missing/foreign selection is ownership-not-found; a stale Finding
 revision or changed target at admission conflicts. Explicit null, invalid shape,
-missing target, incompatible Workflow or user-supplied parameters/inputs is
+missing HTTP target for an HTTP check, incompatible Workflow or user-supplied
+parameters/inputs is
 `400 invalid_request`. Ordinary Run idempotency includes the complete selection:
 identical replay returns its original Run before resolving mutable catalog,
 Finding, credential or target state; changed content conflicts. Admission and
@@ -2409,3 +2411,65 @@ network failure cannot imply remediation. No aggregate verification verdict,
 analyst mutation, comparison store or independent check lifecycle is added.
 Existing Run replay, acknowledgement reconciliation, write fencing and
 Run/Project purge apply unchanged to both sides of the comparison.
+
+### Source validation and retest
+
+**FND-R252.** `findingCheck.source` selects one exact same-Project
+`application/zip` archive for source analysis; absence selects HTTP. Explicit
+null or inexact source selection is invalid. Source validation uses
+`finding-source-validation@1` with `source_findings_reviewer@2`; source retest
+uses `finding-source-retest@1` with `source_findings_reviewer@3`. Both are one
+isolated passthrough Worker with the same source-analysis tools, Skills, runtime
+and sandbox. The shared finding/context/result admission, Run idempotency,
+current Finding revision fence and immutable history remain the owners.
+Source checks require no HTTP target and pin no HTTP target credentials;
+caller parameters and ordinary input overrides remain forbidden. Server
+checks exact ownership, media type and combined input bounds before dispatch,
+then retains an ordinary frozen Project copy and forks it as `inputs/source`.
+Archive structural safety, extraction, CRC/content checks, code/language
+interpretation and source coordinates remain in the existing Runtime source
+adapter. Missing/foreign archive is 404; wrong media or exceeded input bounds is
+a permanent admission error. No fallback to a current version, repository or
+live target occurs.
+
+**FND-R253.** Source Workers examine a bounded entry point, relevant path and
+actual protection/root cause. Existing code-source capture retains the exact
+archive and inspected file/range/text; common evidence/results retain conditions
+and limitations. Supported/refuted source conclusions must select admitted
+evidence containing the current exact archive, not only historical grounds.
+Missing paths, unsupported interpretation or unestablished mapping produce
+scoped uncertainty or a technical error. Server does not parse provider-specific
+code proof. A source conclusion never invalidates historical HTTP evidence,
+proves a live deployment identity/redeployment, or changes analyst assessment.
+Deployment correspondence is unknown absent explicit evidence; supplied claims
+remain attributed. No network or code-execution tools belong to the shipped
+source profiles.
+
+**FND-R254.** Accepted source-check retest selects the same exact judgment
+acknowledgement as HTTP retest and verifies its retained source profile and
+archive. The supported pair is v2 to v3; repeated v3 needs the identical retained
+v3 template digest. Method compatibility, baseline/result/launch selection,
+prospective 256-reference/32 MiB input bounds, batched evidence reads and
+one-parent comparison reuse the existing path. A selected source baseline needs
+accepted evidence of its selected archive. Its old archive is retained separately
+from the explicitly chosen current archive; no ancestry scan or session replay
+is introduced.
+
+**FND-R255.** Original `source-findings-review@1` discovery by the isolated
+`source_findings_reviewer@1` Worker may be retested with the source retest profile.
+The exact selected source receipt's retained proposal is the explicit `baseline`,
+and its immutable title is the assertion. During ordinary intake, that concrete
+family retains a `source-discovery` history Artifact with the full resolved
+Workflow/AgentTemplate closure, trusted origin and exact proposal/evidence.
+The record is at most 1 MiB and shares the existing transaction and Project fence;
+if the closure cannot fit, the Finding remains publishable but discovery retest
+is unsupported. Admission requires this protected record, matching source archive,
+receipt/proposal/evidence and executor provenance. A ref/digest alone or a missing
+record cannot reconstruct an executor from current configuration or a deleted
+Run. Original source reading tools, Skills, runtime, response recovery and sandbox
+must match; discovery publication tools and terminal summarization are replaced
+by the explicitly bounded common result/evidence interface. The source method
+is unchanged. Original discovery is a historical claim, not a synthetic common
+checking conclusion. Its proposal/provenance and a new accepted source result
+form the explicit comparison, retained by ordinary Project bindings after Run
+purge. Reopen this narrowly supported family only for a concrete additional caller.

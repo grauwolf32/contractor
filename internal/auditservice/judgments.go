@@ -194,6 +194,7 @@ func normalizeJudgments(ctx context.Context, o *resultOwner, updates []auditcont
 	}
 	store, _ := o.artifacts.Scoped(o.scope)
 	allowed := map[string][]auditcontract.Material{}
+	sourceEvidence := map[string]bool{}
 	wanted := map[string]bool{}
 	for _, update := range updates {
 		if len(update.Conclusion.Evidence) > 0 {
@@ -245,12 +246,33 @@ func normalizeJudgments(ctx context.Context, o *resultOwner, updates []auditcont
 			}
 			identity = record.Origin.Finding.FindingID
 		}
+		if o.audit == nil && o.run.AuditCompletion.Finding.Source != nil {
+			current := o.run.AuditCompletion.Finding.Source
+			for _, source := range record.Sources {
+				if source.MediaType == "application/zip" && source.Ref.Revision != nil && *source.Ref.Revision == *current.Revision {
+					for _, admitted := range []auditcontract.Material{source, o.material(read.Ref, read.Payload)} {
+						key, _ := strictjson.Canonical(admitted)
+						sourceEvidence[string(key)] = true
+					}
+				}
+			}
+		}
 		allowed[identity] = append(allowed[identity], record.Sources...)
 		allowed[identity] = append(allowed[identity], o.material(read.Ref, read.Payload))
 	}
 	contextItems := []any{}
 	items := []auditcontract.Conclusion{}
 	for _, update := range updates {
+		if o.audit == nil && o.run.AuditCompletion.Finding.Source != nil && update.Conclusion.Verdict != nil && *update.Conclusion.Verdict != "inconclusive" {
+			selected := false
+			for _, material := range update.Conclusion.Evidence {
+				key, _ := strictjson.Canonical(material)
+				selected = selected || sourceEvidence[string(key)]
+			}
+			if !selected {
+				return auditcontract.ResultDocument{}, ErrInvalid
+			}
+		}
 		member := o.members[update.Conclusion.ItemKey]
 		evidence := []auditcontract.Material{}
 		seen := map[string]bool{}

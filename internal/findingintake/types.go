@@ -121,6 +121,7 @@ type AuditOrigin struct {
 }
 
 type Origin struct {
+	workflowSnapshot json.RawMessage
 	Operation        string                     `json:"operation,omitempty"`
 	Scan             *artifacts.ExecutionOrigin `json:"scan,omitempty"`
 	RunID            string                     `json:"runId"`

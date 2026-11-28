@@ -7993,7 +7993,7 @@ type CreateRunRequest struct {
 	// Artifacts Bind the Workflow's declared inputs. A single engagement-only typed input selects an exact network policy for this Run (RUN-R112 to RUN-R115), with credential authorization and immutable original-input pinning. The input name is defined by the Workflow.
 	Artifacts nullable.Nullable[map[string]ArtifactRef] `json:"artifacts,omitempty"`
 
-	// FindingCheck Project Run only. Select one existing Finding revision and retained source receipt for HTTP validation. With an exact baseline judgment acknowledgement, select finding-http-retest@1 to repeat that accepted check. Server prepares exact finding, baseline and context inputs and the target parameter from the selection and current Project target. Missing/foreign baseline is 404; an unsupported executor, changed assertion or exceeded input budget is 400. The selected Workflow must have one compatible HTTP completion Worker and fail on failed/interrupted execution. Parameters and artifacts must be empty; missing target or incompatible Workflow is 400 invalid_request, foreign/missing selection is 404 not_found and stale revision is 409 conflict. Same-key replay returns the original Run before mutable resolution.
+	// FindingCheck Project Run only. Select one existing Finding revision, retained source receipt and bounded assertion. Omit source for finding-http-validation@1 or supply an exact same-Project ZIP source for finding-source-validation@1. An exact baseline judgment acknowledgement selects the compatible HTTP/source retest profile; source retest may instead select the supported original source-discovery proposal with retained executor provenance. Server prepares exact finding, context, source and baseline inputs. HTTP alone pins the current Project target/credential; source analysis grants no live-target access and establishes no deployment identity. Parameters and artifacts must be empty. Missing/foreign material is 404 not_found; unsupported method/profile, changed assertion, wrong source media or exceeded input budget is 400 invalid_request; stale Finding or changed keyed payload is 409 conflict. Same-key replay returns the original Run before mutable selection is resolved.
 	FindingCheck *FindingCheck `json:"findingCheck,omitempty"`
 
 	// Labels Immutable ordinary key/value labels. cloud and local derive Runtime placement; an empty value selects the namespace and a non-empty value selects its provider/site child path. Other keys are descriptive.
@@ -9428,11 +9428,14 @@ type FindingCandidatesPageTargetBasis string
 type FindingCheck struct {
 	Assertion string `json:"assertion"`
 
-	// Baseline Exact same-Project accepted judgment history acknowledgement selected for HTTP retest; omission selects validation.
+	// Baseline Exact same-Project accepted judgment history acknowledgement selected for retest, or the selected supported source-discovery proposal when source is supplied. Omission selects validation.
 	Baseline  *AuditCommonExactRef  `json:"baseline,omitempty"`
 	FindingId AuditCommonResourceId `json:"findingId"`
 	ReceiptId AuditCommonResourceId `json:"receiptId"`
 	Revision  int                   `json:"revision"`
+
+	// Source Exact same-Project source ZIP selected for source validation or retest. Omission selects HTTP; no source revision establishes live deployment identity.
+	Source *AuditCommonExactRef `json:"source,omitempty"`
 }
 
 // FindingClaim defines model for FindingClaim.

@@ -12,6 +12,7 @@ const MaxFindingCheckAssertionBytes = 32 << 10
 // FindingCheck binds one assertion and immutable source to an ordinary Run.
 // Identity, source membership and revision authority are checked by the owner.
 type FindingCheck struct {
+	Source    *ArtifactRef `json:"source,omitempty"`
 	Baseline  *ArtifactRef `json:"baseline,omitempty"`
 	FindingID string       `json:"findingId"`
 	Revision  uint64       `json:"revision"`
@@ -20,6 +21,9 @@ type FindingCheck struct {
 }
 
 func (v FindingCheck) Validate() error {
+	if v.Source != nil && v.Source.ValidateExact() != nil {
+		return Invalidf("invalid exact Finding source archive")
+	}
 	if v.Baseline != nil && v.Baseline.ValidateExact() != nil {
 		return Invalidf("invalid Finding baseline")
 	}
@@ -44,6 +48,10 @@ func (v *FindingCheck) UnmarshalJSON(data []byte) error {
 }
 
 func (v FindingCheck) Clone() FindingCheck {
+	if v.Source != nil {
+		ref := v.Source.Clone()
+		v.Source = &ref
+	}
 	if v.Baseline != nil {
 		ref := v.Baseline.Clone()
 		v.Baseline = &ref

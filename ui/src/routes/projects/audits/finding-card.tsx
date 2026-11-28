@@ -184,22 +184,50 @@ function SourceDetail({
           }
         />
       )}
-      <Button
-        size="sm"
-        onClick={() =>
-          onCheck({
-            receiptId,
-            title: value.document.title,
-            assertion: value.document.title,
-            materials: [
-              ...(value.projectProposal ? [value.projectProposal.ref] : []),
-              ...(value.projectEvidence?.map((e) => e.ref) ?? []),
-            ],
-          })
-        }
-      >
-        Validate on target
-      </Button>
+      <div className="issues-check-actions">
+        {(["http", "source"] as const).map((method) => (
+          <Button
+            key={method}
+            size="sm"
+            onClick={() =>
+              onCheck({
+                method,
+                receiptId,
+                title: value.document.title,
+                assertion: value.document.title,
+                materials: [
+                  ...(value.projectProposal ? [value.projectProposal.ref] : []),
+                  ...(value.projectEvidence?.map((e) => e.ref) ?? []),
+                ],
+              })
+            }
+          >
+            {method === "http" ? "Validate on target" : "Validate in sources"}
+          </Button>
+        ))}
+        {value.projectProposal &&
+          value.origin.workflow.name === "source-findings-review" &&
+          value.origin.workflow.version === "1" && (
+            <Button
+              size="sm"
+              onClick={() =>
+                onCheck({
+                  method: "source",
+                  receiptId,
+                  title: value.document.title,
+                  assertion: value.document.title,
+                  baseline: value.projectProposal!.ref,
+                  materials: [
+                    value.projectProposal!.ref,
+                    ...(value.projectEvidence?.map((e) => e.ref) ?? []),
+                  ],
+                })
+              }
+            >
+              Retest source discovery
+            </Button>
+          )}
+      </div>
       <SourceEvidence source={value} />
       <SourceHistory
         projectId={projectId}

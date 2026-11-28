@@ -135,7 +135,7 @@ export async function exerciseFindingChecks(
     result.getByText("Reproduced under tested conditions", { exact: true }),
   ).toBeVisible();
   await result
-    .getByText("Read evidence and HTTP captures", { exact: true })
+    .getByText("Read evidence and captures", { exact: true })
     .first()
     .click();
   const captures = result.locator(".issues-evidence-file").filter({

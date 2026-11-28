@@ -1801,7 +1801,11 @@
         },
         "baseline": {
           "$ref": "#/$defs/ref",
-          "description": "Exact same-Project accepted judgment history acknowledgement selected for HTTP retest; omission selects validation."
+          "description": "Exact same-Project accepted judgment history acknowledgement selected for retest, or the selected supported source-discovery proposal when source is supplied. Omission selects validation."
+        },
+        "source": {
+          "$ref": "#/$defs/ref",
+          "description": "Exact same-Project source ZIP selected for source validation or retest. Omission selects HTTP; no source revision establishes live deployment identity."
         }
       }
     }

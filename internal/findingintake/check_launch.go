@@ -29,9 +29,10 @@ type checkLaunch struct {
 	RunID     string                               `json:"runId" strictjson:"required"`
 	Finding   contracts.FindingCheck               `json:"finding" strictjson:"required"`
 	Workflow  json.RawMessage                      `json:"workflow" strictjson:"required"`
-	Target    *runtimesettings.HTTPOriginTargetRef `json:"target" strictjson:"required"`
+	Target    *runtimesettings.HTTPOriginTargetRef `json:"target,omitempty"`
 	Proposal  *contracts.ExactArtifact             `json:"proposal" strictjson:"required"`
 	Evidence  []contracts.ExactArtifact            `json:"evidence" strictjson:"required"`
+	Source    *contracts.ExactArtifact             `json:"source,omitempty"`
 	Baseline  *contracts.ExactArtifact             `json:"baseline,omitempty"`
 }
 
@@ -42,7 +43,7 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 	if err != nil {
 		return nil, err
 	}
-	if check.Validate() != nil || run.PublicationMode != runstore.PublicationOrdinary || run.ProjectID == nil || run.ProjectHTTPTarget == nil || run.State != runstore.RunInitializing {
+	if check.Validate() != nil || run.PublicationMode != runstore.PublicationOrdinary || run.ProjectID == nil || check.Source == nil && run.ProjectHTTPTarget == nil || run.State != runstore.RunInitializing {
 		return nil, ErrInvalid
 	}
 	projectID := *run.ProjectID
@@ -54,7 +55,7 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 	if err != nil {
 		return nil, err
 	}
-	if !reflect.DeepEqual(project.HTTPTarget, run.ProjectHTTPTarget) {
+	if check.Source == nil && !reflect.DeepEqual(project.HTTPTarget, run.ProjectHTTPTarget) {
 		return nil, ErrConflict
 	}
 	if err = CheckSource(ctx, tx, storage, run.OwnerID, projectID, check); err != nil {
@@ -91,15 +92,44 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 		inputs[fmt.Sprintf("finding-evidence-%03d", i+1)] = source
 	}
 	var baseline *contracts.ExactArtifact
+	// Baseline matching sees only the original proposal/evidence, independently
+	// of the newly selected archive and any historical source version.
 	if check.Baseline != nil {
 		workflow, err := resolved.DecodeResolvedWorkflowSnapshot(run.WorkflowSnapshot)
 		if err != nil {
 			return nil, err
 		}
-		baseline, err = selectCheckBaseline(ctx, repository, check, projectID, workflow, inputs)
+		if check.Source != nil && check.Baseline.SameExact(receipt.ProjectProposal.Ref) {
+			baseline, err = selectDiscoveryBaseline(ctx, repository, check, projectID, workflow, receipt, inputs)
+		} else {
+			baseline, err = selectCheckBaseline(ctx, repository, check, projectID, workflow, inputs)
+		}
 		if err != nil {
 			return nil, err
 		}
+	}
+	var source *contracts.ExactArtifact
+	if check.Source != nil {
+		metadata, err := store.Metadata(ctx, *check.Source)
+		if err != nil {
+			return nil, err
+		}
+		var selectedBytes int64
+		for _, selected := range inputs {
+			selectedBytes += selected.SizeBytes
+		}
+		if metadata.MediaType != "application/zip" || len(inputs) >= MaxEvidenceRefs+1 || metadata.Size > auditdomain.MaximumExpandedBytes-selectedBytes {
+			return nil, ErrInvalid
+		}
+		scope, _ := artifacts.ProjectScope(projectID)
+		fork, err := artifacts.NewService(repository).Fork(ctx, artifacts.Fork{Source: scope, SourceRef: metadata.Ref, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: artifactpolicy.FindingMaterialsNamespace, Name: deterministicID("check-source", runID)}, Kind: artifacts.LineageInputFork, Frozen: true, Replay: true})
+		if err != nil {
+			return nil, err
+		}
+		selected := metadata.Exact()
+		selected.Ref = fork.TargetRef
+		source = &selected
+		inputs["source"] = selected
 	}
 	// Verify every input against exact metadata, including retained baseline evidence.
 	refs := make([]contracts.ArtifactRef, 0, len(inputs))
@@ -126,7 +156,7 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 	if baseline != nil {
 		kind = "retest"
 	}
-	data, err := strictjson.Canonical(checkLaunch{Schema: auditdomain.FindingSourceHistorySchema, Kind: kind, ReceiptID: check.ReceiptID, RunID: runID, Finding: check, Workflow: json.RawMessage(run.WorkflowSnapshot), Target: run.ProjectHTTPTarget, Proposal: receipt.ProjectProposal, Evidence: receipt.ProjectEvidence, Baseline: baseline})
+	data, err := strictjson.Canonical(checkLaunch{Schema: auditdomain.FindingSourceHistorySchema, Kind: kind, ReceiptID: check.ReceiptID, RunID: runID, Finding: check, Workflow: json.RawMessage(run.WorkflowSnapshot), Target: run.ProjectHTTPTarget, Proposal: receipt.ProjectProposal, Evidence: receipt.ProjectEvidence, Baseline: baseline, Source: source})
 	if err != nil {
 		return nil, err
 	}

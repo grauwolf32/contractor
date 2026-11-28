@@ -3,7 +3,7 @@ import { ErrorNotice } from "../../../app/error-notice";
 import { formatBytes } from "../../../app/format";
 import { schemaLimit } from "../../../api/contract";
 import { Button, Field, TechnicalDetails } from "../../../ui";
-import type { ProjectMaterials } from "./data";
+import type { ProjectMaterials } from "../../../modules/checks/materials";
 import type { WebScanDraft } from "./web-scan-state";
 
 export function WebScanSetup({

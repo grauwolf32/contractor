@@ -48,6 +48,9 @@ The current user-facing Workflow set is:
   `project-findings-review@1` discovers current Project findings and retains an explicit exact selection;
 - `audit-openapi-nuclei-scan@1` and `audit-openapi-sqlmap-scan@1` for the
   `openapi-nuclei-scan@1` and `openapi-sqlmap-scan@1` AuditProfiles;
+- `finding-http-validation@1` / `finding-http-retest@1` for explicit target checks
+  and `finding-source-validation@1` / `finding-source-retest@1` for explicit exact
+  source checks of one existing Finding, using common accepted evidence/results;
 - `project-facts-extract@1` for optional observation selection from an exact Memory snapshot, using one passthrough Worker and common fact;
 - `artifact-copy@1` as a deterministic Server copy over an exact source, without a Worker;
 - `podman-python-check@1` as the explicitly selected offline Podman execution fixture.

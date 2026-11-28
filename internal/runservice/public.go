@@ -108,7 +108,7 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 				if project.Lifecycle == projectstore.LifecycleDeleting {
 					return projectstore.ErrDeleting
 				}
-				if !hasEngagement {
+				if !hasEngagement && (normalized.FindingCheck == nil || normalized.FindingCheck.Source == nil) {
 					projectTarget = project.HTTPTarget.Clone()
 				}
 				if projectTarget != nil && projectTarget.Credential != nil {
@@ -126,14 +126,19 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 			}
 			parameters := clone.Map(normalized.Parameters)
 			if target != nil {
-				if projectTarget == nil {
-					return fmt.Errorf("%w: Finding validation requires a Project HTTP target", ErrInvalid)
+				if normalized.FindingCheck.Source == nil {
+					if projectTarget == nil {
+						return fmt.Errorf("%w: Finding HTTP validation requires a Project target", ErrInvalid)
+					}
+					parameters["target"] = projectTarget.URL
 				}
-				parameters["target"] = projectTarget.URL
 				inputs := contracts.CloneArtifactRefs(normalized.Inputs)
 				slots := []string{target.ContextSlot, "finding"}
 				if normalized.FindingCheck.Baseline != nil {
 					slots = append(slots, "baseline")
+				}
+				if normalized.FindingCheck.Source != nil {
+					slots = append(slots, "source")
 				}
 				for _, slot := range slots {
 					inputs[slot] = contracts.ArtifactRef{Namespace: "inputs", Name: slot}

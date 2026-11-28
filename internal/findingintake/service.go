@@ -363,6 +363,9 @@ SELECT count(*) FROM finding_proposal_receipts WHERE run_id = $1`, execution.Run
 		); err != nil {
 			return err
 		}
+		if err := retainSourceDiscovery(ctx, artifactService, *projectID, receiptID, origin, *projectProposal, projectEvidence); err != nil {
+			return err
+		}
 		if _, err := hookstore.NewFindingEventsTx(tx, s.storage).AdmitProjectFinding(ctx, *projectID, receiptID,
 			deterministicID("finding", receiptID)); err != nil {
 			return err
@@ -447,7 +450,8 @@ func verifyTrustedExecution(
 		return Origin{}, "", nil, ErrToolNotSelected
 	}
 	origin := Origin{
-		RunID: run.RunID, StageExecutionID: stage.StageExecutionID,
+		workflowSnapshot: run.WorkflowSnapshot,
+		RunID:            run.RunID, StageExecutionID: stage.StageExecutionID,
 		AllocationID: grant.AllocationID, LogicalAgentName: grant.LogicalAgentName,
 		Workflow: WorkflowOrigin{
 			Name: run.WorkflowName, Version: run.WorkflowVersion,

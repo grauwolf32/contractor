@@ -5,7 +5,7 @@ milestone: finding-source-validation-2026-11
 epic: findings
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V497-004]
 languages: [go, python, typescript, yaml, json, markdown]
 goal: >-
@@ -25,6 +25,10 @@ context:
     explicitly prioritizes sources -> target -> post-fix retest. This P2 follow-up
     and its source-only scope are agent proposals; it does not block V497-004 or
     claim that inverse validation has identical proof strength to HTTP reproduction.
+    User assignment 2026-11-28 explicitly starts this task on merged V497-001/002/003
+    code while V497-004 acceptance remains pending. This is the explicit
+    dependency exception, not completion of V497-004. The user requests code
+    only, no test execution, maximally compact implementation and progress commits.
     Later user instruction on the same date requires maximally compact changes,
     reuse/generalization of existing mechanisms and only necessary new code.
   reassessment:
@@ -41,10 +45,29 @@ context:
     - docs/spec/findings/findings.md#FND-R209
     - docs/spec/findings/findings.md#FND-R213
     - docs/spec/findings/findings.md#FND-R226
+    - docs/spec/findings/findings.md#FND-R252
+    - docs/spec/findings/findings.md#FND-R255
+    - docs/spec/ui/ui.md#UI-R251
     - docs/spec/audits/common-contract.md#ACT-R4
     - docs/spec/configuration/agent-templates.md#TPL-R10
     - docs/spec/tools/workspace.md
     - docs/spec/tools/code-analysis.md
+  implementation_boundary: >-
+    Source method is selected by one optional exact source archive in the existing
+    FindingCheck, without a parallel method registry. Mapping remains an attributed
+    claim or unknown in the assertion/accepted conditions and limitations, never a
+    Project/branch inference. Source tools retain code and archive; Server checks
+    normalized current-archive evidence identity, not code-provider formats.
+    Supported original discovery captures its full closure during ordinary intake
+    in a protected history Artifact; no live/deleted Run reconstruction or new table
+    is used. ZIP safety/extraction/CRC remains in the existing Runtime source
+    adapter with its selected limits; the unrelated Artifact preview limits are
+    not imposed on source admission. Source reading/Skills/runtime/sandbox stay
+    the same; common bounded results replace discovery publication and terminal
+    summarization. Missing or
+    oversized provenance explicitly makes original-discovery retest unsupported,
+    without rejecting the original Finding. These are implementation choices under
+    the assigned compactness/reuse direction; tests remain deferred by the user.
   boundary: >-
     Add one explicit supported source-analysis profile and its paired retest to
     the V497 shared launch/result/history path. Runtime source tools own archive
@@ -110,7 +133,7 @@ requirements:
       any additional abstraction and remove directly replaced duplicates.
 failure_outcomes:
   - operation: Select source inputs/profile and launch validation or retest
-    permanent: Missing/foreign archive or baseline returns ownership-not-found 404; stale/key mismatch uses existing 409/412; incompatible profile/language or oversized/corrupt archive fails with documented permanent input/capability errors before execution.
+    permanent: Missing/foreign archive or baseline returns ownership-not-found 404; stale/key mismatch uses existing 409/412; incompatible profile or oversized/wrong-media archive fails before dispatch; ZIP structural validation/extraction/CRC and unsupported interpretation remain existing Runtime source-tool errors or scoped limitations, without a new Server language/parser path.
     retryable: Existing bounded Artifact/storage retries ending in classified errors; no hidden latest-revision fallback.
     ambiguous: Replay the existing launch key and exact pinned content; never capture a newer source archive for an already accepted request.
     cancelled: Existing preparation/Worker owners join source decoding and reads before release; acknowledged evidence remains retained.
@@ -173,3 +196,39 @@ test_prerequisites:
   - Extend the existing findings/completion/browser-stack gates for source cases and affected source-language suites; no new feature-specific runner, fake storage or zero-test selectors.
   - Run all touched packages with one disposable database, use testdata catalogs/pseudo-Skills and keep configured models. Scripted Gateway acceptance is not live-model quality evidence.
   - Verify 390px/light/dark/black UI, keep optional heavy I/O opt-in, save logs and report actual final coverage/skips. Drop owned database and remove owned test resources after pools/processes stop.
+
+progress:
+  branch: codex/v497-source-validation
+  implementation: Written; source-specific regression coverage and acceptance remain unverified at the user's request.
+  implementation_commit_candidate: 1fb2be685e9f7e288e452c4d3dc89a61c2ce9d92
+  completed_code:
+    - One optional exact findingCheck.source extends the shared Go/public/Runtime/UI contract and shared wire fixtures; no independent method registry, endpoint, entity, migration or receipt store.
+    - Source validation and retest use new immutable source_findings_reviewer v2/v3 profiles with the existing source-analysis tools, common result assembly and current-archive evidence admission; HTTP target credentials are not selected.
+    - Existing frozen Artifact forks retain current/baseline archives and common launch/result/evidence history; normal Run idempotency, revision fencing and purge remain the owners.
+    - Supported original source discovery retains its full resolved executor during ordinary intake in the protected history Artifact. Retest requires that exact provenance and retained original archive; missing or oversized provenance is explicitly unsupported, without rejecting the original Finding or reconstructing its Run.
+    - Finding actions, exact source-version selection, method-specific conclusions and one-parent comparisons reuse MaterialChooser, the shared check inventory, existing version cursor pages, Run status and lazy exact history reads.
+    - The existing code-evidence parser and preview also render pinned archive file/range/text proof using the existing source renderer; no additional source engine or Server code-proof interpretation was introduced.
+  static_checks:
+    - go build -o /tmp/contractor-v497-005 ./cmd/contractor passed with Go 1.26.
+    - pnpm run typecheck passed for application and browser scenario compilation; ESLint passed on all changed TypeScript/TSX files.
+    - pnpm run build passed; Vite reported its greater-than-500-kB chunk warning.
+    - contractor server config validate --root ./configs --require-catalog-lock passed; immutable catalog identities and lock were extended without rewriting existing entries.
+    - Shared schema and both public clients were regenerated through their owning generators. Changed files were formatted; git diff --check passed.
+    - 'python3 scripts/check_spec.py fails on the pre-existing duplicate UI-R248 in docs/spec/ui/ui.md, confirmed in base main 92e15b91649b8bdbff9eea52ffae6ea596000e23; this task introduces UI-R250 and does not renumber existing requirements.'
+  verification: >-
+    No unit, wire, browser, process, database, live-model or acceptance tests were
+    executed. Shared source contract fixtures and the existing disclosure selector
+    were updated, but source-specific regression/real-component scenarios and
+    every command in tests remain outstanding under the no-tests instruction.
+    Keep this task in_progress until acceptance succeeds. No owned database,
+    target service or live Run was created.
+  landing: >-
+    User request 2026-11-28 integrates codex/v497-source-validation
+    (67e2ce2731ce8e67524c782a046a563698bc7439) into current main through a
+    two-parent merge, with tests explicitly deferred. The shared backlog is
+    regenerated; source UI requirements receive the next free UI-R251 because
+    main already assigned UI-R250 to Finding HTTP checks, and the integrated
+    UI version is 0.11.53. Main's requirement-identity repair also removes the
+    old UI-R248 duplicate reported above. V497-005 stays in_progress; this
+    integration is not acceptance or deployment. The primary checkout's
+    unrelated working files and staged changes are preserved.

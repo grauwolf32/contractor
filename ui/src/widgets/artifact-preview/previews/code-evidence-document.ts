@@ -13,7 +13,7 @@ interface Location {
   endLine: number;
   digest: string;
 }
-export interface CodeEvidenceDocument {
+interface TraceCodeEvidenceDocument {
   schema: "contractor.trace-finding-evidence.v1";
   source: Location & {
     artifact: { namespace: string; name: string; revision: string };
@@ -24,6 +24,40 @@ export interface CodeEvidenceDocument {
     text: string;
   };
   requestDigest: string;
+}
+
+interface ArchiveCodeEvidenceDocument {
+  schema: "contractor.code-evidence.v1";
+  source: Omit<Location, "digest"> & {
+    artifact: { namespace: string; name: string; revision: string };
+  };
+  text: string;
+  origin: "pinned-source";
+  selectionDigest: string;
+}
+export type CodeEvidenceDocument =
+  TraceCodeEvidenceDocument | ArchiveCodeEvidenceDocument;
+
+function exactArtifact(value: unknown): boolean {
+  return (
+    object(value) &&
+    keys(value, ["namespace", "name", "revision"]) &&
+    typeof value.namespace === "string" &&
+    ARTIFACT_NAME_PATTERN.test(value.namespace) &&
+    typeof value.name === "string" &&
+    ARTIFACT_NAME_PATTERN.test(value.name) &&
+    typeof value.revision === "string" &&
+    ARTIFACT_REVISION_PATTERN.test(value.revision)
+  );
+}
+function snippet(text: unknown, start: number, end: number): boolean {
+  return (
+    end >= start &&
+    end - start < 400 &&
+    typeof text === "string" &&
+    new TextEncoder().encode(text).length <= 128 * 1024 &&
+    sourceLines(text, 400)?.length === end - start + 1
+  );
 }
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -60,6 +94,36 @@ export function parseCodeEvidence(
   try {
     const value: unknown = JSON.parse(source);
     if (
+      parseDocument(source, { uniqueKeys: true, prettyErrors: false }).errors
+        .length
+    )
+      return undefined;
+    if (object(value) && value.schema === "contractor.code-evidence.v1") {
+      const selected = value.source;
+      if (
+        !keys(value, [
+          "schema",
+          "source",
+          "text",
+          "origin",
+          "selectionDigest",
+        ]) ||
+        value.origin !== "pinned-source" ||
+        typeof value.selectionDigest !== "string" ||
+        !DIGEST.test(value.selectionDigest) ||
+        !object(selected) ||
+        !keys(selected, ["artifact", "file", "startLine", "endLine"]) ||
+        !exactArtifact(selected.artifact) ||
+        typeof selected.file !== "string" ||
+        !selected.file ||
+        !line(selected.startLine) ||
+        !line(selected.endLine) ||
+        !snippet(value.text, selected.startLine, selected.endLine)
+      )
+        return undefined;
+      return value as unknown as ArchiveCodeEvidenceDocument;
+    }
+    if (
       !object(value) ||
       !keys(value, ["schema", "source", "workspace", "requestDigest"]) ||
       value.schema !== "contractor.trace-finding-evidence.v1" ||
@@ -85,33 +149,18 @@ export function parseCodeEvidence(
     )
       return undefined;
     const artifact = original.artifact;
-    if (
-      !object(artifact) ||
-      !keys(artifact, ["namespace", "name", "revision"]) ||
-      typeof artifact.namespace !== "string" ||
-      !ARTIFACT_NAME_PATTERN.test(artifact.namespace) ||
-      typeof artifact.name !== "string" ||
-      !ARTIFACT_NAME_PATTERN.test(artifact.name) ||
-      typeof artifact.revision !== "string" ||
-      !ARTIFACT_REVISION_PATTERN.test(artifact.revision)
-    )
-      return undefined;
+    if (!exactArtifact(artifact)) return undefined;
     // LIM-FND-55: present only a complete bounded snippet with coherent saved coordinates.
     if (
       !line(workspace.snippetStartLine) ||
       !line(workspace.snippetEndLine) ||
       workspace.snippetStartLine > workspace.startLine ||
       workspace.endLine > workspace.snippetEndLine ||
-      workspace.snippetEndLine - workspace.snippetStartLine >= 400 ||
-      typeof workspace.text !== "string" ||
-      new TextEncoder().encode(workspace.text).length > 128 * 1024 ||
-      sourceLines(workspace.text, 400)?.length !==
-        workspace.snippetEndLine - workspace.snippetStartLine + 1
-    )
-      return undefined;
-    if (
-      parseDocument(source, { uniqueKeys: true, prettyErrors: false }).errors
-        .length
+      !snippet(
+        workspace.text,
+        workspace.snippetStartLine,
+        workspace.snippetEndLine,
+      )
     )
       return undefined;
     return value as unknown as CodeEvidenceDocument;

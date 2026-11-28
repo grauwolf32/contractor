@@ -16,7 +16,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
 
-// A concrete public caller of the existing completion resolver: one HTTP
+// A concrete public caller of the existing completion resolver: one method
 // Worker, fixed generated inputs and no automatic repetition of target work.
 func findingCompletionTarget(w resolved.ResolvedWorkflow, p PublicCreateParams) (*auditprofile.WorkerCompletionTarget, error) {
 	selected := false
@@ -28,46 +28,56 @@ func findingCompletionTarget(w resolved.ResolvedWorkflow, p PublicCreateParams) 
 	if p.FindingCheck == nil && !selected {
 		return nil, nil
 	}
-	inputs := 2
-	if p.FindingCheck != nil && p.FindingCheck.Baseline != nil {
-		inputs++
+	if p.FindingCheck == nil || len(w.Stages) != 1 || len(p.Parameters) != 0 || len(p.Inputs) != 0 {
+		return nil, fmt.Errorf("%w: Finding check requires its selection and one compatible Worker", ErrInvalid)
 	}
-	if p.FindingCheck == nil || len(w.Stages) != 1 || len(w.Inputs) != inputs || len(w.Parameters) != 1 || !w.Parameters["target"].Required || len(p.Parameters) != 0 || len(p.Inputs) != 0 {
-		return nil, fmt.Errorf("%w: Finding validation requires its selection and compatible single HTTP Workflow", ErrInvalid)
-	}
+	source := p.FindingCheck.Source != nil
 	slots := []string{"context", "finding"}
-	if inputs == 3 {
+	if p.FindingCheck.Baseline != nil {
 		slots = append(slots, "baseline")
 	}
-	for _, name := range slots {
-		slot, found := w.Inputs[name]
-		if !found || !slot.Required || slot.MaterialSet || slot.SourceScope == "user" || !slot.AcceptsInputMediaType("application/json") {
-			return nil, ErrInvalid
-		}
+	if source {
+		slots = append(slots, "source")
 	}
-	stage := w.Stages[w.EntryStage]
-	if inputs == 3 {
-		baseline := stage.Context.Artifacts["baseline"]
-		if !baseline.Required || baseline.Namespace != "inputs" || baseline.Name != "baseline" {
-			return nil, ErrInvalid
-		}
-	}
-	findingInput, hasFinding := stage.Context.Artifacts["finding"]
-	if !hasFinding || !findingInput.Required || findingInput.Namespace != "inputs" || findingInput.Name != "finding" || stage.On.Succeeded.Kind != resolved.TransitionSucceed || stage.On.Failed.Kind != resolved.TransitionFail || stage.On.Interrupted.Kind != resolved.TransitionFail {
+	if len(w.Inputs) != len(slots) || source && len(w.Parameters) != 0 || !source && (len(w.Parameters) != 1 || !w.Parameters["target"].Required) {
 		return nil, ErrInvalid
 	}
-	http := false
-	for _, agent := range stage.Agents {
-		for _, selection := range agent.Template.Toolsets {
-			if slices.Contains(selection.Tools, "finding") {
+	stage := w.Stages[w.EntryStage]
+	for _, name := range slots {
+		slot, found := w.Inputs[name]
+		media := "application/json"
+		if name == "source" {
+			media = "application/zip"
+		}
+		if !found || !slot.Required || slot.MaterialSet || slot.SourceScope == "user" || !slot.AcceptsInputMediaType(media) {
+			return nil, ErrInvalid
+		}
+		if name != "context" {
+			binding := stage.Context.Artifacts[name]
+			if !binding.Required || binding.Namespace != "inputs" || binding.Name != name {
 				return nil, ErrInvalid
 			}
-			http = http || selection.Ref.ToolsetID == "http-tools" && selection.Ref.Version == "1" && slices.Contains(selection.Tools, "http_request")
+		}
+	}
+	if stage.Session != contracts.WorkerSessionIsolated || stage.On.Succeeded.Kind != resolved.TransitionSucceed || stage.On.Failed.Kind != resolved.TransitionFail || stage.On.Interrupted.Kind != resolved.TransitionFail {
+		return nil, ErrInvalid
+	}
+	method := false
+	for _, agent := range stage.Agents {
+		for _, selection := range agent.Template.Toolsets {
+			if slices.Contains(selection.Tools, "finding") || source && selection.Ref.ToolsetID == "http-tools" {
+				return nil, ErrInvalid
+			}
+			if source {
+				method = method || selection.Ref.ToolsetID == "source-analysis" && selection.Ref.Version == "1" && slices.Contains(selection.Tools, "open_source_archive") && slices.Contains(selection.Tools, "read_source")
+			} else {
+				method = method || selection.Ref.ToolsetID == "http-tools" && selection.Ref.Version == "1" && slices.Contains(selection.Tools, "http_request")
+			}
 		}
 	}
 	binding := auditcontract.ProgramWorkflow{Inputs: map[string]auditcontract.InputMapping{"context": {Source: "task-context"}}, Outputs: map[string]string{"result": "result"}}
 	target, err := auditprofile.ResolveCompletionTarget(w, binding)
-	if err != nil || target == nil || !http {
+	if err != nil || target == nil || !method {
 		return nil, fmt.Errorf("%w: incompatible Finding validation completion", ErrInvalid)
 	}
 	return target, nil
