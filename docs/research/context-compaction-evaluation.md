@@ -69,6 +69,14 @@ Stage deadline — 1800s, member — 1200s; recovery ожидание и joined 
 события перед fencing, сохраняя timeout/join semantics. В R7 внешний member
 budget должен покрывать Stage deadline и cleanup.
 
+[Дополнительный read-only разбор Gateway](../../tasks/evidence/v417-010-r6-gateway-forensics-20261128.json)
+нашёл 311 terminal requests за соответствующее окно: все успешны, максимальная
+длительность97.236s, параллельный Gateway обслуживал запросы. Но Run/trace ID не
+связывается с этими rows; единственный временной кандидат86.308s остаётся
+**неатрибутированным**. Terminal-only журнал не исключает pending call без
+завершённой записи. Исторического20-минутного heartbeat/recovery timeline после
+release нет. Эти данные не устанавливают точный ожидающий owner.
+
 После release восстановлены ordinary entrypoints всех четырёх существующих
 Runtime; очередь открыта, allocations0, агенты idle. Данные Projects/Evals,
 модель, collector и Phoenix сохранены. Промежуточные выводы не обосновывают смену
