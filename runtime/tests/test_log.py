@@ -116,3 +116,54 @@ def test_capability_probe_logs_render_their_structured_fields(
     assert event["capabilityKind"] == "runtime"
     assert event["probeOutcome"] == "unavailable"
     assert event["durationMs"] == 7
+
+
+def test_lifecycle_fields_survive_formatter_but_reject_unsafe_shapes() -> None:
+    event = _format(
+        allocationId="allocation-1",
+        runId="run-1",
+        stageExecutionId="stage-1",
+        invocationId="worker-1",
+        callId="a" * 32,
+        traceId="b" * 32,
+        phase="transport_headers",
+        outcome="started",
+        remainingMs=900000,
+        ownedTaskFrames="llm.client.complete>llm.client._complete_transport",
+        snapshotTruncated=True,
+    )
+    assert event["runId"] == "run-1" and event["remainingMs"] == 900000
+    assert event["traceId"] == "b" * 32 and event["phase"] == "transport_headers"
+    unsafe = _format(
+        runId="https://private.example/token",
+        allocationId=SecretStr("secret"),
+        phase={"secret": "secret"},
+        outcome="raw response with a secret",
+        remainingMs=-1,
+        attempt=True,
+        durationMs=1 << 80,
+        instanceId="private/url",
+        ownedTaskFrames="/private/source.py:secret",
+        traceId="x" * 32,
+        flushSettled={"secret": True},
+    )
+    assert set(unsafe) == {"timestamp", "level", "logger", "message"}
+
+
+def test_runtime_debug_does_not_enable_unreviewed_sdk_payload_logs(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    root = logging.getLogger()
+    original_handlers, original_level = list(root.handlers), root.level
+    try:
+        configure_logging("debug")
+        logging.getLogger("google_adk.google.adk.runners").debug("unreviewed-SDK-prompt-canary")
+        logging.getLogger("other_dependency").info("https://private.example/token-canary")
+        logging.getLogger("contractor_runtime.core.diagnostics").debug("safe phase marker")
+        logging.getLogger("other_dependency").warning("safe dependency warning")
+        rendered = capsys.readouterr().err
+        assert "prompt-canary" not in rendered and "token-canary" not in rendered
+        assert "safe phase marker" in rendered and "safe dependency warning" in rendered
+    finally:
+        root.handlers[:] = original_handlers
+        root.setLevel(original_level)

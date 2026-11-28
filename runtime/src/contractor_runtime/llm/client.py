@@ -22,6 +22,7 @@ from contractor_runtime.contracts.settings import (
     default_gateway_failure_signatures,
 )
 from contractor_runtime.core.async_tasks import join_owned_task
+from contractor_runtime.core.diagnostics import bind_correlation, correlation_fields, event, phase
 from contractor_runtime.http_body import BOUNDED_ACCEPT_ENCODING, BodyTooLarge, read_limited_body
 from contractor_runtime.llm.errors import GatewayFailure, classify_response
 from contractor_runtime.llm.recovery import (
@@ -112,11 +113,12 @@ class GatewayClientHandle:
     async def complete(self, payload: dict[str, Any]) -> Any:
         """Return one response after a bounded series of physical attempts."""
 
-        if self.recovery is not None:
-            return await self._complete_with_recovery(payload)
-        return await self._complete_transport(
-            payload, self.max_retries, self.request_timeout_seconds
-        )
+        with bind_correlation(callId=correlation_fields().get("callId") or uuid.uuid4().hex):
+            if self.recovery is not None:
+                return await self._complete_with_recovery(payload)
+            return await self._complete_transport(
+                payload, self.max_retries, self.request_timeout_seconds
+            )
 
     async def _complete_transport(self, payload, max_retries, request_timeout_seconds):
         for attempt in range(max_retries + 1):
@@ -144,8 +146,14 @@ class GatewayClientHandle:
             retry_after: float | None = None
             body = b""
             try:
-                response = await client.send(request, stream=True)
-                body = await read_limited_body(response, MAX_GATEWAY_RESPONSE_BYTES)
+                with phase(
+                    "transport_headers",
+                    attempt=attempt + 1,
+                    requestTimeoutMs=int(request_timeout_seconds * 1000),
+                ):
+                    response = await client.send(request, stream=True)
+                with phase("transport_body", attempt=attempt + 1):
+                    body = await read_limited_body(response, MAX_GATEWAY_RESPONSE_BYTES)
             except (BodyTooLarge, httpx.DecodingError):
                 error = GatewayRequestError("InvalidGatewayResponse", retryable=False)
                 should_retry = False
@@ -181,23 +189,25 @@ class GatewayClientHandle:
                         pass
                     elif response.is_success:
                         try:
-                            return await to_thread_until_done(
-                                strict_json_loads, body, name="gateway-response-json"
-                            )
+                            with phase("response_decode", attempt=attempt + 1):
+                                return await to_thread_until_done(
+                                    strict_json_loads, body, name="gateway-response-json"
+                                )
                         except (ValueError, RecursionError):
                             error = GatewayRequestError(
                                 "InvalidGatewayResponse", retryable=False, response_received=True
                             )
                         should_retry = False
                     else:
-                        failure = await to_thread_until_done(
-                            _classify_error_response,
-                            body,
-                            response.status_code,
-                            response.headers.get("x-should-retry"),
-                            self.failure_signatures,
-                            name="gateway-error-json",
-                        )
+                        with phase("response_decode", attempt=attempt + 1):
+                            failure = await to_thread_until_done(
+                                _classify_error_response,
+                                body,
+                                response.status_code,
+                                response.headers.get("x-should-retry"),
+                                self.failure_signatures,
+                                name="gateway-error-json",
+                            )
                         error = _status_error(response, failure)
                         retry_after = _retry_after_seconds(response.headers)
                         should_retry = _should_retry(response, retry_after, failure)
@@ -213,11 +223,20 @@ class GatewayClientHandle:
             del request, response, body
             if error is None:
                 raise RuntimeError("LLM gateway attempt produced no response")
+            event(
+                "transport_attempt",
+                "failed",
+                attempt=attempt + 1,
+                errorCode=error.failure.code
+                if error.failure is not None
+                else "gateway_request_failed",
+            )
             if not should_retry or attempt >= max_retries:
                 # Outside the except suite so a provider exception cannot keep
                 # credentials or response data alive through __context__.
                 raise error from None
-            await sleep(_retry_delay(attempt, retry_after))
+            with phase("transport_retry_wait", attempt=attempt + 1):
+                await sleep(_retry_delay(attempt, retry_after))
         raise RuntimeError("LLM gateway retry limit is invalid")
 
     async def _observe_cost(self, payload, response, body) -> None:
@@ -229,7 +248,7 @@ class GatewayClientHandle:
             if response is not None and name in response.headers
         }
         # Accounting must never fail or retry an inference request.
-        with contextlib.suppress(Exception):
+        with contextlib.suppress(Exception), phase("cost_observation"):
             await to_thread_until_done(
                 self.cost_observer,
                 str(payload.get("model", "")),
@@ -245,11 +264,15 @@ class GatewayClientHandle:
             raise RuntimeError("model recovery requires an authority client")
         model = payload["model"]
         request_id = uuid.uuid4().hex
+        attempt = 0
         try:
             while True:
-                decision = await recovery.update(model, request_id, "acquire")
+                attempt += 1
+                with phase("recovery_acquire", recoveryPoll=attempt, recoveryId=request_id):
+                    decision = await recovery.update(model, request_id, "acquire")
                 if not decision.allowed:
-                    await sleep(decision.retry_after_seconds)
+                    with phase("recovery_wait", recoveryPoll=attempt, recoveryId=request_id):
+                        await sleep(decision.retry_after_seconds)
                     continue
                 # A grant exists from here until its update is delivered.
                 # Cancellation or an unexpected failure anywhere in between,
@@ -261,16 +284,35 @@ class GatewayClientHandle:
                 error = None
                 try:
                     try:
-                        async with asyncio.timeout(self.request_timeout_seconds):
-                            result = await self._complete_transport(
-                                payload, 0, self.request_timeout_seconds
-                            )
+                        with (
+                            bind_correlation(recoveryId=request_id),
+                            phase(
+                                "transport_attempt",
+                                recoveryPoll=attempt,
+                                recoveryId=request_id,
+                                deadline=asyncio.get_running_loop().time()
+                                + self.request_timeout_seconds,
+                                requestTimeoutMs=int(self.request_timeout_seconds * 1000),
+                            ),
+                        ):
+                            async with asyncio.timeout(self.request_timeout_seconds):
+                                result = await self._complete_transport(
+                                    payload, 0, self.request_timeout_seconds
+                                )
                     except GatewayRequestError as caught:
                         error = caught
                     except TimeoutError:
                         error = _abandoned_request_error()
                     terminal = _attempt_update(error)
-                    await recovery.update(model, request_id, *terminal)
+                    with phase("recovery_update", recoveryPoll=attempt, recoveryId=request_id):
+                        await recovery.update(model, request_id, *terminal)
+                        event(
+                            "recovery_update",
+                            terminal[0],
+                            recoveryPoll=attempt,
+                            recoveryId=request_id,
+                            errorCode=terminal[1],
+                        )
                 except RecoveryStoppedError:
                     raise
                 except (asyncio.CancelledError, Exception):
@@ -278,7 +320,8 @@ class GatewayClientHandle:
                         _release_probe(recovery, model, request_id, *_redelivery(terminal)),
                         name="gateway-probe-release",
                     )
-                    await join_owned_task(release)
+                    with phase("probe_release_join", recoveryPoll=attempt, recoveryId=request_id):
+                        await join_owned_task(release)
                     consume_task_exception(release)
                     raise
                 if error is None:
@@ -381,8 +424,9 @@ async def _release_probe(
     # Terminal updates are idempotent on the Server, so re-delivering one whose
     # first attempt may already have arrived is safe.
     try:
-        async with asyncio.timeout(RECOVERY_RELEASE_TIMEOUT_SECONDS):
-            await recovery.update(model, request_id, action, code, retry_after_seconds)
+        with phase("recovery_release", recoveryId=request_id):
+            async with asyncio.timeout(RECOVERY_RELEASE_TIMEOUT_SECONDS):
+                await recovery.update(model, request_id, action, code, retry_after_seconds)
     except Exception:
         # Best effort: transport loss, a stopped authority or the bound
         # expiring must not replace the error that abandoned the call.
@@ -435,10 +479,16 @@ async def _close_response(response: httpx.Response, *, interrupted_read: bool = 
     # HTTPX marks a response closed before awaiting the stream's close at EOF.
     # If cancellation interrupted that await, finish the underlying close too.
     close = response.stream.aclose if interrupted_read and response.is_closed else response.aclose
-    task = asyncio.create_task(close(), name="gateway-response-close")
-    if await join_owned_task(task):
-        consume_task_exception(task)
-        raise asyncio.CancelledError
+
+    async def close_owned() -> None:
+        with phase("response_close"):
+            await close()
+
+    task = asyncio.create_task(close_owned(), name="gateway-response-close")
+    with phase("response_close_join"):
+        if await join_owned_task(task):
+            consume_task_exception(task)
+            raise asyncio.CancelledError
     task.result()
 
 

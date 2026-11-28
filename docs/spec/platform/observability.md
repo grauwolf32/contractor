@@ -258,6 +258,33 @@ flowchart TD
     E -- "close" --> SD["Discard active batch and queued tail: shutdown"]
 ```
 
+### Runtime lifecycle journal
+
+**OBS-R130.** The Runtime local JSON journal records content-free lifecycle
+phases independently of OTLP. Its closed scalar projection links incarnation,
+allocation, Run, Stage, logical Worker, invocation, logical model call and the
+existing exporter trace identity when available. DEBUG starts and outcomes
+separate request assembly, recovery acquire/wait/update/release, transport
+headers/body, decode/adaptation, usage/cost observation, response close, owned
+joins, cancellation, cleanup and flush. `attempt` counts physical attempts
+within one transport series; `recoveryPoll` counts authority acquisitions and
+`recoveryId` is the existing probe identity. Integer `durationMs`, `remainingMs`,
+`invocationRemainingMs` and `requestTimeoutMs` expose effective bounds without
+changing them. Each scoped phase emits at most one slow WARNING after30seconds
+(LIM-OBS-29); cancellation and cleanup/fence failures remain WARN/ERROR without
+DEBUG. Runtime DEBUG never enables unreviewed SDK DEBUG/INFO payload dumps.
+
+**OBS-R131.** Before controlled fencing/exit, Runtime makes a best-effort bounded
+sample of registered pending operations (LIM-OBS-29). `snapshotTruncated` marks
+a capped sample; this does not certify unregistered process tasks or native/
+executor thread stacks. Emit only approved module/function names, never task
+names, repr, paths, locals/arguments, environment, URLs, payloads, credentials
+or raw exception messages. Diagnostic failures cannot block original fencing
+or exit. `flushSettled` reports joined cancellation settlement;
+`flushSucceeded` reports actual adapter flush metrics and stays absent without
+an observed attempt. Existing cancellation ownership, retries, deadlines and
+code70 fencing remain authoritative.
+
 ### Metadata labels in telemetry
 
 ```mermaid
@@ -1074,6 +1101,33 @@ allocation release (FAIL-OBS-7).
 
 **OBS-R101.** When no Planner telemetry is selected, no exporter, client
 or request is created.
+
+### Runtime lifecycle journal
+
+**OBS-R130.** The Runtime local JSON journal records content-free lifecycle
+phases independently of OTLP. Its closed scalar projection links incarnation,
+allocation, Run, Stage, logical Worker, invocation, logical model call and the
+existing exporter trace identity when available. DEBUG starts and outcomes
+separate request assembly, recovery acquire/wait/update/release, transport
+headers/body, decode/adaptation, usage/cost observation, response close, owned
+joins, cancellation, cleanup and flush. `attempt` counts physical attempts
+within one transport series; `recoveryPoll` counts authority acquisitions and
+`recoveryId` is the existing probe identity. Integer `durationMs`, `remainingMs`,
+`invocationRemainingMs` and `requestTimeoutMs` expose effective bounds without
+changing them. Each scoped phase emits at most one slow WARNING after30seconds
+(LIM-OBS-29); cancellation and cleanup/fence failures remain WARN/ERROR without
+DEBUG. Runtime DEBUG never enables unreviewed SDK DEBUG/INFO payload dumps.
+
+**OBS-R131.** Before controlled fencing/exit, Runtime makes a best-effort bounded
+sample of registered pending operations (LIM-OBS-29). `snapshotTruncated` marks
+a capped sample; this does not certify unregistered process tasks or native/
+executor thread stacks. Emit only approved module/function names, never task
+names, repr, paths, locals/arguments, environment, URLs, payloads, credentials
+or raw exception messages. Diagnostic failures cannot block original fencing
+or exit. `flushSettled` reports joined cancellation settlement;
+`flushSucceeded` reports actual adapter flush metrics and stays absent without
+an observed attempt. Existing cancellation ownership, retries, deadlines and
+code70 fencing remain authoritative.
 
 ### Metadata labels
 

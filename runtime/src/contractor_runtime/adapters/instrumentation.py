@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from typing import Protocol
 
@@ -60,3 +61,16 @@ def end_isolated_span(
         span.end(outcome=outcome, attributes=attributes)
     except Exception:
         return
+
+
+def diagnostic_trace_id(instrumentation: RuntimeInstrumentation | None) -> str | None:
+    """Read an optional content-free trace identity from its existing owner.
+
+    Other instrumentation implementations need not expose a trace identity.
+    A failing property cannot affect execution, and no object is stringified.
+    """
+    try:
+        value = getattr(instrumentation, "diagnostic_trace_id", None)
+    except Exception:
+        return None
+    return value if type(value) is str and re.fullmatch(r"[0-9a-f]{32}", value) else None

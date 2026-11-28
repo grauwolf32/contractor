@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable
 
+from contractor_runtime.core.diagnostics import event, phase
+
 
 async def join_owned_task(task: asyncio.Future[object]) -> bool:
     """Wait through repeated caller cancellation, returning whether interrupted.
@@ -15,11 +17,16 @@ async def join_owned_task(task: asyncio.Future[object]) -> bool:
     """
 
     interrupted = False
-    while not task.done():
-        try:
-            await asyncio.wait({task})
-        except asyncio.CancelledError:
-            interrupted = True
+    with phase("owned_task_join"):
+        while not task.done():
+            try:
+                await asyncio.wait({task})
+            except asyncio.CancelledError:
+                if not interrupted:
+                    # The child still owns work. Emit before waiting again, not
+                    # after the join, so a stuck settlement remains diagnosable.
+                    event("owned_task_join", "cancelled", level=30)
+                interrupted = True
     return interrupted
 
 
