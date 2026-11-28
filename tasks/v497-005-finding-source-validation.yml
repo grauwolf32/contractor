@@ -5,7 +5,7 @@ milestone: finding-source-validation-2026-11
 epic: findings
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V497-004]
 languages: [go, python, typescript, yaml, json, markdown]
 goal: >-
@@ -25,6 +25,10 @@ context:
     explicitly prioritizes sources -> target -> post-fix retest. This P2 follow-up
     and its source-only scope are agent proposals; it does not block V497-004 or
     claim that inverse validation has identical proof strength to HTTP reproduction.
+    User assignment 2026-11-28 explicitly starts this task on merged V497-001/002/003
+    code while V497-004 acceptance remains pending. This is the explicit
+    dependency exception, not completion of V497-004. The user requests code
+    only, no test execution, maximally compact implementation and progress commits.
     Later user instruction on the same date requires maximally compact changes,
     reuse/generalization of existing mechanisms and only necessary new code.
   reassessment:

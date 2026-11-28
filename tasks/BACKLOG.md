@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 12 in progress, 43 pending, 13 deferred. 1770 finished: 1751 completed, 19 archived.
+68 open tasks: 13 in progress, 42 pending, 13 deferred. 1770 finished: 1751 completed, 19 archived.
 
 ## In progress
 
@@ -23,6 +23,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
+| [V497-005](v497-005-finding-source-validation.yml) | findings | feature | P2 | Validate a target Finding in exact sources and retest a supported source check |
 
 ## Pending
 
@@ -62,7 +63,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V497-004](v497-004-finding-check-release.yml) | chore | P1 | V497-002, V497-003 | Accept the source-to-target validation and post-fix retest release |
-| [V497-005](v497-005-finding-source-validation.yml) | feature | P2 | V497-004 | Validate a target Finding in exact sources and retest a supported source check |
 
 ### Workflow catalog and document workflows (`workflows`)
 
