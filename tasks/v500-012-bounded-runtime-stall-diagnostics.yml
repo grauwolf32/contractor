@@ -1,0 +1,56 @@
+schema_version: '1.0'
+id: V500-012
+title: Preserve bounded correlated diagnostics before Runtime fencing
+milestone: runtime-telemetry-2026-10
+epic: operations
+kind: defect
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: One Run ID identifies the last unfinished model/recovery/cleanup phase and safe pending task frames even when OTLP cannot flush.
+context:
+  authority: >-
+    User decisions 2026-11-28, relayed by the explicitly authorized coordination
+    chat, assign all five reliability/usage/continuation/validation/late-format
+    improvements and specifically request better logging to identify stalls.
+    Existing demo only, debug, OpenRouter concurrency4, configured model unchanged.
+  finding: >-
+    R6 source-review/masking Run run-eval-59ed8dffa888fadd2423c81af061bad36f1edc84732f55f0209cbc3361b7954e
+    has one after-agent SDK record at17:41:44, no Worker report, and cleanup
+    worker TimeoutError at18:01:51 followed by code70 on cloudru2. A callback
+    record does not prove HTTP inference was sent. allocation/service.py logs
+    only phase/exception; log.py drops correlation extras. The exact blocked
+    owner cannot be determined from retained data.
+  history: The shallow baseline contains the existing logging/cleanup paths; an introducing task is not established.
+  specification:
+    - docs/spec/platform/observability.md
+    - docs/spec/execution/worker.md#WRK-R13
+    - docs/spec/execution/worker.md#WRK-R167
+    - docs/spec/execution/worker.md#WRK-R177
+  boundary: >-
+    Existing allocation, Worker, Gateway and owned-task owners emit bounded safe
+    lifecycle metadata. Local journal does not depend on OTLP success. Preserve
+    deadline, cancellation, joined cleanup and fail-closed fencing semantics;
+    never mask code70 to make a test pass. No watchdog service or new store.
+scope:
+  in:
+    - One reviewed scalar/correlation contract and JSON formatter projection.
+    - Model request assembly/recovery/transport/decode/usage/response-close/join phase starts and outcomes with effective deadline metadata.
+    - Cancellation/cleanup phase markers and bounded safe task/frame names before timeout/fencing.
+    - Deterministic hanging transport/recovery/response-close/owned-join and redaction tests, with injected timing.
+  out:
+    - Payloads, URLs, credentials, environment values, raw exception messages, locals/arguments and arbitrary task names.
+    - Suppressing fencing or inventing a root cause not established by evidence.
+acceptance_criteria:
+  - id: A1
+    text: A Run ID correlates Runtime/allocation/stage/invocation and bounded model/recovery/cleanup phases; start without finish plus effective deadlines identifies the waiting owner.
+  - id: A2
+    text: Ordinary WARN/ERROR retains safe pending-task/frame snapshots before fencing even if trace flush fails; reviewed formatter fields survive while payload/secret/oversize fields do not.
+  - id: A3
+    text: Focused deterministic cancellation/stall/redaction tests and full Runtime/lint gates pass. Existing demo debug smoke validates delivery before new quality samples; no separate stand or configured-model change.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
