@@ -5,7 +5,7 @@ milestone: finding-validation-retest-2026-11
 epic: findings
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V497-001, V497-002, V497-003]
 languages: [go, python, typescript, markdown]
 goal: >-
@@ -19,6 +19,9 @@ context:
     deployment or live-model quality and not authorization to execute live checks.
     Later user instruction on the same date requires maximally compact changes,
     reuse/generalization and only necessary new code; this gate checks that boundary.
+    User request2026-11-29 requires merge first, then test and close eligible
+    V497 tasks. Dependencies001/002/003 are now accepted; run the complete
+    integrated release gate on the verified compact common implementation.
   reassessment:
     baseline: d4b8c5112fef383a47ce3aae9abc1094e346c2e5
     verdict: Retain the release gate; extend current fixtures/runners rather than introduce another harness.
