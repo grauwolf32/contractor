@@ -6,7 +6,8 @@ epic: findings
 kind: defect
 introduced_by: V496-001
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: c56464f927693c6af43c60e150b3198268b00ca1
 depends_on: []
 languages: [go, sql]
 goal: Existing Finding links open after the HTTP evidence format change without archival copies or duplicate Artifact revisions.
@@ -16,6 +17,7 @@ context:
     demo so all 25 affected Findings open. The later explicit correction removes
     preservation of original documents as duplicates: normalize existing content
     and references in place, retain Finding identities, and do not archive old bytes.
+  verification: tasks/evidence/v502-001-demo-verification.json
   specification: docs/spec/platform/persistence.md#PER-R33
   finding: >-
     internal/auditdomain/finding_proposal_json.go:21 accepts http_exchanges while
