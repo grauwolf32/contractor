@@ -16,12 +16,15 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func scanProjectFinding(row pgx.Row) (auditstore.ProjectFinding, error) {
+var errStoredProjectFinding = errors.New("stored Project Finding is invalid")
+
+func scanProjectFinding(row pgx.Row, extra ...any) (auditstore.ProjectFinding, error) {
 	var value auditstore.ProjectFinding
 	var proposal []byte
-	err := row.Scan(&value.FindingID, &value.ProjectID, &value.FirstReceiptID, &proposal, &value.Title,
+	values := []any{&value.FindingID, &value.ProjectID, &value.FirstReceiptID, &proposal, &value.Title,
 		&value.State, &value.AnalystVerdict, &value.AnalystSeverity, &value.Rationale, &value.ActorID,
-		&value.AssessedAt, &value.DuplicateTargetID, &value.Revision, &value.CreatedAt, &value.UpdatedAt, &value.CorrelationAlgorithm, &value.CorrelationValue, &value.CorrelationGroupKey, &value.CorrelationReason)
+		&value.AssessedAt, &value.DuplicateTargetID, &value.Revision, &value.CreatedAt, &value.UpdatedAt, &value.CorrelationAlgorithm, &value.CorrelationValue, &value.CorrelationGroupKey, &value.CorrelationReason}
+	err := row.Scan(append(values, extra...)...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return value, auditstore.ErrNotFound
 	}
@@ -32,7 +35,7 @@ func scanProjectFinding(row pgx.Row) (auditstore.ProjectFinding, error) {
 		return value, blob.ErrIntegrity
 	}
 	if value.Validate() != nil {
-		return value, errors.New("stored Project Finding is invalid")
+		return value, errStoredProjectFinding
 	}
 
 	return value, nil

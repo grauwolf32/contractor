@@ -4650,7 +4650,7 @@ paths:
       summary: Read Audit report availability and any retained report
       responses:
         '200':
-          description: Report availability with exact artifacts and content when proposed or ready; a completed Audit without an aggregate report returns unavailable and retains its ordinary Task results separately
+          description: Report availability with the exact coherent JSON/Markdown pair when ready. Normal finalization publishes the pair with completion; an absent terminal report is unavailable and ordinary Task results remain separate.
           headers:
             X-Request-ID: {$ref: '#/components/headers/RequestId'}
             Cache-Control: {$ref: '#/components/headers/NoStore'}
@@ -14803,7 +14803,7 @@ components:
         summaryArtifact: {$ref: '#/components/schemas/AuditReportSummaryArtifact'}
         machine:
           type: object
-          description: Exact contractor.audit.report.v2 machine-readable document.
+          description: Exact contractor.audit.report.v3 common-Task machine-readable document.
           additionalProperties: true
         summary: {type: string, maxLength: 65536}
     AuditTimeLimitRequest:

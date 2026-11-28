@@ -185,7 +185,7 @@ func TestAuditReportHandlerReturnsOnlyAcceptedProjection(t *testing.T) {
 			Ref:    contracts.ArtifactRef{Namespace: "audit-hidden", Name: "report.md", Revision: &revision},
 			Digest: auditHandlerDigest("summary"), MediaType: "text/markdown", SizeBytes: 16,
 		},
-		Machine: json.RawMessage(`{"schema":"contractor.audit.report.v1"}`),
+		Machine: json.RawMessage(`{"schema":"contractor.audit.report.v3"}`),
 		Summary: "bounded summary",
 	}}
 	h := auditTestHandler(management)
@@ -195,7 +195,7 @@ func TestAuditReportHandlerReturnsOnlyAcceptedProjection(t *testing.T) {
 	serve(h.getAuditReport)(response, request)
 	if response.Code != http.StatusOK || response.Header().Get("Cache-Control") != "no-store" ||
 		!strings.Contains(response.Body.String(), `"status":"ready"`) ||
-		!strings.Contains(response.Body.String(), `"schema":"contractor.audit.report.v1"`) ||
+		!strings.Contains(response.Body.String(), `"schema":"contractor.audit.report.v3"`) ||
 		!strings.Contains(response.Body.String(), `"summary":"bounded summary"`) {
 		t.Fatalf("Audit report = %d headers=%v body=%s", response.Code, response.Header(), response.Body.String())
 	}

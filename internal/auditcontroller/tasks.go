@@ -167,6 +167,9 @@ func (c *Controller) settleClosedTasks(ctx context.Context, claim auditstore.Con
 		err = c.store.PurgeClaimed(ctx, claim, auditdomain.ArtifactNamespace(audit.AuditID))
 		return err == nil, err
 	}
+	if audit.State == auditstore.AuditFinalizing {
+		return c.store.FinalizeReport(ctx, claim, audit.Revision)
+	}
 	target := auditstore.AuditCompleted
 	if audit.State == auditstore.AuditCancelling {
 		target = auditstore.AuditCancelled

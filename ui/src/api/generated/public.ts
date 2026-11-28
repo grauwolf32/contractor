@@ -4527,7 +4527,7 @@ export interface components {
             status: components["schemas"]["AuditReportStatus"];
             machineArtifact?: components["schemas"]["AuditExactArtifact"];
             summaryArtifact?: components["schemas"]["AuditReportSummaryArtifact"];
-            /** @description Exact contractor.audit.report.v2 machine-readable document. */
+            /** @description Exact contractor.audit.report.v3 common-Task machine-readable document. */
             machine?: {
                 [key: string]: unknown;
             };
@@ -11102,7 +11102,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Report availability with exact artifacts and content when proposed or ready; a completed Audit without an aggregate report returns unavailable and retains its ordinary Task results separately */
+            /** @description Report availability with the exact coherent JSON/Markdown pair when ready. Normal finalization publishes the pair with completion; an absent terminal report is unavailable and ordinary Task results remain separate. */
             200: {
                 headers: {
                     "X-Request-ID": components["headers"]["RequestId"];
