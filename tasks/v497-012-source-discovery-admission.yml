@@ -1,0 +1,33 @@
+schema_version: "1.0"
+id: V497-012
+title: Admit retests of retained original source discovery
+milestone: finding-source-validation-2026-11
+epic: findings
+kind: defect
+introduced_by: V497-005
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go]
+goal: Launch the supported original source discovery retest after producer purge through the existing admission path.
+context:
+  authority: User request 2026-11-29 authorizes V497 acceptance and compact repairs before task closure.
+  finding: >-
+    TestFindingSourceDiscoveryRetestAcrossProcesses/refuted receives HTTP 400
+    instead of 202 after producer purge. The retained source-discovery JSON,
+    exact proposal/evidence, original executor and configured retest closure
+    independently validate and match; actual public admission still rejects.
+  siblings: Accepted source baseline retest and HTTP retest must keep their strict provenance and bounded shared preparation. Missing original provenance remains an explicit unsupported rejection.
+scope:
+  in: [Repair the concrete original-discovery admission failure and cover the real process path.]
+  out: [New provenance mechanisms, relaxed configuration matching, deleted-Run fallback or additional source families.]
+acceptance_criteria:
+  - id: A1
+    text: Original discovery retest launches after producer purge, retains proof and analyst state, and repeated accepted source retest works.
+  - id: A2
+    text: Missing provenance remains rejected; source and HTTP siblings, full touched packages and shared gates pass.
+tests:
+  - command: go test -tags=integration -count=1 ./internal/findingintake/... ./internal/runservice/...
+    covers: [A1, A2]
+  - command: make test-findings-e2e test-audit-completion-e2e lint
+    covers: [A1, A2]
