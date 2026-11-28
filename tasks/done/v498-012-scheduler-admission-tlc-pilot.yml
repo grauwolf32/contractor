@@ -5,7 +5,8 @@ milestone: workflow-scheduler-concurrency
 epic: execution-core
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 121c666b5779c3ab9cee5de15f8d83edf56b7a2e
 depends_on: [V498-002, V498-003, V498-013]
 languages: [go]
 goal: >-
