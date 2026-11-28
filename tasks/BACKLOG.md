@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-76 open tasks: 20 in progress, 43 pending, 13 deferred. 1776 finished: 1757 completed, 19 archived.
+77 open tasks: 21 in progress, 43 pending, 13 deferred. 1776 finished: 1757 completed, 19 archived.
 
 ## In progress
 
@@ -30,6 +30,7 @@ the epics are in [epics.yml](epics.yml).
 | [V497-011](v497-011-material-browser-registration.yml) | ui | chore | P2 | Register the existing Materials browser scenarios in the release gate |
 | [V497-012](v497-012-source-discovery-admission.yml) | findings | defect | P1 | Admit retests of retained original source discovery |
 | [V497-013](v497-013-ui-stack-http-proof.yml) | ui | chore | P1 | Compare controlled HTTP proof as JSON in the existing UI-stack fixture |
+| [V497-014](v497-014-external-eval-report-fixture.yml) | evals | chore | P2 | Remove the obsolete missing-report assumption from raw Eval evidence |
 | [V503-002](v503-002-source-evidence-fixture-readers.yml) | quality | chore | P1 | Declare the shared source-evidence fixture readers |
 
 ## Pending
@@ -184,8 +185,8 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 8 | 27 | 21 | 17 | 39 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 79 |
-| Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
-| Evaluations (`evals`) | 4 | 24 | 50 | 25 | 57 |
+| Audits (`audits`) | 10 | 78 | 106 | 46 | 185 |
+| Evaluations (`evals`) | 5 | 24 | 50 | 26 | 57 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 4 | 58 | 83 | 43 | 83 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 55 | 16 | 35 |

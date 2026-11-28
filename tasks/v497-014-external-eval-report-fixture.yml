@@ -1,0 +1,33 @@
+schema_version: "1.0"
+id: V497-014
+title: Remove the obsolete missing-report assumption from raw Eval evidence
+milestone: finding-validation-retest-2026-11
+epic: evals
+kind: chore
+introduced_by: V498-009
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python]
+goal: Keep the external Eval fixture grounded in exact accepted Run and Task evidence after normal Audit finalization publishes its aggregate report.
+context:
+  authority: User request 2026-11-29 authorizes complete V497 release acceptance and compact prerequisite fixture repairs.
+  finding: >-
+    tests/ui-stack/evals_producer.py:357 asserts that a completed Audit report
+    is unavailable. V498-009 now publishes a ready report on normal finalization;
+    TestManagedEvalsExternalStack fails on the obsolete negative assumption.
+  decision: Remove the unrelated report read/absence assertion. This fixture intentionally derives Eval evidence from the original Run conclusions and exact accepted Task wrappers; all correlation, content, digest and result checks stay authoritative.
+  siblings: Native Eval and report consumers retain their own contracts. No report-availability fallback, new envelope or manufactured evidence is introduced.
+scope:
+  in: [Remove the stale aggregate-report assumption from the existing raw-evidence fixture and run its whole owning stack suite.]
+  out: [Production Eval/Audit changes, weaker raw-evidence assertions or a new verification runner.]
+acceptance_criteria:
+  - id: A1
+    text: External Eval accepts the exact original Run and Task proof with current normal Audit finalization, preserving replay, correlation, scoring and secret-boundary assertions.
+  - id: A2
+    text: The full UI-stack and lint pass without assuming an unused aggregate report must be absent.
+tests:
+  - command: make test-ui-stack
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]
