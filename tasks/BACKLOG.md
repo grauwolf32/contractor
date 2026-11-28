@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 11 in progress, 46 pending, 13 deferred. 1774 finished: 1755 completed, 19 archived.
+70 open tasks: 12 in progress, 45 pending, 13 deferred. 1774 finished: 1755 completed, 19 archived.
 
 ## In progress
 
@@ -21,6 +21,7 @@ the epics are in [epics.yml](epics.yml).
 | [V417-010](v417-010-context-compaction-live-evaluation.yml) | evals | chore | P2 | Measure compaction and reasoning choices with repeated frozen live experiments |
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
+| [V500-009](v500-009-explicit-late-answer-format.yml) | evals | defect | P1 | Declare late-answer field names and types before judging exact answers |
 | [V502-001](v502-001-finding-http-format-migration.yml) | findings | defect | P1 | Migrate stored HTTP Finding proposals and exact references in place |
 
 ## Pending
@@ -94,7 +95,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
-| [V500-009](v500-009-explicit-late-answer-format.yml) | defect | P1 | — | Declare late-answer field names and types before judging exact answers |
 
 ### Podman sandbox (`sandbox`)
 
