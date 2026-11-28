@@ -6,7 +6,8 @@ epic: ui
 kind: chore
 introduced_by: V497-003
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 9d9d7cdd1a10d52a23d9a685287c3796d48ced1a
 depends_on: []
 languages: [markdown]
 goal: "Specification validation distinguishes material preview and Finding check requirements."
@@ -38,3 +39,11 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A2]
+verification:
+  result: >-
+    check_spec.py validates all 52 specification documents and make lint passes.
+    The established material-preview UI-R248 and its references are unchanged;
+    the Finding-check paragraph and its task now use UI-R250. V497-003 remains
+    in_progress with its previous deferred acceptance. The lint script suite
+    runs 235 tests with one explicitly optional Podman-storage fixture skip.
+  evidence: /Users/ruslan/src/contractor/.lean/scheduler-admission/results/lint-result.json
