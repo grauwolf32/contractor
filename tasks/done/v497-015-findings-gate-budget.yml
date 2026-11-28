@@ -6,7 +6,8 @@ epic: quality
 kind: chore
 introduced_by: V497-005
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: f82260061c968cb5d48ece3e7fcb4e6c05573d66
 depends_on: []
 languages: [python]
 goal: Execute every mandatory findings process root after adding two complete source-check lifecycles to the existing gate.
@@ -33,3 +34,18 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A2]
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A2 pass: the complete findings gate passes 47 mandatory process cases and Runtime contracts without selected skips, in1190.514s under its 25-minute aggregate ceiling. Per-harness four-minute deadlines and strict required-case validation remain; lint passes.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/go-v497-packages.jsonl
+    - logs/go-source-owners-final.jsonl
+    - logs/runtime-wire-api.log
+    - logs/findings-full-r3.log
+    - logs/audit-completion-programs-r2.log
+    - logs/lint-stack-final.log
+  optional_skips: Only declared heavy-I/O cases are skipped in Go/wire; complete Runtime declares140 platform/live/optional capability skips. None counts as passing coverage.
+  landing: Original source regressions are in main; accepted repairs and task closure are committed on codex/v497-acceptance for final integration.

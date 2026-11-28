@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 17 in progress, 43 pending, 13 deferred. 1782 finished: 1763 completed, 19 archived.
+72 open tasks: 16 in progress, 43 pending, 13 deferred. 1783 finished: 1764 completed, 19 archived.
 
 ## In progress
 
@@ -25,7 +25,6 @@ the epics are in [epics.yml](epics.yml).
 | [V497-005](v497-005-finding-source-validation.yml) | findings | feature | P2 | Validate a target Finding in exact sources and retest a supported source check |
 | [V497-013](v497-013-ui-stack-http-proof.yml) | ui | chore | P1 | Give the UI check fixture its own controlled HTTP target |
 | [V497-014](v497-014-external-eval-report-fixture.yml) | evals | chore | P2 | Remove the obsolete missing-report assumption from raw Eval evidence |
-| [V497-015](v497-015-findings-gate-budget.yml) | quality | chore | P1 | Bound the expanded findings process gate with a sufficient aggregate budget |
 | [V497-016](v497-016-finding-history-journey.yml) | ui | defect | P1 | Open accepted exact check history in the real Finding journey |
 | [V503-002](v503-002-source-evidence-fixture-readers.yml) | quality | chore | P1 | Declare the shared source-evidence fixture readers |
 
@@ -188,4 +187,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 55 | 16 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |
-| Quality, CI and process (`quality`) | 13 | 1 | 38 | 160 | 32 |
+| Quality, CI and process (`quality`) | 12 | 1 | 38 | 160 | 32 |
