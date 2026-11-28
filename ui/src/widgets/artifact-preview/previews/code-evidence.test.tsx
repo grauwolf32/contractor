@@ -2,23 +2,69 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import proof from "../../../../../api/testdata/finding-trace-evidence.json";
+import archiveProof from "../../../../../api/testdata/finding-source-evidence.json";
 import { createArtifactPreviewPlan } from "../plan";
 import { LoadedArtifactPreview } from "../view";
 import { parseCodeEvidence } from "./code-evidence-document";
 import CodeEvidencePreview from "./code-evidence";
 
 describe("retained code evidence", () => {
-  it("recognizes the Runtime-produced proof while generic JSON stays source", async () => {
-    expect(parseCodeEvidence(JSON.stringify(proof))).toEqual(proof);
+  it.each([proof, archiveProof])(
+    "recognizes Runtime proof $schema while generic JSON stays source",
+    async (document) => {
+      expect(parseCodeEvidence(JSON.stringify(document))).toEqual(document);
+      await expect(
+        createArtifactPreviewPlan("application/json", JSON.stringify(document)),
+      ).resolves.toMatchObject({ kind: "code-evidence", document });
+      await expect(
+        createArtifactPreviewPlan("application/json", '{"text":"code"}'),
+      ).resolves.toEqual({ kind: "source" });
+      await expect(
+        createArtifactPreviewPlan("text/plain", JSON.stringify(proof)),
+      ).resolves.toEqual({ kind: "source" });
+    },
+  );
+  it("renders exact archive coordinates and deployment uncertainty without workspace digests", async () => {
+    render(
+      <CodeEvidencePreview
+        document={parseCodeEvidence(JSON.stringify(archiveProof))!}
+      />,
+    );
+    expect(
+      screen.getByText("Lines 4–6 selected · pinned source archive"),
+    ).toBeVisible();
+    expect(screen.getByLabelText("Saved code").textContent).toBe(
+      archiveProof.text,
+    );
+    expect(
+      screen.getByText(/does not identify a live deployment/),
+    ).toBeVisible();
+    await userEvent.click(
+      screen.getByText("Technical details", { exact: true }),
+    );
+    expect(screen.getByText("inputs/source@revision-1")).toBeVisible();
+    expect(screen.queryByText("Workspace file digest")).not.toBeInTheDocument();
+  });
+  it.each([
+    { source: { ...archiveProof.source, startLine: 0 } },
+    { source: { ...archiveProof.source, endLine: 7 } },
+    {
+      source: {
+        ...archiveProof.source,
+        artifact: { ...archiveProof.source.artifact, revision: "" },
+      },
+    },
+    { source: { ...archiveProof.source, extra: true } },
+    { text: "" },
+    { selectionDigest: "invalid" },
+    { origin: "latest" },
+    { extra: true },
+  ])("rejects malformed archive code evidence %j", async (change) => {
+    const source = JSON.stringify({ ...archiveProof, ...change });
+    expect(parseCodeEvidence(source)).toBeUndefined();
     await expect(
-      createArtifactPreviewPlan("application/json", JSON.stringify(proof)),
-    ).resolves.toMatchObject({ kind: "code-evidence", document: proof });
-    await expect(
-      createArtifactPreviewPlan("application/json", '{"text":"code"}'),
-    ).resolves.toEqual({ kind: "source" });
-    await expect(
-      createArtifactPreviewPlan("text/plain", JSON.stringify(proof)),
-    ).resolves.toEqual({ kind: "source" });
+      createArtifactPreviewPlan("application/json", source),
+    ).resolves.toEqual({ kind: "invalid-code-evidence" });
   });
   it("renders actual coordinates, saved selection and syntax without changing text", async () => {
     const document = parseCodeEvidence(JSON.stringify(proof))!;

@@ -26,6 +26,80 @@ const current = finding(
   {},
   { title: "Private key exposed" },
 );
+const archive = artifactMetadata("sources", "archive", {
+  mediaType: "application/zip",
+  artifact: {
+    namespace: "sources",
+    name: "archive",
+    revision: "archive-latest",
+  },
+});
+const selectedArchive = {
+  ...archive,
+  current: false,
+  artifact: { ...archive.artifact, revision: "archive-selected" },
+};
+
+function sourceRoutes(): Routes {
+  return {
+    "GET /v1/projects/{projectId}": () =>
+      json(project(current.projectId), 200, { ETag: '"1"' }),
+    "GET /v1/workflows/{name}/versions/{version}": ({ params }) =>
+      json(
+        findingCheckWorkflow(
+          params.name?.includes("retest") ?? false,
+          "source",
+        ),
+      ),
+    "GET /v1/projects/{projectId}/artifacts": ({ url }) =>
+      json(
+        url.searchParams.has("cursor")
+          ? page([archive])
+          : page([], "next-materials"),
+      ),
+    "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}/versions": ({
+      url,
+    }) =>
+      json(
+        url.searchParams.has("cursor")
+          ? page([selectedArchive])
+          : page([], "next-version"),
+      ),
+    "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}/archive": () =>
+      failure(404),
+  };
+}
+
+async function chooseSourceVersion(view: ReturnType<typeof setup>) {
+  await view.user.click(
+    screen.getByRole("button", { name: "Choose source version" }),
+  );
+  let chooser = within(
+    screen.getByRole("dialog", { name: "Choose source archive" }),
+  );
+  await view.user.click(
+    await chooser.findByRole("button", {
+      name: "sources/archive@archive-latest",
+    }),
+  );
+  await view.user.click(
+    chooser.getByRole("button", { name: "Choose archive" }),
+  );
+  chooser = within(
+    screen.getByRole("dialog", { name: "Choose exact source version" }),
+  );
+  await view.user.click(await chooser.findByRole("button", { name: "Next" }));
+  await view.user.click(
+    await chooser.findByRole("button", {
+      name: "sources/archive@archive-selected",
+    }),
+  );
+  await view.user.click(
+    chooser.getByRole("button", {
+      name: "Use exact source version",
+    }),
+  );
+}
 
 function setup(
   create: (call: FakeCall) => Response | Promise<Response>,
@@ -112,122 +186,290 @@ async function launchDialog(view: ReturnType<typeof setup>) {
   return dialog;
 }
 
-it("keeps the identical launch after a lost reply and dialog closing", async () => {
-  const sent: { key: string | null; body: unknown }[] = [];
-  const view = setup(async ({ request }) => {
-    sent.push({
-      key: request.headers.get("Idempotency-Key"),
-      body: await request.json(),
+it.each(["http", "source"] as const)(
+  "keeps the identical %s launch after a lost reply and dialog closing",
+  async (method) => {
+    const sent: { key: string | null; body: unknown }[] = [];
+    const view = setup(
+      async ({ request }) => {
+        sent.push({
+          key: request.headers.get("Idempotency-Key"),
+          body: await request.json(),
+        });
+        if (sent.length === 1) throw new TypeError("Lost committed reply");
+        return view.admitted();
+      },
+      method === "source" ? sourceRoutes() : {},
+    );
+    let dialog: ReturnType<typeof within>;
+    if (method === "source") {
+      await view.user.click(
+        await screen.findByRole("button", {
+          name: "Validate in sources",
+        }),
+      );
+      dialog = within(
+        screen.getByRole("dialog", { name: "Validate in sources" }),
+      );
+      expect(
+        dialog.getByRole("button", { name: "Start validation" }),
+      ).toBeDisabled();
+      await chooseSourceVersion(view);
+      expect(
+        dialog.queryByText("No target configured"),
+      ).not.toBeInTheDocument();
+    } else dialog = await launchDialog(view);
+    await waitFor(() =>
+      expect(
+        dialog.getByRole("button", { name: "Start validation" }),
+      ).toBeEnabled(),
+    );
+    await view.user.click(
+      dialog.getByRole("button", { name: "Start validation" }),
+    );
+    await screen.findByText(
+      "Check launch was not confirmed. Retry resolves the same request.",
+    );
+    expect(
+      dialog.getByRole("textbox", { name: "Assertion to check" }),
+    ).toBeDisabled();
+    await view.user.click(dialog.getByRole("button", { name: /^Close$/ }));
+    await view.user.click(
+      screen.getByRole("button", {
+        name:
+          method === "source" ? "Validate in sources" : "Validate on target",
+      }),
+    );
+    await view.user.click(
+      screen.getByRole("button", { name: "Resolve original request" }),
+    );
+    await screen.findByRole("link", { name: "Open check execution" });
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual(sent[0]);
+    expect(sent[0]!.key).toBeTruthy();
+    expect(sent[0]!.body).toEqual({
+      workflow: `finding-${method}-validation@1`,
+      findingCheck: {
+        findingId: current.findingId,
+        revision: current.revision,
+        receiptId: current.firstReceiptId,
+        assertion: current.title,
+        ...(method === "source" ? { source: selectedArchive.artifact } : {}),
+      },
     });
-    if (sent.length === 1) throw new TypeError("Lost committed reply");
-    return view.admitted();
-  });
-  const dialog = await launchDialog(view);
-  await view.user.click(
-    dialog.getByRole("button", { name: "Start validation" }),
-  );
-  await screen.findByText(
-    "Check launch was not confirmed. Retry resolves the same request.",
-  );
-  expect(
-    dialog.getByRole("textbox", { name: "Assertion to check" }),
-  ).toBeDisabled();
-  await view.user.click(dialog.getByRole("button", { name: /^Close$/ }));
-  await view.user.click(
-    screen.getByRole("button", { name: "Validate on target" }),
-  );
-  await view.user.click(
-    screen.getByRole("button", { name: "Resolve original request" }),
-  );
-  await screen.findByRole("link", { name: "Open check execution" });
-  expect(sent).toHaveLength(2);
-  expect(sent[1]).toEqual(sent[0]);
-  expect(sent[0]!.key).toBeTruthy();
-  expect(sent[0]!.body).toEqual({
-    workflow: "finding-http-validation@1",
-    findingCheck: {
-      findingId: current.findingId,
-      revision: current.revision,
-      receiptId: current.firstReceiptId,
-      assertion: current.title,
-    },
-  });
-});
+  },
+);
 
-it("follows an empty history page and selects a lazy exact baseline after Run purge", async () => {
-  const resultRef = {
-    namespace: "finding-materials",
-    name: "baseline",
-    revision: "result-r1",
-  };
-  const ackRef = {
-    namespace: "finding-history",
-    name: "baseline-ack",
-    revision: "ack-r1",
-  };
-  const result = {
-    schema: "contractor.audit.result.v1",
-    items: [
-      {
-        item_key: "finding-check",
-        author: "model",
-        verdict: "supported",
-        rationale: "Observed response",
-        tested_conditions: ["Unauthenticated deployment before fix"],
-        limitations: ["Other roles unverified"],
-        evidence: [
-          {
-            scope_kind: "project",
-            scope_id: current.projectId,
-            ref: {
-              namespace: "finding-materials",
-              name: "capture",
-              revision: "capture-r1",
+it.each(["http", "source"] as const)(
+  "follows an empty history page and selects a lazy exact %s baseline after Run purge",
+  async (method) => {
+    const resultRef = {
+      namespace: "finding-materials",
+      name: "baseline",
+      revision: "result-r1",
+    };
+    const ackRef = {
+      namespace: "finding-history",
+      name: "baseline-ack",
+      revision: "ack-r1",
+    };
+    const result = {
+      schema: "contractor.audit.result.v1",
+      items: [
+        {
+          item_key: "finding-check",
+          author: "model",
+          verdict: "supported",
+          rationale: "Observed response",
+          tested_conditions: ["Unauthenticated deployment before fix"],
+          limitations: ["Other roles unverified"],
+          evidence: [
+            {
+              scope_kind: "project",
+              scope_id: current.projectId,
+              ref:
+                method === "source"
+                  ? archive.artifact
+                  : {
+                      namespace: "finding-materials",
+                      name: "capture",
+                      revision: "capture-r1",
+                    },
+              digest: DIGEST,
+              media_type:
+                method === "source"
+                  ? "application/zip"
+                  : "application/vnd.contractor.http-exchange+json",
+              size_bytes: method === "source" ? archive.size : 256,
             },
-            digest: DIGEST,
-            media_type: "application/vnd.contractor.http-exchange+json",
-            size_bytes: 256,
-          },
-        ],
-        origin: {
-          run_id: "run_baseline",
-          finding: {
-            findingId: current.findingId,
-            revision: current.revision,
-            receiptId: current.firstReceiptId,
-            assertion: current.title,
+          ],
+          origin: {
+            run_id: "run_baseline",
+            finding: {
+              findingId: current.findingId,
+              revision: current.revision,
+              receiptId: current.firstReceiptId,
+              assertion: current.title,
+              ...(method === "source"
+                ? {
+                    source: archive.artifact,
+                    baseline: current.firstProposal.ref,
+                  }
+                : {}),
+            },
           },
         },
+      ],
+    };
+    const ack = {
+      schema: "contractor.finding.source-history.v1",
+      kind: "judgment",
+      receiptId: current.firstReceiptId,
+      runId: "run_baseline",
+      link: {
+        scope: "project",
+        artifact: {
+          ref: resultRef,
+          digest: DIGEST,
+          mediaType: "application/json",
+          sizeBytes: JSON.stringify(result).length,
+        },
       },
-    ],
-  };
-  const ack = {
-    schema: "contractor.finding.source-history.v1",
-    kind: "judgment",
-    receiptId: current.firstReceiptId,
-    runId: "run_baseline",
-    link: {
-      scope: "project",
-      artifact: {
-        ref: resultRef,
-        digest: DIGEST,
+    };
+    const documents = [
+      { ref: ackRef, value: ack },
+      { ref: resultRef, value: result },
+    ].map(({ ref, value }) => ({
+      text: JSON.stringify(value),
+      metadata: artifactMetadata(ref.namespace, ref.name, {
+        artifact: ref,
+        frozen: true,
         mediaType: "application/json",
-        sizeBytes: JSON.stringify(result).length,
+        size: JSON.stringify(value).length,
+      }),
+    }));
+    let selection: CreateRunRequest | undefined;
+    const view = setup(
+      async ({ request }) => {
+        selection = await request.json();
+        return view.admitted();
+      },
+      {
+        ...(method === "source" ? sourceRoutes() : {}),
+        "GET /v1/projects/{projectId}/finding-sources/{receiptId}/history": ({
+          url,
+        }) =>
+          json({
+            ...page(
+              url.searchParams.has("cursor") ? [documents[0]!.metadata] : [],
+              url.searchParams.has("cursor") ? undefined : "next-history",
+            ),
+            projectRevision: 1,
+          }),
+        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}/metadata": ({
+          params,
+        }) =>
+          json(
+            documents.find((d) => d.metadata.artifact.name === params.name)!
+              .metadata,
+          ),
+        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}": ({
+          params,
+        }) =>
+          bytes(
+            documents.find((d) => d.metadata.artifact.name === params.name)!
+              .text,
+            "application/json",
+          ),
+        "GET /v1/workflows/{name}/versions/{version}": () =>
+          json(findingCheckWorkflow(true, method)),
+        "GET /v1/runs/{runId}": () => failure(404),
+      },
+    );
+    await view.user.click(
+      await screen.findByRole("button", { name: "More history" }),
+    );
+    expect(
+      view.requests.filter((r) => r.url.includes("/artifacts/")),
+    ).toHaveLength(0);
+    await view.user.click(await screen.findByText(/Saved record/));
+    expect(
+      await screen.findByText(
+        method === "source"
+          ? "Claim supported in inspected sources"
+          : "Reproduced under tested conditions",
+      ),
+    ).toBeVisible();
+    expect(
+      await screen.findByText(
+        "Execution unavailable; retained evidence and conclusions remain independent.",
+      ),
+    ).toBeVisible();
+    if (method === "source") {
+      await view.user.click(
+        screen.getByText("Compare with selected baseline", { exact: true }),
+      );
+      expect(
+        await screen.findByRole("heading", { name: "Original source claim" }),
+      ).toBeVisible();
+      expect(
+        screen.getByText(
+          /A discovery claim is not a prior accepted checking conclusion/,
+        ),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole("region", { name: "Baseline" }),
+      ).not.toBeInTheDocument();
+    }
+    await view.user.click(
+      screen.getByRole("button", { name: "Retest this result" }),
+    );
+    const dialog = within(screen.getByRole("dialog"));
+    expect(
+      dialog.getByText("Unauthenticated deployment before fix"),
+    ).toBeVisible();
+    expect(
+      dialog.getByRole("textbox", { name: "Assertion to check" }),
+    ).toBeDisabled();
+    if (method === "source") {
+      expect(
+        dialog.getByRole("button", { name: "Start retest" }),
+      ).toBeDisabled();
+      expect(dialog.getByText(/Baseline source:/)).toHaveTextContent(
+        archive.artifact.revision,
+      );
+      await chooseSourceVersion(view);
+    }
+    await waitFor(() =>
+      expect(
+        dialog.getByRole("button", { name: "Start retest" }),
+      ).toBeEnabled(),
+    );
+    await view.user.click(dialog.getByRole("button", { name: "Start retest" }));
+    await waitFor(() =>
+      expect(selection?.findingCheck?.baseline).toEqual(ackRef),
+    );
+    expect(selection?.workflow).toBe(`finding-${method}-retest@1`);
+    expect(selection?.findingCheck?.source).toEqual(
+      method === "source" ? selectedArchive.artifact : undefined,
+    );
+    expect(selection?.artifacts).toBeUndefined();
+    expect(selection?.parameters).toBeUndefined();
+  },
+);
+
+it("retests an original discovery with its immutable proposal and an explicitly chosen source version", async () => {
+  const source = findingSource(current, {
+    origin: {
+      ...findingSource(current).origin,
+      workflow: {
+        ...findingSource(current).origin.workflow,
+        name: "source-findings-review",
+        version: "1",
+        configurationRef: { name: "source-findings-review", version: "1" },
       },
     },
-  };
-  const documents = [
-    { ref: ackRef, value: ack },
-    { ref: resultRef, value: result },
-  ].map(({ ref, value }) => ({
-    text: JSON.stringify(value),
-    metadata: artifactMetadata(ref.namespace, ref.name, {
-      artifact: ref,
-      frozen: true,
-      mediaType: "application/json",
-      size: JSON.stringify(value).length,
-    }),
-  }));
+  });
   let selection: CreateRunRequest | undefined;
   const view = setup(
     async ({ request }) => {
@@ -235,70 +477,36 @@ it("follows an empty history page and selects a lazy exact baseline after Run pu
       return view.admitted();
     },
     {
-      "GET /v1/projects/{projectId}/finding-sources/{receiptId}/history": ({
-        url,
-      }) =>
-        json({
-          ...page(
-            url.searchParams.has("cursor") ? [documents[0]!.metadata] : [],
-            url.searchParams.has("cursor") ? undefined : "next-history",
-          ),
-          projectRevision: 1,
-        }),
-      "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}/metadata": ({
-        params,
-      }) =>
-        json(
-          documents.find((d) => d.metadata.artifact.name === params.name)!
-            .metadata,
-        ),
-      "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}": ({
-        params,
-      }) =>
-        bytes(
-          documents.find((d) => d.metadata.artifact.name === params.name)!.text,
-          "application/json",
-        ),
-      "GET /v1/workflows/{name}/versions/{version}": () =>
-        json(findingCheckWorkflow(true)),
-      "GET /v1/runs/{runId}": () => failure(404),
+      ...sourceRoutes(),
+      "GET /v1/projects/{projectId}/finding-sources/{receiptId}": () =>
+        json(source),
     },
   );
   await view.user.click(
-    await screen.findByRole("button", { name: "More history" }),
+    await screen.findByRole("button", {
+      name: "Retest source discovery",
+    }),
   );
-  expect(
-    view.requests.filter((r) => r.url.includes("/artifacts/")),
-  ).toHaveLength(0);
-  await view.user.click(await screen.findByText(/Saved record/));
-  expect(
-    await screen.findByText("Reproduced under tested conditions"),
-  ).toBeVisible();
-  expect(
-    await screen.findByText(
-      "Execution unavailable; retained evidence and conclusions remain independent.",
-    ),
-  ).toBeVisible();
-  await view.user.click(
-    screen.getByRole("button", { name: "Retest this result" }),
+  const dialog = within(
+    screen.getByRole("dialog", { name: "Retest in sources" }),
   );
-  const dialog = within(screen.getByRole("dialog"));
-  expect(
-    dialog.getByText("Unauthenticated deployment before fix"),
-  ).toBeVisible();
   expect(
     dialog.getByRole("textbox", { name: "Assertion to check" }),
   ).toBeDisabled();
+  expect(dialog.getByRole("button", { name: "Start retest" })).toBeDisabled();
+  await chooseSourceVersion(view);
   await waitFor(() =>
     expect(dialog.getByRole("button", { name: "Start retest" })).toBeEnabled(),
   );
   await view.user.click(dialog.getByRole("button", { name: "Start retest" }));
   await waitFor(() =>
-    expect(selection?.findingCheck?.baseline).toEqual(ackRef),
+    expect(selection?.findingCheck?.baseline).toEqual(
+      source.projectProposal!.ref,
+    ),
   );
-  expect(selection?.workflow).toBe("finding-http-retest@1");
-  expect(selection?.artifacts).toBeUndefined();
-  expect(selection?.parameters).toBeUndefined();
+  expect(selection?.findingCheck?.source).toEqual(selectedArchive.artifact);
+  expect(selection?.findingCheck?.assertion).toBe(source.document.title);
+  expect(selection?.workflow).toBe("finding-source-retest@1");
 });
 
 it("requires an explicit refreshed selection after a revision conflict", async () => {
@@ -362,7 +570,6 @@ it("keeps cancellation active until the Run owner reports termination and refres
   await act(async () => {
     await view.queryClient.invalidateQueries({
       queryKey: queryKeys.runs.detail("run_check"),
-      exact: true,
     });
   });
   await waitFor(() =>

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import proof from "../../api/testdata/finding-trace-evidence.json" with { type: "json" };
+import archiveProof from "../../api/testdata/finding-source-evidence.json" with { type: "json" };
 import { ARTIFACT_STORAGE_TIMESTAMPS } from "../src/test/builders";
 import {
   fulfillContent,
@@ -42,56 +43,75 @@ async function install(page: Page, text = source) {
   return payloads;
 }
 
-for (const theme of ["light", "dark", "black"]) {
-  for (const width of [1440, 390]) {
-    test(`saved code evidence ${theme} ${width}px`, async ({ page }, info) => {
-      const payloads = await install(page);
-      const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(error.message));
-      await page.setViewportSize({ width, height: 1000 });
-      await page.addInitScript(
-        (value) => localStorage.setItem("contractor.theme", value),
-        theme,
-      );
-      await page.goto(
-        `/artifacts/${ref.namespace}/${ref.name}?revision=${ref.revision}`,
-      );
-      await page.getByRole("button", { name: "Load preview" }).click();
-      const preview = page.getByRole("region", { name: "Code evidence" });
-      await expect(preview).toBeVisible();
-      await expect(
-        preview.getByText("Line 24 selected · saved workspace"),
-      ).toBeVisible();
-      await expect(preview.getByText("Line 22", { exact: true })).toBeVisible();
-      const code = preview.getByLabel("Saved code", { exact: true });
-      await expect(code).toHaveText(proof.workspace.text);
-      await expect(code.locator('[data-line="24"]')).toHaveAttribute(
-        "data-selected",
-        "true",
-      );
-      await expect(code.locator(".hljs-keyword").first()).toBeVisible();
-      await preview.getByRole("button", { name: "Wrap lines" }).focus();
-      await page.keyboard.press("Enter");
-      await expect(code).toHaveAttribute("data-wrap", "false");
-      await expect(code).toHaveText(proof.workspace.text);
-      await preview.getByRole("button", { name: "Wrap lines" }).click();
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
-      await page.screenshot({
-        path: info.outputPath(`code-evidence-${theme}-${width}.png`),
-        fullPage: true,
+for (const sample of [
+  {
+    name: "saved code evidence",
+    value: proof,
+    text: proof.workspace.text,
+    caption: "Line 24 selected · saved workspace",
+    original: "Line 22",
+    selected: "24",
+  },
+  {
+    name: "archive code evidence",
+    value: archiveProof,
+    text: archiveProof.text,
+    caption: "Lines 4–6 selected · pinned source archive",
+    original: "Lines 4–6",
+    selected: "4",
+  },
+]) {
+  for (const theme of ["light", "dark", "black"]) {
+    for (const width of [1440, 390]) {
+      test(`${sample.name} ${theme} ${width}px`, async ({ page }, info) => {
+        const source = JSON.stringify(sample.value);
+        const payloads = await install(page, source);
+        const errors: string[] = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        await page.setViewportSize({ width, height: 1000 });
+        await page.addInitScript(
+          (value) => localStorage.setItem("contractor.theme", value),
+          theme,
+        );
+        await page.goto(
+          `/artifacts/${ref.namespace}/${ref.name}?revision=${ref.revision}`,
+        );
+        await page.getByRole("button", { name: "Load preview" }).click();
+        const preview = page.getByRole("region", { name: "Code evidence" });
+        await expect(preview).toBeVisible();
+        await expect(preview.getByText(sample.caption)).toBeVisible();
+        await expect(
+          preview.getByText(sample.original, { exact: true }),
+        ).toBeVisible();
+        const code = preview.getByLabel("Saved code", { exact: true });
+        await expect(code).toHaveText(sample.text);
+        await expect(
+          code.locator(`[data-line="${sample.selected}"]`),
+        ).toHaveAttribute("data-selected", "true");
+        await expect(code.locator(".hljs-keyword").first()).toBeVisible();
+        await preview.getByRole("button", { name: "Wrap lines" }).focus();
+        await page.keyboard.press("Enter");
+        await expect(code).toHaveAttribute("data-wrap", "false");
+        await expect(code).toHaveText(sample.text);
+        await preview.getByRole("button", { name: "Wrap lines" }).click();
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        await page.screenshot({
+          path: info.outputPath(`code-evidence-${theme}-${width}.png`),
+          fullPage: true,
+        });
+        await page.getByRole("tab", { name: "Rendered", exact: true }).focus();
+        await page.keyboard.press("ArrowRight");
+        const raw = page.getByRole("tabpanel", { name: "Source", exact: true });
+        await expect(raw).toBeVisible();
+        await expect(raw.locator("pre")).toHaveText(source);
+        expect(payloads).toHaveLength(1);
+        expect(errors).toEqual([]);
       });
-      await page.getByRole("tab", { name: "Rendered", exact: true }).focus();
-      await page.keyboard.press("ArrowRight");
-      const raw = page.getByRole("tabpanel", { name: "Source", exact: true });
-      await expect(raw).toBeVisible();
-      await expect(raw.locator("pre")).toHaveText(source);
-      expect(payloads).toHaveLength(1);
-      expect(errors).toEqual([]);
-    });
+    }
   }
 }
 
