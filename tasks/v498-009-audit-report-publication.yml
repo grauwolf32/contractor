@@ -1,0 +1,103 @@
+schema_version: "1.0"
+id: V498-009
+title: "Publish aggregate Audit reports on normal finalization"
+milestone: server-runtime-review-2026-10
+epic: audits
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V498-008]
+languages: [go]
+goal: >-
+  An owner opening a normally completed Audit receives a reproducible JSON
+  report and a bounded Markdown summary of its retained work and Findings.
+demonstration: >-
+  Drain a real Audit with retained Task results and a Project Finding,
+  restart publication between pages, finish through the controller, and
+  retrieve the exact coherent report pair through GetReport on PostgreSQL.
+context:
+  authority:
+    - "User decision 2026-11-28: first separately design and implement aggregate Audit report publication, then verify finalization with TLA+/TLC."
+    - "User request 2026-11-28: keep formal artifacts in /Users/ruslan/src/contractor/.lean/audit-finalization."
+  specification:
+    - docs/spec/audits/review-and-reports.md#REV-R194
+    - docs/spec/audits/review-and-reports.md#REV-R195
+    - docs/spec/audits/review-and-reports.md#REV-R196
+    - docs/spec/audits/review-and-reports.md#REV-R197
+    - docs/spec/audits/audits.md#AUD-R176
+  finding: >-
+    auditcontroller/tasks.go settleClosedTasks currently transitions directly
+    to completed. Report readers and logical keys exist but there is no
+    aggregate publisher. The old Round/page descriptions are not executable.
+  decision: >-
+    Implement deterministic common-Task reports in the existing Audit owner.
+    ClaimStore owns bounded preparation, revision fencing, and atomic final
+    Artifact pair/link/state publication; the controller calls it after drain.
+    Store immutable checkpoint pages as ordinary managed Project Artifacts,
+    with a compact cursor on the Audit row. This reuses Artifact retention and
+    avoids a new report-page store or receipt mechanism. Clear the cursor on
+    finalizing exit; abandoned immutable bytes remain owned until Audit purge.
+    The simpler single whole-Audit transaction cannot meet resumable page
+    budgets. Report content is a snapshot, not a new current Finding authority;
+    owner edits invalidate its Project fence before publication. Reopen this
+    design when report bounds, Artifact retention or Finding fencing change.
+scope:
+  in:
+    - "Versioned common-Task JSON, bounded Markdown counts, pinned baseline/profile, ordered Task results and current Findings with first-receipt projections."
+    - "Bounded immutable page checkpoints, restart/claim handover, Audit and Project revision fences."
+    - "Atomic exact report pair, links and completed transition; cancellation/deletion precedence; permanent size failure."
+    - "Real PostgreSQL regressions, controller integration, specification alignment and migration."
+  out:
+    - "Human report approval, retroactive reports for terminal Audits, model-generated prose, new public endpoints and live-model evaluation."
+requirements:
+  - id: R1
+    text: "Normal finalization publishes a deterministic exact JSON/Markdown pair and completed state atomically after all work drains."
+  - id: R2
+    text: "Pages are bounded by 200 entries and 8 MiB, with at most 32 pages per pass; the complete JSON is at most 64 MiB, Markdown 64 KiB, Findings 100000."
+  - id: R3
+    text: "Preparation resumes from durable progress; stale Audit/Project revisions rebuild, while lost replies replay ordinary immutable Artifact identities."
+  - id: R4
+    text: "Cancel/delete winning the Audit lock prevent later publication; a committed report remains immutable until ordinary deletion."
+failure_outcomes:
+  - operation: "Prepare or publish report"
+    permanent: "Invalid stored input or report size violation fails finalization explicitly without a partial report pair."
+    retryable: "Storage conflicts retry on the existing bounded controller tick and operation timeout."
+    ambiguous: "Read durable cursor or completed pair; immutable build identity and the terminal CAS prevent duplicate effects."
+    cancelled: "The transaction rolls back; earlier committed pages remain available for recovery or lifecycle purge."
+    timeout: "Existing controller operation deadline bounds each pass; no detached work survives it."
+cardinality:
+  - collection: "Tasks and associated Findings in one Audit"
+    expected: "Tens to thousands of entries"
+    maximum: "Pinned Task limit; 100000 Findings; total encoded report 64 MiB"
+    bound: "200 rows and 8 MiB per page; at most 32 pages per tick, finite 64 MiB final assembly"
+lifecycle:
+  - entity: "Report build and report Artifacts"
+    delete: "Audit deletion cancels publication under the same parent lock."
+    cascade: "Existing bounded managed Artifact purge removes completed and abandoned build bytes."
+    retention: "Final pair is immutable; progress cursor is cleared on finalizing exit."
+acceptance_criteria:
+  - id: A1
+    given: "A drained finalizing Audit with retained Tasks and Findings"
+    when: "The production controller finalizes it"
+    then: "GetReport returns the exact versioned JSON and Markdown pair with correct provenance and first-receipt preconditions."
+  - id: A2
+    given: "A partially prepared report"
+    when: "The worker restarts, loses its reply, or source revisions change"
+    then: "Preparation resumes or rebuilds without duplicate publication or mixed snapshots."
+  - id: A3
+    given: "Concurrent finalization, cancellation and deletion"
+    when: "Transactions commit or roll back in either order"
+    then: "Publication is atomic, obsolete claims cannot write, cancellation/deletion winners prevent publication, and purge removes owned bytes."
+  - id: A4
+    given: "Large or invalid retained input"
+    when: "Publication reaches a row/byte/total limit"
+    then: "Work remains bounded and permanent failures close explicitly without partial public output."
+tests:
+  - command: "go test -json -race -tags=integration -count=1 -timeout 30m ./internal/auditstore/... ./internal/auditcontroller ./internal/auditservice ./internal/app ./internal/httpapi/public ./internal/publicclient/..."
+    covers: [A1, A2, A3, A4]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+  - command: make verify-public-api
+    covers: [A1]
+  - command: env GOFLAGS=-p=2 make test-wire-cross-language
+    covers: [A1, A2, A3, A4]
