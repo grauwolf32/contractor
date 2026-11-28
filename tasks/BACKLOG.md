@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 15 in progress, 42 pending, 13 deferred. 1773 finished: 1754 completed, 19 archived.
+69 open tasks: 14 in progress, 42 pending, 13 deferred. 1774 finished: 1755 completed, 19 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
 | [V497-005](v497-005-finding-source-validation.yml) | findings | feature | P2 | Validate a target Finding in exact sources and retest a supported source check |
-| [V498-015](v498-015-finding-source-dependency-graph.yml) | quality | chore | P3 | Refresh the dependency graph for source Finding checks |
 | [V498-016](v498-016-shared-material-pagination-boundary.yml) | ui | chore | P3 | Keep material pagination independent of router state |
 
 ## Pending
@@ -185,4 +184,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 55 | 16 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |
-| Quality, CI and process (`quality`) | 12 | 1 | 38 | 158 | 32 |
+| Quality, CI and process (`quality`) | 11 | 1 | 38 | 158 | 32 |

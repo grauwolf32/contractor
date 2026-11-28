@@ -6,7 +6,8 @@ epic: quality
 kind: chore
 introduced_by: V497-005
 priority: P3
-status: in_progress
+status: completed
+implementation_commit: 2e47effc3c0274d86942cafdc26dd7d8a0c3e7ae
 depends_on: []
 languages: [html]
 goal: "The generated Audit/Workflow graph describes the current source Finding workflows and the integration lint gate passes."
@@ -40,3 +41,7 @@ tests:
     covers: [A1]
   - command: make lint
     covers: [A1, A2]
+verification:
+  evidence: tasks/evidence/v498-015-finding-source-dependency-graph.json
+  result: >-
+    The standard generator includes source validation/retest Workflows at version 1 and source_findings_reviewer versions 2 and 3. docs-dependencies-check and make lint pass. No generator, production source or catalog input changed in this task.
