@@ -28,7 +28,7 @@ the epics are in [epics.yml](epics.yml).
 | [V497-009](v497-009-source-shared-fixture-registration.yml) | findings | chore | P2 | Register the source proof in the existing shared fixture gate |
 | [V497-010](v497-010-foreign-source-fixture.yml) | findings | chore | P2 | Give the foreign source fixture a distinct Project receipt |
 | [V497-012](v497-012-source-discovery-admission.yml) | findings | defect | P1 | Admit retests of retained original source discovery |
-| [V497-013](v497-013-ui-stack-http-proof.yml) | ui | chore | P1 | Compare controlled HTTP proof as JSON in the existing UI-stack fixture |
+| [V497-013](v497-013-ui-stack-http-proof.yml) | ui | chore | P1 | Give the UI check fixture its own controlled HTTP target |
 | [V497-014](v497-014-external-eval-report-fixture.yml) | evals | chore | P2 | Remove the obsolete missing-report assumption from raw Eval evidence |
 | [V497-015](v497-015-findings-gate-budget.yml) | quality | chore | P1 | Bound the expanded findings process gate with a sufficient aggregate budget |
 | [V503-002](v503-002-source-evidence-fixture-readers.yml) | quality | chore | P1 | Declare the shared source-evidence fixture readers |
