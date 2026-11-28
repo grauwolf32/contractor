@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V500-020, V500-022]
 languages: [python, json, yaml, markdown]
 goal: Determine whether selected API and architecture materials improve useful, grounded and testable hypotheses, including when the generator has no source access.
@@ -41,11 +41,13 @@ context:
     Existing native comparisons require two variants; do not build a multi-arm
     backend or count shared/reused baseline executions as fresh samples.
   isolation: >-
-    Each member gets a clean Project/Audit with no prior Findings. Exact selected
-    materials alone become readable Run inputs and proposal-context handles;
+    Each member gets a clean Project/Audit with no prior Findings and the common
+    corpus. Its immutable profile selects one exact text/plain bundle through
+    the existing material input. Only that selected source/OpenAPI/LikeC4 bundle
+    becomes readable Run inputs and proposal-context handles;
     no-source members receive no code/workspace/source-bearing analysis, hidden
-    expectations or other arm outputs. Audit Program source input is optional
-    or absent, not the shipped hypothesis-research profile's mandatory source.
+    expectations or other arm outputs. The common Program source slot can exist
+    among Audit inputs without being selected into a no-source generation Run.
     Same Workflow/instructions/Skill/tools/model/budgets across all conditions.
     A task-owned policy may clone the configured model/sampling verbatim and
     bound generation to32model calls,64tool calls and2000000total tokens; freeze
@@ -73,7 +75,7 @@ scope:
     - Active target checks, oracle execution, vulnerability verification, production default promotion or documentation-generation quality claims.
 acceptance_criteria:
   - id: A1
-    text: A real development Audit publishes typed hypotheses through existing Runtime tooling and successful-Run intake; source-free selection has no source-bearing readable input and debug traces are delivered.
+    text: A real development Audit publishes a typed proposal decision through existing Runtime tooling and successful-Run intake (including a valid empty decision); source-free selection has no source-bearing readable input and debug traces are delivered.
   - id: A2
     text: All60 expected held-out members retain immutable material/config/model/Skill/scorer/SDK pins and selected outcomes; failures,timeouts,missing measures and all observed overhead stay in the denominator. Seven conditions are explicit and no hidden truth reaches a Worker.
   - id: A3
@@ -87,3 +89,66 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A4]
+
+progress:
+  started: '2026-11-29'
+  settled_choices: >-
+    V500-020 accepted/pushed atb51609c4b; demo Server3ac45fb51455,Runtime9d,
+    global30m and new Workflow3600s,debug/admission8 verified. Use single exact
+    condition bundles rather than recursive cross-Project material sets. Native
+    execution Projects retain the common corpus; only the selected bundle is
+    materialized into the generator Run. Common public
+    scope declares the selected Invoice Lab vulnerable profile; source contains
+    both branches and cannot otherwise identify the selected deployment. No
+    service/target is started. Twelve public operations and intended architectural
+    boundaries will be curated/validated before held-out calls; oracle/private
+    case payload remains evaluator-only. Native Audit output roles cover machine
+    reports, not proposal output: use no fabricated global report; collect the
+    actual child-Run proposal and accepted registry as attributed external evidence.
+  review_limits: >-
+    Arm labels and execution/cost outcomes are masked for agent review; material
+    modality remains visible for grounding. This is not a fully blinded or human
+    review. The known two oracle-backed risk families are secondary coverage;
+    other source-supported risks are not false positives by definition.
+
+  native_selection_decision: >-
+    Agent replan before held-out dispatch: a portable/native paired case shares
+    one exact corpus. Seven immutable AuditProfile bindings select only one
+    condition bundle into the same generation Workflow. Native execution Projects
+    retain the common corpus, while the Worker receives only its selected
+    inputs/material and trusted contexts; run-artifacts has no Project reader,
+    no workspace/filesystem tool exists, and clean Projects have no Findings.
+    This replaces the earlier stronger proposal that execution Projects contain
+    no other corpus bytes. User's required guarantee is no source readable by
+    the no-source generator; prove actual Run inputs/proposal handles and an
+    unselected-source canary through the same path before freezing. Native
+    source equality denotes the shared corpus, not equal model-visible material;
+    selected material hashes and profile bindings describe the intentional ablation.
+    Existing input-selection and Eval owners suffice; no backend extension.
+  development: >-
+    First Widget/OpenAPI-only probe completed Audit but its child Run failed:
+    known496697tokens,18modelcalls,28toolcalls,20toolfailures. Saved18 observed
+    proposal tool rejections show scope strings/omissions and work object/list
+    shape mistakes.18observed submit failures plus1observed read failure account
+    for19of20native tool failures; remaining1is unattributed.26observed tools
+    versus28native calls remain separate.
+    Terminal model failure is InvalidGatewayToolArguments, not proof of Runtime
+    hang. General argument/cursor guidance belongs to new immutable template2,
+    Workflow2 and instruction path; published version1 remains exact. Second
+    independent Widget probe succeeded and published8hypotheses with6modelcalls,
+    18unique spans. Actual inputs/material, trusted proposal handles and task
+    evidence contain only selected OpenAPI, although Audit retains unselected
+    source canary. Five model-input spans retained; complete SDK capture is not
+    claimed. Held-out Invoice Lab submissions remain0 before frozen commit.
+  pre_dispatch: >-
+    V500-022 accepted atdf8edf05a with external SDKf6f290a pushed/verified,
+    320tests and full SDK lint passed. Full Contractor make tasks-backlog lint
+    passed after regenerated index, and26offline recipe/real assembler/input
+    authority/publication/partial-accounting regressions passed. Real Dataset
+    imported, six portable/native comparisons retain60unique expected members,
+    30pairs and0pins-unverified, with0held-out execution refs before freeze.
+    Catalog242entries preserves all prior identities, Stage3600/default1800,
+    configured sampling/model unchanged, Runtime debug and global admission8.
+    Owned deterministic database OID8788314 removed after0sessions; demo business
+    data and all other databases preserved. Research remains in_progress until
+    the full denominator, attributed semantic review, selections and report settle.

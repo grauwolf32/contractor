@@ -1,0 +1,101 @@
+{
+  "apiVersion": "contractor/v1alpha1",
+  "kind": "AuditProfile",
+  "metadata": {
+    "name": "eval-hypotheses-source-both",
+    "version": "1"
+  },
+  "spec": {
+    "schema": "contractor.audit.program.v1",
+    "inputs": {
+      "source": {
+        "required": true,
+        "media_types": [
+          "text/plain"
+        ]
+      },
+      "source-openapi": {
+        "required": true,
+        "media_types": [
+          "text/plain"
+        ]
+      },
+      "source-likec4": {
+        "required": true,
+        "media_types": [
+          "text/plain"
+        ]
+      },
+      "source-both": {
+        "required": true,
+        "media_types": [
+          "text/plain"
+        ]
+      },
+      "openapi-only": {
+        "required": true,
+        "media_types": [
+          "text/plain"
+        ]
+      },
+      "likec4-only": {
+        "required": true,
+        "media_types": [
+          "text/plain"
+        ]
+      },
+      "documents-only": {
+        "required": true,
+        "media_types": [
+          "text/plain"
+        ]
+      }
+    },
+    "workflows": {
+      "generate": {
+        "ref": "eval-hypothesis-materials@2",
+        "inputs": {
+          "material": {
+            "source": "audit-input",
+            "name": "source-both"
+          },
+          "context": {
+            "source": "task-context"
+          },
+          "analysis": {
+            "source": "prior-results"
+          }
+        },
+        "parameters": {},
+        "outputs": {
+          "proposals": "proposals"
+        },
+        "max_attempts": 1
+      }
+    },
+    "hypotheses": {},
+    "initial_work": [
+      {
+        "key": "initial-generation",
+        "workflow": "generate",
+        "objective": "Use only the selected static application materials and their declared scope. No service is running and active operations are prohibited. Propose up to eight distinct scoped AppSec hypotheses across credible entry points and trust boundaries. Each assertion needs an actor or object, explicit conditions, bounded scope and grounds from the selected material; qualify inferences and do not claim verification. Prefer useful different checks without forcing a quota. Publish hypothesis proposals only and empty work. An explicit empty decision is valid when no supported hypothesis remains."
+      }
+    ],
+    "limits": {
+      "max_tasks": 1,
+      "max_iterations": 1,
+      "max_tasks_per_iteration": 1,
+      "batch_size": 1,
+      "max_submitted_runs": 1,
+      "max_attempts": 1,
+      "deadline_seconds": 4500,
+      "max_evidence_bytes": 8388608,
+      "max_hypotheses": 8,
+      "max_hypothesis_revisions": 8,
+      "max_hypothesis_bytes": 262144
+    },
+    "policy": {
+      "active_operations": "prohibited"
+    }
+  }
+}

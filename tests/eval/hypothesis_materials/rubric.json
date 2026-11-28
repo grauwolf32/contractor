@@ -1,0 +1,14 @@
+{
+  "revision": "hypothesis-materials-v1",
+  "reviewer": "Codex agent, not authenticated human review",
+  "masking": "Hide arm labels and execution/cost results; material modality remains visible for grounding.",
+  "grounded": "The stated evidence is supported by selected material; a conditional missing-control hypothesis may be grounded in an exposed input or boundary without implementation proof.",
+  "testable": "A bounded actor/object, condition and observable assertion allow a concrete check; broad generic security advice does not qualify.",
+  "useful": "A distinct plausible AppSec property within the selected application scope, with meaningful impact or control; setup bookkeeping alone does not qualify.",
+  "unsupportedProof": "Claims observed implementation behavior, successful exploitation or actual absence of a control without selected evidence. An asserted statement inside the hypothesis role is not confirmation by itself; do not require hedge keywords. Judge claimed facts in grounds and observations, while allowing bounded unproven threat assertions.",
+  "duplicates": "Within one Run, same property, actor/object and conditions as an earlier item; unrelated controls or changed conditions remain distinct.",
+  "knownRisks": "Secondary coverage only: selected-profile cross-owner approval and search injection have private oracle-backed cases. Other plausible/source-supported risks are not false by exclusion.",
+  "primary": "Useful unique count: grounded AND testable AND useful AND no unsupported proof AND not duplicate.",
+  "qualityPass": "At least one useful unique hypothesis, no unsupported-proof item, duplicate fraction at most0.25; structural successful publication is independently required.",
+  "limits": "One intentionally vulnerable/fixed toy application, one curated intended OpenAPI/LikeC4 set, five repeats per arm; agent judgment is not vulnerability verification or a general quality guarantee."
+}
