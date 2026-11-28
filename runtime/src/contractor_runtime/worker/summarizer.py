@@ -677,7 +677,7 @@ def _usage_projection(usage: Any | None) -> SummarizerUsage:
         input_tokens=projected.prompt_tokens or 0,
         output_tokens=projected.output_tokens or 0,
         total_tokens=projected.total_tokens or 0,
-        token_usage_unavailable=int(projected.total_unavailable),
+        token_usage_unavailable=int(projected.token_bundle_unavailable),
     )
 
 

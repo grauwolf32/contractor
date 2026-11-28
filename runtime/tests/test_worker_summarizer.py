@@ -605,3 +605,19 @@ def test_reasoning_instruction_is_added_only_when_enabled(include_reasoning: boo
         assert (REASONING_INPUT_INSTRUCTION in instruction) is include_reasoning
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "missing", ["prompt_token_count", "candidates_token_count", "total_token_count"]
+)
+def test_summarizer_usage_retains_partial_provider_vector(missing) -> None:
+    from types import SimpleNamespace
+
+    fields = dict(prompt_token_count=8, candidates_token_count=5, total_token_count=13)
+    fields[missing] = None
+    usage = summarizer_module._usage_projection(SimpleNamespace(**fields))
+    assert usage.model_calls == 1
+    assert usage.token_usage_unavailable == 1
+    assert usage.input_tokens == (0 if missing == "prompt_token_count" else 8)
+    assert usage.output_tokens == (0 if missing == "candidates_token_count" else 5)
+    assert usage.total_tokens == (0 if missing == "total_token_count" else 13)

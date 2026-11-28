@@ -23,9 +23,9 @@ func TestSharedEvalObservedHandoffUsageWithExplicitZeroExecutor(t *testing.T) {
 	runs := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 	repository := telemetry.NewRepository(pool)
 	value := func(n int64) *int64 { return &n }
-	for _, missing := range []bool{false, true} {
-		t.Run(fmt.Sprint(missing), func(t *testing.T) {
-			run := fmt.Sprintf("zero-executor-%t", missing)
+	for _, mode := range []string{"known-zero", "missing-zero", "mixed-direct"} {
+		t.Run(mode, func(t *testing.T) {
+			run := fmt.Sprintf("usage-counter-%s", mode)
 			stage := run + "-stage"
 			createRunningUsageRun(t, runs, run)
 			recordSummarizedUsageStage(t, pool, run, stage, false)
@@ -37,14 +37,20 @@ func TestSharedEvalObservedHandoffUsageWithExplicitZeroExecutor(t *testing.T) {
 			executor.AllocationID = stage + "-executor"
 			executor.LogicalAgentName, executor.Namespace = "planner_executor", "planner_executor"
 			executor.WorkerRuntimeRef = contracts.WorkerRuntimeRef{RuntimeID: "planner", Version: "1"}
+			fixture := "zero-direct-model-usage.json"
+			if mode == "mixed-direct" {
+				executor.LogicalAgentName, executor.Namespace = "analysis_worker", "analysis_worker"
+				executor.WorkerRuntimeRef = allocations[0].WorkerRuntimeRef
+				fixture = "mixed-direct-model-usage.json"
+			}
 			if err := runs.RecordStageAllocation(t.Context(), executor); err != nil {
 				t.Fatal(err)
 			}
 			var metrics reporting.ExecutionMetrics
-			if err := strictjson.DecodeNonNull(contractstest.ReadFile(t, "api", "testdata", "v1alpha1", "zero-direct-model-usage.json"), &metrics); err != nil {
+			if err := strictjson.DecodeNonNull(contractstest.ReadFile(t, "api", "testdata", "v1alpha1", fixture), &metrics); err != nil {
 				t.Fatal(err)
 			}
-			if missing {
+			if mode == "missing-zero" {
 				metrics.InputTokens, metrics.OutputTokens, metrics.TotalTokens = nil, nil, nil
 			}
 			now := time.Now().UTC()
@@ -76,11 +82,15 @@ func TestSharedEvalObservedHandoffUsageWithExplicitZeroExecutor(t *testing.T) {
 			}
 			usage, err := observedRunUsage(t, pool, run)
 			coverage := "complete"
-			if missing {
+			if mode != "known-zero" {
 				coverage = "partial"
 			}
-			if err != nil || usage.TotalTokens.Value == nil || *usage.TotalTokens.Value != 155 || usage.TotalTokens.Completeness != coverage || usage.ModelCalls.Value == nil || *usage.ModelCalls.Value != 4 {
-				t.Fatalf("handoff usage = %+v %v; want 155 tokens, 4 calls, %s", usage, err, coverage)
+			wantCalls, wantTokens := float64(4), float64(155)
+			if mode == "mixed-direct" {
+				wantCalls, wantTokens = 6, 168
+			}
+			if err != nil || usage.TotalTokens.Value == nil || *usage.TotalTokens.Value != wantTokens || usage.TotalTokens.Completeness != coverage || usage.ModelCalls.Value == nil || *usage.ModelCalls.Value != wantCalls || usage.ModelCalls.Completeness != "complete" {
+				t.Fatalf("handoff usage = %+v %v; want %g tokens, %g calls, %s", usage, err, wantTokens, wantCalls, coverage)
 			}
 		})
 	}

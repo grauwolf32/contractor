@@ -28,9 +28,14 @@ context:
   siblings: >-
     Missing response before/after known responses, later known responses,
     missing only one token counter, main/compaction/finalization phases,
-    provider-zero total placeholders and model-free explicit zeros. Summarizer
+    provider-zero total placeholders, Server Streamline/Router main and compactor calls cancelled before usage, and model-free explicit zeros. Summarizer
     unavailable usage is already an explicit separate aggregate; readers keep
     that contract and never sum diagnostic phases into primary usage again.
+  planner_sibling: >-
+    streamline/state.go increments calls before delegated Runtime usage arrives.
+    Its report also needs existing direct phase flags on cancellation/failure;
+    Runtime Planner already requires full token vectors before sending usage.
+    No new wire or alternate accounting ledger is introduced.
   boundary: >-
     Runtime owns known counters and the direct phase unavailable flag, including
     in-flight calls and responses missing any input/output/total component.

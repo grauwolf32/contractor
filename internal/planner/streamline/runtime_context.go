@@ -66,7 +66,7 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 		if args.Retained+c.retainedLocked()+2*args.Input > maxCompactionPeakBytes {
 			return nil, nil, compactionLimit("peak")
 		}
-		if failure := h.state.beforeModel(); failure != nil {
+		if failure := h.state.beforeModel("compaction"); failure != nil {
 			return nil, nil, failure
 		}
 		h.modelPhase = "compaction"

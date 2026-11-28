@@ -416,7 +416,7 @@ class MetricsState:
                 self._increment(counter, value)
                 if counter != "cached_input_tokens":
                     self._increment_phase(phase, counter, value)
-        if projected.total_tokens is not None:
+        if not projected.token_bundle_unavailable:
             values = self._model_phases[phase]
             values["token_usage_unavailable"] = max(0, values["token_usage_unavailable"] - 1)
 

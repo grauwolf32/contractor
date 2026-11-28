@@ -9,7 +9,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/evalstore"
 )
 
-func TestSharedPostgresPreparedBindingsPinSummarizerUsageNormalizer(t *testing.T) {
+func TestSharedPostgresPreparedBindingsPinPartialUsageNormalizer(t *testing.T) {
 	h := newHarness(t)
 	e := h.create(t, "workflow")
 	h.command(t, e, "prepare")
@@ -38,7 +38,7 @@ func TestSharedPostgresPreparedBindingsPinSummarizerUsageNormalizer(t *testing.T
 		if err := json.Unmarshal(resource.Document.Bytes(), &binding); err != nil {
 			t.Fatal(err)
 		}
-		if len(binding.Normalizers) != 1 || binding.Normalizers[0].ID != "contractor-output@4" || binding.Normalizers[0].ImplementationSHA256 != NormalizerSHA256() {
+		if len(binding.Normalizers) != 1 || binding.Normalizers[0].ID != "contractor-output@5" || binding.Normalizers[0].ImplementationSHA256 != NormalizerSHA256() {
 			t.Fatalf("wrong frozen normalizer: %+v", binding.Normalizers)
 		}
 	}

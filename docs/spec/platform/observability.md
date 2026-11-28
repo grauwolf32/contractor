@@ -192,11 +192,19 @@ class StageMetrics(BaseModel):
 `otlp-http@1` adapter adds the optional `droppedSpans` counters
 (OBS-R81). Every integer of `ExecutionMetrics` is bounded (OBS-R111).
 The Runtime report producer emits explicit zero input/output/total tokens when
-it observed no direct model calls. A started call whose usage was not reported
-keeps those counters unavailable. A Planner executor allocation contributes
-zero direct model usage; the ordinary Planner report owns its delegated model
-work. Readers never infer these zeros from the participant's name or rewrite
-retained reports.
+it observed no direct model calls. With mixed usage it preserves numeric known
+subtotals; each direct phase's `tokenUsageUnavailable` counts calls still in
+flight or missing any canonical input/output/total component. A later known
+response cannot erase that gap. This conservative three-token bundle flag also
+applies to the separate summarizer aggregate. Streamline and Router Planner
+reports expose the same direct phase flags for admitted calls whose delegated
+usage callback never arrived; an all-known rejected response settles its usage
+before semantic or budget failure. This does not change hard-budget
+accounting by known total tokens. Native usage reads direct phase flags as
+completeness metadata and never adds phase subtotals again (EVM-R75). A Planner
+executor allocation contributes zero direct model usage; the ordinary Planner
+report owns its delegated model work. Readers never infer these zeros from the
+participant's name or rewrite retained reports.
 
 ### Report flow
 
