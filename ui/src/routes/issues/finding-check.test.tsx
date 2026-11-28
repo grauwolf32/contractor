@@ -415,7 +415,6 @@ it.each(["http", "source"] as const)(
     expect(
       await screen.findByRole("heading", {
         name: "Accepted check conclusion",
-        exact: true,
       }),
     ).toBeVisible();
     if (method === "source") {
