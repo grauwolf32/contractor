@@ -1345,5 +1345,6 @@
     "Claim remains valid. Arbitrary claim handover, Audit purge, Finding intake/prepared-work transactions, all workflow outcomes and dependency internals are outside the model. Supplemental auditimport unit tests are not claimed as PostgreSQL coverage.",
     "No production defect established; no production/schema/API changes. Optional heavy IO tests are not enabled or counted as passing coverage."
   ],
-  "reopen_when": "Audit import/store and RunDeletion owners revisit receipt identity, transaction/lock scope, membership gate, immutable retention or deletion predicate changes."
+  "reopen_when": "Audit import/store and RunDeletion owners revisit receipt identity, transaction/lock scope, membership gate, immutable retention or deletion predicate changes.",
+  "implementation_commit": "a5c4b60f2ce32cde1c197f953100a2f364cf1c7b"
 }

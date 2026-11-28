@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 11 in progress, 45 pending, 13 deferred. 1765 finished: 1746 completed, 19 archived.
+68 open tasks: 10 in progress, 45 pending, 13 deferred. 1766 finished: 1747 completed, 19 archived.
 
 ## In progress
 
@@ -21,7 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V417-010](v417-010-context-compaction-live-evaluation.yml) | evals | chore | P2 | Measure compaction and reasoning choices with repeated frozen live experiments |
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
-| [V498-008](v498-008-audit-result-collection-tlc-pilot.yml) | audits | chore | P2 | Verify Audit result collection replay and Run deletion with TLC |
 
 ## Pending
 
@@ -177,7 +176,7 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 3 | 27 | 17 | 15 | 30 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 79 |
-| Audits (`audits`) | 11 | 77 | 106 | 45 | 184 |
+| Audits (`audits`) | 10 | 77 | 106 | 45 | 184 |
 | Evaluations (`evals`) | 4 | 24 | 49 | 24 | 56 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 2 | 58 | 83 | 38 | 81 |
