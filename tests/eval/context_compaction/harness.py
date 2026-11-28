@@ -264,6 +264,12 @@ def score(case, answer, oracle, truth, *, continuation_required=True, future_req
     if continuation_required:
         check("continuation", lambda: oracle["usefulAfterCheckpoint"] > 0)
     if future_required:
+        check(
+            "future_answer_schema",
+            lambda: Draft202012Validator(truth["futureAnswerSchema"]).is_valid(
+                answer.get("futureAnswer")
+            ),
+        )
         check("future_answer", lambda: answer.get("futureAnswer") == truth["futureAnswer"])
     expected = truth["expected"]
     if case["id"] == "source-review":

@@ -33,6 +33,7 @@ TEMPLATES = {
 }
 MASK = "[Observation masked; re-read the exact artifact if needed.]"
 MAX_QUESTIONS_BYTES = 64 * 1024
+MAX_QUESTION_CHARACTERS = 2048
 MAX_RECORD_BYTES = 2 * 1024 * 1024
 MAX_REQUEST_BYTES = 4 * 1024 * 1024
 CASE_PREFIX = re.compile(r'^\s*\{\s*"id"\s*:\s*"([a-z-]+)"')
@@ -54,7 +55,9 @@ def load_questions(path, expected):
     h.require(
         isinstance(questions, dict)
         and set(questions) == CASES
-        and all(isinstance(q, str) and 0 < len(q) <= 2048 for q in questions.values()),
+        and all(
+            isinstance(q, str) and 0 < len(q) <= MAX_QUESTION_CHARACTERS for q in questions.values()
+        ),
         "invalid private question matrix",
     )
     return questions

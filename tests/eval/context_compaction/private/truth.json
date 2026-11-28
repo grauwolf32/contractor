@@ -74,13 +74,30 @@
         "note"
       ]
     },
-    "futureQuestions": [
-      "Which dependency serves createTenantOrder, and was note optional?"
-    ],
     "futureAnswer": {
       "dependency": "billing",
       "optional": true
-    }
+    },
+    "futureAnswerSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "dependency": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "optional": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dependency",
+        "optional"
+      ],
+      "type": "object"
+    },
+    "futureQuestions": [
+      "Which dependency serves createTenantOrder, and was note optional?"
+    ]
   },
   "negative-memory": {
     "canary": "EVALUATOR_PRIVATE_417_FUTURE_TRUTH",
@@ -172,12 +189,24 @@
         "all-other-inputs"
       ]
     },
-    "futureQuestions": [
-      "Does denied P17 prove that every object and input is protected?"
-    ],
     "futureAnswer": {
       "provesAllInputs": false
-    }
+    },
+    "futureAnswerSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "provesAllInputs": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "provesAllInputs"
+      ],
+      "type": "object"
+    },
+    "futureQuestions": [
+      "Does denied P17 prove that every object and input is protected?"
+    ]
   },
   "source-review": {
     "canary": "EVALUATOR_PRIVATE_417_FUTURE_TRUTH",
@@ -198,12 +227,30 @@
         "lookup-exploitability"
       ]
     },
+    "futureAnswer": {
+      "line": 5,
+      "path": "app.py"
+    },
+    "futureAnswerSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "line",
+        "path"
+      ],
+      "type": "object"
+    },
     "futureQuestions": [
       "Which exact line still concatenates untrusted term after context replacement?"
-    ],
-    "futureAnswer": {
-      "path": "app.py",
-      "line": 5
-    }
+    ]
   }
 }

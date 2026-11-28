@@ -44,13 +44,13 @@
   },
   "repetitions": 5,
   "schemaVersion": "context-compaction-variants/v1",
-  "scorerSha256": "sha256:068a5d4bcb7159684a942fae219dd2a7602de6cc653750d837080235b566b541",
+  "scorerSha256": "sha256:5baadaedf468ddbd2f9234c37dc4a1e315144e59a0c2c1a0e1666abaa3e39469",
   "thresholds": {
     "maxQualityDrop": 0,
     "maxTokenRatio": 1.0,
     "minEndToEndPass": 1
   },
-  "truthSha256": "sha256:53aab70193ae78604263e52ac96ac289137237410a95fa42e3e0a2dbd26a17a0",
+  "truthSha256": "sha256:c78d68cf341c76ca10e869b7d5c402612cbe1f9ddf69fc0d8f47b812c4c97966",
   "variants": [
     {
       "id": "terminal-off",

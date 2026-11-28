@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "task": "V500-009",
+  "date": "2026-11-28",
+  "finding": "Exact private futureAnswer object equality without full late field/type declaration; observed R6 successful outputs use strings and fail only future_answer. R6 results remain immutable and format-confounded.",
+  "changes": [
+    "One closed private late schema per case; publish only field/type shape with the late question",
+    "Questions-only exporter reuses isolated Runtime reader and bounds; rejects answer-bearing keywords and external references",
+    "future_answer_schema separately diagnoses format; future_answer retains factual equality"
+  ],
+  "expectedFactualAnswersChanged": false,
+  "R6SourceOrScoresChanged": false,
+  "verification": {
+    "fixtureTests": 62,
+    "offlineScoredSamples": 105,
+    "goPackages": "both passed",
+    "lint": "running",
+    "liveR7": "not started; selected30only after R6release"
+  },
+  "scope": "Existing demo, configured model, concurrency4 and debug; no additional live stand."
+}

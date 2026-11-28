@@ -248,6 +248,34 @@ coverage unavailable without replacing an execution result. Keep the private
 manifest, observer and truth under evaluator access controls; delete generated
 experiments/Projects only through their existing lifecycle after evidence review.
 
+## Explicit late-answer format
+
+R6's private late questions did not declare all exact answer field names/types,
+although its scorer compared an exact object. Preserve those assessments; a miss
+under that contract does not establish memory loss. A corrective selection uses
+new question/truth/scorer/build and native experiment pins, never revised R6 scores.
+
+Each private case now owns a closed `futureAnswerSchema`. The evaluator checks
+it against the private expected object and exports only the question plus that
+field/type schema. The format is shown only after the existing checkpoint/mask.
+`future_answer_schema` distinguishes format from `future_answer` factual equality;
+ordinary cases do not require either late check. A probe whose question never
+activated is reported separately, without interpreting a missing answer as recall.
+
+Generate the owner-only, questions-only document before deployment:
+
+```sh
+cd runtime
+uv run --locked python ../tests/eval/context_compaction/prepare_questions.py \
+  --output /absolute/private/questions.json
+```
+
+The exporter reuses the Runtime's exact loader/size limits, refuses visible/catalog
+destinations or an existing output file, and rejects answer-bearing schema keywords
+and external references. Current schemas use only flat string/integer/boolean
+fields. It exports no expected values or canaries. The affected selected pair has
+30 members at the same frozen OpenRouter concurrency4; unrelated arms are not rerun.
+
 ## Controlled Runtime preparation
 
 `controlled_runtime.py` composes the ordinary Runtime factory for the later

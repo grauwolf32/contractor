@@ -429,6 +429,80 @@ class HarnessTests(unittest.TestCase):
                     self.assertFalse(verdict["checks"]["negative_memory"])
                     self.assertTrue(verdict["checks"]["retrieval"])
 
+    def test_late_questions_export_explicit_schemas_through_the_real_runtime_reader(self):
+        import tempfile
+
+        import controlled_runtime as control
+        import prepare_questions as questions
+
+        document = questions.question_document(self.truth)
+        raw = h.encoded(document)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "questions.json"
+            path.write_bytes(raw)
+            loaded = control.load_questions(path, h.digest(raw))
+        self.assertEqual(set(loaded), set(self.cases))
+        for name, question in loaded.items():
+            with self.subTest(case=name):
+                schema = json.loads(question.split(questions.SCHEMA_LABEL, 1)[1])
+                self.assertEqual(schema, self.truth[name]["futureAnswerSchema"])
+                self.assertEqual(set(schema["required"]), set(self.truth[name]["futureAnswer"]))
+                self.assertNotIn(self.truth[name]["canary"], question)
+                self.assertNotIn(h.encoded(self.truth[name]["futureAnswer"]).decode(), question)
+                self.assertLessEqual(len(question), control.MAX_QUESTION_CHARACTERS)
+
+    def test_late_question_export_rejects_leaks_inconsistent_answers_and_oversize(self):
+        import controlled_runtime as control
+        import prepare_questions as questions
+
+        changes = [
+            lambda t: t["source-review"]["futureAnswerSchema"].update(const={"line": 1}),
+            lambda t: t["source-review"]["futureAnswerSchema"].update(enum=[{}]),
+            lambda t: t["source-review"]["futureAnswerSchema"].update(
+                {"$ref": "https://invalid.invalid/schema"}
+            ),
+            lambda t: t["source-review"]["futureAnswer"].update(line="wrong type"),
+            lambda t: t["source-review"].update(
+                futureQuestions=["x" * control.MAX_QUESTION_CHARACTERS]
+            ),
+            lambda t: t["source-review"]["futureAnswerSchema"].update(additionalProperties=True),
+        ]
+        for change in changes:
+            truth = copy.deepcopy(self.truth)
+            change(truth)
+            with self.subTest(change=change), self.assertRaises(h.Rejected):
+                questions.question_document(truth)
+
+    def test_late_format_and_wrong_content_are_independent_for_every_case(self):
+        for name, case in self.cases.items():
+            answer = copy.deepcopy(self.answers[name])
+            future = answer["futureAnswer"]
+            key = next(iter(future))
+            value = future[key]
+            future[key] = (
+                not value
+                if isinstance(value, bool)
+                else value + 1
+                if isinstance(value, int)
+                else value + "-wrong"
+            )
+            with self.subTest(case=name, kind="content"):
+                checks = h.score(case, answer, oracle(), self.truth[name], future_required=True)[
+                    "checks"
+                ]
+                self.assertTrue(checks["future_answer_schema"])
+                self.assertFalse(checks["future_answer"])
+                self.assertTrue(checks["read_only"])
+            answer["futureAnswer"] = {"answer": True}
+            with self.subTest(case=name, kind="format"):
+                checks = h.score(case, answer, oracle(), self.truth[name], future_required=True)[
+                    "checks"
+                ]
+                self.assertFalse(checks["future_answer_schema"])
+                self.assertFalse(checks["future_answer"])
+                self.assertTrue(checks["output_schema"])
+                self.assertTrue(checks["read_only"])
+
     def test_later_answers_are_scored_only_in_the_controlled_comparison(self):
         for name, case in self.cases.items():
             answer = copy.deepcopy(self.answers[name])
