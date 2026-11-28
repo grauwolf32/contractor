@@ -120,7 +120,20 @@ export async function exerciseFindingChecks(
         `a[href="${artifactDetailPath({ kind: "project", id: projectId }, ref)}"]`,
       ),
     });
-    await row.locator(":scope > summary").click();
+    try {
+      await row.locator(":scope > summary").click();
+    } catch (error) {
+      const records = await history
+        .locator(".issues-check-record a")
+        .evaluateAll((links) =>
+          links.slice(0, 64).map((link) => link.getAttribute("href")),
+        );
+      const alerts = await history.getByRole("alert").allTextContents();
+      throw new Error(
+        `Exact history row unavailable: ${JSON.stringify({ ref, records, alerts })}`,
+        { cause: error },
+      );
+    }
     await expect(
       row.getByRole("heading", {
         name: "Accepted check conclusion",
