@@ -5,7 +5,8 @@ milestone: server-runtime-review-2026-10
 epic: audits
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 3bbe5172bb99aa848012e03bc7f4ecc3ed27f528
 depends_on: [V498-008, V498-011]
 languages: [go]
 goal: >-
