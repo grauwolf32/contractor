@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: V497-009
+title: Register the source proof in the existing shared fixture gate
+milestone: finding-source-validation-2026-11
+epic: findings
+kind: chore
+introduced_by: V497-005
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, json]
+goal: Run the Runtime-produced source proof and UI consumers through the existing cross-language fixture gate.
+context:
+  authority: User request 2026-11-29 authorizes integrated V497 acceptance and necessary compact repairs.
+  finding: >-
+    runtime/tests/test_source_analysis_toolset.py:test_source_check_capture_matches_shared_preview_proof
+    reads api/testdata/finding-source-evidence.json without the required
+    test_shared_ prefix, and api/testdata/readers.json has no reader declaration.
+    Actual execution raises SharedFixtureNamingError before the capture assertion.
+  siblings: Runtime test name and the findings runner's required-case name must change together; Python/UI consumers share the existing fixture without a new Go code-proof parser.
+scope:
+  in:
+    - Shared test naming, fixture readers declaration and existing required-case selection.
+  out:
+    - Production behavior, new fixture runners or relaxed fixture admission.
+acceptance_criteria:
+  - id: A1
+    text: The source-analysis and preparation suites pass with the new proof executed as a shared fixture case.
+  - id: A2
+    text: Existing wire/findings gates require the actual Python/UI readers and pass; lint remains strict.
+tests:
+  - command: cd runtime && uv run pytest tests/test_source_analysis_toolset.py tests/test_source_preparation_admission.py
+    covers: [A1]
+  - command: make test-wire-cross-language test-findings-e2e lint
+    covers: [A1, A2]
