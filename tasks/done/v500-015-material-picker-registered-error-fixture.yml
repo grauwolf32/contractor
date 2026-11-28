@@ -5,7 +5,7 @@ milestone: ui-consolidation-2026-10
 epic: ui
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [typescript]
 goal: The material picker tests exercise a real registered retryable503 outcome and the public API contract gate passes.
@@ -36,3 +36,8 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A2]
+
+progress:
+  accepted_verification: "Both public API gates passed with real PostgreSQL. Full stable UI234 files/2642 passed/1 expected fail and lint passed. The same narrow fixture correction independently landed in merged main under V498-011; original implementation history retained. No production change."
+
+implementation_commit: 9c84164d04d36ab0f2bddba8d941c233fd407324
