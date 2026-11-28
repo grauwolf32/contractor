@@ -6,6 +6,7 @@ import {
   getProjectFinding,
   findingSeverity,
   type ProjectFindingEditResult,
+  type ProjectFinding,
 } from "../../api/audits";
 import { usePublicAPI } from "../../api/context";
 import type { CrossProjectIssue } from "../../api/cross-project";
@@ -85,8 +86,9 @@ function IssueDetailContent({
   };
   const finding = useQuery({
     queryKey: ["project-findings", projectId, findingId],
-    queryFn: () => getProjectFinding(api, projectId, findingId),
-    refetchInterval: pollInterval({ interval: 20_000 }),
+    queryFn: ({ signal }) =>
+      getProjectFinding(api, projectId, findingId, signal),
+    refetchInterval: pollInterval<ProjectFinding>({ interval: 20_000 }),
     retry: false,
   });
   const checks = useFindingCheckLaunch(projectId, findingId, finding.data);

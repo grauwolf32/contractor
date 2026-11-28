@@ -66,7 +66,7 @@ export function FindingCheckLauncher({
               disabled={
                 c.run.data.state === "cancelling" || c.cancellation.isPending
               }
-              onClick={() => c.cancellation.mutate()}
+              onClick={() => c.cancellation.mutate(c.runId!)}
             >
               {c.run.data.state === "cancelling"
                 ? "Cancellation requested"
@@ -142,7 +142,7 @@ export function FindingCheckLauncher({
               : "Loading configured model policy…"}
           </p>
           <p className="ui-caption">
-            Deployment and source mapping are unverified until checked. A
+            Deployment, source and role mapping are unverified until checked. A
             matching URL or a negative probe does not establish a fix. The
             result will not change the analyst assessment.
           </p>
@@ -163,6 +163,12 @@ export function FindingCheckLauncher({
                 if (c.context.worker?.modelPolicy) void c.policy.refetch();
               }}
             />
+          )}
+          {c.workflow.data && !c.context.worker?.modelPolicy && (
+            <p role="alert">
+              This profile has no compatible HTTP validator or model policy.
+              Review its published configuration.
+            </p>
           )}
           {c.refresh.error && (
             <ErrorNotice
@@ -204,6 +210,7 @@ export function FindingCheckLauncher({
               {JSON.stringify(
                 {
                   source: s.receiptId,
+                  materials: s.materials,
                   executor: c.context.executor,
                   modelPolicy: c.context.worker?.modelPolicy,
                   baseline: s.baseline,

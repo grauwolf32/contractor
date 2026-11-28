@@ -209,7 +209,7 @@ function AvailableEvidence({
               compact={snippet && inline}
               archiveScope={scope}
               metadata={data}
-              loadPreview={() => client.preview(data)}
+              loadPreview={(signal) => client.preview(data, signal)}
               loadOnMountKey={
                 snippet && !explicit && !inline
                   ? undefined

@@ -11,6 +11,7 @@ import {
   listProjectFindingSources,
   type ProjectFinding,
 } from "../../../api/audits";
+import { PublicAPIError } from "../../../api/error";
 import { usePublicAPI } from "../../../api/context";
 import { RecordedTime } from "../../../app/recorded-time";
 import { Button } from "../../../ui";
@@ -53,6 +54,8 @@ function SourceHistory({
       last.page.hasMore ? last.page.nextCursor : undefined,
     retry: false,
   });
+  const stale =
+    records.error instanceof PublicAPIError && records.error.status === 409;
   return (
     <section>
       <h4>Source history and check results</h4>
@@ -73,23 +76,24 @@ function SourceHistory({
       )}
       {records.isPending ? <p role="status">Loading history…</p> : null}
       <ul>
-        {records.data?.pages
-          .flatMap((page) => page.items)
-          .map((record) => (
-            <li
-              key={`${record.artifact.namespace}/${record.artifact.name}@${record.artifact.revision}`}
-            >
-              <FindingCheckHistoryRecord
-                record={record}
-                projectId={projectId}
-                findingId={findingId}
-                receiptId={receiptId}
-                onCheck={onCheck}
-              />
-            </li>
-          ))}
+        {!stale &&
+          records.data?.pages
+            .flatMap((page) => page.items)
+            .map((record) => (
+              <li
+                key={`${record.artifact.namespace}/${record.artifact.name}@${record.artifact.revision}`}
+              >
+                <FindingCheckHistoryRecord
+                  record={record}
+                  projectId={projectId}
+                  findingId={findingId}
+                  receiptId={receiptId}
+                  onCheck={onCheck}
+                />
+              </li>
+            ))}
       </ul>
-      {records.hasNextPage ? (
+      {!stale && records.hasNextPage ? (
         <Button
           size="xs"
           disabled={records.isFetchingNextPage}
@@ -187,6 +191,10 @@ function SourceDetail({
             receiptId,
             title: value.document.title,
             assertion: value.document.title,
+            materials: [
+              ...(value.projectProposal ? [value.projectProposal.ref] : []),
+              ...(value.projectEvidence?.map((e) => e.ref) ?? []),
+            ],
           })
         }
       >
@@ -236,6 +244,8 @@ export function FindingSources({
       last.page.hasMore ? last.page.nextCursor : undefined,
     retry: false,
   });
+  const stale =
+    sources.error instanceof PublicAPIError && sources.error.status === 409;
   return (
     <section aria-label="Independent sources">
       <h3>Independent sources</h3>
@@ -259,23 +269,24 @@ export function FindingSources({
         </p>
       )}
       <ul>
-        {sources.data?.pages
-          .flatMap((page) => page.items)
-          .map((source) => (
-            <li key={source.receiptId}>
-              <Button
-                size="xs"
-                onClick={() => setSelected(source.receiptId)}
-                aria-pressed={source.receiptId === selected}
-              >
-                {source.origin.workflow.name} ·{" "}
-                <RecordedTime value={source.createdAt} />
-              </Button>{" "}
-              · {source.evidenceCount} evidence files
-            </li>
-          ))}
+        {!stale &&
+          sources.data?.pages
+            .flatMap((page) => page.items)
+            .map((source) => (
+              <li key={source.receiptId}>
+                <Button
+                  size="xs"
+                  onClick={() => setSelected(source.receiptId)}
+                  aria-pressed={source.receiptId === selected}
+                >
+                  {source.origin.workflow.name} ·{" "}
+                  <RecordedTime value={source.createdAt} />
+                </Button>{" "}
+                · {source.evidenceCount} evidence files
+              </li>
+            ))}
       </ul>
-      {sources.hasNextPage ? (
+      {!stale && sources.hasNextPage ? (
         <Button
           size="xs"
           disabled={sources.isFetchingNextPage}

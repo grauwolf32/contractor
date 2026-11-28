@@ -11,6 +11,7 @@ import { artifactDetailPath } from "../../app/artifact-path";
 import { ErrorNotice } from "../../app/error-notice";
 import { QueryView } from "../../app/query-view";
 import { RecordedTime } from "../../app/recorded-time";
+import { readableValue } from "../../app/vocabulary";
 import type { CheckResultItem } from "../../modules/checks/results";
 import { Button, Facts, TechnicalDetails } from "../../ui";
 import { runStatusQuery } from "../runs/status";
@@ -110,7 +111,18 @@ function ReadRecord({
             </>
           );
         }
-        if (value.kind === "execution")
+        if (value.kind === "execution") {
+          if (
+            !isRecord(value.finding) ||
+            value.finding.findingId !== context.findingId ||
+            value.finding.receiptId !== context.receiptId ||
+            schemaViolation("WorkflowRunState", value.state) !== undefined
+          )
+            return (
+              <p role="alert">
+                The retained execution does not match this Finding.
+              </p>
+            );
           return (
             <>
               <h5>Retained execution outcome</h5>
@@ -119,11 +131,20 @@ function ReadRecord({
                   ? value.state
                   : "State unavailable"}
               </p>
+              {typeof value.reasonCode === "string" && (
+                <p>Execution reason: {readableValue(value.reasonCode)}</p>
+              )}
+              {typeof value.finishedAt === "string" && (
+                <p>
+                  Finished <RecordedTime value={value.finishedAt} />
+                </p>
+              )}
               <TechnicalDetails>
                 <pre>{JSON.stringify(value, null, 2)}</pre>
               </TechnicalDetails>
             </>
           );
+        }
         if (value.kind === "validation" || value.kind === "retest")
           return <LaunchRecord {...context} value={value} />;
         return (
@@ -301,6 +322,10 @@ function AcceptedResult({
                 title: "Selected accepted check result",
                 assertion: data.item.origin.finding!.assertion,
                 baseline: artifact,
+                materials: [
+                  data.resultRef,
+                  ...data.item.evidence.map((e) => e.ref),
+                ],
                 conditions: data.item.tested_conditions,
               })
             }
@@ -325,9 +350,24 @@ function Comparison({
   baseline,
   ...context
 }: Context & { selected: CheckResultItem; baseline: ExactArtifactRef }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Compare with selected baseline</summary>
+      {open && (
+        <ReadComparison {...context} selected={selected} baseline={baseline} />
+      )}
+    </details>
+  );
+}
+
+function ReadComparison({
+  selected,
+  baseline,
+  ...context
+}: Context & { selected: CheckResultItem; baseline: ExactArtifactRef }) {
   const api = usePublicAPI(),
     cache = useQueryClient();
-  const [open, setOpen] = useState(false);
   const read = useQuery({
     queryKey: [
       ...projectDocumentKey(context.projectId, baseline),
@@ -345,32 +385,31 @@ function Comparison({
         baseline,
         signal,
       ),
-    enabled: open,
     staleTime: Infinity,
     retry: false,
   });
   return (
-    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>Compare with selected baseline</summary>
-      {open && (
-        <QueryView query={read}>
-          {(data) => (
-            <>
-              <p className="ui-caption">
-                Two exact results. Compare the reported conditions and
-                limitations; matching URLs do not establish the same deployment
-                or role. Historical targets and profiles are retained in each
-                launch record.
-              </p>
-              <div className="issues-check-comparison">
-                <Conclusion {...context} title="Baseline" item={data.item} />
-                <Conclusion {...context} title="Retest" item={selected} />
-              </div>
-            </>
-          )}
-        </QueryView>
-      )}
-    </details>
+    <QueryView query={read}>
+      {(data) =>
+        data.item.origin.finding?.assertion !==
+        selected.origin.finding?.assertion ? (
+          <p role="alert">These results do not share the selected assertion.</p>
+        ) : (
+          <>
+            <p className="ui-caption">
+              Two exact results. Compare the reported conditions and
+              limitations; matching URLs do not establish the same deployment or
+              role. Historical targets and profiles are retained in each launch
+              record.
+            </p>
+            <div className="issues-check-comparison">
+              <Conclusion {...context} title="Baseline" item={data.item} />
+              <Conclusion {...context} title="Retest" item={selected} />
+            </div>
+          </>
+        )
+      }
+    </QueryView>
   );
 }
 

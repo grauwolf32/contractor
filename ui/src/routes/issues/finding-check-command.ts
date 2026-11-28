@@ -23,6 +23,7 @@ export interface FindingCheckSelection {
   assertion: string;
   baseline?: ExactArtifactRef;
   conditions?: string[];
+  materials: ExactArtifactRef[];
 }
 
 /** The Finding page owns the command across History tabs and dialog closing. */
@@ -137,15 +138,11 @@ export function useFindingCheckLaunch(
     });
   }, [cache, projectId, findingId, observed, run.data]);
   const cancellation = useMutation({
-    mutationFn: () =>
-      cancelRun(
-        api,
-        runId!,
-        "Stop the Finding check at the researcher's request",
-      ),
-    onSuccess: () =>
+    mutationFn: (id: string) =>
+      cancelRun(api, id, "Stop the Finding check at the researcher's request"),
+    onSuccess: (_, id) =>
       cache.invalidateQueries({
-        queryKey: queryKeys.runs.detail(runId!),
+        queryKey: queryKeys.runs.detail(id),
         exact: true,
       }),
     retry: false,

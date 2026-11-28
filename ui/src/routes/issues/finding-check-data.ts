@@ -33,7 +33,6 @@ export async function readProjectDocument(
   projectId: string,
   ref: ExactArtifactRef,
   signal: AbortSignal,
-  maxBytes = auditSchema["x-maxEncodedBytes"],
 ): Promise<unknown> {
   const metadata = await cache.fetchQuery({
     queryKey: artifactScopeKeys({ kind: "project", id: projectId }).metadata(
@@ -47,7 +46,10 @@ export async function readProjectDocument(
   });
   if (ref.namespace === "finding-history" && !metadata.frozen)
     throw new Error("The source history record is not frozen");
-  if (metadata.mediaType !== "application/json" || metadata.size > maxBytes)
+  if (
+    metadata.mediaType !== "application/json" ||
+    metadata.size > auditSchema["x-maxEncodedBytes"]
+  )
     throw new Error(
       "This record exceeds the check document limit or is not JSON. Open the exact material to inspect it.",
     );
@@ -86,7 +88,8 @@ export async function readFindingResult(
     typeof ack.runId !== "string" ||
     !isRecord(ack.link) ||
     ack.link.scope !== "project" ||
-    !isRecord(ack.link.artifact)
+    !isRecord(ack.link.artifact) ||
+    schemaViolation("FindingExactArtifact", ack.link.artifact) !== undefined
   )
     throw new Error(
       "Select an accepted check result from this source's history",
@@ -118,6 +121,7 @@ type Material = components["schemas"]["AuditTaskMaterial"];
 export function checkMaterials(value: unknown, projectId: string): Material[] {
   if (
     !Array.isArray(value) ||
+    value.length > auditSchema.$defs.result_item.properties.evidence.maxItems ||
     value.some(
       (item) =>
         schemaViolation("AuditTaskMaterial", item) !== undefined ||

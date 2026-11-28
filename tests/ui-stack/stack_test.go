@@ -381,8 +381,8 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	stack.assertCredentialLifecycle()
 	stack.assertSecretBoundaries(evidencePath, tracePaths, screenshotPath)
 	calls, completedStages, gatewayFailures := modelGateway.snapshot()
-	if completedStages != 6 || len(gatewayFailures) != 0 {
-		t.Fatalf("model Gateway stages/failures = %d/%v, want 6/none (calls=%d)",
+	if completedStages != 8 || len(gatewayFailures) != 0 {
+		t.Fatalf("model Gateway stages/failures = %d/%v, want 8/none including Finding validation/retest (calls=%d)",
 			completedStages, gatewayFailures, calls)
 	}
 	creates, deletes, managerFailures := credentialManager.snapshot()
@@ -444,8 +444,8 @@ func (s *uiStack) assertRunOwnerBoundaries(ownerID string) {
 	if err := rows.Err(); err != nil {
 		s.t.Fatal(err)
 	}
-	if count != 4 {
-		s.t.Fatalf("created %d Runs, want 4 (two original and two source observations; replay must not create Runs)", count)
+	if count != 5 {
+		s.t.Fatalf("retained %d Runs, want 5 (two original, two source observations and one retest; validation was purged)", count)
 	}
 	var list struct {
 		Items []json.RawMessage `json:"items"`
@@ -628,6 +628,14 @@ func (s *uiStack) startControlServer() {
 		}
 		var actionErr error
 		switch r.PathValue("action") {
+		case "finding-target":
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]string{"url": s.modelGateway.server.URL})
+			return
+		case "fix-finding-target":
+			s.modelGateway.mu.Lock()
+			s.modelGateway.findingTargetFixed = true
+			s.modelGateway.mu.Unlock()
 		case "release-worker":
 			s.modelGateway.release()
 		case "restart-ui":

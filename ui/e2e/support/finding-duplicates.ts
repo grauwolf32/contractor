@@ -1,6 +1,7 @@
 import { expect, type Page, type APIRequestContext } from "@playwright/test";
 import type { components } from "../../src/api/generated/public";
 import { exerciseFindingExports } from "./finding-exports";
+import { exerciseFindingChecks } from "./finding-checks";
 
 type Schemas = components["schemas"];
 
@@ -151,4 +152,14 @@ export async function exerciseFindingDuplicates(
   );
   expect(retained.projectEvidence!.length).toBeGreaterThan(0);
   await exerciseFindingExports(page, audits[1]!, right);
+  await exerciseFindingChecks(
+    page,
+    request,
+    apiURL,
+    controlURL,
+    token,
+    project.projectId,
+    left.findingId,
+    read,
+  );
 }
