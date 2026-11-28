@@ -5,7 +5,7 @@ milestone: runtime-telemetry-2026-10
 epic: operations
 kind: defect
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown]
 goal: One Run ID identifies the last unfinished model/recovery/cleanup phase and safe pending task frames even when OTLP cannot flush.
@@ -61,3 +61,8 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+
+progress:
+  accepted_verification: "Full Runtime6846 passed/136 declared skips and stable lint passed, including bounded stall/redaction/JSON consumer regressions. Existing-demo diagnostic has8 same-call gateway/provider IDs correlated to delivered OTLP; both natural/cancelled flushSettled and flushSucceeded true, allfour incarnations retained. Exact R6 blocked owner remains unproven; deadline/join/fence behavior unchanged. Evidence tasks/evidence/v500-011-012-demo-debug-usage-proof-20261128.json."
+
+implementation_commit: a9d51f28fe94c63679375b3406ecd44d93d8ce46
