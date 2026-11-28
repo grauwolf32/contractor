@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V498-011
+title: "Use a registered storage error in the material picker retry fixture"
+milestone: ui-journey-usability
+epic: ui
+kind: chore
+priority: P2
+status: in_progress
+depends_on: []
+languages: [typescript]
+goal: "The existing upload metadata retry scenario passes the public error registry gate."
+context:
+  finding: >-
+    ui/src/routes/checks/start/material-picker.test.tsx:129 returns the
+    browser-local server_unavailable code in a simulated Server response.
+    make verify-public-api fails TestBrowserTestDoublesAnswerRegisteredCodes.
+  origin: >-
+    git blame identifies commit 13fd0f8bc71f3c04843e47058a95cac6bfbe9995.
+    That commit contains no task and no corresponding implementation task
+    was found in the tracker; introduced_by cannot name a known task.
+  decision: >-
+    Use the existing retryable HTTP 503 storage_transaction_conflict envelope.
+    Keeping the unrelated failing gate would prevent verification of Audit
+    report publication. No new error code or UI behavior is required.
+  siblings: >-
+    The other server_unavailable occurrences in client.ts, client.test.ts and
+    guard.test.tsx describe the local fallback for absent API-version headers;
+    they are intentional and do not simulate a registered Server envelope.
+scope:
+  in: ["Correct one test response and run the existing registry and full UI tests."]
+  out: ["Runtime behavior, new errors, UI design and PostgreSQL mutations."]
+acceptance_criteria:
+  - id: A1
+    text: "The existing registry scan passes and the picker still retries metadata without repeating upload."
+  - id: A2
+    text: "The full UI test suite passes; browser-local fallback codes remain unchanged."
+tests:
+  - command: go test -count=1 ./internal/apierror
+    covers: [A1]
+  - command: cd ui && corepack pnpm test --run --maxWorkers=2
+    covers: [A1, A2]
+verification:
+  result: >-
+    Full apierror package passes. Full UI suite passes with two workers:
+    233 files, 2637 passing tests and one pre-existing expected failure.
+    The first default-parallelism run timed out in two unrelated five-second
+    scale scenarios; retained logs are not counted as passing coverage.
+    No timeout or test selection was relaxed for the passing rerun.
+  evidence: /Users/ruslan/src/contractor/.lean/audit-finalization/results/ui-result.json
