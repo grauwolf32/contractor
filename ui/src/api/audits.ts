@@ -545,11 +545,13 @@ export async function getProjectFinding(
   api: PublicAPI,
   projectId: string,
   findingId: string,
+  signal?: AbortSignal,
 ): Promise<ProjectFinding> {
   requireProjectID(projectId);
   requireAuditID(findingId);
   const result = await api.request((client) =>
     client.GET("/v1/projects/{projectId}/findings/{findingId}", {
+      ...(signal === undefined ? {} : { signal }),
       params: { path: { projectId, findingId } },
     }),
   );
@@ -628,10 +630,12 @@ export async function listProjectFindingSources(
   projectId: string,
   findingId: string,
   request: { cursor?: string; projectRevision?: number } = {},
+  signal?: AbortSignal,
 ) {
   return requireData(
     await api.request((client) =>
       client.GET("/v1/projects/{projectId}/finding-sources", {
+        ...(signal === undefined ? {} : { signal }),
         params: {
           path: { projectId },
           query: { findingId, limit: AUDIT_PAGE_SIZE, ...request },
@@ -644,10 +648,12 @@ export async function getProjectFindingSource(
   api: PublicAPI,
   projectId: string,
   receiptId: string,
+  signal?: AbortSignal,
 ) {
   return requireData(
     await api.request((client) =>
       client.GET("/v1/projects/{projectId}/finding-sources/{receiptId}", {
+        ...(signal === undefined ? {} : { signal }),
         params: { path: { projectId, receiptId } },
       }),
     ),
@@ -658,12 +664,14 @@ export async function listProjectFindingSourceHistory(
   projectId: string,
   receiptId: string,
   request: { cursor?: string } = {},
+  signal?: AbortSignal,
 ) {
   return requireData(
     await api.request((client) =>
       client.GET(
         "/v1/projects/{projectId}/finding-sources/{receiptId}/history",
         {
+          ...(signal === undefined ? {} : { signal }),
           params: {
             path: { projectId, receiptId },
             query: { limit: AUDIT_PAGE_SIZE, ...request },

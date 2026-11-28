@@ -754,3 +754,14 @@ read an older attempt's retained result after its producing Run is deleted,
 without replacing it with the current result (UI-R247). Pending work without
 recorded activity remains explicit; activity and result counts do not claim
 semantic coverage of the target.
+
+
+**UIJ-R121.** From a possible issue's History, select the original source and
+**Validate on target**, review the assertion, target, identity, profile and
+budget, then explicitly start the ordinary Run. Inspect accepted conditions,
+limitations and retained control/probe captures in that source's history.
+After a fix, choose **Retest this result** on the accepted baseline and review
+the current target and new session context. Open the exact baseline comparison
+from the accepted retest. The analyst decision remains a separate action.
+Missing prerequisites and execution failures are visible; an unconfirmed
+launch is resolved with the same request before another check is started.

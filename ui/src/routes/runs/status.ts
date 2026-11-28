@@ -2,7 +2,7 @@ import type { Query, QueryKey } from "@tanstack/react-query";
 
 import type { PublicAPI } from "../../api/client";
 import { queryKeys } from "../../api/query-keys";
-import { getRun, type RunStatus } from "../../api/runs";
+import { getRun, isTerminalRunState, type RunStatus } from "../../api/runs";
 import { pollInterval } from "../../app/polling";
 
 /** How often a Run that waits for its model route is read again. */
@@ -33,20 +33,25 @@ function recoveryDelay(run: RunStatus): number {
     : RECOVERY_POLL_MIN_MS;
 }
 
-/**
- * The one read of a Run's status that the Run page, the Inbox rows and the
- * Inbox detail share: one query key, so they share the cache, and one
- * polling rule. Lifecycle changes reach the Run page through its event
- * stream; the reads repeat only while the Run waits for its model route
- * (every 20 s, or when its next automatic recovery check is due), and stop
- * once it no longer waits. Failed reads back off and a permanent refusal
- * (404) stops them (pollInterval).
- */
-export function runStatusQuery(api: PublicAPI, runId: string) {
+const whileActive = pollInterval<RunStatus>({
+  interval: 2_000,
+  settled: (run) => isTerminalRunState(run.state),
+});
+
+/** Shared Run cache and failed-read backoff. Run/Inbox pages receive lifecycle
+ * events and poll only during model recovery. Finding views without that stream
+ * opt into active polling, which stops on terminal state or permanent refusal. */
+export function runStatusQuery(
+  api: PublicAPI,
+  runId: string,
+  pollUntilTerminal = false,
+) {
   return {
     queryKey: queryKeys.runs.detail(runId),
-    queryFn: () => getRun(api, runId),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getRun(api, runId, signal),
     refetchInterval: (query: Query<RunStatus, Error, RunStatus, QueryKey>) => {
+      if (pollUntilTerminal) return whileActive(query);
       const next = whileWaiting(query);
       const run = query.state.data;
       return next === false ||

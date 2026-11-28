@@ -1,0 +1,571 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
+import type { ArtifactMetadata, ExactArtifactRef } from "../../api/artifacts";
+import { usePublicAPI } from "../../api/context";
+import { schemaViolation } from "../../api/contract";
+import type { components } from "../../api/generated/public";
+import { isRecord } from "../../api/json-guards";
+import { isTerminalRunState } from "../../api/runs";
+import { artifactDetailPath } from "../../app/artifact-path";
+import { ErrorNotice } from "../../app/error-notice";
+import { QueryView } from "../../app/query-view";
+import { RecordedTime } from "../../app/recorded-time";
+import { readableValue } from "../../app/vocabulary";
+import type { CheckResultItem } from "../../modules/checks/results";
+import { Button, Facts, TechnicalDetails } from "../../ui";
+import { runStatusQuery } from "../runs/status";
+import { EvidenceFile } from "./evidence-file";
+import type { FindingCheckSelection } from "./finding-check-command";
+import {
+  checkEvidence,
+  checkHistoryKey,
+  checkMaterials,
+  exactRef,
+  projectDocumentKey,
+  readFindingResult,
+  readProjectDocument,
+} from "./finding-check-data";
+
+interface Context {
+  projectId: string;
+  findingId: string;
+  receiptId: string;
+  onCheck: (selection: FindingCheckSelection) => void;
+}
+
+/** Metadata pages remain cheap; opening one record reads only its exact body. */
+export function FindingCheckHistoryRecord({
+  record,
+  ...context
+}: Context & { record: ArtifactMetadata }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details
+      className="issues-check-record"
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary>
+        Saved record · <RecordedTime value={record.createdAt} />
+      </summary>
+      {open && <ReadRecord {...context} artifact={record.artifact} />}
+      <Link
+        to={artifactDetailPath(
+          { kind: "project", id: context.projectId },
+          record.artifact,
+        )}
+      >
+        Open exact record
+      </Link>
+    </details>
+  );
+}
+
+function ReadRecord({
+  artifact,
+  ...context
+}: Context & { artifact: ExactArtifactRef }) {
+  const api = usePublicAPI(),
+    cache = useQueryClient();
+  const read = useQuery({
+    queryKey: projectDocumentKey(context.projectId, artifact),
+    queryFn: ({ signal }) =>
+      readProjectDocument(api, cache, context.projectId, artifact, signal),
+    staleTime: Infinity,
+    retry: false,
+  });
+  return (
+    <QueryView query={read}>
+      {(value) => {
+        if (
+          !isRecord(value) ||
+          value.schema !== "contractor.finding.source-history.v1" ||
+          value.receiptId !== context.receiptId
+        )
+          return (
+            <p role="alert">This record is unavailable as source history.</p>
+          );
+        if (value.kind === "judgment")
+          return <AcceptedResult {...context} artifact={artifact} />;
+        if (value.kind === "evidence") {
+          if (
+            typeof value.runId !== "string" ||
+            !isRecord(value.link) ||
+            value.link.scope !== "project" ||
+            !isRecord(value.link.artifact)
+          )
+            return <p role="alert">The evidence acknowledgement is invalid.</p>;
+          if (
+            schemaViolation("ExactArtifactRef", value.link.artifact.ref) !==
+            undefined
+          )
+            return <p role="alert">The evidence reference is invalid.</p>;
+          return (
+            <>
+              <CheckRun {...context} runId={value.runId} />
+              <ReadEvidence
+                {...context}
+                artifact={exactRef(value.link.artifact.ref)}
+                runId={value.runId}
+              />
+            </>
+          );
+        }
+        if (value.kind === "execution") {
+          if (
+            !isRecord(value.finding) ||
+            value.finding.findingId !== context.findingId ||
+            value.finding.receiptId !== context.receiptId ||
+            schemaViolation("WorkflowRunState", value.state) !== undefined
+          )
+            return (
+              <p role="alert">
+                The retained execution does not match this Finding.
+              </p>
+            );
+          return (
+            <>
+              <h5>Retained execution outcome</h5>
+              <p>
+                {typeof value.state === "string"
+                  ? value.state
+                  : "State unavailable"}
+              </p>
+              {typeof value.reasonCode === "string" && (
+                <p>Execution reason: {readableValue(value.reasonCode)}</p>
+              )}
+              {typeof value.finishedAt === "string" && (
+                <p>
+                  Finished <RecordedTime value={value.finishedAt} />
+                </p>
+              )}
+              <TechnicalDetails>
+                <pre>{JSON.stringify(value, null, 2)}</pre>
+              </TechnicalDetails>
+            </>
+          );
+        }
+        if (value.kind === "validation" || value.kind === "retest")
+          return <LaunchRecord {...context} value={value} />;
+        return (
+          <p className="ui-caption">
+            Source or analyst history; open the exact record for its details.
+          </p>
+        );
+      }}
+    </QueryView>
+  );
+}
+
+function CheckRun({
+  runId,
+  projectId,
+  findingId,
+  receiptId,
+}: Omit<Context, "onCheck"> & { runId: string }) {
+  const api = usePublicAPI(),
+    cache = useQueryClient();
+  const run = useQuery({ ...runStatusQuery(api, runId, true), retry: false });
+  const active = useRef(false);
+  useEffect(() => {
+    if (!run.data) return;
+    if (!isTerminalRunState(run.data.state)) {
+      active.current = true;
+      return;
+    }
+    if (!active.current) return;
+    active.current = false;
+    void cache.invalidateQueries({
+      queryKey: ["project-findings", projectId, findingId],
+      exact: true,
+    });
+    void cache.resetQueries({
+      queryKey: checkHistoryKey(projectId, receiptId),
+      exact: true,
+    });
+  }, [cache, run.data, projectId, findingId, receiptId]);
+  return (
+    <div>
+      <p>
+        <Link to={`/runs/${encodeURIComponent(runId)}`}>
+          Open check execution
+        </Link>{" "}
+        · {run.data?.state ?? "Execution state unavailable"}
+      </p>
+      {run.error && (
+        <ErrorNotice
+          error={run.error}
+          context="Execution unavailable; retained evidence and conclusions remain independent."
+          onRetry={() => void run.refetch()}
+        />
+      )}
+    </div>
+  );
+}
+
+function Conditions({
+  conditions,
+  limitations,
+}: {
+  conditions: string[];
+  limitations: string[];
+}) {
+  return (
+    <Facts
+      layout="list"
+      items={[
+        {
+          term: "Conditions reported by the model",
+          value: conditions.length ? (
+            <ul>
+              {conditions.map((v, i) => (
+                <li key={i}>{v}</li>
+              ))}
+            </ul>
+          ) : (
+            "No conditions recorded"
+          ),
+        },
+        {
+          term: "Limitations reported by the model",
+          value: limitations.length ? (
+            <ul>
+              {limitations.map((v, i) => (
+                <li key={i}>{v}</li>
+              ))}
+            </ul>
+          ) : (
+            "No limitations recorded"
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+function Conclusion({
+  item,
+  title,
+  ...context
+}: Context & { item: CheckResultItem; title: string }) {
+  return (
+    <section aria-label={title}>
+      <h5>{title}</h5>
+      <strong>
+        {item.verdict === "supported"
+          ? "Reproduced under tested conditions"
+          : item.verdict === "refuted"
+            ? "Not reproduced under tested conditions"
+            : "Inconclusive"}
+      </strong>
+      <p className="ui-caption">
+        Model conclusion accepted by the Server; analyst assessment is separate.
+      </p>
+      <p>{item.rationale}</p>
+      <Conditions
+        conditions={item.tested_conditions}
+        limitations={item.limitations}
+      />
+      <Materials
+        {...context}
+        runId={item.origin.run_id}
+        materials={item.evidence}
+      />
+      <TechnicalDetails>
+        <pre>{JSON.stringify(item.origin, null, 2)}</pre>
+      </TechnicalDetails>
+    </section>
+  );
+}
+
+function AcceptedResult({
+  artifact,
+  ...context
+}: Context & { artifact: ExactArtifactRef }) {
+  const api = usePublicAPI(),
+    cache = useQueryClient();
+  const result = useQuery({
+    queryKey: [
+      ...projectDocumentKey(context.projectId, artifact),
+      "accepted",
+      context.findingId,
+      context.receiptId,
+    ],
+    queryFn: ({ signal }) =>
+      readFindingResult(
+        api,
+        cache,
+        context.projectId,
+        context.findingId,
+        context.receiptId,
+        artifact,
+        signal,
+      ),
+    staleTime: Infinity,
+    retry: false,
+  });
+  return (
+    <QueryView query={result}>
+      {(data) => (
+        <>
+          <CheckRun {...context} runId={data.runId} />
+          <Conclusion
+            {...context}
+            item={data.item}
+            title="Accepted check conclusion"
+          />
+          <Button
+            size="xs"
+            onClick={() =>
+              context.onCheck({
+                receiptId: context.receiptId,
+                title: "Selected accepted check result",
+                assertion: data.item.origin.finding!.assertion,
+                baseline: artifact,
+                materials: [
+                  data.resultRef,
+                  ...data.item.evidence.map((e) => e.ref),
+                ],
+                conditions: data.item.tested_conditions,
+              })
+            }
+          >
+            Retest this result
+          </Button>
+          {data.item.origin.finding?.baseline && (
+            <Comparison
+              {...context}
+              selected={data.item}
+              baseline={data.item.origin.finding.baseline}
+            />
+          )}
+        </>
+      )}
+    </QueryView>
+  );
+}
+
+function Comparison({
+  selected,
+  baseline,
+  ...context
+}: Context & { selected: CheckResultItem; baseline: ExactArtifactRef }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Compare with selected baseline</summary>
+      {open && (
+        <ReadComparison {...context} selected={selected} baseline={baseline} />
+      )}
+    </details>
+  );
+}
+
+function ReadComparison({
+  selected,
+  baseline,
+  ...context
+}: Context & { selected: CheckResultItem; baseline: ExactArtifactRef }) {
+  const api = usePublicAPI(),
+    cache = useQueryClient();
+  const read = useQuery({
+    queryKey: [
+      ...projectDocumentKey(context.projectId, baseline),
+      "accepted",
+      context.findingId,
+      context.receiptId,
+    ],
+    queryFn: ({ signal }) =>
+      readFindingResult(
+        api,
+        cache,
+        context.projectId,
+        context.findingId,
+        context.receiptId,
+        baseline,
+        signal,
+      ),
+    staleTime: Infinity,
+    retry: false,
+  });
+  return (
+    <QueryView query={read}>
+      {(data) =>
+        data.item.origin.finding?.assertion !==
+        selected.origin.finding?.assertion ? (
+          <p role="alert">These results do not share the selected assertion.</p>
+        ) : (
+          <>
+            <p className="ui-caption">
+              Two exact results. Compare the reported conditions and
+              limitations; matching URLs do not establish the same deployment or
+              role. Historical targets and profiles are retained in each launch
+              record.
+            </p>
+            <div className="issues-check-comparison">
+              <Conclusion {...context} title="Baseline" item={data.item} />
+              <Conclusion {...context} title="Retest" item={selected} />
+            </div>
+          </>
+        )
+      }
+    </QueryView>
+  );
+}
+
+function Materials({
+  materials,
+  runId,
+  ...context
+}: Context & {
+  materials: components["schemas"]["AuditTaskMaterial"][];
+  runId: string;
+}) {
+  // The common descriptor schema owns scope/shape. No fallback to the producer Run.
+  let values: typeof materials;
+  try {
+    values = checkMaterials(materials, context.projectId);
+  } catch (error) {
+    return <ErrorNotice error={error} />;
+  }
+  return (
+    <div>
+      {values.map((material, i) => (
+        <div key={JSON.stringify(material.ref)}>
+          <EvidenceFile
+            evidence={{
+              ref: material.ref,
+              digest: material.digest,
+              mediaType: material.media_type,
+              sizeBytes: material.size_bytes,
+            }}
+            scope={{ kind: "project", id: context.projectId }}
+            label={`Check evidence ${i + 1}`}
+          />
+          {material.media_type === "application/json" && (
+            <EvidenceDisclosure
+              {...context}
+              artifact={material.ref}
+              runId={runId}
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EvidenceDisclosure(
+  props: Context & { artifact: ExactArtifactRef; runId: string },
+) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Read evidence and HTTP captures</summary>
+      {open && <ReadEvidence {...props} />}
+    </details>
+  );
+}
+
+function ReadEvidence({
+  artifact,
+  runId,
+  ...context
+}: Context & { artifact: ExactArtifactRef; runId: string }) {
+  const api = usePublicAPI(),
+    cache = useQueryClient();
+  const read = useQuery({
+    queryKey: projectDocumentKey(context.projectId, artifact),
+    queryFn: ({ signal }) =>
+      readProjectDocument(api, cache, context.projectId, artifact, signal),
+    staleTime: Infinity,
+    retry: false,
+  });
+  return (
+    <QueryView query={read}>
+      {(value) => {
+        if (!isRecord(value) || value.schema !== "contractor.audit.evidence.v1")
+          return (
+            <p className="ui-caption">
+              This is a retained source material. Use its preview or download.
+            </p>
+          );
+        let evidence: ReturnType<typeof checkEvidence>;
+        try {
+          evidence = checkEvidence(
+            value,
+            context.projectId,
+            context.findingId,
+            context.receiptId,
+            runId,
+          );
+        } catch (error) {
+          return <ErrorNotice error={error} />;
+        }
+        return (
+          <>
+            <h5>Accepted evidence</h5>
+            <p>{evidence.interpretation}</p>
+            <Conditions
+              conditions={evidence.conditions}
+              limitations={evidence.limitations}
+            />
+            {evidence.sources.map((material, i) => (
+              <EvidenceFile
+                key={JSON.stringify(material.ref)}
+                evidence={{
+                  ref: material.ref,
+                  digest: material.digest,
+                  mediaType: material.media_type,
+                  sizeBytes: material.size_bytes,
+                }}
+                scope={{ kind: "project", id: context.projectId }}
+                label={`Retained capture or source ${i + 1}`}
+              />
+            ))}
+          </>
+        );
+      }}
+    </QueryView>
+  );
+}
+
+function LaunchRecord({
+  value,
+  ...context
+}: Context & { value: Record<string, unknown> }) {
+  if (
+    !isRecord(value.finding) ||
+    schemaViolation("FindingCheck", value.finding) !== undefined ||
+    value.finding.findingId !== context.findingId ||
+    value.finding.receiptId !== context.receiptId ||
+    typeof value.runId !== "string" ||
+    schemaViolation("ProjectHTTPTarget", value.target) !== undefined
+  )
+    return (
+      <p role="alert">
+        The saved launch does not match this Finding or target contract.
+      </p>
+    );
+  const target = value.target as components["schemas"]["ProjectHTTPTarget"];
+  return (
+    <>
+      <h5>{value.kind === "retest" ? "Retest launch" : "Validation launch"}</h5>
+      <p>{String(value.finding.assertion)}</p>
+      <p>Recorded target: {target.url}</p>
+      <p>
+        Authentication:{" "}
+        {target.credential?.kind === "http-origin-basic@1"
+          ? "Basic"
+          : target.credential
+            ? "Bearer"
+            : "None configured"}
+        . Deployment and role mapping are unverified.
+      </p>
+      <CheckRun {...context} runId={value.runId} />
+      <TechnicalDetails description="Exact source versions, target identity reference and resolved executor at admission.">
+        <pre>{JSON.stringify(value, null, 2)}</pre>
+      </TechnicalDetails>
+    </>
+  );
+}

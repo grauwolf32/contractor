@@ -6,6 +6,7 @@ import {
   getProjectFinding,
   findingSeverity,
   type ProjectFindingEditResult,
+  type ProjectFinding,
 } from "../../api/audits";
 import { usePublicAPI } from "../../api/context";
 import type { CrossProjectIssue } from "../../api/cross-project";
@@ -28,6 +29,8 @@ import {
 } from "./overview";
 import { TabPanel, Tabs } from "./tabs";
 import { FactOverview } from "./fact-overview";
+import { useFindingCheckLaunch } from "./finding-check-command";
+import { FindingCheckLauncher } from "./finding-check-launch";
 import "./issues.css";
 
 type IssueTab = "summary" | "evidence" | "history";
@@ -44,7 +47,15 @@ interface IssueDetailProps {
   factsReturn?: string;
   focusRequest?: number | undefined;
 }
-export function IssueDetail({
+export function IssueDetail(props: IssueDetailProps) {
+  return (
+    <IssueDetailContent
+      key={`${props.projectId}/${props.findingId}`}
+      {...props}
+    />
+  );
+}
+function IssueDetailContent({
   projectId,
   findingId,
   listed,
@@ -75,10 +86,12 @@ export function IssueDetail({
   };
   const finding = useQuery({
     queryKey: ["project-findings", projectId, findingId],
-    queryFn: () => getProjectFinding(api, projectId, findingId),
-    refetchInterval: pollInterval({ interval: 20_000 }),
+    queryFn: ({ signal }) =>
+      getProjectFinding(api, projectId, findingId, signal),
+    refetchInterval: pollInterval<ProjectFinding>({ interval: 20_000 }),
     retry: false,
   });
+  const checks = useFindingCheckLaunch(projectId, findingId, finding.data);
   const known =
     projects.find((candidate) => candidate.projectId === projectId) ??
     listed?.project;
@@ -245,6 +258,7 @@ export function IssueDetail({
         {(value) => (
           <>
             {!fact && <IssueRecordedDecision finding={value} />}
+            <FindingCheckLauncher control={checks} projectId={projectId} />
             <TabPanel idBase={idBase} id={tab}>
               {tab === "summary" && fact ? (
                 <FactOverview
@@ -267,7 +281,7 @@ export function IssueDetail({
               ) : tab === "evidence" ? (
                 <EvidencePanel finding={value} />
               ) : (
-                <FindingSources finding={value} />
+                <FindingSources finding={value} onCheck={checks.configure} />
               )}
             </TabPanel>
           </>

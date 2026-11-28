@@ -375,9 +375,10 @@ function suggestedArtifactFilename(
 export async function downloadArtifact(
   api: PublicAPI,
   metadata: ArtifactMetadata,
+  signal?: AbortSignal,
 ): Promise<DownloadedArtifact> {
   const path = `${artifactPath(metadata.artifact.namespace, metadata.artifact.name)}${exactQuery(metadata.artifact.revision)}`;
-  return downloadExactArtifact(api, metadata, path);
+  return downloadExactArtifact(api, metadata, path, signal);
 }
 
 export async function downloadExactArtifact(
@@ -461,8 +462,11 @@ export async function downloadExactArtifact(
 export async function previewArtifact(
   api: PublicAPI,
   metadata: ArtifactMetadata,
+  signal?: AbortSignal,
 ): Promise<string> {
-  return previewExactArtifact(metadata, () => downloadArtifact(api, metadata));
+  return previewExactArtifact(metadata, () =>
+    downloadArtifact(api, metadata, signal),
+  );
 }
 
 export async function previewExactArtifact(

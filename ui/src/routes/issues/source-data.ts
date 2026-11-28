@@ -10,8 +10,13 @@ export function useFindingSource(finding: ProjectFinding | undefined) {
       "sources",
       finding?.firstReceiptId,
     ],
-    queryFn: () =>
-      getProjectFindingSource(api, finding!.projectId, finding!.firstReceiptId),
+    queryFn: ({ signal }) =>
+      getProjectFindingSource(
+        api,
+        finding!.projectId,
+        finding!.firstReceiptId,
+        signal,
+      ),
     enabled: finding !== undefined,
     retry: false,
   });

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-74 open tasks: 16 in progress, 45 pending, 13 deferred. 1779 finished: 1760 completed, 19 archived.
+74 open tasks: 17 in progress, 44 pending, 13 deferred. 1779 finished: 1760 completed, 19 archived.
 
 ## In progress
 
@@ -22,6 +22,7 @@ the epics are in [epics.yml](epics.yml).
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
+| [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
 | [V500-011](v500-011-mixed-model-usage-availability.yml) | operations | defect | P1 | Preserve known token subtotals and mark mixed usage partial |
 | [V500-012](v500-012-bounded-runtime-stall-diagnostics.yml) | operations | defect | P1 | Preserve bounded correlated diagnostics before Runtime fencing |
 | [V500-013](v500-013-compactor-retry-publication-process.yml) | planner-worker | chore | P1 | Verify empty compactor retry through published output on real processes |
@@ -112,7 +113,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-015, V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
-| [V497-003](v497-003-finding-check-ui.yml) | feature | P1 | V497-002 | Launch validation and retest from the Finding and show independent check history |
 
 ### Operations, authentication, CLI and deployment (`operations`)
 

@@ -134,3 +134,13 @@ by a full-width Record decision button. The Issue decision presentation omits
 its redundant Next item action; the header and J/K still navigate the same list.
 Duplicates retains lazy member/candidate reads and independent outcomes, with
 quiet disclosures and linked rows separated by rules rather than nested cards.
+
+## Validation and retest
+
+History keeps the existing paged source/history readers. `finding-check-command`
+owns the ordinary Project Run request and idempotency key across dialog/section
+changes. `finding-check-launch` reviews current configuration; the Server pins
+it at admission. `finding-check-history` opens exact retained acknowledgements,
+common results and at most one comparison parent on demand. It reuses Run status
+queries and `EvidenceFile` previews; no Audit/Task is fabricated and the analyst
+decision remains independent. Closing a disclosure cancels its reads.

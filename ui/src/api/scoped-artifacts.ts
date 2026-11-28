@@ -45,7 +45,10 @@ interface ScopedArtifactAPI {
   versions: (request: PageRequest) => Promise<ArtifactPage>;
   lineage: (request: PageRequest) => Promise<ArtifactLineagePage>;
   download: (metadata: ArtifactMetadata) => Promise<DownloadedArtifact>;
-  preview: (metadata: ArtifactMetadata) => Promise<string>;
+  preview: (
+    metadata: ArtifactMetadata,
+    signal?: AbortSignal,
+  ) => Promise<string>;
 }
 
 export function scopedArtifactAPI(
@@ -59,7 +62,7 @@ export function scopedArtifactAPI(
         versions: (request) => listArtifactVersions(api, request),
         lineage: (request) => getArtifactLineage(api, request),
         download: (metadata) => downloadArtifact(api, metadata),
-        preview: (metadata) => previewArtifact(api, metadata),
+        preview: (metadata, signal) => previewArtifact(api, metadata, signal),
       };
     case "project":
       return {
@@ -71,7 +74,8 @@ export function scopedArtifactAPI(
           getProjectArtifactLineage(api, { ...request, projectId: scope.id }),
         download: (metadata) =>
           downloadProjectArtifact(api, scope.id, metadata),
-        preview: (metadata) => previewProjectArtifact(api, scope.id, metadata),
+        preview: (metadata, signal) =>
+          previewProjectArtifact(api, scope.id, metadata, signal),
       };
     case "run":
       return {
@@ -82,7 +86,8 @@ export function scopedArtifactAPI(
         lineage: (request) =>
           getRunArtifactLineage(api, { ...request, runId: scope.id }),
         download: (metadata) => downloadRunArtifact(api, scope.id, metadata),
-        preview: (metadata) => previewRunArtifact(api, scope.id, metadata),
+        preview: (metadata, signal) =>
+          previewRunArtifact(api, scope.id, metadata, signal),
       };
   }
 }
