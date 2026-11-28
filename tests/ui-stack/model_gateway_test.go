@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"sort"
@@ -776,7 +777,7 @@ func walkJSON(value any, visit func(map[string]any)) {
 		var decoded any
 		decoder := json.NewDecoder(strings.NewReader(current))
 		decoder.UseNumber()
-		if decoder.Decode(&decoded) == nil {
+		if decoder.Decode(&decoded) == nil && decoder.Decode(new(any)) == io.EOF {
 			walkJSON(decoded, visit)
 			return
 		}
