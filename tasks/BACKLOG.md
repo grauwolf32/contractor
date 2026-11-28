@@ -21,7 +21,7 @@ the epics are in [epics.yml](epics.yml).
 | [V417-010](v417-010-context-compaction-live-evaluation.yml) | evals | chore | P2 | Measure compaction and reasoning choices with repeated frozen live experiments |
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
-| [V500-011](v500-011-mixed-model-usage-availability.yml) | operations | defect | P1 | Keep mixed known and unknown direct-call token totals unavailable |
+| [V500-011](v500-011-mixed-model-usage-availability.yml) | operations | defect | P1 | Preserve known token subtotals and mark mixed usage partial |
 | [V500-012](v500-012-bounded-runtime-stall-diagnostics.yml) | operations | defect | P1 | Preserve bounded correlated diagnostics before Runtime fencing |
 | [V502-001](v502-001-finding-http-format-migration.yml) | findings | defect | P1 | Migrate stored HTTP Finding proposals and exact references in place |
 

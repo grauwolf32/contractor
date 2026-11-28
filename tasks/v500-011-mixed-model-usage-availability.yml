@@ -1,6 +1,6 @@
 schema_version: '1.0'
 id: V500-011
-title: Keep mixed known and unknown direct-call token totals unavailable
+title: Preserve known token subtotals and mark mixed usage partial
 milestone: runtime-telemetry-2026-10
 epic: operations
 kind: defect
@@ -8,7 +8,7 @@ priority: P1
 status: in_progress
 depends_on: [V500-007]
 languages: [python, go, json, markdown]
-goal: A complete Runtime report never labels a known subtotal as the exact allocation total after another direct call omitted usage.
+goal: Native usage preserves numeric known subtotals and marks token coverage partial when any direct call is pending or has an incomplete token vector.
 context:
   authority: >-
     User decision 2026-11-28 assigns usage investigation and fixes before the
@@ -32,23 +32,26 @@ context:
     unavailable usage is already an explicit separate aggregate; readers keep
     that contract and never sum diagnostic phases into primary usage again.
   boundary: >-
-    Runtime owns per-call observations and whether an aggregate is exact.
-    Track three private pending-counter counts; emit an optional token aggregate
-    only if every observed direct call supplied that counter. Retain known
-    phase subtotals for diagnostics and cost provenance. No reader inference,
-    new wire field, new normalizer identity, ledger or old-report rewrite.
+    Runtime owns known counters and the direct phase unavailable flag, including
+    in-flight calls and responses missing any input/output/total component.
+    Eval collection retains reported sums and consumes main/compaction/finalization
+    flags only as completeness metadata, never sums phase views again. Existing
+    separate summarizer accounting is added once. Use conservative three-token
+    bundle coverage, not new per-field wire metadata. Changed collection semantics
+    receive normalizer contractor-output@5 with a new digest. Existing selected
+    history stays pinned; no legacy dispatch, migration or silent reselection.
 scope:
   in:
-    - Honest per-counter availability across mixed direct-call outcomes.
+    - Preserve known sums with conservative token-bundle completeness across direct and summarizer outcomes.
     - Shared producer fixture, real PostgreSQL collection regression and full touched suites.
     - Record the observed cancellation discrepancy and preserve R6 as incomplete.
   out:
     - Repricing/recomputing R6, provider recovery redesign, model substitution and Runtime lifecycle redesign.
 acceptance_criteria:
   - id: A1
-    text: Mixed known/unknown usage omits only aggregate counters that are not exact; later known calls cannot erase the gap. Known phase subtotals remain visible. Zero-call and canonical provider-zero behavior stay correct.
+    text: Mixed known/unknown usage retains numeric known subtotals and marks input/output/total partial; later responses cannot erase the gap. Unknown-only is unavailable, all-known and zero-call are complete. Partial provider vectors and summarizer siblings follow the same bundle guarantee.
   - id: A2
-    text: A real PostgreSQL report recorded from the shared corrected fixture produces partial native tokens and complete call counts; the Python regression fails against the prior producer.
+    text: A real PostgreSQL report recorded from the shared corrected fixture produces partial native tokens and complete call counts; the Python partial-vector regression and Go direct-phase regression fail against prior code. New normalizer5 never rewrites or selects over existing selected R6 history.
   - id: A3
     text: Full Runtime, touched Go/PostgreSQL, wire and lint gates pass. Demo deployment updates the same four existing Runtime processes; no separate stand or model change.
 tests:
