@@ -87,10 +87,10 @@ func findingCheckStage(target string, retest, source bool) gatewayStage {
 		toolGatewayStep("http_request", fixedArguments(map[string]any{"url": target + "/finding-target/control", "follow_redirects": false})),
 		toolGatewayStep("http_request", fixedArguments(map[string]any{"url": target + "/finding-target/probe", "follow_redirects": false})),
 		toolGatewayStep("evidence", func(request map[string]any) (map[string]any, error) {
-			captures := map[string]bool{}
+			captures := map[json.Number]bool{}
 			control, probe := false, false
 			walkJSON(request, func(object map[string]any) {
-				id, ok := object["request_id"].(string)
+				id, ok := object["request_id"].(json.Number)
 				text, textOK := object["body_preview"].(string)
 				if !ok || !textOK || fmt.Sprint(object["status"]) != "200" {
 					return

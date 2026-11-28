@@ -20,6 +20,9 @@ context:
     protects as a Runtime service destination. Comparing decoded JSON alone
     did not repair the failure. Use a separate httptest server and the same
     fixture handler/state; close both through their existing resource owner.
+    A second defect casts integer HTTP request_id to string, discarding every
+    successful capture. Preserve JSON numbers in the existing walkJSON reader
+    and require numeric request IDs when selecting evidence.
   siblings: Source reading remains byte-exact. HTTP fixtures still require two distinct admitted request IDs, HTTP 200, the actual control value and the expected vulnerable/fixed probe value.
 scope:
   in: [Give the existing controlled target a distinct server/port, retaining decoded JSON value checks and bounded failure diagnostics.]

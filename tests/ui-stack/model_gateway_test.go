@@ -774,7 +774,9 @@ func walkJSON(value any, visit func(map[string]any)) {
 		}
 	case string:
 		var decoded any
-		if json.Unmarshal([]byte(current), &decoded) == nil {
+		decoder := json.NewDecoder(strings.NewReader(current))
+		decoder.UseNumber()
+		if decoder.Decode(&decoded) == nil {
 			walkJSON(decoded, visit)
 			return
 		}
