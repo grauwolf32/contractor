@@ -47,7 +47,7 @@ acceptance_criteria:
   - id: A3
     text: Existing continuation and bounded retry mechanisms are reused; report identifies whether repair/summary/retry actually activated and every unproven path. Original R6 data and configured models are preserved.
 tests:
-  - command: make eval-context-compaction-fixtures
+  - command: make test-context-compaction-eval-fixtures
     covers: [A1]
   - command: make lint
     covers: [A1, A3]
