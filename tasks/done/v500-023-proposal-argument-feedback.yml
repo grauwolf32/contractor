@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: audits
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V500-021]
 languages: [python, markdown, html]
 goal: A hypothesis generator can correct a malformed proposal argument after one safe field/type diagnostic rather than repeating an opaque rejection.
@@ -72,3 +72,5 @@ progress:
     full lint passes after generated graph and Ruff corrections. No DB created
     and no new PostgreSQL or live-model claim. Demo rollout belongs V500-024.
   evidence: tasks/evidence/v500-023-proposal-argument-feedback-20261129.json
+
+implementation_commit: c7166014d9d10e11c27e331df9d133c36105d288
