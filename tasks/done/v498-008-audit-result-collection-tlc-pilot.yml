@@ -1,0 +1,123 @@
+schema_version: "1.0"
+id: V498-008
+title: "Verify Audit result collection replay and Run deletion with TLC"
+milestone: server-runtime-review-2026-10
+epic: audits
+kind: chore
+priority: P2
+status: completed
+implementation_commit: a5c4b60f2ce32cde1c197f953100a2f364cf1c7b
+depends_on: [V498-007]
+languages: [go]
+goal: >-
+  Establish checked evidence that collection commits one complete execution
+  disposition and receipt, duplicate delivery does not repeat effects, and
+  deleting its source Run cannot lose accepted Audit results or evidence.
+context:
+  authority:
+    - "User request 2026-11-28: pilot Audit result collection in TLA+/TLC, covering import plus receipt atomicity, repeated delivery and the Run deletion race; create a task and connect PostgreSQL tests."
+    - "User request 2026-11-28: keep artifacts in /Users/ruslan/src/contractor/.lean/audit-result-collection."
+  specification:
+    - docs/spec/audits/execution.md#AUX-R31
+    - docs/spec/audits/execution.md#AUX-R32
+    - docs/spec/audits/execution.md#AUX-R33
+    - docs/spec/audits/execution.md#AUX-R35
+    - docs/spec/audits/execution.md#AUX-R96
+    - docs/spec/audits/execution.md#AUX-R98
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R17
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R20
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R30
+  finding: >-
+    internal/auditimport/tasks.go:30 reconciles the natural receipt before
+    source reads; artifacts.go:133 retains immutable output copies in bounded
+    independent transactions. internal/auditstore/internal/pgstore/collection.go:34
+    and collection_sql.go:11 atomically settle the full membership, receipt,
+    evidence links/accounting and event. internal/rundeletion/deleter.go:95
+    requires that receipt under Run/Audit/execution locks. Existing tests do
+    not tie a finite model to deterministic duplicate and deletion races at
+    a held collection commit, including rollback of the entire membership.
+  boundary: >-
+    Artifact retention may commit before collection, as AUX-R98 requires;
+    such exact copies remain unlinked until the final collection transaction.
+    Importer validates output and computes a natural digest from the terminal
+    observation. AuditStore owns final execution-granularity atomicity and
+    receipt replay/conflict. RunDeletion owns the deletion gate and retention
+    of execution/receipt provenance. The pilot must not strengthen this into
+    one transaction spanning all Artifact preparation or all Finding intake.
+  decision: >-
+    Model durable retention preparation separately from atomic receipt,
+    membership, evidence links/accounting and event publication. Check one/two
+    collectors, lost replies, rollback, conflicting replay and source deletion.
+    An all-or-nothing importer model is simpler but contradicts bounded durable
+    preparation in AUX-R98. Real tests reuse the importer and stores, stop at
+    its existing Collect seam, and hold actual PostgreSQL transactions. No
+    production hooks or behavior change; an established defect gets its own
+    task. Audit/persistence owners reopen on transaction, receipt, retention
+    or deletion gate changes.
+scope:
+  in:
+    - "One Audit execution and source Run, one/two members and retained outputs, one/two collectors, bounded retries and deletion attempts."
+    - "Durable immutable preparation, final receipt/member/link/event/accounting atomicity, lost response, exact replay, conflicting digest and incomplete batch rejection."
+    - "Deletion before collection, deletion blocked behind commit/rollback, surviving retained bytes/provenance and replay after source deletion."
+    - "TLC baseline exhaustion, assigned mutation failures and reachability witnesses; real PostgreSQL regressions and exact test identities."
+    - "Full selected packages, lint, pinned ignored artifacts, tracked task/evidence and owned test database cleanup."
+  out:
+    - "Production/schema/API changes, a new receipt mechanism, deployment and CI integration."
+    - "Unbounded/refinement/composition/liveness proof, physical process/network failure, all Finding intake and prepared-work transactions, Audit purge and arbitrary claim handover."
+    - "Atomic rollback of already committed immutable preparation or pre-existing accepted judgments/evidence."
+acceptance_criteria:
+  - id: A1
+    text: "Finite baseline graphs exhaust with atomic final collection, one logical effect per receipt, exact replay/conflict and deletion only after durable collection; durable preparation is explicitly separate."
+  - id: A2
+    text: "Named negative controls fail assigned invariants; witnesses reach prefix preparation, rollback, lost response, duplicate/conflicting delivery, deletion rejection/wait and post-deletion replay."
+  - id: A3
+    text: "Real importer preparation followed by held PostgreSQL collection commit/rollback exposes no partial receipt/member/link/accounting/event effects, and Run deletion waits or rejects accordingly."
+  - id: A4
+    text: "Concurrent duplicate delivery publishes once; conflicting replay changes nothing; incomplete membership rolls back; retry and replay after Run deletion preserve receipt, result bytes, provenance and accounting."
+  - id: A5
+    text: "Required existing store/importer/deletion tests execute; full selected packages and lint pass, skips are explicit, source/model/log hashes are pinned and owned database resources are removed."
+tests:
+  - command: "python3 /Users/ruslan/src/contractor/.lean/audit-result-collection/run.py"
+    covers: [A1, A2]
+  - command: "go test -json -race -tags=integration -count=1 -timeout 20m ./internal/auditservice ./internal/auditimport ./internal/auditstore/internal/pgstore ./internal/rundeletion"
+    covers: [A3, A4, A5]
+  - command: "python3 /Users/ruslan/src/contractor/.lean/audit-result-collection/verify_postgres.py"
+    covers: [A3, A4, A5]
+  - command: make lint
+    covers: [A5]
+  - command: env GOFLAGS=-p=2 make test-wire-cross-language
+    covers: [A5]
+verification:
+  evidence: tasks/evidence/v498-008-audit-result-collection.json
+  local_report: /Users/ruslan/src/contractor/.lean/audit-result-collection/README.md
+  result: >-
+    All 41 TLC outcomes match: six baseline graphs exhaust with 124, 182,
+    1718, 1718, 968 and 447 distinct states; twelve negative controls fail
+    assigned invariants and 23 witnesses are reached. Full auditservice,
+    auditimport, auditstore/internal/pgstore and rundeletion packages pass
+    with race and integration tags against UTF8 PostgreSQL: 137 top-level
+    passes, all seven new scenarios and exact required existing identities.
+    Four optional disk-heavy Go fixtures skip without counting as coverage.
+    Full lint passes with one auxiliary Python unittest skip. Full shared
+    fixture gate passes with Go package parallelism two: 442 fixtures,
+    479 Go and 309 Python shared tests, one optional disk-heavy skip.
+    Source/model/config/log hashes are pinned; owned database, server,
+    data and socket were removed after every gate completed.
+  verification_incident: >-
+    The first shared-fixture gate failed while the dedicated PostgreSQL
+    reported out of shared memory and recommended increasing
+    max_locks_per_transaction. Its runner retains only the final Go log
+    tail, so individual early failures cannot all be reconstructed.
+    The same complete gate passed with GOFLAGS=-p=2 and unchanged sources.
+    Failed logs and the database diagnostic excerpt are retained and hashed;
+    the failed attempt is not passing coverage. Initial focused test-only
+    assertion/naming corrections are documented in the local report.
+  boundary: >-
+    Durable immutable preparation and prior accepted judgments are outside
+    final collection atomicity. Receipt/member/Task/link/accounting/event
+    effects are atomic at Collect; Run deletion preserves historical RunID,
+    receipt and Audit-owned bytes. A fresh importer replays before source
+    reads after real Run deletion. No production defect established and no
+    production/schema/API changes. Finite safety is not a refinement,
+    liveness or universal lock-order proof. Claim handover, Finding intake,
+    prepared-work transactions and Audit purge remain outside this model.
