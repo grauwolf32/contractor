@@ -6,7 +6,8 @@ epic: ui
 kind: chore
 introduced_by: V497-003
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 8680a17991baa9c181bb1b57f0558a628946d3fd
 depends_on: []
 languages: [go]
 goal: Check actual control/probe values through the existing browser stack without depending on JSON whitespace in model-facing previews.
@@ -37,3 +38,17 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A2]
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A2 pass: the target has a distinct protected-service-safe origin, numeric HTTP IDs retain their exact JSON type, and actual200control/probe values are required before judgment. Full real stack passes HTTP/source lifecycles and evidence, all13roots/34events without skips; lint passes.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/ui-stack-r9.log
+    - logs/disclosure-ui-final-r2.log
+    - logs/disclosure-lint-final.log
+    - logs/findings-full-r3.log
+    - logs/public-history-final.jsonl
+    - logs/history-public-api-final.log
+  landing: Original feature code is merged; verified repairs and task closure are committed on codex/v497-acceptance for final integration.
