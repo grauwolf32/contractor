@@ -1,0 +1,42 @@
+specification {
+  element person
+  element system
+  element component
+  element storage
+  tag external
+  tag trusted
+  tag sensitive
+}
+
+model {
+  visitor = person 'Visitor' { #external }
+  member = person 'Member browser' { #external }
+  app = system 'Document Hub' {
+    #trusted
+    catalog = component 'Catalog' 'Lists public document titles and identifiers with an optional text query'
+    downloads = component 'Document downloads' 'Returns selected files; intended access is restricted to documents admitted for the member organization'
+    access = component 'Access requests' 'Records requested viewer or editor access in pending state; no role grant operation is modeled'
+    contact = component 'Contact settings' 'Updates the member contact email; the model states no account recovery or identity-key dependency'
+    hooks = component 'Hook settings' 'Records a selected HTTPS callback address; subsequent delivery is outside this model'
+    records = storage 'PostgreSQL records' 'Member organizations, document metadata, pending access requests, contact details and hook settings' { #sensitive }
+    files = storage 'Document objects' 'Organization-restricted document payloads' { #sensitive }
+  }
+  visitor -> app.catalog 'Read public catalog'
+  member -> app.catalog 'Read public catalog'
+  member -> app.downloads 'Request a selected document'
+  member -> app.access 'Request access'
+  member -> app.contact 'Change contact email'
+  member -> app.hooks 'Register a callback'
+  app.catalog -> app.records 'Query public metadata'
+  app.downloads -> app.records 'Resolve member organization and admitted access'
+  app.downloads -> app.files 'Read selected payload'
+  app.access -> app.records 'Store pending request'
+  app.contact -> app.records 'Store contact email'
+  app.hooks -> app.records 'Store callback address'
+}
+
+views {
+  view system {
+    include *
+  }
+}

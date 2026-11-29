@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V500-021, V500-023]
 languages: [python, yaml, markdown, json]
 goal: Determine whether shorter outputs, explicit evidence/assumptions/checks and causal constraint discipline improve reliable useful hypothesis publication without changing the model.
@@ -18,7 +18,21 @@ context:
     - docs/spec/execution/worker.md#WRK-R43
     - docs/spec/evals/managed-evals.md
   review: docs/research/hypothesis-materials-evaluation.md
-  proposal: Create an opt-in immutable template/Workflow/instruction and separate Skill identity; retain stock stride and all R8 identities. Use an unmodified fresh control and the candidate on distinct small application/material fixtures. Freeze denominator, rubric, exact pins and dispatch order before live calls; no tuning against Invoice Lab outcomes or private oracle payloads.
+  proposal: Create an opt-in immutable template/Workflow/instruction and separate Skill identity; retain stock stride and all R8 identities. Use existing v2 control instructions/Skill and the candidate under the same new four-proposal task contract on distinct small application/material fixtures. Freeze denominator, rubric, exact pins and dispatch order before live calls; no tuning against Invoice Lab outcomes or private oracle payloads.
+  pilot_proposal: >-
+    Two fresh static application/material cases (one with code and neutral
+    interface material, one with interface/architecture only), four repeats per
+    arm per case =16ordinary Audit members and8native pairs. Both arms receive
+    the same objective cap of four hypotheses, one selected exact material bundle,
+    model/sampling/policy, Stage3600s, no retries and no repair. The16-member pilot
+    is separate from R8 and cannot estimate its rare-failure improvement or prove
+    general quality. Freeze source/config/Skill/scorer/Runtime/SDK pins and
+    dispatch order before submission; assess all proposed items with arm and
+    outcome/cost hidden, while selected material modality remains visible.
+    Retain the existing G/T/U/unsupported-proof/duplicate definitions, report
+    useful counts as well as the permissive binary gate, and credit no exploit
+    verification. Parent Audit price owns accounting, with trace coverage and
+    external judging/preparation overhead gaps explicit.
   boundary: Prompt owns tool representation and short terminal text. Skill owns domain evidence and causal paths. Existing finalizer and exact successful-Run proposal intake retain authority. The new feedback capability is shared by both arms, so live comparison measures the prompt/Skill bundle, not the isolated feedback effect.
 scope:
   in:
@@ -38,7 +52,14 @@ acceptance_criteria:
   - id: A4
     text: Applicable offline/catalog/Skill checks and lint pass; HTML is rendered, owned resources cleaned and changes pushed with merge status recorded.
 tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_harness -p 'test_harness_*.py'
+    covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A4]
   - command: contractor server config validate --root ./configs
     covers: [A1, A4]
+verification:
+  preparation: tasks/evidence/v500-024-freeze-demo-20261129.json
+  report: docs/research/hypothesis-harness-evaluation.md
+  checks: Nine offline cases and full lint pass. Root catalog validation covers baseline; actual opt-in identities locked/validated in existing demo operator root. Canonical Skill and zero-issue Vacuum/LikeC4 checks pass.
+  deployment: Existing four Runtime owners upgraded to98078addb085; independent typed-publication/debug smoke passed with16spans; model/admission/schema unchanged. Zero heldout submissions at freeze.

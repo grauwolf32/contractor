@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 11 in progress, 44 pending, 13 deferred. 1796 finished: 1777 completed, 19 archived.
+68 open tasks: 12 in progress, 43 pending, 13 deferred. 1796 finished: 1777 completed, 19 archived.
 
 ## In progress
 
@@ -22,6 +22,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
+| [V500-024](v500-024-hypothesis-candidate-pilot.yml) | evals | chore | P2 | Compare a bounded evidence-first hypothesis generator on fresh materials |
 
 ## Pending
 
@@ -93,7 +94,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
-| [V500-024](v500-024-hypothesis-candidate-pilot.yml) | chore | P2 | — | Compare a bounded evidence-first hypothesis generator on fresh materials |
 
 ### Podman sandbox (`sandbox`)
 

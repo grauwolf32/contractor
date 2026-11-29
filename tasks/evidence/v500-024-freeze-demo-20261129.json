@@ -1,0 +1,377 @@
+{
+  "schemaVersion": "hypothesis-harness-freeze/v1",
+  "at": "2026-11-29T00:35:30.270879+00:00",
+  "task": "V500-024",
+  "expected": 16,
+  "ordinaryAuditMembers": 16,
+  "pairs": 8,
+  "unverifiedPairs": 0,
+  "submissions": 0,
+  "caseIds": [
+    "team-notes",
+    "document-hub"
+  ],
+  "repeatsPerArmPerCase": 4,
+  "concurrency": 8,
+  "hypothesisCapBothArms": 4,
+  "stageSeconds": 3600,
+  "defaultStageSeconds": 1800,
+  "physicalRequestSeconds": 900,
+  "noRepairRetrySummary": true,
+  "modelSelection": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "glm-5.3-flash",
+      "roles": {}
+    },
+    "revision": "1",
+    "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+    "updatedAt": "2026-11-23T14:41:54.312079Z"
+  },
+  "sourcePins": {
+    "document_hub.c4": {
+      "sha256": "sha256:a1b5910256f13be75d64cdfb57f0ed3789a9dab23b2bf54aa80f52e64f832f70",
+      "bytes": 1880
+    },
+    "document_hub.openapi.json": {
+      "sha256": "sha256:21e5b0606f2e3ce3ec890c326d404d42febeffa5530a02e7aaac939a503514f9",
+      "bytes": 13942
+    },
+    "team_notes.openapi.json": {
+      "sha256": "sha256:d6f4f44bdea4b034a4e3bbc66b92d6ffe0ffbbf6953db4414675f0c2381b2ba2",
+      "bytes": 12824
+    },
+    "team_notes.py": {
+      "sha256": "sha256:5dc999a845c319e106d278dbb201774b7c237234a4d081e76c010fd9e4ebeea9",
+      "bytes": 3976
+    }
+  },
+  "implementationSha256": "sha256:ec2fdfe2cebd708297165a7b9df5b2d81b70cc6ceb989f780a6e768c6fa6df59",
+  "release": {
+    "serverSource": "3ac45fb51455ecf973ae908dfa18ebdf084c1e72",
+    "runtimeSource": "98078addb085d992254aee0cffe722f79aa055fa",
+    "integratedMain": "3fdc420dbf4f7fe40844db034710095f0d2f5765",
+    "schemaVersion": 4,
+    "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/workflow-stage-timeout-3ac45fb51455",
+    "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/hypothesis-harness-98078addb085/runtime",
+    "runtimeClosureSHA256": "sha256:dad9b99eee6cb85b50653224490ce5b72f4f4ee1e9f5a1f5b34a91b93996be70",
+    "runtimeHosts": {
+      "cloudru1": {
+        "release": "/opt/contractor-runtime/releases/98078addb085d992254aee0cffe722f79aa055fa",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16",
+        "uv": "/opt/contractor-runtime/tools/uv-0.13.1/uv"
+      },
+      "cloudru2": {
+        "release": "/opt/contractor-runtime/releases/98078addb085d992254aee0cffe722f79aa055fa",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16",
+        "uv": "/opt/contractor-runtime/tools/uv-0.13.1/uv"
+      }
+    },
+    "runtimeLocal": {
+      "adk": "2.15.0",
+      "python": "3.13.16"
+    }
+  },
+  "skills": {
+    "stride": {
+      "ref": {
+        "namespace": "skills",
+        "name": "stride",
+        "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+      },
+      "digest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+      "size": 25823,
+      "snapshot": {
+        "name": "stride",
+        "source": {
+          "namespace": "skills",
+          "name": "stride",
+          "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+        },
+        "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+        "sourceSize": 25823
+      }
+    },
+    "stride-grounded": {
+      "ref": {
+        "namespace": "skills",
+        "name": "stride-grounded",
+        "revision": "rev_1a10207b858c70f3c01099b63456dcf1"
+      },
+      "digest": "sha256:1c37efafcc10a6f3708a328f897bed85f7a4b448c012ca5383eb13e7bd676015",
+      "size": 22961,
+      "snapshot": {
+        "name": "stride-grounded",
+        "source": {
+          "namespace": "skills",
+          "name": "stride-grounded",
+          "revision": "rev_1a10207b858c70f3c01099b63456dcf1"
+        },
+        "sourceDigest": "sha256:1c37efafcc10a6f3708a328f897bed85f7a4b448c012ca5383eb13e7bd676015",
+        "sourceSize": 22961
+      }
+    }
+  },
+  "publishedResources": [
+    {
+      "path": "/v1/audit-profiles/eval-hypothesis-harness-candidate/versions/1",
+      "sha256": "sha256:6509a6aca0a1e99d9d97aee58256c01c83c5b110123a982917297a93fff95a22"
+    },
+    {
+      "path": "/v1/audit-profiles/eval-hypothesis-harness-control/versions/1",
+      "sha256": "sha256:9e2c22af689bc2a4851a84e107a9182dc3c0aad6b907c3dc2df97868194df746"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/eval_hypothesis_generator/versions/2",
+      "sha256": "sha256:bb64cf4f65f545d4fa846042e2af04182514b34a1a827f453a0ed5bd4651f063"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/eval_hypothesis_generator/versions/2/instructions",
+      "sha256": "sha256:819c951eb50e26d1e22e30b91a17122888237ff662f432a557ead6be504e1687"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/eval_hypothesis_generator/versions/3",
+      "sha256": "sha256:3622a0fda3ad2d445327a8c9ae841e8b76e5c7a1c94db67bae933997d36d04f6"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/eval_hypothesis_generator/versions/3/instructions",
+      "sha256": "sha256:78a4e1b84b2af55f9033d1aae135c62a1568f5a91cac0a261b3414a350b0192e"
+    },
+    {
+      "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+      "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+    },
+    {
+      "path": "/v1/configurations/model-policies/eval-hypothesis-materials/versions/1",
+      "sha256": "sha256:8711c8f62a04963991f22e42104acd6a817d4cd334efe42a4ba91cc65e8e22a7"
+    },
+    {
+      "path": "/v1/operations/settings/models",
+      "sha256": "sha256:ac7d9759e2f44a6c1faae9bc349d40a29c32a818fbf33404c0fd45f1a28a146f"
+    },
+    {
+      "path": "/v1/workflows/eval-hypothesis-harness/versions/1",
+      "sha256": "sha256:04deff1b747aa039dba0ae9c5def9dd1e17329dc269cd5b095af7e8ccba9946a"
+    },
+    {
+      "path": "/v1/workflows/eval-hypothesis-harness/versions/2",
+      "sha256": "sha256:d31851d069fffba32e1f8d1322e9c2aa8159fc3d2ab7f0f6d1d1473adedbbfde"
+    }
+  ],
+  "nativeExperiment": {
+    "id": "experiment-3e7ec00de9f84e9dceb1b325a2e36198",
+    "planSha256": "sha256:2bed436dd8a03007e6bc338ee144ce1a58e030e38a89396baf9bfb68470ea84f",
+    "setupSha256": "sha256:ddbf100bb6c58ce924a7af8357c15e6c1a04197860b5f4aad39fdc013c65c15e",
+    "portablePlanSha256": "sha256:2bed436dd8a03007e6bc338ee144ce1a58e030e38a89396baf9bfb68470ea84f"
+  },
+  "memberOrder": [
+    "813998d24e5e2a97adbc4b4e1a7a4180ca469bd00ec18f19ceabbb6c6640f52c",
+    "b95c8d14972294524d3b4e7aaba7560c9e8488e57f302f3eed238c793d243d9c",
+    "dd09fe06a716a1105bc5c817f9f372ea8e6138614e764f65780668cb08b2d382",
+    "e545e6051d76ebd955129cd982aefcb0fb3d1a7c0bdb9fc285dbaadb66f8c79a",
+    "3b78d99445e52612b93c0fb25c47667d0b447b022977e9bf3a2cd7f2ea76c2c6",
+    "922b5f7f18362c741d103f8eb05c28e80caf4605efc3a0830ff510dcd3635d1a",
+    "4faf5a8be37c8383b69802bdb5333956156a988dd145852c5317f1fdaddad988",
+    "cd5ddc3b70bf485818ba68a5dfed8416a673a55ef507a0e820105fe5d5a37321",
+    "922a63eda91449ec4b145503d1a5dc33cc2af115cc213c484762bda1061b5d98",
+    "24d501fa7def7b4de932aca7320e63bea29e9f6e214779885da1bb0bb92f31b6",
+    "94eac1fa2696c504055e1245ec4008d85368b38a426f7abb62ef40683aa6c935",
+    "4dc1fc4f60fa9f3293f0361c061d1c5d5cd0f621814a45594785b91ef1cd892d",
+    "962a45bde82fedc1c47caec9cd86c3bfaa81206444e8ae5defaefc4f28e976cf",
+    "5b7b905ba39f7bf34b4f13012ffc9d7767810d9c147970009b85c837c7c6981d",
+    "63a8051a98e29a77a89e6d77091cd52a709821a28fd75322e55215032fbbe0a9",
+    "6d6b4457695ac61aa3c3267d3fd0ee71497d211e986ac092c13dbdf46f0fba61"
+  ],
+  "portableBundleSha256": "sha256:2bed436dd8a03007e6bc338ee144ce1a58e030e38a89396baf9bfb68470ea84f",
+  "SDKFileClosureSha256": "sha256:6027bb24902c2371a483d017299192950c03af6bbe49ca738390ed0bf7a4a1ee",
+  "runtimeIncarnations": [
+    {
+      "instanceId": "runtime-438a5add-2791-4ea6-afe4-35fdf46f3c72",
+      "state": "idle",
+      "availableSlots": 4,
+      "lastAcceptedHeartbeat": "2026-11-29T03:35:21.383354+03:00"
+    },
+    {
+      "instanceId": "runtime-9a5436c4-56f4-4a9b-9893-ae6c91337fbf",
+      "state": "idle",
+      "availableSlots": 4,
+      "lastAcceptedHeartbeat": "2026-11-29T03:35:21.383354+03:00"
+    },
+    {
+      "instanceId": "runtime-d28b1489-ef14-4769-aac9-8d66740aed2c",
+      "state": "idle",
+      "availableSlots": 4,
+      "lastAcceptedHeartbeat": "2026-11-29T03:35:22.710139+03:00"
+    },
+    {
+      "instanceId": "runtime-ef6d8631-7fc9-428d-b141-13c20a2d7406",
+      "state": "idle",
+      "availableSlots": 4,
+      "lastAcceptedHeartbeat": "2026-11-29T03:35:22.879316+03:00"
+    }
+  ],
+  "existingCatalogIdentitiesPreserved": 243,
+  "newCatalogIdentities": [
+    "agent-templates/eval_hypothesis_generator@3",
+    "audit-profiles/eval-hypothesis-harness-candidate@1",
+    "audit-profiles/eval-hypothesis-harness-control@1",
+    "instructions/eval-hypothesis-generator-v3.md",
+    "workflows/eval-hypothesis-harness@1",
+    "workflows/eval-hypothesis-harness@2"
+  ],
+  "smoke": {
+    "auditId": "audit_300f7d3c795a95d021f94ac237916c29",
+    "runId": "run_2c9a27406c2c40990b64605251f4047f",
+    "published": true,
+    "hypotheses": 4,
+    "debug": {
+      "status": "observed",
+      "uniqueSpans": 16,
+      "names": {
+        "contractor.planner.session": 2,
+        "contractor.planner.worker": 1,
+        "contractor.planner.invocation": 1,
+        "contractor.worker.model": 5,
+        "contractor.worker.tool": 6,
+        "contractor.worker.a2a_task": 1
+      },
+      "rawRetained": true,
+      "scope": "collector delivery, not complete SDK input capture"
+    },
+    "cost": {
+      "scope": "audit",
+      "scopeId": "audit_300f7d3c795a95d021f94ac237916c29",
+      "currency": "USD",
+      "amount": "0.00764",
+      "calls": "5",
+      "pricedCalls": "5",
+      "reports": "2",
+      "unknownReports": "0",
+      "basis": "reported",
+      "coverage": "complete",
+      "pending": false,
+      "historicalGap": false,
+      "asOf": "2026-11-29T00:32:39.329898Z",
+      "updatedAt": "2026-11-29T00:32:37.813492Z",
+      "checksAmount": "0.00764",
+      "standaloneAmount": "0",
+      "activity": [
+        {
+          "key": "finalization",
+          "label": "Finalization",
+          "calls": "1",
+          "amount": "0.00003366",
+          "basis": "reported"
+        },
+        {
+          "key": "worker",
+          "label": "Worker analysis",
+          "calls": "4",
+          "amount": "0.00760634",
+          "basis": "reported"
+        }
+      ],
+      "models": [
+        {
+          "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "calls": "5",
+          "amount": "0.00764",
+          "basis": "reported"
+        }
+      ],
+      "executions": []
+    },
+    "excludedFrom16": true
+  },
+  "checks": {
+    "offline": "9 unittest passed",
+    "RuntimeSiblingTask": "V500-023:6846passed136declaredskips;focused58passed;unfixedbaselinefailsregression",
+    "lint": "make docs-dependencies tasks-backlog lint passed",
+    "catalog": "existing demo operator+managed config lock and validate --require-catalog-lock passed; root baseline config validate also passed, opt-in configs not loaded there",
+    "Skill": "canonical package passed; actual published raw digest matches",
+    "documents": {
+      "inventory": {
+        "sourceInterfaceOperations": 6,
+        "sourceFreeMembers": [
+          "document_hub.openapi.json",
+          "document_hub.c4"
+        ]
+      },
+      "sourcePins": {
+        "document_hub.c4": {
+          "sha256": "sha256:a1b5910256f13be75d64cdfb57f0ed3789a9dab23b2bf54aa80f52e64f832f70",
+          "bytes": 1880
+        },
+        "document_hub.openapi.json": {
+          "sha256": "sha256:21e5b0606f2e3ce3ec890c326d404d42febeffa5530a02e7aaac939a503514f9",
+          "bytes": 13942
+        },
+        "team_notes.openapi.json": {
+          "sha256": "sha256:d6f4f44bdea4b034a4e3bbc66b92d6ffe0ffbbf6953db4414675f0c2381b2ba2",
+          "bytes": 12824
+        },
+        "team_notes.py": {
+          "sha256": "sha256:5dc999a845c319e106d278dbb201774b7c237234a4d081e76c010fd9e4ebeea9",
+          "bytes": 3976
+        }
+      },
+      "validators": {
+        "team_notes.openapi.json": {
+          "available": true,
+          "executionError": null,
+          "issues": [],
+          "truncated": false
+        },
+        "document_hub.openapi.json": {
+          "available": true,
+          "executionError": null,
+          "issues": [],
+          "truncated": false
+        },
+        "document_hub.c4": {
+          "available": true,
+          "executionError": null,
+          "valid": true,
+          "issues": [],
+          "truncated": false,
+          "stats": {
+            "totalFiles": 1,
+            "totalErrors": 0,
+            "filteredFiles": 0,
+            "filteredErrors": 0
+          }
+        }
+      }
+    }
+  },
+  "preparationReconciliation": "Immediate verify_remote hit409 while asynchronous native registration was preparing; no member submitted. Same immutable manifest/plan/registration was reconciled read-only after ready; all16and8verified. No favorable rerun or changed identity.",
+  "limits": [
+    "Two authored static cases and four repeats per arm/case; no population quality or exploit verification",
+    "Agent authored candidate/materials and rates; arm/outcome/cost hidden but modality/style visible, no independent second rater",
+    "Both arms share Runtime feedback; live pilot cannot isolate its effect",
+    "Same four-proposal cap makes this different from R8 eight-proposal studies",
+    "External preparation/judging overhead unavailable; cumulative Audit usage/price owns accounting",
+    "No production default promotion or finalizer bypass"
+  ],
+  "privateRecords": "/Users/ruslan/src/contractor/.local/eval-hypothesis-harness-demo-20261129"
+}
