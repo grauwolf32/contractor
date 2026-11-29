@@ -83,16 +83,17 @@ type uiStack struct {
 	runtime   *childProcess
 	processes []*childProcess
 
-	modelGateway       *modelGateway
-	credentialManager  *credentialManagerFixture
-	controlToken       string
-	controlServer      *http.Server
-	controlURL         string
-	apiProxy           *http.Server
-	uiProxy            *http.Server
-	eventConnectionsMu sync.Mutex
-	eventConnections   map[net.Conn]struct{}
-	secrets            []string
+	modelGateway          *modelGateway
+	credentialManager     *credentialManagerFixture
+	controlToken          string
+	controlServer         *http.Server
+	controlURL            string
+	apiProxy              *http.Server
+	uiProxy               *http.Server
+	eventConnectionsMu    sync.Mutex
+	eventConnections      map[net.Conn]struct{}
+	eventReconnectBlocked bool
+	secrets               []string
 }
 
 func TestBrowserOperationsStack(t *testing.T) {
@@ -540,6 +541,16 @@ func (s *uiStack) startTLSProxies(
 			ErrorLog:  log.New(io.Discard, "", 0),
 		}
 		if trackHijacked {
+			server.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				s.eventConnectionsMu.Lock()
+				blocked := s.eventReconnectBlocked
+				s.eventConnectionsMu.Unlock()
+				if blocked && strings.EqualFold(r.Header.Get("Upgrade"), "websocket") {
+					http.Error(w, "event reconnect is paused by the fixture", http.StatusServiceUnavailable)
+					return
+				}
+				proxy.ServeHTTP(w, r)
+			})
 			server.ConnState = func(connection net.Conn, state http.ConnState) {
 				s.eventConnectionsMu.Lock()
 				defer s.eventConnectionsMu.Unlock()
@@ -650,8 +661,13 @@ func (s *uiStack) startControlServer() {
 			actionErr = s.restartUI()
 		case "restart-server":
 			actionErr = s.restartServer()
-		case "interrupt-events":
-			actionErr = s.interruptEvents()
+		case "interrupt-events", "resume-events":
+			s.eventConnectionsMu.Lock()
+			s.eventReconnectBlocked = r.PathValue("action") == "interrupt-events"
+			s.eventConnectionsMu.Unlock()
+			if r.PathValue("action") == "interrupt-events" {
+				actionErr = s.interruptEvents()
+			}
 		case "check-credential-storage":
 			actionErr = s.checkCredentialStorage(r.Context())
 		default:
