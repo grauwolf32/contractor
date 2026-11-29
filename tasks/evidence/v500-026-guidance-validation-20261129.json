@@ -12,5 +12,12 @@
     "configs/skills/stride-grounded-v2/references/likec4-modeling.md": "sha256:ae772b0e50aff6d3a21f49d24d0f3ce606f4cb8ed1fb5f9fa356d16d97b1f7a6"
   },
   "review": "docs/research/hypothesis-guidance-control-review.md",
-  "liveModelQualityClaim": false
+  "liveModelQualityClaim": false,
+  "runtimePackageValidation": {
+    "name": "stride-grounded-v2",
+    "entries": 2,
+    "storedBytes": 10195,
+    "expandedBytes": 24516,
+    "method": "owning Runtime validate_package, in-memory ZIP; published canonical digest observed separately at deployment"
+  }
 }

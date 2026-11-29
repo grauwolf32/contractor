@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 13 in progress, 45 pending, 13 deferred. 1797 finished: 1778 completed, 19 archived.
+70 open tasks: 12 in progress, 45 pending, 13 deferred. 1798 finished: 1779 completed, 19 archived.
 
 ## In progress
 
@@ -23,7 +23,6 @@ the epics are in [epics.yml](epics.yml).
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
 | [V500-025](v500-025-artifact-cursor-matching-selectors.yml) | projects-artifacts | feature | P1 | Accept matching artifact selectors alongside an exact read cursor |
-| [V500-026](v500-026-grounded-hypothesis-semantic-guidance.yml) | agent-skills | defect | P2 | Teach hypothesis checks to distinguish authorization effects from incidental responses |
 
 ## Pending
 
@@ -74,7 +73,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V411-015, V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V425-043](v425-043-resolve-historical-run-model-policy-snapshots.yml) | defect | P2 | — | Resolve historical Run snapshots after Workflow-owned model selection |
-| [V500-027](v500-027-ordinary-grounded-hypothesis-workflow.yml) | feature | P2 | V500-025, V500-026 | Offer a grounded hypothesis Workflow that preserves ordinary Audit capabilities |
+| [V500-027](v500-027-ordinary-grounded-hypothesis-workflow.yml) | feature | P2 | V500-025 | Offer a grounded hypothesis Workflow that preserves ordinary Audit capabilities |
 
 ### Audits (`audits`)
 
@@ -171,7 +170,7 @@ tasks in `introduced_by`.
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
-| Agent Skills (`agent-skills`) | 1 | 14 | 5 | 2 | 6 |
+| Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 16 | 7 | 17 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |

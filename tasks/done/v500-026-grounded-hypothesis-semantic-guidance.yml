@@ -6,7 +6,7 @@ epic: agent-skills
 kind: defect
 introduced_by: V500-024
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V500-024]
 languages: [markdown, yaml, python]
 goal: >-
@@ -72,3 +72,17 @@ tests:
 verification_requirements:
   - "Use real Skill packaging and selected-caller validation. Root config validation alone does not cover opt-in configs/evals identities; validate their actual locked operator root too."
   - "Keep reviewed generic control pairs in evidence; fixture/schema tests are not a substitute for reviewing the reasoning."
+implementation_commit: 6c7766d8f87550f301df6897a52cd0298d8bb7db
+verification:
+  evidence: tasks/evidence/v500-026-guidance-validation-20261129.json
+  review: docs/research/hypothesis-guidance-control-review.md
+  checks: >-
+    Nine existing hypothesis harness offline tests, root config validation and
+    full make lint pass. Explicit new opt-in caller catalog lock/validation
+    preserves all 255 prior demo identities. The owning Runtime package validator
+    accepts the new two-member Skill package. General control/counterexample
+    pairs are reviewed without a claim of independent semantic quality evidence.
+  limits: >-
+    No historical Skill/config content or R9 labels were rewritten. Live model
+    assessment is V500-027 and remains pending; this completion proves the
+    guidance, real package validation and selected-caller configuration only.
