@@ -123,7 +123,7 @@ execution_order_review: >-
   existing CI shards must pass before demo model dispatch. No acceptance or
   functional coverage is removed by this ordering change.
 live_preconditions:
-  - "V500-025 completed with full process-shard coverage and V500-031 cleanup correction verified."
+  - "V500-025 full Runtime, real cursor/source processes, wire/API and new ordinary Workflow process root passed; V500-031 real PostgreSQL helper suite passed. Full process shards continue in parallel and must pass before closing the tasks."
   - "Existing demo upgraded to the verified combined source; configured model unchanged, debug delivery verified, concurrency frozen at8."
 verification_scope_review: >-
   All process families run once through the V500-025/031 CI shards on the
@@ -131,3 +131,11 @@ verification_scope_review: >-
   instructions/Skill selection; rerun the complete affected hypothesis process
   root after its new ordinary-version scenario, plus catalog/offline/lint checks.
   Do not claim a later full monolithic make test-e2e pass from this focused run.
+parallel_execution_decision: >-
+  User2026-11-29: merge now and run checks in parallel; do not push origin.
+  The earlier agent-proposed requirement to finish every broad shard before
+  demo model dispatch is replaced by the already-passed full Runtime and real
+  affected-process checks, wire/API/UI/catalog/lint, plus verified backup and
+  debug delivery. Failed first shard runs are retained as an authoring/catalog
+  race and all full shards are repeated on fixed catalog bytes. No functional
+  test or task acceptance is waived; V500-025/031 stay in_progress until they pass.
