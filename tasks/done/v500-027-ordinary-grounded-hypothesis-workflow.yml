@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V500-024, V500-026]
 languages: [yaml, markdown, python, go]
 goal: >-
@@ -150,3 +150,7 @@ current_main_and_user_interruption: >-
   new immutable plan/member identities. All interrupted/unsubmitted history and
   knownpartial costs remain separate. Latestuser asks finishanalysis first;
   queuedV503-002 is not started.
+
+implementation_commit: 5502b45ebb0d5891dd336ac212e7f7e64705a89e
+completion: >-
+  All16 fresh R11 succeeded/published/scored/current/released; useful24/32→26/32 with source-free14/16→12/16 regression retained; no default promotion. HTML updated and1440/760/390 QA passed. Full process76 roots, Runtime6866/136 declared skips, lint/catalog/wire/API/UI and listed offline checks passed; source-closure limitation retained in evidence.
