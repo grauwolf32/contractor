@@ -1,6 +1,6 @@
 schema_version: '1.0'
 kind: defect
-status: in_progress
+status: completed
 depends_on: []
 id: V506-003
 title: Make raw deflate detection independent of HTTP chunk boundaries
@@ -49,3 +49,17 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 5c6128336dd56e220994734ed03413e6f339176e
+verification: 'The original first-chunk fallback failed the one-byte and split-boundary regressions. The
+  reader now retains at most one byte until the two-byte zlib header can be classified; raw and wrapped
+  deflate, empty/text/binary bodies and nested layers pass every split point and one-byte chunking. Corrupt
+  wrapped streams remain terminal for one-byte, two-byte and whole-body reads. The Gateway accepts both
+  forms with one-byte chunks and closes each response. make test-runtime passed: 6896 passed, 140 declared
+  optional/platform skips, no failures; both report verifiers passed, including 623 compaction cases.
+  make lint passed after binding the test loop boundary for Ruff B023; the complete HTTP-body file was
+  rerun with warnings as errors after that test-only correction. Full Runtime used the already provisioned
+  ffuf 2.3.0; an initial run with host ffuf 2.1.0-dev failed scanner-only conformance and was superseded
+  by the successful full run. Logs: /tmp/v506-003-red.log, /tmp/v506-http-final.log, /tmp/v506-runtime-final.log,
+  /tmp/v506-lint-final.log. Skips do not count as passing coverage; release-verify was not run.'
+landing: Implemented on codex/review-server-runtime-defects-20261129; not merged into main. No demo deployment
+  or business-data changes.

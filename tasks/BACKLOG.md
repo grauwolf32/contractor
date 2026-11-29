@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 15 in progress, 41 pending, 1 partial, 13 deferred. 1833 finished: 1814 completed, 19 archived.
+69 open tasks: 14 in progress, 41 pending, 1 partial, 13 deferred. 1834 finished: 1815 completed, 19 archived.
 
 ## In progress
 
@@ -25,7 +25,6 @@ the epics are in [epics.yml](epics.yml).
 | [V500-028](v500-028-fact-guidance-demo-verification.yml) | evals | chore | P2 | Verify delivered Fact source guidance on the existing demo |
 | [V500-029](v500-029-integrate-eval-runtime-main.yml) | execution-core | chore | P1 | Reconcile the evaluated Runtime and current main before demo delivery |
 | [V500-031](v500-031-process-gate-cleanup-budget.yml) | execution-core | chore | P1 | Give owned process-database cleanup a bounded settlement budget |
-| [V506-003](v506-003-deflate-chunk-independent-detection.yml) | planner-worker | defect | P2 | Make raw deflate detection independent of HTTP chunk boundaries |
 
 ## Pending
 
@@ -169,7 +168,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 5 | 54 | 80 | 51 | 116 |
-| Planners and the Worker model boundary (`planner-worker`) | 6 | 51 | 66 | 55 | 108 |
+| Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 66 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
