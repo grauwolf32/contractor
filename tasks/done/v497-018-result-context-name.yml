@@ -6,7 +6,8 @@ epic: findings
 kind: chore
 introduced_by: V497-006
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 4997dcd58344e38864601a9c3b80df99717a09ad
 depends_on: []
 languages: [go]
 goal: Keep common result assembly compliant with the existing import-shadowing guard.
@@ -27,3 +28,12 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+
+verification:
+  date: "2026-11-29"
+  result: >-
+    Existing repository-wide import-shadowing regression and all common-result/architecture tests pass. Full affected PostgreSQL/race packages pass934 test events with4declared optional heavy-I/O skips; make lint and Eval fixtures pass. Result bytes and execution behavior are unchanged.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/final-prerequisite-packages.jsonl
+    - logs/final-prerequisite-lint-r2.log
