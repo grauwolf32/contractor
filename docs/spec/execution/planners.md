@@ -1411,8 +1411,9 @@ Planner reaches this same Server-owned operation through PLN-R136. Returned/inpu
 **PLN-R138.** Full terminal Passthrough requests selected by WFL-R99 carry a
 private result-artifact-check flag. Passthrough still validates the returned
 candidate and classifies failure through PLN-R118. A modeled Planner checks
-the exact artifacts it selects at `finish`. Its failed tool-call record
-identifies a missing required role or an observed and accepted canonical media
-type when established by validation. Its model-facing failure class and
+the exact artifacts it selects at `finish`. Its model-visible rejection and
+failed tool-call record identify a missing required role or an observed and
+accepted canonical media type when established by validation. Provider errors,
+unverified metadata and private binding mappings are not included. Its failure class and
 dispatch authority remain those of the ordinary `finish_rejected` path.
 Partial Worker dispatches perform no full-Stage check.

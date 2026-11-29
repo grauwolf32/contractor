@@ -19,6 +19,7 @@ type operationStep struct {
 type operationScript struct {
 	steps   []operationStep
 	content string
+	results []contracts.PlannerOperationResult
 }
 
 func functionStep(name string, args map[string]any) operationStep { return operationStep{name, args} }
@@ -55,6 +56,7 @@ func runtimeScriptFactory(profile plannerProfile, sessions planner.PlanSessionSe
 			if err != nil {
 				return contracts.WorkerCompletion{}, err
 			}
+			script.results = append(script.results, reply)
 			if reply.Stop {
 				break
 			}
