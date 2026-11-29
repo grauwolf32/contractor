@@ -1,0 +1,51 @@
+schema_version: '1.0'
+kind: defect
+status: in_progress
+depends_on: []
+id: V506-003
+title: Make raw deflate detection independent of HTTP chunk boundaries
+milestone: runtime-maintenance-2026-10
+epic: planner-worker
+priority: P2
+languages:
+- python
+goal: Valid raw and wrapped deflate responses decode identically under every transport chunk split.
+context:
+  authority: User request 2026-11-29 assigns the confirmed raw-deflate chunking defect.
+  specification:
+  - docs/spec/execution/worker.md#WRK-R9
+  severity: medium
+  finding: runtime/src/contractor_runtime/http_body.py:48 disables the raw fallback on the first byte,
+    before the zlib header can be recognized. The same valid raw stream succeeds in two-byte chunks but
+    Gateway rejects one-byte chunks as InvalidGatewayResponse.
+  origin: The retained git history attributes this implementation only to squashed baseline 14dddad611a579c7a8611ecdb5727ec3647b58ad;
+    original task is unknown.
+  siblings: Raw/wrapped deflate in standalone or nested encodings; all shared HTTP-body callers. Gzip
+    does not use raw fallback.
+scope:
+  in:
+  - Keep a bounded prefix until deflate format detection is possible, then decode using the existing bounded
+    decompressor.
+  - Test all split points, one-byte chunks, layered encodings, malformed wrapped streams and Gateway acceptance/closure.
+  out:
+  - Adding fallback for other encodings or buffering whole responses.
+acceptance_criteria:
+- id: A1
+  text: Raw and wrapped deflate succeed for every split point and one-byte chunking, including nested
+    layers and Gateway requests.
+- id: A2
+  text: Detection retains only a bounded prefix; corruption, truncation and byte overflows remain rejected
+    without a second interpretation of an established wrapped stream.
+- id: A3
+  text: Chunk-boundary regressions fail on the original implementation; full Runtime and lint pass.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3

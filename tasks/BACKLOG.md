@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 14 in progress, 41 pending, 1 partial, 13 deferred. 1831 finished: 1812 completed, 19 archived.
+72 open tasks: 17 in progress, 41 pending, 1 partial, 13 deferred. 1831 finished: 1812 completed, 19 archived.
 
 ## In progress
 
@@ -25,6 +25,9 @@ the epics are in [epics.yml](epics.yml).
 | [V500-028](v500-028-fact-guidance-demo-verification.yml) | evals | chore | P2 | Verify delivered Fact source guidance on the existing demo |
 | [V500-029](v500-029-integrate-eval-runtime-main.yml) | execution-core | chore | P1 | Reconcile the evaluated Runtime and current main before demo delivery |
 | [V500-031](v500-031-process-gate-cleanup-budget.yml) | execution-core | chore | P1 | Give owned process-database cleanup a bounded settlement budget |
+| [V506-001](v506-001-eval-member-timeout-isolation.yml) | evals | defect | P1 | Isolate Eval member reconciliation timeouts from lifecycle progress |
+| [V506-002](v506-002-reject-truncated-http-compression.yml) | planner-worker | defect | P2 | Reject incomplete gzip and deflate HTTP response streams |
+| [V506-003](v506-003-deflate-chunk-independent-detection.yml) | planner-worker | defect | P2 | Make raw deflate detection independent of HTTP chunk boundaries |
 
 ## Pending
 
@@ -168,7 +171,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 5 | 54 | 80 | 51 | 116 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 55 | 108 |
+| Planners and the Worker model boundary (`planner-worker`) | 7 | 51 | 66 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
@@ -180,7 +183,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 7 | 24 | 18 | 18 | 32 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
-| Evaluations (`evals`) | 4 | 26 | 57 | 36 | 65 |
+| Evaluations (`evals`) | 5 | 26 | 58 | 36 | 66 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 89 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 59 | 17 | 36 |

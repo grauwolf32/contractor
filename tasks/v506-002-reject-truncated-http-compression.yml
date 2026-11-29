@@ -1,0 +1,51 @@
+schema_version: '1.0'
+kind: defect
+status: in_progress
+depends_on: []
+id: V506-002
+title: Reject incomplete gzip and deflate HTTP response streams
+milestone: runtime-maintenance-2026-10
+epic: planner-worker
+priority: P2
+languages:
+- python
+goal: Runtime rejects truncated compressed responses before Gateway JSON or tool evidence is accepted.
+context:
+  authority: User request 2026-11-29 assigns the confirmed compressed-stream defect.
+  specification:
+  - docs/spec/execution/worker.md#WRK-R9
+  severity: medium
+  finding: runtime/src/contractor_runtime/http_body.py:62 flushes zlib without checking eof. Removing
+    the final four gzip/zlib bytes still returns valid JSON through GatewayClientHandle.
+  origin: git blame/log reaches only the squashed v2.1 baseline 14dddad611a579c7a8611ecdb5727ec3647b58ad;
+    the decoder introduction task cannot be established from retained history.
+  siblings: gzip, zlib-wrapped/raw deflate and nested layers share _ZlibStage; Gateway, HTTP/Caido and
+    OTLP share read_limited_body. Already consumed responses remain the HTTPX owner boundary.
+scope:
+  in:
+  - Validate compressed-stream completion for every decoded layer.
+  - Test truncated headers, payloads and trailers, complete empty streams, Gateway permanent classification/closure,
+    HTTP/Caido and OTLP shared callers.
+  out:
+  - New encodings, new limits or retry policy changes.
+acceptance_criteria:
+- id: A1
+  text: Every incomplete supported compressed layer raises DecodingError; complete bounded streams including
+    empty payloads succeed.
+- id: A2
+  text: Gateway rejects permanently without retry and closes the response; shared tool/exporter callers
+    preserve classified failure and no evidence publication.
+- id: A3
+  text: Regression tests fail before the fix; full Runtime and lint pass with existing compression limits
+    preserved.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
