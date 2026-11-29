@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 11 in progress, 44 pending, 1 partial, 13 deferred. 1853 finished: 1833 completed, 20 archived.
+69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1853 finished: 1833 completed, 20 archived.
 
 ## In progress
 
@@ -22,6 +22,7 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V507-011](v507-011-feedback-stress-demo-followup.yml) | evals | chore | P1 | Prove feedback-enabled context stress on the existing demo |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
+| [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 
 ## Pending
 
@@ -88,7 +89,6 @@ the epics are in [epics.yml](epics.yml).
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
 | [V507-002](v507-002-planner-worker-demo-evaluation.yml) | chore | P2 | V507-007 | Evaluate Streamline summaries versus Passthrough compaction after current research |
 | [V507-007](v507-007-equal-context-stress-preparation.yml) | chore | P1 | V507-011 | Prepare equal175k native context stress with complex source evidence |
-| [V511-003](v511-003-repeat-graph-annotation-evals.yml) | chore | P2 | — | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 
 ### Podman sandbox (`sandbox`)
 
