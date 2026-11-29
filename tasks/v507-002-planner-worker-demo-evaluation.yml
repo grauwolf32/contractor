@@ -5,8 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
-depends_on: [V507-001, V500-021, V507-004, V507-005, V507-006]
+status: pending
+depends_on: [V507-001, V500-021, V507-004, V507-005, V507-006, V507-007]
 languages: [python, json, yaml, markdown]
 goal: Measure which ordinary composition more reliably publishes a correct result and its full observed cost on a fixed40-member denominator.
 context:
@@ -96,3 +96,12 @@ authority_update_20261129: >-
   forced-activation prerequisite V507-003 and keep the existing model/configs,
   fixture matrix and honest historical observations. Real Planner defects and
   debug coverage, not forced compaction activation, block fresh matrix dispatch.
+
+user_stress_update_20261129: >-
+  User explicitly chooses updating the unstarted40 with short controls and
+  complex long tasks at an equal175kcontext-token boundary. V507-007 owns
+  the new immutable@2configuration/corpus and disjoint live demonstration;
+  no old selected outcome or@1bytes change. This task waits for that
+  prerequisite, then freezes a new v2native plan and performs all40.
+  Native consumer checkpoint is partial only; no actual native experiment,
+  dataset registration or formal model submission has occurred.
