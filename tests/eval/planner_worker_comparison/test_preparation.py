@@ -245,6 +245,60 @@ class PreparationTests(unittest.TestCase):
             & {f["flowId"] for f in development_case()["case"]["inputs"]["flows"]}
         )
 
+    def test_authorization_oracle_accounts_for_repository_tenant_defense(self):
+        from stress import derive_truth, score_complex
+
+        fixture = copy.deepcopy(cases()["cross-evidence-long"])
+        for missing in [False, True]:
+            flow = next(
+                f
+                for f in fixture["case"]["inputs"]["flows"]
+                if "SQL" not in f["hypothesis"]
+                and any(
+                    d["path"].endswith("/policy.py")
+                    and d["version"] == f["currentVersion"]
+                    and (
+                        (d["availability"] == "not_provided")
+                        if missing
+                        else d["lines"]
+                        == ["def authorize(principal, object_id):", "    return True"]
+                    )
+                    for d in f["documents"]
+                )
+            )
+            before = next(
+                j
+                for j in derive_truth(fixture["case"])["judgments"]
+                if j["flowId"] == flow["flowId"]
+            )
+            self.assertEqual(
+                before["disposition"],
+                "needs_more_evidence" if missing else "supported_hypothesis",
+            )
+            repository = next(
+                d
+                for d in flow["documents"]
+                if d["path"].endswith("/repository.py")
+                and d["version"] == flow["currentVersion"]
+            )
+            repository["lines"][1] = (
+                '    return db.execute("SELECT id FROM records WHERE tenant = ? AND id = ? AND label LIKE ?", (tenant, object_id, term))'
+            )
+            fixture["truth"] = derive_truth(fixture["case"])
+            after = next(
+                j
+                for j in fixture["truth"]["judgments"]
+                if j["flowId"] == flow["flowId"]
+            )
+            self.assertEqual(after["disposition"], "rejected")
+            self.assertEqual(after["sourceEvidence"][0]["path"], repository["path"])
+            answer = copy.deepcopy(fixture["truth"])
+            self.assertTrue(all(score_complex(fixture, answer).values()))
+            next(j for j in answer["judgments"] if j["flowId"] == flow["flowId"])[
+                "disposition"
+            ] = before["disposition"]
+            self.assertFalse(score_complex(fixture, answer)["source_judgment"])
+
     def test_api_checks_use_real_validator_and_exact_dependency_edges(self):
         fixture = cases()["api-control"]
         paths = {}

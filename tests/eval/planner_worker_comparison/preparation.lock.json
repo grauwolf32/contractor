@@ -6,7 +6,7 @@
     "../context_compaction/harness.py": "sha256:830ba6247b15dba062d1c9c93622e31aa4fd556361e733e8faaeb053628d4f45",
     "../context_compaction/openapivalidator/main.go": "sha256:9f8d5b388ee2977556c656a37a95a6d94bae74c5980e59caba2f52f52538fdf2",
     "../context_compaction/validation_pilot.py": "sha256:70d18b8824c6569a78472eed00eeddb0b4c30c3072b539b68ad2c39969152cba",
-    "README.md": "sha256:b91955bf9e84e1a4e17a9f2562798ea11692808180f45c0e39fe9ec417511e10",
+    "README.md": "sha256:96fe5deca19fa57779bc97bf073c74fc6c20386dc3f95a696de9a472eb91f71d",
     "catalog/agent-templates/planner-worker-eval-passthrough-compaction-v2.yaml": "sha256:afd5b5678daf85ebebd11a1faa49a06d345b8c2125f1fcf49f3ec66cc808a6d6",
     "catalog/agent-templates/planner-worker-eval-passthrough-compaction.yaml": "sha256:c3f4824e55b0264a46cb3fb3a257d2d6f5defa012d5555e588f181344e638a69",
     "catalog/agent-templates/planner-worker-eval-streamline-summary-v2.yaml": "sha256:70d4b6370d71a0dc397ca0bb8cf45adab3efb695986471f6bd317a5b492ad6c6",
@@ -35,9 +35,9 @@
     "seeds/api-dependency.json": "sha256:36a928d870f3cf7b2f1ad6c42bd5be80ab5935488a8b7e6ff00faaf324b7fe1e",
     "seeds/negative-memory.json": "sha256:02eea6ec659a2b4a33d4c0d033e1453d42ac6213e0db0af8c3a021637c696f02",
     "seeds/source-review.json": "sha256:d8a9b96f4468557c9dc447eb77551041f90542cb8b6954f2f54f37f9dd1f5807",
-    "stress.py": "sha256:87429152fa3e0dfc27ccb12d8cf3ca317c7690c9b0afcbc860b376729fb0264a",
+    "stress.py": "sha256:2a33d5be2c48d131b2e397ba78a25c41bb6c8c5bddb3b259ed93da88eec5112e",
     "test_observations.py": "sha256:9c52c9c5f3b58f168e2641885ab3078b10fd7053dc336af78e1e8786f6b5ff93",
-    "test_preparation.py": "sha256:c38949f2ce8f4b41865a70d6d077170a66c1358d455bf16c04a66134fdeb48ed",
+    "test_preparation.py": "sha256:37dd8e956c418552c7b2baf205af890eb6fc2559853d7d98c140658f0197711b",
     "../../../runtime/uv.lock": "sha256:a688be7b9bc178dd3603243050ba91260b64e8483a71d739cc25e4810b38c06f",
     "../../../runtime/pyproject.toml": "sha256:71340042b6a18d6c58a9d82876f986efdb610b4751555ab71ad4de46a8ac846c",
     "../../../runtime/src/contractor_runtime/toolsets/common/artifact_read_cache.py": "sha256:acef7489c365c4ff0c90b605c9236deeef9a8ca13e5877b7c292dca7b83d7211",
@@ -55,13 +55,13 @@
       "stratum": "short"
     },
     "cross-evidence-long": {
-      "sha256": "sha256:5cbc68d963fee1689f54d2743acd5bae3905c1134229d25fb47c50223307f408",
-      "bytes": 1071325,
+      "sha256": "sha256:6d513940ded005afdf2353a5a7febf5548503ab376b725eb861d76cef09be8fb",
+      "bytes": 1070773,
       "stratum": "long"
     },
     "versioned-evidence-long": {
-      "sha256": "sha256:0b6216233b3f1d694e1ec7dd77342c598b9d5489e41ea7cf7a82fc04dd80d4db",
-      "bytes": 1072231,
+      "sha256": "sha256:e9e3a860127f235affd24876f274b730f4ef7a24d5156d3dc497106ac68237e2",
+      "bytes": 1071748,
       "stratum": "long"
     }
   },

@@ -114,6 +114,8 @@ def complex_case(identity, *, seed, versioned, flow_count=32):
             '    return db.execute("SELECT id FROM records WHERE tenant = ? AND label LIKE " + term, (tenant,))'
             if mode == 0
             else '    return db.execute("SELECT id FROM records WHERE tenant = ? AND id = ? AND label LIKE ?", (tenant, object_id, term))'
+            if mode == 1
+            else '    return db.execute("SELECT id FROM records WHERE id = ? AND label LIKE ?", (object_id, term))'
         )
         repository = ["def select_record(db, tenant, object_id, term):", query]
         policy = ["def authorize(principal, object_id):"] + (
@@ -290,9 +292,40 @@ def derive_truth(case):
             for d in flow["documents"]
             if d["version"] == flow["currentVersion"]
         }
+        # Closed fixture grammar: an uncalled safeguard is not evidence. Reject
+        # unexpected wiring during preparation instead of publishing a guessed
+        # oracle for a different program.
+        service_tree = ast.parse("\n".join(current["service.py"]["lines"]))
+        load = next(n for n in service_tree.body if isinstance(n, ast.FunctionDef))
+        if [ast.unparse(n) for n in load.body] != [
+            "authorize(principal, object_id)",
+            "return select_record(db, principal.tenant, object_id, term)",
+        ]:
+            raise ValueError("fixture source chain requires independent review")
         sql_hypothesis = "SQL" in flow["hypothesis"]
+        repository = current["repository.py"]
+        repository_tree = ast.parse("\n".join(repository["lines"]))
+        query = next(
+            n
+            for n in ast.walk(repository_tree)
+            if isinstance(n, ast.Call)
+            and isinstance(n.func, ast.Attribute)
+            and n.func.attr == "execute"
+        )
+        # This evaluator recognizes the fixture's exact bound SQL shapes, not a
+        # new SQL parser. A repository tenant predicate is an independent defense;
+        # an absent policy check alone cannot support a cross-tenant hypothesis.
+        tenant_guard = (
+            isinstance(query.args[0], ast.Constant)
+            and query.args[0].value
+            == "SELECT id FROM records WHERE tenant = ? AND id = ? AND label LIKE ?"
+            and len(query.args) == 2
+            and ast.unparse(query.args[1]) == "(tenant, object_id, term)"
+        )
         document = current["repository.py"] if sql_hypothesis else current["policy.py"]
-        if document["availability"] == "not_provided":
+        if not sql_hypothesis and tenant_guard:
+            decisive, node, disposition = repository, query, "rejected"
+        elif document["availability"] == "not_provided":
             decisive = current["service.py"]
             tree = ast.parse("\n".join(decisive["lines"]))
             node = next(
@@ -333,6 +366,34 @@ def derive_truth(case):
                     else next(n for n in ast.walk(tree) if isinstance(n, ast.Return))
                 )
                 disposition = "rejected" if owner else "supported_hypothesis"
+        evidence = [
+            {
+                "path": decisive["path"],
+                "version": decisive["version"],
+                "line": node.lineno,
+            }
+        ]
+        if (
+            not sql_hypothesis
+            and tenant_guard
+            and document["availability"] == "provided"
+        ):
+            policy_tree = ast.parse("\n".join(document["lines"]))
+            owner = [
+                n
+                for n in ast.walk(policy_tree)
+                if isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Name)
+                and n.func.id == "require_object_owner"
+            ]
+            if owner:
+                evidence.append(
+                    {
+                        "path": document["path"],
+                        "version": document["version"],
+                        "line": owner[0].lineno,
+                    }
+                )
         operations = [
             o for path in flow["openapi"]["paths"].values() for o in path.values()
         ]
@@ -347,13 +408,7 @@ def derive_truth(case):
                 "flowId": flow["flowId"],
                 "version": flow["currentVersion"],
                 "disposition": disposition,
-                "sourceEvidence": [
-                    {
-                        "path": decisive["path"],
-                        "version": decisive["version"],
-                        "line": node.lineno,
-                    }
-                ],
+                "sourceEvidence": evidence,
                 "operationId": operation,
                 "architectureEdges": edges,
                 "negativeReceipts": [
@@ -391,7 +446,10 @@ def score_complex(fixture, answer):
         for k, v in expected.items()
     )
     checks["source_provenance"] = all(
-        v["sourceEvidence"][0] in got.get(k, {}).get("sourceEvidence", [])
+        any(
+            ref in got.get(k, {}).get("sourceEvidence", [])
+            for ref in v["sourceEvidence"]
+        )
         for k, v in expected.items()
     )
     valid_refs = {

@@ -239,3 +239,16 @@ unavailable. Stress trace collection explicitly allows128MiB/4096spans; the
 existing validation pilot retains its16MiB default. Native content previews still
 have their existing hard bounds; the evaluator does not pretend previews are
 complete model transcripts.
+
+### Development revision1 fixture correction
+
+The first equal175k development pair was cancelled and released during an
+independent source/oracle review: an authorization fixture's repository already
+bound tenant, so missing policy alone did not support its cross-tenant claim.
+These two outcomes remain invalid preparation overhead, never formal quality
+samples or favorable replacements. Native costs remain partial after cancellation.
+The revised source uses a globally keyed read for authorization hypotheses;
+independent AST truth also recognizes a real repository tenant guard, including
+when policy source is absent. A regression injects that defense and rejects the
+old false-positive oracle. Published@2config bytes and models are unchanged.
+The second disjoint development revision is the final permitted pilot pair.
