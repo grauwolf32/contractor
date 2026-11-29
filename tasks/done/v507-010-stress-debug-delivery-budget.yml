@@ -6,7 +6,7 @@ epic: evals
 kind: defect
 introduced_by: V507-007
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V507-008
 languages:
@@ -73,3 +73,5 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: df712fe4c7d208ccc2f51a187432c46e113267e6
+completion_evidence: tasks/evidence/v507-010-debug-delivery-20261129.json
