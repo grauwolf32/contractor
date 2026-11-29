@@ -1,0 +1,4789 @@
+{
+  "experimentSummary": {
+    "counts": {
+      "candidate": {
+        "expected": 12,
+        "eligible": 12,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 12,
+        "terminal": 12,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 12,
+        "scored": 12,
+        "qualityPassed": 5,
+        "executionSucceeded": 12,
+        "endToEndPassed": 5
+      },
+      "control": {
+        "expected": 12,
+        "eligible": 12,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 12,
+        "terminal": 12,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 12,
+        "scored": 12,
+        "qualityPassed": 5,
+        "executionSucceeded": 12,
+        "endToEndPassed": 5
+      }
+    },
+    "quality": {
+      "candidate": {
+        "executionSuccess": {
+          "numerator": 12,
+          "denominator": 12,
+          "value": 1
+        },
+        "endToEndPass": {
+          "numerator": 5,
+          "denominator": 12,
+          "value": 0.4166666666666667
+        },
+        "conditionalQuality": {
+          "numerator": 5,
+          "denominator": 12,
+          "value": 0.4166666666666667
+        }
+      },
+      "control": {
+        "executionSuccess": {
+          "numerator": 12,
+          "denominator": 12,
+          "value": 1
+        },
+        "endToEndPass": {
+          "numerator": 5,
+          "denominator": 12,
+          "value": 0.4166666666666667
+        },
+        "conditionalQuality": {
+          "numerator": 5,
+          "denominator": 12,
+          "value": 0.4166666666666667
+        }
+      }
+    },
+    "terminalPairs": 12,
+    "completeQualityPairs": 12,
+    "completeTokenPairs": 12,
+    "conclusion": "regressions"
+  },
+  "filteredCount": 12,
+  "freshness": "current",
+  "items": [
+    {
+      "pairId": "5fcac747a1be27aff6170faaf8b2bbc11f51257a6643e58f2f652ea201cc98eb",
+      "suiteId": "source-i1",
+      "caseId": "t01-python",
+      "sample": 1,
+      "a": {
+        "member": {
+          "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+          "suiteId": "source-i1",
+          "caseId": "t01-python",
+          "sample": 1,
+          "variantId": "control",
+          "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-dacb3ab0d1bf7cae6d357ee23e62080eedbab86e85d3ad3e583677a62e4ec605"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:37.3297Z",
+          "finishedAt": "2026-11-29T18:36:11.616221Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:1977bcf084000a27623ad39414f7e44e9db2d3a7540d7d87f404ff838944ad15",
+        "assessmentSha256": "sha256:e0f5bd1cbe5298f366db381c45195cb4fb434853c56085e90f603acb8d1a4fb9",
+        "conflicting": false,
+        "assessment": "pass",
+        "usage": {
+          "inputTokens": {
+            "value": 104435,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:e595a30c6d38f7852c8480291340db0bb3f9e4e08d8670d7b3cd14eb21740fab"
+            ],
+            "scope": {
+              "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-dacb3ab0d1bf7cae6d357ee23e62080eedbab86e85d3ad3e583677a62e4ec605"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 3219,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:e595a30c6d38f7852c8480291340db0bb3f9e4e08d8670d7b3cd14eb21740fab"
+            ],
+            "scope": {
+              "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-dacb3ab0d1bf7cae6d357ee23e62080eedbab86e85d3ad3e583677a62e4ec605"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 107654,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:e595a30c6d38f7852c8480291340db0bb3f9e4e08d8670d7b3cd14eb21740fab"
+            ],
+            "scope": {
+              "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-dacb3ab0d1bf7cae6d357ee23e62080eedbab86e85d3ad3e583677a62e4ec605"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-dacb3ab0d1bf7cae6d357ee23e62080eedbab86e85d3ad3e583677a62e4ec605"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 10,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:e595a30c6d38f7852c8480291340db0bb3f9e4e08d8670d7b3cd14eb21740fab"
+            ],
+            "scope": {
+              "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-dacb3ab0d1bf7cae6d357ee23e62080eedbab86e85d3ad3e583677a62e4ec605"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 16,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:e595a30c6d38f7852c8480291340db0bb3f9e4e08d8670d7b3cd14eb21740fab"
+            ],
+            "scope": {
+              "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-dacb3ab0d1bf7cae6d357ee23e62080eedbab86e85d3ad3e583677a62e4ec605"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:e595a30c6d38f7852c8480291340db0bb3f9e4e08d8670d7b3cd14eb21740fab"
+            ],
+            "scope": {
+              "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-dacb3ab0d1bf7cae6d357ee23e62080eedbab86e85d3ad3e583677a62e4ec605"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 34286,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:34c091c9bec579f5f82c0aa7d3b1a560f5f0222a1038e9a2aa36fb75b725b283"
+            ],
+            "scope": {
+              "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-dacb3ab0d1bf7cae6d357ee23e62080eedbab86e85d3ad3e583677a62e4ec605"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:37.3297Z",
+                "end": "2026-11-29T18:36:11.616221Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+          "suiteId": "source-i1",
+          "caseId": "t01-python",
+          "sample": 1,
+          "variantId": "candidate",
+          "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-4f745054a8c378d090c57d93e118613301768e14f37fadff073755bf4c21e6d3"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:37:42.78507Z",
+          "finishedAt": "2026-11-29T18:38:17.408446Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:2f459dc4d170f7ee482324e8a4f13ed0f4abcf26927ad5de88d63c6c12aae889",
+        "assessmentSha256": "sha256:c1c299edc45e4247af0d7cb159ab162b9822cb68cd765631521289c7a452ec64",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 61009,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6dd75f08cb9d984ddbcb2463a27323eb451a5193ba66044037038f806d4596b3"
+            ],
+            "scope": {
+              "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4f745054a8c378d090c57d93e118613301768e14f37fadff073755bf4c21e6d3"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 3538,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6dd75f08cb9d984ddbcb2463a27323eb451a5193ba66044037038f806d4596b3"
+            ],
+            "scope": {
+              "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4f745054a8c378d090c57d93e118613301768e14f37fadff073755bf4c21e6d3"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 64547,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6dd75f08cb9d984ddbcb2463a27323eb451a5193ba66044037038f806d4596b3"
+            ],
+            "scope": {
+              "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4f745054a8c378d090c57d93e118613301768e14f37fadff073755bf4c21e6d3"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4f745054a8c378d090c57d93e118613301768e14f37fadff073755bf4c21e6d3"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 8,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6dd75f08cb9d984ddbcb2463a27323eb451a5193ba66044037038f806d4596b3"
+            ],
+            "scope": {
+              "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4f745054a8c378d090c57d93e118613301768e14f37fadff073755bf4c21e6d3"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 14,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6dd75f08cb9d984ddbcb2463a27323eb451a5193ba66044037038f806d4596b3"
+            ],
+            "scope": {
+              "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4f745054a8c378d090c57d93e118613301768e14f37fadff073755bf4c21e6d3"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6dd75f08cb9d984ddbcb2463a27323eb451a5193ba66044037038f806d4596b3"
+            ],
+            "scope": {
+              "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4f745054a8c378d090c57d93e118613301768e14f37fadff073755bf4c21e6d3"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 34623,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:45286d5d1f27d5628b66b0506c1ad029f4d8c2cd7e9b971a54ee1fd3e20037a4"
+            ],
+            "scope": {
+              "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4f745054a8c378d090c57d93e118613301768e14f37fadff073755bf4c21e6d3"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:37:42.78507Z",
+                "end": "2026-11-29T18:38:17.408446Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": true
+    },
+    {
+      "pairId": "47e4c1f4201ef8b16fc55ea7a889eb255ff428dd133fa4d7ec8f8d5281e840ed",
+      "suiteId": "source-i1",
+      "caseId": "t01-python",
+      "sample": 2,
+      "a": {
+        "member": {
+          "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+          "suiteId": "source-i1",
+          "caseId": "t01-python",
+          "sample": 2,
+          "variantId": "control",
+          "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-8aaaa6198862946e5a25c2c7a2d43d2bba8052a5d3ae8eeb32a96a7a38f2e94b"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:03.219728Z",
+          "finishedAt": "2026-11-29T18:35:25.466097Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:5e6ce27077b051fd61f4dd03eabb116b18bf3d452483dd98fff3d445b22ad540",
+        "assessmentSha256": "sha256:3d9f149f6004b5d79d8085da8a4ad42224bdf6693577db30bc3ab003cba11d83",
+        "conflicting": false,
+        "assessment": "pass",
+        "usage": {
+          "inputTokens": {
+            "value": 61241,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:45de51f6155d284ddfd365bc68159bcf2c41527e3b3345fb4a30a3d60ba90ce8"
+            ],
+            "scope": {
+              "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8aaaa6198862946e5a25c2c7a2d43d2bba8052a5d3ae8eeb32a96a7a38f2e94b"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 3237,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:45de51f6155d284ddfd365bc68159bcf2c41527e3b3345fb4a30a3d60ba90ce8"
+            ],
+            "scope": {
+              "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8aaaa6198862946e5a25c2c7a2d43d2bba8052a5d3ae8eeb32a96a7a38f2e94b"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 64478,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:45de51f6155d284ddfd365bc68159bcf2c41527e3b3345fb4a30a3d60ba90ce8"
+            ],
+            "scope": {
+              "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8aaaa6198862946e5a25c2c7a2d43d2bba8052a5d3ae8eeb32a96a7a38f2e94b"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8aaaa6198862946e5a25c2c7a2d43d2bba8052a5d3ae8eeb32a96a7a38f2e94b"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 8,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:45de51f6155d284ddfd365bc68159bcf2c41527e3b3345fb4a30a3d60ba90ce8"
+            ],
+            "scope": {
+              "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8aaaa6198862946e5a25c2c7a2d43d2bba8052a5d3ae8eeb32a96a7a38f2e94b"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 12,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:45de51f6155d284ddfd365bc68159bcf2c41527e3b3345fb4a30a3d60ba90ce8"
+            ],
+            "scope": {
+              "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8aaaa6198862946e5a25c2c7a2d43d2bba8052a5d3ae8eeb32a96a7a38f2e94b"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:45de51f6155d284ddfd365bc68159bcf2c41527e3b3345fb4a30a3d60ba90ce8"
+            ],
+            "scope": {
+              "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8aaaa6198862946e5a25c2c7a2d43d2bba8052a5d3ae8eeb32a96a7a38f2e94b"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 22246,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:bfcf4d1bd257654cf8b86965e1c137a5cc1799f08f8ce99bb944590a2794ecff"
+            ],
+            "scope": {
+              "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8aaaa6198862946e5a25c2c7a2d43d2bba8052a5d3ae8eeb32a96a7a38f2e94b"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:03.219728Z",
+                "end": "2026-11-29T18:35:25.466097Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+          "suiteId": "source-i1",
+          "caseId": "t01-python",
+          "sample": 2,
+          "variantId": "candidate",
+          "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-02b67f32a879864a260ae915d099d2ddc7a7c5c632d1abcf8bdb9231b1cb1598"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:03.234654Z",
+          "finishedAt": "2026-11-29T18:35:23.646082Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:24a01d681f085197666ad5e9da53885459fc6e1a0526c220da7499053e6b6839",
+        "assessmentSha256": "sha256:8d94101cd439332f00ade66ace6bff67f471d587f1c33b3fd7a3b641a59bf399",
+        "conflicting": false,
+        "assessment": "pass",
+        "usage": {
+          "inputTokens": {
+            "value": 59600,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:27470b48a9779e757f759936e986cde843c65f6b84aebce0a40d444794b7fc00"
+            ],
+            "scope": {
+              "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-02b67f32a879864a260ae915d099d2ddc7a7c5c632d1abcf8bdb9231b1cb1598"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 2902,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:27470b48a9779e757f759936e986cde843c65f6b84aebce0a40d444794b7fc00"
+            ],
+            "scope": {
+              "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-02b67f32a879864a260ae915d099d2ddc7a7c5c632d1abcf8bdb9231b1cb1598"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 62502,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:27470b48a9779e757f759936e986cde843c65f6b84aebce0a40d444794b7fc00"
+            ],
+            "scope": {
+              "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-02b67f32a879864a260ae915d099d2ddc7a7c5c632d1abcf8bdb9231b1cb1598"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-02b67f32a879864a260ae915d099d2ddc7a7c5c632d1abcf8bdb9231b1cb1598"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 8,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:27470b48a9779e757f759936e986cde843c65f6b84aebce0a40d444794b7fc00"
+            ],
+            "scope": {
+              "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-02b67f32a879864a260ae915d099d2ddc7a7c5c632d1abcf8bdb9231b1cb1598"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 15,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:27470b48a9779e757f759936e986cde843c65f6b84aebce0a40d444794b7fc00"
+            ],
+            "scope": {
+              "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-02b67f32a879864a260ae915d099d2ddc7a7c5c632d1abcf8bdb9231b1cb1598"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:27470b48a9779e757f759936e986cde843c65f6b84aebce0a40d444794b7fc00"
+            ],
+            "scope": {
+              "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-02b67f32a879864a260ae915d099d2ddc7a7c5c632d1abcf8bdb9231b1cb1598"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 20411,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:62b710a999efd59248d18abe67649b5dce645805f806dd0577d503a1afdc7478"
+            ],
+            "scope": {
+              "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-02b67f32a879864a260ae915d099d2ddc7a7c5c632d1abcf8bdb9231b1cb1598"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:03.234654Z",
+                "end": "2026-11-29T18:35:23.646082Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    },
+    {
+      "pairId": "31348675d6c2eb97ab69eeb55720c4252add2c7c19fb6afc16283d4e283c5d7d",
+      "suiteId": "source-i1",
+      "caseId": "t01-python",
+      "sample": 3,
+      "a": {
+        "member": {
+          "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+          "suiteId": "source-i1",
+          "caseId": "t01-python",
+          "sample": 3,
+          "variantId": "control",
+          "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-9231e3016b2c360ff26227801a6182cbb1eacc67100a7921fc3227ac01a9958a"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:37:12.678907Z",
+          "finishedAt": "2026-11-29T18:37:54.67889Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:748ba0e041e24508faa46a19224f778e285aa1482edf4091d9b8e6c098605393",
+        "assessmentSha256": "sha256:a4ce91b36142b42584b830b34edae32921934ac9263f8f5f63f02fbf736e070d",
+        "conflicting": false,
+        "assessment": "pass",
+        "usage": {
+          "inputTokens": {
+            "value": 73378,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7c7673edcabca83df8f4889ed23e19e383e55454ae8446dcfbe531fc29c02467"
+            ],
+            "scope": {
+              "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-9231e3016b2c360ff26227801a6182cbb1eacc67100a7921fc3227ac01a9958a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 3025,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7c7673edcabca83df8f4889ed23e19e383e55454ae8446dcfbe531fc29c02467"
+            ],
+            "scope": {
+              "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-9231e3016b2c360ff26227801a6182cbb1eacc67100a7921fc3227ac01a9958a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 76403,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7c7673edcabca83df8f4889ed23e19e383e55454ae8446dcfbe531fc29c02467"
+            ],
+            "scope": {
+              "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-9231e3016b2c360ff26227801a6182cbb1eacc67100a7921fc3227ac01a9958a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-9231e3016b2c360ff26227801a6182cbb1eacc67100a7921fc3227ac01a9958a"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 8,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7c7673edcabca83df8f4889ed23e19e383e55454ae8446dcfbe531fc29c02467"
+            ],
+            "scope": {
+              "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-9231e3016b2c360ff26227801a6182cbb1eacc67100a7921fc3227ac01a9958a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 12,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7c7673edcabca83df8f4889ed23e19e383e55454ae8446dcfbe531fc29c02467"
+            ],
+            "scope": {
+              "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-9231e3016b2c360ff26227801a6182cbb1eacc67100a7921fc3227ac01a9958a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7c7673edcabca83df8f4889ed23e19e383e55454ae8446dcfbe531fc29c02467"
+            ],
+            "scope": {
+              "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-9231e3016b2c360ff26227801a6182cbb1eacc67100a7921fc3227ac01a9958a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 41999,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6ffb91369b02b8241a240ecd9f56fb02c75bfa879fe385b5b33a5c1d28a11488"
+            ],
+            "scope": {
+              "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-9231e3016b2c360ff26227801a6182cbb1eacc67100a7921fc3227ac01a9958a"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:37:12.678907Z",
+                "end": "2026-11-29T18:37:54.67889Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+          "suiteId": "source-i1",
+          "caseId": "t01-python",
+          "sample": 3,
+          "variantId": "candidate",
+          "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-0ed1d9a0e577d78e7a11784e69ed1566f5c84dc056891a0e4119c7a1e8a53c3a"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:03.26652Z",
+          "finishedAt": "2026-11-29T18:35:30.025034Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:cd81f267c89b0c063a88f8c0c26b34f1e6c07881762e5642ab0eadb1e2e35400",
+        "assessmentSha256": "sha256:f30f9c6ec028c272ae03e3c1a74cc0e1d3b23fb5ae3de8ecce3d9cda4c180862",
+        "conflicting": false,
+        "assessment": "pass",
+        "usage": {
+          "inputTokens": {
+            "value": 59309,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:cfdaeb7f3f00f1ddbd26ec2556cad4447448bced0f6da3423c69334e5f214fc4"
+            ],
+            "scope": {
+              "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0ed1d9a0e577d78e7a11784e69ed1566f5c84dc056891a0e4119c7a1e8a53c3a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 3495,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:cfdaeb7f3f00f1ddbd26ec2556cad4447448bced0f6da3423c69334e5f214fc4"
+            ],
+            "scope": {
+              "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0ed1d9a0e577d78e7a11784e69ed1566f5c84dc056891a0e4119c7a1e8a53c3a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 62804,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:cfdaeb7f3f00f1ddbd26ec2556cad4447448bced0f6da3423c69334e5f214fc4"
+            ],
+            "scope": {
+              "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0ed1d9a0e577d78e7a11784e69ed1566f5c84dc056891a0e4119c7a1e8a53c3a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0ed1d9a0e577d78e7a11784e69ed1566f5c84dc056891a0e4119c7a1e8a53c3a"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 8,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:cfdaeb7f3f00f1ddbd26ec2556cad4447448bced0f6da3423c69334e5f214fc4"
+            ],
+            "scope": {
+              "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0ed1d9a0e577d78e7a11784e69ed1566f5c84dc056891a0e4119c7a1e8a53c3a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 14,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:cfdaeb7f3f00f1ddbd26ec2556cad4447448bced0f6da3423c69334e5f214fc4"
+            ],
+            "scope": {
+              "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0ed1d9a0e577d78e7a11784e69ed1566f5c84dc056891a0e4119c7a1e8a53c3a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:cfdaeb7f3f00f1ddbd26ec2556cad4447448bced0f6da3423c69334e5f214fc4"
+            ],
+            "scope": {
+              "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0ed1d9a0e577d78e7a11784e69ed1566f5c84dc056891a0e4119c7a1e8a53c3a"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 26758,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:335a03648c5298cef42bfc1de7f030f8759a53c7ff5b3a3b54e93c7998ed3457"
+            ],
+            "scope": {
+              "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0ed1d9a0e577d78e7a11784e69ed1566f5c84dc056891a0e4119c7a1e8a53c3a"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:03.26652Z",
+                "end": "2026-11-29T18:35:30.025034Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    },
+    {
+      "pairId": "78c48a5907ca7d00b7320f22baca57d9cd6d4aa1755b4307b77a0b6d7717f74b",
+      "suiteId": "source-i1",
+      "caseId": "t02-java",
+      "sample": 1,
+      "a": {
+        "member": {
+          "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+          "suiteId": "source-i1",
+          "caseId": "t02-java",
+          "sample": 1,
+          "variantId": "control",
+          "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-13ba671f504f269ae01587799b4693857c160ebfee352e5143e773584e4f43c1"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:38:48.144109Z",
+          "finishedAt": "2026-11-29T18:42:12.685531Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:c27c2f9683cb827893d1af97bb3d20d5e63250915569898295af1589d11c09f3",
+        "assessmentSha256": "sha256:620ff8afe2b149faf38820341edf8ee458c3106eb2c5f8c8db3b560b1bee9cd4",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 136582,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5a1653404c7fa088d6767d0743d7ba2b83128bf56a7744baf18979ee6e96051c"
+            ],
+            "scope": {
+              "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-13ba671f504f269ae01587799b4693857c160ebfee352e5143e773584e4f43c1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 21383,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5a1653404c7fa088d6767d0743d7ba2b83128bf56a7744baf18979ee6e96051c"
+            ],
+            "scope": {
+              "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-13ba671f504f269ae01587799b4693857c160ebfee352e5143e773584e4f43c1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 157965,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5a1653404c7fa088d6767d0743d7ba2b83128bf56a7744baf18979ee6e96051c"
+            ],
+            "scope": {
+              "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-13ba671f504f269ae01587799b4693857c160ebfee352e5143e773584e4f43c1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-13ba671f504f269ae01587799b4693857c160ebfee352e5143e773584e4f43c1"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 12,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5a1653404c7fa088d6767d0743d7ba2b83128bf56a7744baf18979ee6e96051c"
+            ],
+            "scope": {
+              "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-13ba671f504f269ae01587799b4693857c160ebfee352e5143e773584e4f43c1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 32,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5a1653404c7fa088d6767d0743d7ba2b83128bf56a7744baf18979ee6e96051c"
+            ],
+            "scope": {
+              "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-13ba671f504f269ae01587799b4693857c160ebfee352e5143e773584e4f43c1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5a1653404c7fa088d6767d0743d7ba2b83128bf56a7744baf18979ee6e96051c"
+            ],
+            "scope": {
+              "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-13ba671f504f269ae01587799b4693857c160ebfee352e5143e773584e4f43c1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 204541,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:581523b7bf87730e0343f150cf0a692e1a45d60d2ad9a5070f82985f7052b1e7"
+            ],
+            "scope": {
+              "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-13ba671f504f269ae01587799b4693857c160ebfee352e5143e773584e4f43c1"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:38:48.144109Z",
+                "end": "2026-11-29T18:42:12.685531Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+          "suiteId": "source-i1",
+          "caseId": "t02-java",
+          "sample": 1,
+          "variantId": "candidate",
+          "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-c220f037abf67065705961bfecd2a0b0cd350f2f064d737cc99eddca2a982c29"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:38:28.036127Z",
+          "finishedAt": "2026-11-29T18:42:18.25914Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:e452320c230d93af43323cd81849cbe7349930ecd91020e746c8cd5ea8f053f2",
+        "assessmentSha256": "sha256:d9bd169ac96898f635c533f122156f4511de4a616531d1623dba25651cbda9cd",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 114002,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5089a2a37cba3fb25d7c601960479e2313fff0a839024280ee216df4b7e05050"
+            ],
+            "scope": {
+              "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-c220f037abf67065705961bfecd2a0b0cd350f2f064d737cc99eddca2a982c29"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 26717,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5089a2a37cba3fb25d7c601960479e2313fff0a839024280ee216df4b7e05050"
+            ],
+            "scope": {
+              "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-c220f037abf67065705961bfecd2a0b0cd350f2f064d737cc99eddca2a982c29"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 140719,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5089a2a37cba3fb25d7c601960479e2313fff0a839024280ee216df4b7e05050"
+            ],
+            "scope": {
+              "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-c220f037abf67065705961bfecd2a0b0cd350f2f064d737cc99eddca2a982c29"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-c220f037abf67065705961bfecd2a0b0cd350f2f064d737cc99eddca2a982c29"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 12,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5089a2a37cba3fb25d7c601960479e2313fff0a839024280ee216df4b7e05050"
+            ],
+            "scope": {
+              "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-c220f037abf67065705961bfecd2a0b0cd350f2f064d737cc99eddca2a982c29"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 29,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5089a2a37cba3fb25d7c601960479e2313fff0a839024280ee216df4b7e05050"
+            ],
+            "scope": {
+              "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-c220f037abf67065705961bfecd2a0b0cd350f2f064d737cc99eddca2a982c29"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5089a2a37cba3fb25d7c601960479e2313fff0a839024280ee216df4b7e05050"
+            ],
+            "scope": {
+              "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-c220f037abf67065705961bfecd2a0b0cd350f2f064d737cc99eddca2a982c29"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 230223,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:a80a0e570542b70d1206f3995a514b762bca9f7a224eb2f5309c3bc66dbea330"
+            ],
+            "scope": {
+              "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-c220f037abf67065705961bfecd2a0b0cd350f2f064d737cc99eddca2a982c29"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:38:28.036127Z",
+                "end": "2026-11-29T18:42:18.25914Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    },
+    {
+      "pairId": "4641720a4c51cb1819e03d13cb308f15f32286d86baf32349ca2f7355c5681fa",
+      "suiteId": "source-i1",
+      "caseId": "t02-java",
+      "sample": 2,
+      "a": {
+        "member": {
+          "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+          "suiteId": "source-i1",
+          "caseId": "t02-java",
+          "sample": 2,
+          "variantId": "control",
+          "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-6a756b253b2d24c9c49f040d706039b62b11ba16f170c9fab935d660ce64b8a2"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:03.28461Z",
+          "finishedAt": "2026-11-29T18:38:25.964586Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:8e6f4001e3313593ae4de66cfebeabab8b4b57a5fc703553451290245f99413b",
+        "assessmentSha256": "sha256:b3a435404783d26aed2a60e68f9b2a6d4d1e547bb7ae1bc643829588c76cdc0a",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 160517,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c7825ccb6abba73793862fbdbebe643fda05fee3a550fe4a27572390117977ea"
+            ],
+            "scope": {
+              "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-6a756b253b2d24c9c49f040d706039b62b11ba16f170c9fab935d660ce64b8a2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 24027,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c7825ccb6abba73793862fbdbebe643fda05fee3a550fe4a27572390117977ea"
+            ],
+            "scope": {
+              "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-6a756b253b2d24c9c49f040d706039b62b11ba16f170c9fab935d660ce64b8a2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 184544,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c7825ccb6abba73793862fbdbebe643fda05fee3a550fe4a27572390117977ea"
+            ],
+            "scope": {
+              "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-6a756b253b2d24c9c49f040d706039b62b11ba16f170c9fab935d660ce64b8a2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-6a756b253b2d24c9c49f040d706039b62b11ba16f170c9fab935d660ce64b8a2"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 13,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c7825ccb6abba73793862fbdbebe643fda05fee3a550fe4a27572390117977ea"
+            ],
+            "scope": {
+              "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-6a756b253b2d24c9c49f040d706039b62b11ba16f170c9fab935d660ce64b8a2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 32,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c7825ccb6abba73793862fbdbebe643fda05fee3a550fe4a27572390117977ea"
+            ],
+            "scope": {
+              "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-6a756b253b2d24c9c49f040d706039b62b11ba16f170c9fab935d660ce64b8a2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c7825ccb6abba73793862fbdbebe643fda05fee3a550fe4a27572390117977ea"
+            ],
+            "scope": {
+              "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-6a756b253b2d24c9c49f040d706039b62b11ba16f170c9fab935d660ce64b8a2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 202679,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:ae2fe37032730288274480b154fe9eaf0470357a0225969302b51e3b567346b8"
+            ],
+            "scope": {
+              "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-6a756b253b2d24c9c49f040d706039b62b11ba16f170c9fab935d660ce64b8a2"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:03.28461Z",
+                "end": "2026-11-29T18:38:25.964586Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+          "suiteId": "source-i1",
+          "caseId": "t02-java",
+          "sample": 2,
+          "variantId": "candidate",
+          "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-df40d4113df0ae3e9088b67a9d39f6371f06f2778fa8720636a2d0c1aaeeccd2"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:03.249916Z",
+          "finishedAt": "2026-11-29T18:35:57.676128Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:b2828e5585dab0c29d5f5ae95ed27342bfeb2266bae83d9c29013b8ab5a1485e",
+        "assessmentSha256": "sha256:5a2328f3574b8885a5aad3adf300524890a889ea883109e4c4e6dce84920a549",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 65956,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:1631615795f4cf8dfe3bf8753fb0596379f099657c7ceb070b94d9e9fe683db5"
+            ],
+            "scope": {
+              "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-df40d4113df0ae3e9088b67a9d39f6371f06f2778fa8720636a2d0c1aaeeccd2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 5825,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:1631615795f4cf8dfe3bf8753fb0596379f099657c7ceb070b94d9e9fe683db5"
+            ],
+            "scope": {
+              "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-df40d4113df0ae3e9088b67a9d39f6371f06f2778fa8720636a2d0c1aaeeccd2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 71781,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:1631615795f4cf8dfe3bf8753fb0596379f099657c7ceb070b94d9e9fe683db5"
+            ],
+            "scope": {
+              "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-df40d4113df0ae3e9088b67a9d39f6371f06f2778fa8720636a2d0c1aaeeccd2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-df40d4113df0ae3e9088b67a9d39f6371f06f2778fa8720636a2d0c1aaeeccd2"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 9,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:1631615795f4cf8dfe3bf8753fb0596379f099657c7ceb070b94d9e9fe683db5"
+            ],
+            "scope": {
+              "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-df40d4113df0ae3e9088b67a9d39f6371f06f2778fa8720636a2d0c1aaeeccd2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 22,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:1631615795f4cf8dfe3bf8753fb0596379f099657c7ceb070b94d9e9fe683db5"
+            ],
+            "scope": {
+              "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-df40d4113df0ae3e9088b67a9d39f6371f06f2778fa8720636a2d0c1aaeeccd2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:1631615795f4cf8dfe3bf8753fb0596379f099657c7ceb070b94d9e9fe683db5"
+            ],
+            "scope": {
+              "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-df40d4113df0ae3e9088b67a9d39f6371f06f2778fa8720636a2d0c1aaeeccd2"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 54426,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c3e315b3e56e33005b46fde259908cb824964698bbe0eed54d9af0d3b0e880c3"
+            ],
+            "scope": {
+              "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-df40d4113df0ae3e9088b67a9d39f6371f06f2778fa8720636a2d0c1aaeeccd2"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:03.249916Z",
+                "end": "2026-11-29T18:35:57.676128Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    },
+    {
+      "pairId": "e81ea98e80f0b913bce2e188eed6cbb26a3b603322f13342390fe00205dbbba5",
+      "suiteId": "source-i1",
+      "caseId": "t02-java",
+      "sample": 3,
+      "a": {
+        "member": {
+          "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+          "suiteId": "source-i1",
+          "caseId": "t02-java",
+          "sample": 3,
+          "variantId": "control",
+          "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-5a33c9773628c2195d370806c9408c9a9fc3d2cd2c65a24b9e29c7f03af63bfa"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:02.144693Z",
+          "finishedAt": "2026-11-29T18:36:30.188547Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:af9606d644e32225a7fd1c8a0f2f37c4af0a3d160bcfee5c8d2790deea83330d",
+        "assessmentSha256": "sha256:a6fc0ecbbac71647df45783d1a8ca5fbfe8d450390f01f4a100f3f2707519459",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 143192,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:fbb10820db3594a22828c128cabb4594c9a70a9973b4052302e67c8f7916aa00"
+            ],
+            "scope": {
+              "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5a33c9773628c2195d370806c9408c9a9fc3d2cd2c65a24b9e29c7f03af63bfa"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 12386,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:fbb10820db3594a22828c128cabb4594c9a70a9973b4052302e67c8f7916aa00"
+            ],
+            "scope": {
+              "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5a33c9773628c2195d370806c9408c9a9fc3d2cd2c65a24b9e29c7f03af63bfa"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 155578,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:fbb10820db3594a22828c128cabb4594c9a70a9973b4052302e67c8f7916aa00"
+            ],
+            "scope": {
+              "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5a33c9773628c2195d370806c9408c9a9fc3d2cd2c65a24b9e29c7f03af63bfa"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5a33c9773628c2195d370806c9408c9a9fc3d2cd2c65a24b9e29c7f03af63bfa"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 13,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:fbb10820db3594a22828c128cabb4594c9a70a9973b4052302e67c8f7916aa00"
+            ],
+            "scope": {
+              "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5a33c9773628c2195d370806c9408c9a9fc3d2cd2c65a24b9e29c7f03af63bfa"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 28,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:fbb10820db3594a22828c128cabb4594c9a70a9973b4052302e67c8f7916aa00"
+            ],
+            "scope": {
+              "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5a33c9773628c2195d370806c9408c9a9fc3d2cd2c65a24b9e29c7f03af63bfa"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:fbb10820db3594a22828c128cabb4594c9a70a9973b4052302e67c8f7916aa00"
+            ],
+            "scope": {
+              "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5a33c9773628c2195d370806c9408c9a9fc3d2cd2c65a24b9e29c7f03af63bfa"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 88043,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9895ef28cf6d1e259074a9d871583052c7a9498364c8d440f373cb182de0eaec"
+            ],
+            "scope": {
+              "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5a33c9773628c2195d370806c9408c9a9fc3d2cd2c65a24b9e29c7f03af63bfa"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:02.144693Z",
+                "end": "2026-11-29T18:36:30.188547Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+          "suiteId": "source-i1",
+          "caseId": "t02-java",
+          "sample": 3,
+          "variantId": "candidate",
+          "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-4347a676dd7d2470cee3fdbbffdc8f4d6963b29df20a5cd91f8345127b64f873"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:36:37.558398Z",
+          "finishedAt": "2026-11-29T18:37:35.574526Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:f119885acd88f2c2844e71f93cb2b53cf65f01942ed41f15f97346a9d3f98aea",
+        "assessmentSha256": "sha256:f612ff1b2d5c4fc47b81a4f74e058c64abc931bbdde472e0783aa8f5d1d322f7",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 65816,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:3897dfceeb79a3fbbbd90f0cc78c532344bf0c413ea3235f2510ce6acb85b559"
+            ],
+            "scope": {
+              "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4347a676dd7d2470cee3fdbbffdc8f4d6963b29df20a5cd91f8345127b64f873"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 10523,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:3897dfceeb79a3fbbbd90f0cc78c532344bf0c413ea3235f2510ce6acb85b559"
+            ],
+            "scope": {
+              "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4347a676dd7d2470cee3fdbbffdc8f4d6963b29df20a5cd91f8345127b64f873"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 76339,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:3897dfceeb79a3fbbbd90f0cc78c532344bf0c413ea3235f2510ce6acb85b559"
+            ],
+            "scope": {
+              "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4347a676dd7d2470cee3fdbbffdc8f4d6963b29df20a5cd91f8345127b64f873"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4347a676dd7d2470cee3fdbbffdc8f4d6963b29df20a5cd91f8345127b64f873"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 8,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:3897dfceeb79a3fbbbd90f0cc78c532344bf0c413ea3235f2510ce6acb85b559"
+            ],
+            "scope": {
+              "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4347a676dd7d2470cee3fdbbffdc8f4d6963b29df20a5cd91f8345127b64f873"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 22,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:3897dfceeb79a3fbbbd90f0cc78c532344bf0c413ea3235f2510ce6acb85b559"
+            ],
+            "scope": {
+              "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4347a676dd7d2470cee3fdbbffdc8f4d6963b29df20a5cd91f8345127b64f873"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:3897dfceeb79a3fbbbd90f0cc78c532344bf0c413ea3235f2510ce6acb85b559"
+            ],
+            "scope": {
+              "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4347a676dd7d2470cee3fdbbffdc8f4d6963b29df20a5cd91f8345127b64f873"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 58016,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:d547a9eb8a17a13fe5e1cd9635853a0aec587d962fc124c765c95cc4db56c5ed"
+            ],
+            "scope": {
+              "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4347a676dd7d2470cee3fdbbffdc8f4d6963b29df20a5cd91f8345127b64f873"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:36:37.558398Z",
+                "end": "2026-11-29T18:37:35.574526Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    },
+    {
+      "pairId": "e11f6b8227d3f8373ac7ee17754f8509a7fbca0fe0e981105d890e8ebe948ab1",
+      "suiteId": "source-i1",
+      "caseId": "t03-go",
+      "sample": 1,
+      "a": {
+        "member": {
+          "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+          "suiteId": "source-i1",
+          "caseId": "t03-go",
+          "sample": 1,
+          "variantId": "control",
+          "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-4006c302d93c3d7984aefaf1fdce3c4527f756119410593173095789f3a57d5d"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:38:02.905425Z",
+          "finishedAt": "2026-11-29T18:40:18.92019Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:877aba635e275299b8172521dc966d40e3fd7fcb55e0bc0320eb7f6f6262f14d",
+        "assessmentSha256": "sha256:35424aa753060c92bd277241c90bd4b3c15da16f40237df1bf8d041daca9a640",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 256926,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:11bfe378cc370a519efb0e7ad94bc5e5377aba7a6d81f35309ed68e305d25b06"
+            ],
+            "scope": {
+              "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4006c302d93c3d7984aefaf1fdce3c4527f756119410593173095789f3a57d5d"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 19601,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:11bfe378cc370a519efb0e7ad94bc5e5377aba7a6d81f35309ed68e305d25b06"
+            ],
+            "scope": {
+              "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4006c302d93c3d7984aefaf1fdce3c4527f756119410593173095789f3a57d5d"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 276527,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:11bfe378cc370a519efb0e7ad94bc5e5377aba7a6d81f35309ed68e305d25b06"
+            ],
+            "scope": {
+              "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4006c302d93c3d7984aefaf1fdce3c4527f756119410593173095789f3a57d5d"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4006c302d93c3d7984aefaf1fdce3c4527f756119410593173095789f3a57d5d"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 13,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:11bfe378cc370a519efb0e7ad94bc5e5377aba7a6d81f35309ed68e305d25b06"
+            ],
+            "scope": {
+              "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4006c302d93c3d7984aefaf1fdce3c4527f756119410593173095789f3a57d5d"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 34,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:11bfe378cc370a519efb0e7ad94bc5e5377aba7a6d81f35309ed68e305d25b06"
+            ],
+            "scope": {
+              "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4006c302d93c3d7984aefaf1fdce3c4527f756119410593173095789f3a57d5d"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:11bfe378cc370a519efb0e7ad94bc5e5377aba7a6d81f35309ed68e305d25b06"
+            ],
+            "scope": {
+              "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4006c302d93c3d7984aefaf1fdce3c4527f756119410593173095789f3a57d5d"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 136014,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:40c599ee706fdc034eb1d4c7d5266f43c4227bc81c745f39a5aa612844f7b8de"
+            ],
+            "scope": {
+              "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4006c302d93c3d7984aefaf1fdce3c4527f756119410593173095789f3a57d5d"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:38:02.905425Z",
+                "end": "2026-11-29T18:40:18.92019Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+          "suiteId": "source-i1",
+          "caseId": "t03-go",
+          "sample": 1,
+          "variantId": "candidate",
+          "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:38:02.878981Z",
+          "finishedAt": "2026-11-29T18:41:27.622068Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:3ee24c1e7d9335c760857642084bf5cb28d473a6500bc1b0882e2bd5fcfc7a4d",
+        "assessmentSha256": "sha256:d1f565548416f0f922a1344caa7a2fc2bfeb6cf9c3231efebe39601cab8918bb",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 351028,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9f41a364464bbe8f124a185ffedbbcd19800f96e7b922ad0bf546dd2fb249be0"
+            ],
+            "scope": {
+              "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 31197,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9f41a364464bbe8f124a185ffedbbcd19800f96e7b922ad0bf546dd2fb249be0"
+            ],
+            "scope": {
+              "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 382225,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9f41a364464bbe8f124a185ffedbbcd19800f96e7b922ad0bf546dd2fb249be0"
+            ],
+            "scope": {
+              "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 19,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9f41a364464bbe8f124a185ffedbbcd19800f96e7b922ad0bf546dd2fb249be0"
+            ],
+            "scope": {
+              "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 37,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9f41a364464bbe8f124a185ffedbbcd19800f96e7b922ad0bf546dd2fb249be0"
+            ],
+            "scope": {
+              "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9f41a364464bbe8f124a185ffedbbcd19800f96e7b922ad0bf546dd2fb249be0"
+            ],
+            "scope": {
+              "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 204743,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:5747dfd8167ee3640dc7e3f404ab1500e1b93ef3d6b9cfe38b1b42890254a20d"
+            ],
+            "scope": {
+              "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:38:02.878981Z",
+                "end": "2026-11-29T18:41:27.622068Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    },
+    {
+      "pairId": "85c85fb0ce4f1e10bf888d524fe39e3fe80e3569ead8a3b5f4c177714d6f54c8",
+      "suiteId": "source-i1",
+      "caseId": "t03-go",
+      "sample": 2,
+      "a": {
+        "member": {
+          "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+          "suiteId": "source-i1",
+          "caseId": "t03-go",
+          "sample": 2,
+          "variantId": "control",
+          "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-4def87fdd41a7f6ee8943f4d77c675222d9c2372fa5c7dc23cd083ccbdd37384"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:36:22.490471Z",
+          "finishedAt": "2026-11-29T18:38:41.446238Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:5f4706b2a03c66877a8db0625c7fbdd7da2dbe6ae7d298ead8a0e116c304f4b5",
+        "assessmentSha256": "sha256:b16c546799b0544f3c9bb3cfbbfb6d7cac259fce4644069a2bf611bcf9f586fb",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 223887,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:af731534746ce73c33b3dbd68f50c70f16730cbf02b2a5def7acb19ddf8b64c3"
+            ],
+            "scope": {
+              "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4def87fdd41a7f6ee8943f4d77c675222d9c2372fa5c7dc23cd083ccbdd37384"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 23453,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:af731534746ce73c33b3dbd68f50c70f16730cbf02b2a5def7acb19ddf8b64c3"
+            ],
+            "scope": {
+              "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4def87fdd41a7f6ee8943f4d77c675222d9c2372fa5c7dc23cd083ccbdd37384"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 247340,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:af731534746ce73c33b3dbd68f50c70f16730cbf02b2a5def7acb19ddf8b64c3"
+            ],
+            "scope": {
+              "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4def87fdd41a7f6ee8943f4d77c675222d9c2372fa5c7dc23cd083ccbdd37384"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4def87fdd41a7f6ee8943f4d77c675222d9c2372fa5c7dc23cd083ccbdd37384"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 12,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:af731534746ce73c33b3dbd68f50c70f16730cbf02b2a5def7acb19ddf8b64c3"
+            ],
+            "scope": {
+              "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4def87fdd41a7f6ee8943f4d77c675222d9c2372fa5c7dc23cd083ccbdd37384"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 27,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:af731534746ce73c33b3dbd68f50c70f16730cbf02b2a5def7acb19ddf8b64c3"
+            ],
+            "scope": {
+              "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4def87fdd41a7f6ee8943f4d77c675222d9c2372fa5c7dc23cd083ccbdd37384"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:af731534746ce73c33b3dbd68f50c70f16730cbf02b2a5def7acb19ddf8b64c3"
+            ],
+            "scope": {
+              "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4def87fdd41a7f6ee8943f4d77c675222d9c2372fa5c7dc23cd083ccbdd37384"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 138955,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:af94ab182a4b64fdbbe1ca1f4df69a622049703ae9d485a91896c0d149ba54b4"
+            ],
+            "scope": {
+              "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-4def87fdd41a7f6ee8943f4d77c675222d9c2372fa5c7dc23cd083ccbdd37384"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:36:22.490471Z",
+                "end": "2026-11-29T18:38:41.446238Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+          "suiteId": "source-i1",
+          "caseId": "t03-go",
+          "sample": 2,
+          "variantId": "candidate",
+          "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-66f728db05e16151cd3da018cf345cd4705f38be0b4be67a11174240e444afbb"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:38:38.093578Z",
+          "finishedAt": "2026-11-29T18:40:31.932239Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:caa1d55973ababcee921bb25eb7bbfa2913ec9adee0500bf84c9a97d0eea0c3d",
+        "assessmentSha256": "sha256:12cc4ac2fb1a1ebd6ca14f1eb5e2b558a5d20f7fad7b44e302601d52842b5a99",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 168774,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:15773e11b4376d14c61d07d6fa719ea34e7c54c2a9fe3a246614cc0a6b5798eb"
+            ],
+            "scope": {
+              "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-66f728db05e16151cd3da018cf345cd4705f38be0b4be67a11174240e444afbb"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 16674,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:15773e11b4376d14c61d07d6fa719ea34e7c54c2a9fe3a246614cc0a6b5798eb"
+            ],
+            "scope": {
+              "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-66f728db05e16151cd3da018cf345cd4705f38be0b4be67a11174240e444afbb"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 185448,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:15773e11b4376d14c61d07d6fa719ea34e7c54c2a9fe3a246614cc0a6b5798eb"
+            ],
+            "scope": {
+              "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-66f728db05e16151cd3da018cf345cd4705f38be0b4be67a11174240e444afbb"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-66f728db05e16151cd3da018cf345cd4705f38be0b4be67a11174240e444afbb"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 11,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:15773e11b4376d14c61d07d6fa719ea34e7c54c2a9fe3a246614cc0a6b5798eb"
+            ],
+            "scope": {
+              "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-66f728db05e16151cd3da018cf345cd4705f38be0b4be67a11174240e444afbb"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 27,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:15773e11b4376d14c61d07d6fa719ea34e7c54c2a9fe3a246614cc0a6b5798eb"
+            ],
+            "scope": {
+              "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-66f728db05e16151cd3da018cf345cd4705f38be0b4be67a11174240e444afbb"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:15773e11b4376d14c61d07d6fa719ea34e7c54c2a9fe3a246614cc0a6b5798eb"
+            ],
+            "scope": {
+              "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-66f728db05e16151cd3da018cf345cd4705f38be0b4be67a11174240e444afbb"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 113838,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:f43c451e2a405bacb651d3bdb129cef1c9dbab1b3cb698acd4bf1f73731f2c61"
+            ],
+            "scope": {
+              "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-66f728db05e16151cd3da018cf345cd4705f38be0b4be67a11174240e444afbb"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:38:38.093578Z",
+                "end": "2026-11-29T18:40:31.932239Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    },
+    {
+      "pairId": "eaec074dac376b670eab69bef730a660631473b7d3c6ac9fb5e047644820074d",
+      "suiteId": "source-i1",
+      "caseId": "t03-go",
+      "sample": 3,
+      "a": {
+        "member": {
+          "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+          "suiteId": "source-i1",
+          "caseId": "t03-go",
+          "sample": 3,
+          "variantId": "control",
+          "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-5d72a69a0cb264ccd6954c3907509eac9fb189c328f70809cc7d634dc1959a17"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:32.293298Z",
+          "finishedAt": "2026-11-29T18:38:17.397344Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:e8922a952360fc41a70a55086eb580e3a06a9415cc7a8613a69a454b183ef543",
+        "assessmentSha256": "sha256:53749bdc05704422a51cfac7ac6f5d749cdf53164101855929d3108c842879f1",
+        "conflicting": false,
+        "assessment": "pass",
+        "usage": {
+          "inputTokens": {
+            "value": 240348,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:039d00851339b90b6c27951765508b1c05f7d48f93736f1d8623a6add39cbc06"
+            ],
+            "scope": {
+              "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5d72a69a0cb264ccd6954c3907509eac9fb189c328f70809cc7d634dc1959a17"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 29681,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:039d00851339b90b6c27951765508b1c05f7d48f93736f1d8623a6add39cbc06"
+            ],
+            "scope": {
+              "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5d72a69a0cb264ccd6954c3907509eac9fb189c328f70809cc7d634dc1959a17"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 270029,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:039d00851339b90b6c27951765508b1c05f7d48f93736f1d8623a6add39cbc06"
+            ],
+            "scope": {
+              "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5d72a69a0cb264ccd6954c3907509eac9fb189c328f70809cc7d634dc1959a17"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5d72a69a0cb264ccd6954c3907509eac9fb189c328f70809cc7d634dc1959a17"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 12,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:039d00851339b90b6c27951765508b1c05f7d48f93736f1d8623a6add39cbc06"
+            ],
+            "scope": {
+              "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5d72a69a0cb264ccd6954c3907509eac9fb189c328f70809cc7d634dc1959a17"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 24,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:039d00851339b90b6c27951765508b1c05f7d48f93736f1d8623a6add39cbc06"
+            ],
+            "scope": {
+              "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5d72a69a0cb264ccd6954c3907509eac9fb189c328f70809cc7d634dc1959a17"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:039d00851339b90b6c27951765508b1c05f7d48f93736f1d8623a6add39cbc06"
+            ],
+            "scope": {
+              "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5d72a69a0cb264ccd6954c3907509eac9fb189c328f70809cc7d634dc1959a17"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 165104,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:cd0b52b55529c3584c2fa218aa879c43a7c6b0a89d1de1e3d1fd597e9f3d38e7"
+            ],
+            "scope": {
+              "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5d72a69a0cb264ccd6954c3907509eac9fb189c328f70809cc7d634dc1959a17"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:32.293298Z",
+                "end": "2026-11-29T18:38:17.397344Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+          "suiteId": "source-i1",
+          "caseId": "t03-go",
+          "sample": 3,
+          "variantId": "candidate",
+          "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-a774bc927233a633ba8d4cc2f5197827c69b0c080aae9f96a5ed6df7de2d5b01"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:32.322302Z",
+          "finishedAt": "2026-11-29T18:38:27.974279Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:d21c795bb84f948a14e2cca4b7e4c7e1d3c45d76530ec7291f9e6bb193dc7a42",
+        "assessmentSha256": "sha256:185e8ad3c7ce5808457af0c077b403af51bd4722fb02784d2415bba572a0c819",
+        "conflicting": false,
+        "assessment": "pass",
+        "usage": {
+          "inputTokens": {
+            "value": 255447,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:8c4f47043b600eb2cc637152b302c2f005723f572c64067391ed42f299db69dc"
+            ],
+            "scope": {
+              "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-a774bc927233a633ba8d4cc2f5197827c69b0c080aae9f96a5ed6df7de2d5b01"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 34448,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:8c4f47043b600eb2cc637152b302c2f005723f572c64067391ed42f299db69dc"
+            ],
+            "scope": {
+              "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-a774bc927233a633ba8d4cc2f5197827c69b0c080aae9f96a5ed6df7de2d5b01"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 289895,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:8c4f47043b600eb2cc637152b302c2f005723f572c64067391ed42f299db69dc"
+            ],
+            "scope": {
+              "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-a774bc927233a633ba8d4cc2f5197827c69b0c080aae9f96a5ed6df7de2d5b01"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-a774bc927233a633ba8d4cc2f5197827c69b0c080aae9f96a5ed6df7de2d5b01"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 17,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:8c4f47043b600eb2cc637152b302c2f005723f572c64067391ed42f299db69dc"
+            ],
+            "scope": {
+              "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-a774bc927233a633ba8d4cc2f5197827c69b0c080aae9f96a5ed6df7de2d5b01"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 33,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:8c4f47043b600eb2cc637152b302c2f005723f572c64067391ed42f299db69dc"
+            ],
+            "scope": {
+              "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-a774bc927233a633ba8d4cc2f5197827c69b0c080aae9f96a5ed6df7de2d5b01"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:8c4f47043b600eb2cc637152b302c2f005723f572c64067391ed42f299db69dc"
+            ],
+            "scope": {
+              "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-a774bc927233a633ba8d4cc2f5197827c69b0c080aae9f96a5ed6df7de2d5b01"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 175651,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:ab6d6f515448f9ac036d306ef0882cfb152529015611ab7fe409fd434ba5bc69"
+            ],
+            "scope": {
+              "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-a774bc927233a633ba8d4cc2f5197827c69b0c080aae9f96a5ed6df7de2d5b01"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:32.322302Z",
+                "end": "2026-11-29T18:38:27.974279Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    },
+    {
+      "pairId": "abba9e0eca4be8a1e59dca8d65728a2f8c0cd088982aa4a1d62fb8af51375768",
+      "suiteId": "source-i1",
+      "caseId": "t04-typescript",
+      "sample": 1,
+      "a": {
+        "member": {
+          "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+          "suiteId": "source-i1",
+          "caseId": "t04-typescript",
+          "sample": 1,
+          "variantId": "control",
+          "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-ae7c05ea216ea45029be96932265f085ca89f5f6554a5c25c7a64ef1d8f9bfd5"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:03.298028Z",
+          "finishedAt": "2026-11-29T18:37:54.668499Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:7809f087e8bbbf102fb39d327349ac4871765ad1027bbe15ff975ce36224aac7",
+        "assessmentSha256": "sha256:5eeced5413aa33c778afe8e044745b1bb4673bf665fc1caefffe3dcd73999215",
+        "conflicting": false,
+        "assessment": "pass",
+        "usage": {
+          "inputTokens": {
+            "value": 157649,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:36e72bd3cd693bb5887d6d84fc18480d12c45c9046116965d3f71423317430db"
+            ],
+            "scope": {
+              "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-ae7c05ea216ea45029be96932265f085ca89f5f6554a5c25c7a64ef1d8f9bfd5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 21055,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:36e72bd3cd693bb5887d6d84fc18480d12c45c9046116965d3f71423317430db"
+            ],
+            "scope": {
+              "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-ae7c05ea216ea45029be96932265f085ca89f5f6554a5c25c7a64ef1d8f9bfd5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 178704,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:36e72bd3cd693bb5887d6d84fc18480d12c45c9046116965d3f71423317430db"
+            ],
+            "scope": {
+              "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-ae7c05ea216ea45029be96932265f085ca89f5f6554a5c25c7a64ef1d8f9bfd5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-ae7c05ea216ea45029be96932265f085ca89f5f6554a5c25c7a64ef1d8f9bfd5"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 11,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:36e72bd3cd693bb5887d6d84fc18480d12c45c9046116965d3f71423317430db"
+            ],
+            "scope": {
+              "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-ae7c05ea216ea45029be96932265f085ca89f5f6554a5c25c7a64ef1d8f9bfd5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 24,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:36e72bd3cd693bb5887d6d84fc18480d12c45c9046116965d3f71423317430db"
+            ],
+            "scope": {
+              "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-ae7c05ea216ea45029be96932265f085ca89f5f6554a5c25c7a64ef1d8f9bfd5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:36e72bd3cd693bb5887d6d84fc18480d12c45c9046116965d3f71423317430db"
+            ],
+            "scope": {
+              "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-ae7c05ea216ea45029be96932265f085ca89f5f6554a5c25c7a64ef1d8f9bfd5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 171370,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:012dcfe7d90124a1d52c142f024e80c2309e9b9a27ef86a6b8f87662d69d5663"
+            ],
+            "scope": {
+              "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-ae7c05ea216ea45029be96932265f085ca89f5f6554a5c25c7a64ef1d8f9bfd5"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:03.298028Z",
+                "end": "2026-11-29T18:37:54.668499Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+          "suiteId": "source-i1",
+          "caseId": "t04-typescript",
+          "sample": 1,
+          "variantId": "candidate",
+          "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-40aa89e9fe66e76191f2ea14c3d1d31f8c57caef941effa25a5f8c7c3ad5394e"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:36:07.440141Z",
+          "finishedAt": "2026-11-29T18:38:16.955969Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:647568e51dd7a2a8bbbe89c76e804fb40bf5c23bf55b5215d4cf9667d5807f27",
+        "assessmentSha256": "sha256:3ab8181b3f23608b270484521f2651f9caeb833299430714c57e61d2db70a2bf",
+        "conflicting": false,
+        "assessment": "pass",
+        "usage": {
+          "inputTokens": {
+            "value": 172454,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6a3c7d1be81b6638e15d333e3c4ede3273dcc788d2b179a0b7f26aa6a4ae22a0"
+            ],
+            "scope": {
+              "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-40aa89e9fe66e76191f2ea14c3d1d31f8c57caef941effa25a5f8c7c3ad5394e"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 14657,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6a3c7d1be81b6638e15d333e3c4ede3273dcc788d2b179a0b7f26aa6a4ae22a0"
+            ],
+            "scope": {
+              "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-40aa89e9fe66e76191f2ea14c3d1d31f8c57caef941effa25a5f8c7c3ad5394e"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 187111,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6a3c7d1be81b6638e15d333e3c4ede3273dcc788d2b179a0b7f26aa6a4ae22a0"
+            ],
+            "scope": {
+              "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-40aa89e9fe66e76191f2ea14c3d1d31f8c57caef941effa25a5f8c7c3ad5394e"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-40aa89e9fe66e76191f2ea14c3d1d31f8c57caef941effa25a5f8c7c3ad5394e"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 13,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6a3c7d1be81b6638e15d333e3c4ede3273dcc788d2b179a0b7f26aa6a4ae22a0"
+            ],
+            "scope": {
+              "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-40aa89e9fe66e76191f2ea14c3d1d31f8c57caef941effa25a5f8c7c3ad5394e"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 24,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6a3c7d1be81b6638e15d333e3c4ede3273dcc788d2b179a0b7f26aa6a4ae22a0"
+            ],
+            "scope": {
+              "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-40aa89e9fe66e76191f2ea14c3d1d31f8c57caef941effa25a5f8c7c3ad5394e"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:6a3c7d1be81b6638e15d333e3c4ede3273dcc788d2b179a0b7f26aa6a4ae22a0"
+            ],
+            "scope": {
+              "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-40aa89e9fe66e76191f2ea14c3d1d31f8c57caef941effa25a5f8c7c3ad5394e"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 129515,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:968cf8f5fc40bc39dc2e9caf433e3a5dc460c464eec9daca29504afc61ca4dcf"
+            ],
+            "scope": {
+              "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-40aa89e9fe66e76191f2ea14c3d1d31f8c57caef941effa25a5f8c7c3ad5394e"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:36:07.440141Z",
+                "end": "2026-11-29T18:38:16.955969Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    },
+    {
+      "pairId": "1cdd64cd4a1910e788a0cc73871dcc90fb4f20008b1c6835a796658223858505",
+      "suiteId": "source-i1",
+      "caseId": "t04-typescript",
+      "sample": 2,
+      "a": {
+        "member": {
+          "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+          "suiteId": "source-i1",
+          "caseId": "t04-typescript",
+          "sample": 2,
+          "variantId": "control",
+          "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-5c68a2e06215ff4d3269956952313b42ccfeaef99216ab956d754f9ac16d6800"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:35:03.313776Z",
+          "finishedAt": "2026-11-29T18:37:05.029742Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:00ac56645f28bb94c8591c139a5e4e767932f4255f936413850e1f884454733c",
+        "assessmentSha256": "sha256:8ea2e97d2f840dc41924ed4b60cffc03664f010abdfa71cd10db72ee5a902c5b",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 151240,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:399440f390acecedf4d3a19366926f820de5da8521e4dbdf437df5dce54080e6"
+            ],
+            "scope": {
+              "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5c68a2e06215ff4d3269956952313b42ccfeaef99216ab956d754f9ac16d6800"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 12503,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:399440f390acecedf4d3a19366926f820de5da8521e4dbdf437df5dce54080e6"
+            ],
+            "scope": {
+              "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5c68a2e06215ff4d3269956952313b42ccfeaef99216ab956d754f9ac16d6800"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 163743,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:399440f390acecedf4d3a19366926f820de5da8521e4dbdf437df5dce54080e6"
+            ],
+            "scope": {
+              "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5c68a2e06215ff4d3269956952313b42ccfeaef99216ab956d754f9ac16d6800"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5c68a2e06215ff4d3269956952313b42ccfeaef99216ab956d754f9ac16d6800"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 13,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:399440f390acecedf4d3a19366926f820de5da8521e4dbdf437df5dce54080e6"
+            ],
+            "scope": {
+              "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5c68a2e06215ff4d3269956952313b42ccfeaef99216ab956d754f9ac16d6800"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 26,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:399440f390acecedf4d3a19366926f820de5da8521e4dbdf437df5dce54080e6"
+            ],
+            "scope": {
+              "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5c68a2e06215ff4d3269956952313b42ccfeaef99216ab956d754f9ac16d6800"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:399440f390acecedf4d3a19366926f820de5da8521e4dbdf437df5dce54080e6"
+            ],
+            "scope": {
+              "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5c68a2e06215ff4d3269956952313b42ccfeaef99216ab956d754f9ac16d6800"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 121715,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:ed6898d6625344b79ffc9d22f3ab989e308905fc4693612175a78d032c6e38a5"
+            ],
+            "scope": {
+              "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-5c68a2e06215ff4d3269956952313b42ccfeaef99216ab956d754f9ac16d6800"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:35:03.313776Z",
+                "end": "2026-11-29T18:37:05.029742Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+          "suiteId": "source-i1",
+          "caseId": "t04-typescript",
+          "sample": 2,
+          "variantId": "candidate",
+          "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-aa5dd85b7a1b58e0db727981c3240b55ea020f50d38a02386de44538e451fc57"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:38:33.060161Z",
+          "finishedAt": "2026-11-29T18:41:12.914994Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:7741ea346e158a5661f62dfe8f33537aa6dcddde3c5b30838473a47775856454",
+        "assessmentSha256": "sha256:b4ed34e14d9d37edf70e79f473ac64d59b21c7f6d6569fec0f4ec789706ddfdd",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 138018,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7105fba85ea9c64b8e0f16d4ee65daf01d84f40679e6f9765c3152b7aaa38032"
+            ],
+            "scope": {
+              "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-aa5dd85b7a1b58e0db727981c3240b55ea020f50d38a02386de44538e451fc57"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 34018,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7105fba85ea9c64b8e0f16d4ee65daf01d84f40679e6f9765c3152b7aaa38032"
+            ],
+            "scope": {
+              "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-aa5dd85b7a1b58e0db727981c3240b55ea020f50d38a02386de44538e451fc57"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 172036,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7105fba85ea9c64b8e0f16d4ee65daf01d84f40679e6f9765c3152b7aaa38032"
+            ],
+            "scope": {
+              "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-aa5dd85b7a1b58e0db727981c3240b55ea020f50d38a02386de44538e451fc57"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-aa5dd85b7a1b58e0db727981c3240b55ea020f50d38a02386de44538e451fc57"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 12,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7105fba85ea9c64b8e0f16d4ee65daf01d84f40679e6f9765c3152b7aaa38032"
+            ],
+            "scope": {
+              "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-aa5dd85b7a1b58e0db727981c3240b55ea020f50d38a02386de44538e451fc57"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 23,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7105fba85ea9c64b8e0f16d4ee65daf01d84f40679e6f9765c3152b7aaa38032"
+            ],
+            "scope": {
+              "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-aa5dd85b7a1b58e0db727981c3240b55ea020f50d38a02386de44538e451fc57"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:7105fba85ea9c64b8e0f16d4ee65daf01d84f40679e6f9765c3152b7aaa38032"
+            ],
+            "scope": {
+              "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-aa5dd85b7a1b58e0db727981c3240b55ea020f50d38a02386de44538e451fc57"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 159854,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:1de7e6a421777ba1af3fd4e13319e3673a35b460d1b739812204b900ea5f55c5"
+            ],
+            "scope": {
+              "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-aa5dd85b7a1b58e0db727981c3240b55ea020f50d38a02386de44538e451fc57"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:38:33.060161Z",
+                "end": "2026-11-29T18:41:12.914994Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    },
+    {
+      "pairId": "9a8089be1813a5b5e37d9ac5e22bb1f274e64cb72b16548c07827609fcec50b9",
+      "suiteId": "source-i1",
+      "caseId": "t04-typescript",
+      "sample": 3,
+      "a": {
+        "member": {
+          "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+          "suiteId": "source-i1",
+          "caseId": "t04-typescript",
+          "sample": 3,
+          "variantId": "control",
+          "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+          "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-0916d8a6ed612275ce16c15b2dcee8c81ae12bcb65742ec383a0091a56d821e5"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:38:28.008421Z",
+          "finishedAt": "2026-11-29T18:43:03.689213Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:0643e663306ebb0ce1e6aecc475ee2f97700de4f8986df3c35e92515b5715fea",
+        "assessmentSha256": "sha256:f063ba36fbe61b5291d10a9ffb1336761309be322a300e66e02c36ffee67d8e1",
+        "conflicting": false,
+        "assessment": "fail",
+        "usage": {
+          "inputTokens": {
+            "value": 309653,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9ef63e01411d64dd32f354d9ba5d4b9a9ab6253e6fab65f8c1029ed7ba71c03b"
+            ],
+            "scope": {
+              "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0916d8a6ed612275ce16c15b2dcee8c81ae12bcb65742ec383a0091a56d821e5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 37061,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9ef63e01411d64dd32f354d9ba5d4b9a9ab6253e6fab65f8c1029ed7ba71c03b"
+            ],
+            "scope": {
+              "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0916d8a6ed612275ce16c15b2dcee8c81ae12bcb65742ec383a0091a56d821e5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 346714,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9ef63e01411d64dd32f354d9ba5d4b9a9ab6253e6fab65f8c1029ed7ba71c03b"
+            ],
+            "scope": {
+              "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0916d8a6ed612275ce16c15b2dcee8c81ae12bcb65742ec383a0091a56d821e5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0916d8a6ed612275ce16c15b2dcee8c81ae12bcb65742ec383a0091a56d821e5"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 18,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9ef63e01411d64dd32f354d9ba5d4b9a9ab6253e6fab65f8c1029ed7ba71c03b"
+            ],
+            "scope": {
+              "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0916d8a6ed612275ce16c15b2dcee8c81ae12bcb65742ec383a0091a56d821e5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 44,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9ef63e01411d64dd32f354d9ba5d4b9a9ab6253e6fab65f8c1029ed7ba71c03b"
+            ],
+            "scope": {
+              "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0916d8a6ed612275ce16c15b2dcee8c81ae12bcb65742ec383a0091a56d821e5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 1,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:9ef63e01411d64dd32f354d9ba5d4b9a9ab6253e6fab65f8c1029ed7ba71c03b"
+            ],
+            "scope": {
+              "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0916d8a6ed612275ce16c15b2dcee8c81ae12bcb65742ec383a0091a56d821e5"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 275680,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:b583e901b1869ae0877274122acf8d0244527ab1dbb092daf3dc8bc3a0603de4"
+            ],
+            "scope": {
+              "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-0916d8a6ed612275ce16c15b2dcee8c81ae12bcb65742ec383a0091a56d821e5"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:38:28.008421Z",
+                "end": "2026-11-29T18:43:03.689213Z"
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "member": {
+          "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+          "suiteId": "source-i1",
+          "caseId": "t04-typescript",
+          "sample": 3,
+          "variantId": "candidate",
+          "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+          "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+          "eligibility": "eligible",
+          "reason": null
+        },
+        "execution": {
+          "ref": {
+            "kind": "run",
+            "id": "run-eval-8a3076390800534cffb30fb29726afef50cf72d8ef19d7c11f5e03d51d0332af"
+          },
+          "state": "succeeded",
+          "startedAt": "2026-11-29T18:38:22.95815Z",
+          "finishedAt": "2026-11-29T18:41:15.028801Z",
+          "reason": null
+        },
+        "resultSha256": "sha256:d254b4ad1bc3f3291ead9f24f884ca0b91cc24641272c2206ca71e531f24ce11",
+        "assessmentSha256": "sha256:821c9e06db53139fdd2bad7a74815bcc5f262b1987fec2f945dbe1cb8517f68e",
+        "conflicting": false,
+        "assessment": "pass",
+        "usage": {
+          "inputTokens": {
+            "value": 246024,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c2e66d7a2e3300a4145f8ce910c2a4afeaf55721fa1173a69bdefb8c9d31e892"
+            ],
+            "scope": {
+              "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8a3076390800534cffb30fb29726afef50cf72d8ef19d7c11f5e03d51d0332af"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "outputTokens": {
+            "value": 32078,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c2e66d7a2e3300a4145f8ce910c2a4afeaf55721fa1173a69bdefb8c9d31e892"
+            ],
+            "scope": {
+              "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8a3076390800534cffb30fb29726afef50cf72d8ef19d7c11f5e03d51d0332af"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "totalTokens": {
+            "value": 278102,
+            "unit": "tokens",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c2e66d7a2e3300a4145f8ce910c2a4afeaf55721fa1173a69bdefb8c9d31e892"
+            ],
+            "scope": {
+              "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8a3076390800534cffb30fb29726afef50cf72d8ef19d7c11f5e03d51d0332af"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cachedInputTokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "sourceRefs": [],
+            "scope": {
+              "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8a3076390800534cffb30fb29726afef50cf72d8ef19d7c11f5e03d51d0332af"
+                }
+              ],
+              "missing": [
+                "counter unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "modelCalls": {
+            "value": 15,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c2e66d7a2e3300a4145f8ce910c2a4afeaf55721fa1173a69bdefb8c9d31e892"
+            ],
+            "scope": {
+              "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8a3076390800534cffb30fb29726afef50cf72d8ef19d7c11f5e03d51d0332af"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolCalls": {
+            "value": 29,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c2e66d7a2e3300a4145f8ce910c2a4afeaf55721fa1173a69bdefb8c9d31e892"
+            ],
+            "scope": {
+              "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8a3076390800534cffb30fb29726afef50cf72d8ef19d7c11f5e03d51d0332af"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "toolFailures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:c2e66d7a2e3300a4145f8ce910c2a4afeaf55721fa1173a69bdefb8c9d31e892"
+            ],
+            "scope": {
+              "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8a3076390800534cffb30fb29726afef50cf72d8ef19d7c11f5e03d51d0332af"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wallMs": {
+            "value": 172070,
+            "unit": "milliseconds",
+            "completeness": "complete",
+            "sourceRefs": [
+              "sha256:a3fb39d93ee959376687a8b38753e03955f012a610d4e5497860863f5c127e71"
+            ],
+            "scope": {
+              "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+              "kind": "workflow",
+              "executions": [
+                {
+                  "kind": "run",
+                  "id": "run-eval-8a3076390800534cffb30fb29726afef50cf72d8ef19d7c11f5e03d51d0332af"
+                }
+              ],
+              "missing": [],
+              "interval": {
+                "start": "2026-11-29T18:38:22.95815Z",
+                "end": "2026-11-29T18:41:15.028801Z"
+              }
+            }
+          }
+        }
+      },
+      "exclusions": [],
+      "regression": false
+    }
+  ],
+  "page": {
+    "hasMore": false,
+    "nextCursor": null
+  },
+  "viewSnapshot": "view-364b1caed7ffbc78fb642e5b54e0225b51c2eccb91a1513410d2124676d06ea4"
+}

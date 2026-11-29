@@ -1,0 +1,18 @@
+{
+  "allocations": 0,
+  "runtimeIds": [
+    "runtime-0673cb25-c6f4-44fb-9f70-7a271fdbde01",
+    "runtime-8366788c-0720-4896-bdc0-75a7acbec2a8",
+    "runtime-f2f4624b-c42b-42a1-82fa-bf4667db6ad3",
+    "runtime-f555d413-d55e-4e0c-9b4c-e92f46ea52a2"
+  ],
+  "availableSlots": 16,
+  "queue": {
+    "paused": false,
+    "revision": "78",
+    "updatedAt": "2026-11-29T18:30:13.452806Z"
+  },
+  "modelUnchanged": true,
+  "historicalExperimentsUnchanged": 9,
+  "collectorRestored": true
+}
