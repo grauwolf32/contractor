@@ -5,7 +5,8 @@ milestone: finding-validation-retest-2026-11
 epic: ui
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: cfd3df0eb6c8fa73421da2e80f48552a938aba71
 depends_on: []
 languages: [go, typescript]
 goal: Verify the real Operations reconnect transition deterministically before continuing the Finding journey.
@@ -30,3 +31,15 @@ acceptance_criteria:
 tests:
   - command: make test-ui-stack ui-verify ui-browser-mocked lint
     covers: [A1, A2]
+
+verification:
+  date: "2026-11-29"
+  result: >-
+    Full real UI-stack passes 34 test events across 13 roots with zero skips,
+    including controlled reconnect and the complete Finding HTTP/source journey.
+    The browser observes reconnecting while the real proxy rejects upgrades,
+    then reaches live after resumption. UI verification passes 234 files and
+    2656 cases with one declared expected failure; 296 mocked browser cases
+    across 38 specs and lint pass. Existing timeouts, assertions, strict report
+    selection and production code are unchanged.
+  report: /private/tmp/contractor-v497-acceptance-iwfrkf3x/logs/controlled-reconnect-full.log
