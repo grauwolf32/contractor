@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 1b58243b96f10aa1d91d0ab08b9a166e1e4f742f
 depends_on: [V497-003, V497-005, V497-006]
 languages: [typescript]
 goal: >-
@@ -66,3 +67,10 @@ tests:
     covers: [A1, A2, A3]
   - command: cd ui && corepack pnpm exec playwright test project-finding-sources.spec.ts code-evidence-preview.spec.ts
     covers: [A1, A2]
+verification:
+  result: >-
+    The UI gate passed 2676 tests, its intentional expected-failure contract
+    probe and 17 static-service tests. Repository lint passed. All 21 Chromium
+    cases passed against the production UI bundle and mocked public API,
+    including dark, black and light Finding History at 390 and 1440 pixels.
+    The read-only preview retained its original source and exact revisions.
