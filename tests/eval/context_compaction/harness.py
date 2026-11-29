@@ -1148,8 +1148,7 @@ def finalize_experiment(client, experiment):
     path = "/v1/eval-experiments/" + experiment["id"]
     current = client.request("GET", path)
     require(
-        current["controlMode"] == "external"
-        and current["planSha256"] == experiment["planSha256"],
+        current["controlMode"] == "external" and current["planSha256"] == experiment["planSha256"],
         "frozen remote experiment changed before finalization",
     )
     if current["state"] in {"settling", "cancelling", "finished", "cancelled"}:
@@ -1160,7 +1159,7 @@ def finalize_experiment(client, experiment):
         all(
             row["execution"] is None
             or row["execution"]["state"] in TERMINAL
-            or row["execution"]["state"] == "not_submitted" and row["execution"]["ref"] is None
+            or (row["execution"]["state"] == "not_submitted" and row["execution"]["ref"] is None)
             for row in members
         ),
         "accepted execution has not drained before finalization",
@@ -1317,11 +1316,11 @@ def live(
             observed[identity] = record["state"]
             active.pop(identity)
     if cleanup_joined:
-        # All parallel members must settle before closing their producer.
+        # Closing intended submissions owns a separate finite transport budget.
+        # Unresolved cleanup must retain the producer's outstanding state.
         client.deadline = clock() + 60
         for experiment in manifest["experiments"]:
             finalize_experiment(client, experiment)
-
     # Use the existing server comparison, without reconstructing denominators.
     client.deadline = clock() + 10
     comparisons = []

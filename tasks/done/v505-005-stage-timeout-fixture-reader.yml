@@ -1,0 +1,27 @@
+schema_version: '1.0'
+id: V505-005
+title: Register the Server-only Workflow Stage timeout fixture reader
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+introduced_by: V500-020
+priority: P2
+status: completed
+depends_on: [V500-020]
+languages: [json]
+goal: The full shared-fixture gate recognizes the existing Stage timeout fixture and its actual Server readers.
+context:
+  authority: Required gate prerequisite discovered2026-11-29 while verifying the user-requested write_report tool. No timeout or execution behavior changes.
+  specification: docs/testing/README.md
+  finding: api/testdata/workflow-stage-timeouts.json was added by8d0ab365f27e3c057c6e3565e1034d1fbea78f0c without a readers.json entry. Full wire gate reports445fixtures/494Go/313Python shared tests but fails registry coverage. Existing Go public/config tests both read it;Runtime receives an absolute invocation deadline rather than authoring allowance.
+  siblings: Other new report descriptor/recovery fixtures already declare Go/Python readers; no reader behavior or fixture contents change.
+scope:
+  in: [Declare the existing Go-only fixture reader with its owner-boundary reason and rerun full shared-fixture coverage.]
+  out: [Stage timeout behavior,Runtime or UI reader additions,existing snapshots and other clone work.]
+acceptance_criteria:
+  - id: A1
+    text: Full shared-fixture gate finds a declared actual reader for Workflow Stage timeouts and all declared shared tests run; optional heavy IO skips remain explicit.
+tests:
+  - command: make test-wire-cross-language
+    covers: [A1]
+implementation_commit: 1e97790eed6762eeef127c75de04b2f42d11e794

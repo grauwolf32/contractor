@@ -163,6 +163,21 @@ func TestTaintAnnotationsAcrossRealRuntimeProcess(t *testing.T) {
 		filepath.Join(temporaryRoot, "configs"), gateway.URL(),
 	)
 
+	// The mutation stage exercises one-argument report publication; clean reuse
+	// still exercises generic text authoring against the same ordinary binding.
+	templatePath := filepath.Join(configRoot, "agent-templates", "workspace_taint_analyst.yaml")
+	template, err := os.ReadFile(templatePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(template, []byte("tools: [write_text_artifact]")) {
+		t.Fatal("trace process fixture lost text authoring selection")
+	}
+	template = bytes.ReplaceAll(template, []byte("tools: [write_text_artifact]"), []byte("tools: [write_text_artifact, write_report]"))
+	if err := os.WriteFile(templatePath, template, 0600); err != nil {
+		t.Fatal(err)
+	}
+
 	publicAddress, privateAddress := freeAddress(t), freeAddress(t)
 	publicBaseURL := "http://" + publicAddress
 	privateBaseURL := "https://" + privateAddress

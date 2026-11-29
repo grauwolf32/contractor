@@ -804,12 +804,14 @@ class HarnessTests(unittest.TestCase):
             def pause(seconds, tick=tick):
                 tick[0] += seconds
 
-            def comparison(_client, experiment, reads=reads, settle=settle, tick=tick):
+            def comparison(
+                _client, experiment, reads=reads, settle=settle, tick=tick, active=active
+            ):
                 reads.append(experiment)
                 return {
                     "experimentId": experiment,
-                    "state": "finished" if not active or settle and tick[0] >= 2 else "settling",
-                    "freshness": "current" if active or settle and tick[0] >= 2 else "stale",
+                    "state": "finished" if not active or (settle and tick[0] >= 2) else "settling",
+                    "freshness": "current" if active or (settle and tick[0] >= 2) else "stale",
                     "summary": {"conclusion": "pass"},
                 }
 
@@ -986,7 +988,7 @@ class HarnessTests(unittest.TestCase):
             api = FakeAPI(manifest)
             collected = []
 
-            def collect(_client, member, *_args):
+            def collect(_client, member, *_args, api=api, expected=expected, collected=collected):
                 self.assertEqual(len(api.submissions), expected)
                 collected.append(member["memberId"])
                 return {**member, "state": "succeeded", "calls": 4, "tokens": 400, "toolCalls": 4}
@@ -1049,11 +1051,31 @@ class HarnessTests(unittest.TestCase):
         commands = [x for x in api.calls if x[0] == "POST" and x[1].endswith("/commands")]
         self.assertEqual(len(api.submissions), 4)
         self.assertEqual(sum(c[2]["kind"] == "cancel" for c in commands), 1)
-        self.assertEqual(sum(c[2]["kind"] == "finalize" for c in commands), 3)
         self.assertEqual(len(records), 4)
         self.assertTrue(all(x["cleanupJoined"] for x in records))
         self.assertEqual(sum(m["state"] == "cancelled" for m in result["members"]), 4)
         self.assertFalse(h.measurement_complete(result))
+        self.assertEqual(result["comparisons"][0]["summary"]["counts"]["fixture"]["expected"], 30)
+        cancelled_experiment = next(
+            c[1].split("/")[3] for c in commands if c[2]["kind"] == "cancel"
+        )
+        self.assertTrue(
+            all(
+                c["state"]
+                == ("cancelled" if c["experimentId"] == cancelled_experiment else "finished")
+                for c in result["comparisons"]
+            )
+        )
+        self.assertEqual(
+            sum(
+                c[2] == {"kind": "finalize", "planSha256": e["planSha256"]}
+                for c in api.calls
+                for e in manifest["experiments"]
+                if c[0] == "POST"
+            ),
+            3,
+        )
+
     def test_normal_campaign_finalizes_only_after_all_submissions_settle(self):
         manifest = complete_manifest()
         manifest["budgets"].update(maxCalls=1000, maxTokens=100000, maxToolCalls=1000)
@@ -1106,31 +1128,45 @@ class HarnessTests(unittest.TestCase):
             self.assertTrue(all(call[0] == "GET" for call in api.calls))
         api = FakeAPI(complete_manifest())
         experiment = api.manifest["experiments"][0]
-        for state, ref in (("running", None), ("unknown", None), ("not_submitted", {"id": "run-1"})):
+        for state, ref in (
+            ("running", None),
+            ("unknown", None),
+            ("not_submitted", {"id": "run-1"}),
+        ):
             api.rows[experiment["id"]][0]["execution"] = {"state": state, "ref": ref}
             with self.assertRaisesRegex(h.Rejected, "accepted execution"):
                 h.finalize_experiment(api, experiment)
         for field, value in (("planSha256", "changed"), ("controlMode", "server")):
             current = api.request("GET", "/v1/eval-experiments/" + experiment["id"])
             current[field] = value
-            with patch.object(api, "request", return_value=current):
-                with self.assertRaises(h.Rejected):
-                    h.finalize_experiment(api, experiment)
+            with patch.object(api, "request", return_value=current), self.assertRaises(h.Rejected):
+                h.finalize_experiment(api, experiment)
 
     def test_unresolved_cleanup_keeps_finalization_fenced(self):
-        api = FakeAPI(complete_manifest())
-        api.timeout = True
-        tick = [0]
+        for concurrency in (1, 4):
+            with self.subTest(concurrency=concurrency):
+                manifest = self.parallel_manifest(concurrency)
+                manifest["concurrency"] = concurrency
+                api = FakeAPI(manifest)
+                api.timeout = True
+                tick = [0]
 
-        def pause(seconds):
-            tick[0] += seconds
+                def pause(seconds, tick=tick):
+                    tick[0] += seconds
 
-        with patch.object(h, "cancel_and_join", side_effect=TimeoutError()):
-            result = h.live(
-                api.manifest, api, observer="unused", clock=lambda: tick[0], pause=pause
-            )
-        self.assertFalse(any(c[0] == "POST" and c[1].endswith("/commands") for c in api.calls))
-        self.assertFalse(h.measurement_complete(result))
+                with patch.object(h, "cancel_and_join", side_effect=TimeoutError()):
+                    result = h.live(
+                        api.manifest,
+                        api,
+                        observer="unused",
+                        clock=lambda tick=tick: tick[0],
+                        pause=pause,
+                    )
+                self.assertFalse(
+                    any(c[0] == "POST" and c[1].endswith("/commands") for c in api.calls)
+                )
+                self.assertEqual(len(api.submissions), concurrency)
+                self.assertFalse(h.measurement_complete(result))
 
     def test_member_timeout_cancels_and_joins_without_resetting_fixture(self):
         manifest = complete_manifest()

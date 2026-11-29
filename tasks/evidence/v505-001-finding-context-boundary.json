@@ -1,0 +1,32 @@
+{
+  "task": "V505-001",
+  "at": "2026-11-29T10:21:36.602817+00:00",
+  "executionProject": {
+    "projectId": "project_9772c02ec3b87c64f56ff65a53c64ed8",
+    "kind": "evaluation",
+    "all24RunsAssociated": true
+  },
+  "deployedServerCommit": "3ac45fb51455ecf973ae908dfa18ebdf084c1e72",
+  "guard": {
+    "file": "internal/findingintake/service.go",
+    "line": 108,
+    "sourceSHA256": "sha256:f0fa00a1514a9e6f98a3e81e9099dbfa87e3aba448f0b194b8171df0f1d339ac",
+    "requires": "owner match AND project.kind='project' AND active lifecycle",
+    "definiteRejection": "ErrProjectRequired",
+    "privateErrorMapping": "HTTP400 invalid_finding_request;finding requires an active Project"
+  },
+  "observations": {
+    "findingCalls": 106,
+    "findingFailures": 106,
+    "factCalls": 14,
+    "factFailures": 14,
+    "successfulPublicationReceipts": 0,
+    "traceErrorProjection": "ArtifactAPIError;individual lower-level rejection phase/code not retained"
+  },
+  "conclusion": "This binding cannot publish Findings/Facts even with correct model arguments. The existence of the Project-kind guard is proven;do not infer every individual failed RPC reached that guard or count these as120model schema errors. Source annotation/export scoring stays valid under the frozen wrapper;cost includes all rejected attempts.",
+  "nextOptions": [
+    "For the next annotation-only native Workflow comparison,remove incompatible fact/finding selections symmetrically under new immutable identities.",
+    "For real publication delivery,use an ordinary task-owned Project kind=project;for managed full-Audit evaluation,reuse existing per-member ordinary execution Projects in Audit bindings.",
+    "Any new Workflow-member execution-Project capability needs its own design/task;never change Project kind or pass projectId as an untrusted model parameter to bypass ownership."
+  ]
+}

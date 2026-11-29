@@ -1,0 +1,39 @@
+schema_version: '1.0'
+id: V505-004
+title: Submit trace exports through the declared native evidence contract
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+introduced_by: V505-001
+priority: P1
+status: completed
+depends_on: []
+languages: [python, markdown, json]
+goal: Correct trace Runs retain exact exports and native results without declaring output roles absent from the source Dataset.
+context:
+  authority: Agent correction2026-11-29 within the user-authorized tracing study. The first intended Runs pass source/task verification but the external result POST returns409; preserve their actual executions and frozen quality rubric rather than spend model calls repeating correct source work.
+  specification: docs/spec/evals/managed-evals.md
+  severity: medium
+  finding: tests/eval/trace_annotations/live.py:164 adds three Workflow exports to result.outputs while prepare.py cases declare outputs={} and registration outputMapping={}. record_ingestion.go:84-87 rejects roles absent from native collected outputs. Exact refs already exist in result.evidence and remain sufficient for the attributed semantic check.
+  siblings: Earlier hypothesis_materials/live.py correctly uses outputs={} and evidence refs. Trace export bytes,strict structural scorer,reviewer rubric,source/config/Skill/model/Runtime pins and member identities stay exact. Only rejected result serialization changes; native records have not been accepted or selected.
+  boundary: A finite separately pinned operational amendment projected rejected drafts while the actual frozen driver/scorer/reviewer remained unchanged;retain original draft,actual submitted input,amendment SHA and receipt. After all24 native selections finalize,fix the ordinary collector directly and test it;do not retain a compatibility dispatch or production adapter. Disclose that the full consumer was amended after admission,before semantic labels. No hidden pin replacement or quality-logic change.
+scope:
+  in:
+    - Narrow ResultInput projection requires empty native declared outputs and exact corresponding evidence for every export; retains all source/execution/usage/collection/evidence fields.
+    - New stable idempotency keys for the finite amended result requests and durable exact intent before POST;actual receipt hashes match actual submitted bytes. Fix future collection at its existing owner,with no compatibility path.
+    - Existing24-member execution cohort resumes with an explicit adapter pin; exact old semantic implementation pin remains the actual unmodified evaluator,not a claim that transport is unchanged.
+  out:
+    - Broader output inference,Server behavior changes,case mutation,assessment rubric changes or rerunning valid model executions.
+acceptance_criteria:
+  - id: A1
+    text: Regression rejects undeclared or unbacked exports and retains exact evidence/source/execution/usage while submitting outputs={} under the source Dataset contract.
+  - id: A2
+    text: Real demo accepts exact amended results and authorizes their artifact evidence; requests,receipts,original drafts and amendment source SHA are retained before any semantic labels.
+  - id: A3
+    text: Existing native plan/member/config/scorer pins remain exact; offline/lint pass and report explicitly separates execution/scorer freeze from this collection transport amendment.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A3]
+implementation_commit: 21a20cc44c13b0d3f2fa6c50f40a7b7f8e641892

@@ -911,7 +911,7 @@ class ResolvedAgentTemplate(WireModel):
                     "list_memory_tags",
                 },
                 "run-artifacts": {"read_artifact"},
-                "text-artifacts": {"write_text_artifact"},
+                "text-artifacts": {"write_text_artifact", "write_report"},
                 "security-findings": {
                     "list_project_findings",
                     "read_project_finding",

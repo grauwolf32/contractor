@@ -1352,7 +1352,7 @@ because it makes no Planner LLM call.
 template. It is included in the immutable template digest, resource body and
 allocation. Omission disables response recovery. This mode requires at least
 one selected document toolset, excludes Skills and permits only version 1 of
-memory-tools, run-artifacts.read_artifact, text-artifacts.write_text_artifact,
+memory-tools, run-artifacts.read_artifact, text-artifacts.write_text_artifact/write_report,
 and the Project reader/selection tools of security-findings. The ordinary
 per-tool authorization and receipt rules apply. Validate this selection in
 authoring and on resolved Server and Runtime reads. The Project findings analyst

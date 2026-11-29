@@ -1,0 +1,14 @@
+{
+  "task": "V505-005",
+  "implementationCommit": "1e97790eed6762eeef127c75de04b2f42d11e794",
+  "command": "make test-wire-cross-language",
+  "outcome": "passed",
+  "sharedFixtures": 445,
+  "GoSharedTests": 494,
+  "PythonSharedTests": 313,
+  "PythonSelectedPassed": 1654,
+  "PythonDeselected": 5339,
+  "optionalHeavyIOSkipped": 1,
+  "heavyIOSkipCountsAsPass": false,
+  "reason": "Existing Server-only Stage-timeout fixture now declares its actual Go readers;no execution behavior changes."
+}

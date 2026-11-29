@@ -623,7 +623,8 @@ same line numbers as the decoded text. The selected reader accepts `start_line`
 `text`, `startLine`, `endLine`, `totalLines`, `truncated`, `partialLine` and
 `readCursor` and `nextCursor`. Continue with `nextCursor` (optionally repeating matching selectors); Runtime
 preserves the selected version and position. No encoded payload appears in its text response.
-`text-artifacts@1` exposes only `write_text_artifact` for text authoring.
+`text-artifacts@1` exposes `write_text_artifact` and the fixed report operation
+in ART-R149 for text authoring.
 Reopen this if a reader needs
 character rather than byte positions inside a line.
 
@@ -1786,3 +1787,23 @@ then an initial metadata resolution. Ambiguous same-address input versions fail.
 Explicitly resuming a document's own editable target reads current and requires
 a later response before the new base can authorize a mutation. The model
 supplies namespace/name, never a revision or a replacement version token.
+
+
+**ART-R149.** An AgentTemplate may explicitly select `write_report(text)` from
+`text-artifacts@1`. Its sole model argument is the complete UTF-8 Markdown text;
+the destination is always `report` in the allocation's fixed Worker Namespace,
+and the media type is always `text/markdown`. The ordinary model-tool boundary
+rejects destination,media-type,revision and other undeclared arguments. This
+operation uses the same text authoring implementation,1 MiB encoded byte bound,
+Artifact authority,fencing,Runtime-owned selected bases (ART-R147),bounded exact
+publication reconciliation and returned exact refs as `write_text_artifact`.
+A call is measured once under `write_report`; the saved exact ref is visible to
+ordinary deterministic result finalization. Cancellation introduces no detached
+work. It is eligible as document-only authoring for `document@1` response
+recovery,with the same explicit selection and authorization rules.
+
+Rationale: required report publication has a known destination and format;
+exposing these as model choices permits a successful write under the wrong
+binding. General text authoring retains real arbitrary-binding callers. A
+configurable destination wrapper adds no value for this report operation;
+revisit only when an actual different fixed-report contract requires it.

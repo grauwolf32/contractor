@@ -34,6 +34,15 @@
   {
     "mode": "document@1",
     "runtime": "adk",
+    "ref": "text-artifacts@1",
+    "tools": [
+      "write_report"
+    ],
+    "valid": true
+  },
+  {
+    "mode": "document@1",
+    "runtime": "adk",
     "ref": "security-findings@1",
     "tools": [
       "list_project_findings",
@@ -94,6 +103,15 @@
     "ref": "run-artifacts@1",
     "tools": [
       "read_artifact"
+    ],
+    "valid": false
+  },
+  {
+    "mode": "document@1",
+    "runtime": "adk",
+    "ref": "run-artifacts@1",
+    "tools": [
+      "write_report"
     ],
     "valid": false
   }
