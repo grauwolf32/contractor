@@ -26,7 +26,7 @@ var taintAnnotationModelTools = []string{
 	"finding", "functions_that_raise", "glob", "graph_summary", "grep", "list_skills",
 	"list_symbols", "load_skill", "load_skill_resource", "ls", "paths_between",
 	"read_file", "read_artifact", "rollback_changes", "search_def",
-	"write_text_artifact",
+	"write_report", "write_text_artifact",
 }
 
 func newTaintAnnotationGateway(token string) *domainGateway {
@@ -122,11 +122,8 @@ func taintMutationGatewayStage() domainGatewayStage {
 				arguments: fixedArguments(map[string]any{"max_bytes": 65536}),
 			},
 			{
-				tool: "write_text_artifact", validate: requireTaintDiff(),
-				arguments: fixedArguments(map[string]any{
-					"name": "report", "text": taintTraceReport,
-					"media_type": "text/markdown",
-				}),
+				tool: "write_report", validate: requireTaintDiff(),
+				arguments: fixedArguments(map[string]any{"text": taintTraceReport}),
 			},
 			{
 				summary: "Taint trace fixture completed",

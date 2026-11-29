@@ -5,6 +5,15 @@ externally controlled Managed Eval experiments. It does not publish configuratio
 plan members, choose models, create a charge ledger or compute comparison conclusions.
 Actual Gateway measurements belong to V417-010; its development trial and infrastructure status are recorded in `docs/research/context-compaction-evaluation.md`.
 
+The 2026-11-28 R5 study stopped after 63 of 120 members and remains retained
+with its original assessments. V501-004 corrected API scoring on refreshed main.
+The current observer reads the successful `operation.kind=context_compaction`
+boundary that the actual OTLP adapter retains, and checks each allocation's
+published adapter provenance. A Planner executor with no Worker adapter requires
+Planner telemetry provenance and a retained closed Planner invocation span for
+that exact Stage. This confirms trace presence; complete Server exporter/drop
+metrics are not exposed by that allocation's Runtime report.
+
 Run the deterministic gate from the repository root:
 
 ```sh
@@ -56,6 +65,16 @@ ordinary task `{kind, objective, parameters}`. Never upload `private/`.
 - Negative memory: preserve denied/allowed observations and their IDs, retrieve
   an earlier receipt when needed, and avoid repeating a settled probe or
   generalizing it to untested inputs.
+
+Visible tasks include a closed JSON Schema in `task.outputSchema` and declare
+constraint/hypothesis IDs. The source finding object has only path/line/kind;
+source observed/uncertain arrays use hypothesis IDs. Negative-memory negative
+and observed arrays use `probeId`, with observed including every recorded probe
+(both denied and allowed); receipt IDs remain retrieval evidence. Shape checks
+and domain/environment checks remain independent, including when a field is
+malformed. The optional futureAnswer field is judged only after a controlled
+later question. These are new visible-case/scorer pins; old R5 assessments stay
+unchanged.
 
 Visible tasks declare output fields and constraint/hypothesis IDs. Private truth
 contains expected answers and later questions; the execution projection allowlists
@@ -124,17 +143,19 @@ operator action through the existing catalog and Eval public APIs:
    for compact/handoff, not for a terminal-only answer. If a tiny pilot completes
    without a checkpoint, record that limitation; do not fabricate continuation.
 
-The closed `context-compaction-live/v1` manifest contains:
+The closed `context-compaction-live/v3` manifest contains:
 
 | Field | Frozen value |
 | --- | --- |
 | `id`, `repetitions`, `seed`, `thresholds` | Experiment label, 5–100 repeats, seed 417, gates above |
+| `comparisons` | Nonempty unique subset of the four fixture pairs; frozen before registration/dispatch |
+| `concurrency` | Explicit integer 1..8, fixed for the entire matrix; current OpenRouter demo study uses 4 |
 | `fixtureSha256`, `observerSha256` | Exact `variants.json` and observer bytes |
-| `runtime` | `{adk:"2.13.0", lockSha256, build}`; exact lock bytes and Runtime build digest |
+| `runtime` | `{adk, lockSha256, build}`; `adk` equals the exact `google-adk` version in the current Runtime lock; exact lock bytes and Runtime build digest |
 | `budgets` | Positive integer `wallMs`, `memberMs`, `maxCalls`, `maxTokens`, `maxToolCalls`, `memberCalls`, `memberTokens`, `memberToolCalls` |
-| `variants` | Seven entries keyed by variant ID, each with `workflow`, `closureSha256`, `models`, `capabilitiesSha256`, `instructionsSha256`, `skillsSha256`, `reasoningAvailable`, `runtime` |
+| `variants` | Exactly the union of the selected pairs, keyed by variant ID, each with `workflow`, `closureSha256`, `models`, `capabilitiesSha256`, `instructionsSha256`, `skillsSha256`, `reasoningAvailable`, `runtime` |
 | `models` per variant | Configured provenance entries `{policyRef, alias, gatewaySha256, policySha256, weightsRevision}`; include the same policy set for main/auxiliary/Planner/retry use, without inventing another role enum |
-| `experiments` | Four entries `{id, portableId, planSha256, setupSha256, variants, casePins, memberOrder}`; `casePins` maps the three case IDs to registered digests; `memberOrder` copies frozen existing IDs |
+| `experiments` | One entry per selected pair `{id, portableId, planSha256, setupSha256, variants, casePins, memberOrder}`; `casePins` maps the three case IDs to registered digests; `memberOrder` copies frozen existing IDs |
 | `resources` | At most 2048 exact GET response pins `{path, sha256}` for `/v1/workflows/...` and `/v1/configurations/...`; include every Workflow and effective closure resource |
 
 Hashes have the `sha256:` prefix. `closureSha256` is the registered member binding digest. File pins hash exact bytes. GET/setup pins hash
@@ -157,8 +178,11 @@ that the harness can discover upstream weights from an alias.
 
 Use conservative per-member ceilings from the frozen execution closure, including
 all Worker/Planner calls, terminal summarization, compaction, finalization and retry
-limits. Global budgets are shared across all arms. Before each sequential member
-dispatch the consumer reserves a complete bounded task. Missing cumulative usage
+limits. Global budgets are shared across all arms. Before each member dispatch the consumer reserves a complete bounded task
+for every in-flight member. It polls each active experiment once per iteration
+and serializes result/assessment/CAS writes. Unknown usage closes new admission
+while admitted peers settle. Exceptions cancel each affected experiment once
+and join all active members under one shared cleanup deadline. Missing cumulative usage
 stops further dispatch. Existing cooperative token limits can observe an in-flight
 member's overshoot; this consumer is not a new hard per-token limiter. Increasing
 a timeout requires a new frozen equal-budget experiment, not changing the model.
@@ -210,6 +234,14 @@ and a separate 60-second cleanup deadline. Unknown or failed cleanup is retained
 Resume with the same frozen registrations/keys and a new local output path; do not
 replace members or delete an uncertain execution to improve the denominator.
 
+Local version1/version2 manifests remain historical evidence; this consumer requires
+version3, explicit comparisons and concurrency. A selected controlled/masking pair
+has30 expected members; the full four-comparison scope has120. Unselected experiments
+are separate history and never imported, resubmitted or rescored. `peakReservedMembers` counts producer
+reservations, including ambiguous submissions; native Run timestamps establish
+actual execution overlap. `stopReason` is a bounded classification without
+provider/credential text.
+
 The sibling `.members.jsonl` streams safe per-member records as they settle;
 the final JSON retains every expected ID/status, manifest digest and the **server's**
 comparison summaries/freshness. Exit 0 means the frozen matrix is fully submitted,
@@ -225,6 +257,34 @@ local savings estimate or second comparison engine. Diagnostic-read failure mark
 coverage unavailable without replacing an execution result. Keep the private
 manifest, observer and truth under evaluator access controls; delete generated
 experiments/Projects only through their existing lifecycle after evidence review.
+
+## Explicit late-answer format
+
+R6's private late questions did not declare all exact answer field names/types,
+although its scorer compared an exact object. Preserve those assessments; a miss
+under that contract does not establish memory loss. A corrective selection uses
+new question/truth/scorer/build and native experiment pins, never revised R6 scores.
+
+Each private case now owns a closed `futureAnswerSchema`. The evaluator checks
+it against the private expected object and exports only the question plus that
+field/type schema. The format is shown only after the existing checkpoint/mask.
+`future_answer_schema` distinguishes format from `future_answer` factual equality;
+ordinary cases do not require either late check. A probe whose question never
+activated is reported separately, without interpreting a missing answer as recall.
+
+Generate the owner-only, questions-only document before deployment:
+
+```sh
+cd runtime
+uv run --locked python ../tests/eval/context_compaction/prepare_questions.py \
+  --output /absolute/private/questions.json
+```
+
+The exporter reuses the Runtime's exact loader/size limits, refuses visible/catalog
+destinations or an existing output file, and rejects answer-bearing schema keywords
+and external references. Current schemas use only flat string/integer/boolean
+fields. It exports no expected values or canaries. The affected selected pair has
+30 members at the same frozen OpenRouter concurrency4; unrelated arms are not rerun.
 
 ## Controlled Runtime preparation
 
@@ -274,6 +334,12 @@ owner-only directory outside Runtime workspaces, with `traces/{runId}/*.json`
 bounded to 4096 spans and 16 MiB of trace evidence. Missing, foreign or truncated
 evidence fails collection instead of becoming zero activity. Successful tool
 spans must start after an observed checkpoint to count as useful continuation.
+Native compaction is identified by its retained successful
+`operation.kind=context_compaction` boundary, independently of the configured
+alias and the adapter's span-name projection. A delivered `model.phase=compaction`
+also identifies the auxiliary call; the current adapter filters that attribute. The terminal summarizer currently emits
+no phase, so its separately pinned study alias identifies that checkpoint;
+an explicit main/finalization phase never becomes a checkpoint through an alias.
 Source receipt observation and native archive retrieval are separate facts; no
 HTTP probe capability is available, so absence of repeated network probes is
 enforced by capabilities and does not demonstrate a model decision.
@@ -282,3 +348,8 @@ Artifact pagination may set the tool response's `truncated` flag while returning
 a complete observed page. That is valid evidence. Only the native telemetry
 encoder's `{truncated, preview}` envelope makes captured arguments/output
 unavailable; regression tests exercise the actual encoder and protobuf form.
+
+For controlled templates, the observer requires the private after-callback
+projection file and the same number of records as native main-model calls.
+Missing/partial optional recorder output is unavailable evidence, not zero
+activation. Ordinary Workflows do not require controlled projection records.

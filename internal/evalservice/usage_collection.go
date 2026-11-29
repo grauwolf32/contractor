@@ -120,6 +120,14 @@ func attemptMetrics(run, stage string, raw []byte, expectedWorkers int) (evaldom
 		add("inputTokens", r.Metrics.InputTokens)
 		add("outputTokens", r.Metrics.OutputTokens)
 		add("totalTokens", r.Metrics.TotalTokens)
+		if phases := r.Metrics.ModelPhases; phases != nil {
+			// Direct phase counters already enter the primary sums. Only their
+			// unavailable flags contribute here, including an in-flight call
+			// outside the last settled WorkerBudget snapshot (EVM-R75).
+			if phases.Main.TokenUsageUnavailable > 0 || phases.Compaction.TokenUsageUnavailable > 0 || phases.Finalization.TokenUsageUnavailable > 0 {
+				missing["inputTokens"], missing["outputTokens"], missing["totalTokens"] = true, true, true
+			}
+		}
 		if summary := r.Metrics.Summarizer; summary != nil {
 			// These calls are outside the normal-loop counters. Phase/cost
 			// breakdowns are views and must never be added again.

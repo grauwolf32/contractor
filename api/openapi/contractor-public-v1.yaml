@@ -17417,6 +17417,11 @@ components:
       properties:
         displayName: {type: string, minLength: 1, maxLength: 160}
         description: {type: string, minLength: 1, maxLength: 2000}
+    WorkflowStageTimeoutSeconds:
+      type: integer
+      minimum: 1
+      maximum: 3600
+      description: Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
     PlannerSubtaskLimit:
       type: integer
       minimum: 1
@@ -17428,6 +17433,7 @@ components:
       additionalProperties: false
       required: [ref, entryStage, parameters, inputs, outputs]
       properties:
+        stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         maxSubtasks: {$ref: '#/components/schemas/PlannerSubtaskLimit'}
         ref: {$ref: '#/components/schemas/WorkflowRef'}
         presentation: {$ref: '#/components/schemas/WorkflowPresentation'}
@@ -17637,6 +17643,7 @@ components:
             agents: {maxProperties: 0}
             session: {type: string, const: isolated}
       properties:
+        stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         objective: {type: string, minLength: 1, maxLength: 65536}
         instructions: {$ref: '#/components/schemas/InstructionsRef'}
         planner: {$ref: '#/components/schemas/PlannerRef'}
@@ -17678,6 +17685,7 @@ components:
       additionalProperties: false
       required: [ref, entryStage, parameters, inputs, outputs, stages]
       properties:
+        stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         maxSubtasks: {$ref: '#/components/schemas/PlannerSubtaskLimit'}
         ref: {$ref: '#/components/schemas/WorkflowRef'}
         presentation: {$ref: '#/components/schemas/WorkflowPresentation'}

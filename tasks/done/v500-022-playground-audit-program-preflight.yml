@@ -1,0 +1,64 @@
+schema_version: '1.0'
+id: V500-022
+title: Validate current Audit Program profiles in Playground preflight
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+introduced_by: V41-003
+priority: P1
+status: completed
+depends_on: []
+languages: [python, markdown]
+goal: A current published AuditProfile can pass Playground preflight and freeze a real paired Managed Eval without a removed compatibility flag.
+context:
+  authority: >-
+    User requests current Contractor Managed Evals integration and Research8 on
+    demo with debug/concurrency8. This prerequisite was discovered before any
+    held-out dispatch and reported2026-11-29; do not weaken profile/input checks
+    or add legacy format fallbacks to make the experiment eligible.
+  finding: >-
+    External repository /Users/ruslan/src/security-playground,
+    evals/src/playground_evals/adapters/contractor.py:148 requires removed
+    serverCompatible=true, while the demo publishes ref/inputs/limits/policy/program.
+    Its child instruction closure reads removed workflows.*.workflow instead of
+    program.workflows.*.ref. A successful current development Audit is rejected
+    by portable preflight as audit_profile_incompatible.
+  siblings: >-
+    audit_runner.py:66 has the same removed compatibility flag and alias readers.
+    Share current Program profile validation for both preflight callers. Keep
+    standalone observation/coverage format work outside this prerequisite;
+    Research8 uses native submissions/usage and current task/attempt APIs.
+  provenance: >-
+    Adapter introduced in external commit6b0219842ff30dc986a66d0d037aaec9e6bc20b6
+    (V41-003), latest adapter change5b1dd323623b5243b0b1b4f34e0d051820aefb98.
+scope:
+  in:
+    - Shared strict current Program preflight, exact profile identity and selected input/media compatibility without serverCompatible or legacy aliases.
+    - Current program workflow selectors for portable instruction/Skill reference pins; no invented runtime/model availability.
+    - Full touched Playground adapter/standalone suites and lint; real demo public read and frozen native paired registration before dispatch.
+  out:
+    - Contractor production API/backend changes, legacy readers or full standalone Audit observation/coverage redesign.
+acceptance_criteria:
+  - id: A1
+    text: Current published Program profiles pass, missing/invalid Program or mismatched required inputs/media fail before mutation, and removed compatibility-only documents fail.
+  - id: A2
+    text: Both preflight callers share current validation; child Workflow instruction references use exact program selectors and unavailable pins remain unknown.
+  - id: A3
+    text: Full touched external Python suites/lint pass, demo read/paired registration proves current path with zero held-out submissions, and both repository commit/push statuses are recorded.
+tests:
+  - command: cd /Users/ruslan/src/security-playground && uv run --project evals pytest evals/tests
+    covers: [A1, A2]
+  - command: cd /Users/ruslan/src/security-playground && uv run --project evals ruff check evals/src evals/tests evals/scripts
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A3]
+
+implementation_commit: f6f290a5b623ecc538a74115b6e1f17e0b4e270c
+progress:
+  result: >-
+    External SDK source committed/pushed and ls-remote verified f6f290a5b623ecc538a74115b6e1f17e0b4e270c
+    on codex/hypothesis-audit-program-20261129;320full package tests and lint pass.
+    Existing demo public Program read plus6native/portable paired registrations
+    retain60expected members/30verified pairs with0submissions. Full Contractor
+    make tasks-backlog lint passes. No production Server/Runtime change.
+  evidence: tasks/evidence/v500-022-playground-audit-program-preflight-20261129.json

@@ -35,9 +35,13 @@ tests:
     covers: [A2]
   - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
     covers: [A2]
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/context_compaction -p 'test_*.py'
+    covers: [A1, A2]
   - command: go test ./internal/config/... ./internal/contracts/...
     covers: [A2]
   - command: make verify-public-api
+    covers: [A2]
+  - command: make ui-typecheck
     covers: [A2]
   - command: make test-wire-cross-language
     covers: [A2]

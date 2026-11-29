@@ -76,6 +76,18 @@ CAS with a private remembered base to correct local output, without a model
 `expected_revision` argument. Returned artifact revisions remain visible. Repeated calls retain prior selected refs; a handle
 cannot be rebound to another source. Tool success means a proposal was saved,
 not a hypothesis published. Model never assigns persisted IDs/revisions/origin.
+The tool declares its JSON-encoded object/array arguments explicitly. Authored
+assertion `scope` is a required mapping with string values, separate from
+Server-derived Artifact scope. Recognized schema-shape failures may identify
+one declared field and expected/actual JSON type through TLS-R42, with static
+placeholders for supplied map keys. Missing fields omit actual type. Projection
+examines at most128 direct failures from the owning proposals schema branch.
+Unrecognized/deeper schema failures and unclassified content/authority failures
+keep the bounded generic error. Already-classified `ToolInputError` failures
+retain their existing owner's safe Runtime-authored correction message.
+No supplied alias, value, native validation text or parser message enters the
+diagnostic. Every rejection remains one failed ordinary call before writes;
+correction is another explicit call through the same strict validator and CAS.
 
 **HG-R8.** Only a successful producer Run permits semantic intake. The common
 accepting owner validates the complete batch, assigns deterministic hypothesis

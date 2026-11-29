@@ -191,6 +191,20 @@ class StageMetrics(BaseModel):
 [WRK-R155](../execution/worker.md). The Worker Runtime report of an
 `otlp-http@1` adapter adds the optional `droppedSpans` counters
 (OBS-R81). Every integer of `ExecutionMetrics` is bounded (OBS-R111).
+The Runtime report producer emits explicit zero input/output/total tokens when
+it observed no direct model calls. With mixed usage it preserves numeric known
+subtotals; each direct phase's `tokenUsageUnavailable` counts calls still in
+flight or missing any canonical input/output/total component. A later known
+response cannot erase that gap. This conservative three-token bundle flag also
+applies to the separate summarizer aggregate. Streamline and Router Planner
+reports expose the same direct phase flags for admitted calls whose delegated
+usage callback never arrived; an all-known rejected response settles its usage
+before semantic or budget failure. This does not change hard-budget
+accounting by known total tokens. Native usage reads direct phase flags as
+completeness metadata and never adds phase subtotals again (EVM-R75). A Planner
+executor allocation contributes zero direct model usage; the ordinary Planner
+report owns its delegated model work. Readers never infer these zeros from the
+participant's name or rewrite retained reports.
 
 ### Report flow
 
@@ -243,6 +257,43 @@ flowchart TD
     H -- "sender cancelled" --> CA["Discard batch: cancelled"]
     E -- "close" --> SD["Discard active batch and queued tail: shutdown"]
 ```
+
+### Runtime lifecycle journal
+
+**OBS-R130.** The Runtime local JSON journal records content-free lifecycle
+phases independently of OTLP. Its closed scalar projection links incarnation,
+allocation, Run, Stage, logical Worker, invocation, logical model call and the
+existing exporter trace identity when available. DEBUG starts and outcomes
+separate request assembly, recovery acquire/wait/update/release, transport
+headers/body, decode/adaptation, usage/cost observation, response close, owned
+joins, cancellation, cleanup and flush. `attempt` counts physical attempts
+within one transport series; `recoveryPoll` counts authority acquisitions and
+`recoveryId` is the existing probe identity. Integer `durationMs`, `remainingMs`,
+`invocationRemainingMs` and `requestTimeoutMs` expose effective bounds without
+changing them. Each scoped phase emits at most one slow WARNING after30seconds
+(LIM-OBS-29); cancellation and cleanup/fence failures remain WARN/ERROR without
+DEBUG. Runtime DEBUG never enables unreviewed SDK DEBUG/INFO payload dumps.
+`gatewayRequestId` observes only the exact `x-litellm-call-id` response header
+once headers arrive, before body/cost processing. `providerResponseId` observes
+only `id` from an already strictly decoded successful completion body, before
+explicit response-close settlement. These are response observations, never
+bindings inherited by later requests. Both reuse the canonical ResourceId
+syntax and bound, omit missing/unsafe IDs and IDs reflecting the request's
+allocation credential, and never dump other headers or payloads. Their names
+do not establish whether Gateway or upstream generated the IDs, or their
+relation to a billing row; that requires independent observed linkage.
+
+
+**OBS-R131.** Before controlled fencing/exit, Runtime makes a best-effort bounded
+sample of registered pending operations (LIM-OBS-29). `snapshotTruncated` marks
+a capped sample; this does not certify unregistered process tasks or native/
+executor thread stacks. Emit only approved module/function names, never task
+names, repr, paths, locals/arguments, environment, URLs, payloads, credentials
+or raw exception messages. Diagnostic failures cannot block original fencing
+or exit. `flushSettled` reports joined cancellation settlement;
+`flushSucceeded` reports actual adapter flush metrics and stays absent without
+an observed attempt. Existing cancellation ownership, retries, deadlines and
+code70 fencing remain authoritative.
 
 ### Metadata labels in telemetry
 

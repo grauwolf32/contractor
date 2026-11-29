@@ -1,0 +1,73 @@
+schema_version: '1.0'
+id: V500-024
+title: Compare a bounded evidence-first hypothesis generator on fresh materials
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: completed
+implementation_commit: 5a6145c1224751ae8f38dd437b623881a15e5d8e
+depends_on: [V500-021, V500-023]
+languages: [python, yaml, markdown, json]
+goal: Determine whether shorter outputs, explicit evidence/assumptions/checks and causal constraint discipline improve reliable useful hypothesis publication without changing the model.
+context:
+  authority: User2026-11-29 requests improvements to prompts, Skills or tool usage and asks to augment the existing HTML after analysis. Existing demo, debug, configured model unchanged, concurrency8, observations and final push remain required.
+  specification:
+    - docs/spec/tools/skills.md
+    - docs/spec/configuration/catalog.md
+    - docs/spec/audits/hypotheses.md
+    - docs/spec/execution/worker.md#WRK-R43
+    - docs/spec/evals/managed-evals.md
+  review: docs/research/hypothesis-materials-evaluation.md
+  proposal: Create an opt-in immutable template/Workflow/instruction and separate Skill identity; retain stock stride and all R8 identities. Use existing v2 control instructions/Skill and the candidate under the same new four-proposal task contract on distinct small application/material fixtures. Freeze denominator, rubric, exact pins and dispatch order before live calls; no tuning against Invoice Lab outcomes or private oracle payloads.
+  pilot_proposal: >-
+    Two fresh static application/material cases (one with code and neutral
+    interface material, one with interface/architecture only), four repeats per
+    arm per case =16ordinary Audit members and8native pairs. Both arms receive
+    the same objective cap of four hypotheses, one selected exact material bundle,
+    model/sampling/policy, Stage3600s, no retries and no repair. The16-member pilot
+    is separate from R8 and cannot estimate its rare-failure improvement or prove
+    general quality. Freeze source/config/Skill/scorer/Runtime/SDK pins and
+    dispatch order before submission; assess all proposed items with arm and
+    outcome/cost hidden, while selected material modality remains visible.
+    Retain the existing G/T/U/unsupported-proof/duplicate definitions, report
+    useful counts as well as the permissive binary gate, and credit no exploit
+    verification. Parent Audit price owns accounting, with trace coverage and
+    external judging/preparation overhead gaps explicit.
+  boundary: Prompt owns tool representation and short terminal text. Skill owns domain evidence and causal paths. Existing finalizer and exact successful-Run proposal intake retain authority. The new feedback capability is shared by both arms, so live comparison measures the prompt/Skill bundle, not the isolated feedback effect.
+scope:
+  in:
+    - General evidence/assumption/check discipline, actual actor/input/control/effect chain, carried size/type/encoding/method/browser conditions and compact terminal text after Save.
+    - New immutable candidate identities and exact Skill/resource pins without editing the frozen R8 scorer, history or original Skill seed.
+    - A bounded fresh control/candidate demo comparison at concurrency8 with debug and the same configured model, budgets, success/output/quality/cost accounting and all failures retained.
+    - Updated repository and requested external HTML report with measured limits, checks and verified push status.
+  out:
+    - Production default promotion, model/sampling changes, extra model review Stage, repair activation, finalizer bypass or confirmed-exploit claims.
+acceptance_criteria:
+  - id: A1
+    text: The candidate is reviewable and immutable; general guidance contains no Invoice Lab bug names, payloads, expected outcomes or private oracle facts.
+  - id: A2
+    text: Frozen fresh control/candidate members execute on the existing demo with debug/concurrency8, unchanged model and complete denominator including failures and known/unknown cost.
+  - id: A3
+    text: Attributed item review and separate publication/quality/token/tool/price/trace results support an honest exploratory conclusion; native results and R8 selections remain unchanged.
+  - id: A4
+    text: Applicable offline/catalog/Skill checks and lint pass; HTML is rendered, owned resources cleaned and changes pushed with merge status recorded.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_harness -p 'test_harness_*.py'
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A4]
+  - command: contractor server config validate --root ./configs
+    covers: [A1, A4]
+verification:
+  preparation: tasks/evidence/v500-024-freeze-demo-20261129.json
+  report: docs/research/hypothesis-harness-evaluation.md
+  checks: Nine offline cases and full lint pass. Root catalog validation covers baseline; actual opt-in identities locked/validated in existing demo operator root. Canonical Skill and zero-issue Vacuum/LikeC4 checks pass.
+  deployment: Existing four Runtime owners upgraded to98078addb085; independent typed-publication/debug smoke passed with16spans; model/admission/schema unchanged. Zero heldout submissions at freeze.
+  results: tasks/evidence/v500-024-results-demo-20261129.json
+  measured: All16selected/released; native finished/current pass. Control8/8published/E2E and25/32useful; candidate8/8and31/32. Tokens973165vs512738; reportedUSD0.1151873757vs0.0623585264, complete. No defaults/repair/model change; two authored cases and agent judgment limit conclusions.
+  history: All120R6 and60R8 selected result/assessment/execution exact; frozen R8 scorer untouched. Four Runtime IDs unchanged through16;16idle slots/zeroallocations afterward; no new disposable DB/stand or migration.
+  html: /Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html
+  html_verification: tasks/evidence/v500-024-html-update-20261129.json; desktop/mobile inspected,1440/760/390px passed,24local links,zero external requests/browser errors,original charts/sections/source hashes and repair decision preserved.
+  final_checks: make tasks-backlog lint passed after results/report changes;9offline tests passed; check_tasks and git diff --check passed. No new production Runtime code after the already verified V500-023 baseline.
+  delivery: Primary results5a6145c1224751ae8f38dd437b623881a15e5d8e pushed to origin/codex/eval-context-facts-20261128 and exact remote ref verified. Branch remains unmerged into main; external HTML is local, its safe source/QA/hash evidence is versioned.

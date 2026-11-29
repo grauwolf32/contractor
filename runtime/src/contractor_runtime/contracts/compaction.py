@@ -17,6 +17,8 @@ Generation = Annotated[int, Field(ge=0, le=MAX_WORKER_COMPACTIONS)]
 
 
 class WorkerModelUsage(WireModel):
+    """Known subtotals; unavailable counts in-flight or incomplete token bundles."""
+
     model_calls: Counter
     input_tokens: Counter
     output_tokens: Counter

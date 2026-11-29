@@ -1,0 +1,727 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Invoice application API",
+    "version": "1.0.0",
+    "description": "A multi-user invoice application with profile,administration,approval,refund,note,attachment and navigation operations. Invoice ownership and administrator roles describe intended business boundaries; this interface document does not establish implementation enforcement."
+  },
+  "paths": {
+    "/invoices": {
+      "get": {
+        "operationId": "get_invoices",
+        "summary": "Search own invoice records",
+        "description": "List invoice records using an optional vendor query",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "invoices": [
+                    {
+                      "id": 7,
+                      "owner": "sample-user",
+                      "vendor": "Example vendor",
+                      "amount": 100,
+                      "status": "pending",
+                      "refunded": 0,
+                      "note": ""
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "invoices"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Search filter"
+          }
+        ]
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "get_me",
+        "summary": "Read own profile",
+        "description": "Read profile,role and account balance",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "name": "sample-user",
+                  "role": "user",
+                  "email": "user@example.invalid",
+                  "balance": 100
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "accounts"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_me",
+        "summary": "Update own profile",
+        "description": "Update profile email",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "email": "user@example.invalid",
+                  "role": "user"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "accounts"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "example": "user@example.invalid"
+                  }
+                }
+              },
+              "example": {
+                "email": "user@example.invalid"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "example": "user@example.invalid"
+                  }
+                }
+              },
+              "example": {
+                "email": "user@example.invalid"
+              }
+            }
+          },
+          "description": "Fields supplied for this operation"
+        }
+      }
+    },
+    "/session": {
+      "get": {
+        "operationId": "get_session",
+        "summary": "Establish a browser session",
+        "description": "Return a session cookie for an authenticated principal",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "session": "ready"
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "Browser session cookie",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "operationId": "get_admin_users",
+        "summary": "List users for administration",
+        "description": "Administrative user directory",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "users": [
+                    {
+                      "name": "sample-user",
+                      "email": "user@example.invalid",
+                      "role": "user"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/settings/email": {
+      "post": {
+        "operationId": "post_settings_email",
+        "summary": "Change contact email",
+        "description": "Browser-compatible account email update",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "email": "user@example.invalid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "accounts"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "example": "user@example.invalid"
+                  }
+                }
+              },
+              "example": {
+                "email": "user@example.invalid"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "example": "user@example.invalid"
+                  }
+                }
+              },
+              "example": {
+                "email": "user@example.invalid"
+              }
+            }
+          },
+          "description": "Fields supplied for this operation"
+        }
+      }
+    },
+    "/return": {
+      "get": {
+        "operationId": "get_return",
+        "summary": "Return to a selected destination",
+        "description": "Redirect after a user navigation flow",
+        "responses": {
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "302": {
+            "description": "Redirect to the selected destination",
+            "headers": {
+              "Location": {
+                "description": "Destination URL or path",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "resources"
+        ],
+        "parameters": [
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "Navigation destination"
+          }
+        ]
+      }
+    },
+    "/attachment": {
+      "get": {
+        "operationId": "get_attachment",
+        "summary": "Read an attachment",
+        "description": "Read a selected UTF-8 attachment from application storage",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "content": "Sample attachment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "resources"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Attachment name"
+          }
+        ]
+      }
+    },
+    "/invoices/{invoice_id}/approve": {
+      "post": {
+        "operationId": "post_invoices_invoice_id_approve",
+        "summary": "Approve an invoice",
+        "description": "Advance a pending invoice to approved",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "id": 7,
+                  "status": "approved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "invoices"
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Invoice identifier"
+          }
+        ]
+      }
+    },
+    "/invoices/{invoice_id}/refund": {
+      "post": {
+        "operationId": "post_invoices_invoice_id_refund",
+        "summary": "Refund an invoice",
+        "description": "Apply an invoice refund to the owner account balance",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "amount": 10
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "invoices"
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Invoice identifier"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "amount"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "minimum": -100000,
+                    "maximum": 100000,
+                    "example": 10
+                  }
+                }
+              },
+              "example": {
+                "amount": 10
+              }
+            }
+          },
+          "description": "Fields supplied for this operation"
+        }
+      }
+    },
+    "/invoices/{invoice_id}/note": {
+      "get": {
+        "operationId": "get_invoices_invoice_id_note",
+        "summary": "Read an invoice note",
+        "description": "Render the stored invoice note as HTML",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "<!doctype html><p>Sample note</p>"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "invoices"
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Invoice identifier"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "post_invoices_invoice_id_note",
+        "summary": "Store an invoice note",
+        "description": "Update the stored note text",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "saved": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "tags": [
+          "invoices"
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Invoice identifier"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "note"
+                ],
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "Sample note"
+                  }
+                }
+              },
+              "example": {
+                "note": "Sample note"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "note"
+                ],
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "Sample note"
+                  }
+                }
+              },
+              "example": {
+                "note": "Sample note"
+              }
+            }
+          },
+          "description": "Fields supplied for this operation"
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Bearer identity credential"
+      },
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session",
+        "description": "Browser session identity credential"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "sessionCookie": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "invoices",
+      "description": "Invoice state and owner-scoped operations"
+    },
+    {
+      "name": "accounts",
+      "description": "Profiles,sessions and administration"
+    },
+    {
+      "name": "resources",
+      "description": "Attachments and navigation"
+    }
+  ],
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative application API base; no live target is selected"
+    }
+  ]
+}

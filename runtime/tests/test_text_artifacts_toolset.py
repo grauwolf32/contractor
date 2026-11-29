@@ -980,7 +980,10 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
 
     asyncio.run(scenario())
     registry = built_in_factories(tmp_path)
-    assert registry.toolsets["text-artifacts@1"].exported_tools == {"write_text_artifact"}
+    assert registry.toolsets["text-artifacts@1"].exported_tools == {
+        "write_text_artifact",
+        "write_report",
+    }
 
 
 async def make_tools(
@@ -990,7 +993,7 @@ async def make_tools(
 ) -> dict[str, object]:
     factory = TextArtifactsToolsetFactory(lambda _allocation, _settings: client)
     selected = await factory.create_selected(
-        selected=["write_text_artifact"],
+        selected=["write_text_artifact", "write_report"],
         allocation_id="allocation-1",
         run_id="run-1",
         namespace="worker-space",

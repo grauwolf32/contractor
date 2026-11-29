@@ -30,6 +30,8 @@ type executionState struct {
 	limits Limits
 
 	modelCalls   int64
+	modelPhases  reporting.WorkerModelPhases
+	activeUsage  *reporting.WorkerModelUsage
 	inputTokens  int64
 	outputTokens int64
 	workerCalls  int64
@@ -54,7 +56,7 @@ func newExecutionState(limits Limits) *executionState {
 	return &executionState{limits: limits, toolMetrics: map[string]toolCounters{}}
 }
 
-func (s *executionState) beforeModel() *planner.Error {
+func (s *executionState) beforeModel(phase string) *planner.Error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.failure != nil {
@@ -74,6 +76,12 @@ func (s *executionState) beforeModel() *planner.Error {
 		))
 	}
 	s.modelCalls++
+	s.activeUsage = &s.modelPhases.Main
+	if phase == "compaction" {
+		s.activeUsage = &s.modelPhases.Compaction
+	}
+	s.activeUsage.ModelCalls++
+	s.activeUsage.TokenUsageUnavailable++
 	return nil
 }
 
@@ -85,8 +93,7 @@ func (s *executionState) afterModel(usage *modelUsage, calls []string, allowed m
 	if usage == nil || usage.PromptTokenCount < 0 || usage.CandidatesTokenCount < 0 {
 		return false, s.setFailureLocked(planner.NewError("planner_gateway_invalid_response", "Planner Gateway returned invalid token usage", true, nil))
 	}
-	s.inputTokens += int64(usage.PromptTokenCount)
-	s.outputTokens += int64(usage.CandidatesTokenCount)
+	s.recordUsageLocked(usage)
 	if s.inputTokens+s.outputTokens > s.limits.MaxTokens {
 		return false, s.setFailureLocked(limitError("planner_token_limit", "Planner exhausted its cumulative token limit"))
 	}
@@ -141,14 +148,28 @@ func (s *executionState) chargeUsage(usage *modelUsage) *planner.Error {
 			"planner_gateway_invalid_response", "Planner Gateway returned invalid token usage", true, nil,
 		))
 	}
-	s.inputTokens += int64(usage.PromptTokenCount)
-	s.outputTokens += int64(usage.CandidatesTokenCount)
+	s.recordUsageLocked(usage)
 	if s.inputTokens+s.outputTokens > s.limits.MaxTokens {
 		return s.setFailureLocked(limitError(
 			"planner_token_limit", "Planner exhausted its cumulative token limit",
 		))
 	}
 	return nil
+}
+
+// Runtime sends token vectors only after validating every canonical component.
+// A started call without that callback retains its unavailable flag and known
+// earlier counters, independently of transport/session completion.
+func (s *executionState) recordUsageLocked(usage *modelUsage) {
+	s.inputTokens += int64(usage.PromptTokenCount)
+	s.outputTokens += int64(usage.CandidatesTokenCount)
+	if phase := s.activeUsage; phase != nil {
+		phase.InputTokens += uint64(usage.PromptTokenCount)
+		phase.OutputTokens += uint64(usage.CandidatesTokenCount)
+		phase.TotalTokens += uint64(usage.PromptTokenCount) + uint64(usage.CandidatesTokenCount)
+		phase.TokenUsageUnavailable--
+		s.activeUsage = nil
+	}
 }
 
 func (s *executionState) reserveWorkerCall() *planner.Error {
@@ -271,11 +292,13 @@ func (s *executionState) report(
 		value.Calls = max(value.Calls, modelCalls)
 		cost = &value
 	}
+	phases := s.modelPhases
 	report := reporting.ExecutionReport{
 		ReportID: reportID, Complete: true,
 		Metrics: reporting.ExecutionMetrics{
-			LLMCost:    cost,
-			DurationMS: &durationMS, ModelCalls: &modelCalls,
+			LLMCost:     cost,
+			ModelPhases: &phases,
+			DurationMS:  &durationMS, ModelCalls: &modelCalls,
 			InputTokens: &inputTokens, OutputTokens: &outputTokens,
 			TotalTokens: &totalTokens, Tools: tools,
 		},

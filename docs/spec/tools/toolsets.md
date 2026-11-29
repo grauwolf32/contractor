@@ -370,7 +370,9 @@ unselected tools and the raw unknown-field guard remain strict.
 sites using their existing error code/envelope. Safe details identify the declared
 `field`, `expected_type` and fixed JSON `actual_type` where applicable, with a
 Runtime-authored repair message. Paths contain declared property names and bounded
-indices, never supplied map keys, values or parser/provider text (LIM-TLS-5).
+indices; an open-map location may use a fixed Runtime-authored placeholder
+instead of its supplied member name. Paths never contain supplied map keys,
+values or parser/provider text (LIM-TLS-5).
 One invalid attempt consumes one ordinary call and fails before effects; correction
 requires another model call. A successful representation decode may add
 `normalization.fields` (field/from_type/to_type only) and an explicit `omitted`

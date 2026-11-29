@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 from fakes.runtime_trace_delivery import SECRET
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
+from test_otlp_adapter import configured_allocation
 
 
 @pytest.mark.parametrize("operation", ["finalize", "abort", "lease", "reconcile"])
@@ -92,8 +93,43 @@ def test_worker_budget_failure_exports_before_normal_or_forced_exit(tmp_path, op
             )
             assert SECRET.encode() not in stderr
             assert b"private.invalid" not in stderr
+            journal = [json.loads(line) for line in stderr.splitlines()]
+            failures = [
+                event
+                for event in journal
+                if event.get("phase") == "allocation_fence" and event.get("outcome") == "failed"
+            ]
             if fault != "none":
-                assert f"phase={fault}" in stderr.decode()
+                assert len(failures) == 1
+                failure = failures[0]
+                assert failure["ownerPhase"] == fault
+                assert failure["exceptionType"] == "RuntimeError"
+                expected = configured_allocation()
+                assert failure["instanceId"] == "runtime-otlp-test"
+                assert failure["allocationId"] == expected.allocation_id
+                assert failure["runId"] == expected.run_id
+                assert failure["stageExecutionId"] == expected.stage_execution_id
+                assert failure["logicalAgentName"] == expected.logical_agent_name
+                assert failure["traceId"] in {span.trace_id.hex() for span in received}
+                exits = [
+                    event
+                    for event in journal
+                    if event.get("phase") == "allocation_fence"
+                    and event.get("outcome") == "exit_requested"
+                ]
+                assert len(exits) == 1 and exits[0]["errorCode"] == "runtime_exit_70"
+                assert all(
+                    exits[0][key] == failure[key]
+                    for key in (
+                        "instanceId",
+                        "allocationId",
+                        "runId",
+                        "stageExecutionId",
+                        "traceId",
+                    )
+                )
+            else:
+                assert failures == []
         finally:
             server.close()
             await server.wait_closed()

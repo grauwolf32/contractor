@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import json
 import re
+import uuid
 from collections.abc import AsyncGenerator, Callable, Mapping, Sequence
 from contextvars import ContextVar
 from typing import Any, Protocol, override
@@ -17,6 +18,7 @@ from google.adk.models.llm_response import LlmResponse
 from google.genai import types
 from pydantic import PrivateAttr
 
+from contractor_runtime.core.diagnostics import bind_correlation, phase
 from contractor_runtime.llm.client import GatewayClientHandle, GatewayRequestError
 from contractor_runtime.llm.errors import GatewayModelError, _AdapterFailure
 from contractor_runtime.llm.request import completion_request
@@ -91,6 +93,12 @@ class OpenAICompatibleGatewayLlm(BaseLlm):
     async def generate_content_async(
         self, llm_request: LlmRequest, stream: bool = False
     ) -> AsyncGenerator[LlmResponse]:
+        with bind_correlation(callId=uuid.uuid4().hex):
+            response = await self._generate_response(llm_request, stream)
+        # Do not retain a diagnostic context across a yield to an SDK consumer.
+        yield response
+
+    async def _generate_response(self, llm_request: LlmRequest, stream: bool) -> LlmResponse:
         provider_error_type: str | None = None
         retryable = False
         failure = None
@@ -111,31 +119,44 @@ class OpenAICompatibleGatewayLlm(BaseLlm):
                 if self._client_handle.recovery is not None
                 else asyncio.timeout(self._client_handle.operation_timeout_seconds)
             )
-            async with operation:
-                request = await to_thread_until_done(
-                    lambda: completion_request(
-                        self.model, llm_request, allow_images=self._allow_images
-                    ),
-                    name="gateway-request-assembly",
-                )
-                observer = self._observer.get()
-                if observer is not None:
-                    with contextlib.suppress(Exception):
-                        observer.capture_model_input(lambda: _observed_input(request))
-                completion = await self._client_handle.complete(request)
-                received = True
-                response_metadata = _response_metadata(completion)
-                if observer is not None:
-                    with contextlib.suppress(Exception):
-                        choice = _first_choice(completion)
-                        reason = choice.get("finish_reason")
-                        if isinstance(reason, str) and reason:
-                            observer.capture_model_finish_reason(
-                                reason, known=reason in _FINISH_REASON
-                            )
-                response = await to_thread_until_done(
-                    _to_llm_response, completion, name="gateway-adk-response"
-                )
+            request_deadline = (
+                None
+                if self._client_handle.recovery is not None
+                else asyncio.get_running_loop().time()
+                + self._client_handle.operation_timeout_seconds
+            )
+            with phase(
+                "request_cycle",
+                deadline=request_deadline,
+                requestTimeoutMs=int(self._client_handle.request_timeout_seconds * 1000),
+            ):
+                async with operation:
+                    with phase("request_assembly"):
+                        request = await to_thread_until_done(
+                            lambda: completion_request(
+                                self.model, llm_request, allow_images=self._allow_images
+                            ),
+                            name="gateway-request-assembly",
+                        )
+                    observer = self._observer.get()
+                    if observer is not None:
+                        with contextlib.suppress(Exception):
+                            observer.capture_model_input(lambda: _observed_input(request))
+                    completion = await self._client_handle.complete(request)
+                    received = True
+                    response_metadata = _response_metadata(completion)
+                    if observer is not None:
+                        with contextlib.suppress(Exception):
+                            choice = _first_choice(completion)
+                            reason = choice.get("finish_reason")
+                            if isinstance(reason, str) and reason:
+                                observer.capture_model_finish_reason(
+                                    reason, known=reason in _FINISH_REASON
+                                )
+                    with phase("response_adapt"):
+                        response = await to_thread_until_done(
+                            _to_llm_response, completion, name="gateway-adk-response"
+                        )
         except asyncio.CancelledError:
             raise
         except Exception as error:
@@ -171,7 +192,7 @@ class OpenAICompatibleGatewayLlm(BaseLlm):
             ) from None
         if response is None:  # Defensive: every non-error call must produce one response.
             raise GatewayModelError("InvalidGatewayResponse") from None
-        yield response
+        return response
 
 
 def _observed_input(request: dict[str, Any]) -> dict[str, Any]:

@@ -1,0 +1,75 @@
+schema_version: '1.0'
+id: V500-011
+title: Preserve known token subtotals and mark mixed usage partial
+milestone: runtime-telemetry-2026-10
+epic: operations
+kind: defect
+priority: P1
+status: completed
+depends_on: [V500-007]
+languages: [python, go, json, markdown]
+goal: Native usage preserves numeric known subtotals and marks token coverage partial when any direct call is pending or has an incomplete token vector.
+context:
+  authority: >-
+    User decision 2026-11-28 assigns usage investigation and fixes before the
+    debug repeat on the existing demo. The R6 cancellation exposes this sibling
+    of the accepted zero-call producer correction. Keep configured models and
+    all old reports unchanged; correct the producer before the selected R7 run.
+  finding: >-
+    runtime/src/contractor_runtime/telemetry/metrics.py:564-570 returns a positive
+    accumulated token counter even after a later started call has no usage.
+    R6 cancelled Run run-eval-3f4864289a20b89c33175cad4857ef0e486959c119a70d68ce1e50d3558674a9
+    reports known183603 tokens as complete while modelPhases.main has
+    tokenUsageUnavailable=1. Two other cancelled Runs show the same class.
+  history: The accumulation predates the shallow14dddad61 baseline. V500-007 preserves it when adding zero-call reporting; the original introducing task cannot be established.
+  specification:
+    - docs/spec/platform/observability.md
+    - docs/spec/evals/managed-evals.md#EVM-R81
+  siblings: >-
+    Missing response before/after known responses, later known responses,
+    missing only one token counter, main/compaction/finalization phases,
+    provider-zero total placeholders, Server Streamline/Router main and compactor calls cancelled before usage, and model-free explicit zeros. Summarizer
+    unavailable usage is already an explicit separate aggregate; readers keep
+    that contract and never sum diagnostic phases into primary usage again.
+  planner_sibling: >-
+    streamline/state.go increments calls before delegated Runtime usage arrives.
+    Its report also needs existing direct phase flags on cancellation/failure;
+    Runtime Planner already requires full token vectors before sending usage.
+    No new wire or alternate accounting ledger is introduced.
+  boundary: >-
+    Runtime owns known counters and the direct phase unavailable flag, including
+    in-flight calls and responses missing any input/output/total component.
+    Eval collection retains reported sums and consumes main/compaction/finalization
+    flags only as completeness metadata, never sums phase views again. Existing
+    separate summarizer accounting is added once. Use conservative three-token
+    bundle coverage, not new per-field wire metadata. Changed collection semantics
+    receive normalizer contractor-output@5 with a new digest. Existing selected
+    history stays pinned; no legacy dispatch, migration or silent reselection.
+scope:
+  in:
+    - Preserve known sums with conservative token-bundle completeness across direct and summarizer outcomes.
+    - Shared producer fixture, real PostgreSQL collection regression and full touched suites.
+    - Record the observed cancellation discrepancy and preserve R6 as incomplete.
+  out:
+    - Repricing/recomputing R6, provider recovery redesign, model substitution and Runtime lifecycle redesign.
+acceptance_criteria:
+  - id: A1
+    text: Mixed known/unknown usage retains numeric known subtotals and marks input/output/total partial; later responses cannot erase the gap. Unknown-only is unavailable, all-known and zero-call are complete. Partial provider vectors and summarizer siblings follow the same bundle guarantee.
+  - id: A2
+    text: A real PostgreSQL report recorded from the shared corrected fixture produces partial native tokens and complete call counts; the Python partial-vector regression and Go direct-phase regression fail against prior code. New normalizer5 never rewrites or selects over existing selected R6 history.
+  - id: A3
+    text: Full Runtime, touched Go/PostgreSQL, wire and lint gates pass. Demo deployment updates the same four existing Runtime processes; no separate stand or model change.
+tests:
+  - command: make test-runtime
+    covers: [A1, A3]
+  - command: go test -count=1 ./internal/evalservice ./internal/telemetry
+    covers: [A2, A3]
+  - command: make test-wire-cross-language
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+progress:
+  accepted_verification: "Full Runtime 6846 passed/136 declared skips, real PostgreSQL evalservice/telemetry/planner suites, cross-language wire,68 offline fixtures and stable lint passed. Existing-demo two-member proof passed: natural55139 tokens complete; cancelled28516 known tokens partial,6 calls complete and one missing direct call. Native observed Source.Revision equals normalizer5; all120 R6 selections/executions unchanged. Evidence tasks/evidence/v500-011-012-demo-debug-usage-proof-20261128.json."
+
+implementation_commit: b89e46f6e3b097eebc7d977ef06ae2b5e50e31d7

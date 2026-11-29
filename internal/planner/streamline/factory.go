@@ -163,7 +163,7 @@ func (f *Factory) Create(invocation planner.Invocation) (planner.Planner, error)
 	if err := validateModelAccess(*invocation.ModelAccess); err != nil {
 		return nil, err
 	}
-	selectedLimits, err := limitsFromPolicy(invocation.ModelAccess.ModelPolicy, f.limits.MaxWallTime)
+	selectedLimits, err := limitsFromPolicy(invocation.ModelAccess.ModelPolicy, invocation.Stage.StageTimeoutSeconds.Duration(f.limits.MaxWallTime))
 	if err != nil {
 		return nil, err
 	}
@@ -259,6 +259,9 @@ func selectedMemoryOperations(template contracts.ResolvedAgentTemplate) (map[str
 }
 
 func validateInvocation(profile plannerProfile, invocation planner.Invocation) ([]string, error) {
+	if err := invocation.Stage.StageTimeoutSeconds.Validate(); err != nil {
+		return nil, err
+	}
 	if strings.TrimSpace(invocation.StageExecutionID) == "" || strings.TrimSpace(invocation.RunID) == "" {
 		return nil, fmt.Errorf("StageExecution and Run IDs are required")
 	}

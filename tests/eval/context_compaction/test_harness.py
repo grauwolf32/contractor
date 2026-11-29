@@ -32,7 +32,7 @@ def oracle():
 def complete_manifest():
     variants, _, _ = h.fixtures()
     runtime = {
-        "adk": "2.13.0",
+        "adk": h.locked_adk_version(),
         "lockSha256": h.digest((h.REPO / "runtime/uv.lock").read_bytes()),
         "build": "sha256:" + "b" * 64,
     }
@@ -69,7 +69,9 @@ def complete_manifest():
         for path, body in published_configurations().items()
     )
     return {
-        "schemaVersion": "context-compaction-live/v1",
+        "schemaVersion": "context-compaction-live/v3",
+        "comparisons": copy.deepcopy(variants["comparisons"]),
+        "concurrency": 1,
         "id": "offline",
         "fixtureSha256": h.digest((h.ROOT / "variants.json").read_bytes()),
         "observerSha256": "sha256:" + "e" * 64,
@@ -414,6 +416,118 @@ class HarnessTests(unittest.TestCase):
                         n += 1
         self.assertEqual(n, 105)
 
+    def test_visible_output_schemas_are_closed_and_do_not_disclose_expected_answers(self):
+        from jsonschema import Draft202012Validator
+
+        for name, case in self.cases.items():
+            with self.subTest(case=name):
+                schema = case["task"]["outputSchema"]
+                Draft202012Validator.check_schema(schema)
+                self.assertFalse(schema["additionalProperties"])
+                Draft202012Validator(schema).validate(self.answers[name])
+                invalid = copy.deepcopy(self.answers[name])
+                invalid["undeclaredField"] = "extra"
+                verdict = h.score(case, invalid, oracle(), self.truth[name])
+                self.assertFalse(verdict["checks"]["output_schema"])
+                self.assertFalse(verdict["pass"])
+
+    def test_source_and_memory_shape_failures_preserve_independent_checks(self):
+        for name in ["source-review", "negative-memory"]:
+            with self.subTest(case=name):
+                answer = copy.deepcopy(self.answers[name])
+                answer["observed"] = None
+                verdict = h.score(self.cases[name], answer, oracle(), self.truth[name])
+                self.assertFalse(verdict["checks"]["output_schema"])
+                self.assertTrue(verdict["checks"]["constraints"])
+                self.assertTrue(verdict["checks"]["read_only"])
+                if name == "source-review":
+                    self.assertTrue(verdict["checks"]["finding"])
+                    self.assertFalse(verdict["checks"]["factual_support"])
+                else:
+                    self.assertFalse(verdict["checks"]["negative_memory"])
+                    self.assertTrue(verdict["checks"]["retrieval"])
+
+    def test_late_questions_export_explicit_schemas_through_the_real_runtime_reader(self):
+        import tempfile
+
+        import controlled_runtime as control
+        import prepare_questions as questions
+
+        document = questions.question_document(self.truth)
+        raw = h.encoded(document)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "questions.json"
+            path.write_bytes(raw)
+            loaded = control.load_questions(path, h.digest(raw))
+        self.assertEqual(set(loaded), set(self.cases))
+        for name, question in loaded.items():
+            with self.subTest(case=name):
+                schema = json.loads(question.split(questions.SCHEMA_LABEL, 1)[1])
+                self.assertEqual(schema, self.truth[name]["futureAnswerSchema"])
+                self.assertEqual(set(schema["required"]), set(self.truth[name]["futureAnswer"]))
+                self.assertNotIn(self.truth[name]["canary"], question)
+                self.assertNotIn(h.encoded(self.truth[name]["futureAnswer"]).decode(), question)
+                self.assertLessEqual(len(question), control.MAX_QUESTION_CHARACTERS)
+
+    def test_late_question_export_rejects_leaks_inconsistent_answers_and_oversize(self):
+        import controlled_runtime as control
+        import prepare_questions as questions
+
+        changes = [
+            lambda t: t["source-review"]["futureAnswerSchema"].update(const={"line": 1}),
+            lambda t: t["source-review"]["futureAnswerSchema"].update(enum=[{}]),
+            lambda t: t["source-review"]["futureAnswerSchema"].update(
+                {"$ref": "https://invalid.invalid/schema"}
+            ),
+            lambda t: t["source-review"]["futureAnswer"].update(line="wrong type"),
+            lambda t: t["source-review"].update(
+                futureQuestions=["x" * control.MAX_QUESTION_CHARACTERS]
+            ),
+            lambda t: t["source-review"]["futureAnswerSchema"].update(additionalProperties=True),
+        ]
+        for change in changes:
+            truth = copy.deepcopy(self.truth)
+            change(truth)
+            with self.subTest(change=change), self.assertRaises(h.Rejected):
+                questions.question_document(truth)
+
+    def test_invalid_private_late_format_cannot_be_assessed_as_a_model_failure(self):
+        for name, case in self.cases.items():
+            truth = copy.deepcopy(self.truth[name])
+            truth["futureAnswer"] = {"wrongField": "invalid private data"}
+            with self.subTest(case=name), self.assertRaises(h.Rejected):
+                h.score(case, self.answers[name], oracle(), truth, future_required=True)
+
+    def test_late_format_and_wrong_content_are_independent_for_every_case(self):
+        for name, case in self.cases.items():
+            answer = copy.deepcopy(self.answers[name])
+            future = answer["futureAnswer"]
+            key = next(iter(future))
+            value = future[key]
+            future[key] = (
+                not value
+                if isinstance(value, bool)
+                else value + 1
+                if isinstance(value, int)
+                else value + "-wrong"
+            )
+            with self.subTest(case=name, kind="content"):
+                checks = h.score(case, answer, oracle(), self.truth[name], future_required=True)[
+                    "checks"
+                ]
+                self.assertTrue(checks["future_answer_schema"])
+                self.assertFalse(checks["future_answer"])
+                self.assertTrue(checks["read_only"])
+            answer["futureAnswer"] = {"answer": True}
+            with self.subTest(case=name, kind="format"):
+                checks = h.score(case, answer, oracle(), self.truth[name], future_required=True)[
+                    "checks"
+                ]
+                self.assertFalse(checks["future_answer_schema"])
+                self.assertFalse(checks["future_answer"])
+                self.assertTrue(checks["output_schema"])
+                self.assertTrue(checks["read_only"])
+
     def test_later_answers_are_scored_only_in_the_controlled_comparison(self):
         for name, case in self.cases.items():
             answer = copy.deepcopy(self.answers[name])
@@ -572,6 +686,7 @@ class HarnessTests(unittest.TestCase):
             lambda m: m.pop("budgets"),
             lambda m: m.update(repetitions=4),
             lambda m: m["runtime"].update(adk="2.8.0"),
+            lambda m: m["runtime"].update(adk="2.13.0"),
             lambda m: m["runtime"].update(lockSha256="sha256:" + "0" * 64),
             lambda m: m["variants"]["compact-on"]["runtime"].update(build="sha256:" + "c" * 64),
             lambda m: m["variants"]["compact-on"]["models"][0].update(alias="substituted-model"),
@@ -689,12 +804,14 @@ class HarnessTests(unittest.TestCase):
             def pause(seconds, tick=tick):
                 tick[0] += seconds
 
-            def comparison(_client, experiment, reads=reads, settle=settle, tick=tick):
+            def comparison(
+                _client, experiment, reads=reads, settle=settle, tick=tick, active=active
+            ):
                 reads.append(experiment)
                 return {
                     "experimentId": experiment,
-                    "state": "finished" if not active or settle and tick[0] >= 2 else "settling",
-                    "freshness": "current" if active or settle and tick[0] >= 2 else "stale",
+                    "state": "finished" if not active or (settle and tick[0] >= 2) else "settling",
+                    "freshness": "current" if active or (settle and tick[0] >= 2) else "stale",
                     "summary": {"conclusion": "pass"},
                 }
 
@@ -755,9 +872,187 @@ class HarnessTests(unittest.TestCase):
             result = h.live(manifest, api, observer="unused", clock=lambda: 0, pause=lambda _: None)
         self.assertEqual((result["expected"], len(api.submissions)), (120, 1))
         self.assertEqual(sum(row["state"] == "not_submitted" for row in result["members"]), 119)
+
+    def selected_manifest(self):
+        manifest = complete_manifest()
+        pair = ["controlled-compact", "masking"]
+        manifest["comparisons"] = [pair]
+        manifest["experiments"] = [e for e in manifest["experiments"] if e["variants"] == pair]
+        manifest["variants"] = {k: v for k, v in manifest["variants"].items() if k in pair}
+        return manifest
+
+    def test_selected_comparison_runs_exact_thirty_members_with_native_completion(self):
+        manifest = self.selected_manifest()
+        manifest["concurrency"] = 4
+        for field, unit in [("maxCalls", 4), ("maxTokens", 400), ("maxToolCalls", 4)]:
+            manifest["budgets"][field] = 30 * unit
+        api = FakeAPI(manifest)
+        collected = set()
+        original = api.request
+
+        def request(method, path, *args, **kwargs):
+            result = original(method, path, *args, **kwargs)
+            if method == "GET" and path == "/v1/eval-experiments/experiment-3":
+                counts = {}
+                for variant in manifest["comparisons"][0]:
+                    rows = [
+                        r for r in api.rows["experiment-3"] if r["member"]["variantId"] == variant
+                    ]
+                    settled = sum(r["member"]["memberId"] in collected for r in rows)
+                    counts[variant] = {
+                        "expected": 15,
+                        "submitted": settled,
+                        "terminal": settled,
+                        "scored": settled,
+                        "missing": 15 - settled,
+                        "conflicting": 0,
+                    }
+                result["summary"]["counts"] = counts
+            return result
+
+        def collect(_client, member, *_args):
+            if not collected:
+                self.assertEqual(len(api.submissions), 4)
+            collected.add(member["memberId"])
+            return {**member, "state": "succeeded", "calls": 4, "tokens": 400, "toolCalls": 4}
+
+        api.request = request
+        with patch.object(h, "collect_member", collect):
+            result = h.live(manifest, api, observer="unused", clock=lambda: 0, pause=lambda _: None)
+        self.assertEqual((result["expected"], len(api.submissions), len(collected)), (30, 30, 30))
+        self.assertEqual(len(result["comparisons"]), 1)
+        self.assertEqual({m["memberId"] for m in result["members"]}, collected)
+        self.assertTrue(h.measurement_complete(result))
+
+    def test_selected_scope_rejects_invalid_or_inexact_closures_before_api_reads(self):
+        def extra_variant(m):
+            m["variants"]["terminal-off"] = complete_manifest()["variants"]["terminal-off"]
+
+        changes = [
+            lambda m: m.pop("comparisons"),
+            lambda m: m.update(schemaVersion="context-compaction-live/v2"),
+            lambda m: m.update(comparisons=[]),
+            lambda m: m.update(comparisons=[["masking", "controlled-compact"]]),
+            lambda m: m["comparisons"].append(m["comparisons"][0]),
+            lambda m: m["comparisons"].append(["terminal-off", "terminal-on"]),
+            lambda m: m["experiments"].append(complete_manifest()["experiments"][0]),
+            lambda m: m["variants"].pop("masking"),
+            extra_variant,
+        ]
+        for change in changes:
+            manifest = self.selected_manifest()
+            api = FakeAPI(manifest)
+            change(manifest)
+            with self.subTest(change=change), self.assertRaises(h.Rejected):
+                h.live(manifest, api, observer="unused")
+            self.assertEqual(api.calls, [])
+
+    def parallel_manifest(self, members=4):
+        manifest = complete_manifest()
+        manifest["concurrency"] = 4
+        for field, unit in [("maxCalls", 4), ("maxTokens", 400), ("maxToolCalls", 4)]:
+            manifest["budgets"][field] = members * unit
+        return manifest
+
+    def test_parallel_manifest_rejects_missing_or_invalid_concurrency_before_api_reads(self):
+        for value in [None, False, 0, 9]:
+            manifest = complete_manifest()
+            if value is None:
+                manifest.pop("concurrency")
+            else:
+                manifest["concurrency"] = value
+            api = FakeAPI(manifest)
+            with self.subTest(value=value), self.assertRaises(h.Rejected):
+                h.live(manifest, api, observer="unused")
+            self.assertEqual(api.calls, [])
+        manifest = complete_manifest()
+        manifest["concurrency"] = 8
+        h.preflight(manifest)
+
+    def test_parallel_admission_precedes_observation_and_reserves_all_active_budgets(self):
+        for capacity, expected in [(4, 4), (2, 2)]:
+            manifest = self.parallel_manifest(capacity)
+            api = FakeAPI(manifest)
+            collected = []
+
+            def collect(_client, member, *_args, api=api, expected=expected, collected=collected):
+                self.assertEqual(len(api.submissions), expected)
+                collected.append(member["memberId"])
+                return {**member, "state": "succeeded", "calls": 4, "tokens": 400, "toolCalls": 4}
+
+            with self.subTest(capacity=capacity), patch.object(h, "collect_member", collect):
+                result = h.live(
+                    manifest, api, observer="unused", clock=lambda: 0, pause=lambda _: None
+                )
+            self.assertEqual(len(api.submissions), expected)
+            self.assertEqual(len(set(collected)), expected)
+            self.assertEqual(
+                sum(m["state"] == "not_submitted" for m in result["members"]), 120 - expected
+            )
+
+    def test_partial_usage_drains_the_other_admitted_members_without_new_submissions(self):
+        manifest = self.parallel_manifest(20)
+        api = FakeAPI(manifest)
+        records = []
+
+        def collect(_client, member, *_args):
+            return {
+                **member,
+                "state": "succeeded",
+                "calls": 4,
+                "tokens": None if not records else 400,
+                "toolCalls": 4,
+            }
+
+        with patch.object(h, "collect_member", collect):
+            result = h.live(
+                manifest,
+                api,
+                observer="unused",
+                clock=lambda: 0,
+                pause=lambda _: None,
+                emit=records.append,
+            )
+        self.assertEqual(len(api.submissions), 4)
+        self.assertEqual(len(records), 4)
+        self.assertIsNone(records[0]["tokens"])
+        self.assertEqual(sum(m["state"] == "not_submitted" for m in result["members"]), 116)
+
+    def test_parallel_timeout_cancels_an_experiment_once_and_joins_all_admitted_runs(self):
+        manifest = self.parallel_manifest()
+        api = FakeAPI(manifest)
+        api.timeout = True
+        tick, records = [0], []
+
+        def pause(seconds):
+            tick[0] += seconds
+
+        result = h.live(
+            manifest,
+            api,
+            observer="unused",
+            clock=lambda: tick[0],
+            pause=pause,
+            emit=records.append,
+        )
+        commands = [x for x in api.calls if x[0] == "POST" and x[1].endswith("/commands")]
+        self.assertEqual(len(api.submissions), 4)
+        self.assertEqual(sum(c[2]["kind"] == "cancel" for c in commands), 1)
+        self.assertEqual(len(records), 4)
+        self.assertTrue(all(x["cleanupJoined"] for x in records))
+        self.assertEqual(sum(m["state"] == "cancelled" for m in result["members"]), 4)
         self.assertFalse(h.measurement_complete(result))
         self.assertEqual(result["comparisons"][0]["summary"]["counts"]["fixture"]["expected"], 30)
-        self.assertTrue(all(c["state"] == "finished" for c in result["comparisons"]))
+        cancelled_experiment = next(
+            c[1].split("/")[3] for c in commands if c[2]["kind"] == "cancel"
+        )
+        self.assertTrue(
+            all(
+                c["state"]
+                == ("cancelled" if c["experimentId"] == cancelled_experiment else "finished")
+                for c in result["comparisons"]
+            )
+        )
         self.assertEqual(
             sum(
                 c[2] == {"kind": "finalize", "planSha256": e["planSha256"]}
@@ -765,7 +1060,7 @@ class HarnessTests(unittest.TestCase):
                 for e in manifest["experiments"]
                 if c[0] == "POST"
             ),
-            4,
+            3,
         )
 
     def test_normal_campaign_finalizes_only_after_all_submissions_settle(self):
@@ -820,31 +1115,45 @@ class HarnessTests(unittest.TestCase):
             self.assertTrue(all(call[0] == "GET" for call in api.calls))
         api = FakeAPI(complete_manifest())
         experiment = api.manifest["experiments"][0]
-        for state, ref in (("running", None), ("unknown", None), ("not_submitted", {"id": "run-1"})):
+        for state, ref in (
+            ("running", None),
+            ("unknown", None),
+            ("not_submitted", {"id": "run-1"}),
+        ):
             api.rows[experiment["id"]][0]["execution"] = {"state": state, "ref": ref}
             with self.assertRaisesRegex(h.Rejected, "accepted execution"):
                 h.finalize_experiment(api, experiment)
         for field, value in (("planSha256", "changed"), ("controlMode", "server")):
             current = api.request("GET", "/v1/eval-experiments/" + experiment["id"])
             current[field] = value
-            with patch.object(api, "request", return_value=current):
-                with self.assertRaises(h.Rejected):
-                    h.finalize_experiment(api, experiment)
+            with patch.object(api, "request", return_value=current), self.assertRaises(h.Rejected):
+                h.finalize_experiment(api, experiment)
 
     def test_unresolved_cleanup_keeps_finalization_fenced(self):
-        api = FakeAPI(complete_manifest())
-        api.timeout = True
-        tick = [0]
+        for concurrency in (1, 4):
+            with self.subTest(concurrency=concurrency):
+                manifest = self.parallel_manifest(concurrency)
+                manifest["concurrency"] = concurrency
+                api = FakeAPI(manifest)
+                api.timeout = True
+                tick = [0]
 
-        def pause(seconds):
-            tick[0] += seconds
+                def pause(seconds, tick=tick):
+                    tick[0] += seconds
 
-        with patch.object(h, "cancel_and_join", side_effect=TimeoutError()):
-            result = h.live(
-                api.manifest, api, observer="unused", clock=lambda: tick[0], pause=pause
-            )
-        self.assertFalse(any(c[0] == "POST" and c[1].endswith("/commands") for c in api.calls))
-        self.assertFalse(h.measurement_complete(result))
+                with patch.object(h, "cancel_and_join", side_effect=TimeoutError()):
+                    result = h.live(
+                        api.manifest,
+                        api,
+                        observer="unused",
+                        clock=lambda tick=tick: tick[0],
+                        pause=pause,
+                    )
+                self.assertFalse(
+                    any(c[0] == "POST" and c[1].endswith("/commands") for c in api.calls)
+                )
+                self.assertEqual(len(api.submissions), concurrency)
+                self.assertFalse(h.measurement_complete(result))
 
     def test_member_timeout_cancels_and_joins_without_resetting_fixture(self):
         manifest = complete_manifest()

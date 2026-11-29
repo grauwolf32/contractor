@@ -130,15 +130,16 @@ type workflowDocument struct {
 }
 
 type workflowSpecSource struct {
-	MaxSubtasks     yaml.Node                       `yaml:"maxSubtasks,omitempty"`
-	AuditTask       *resolved.AuditTaskExecution    `yaml:"auditTask,omitempty"`
-	Presentation    *workflowPresentationSource     `yaml:"presentation,omitempty"`
-	Parameters      *map[string]parameterSlotSource `yaml:"parameters"`
-	Inputs          *map[string]artifactSlotSource  `yaml:"inputs"`
-	Outputs         *map[string]artifactSlotSource  `yaml:"outputs"`
-	ExecutionConfig *workflowExecutionConfigSource  `yaml:"executionConfig,omitempty"`
-	EntryStage      string                          `yaml:"entryStage"`
-	Stages          *map[string]stageSource         `yaml:"stages"`
+	StageTimeoutSeconds yaml.Node                       `yaml:"stageTimeoutSeconds,omitempty"`
+	MaxSubtasks         yaml.Node                       `yaml:"maxSubtasks,omitempty"`
+	AuditTask           *resolved.AuditTaskExecution    `yaml:"auditTask,omitempty"`
+	Presentation        *workflowPresentationSource     `yaml:"presentation,omitempty"`
+	Parameters          *map[string]parameterSlotSource `yaml:"parameters"`
+	Inputs              *map[string]artifactSlotSource  `yaml:"inputs"`
+	Outputs             *map[string]artifactSlotSource  `yaml:"outputs"`
+	ExecutionConfig     *workflowExecutionConfigSource  `yaml:"executionConfig,omitempty"`
+	EntryStage          string                          `yaml:"entryStage"`
+	Stages              *map[string]stageSource         `yaml:"stages"`
 }
 
 type workflowPresentationSource struct {

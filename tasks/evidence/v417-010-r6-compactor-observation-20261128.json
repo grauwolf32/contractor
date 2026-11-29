@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "task": "V417-010",
+  "series": "R6",
+  "recordedAt": "2026-11-28T17:31:50.078831+00:00",
+  "phase": "compactor reasoning off/on complete; handoff and control comparisons still running",
+  "experimentId": "experiment-18ce6d4be2553888915a72802bab4743",
+  "nativeSummary": {
+    "counts": {
+      "compact-off": {
+        "expected": 15,
+        "eligible": 15,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 15,
+        "terminal": 15,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 14,
+        "scored": 15,
+        "qualityPassed": 11,
+        "executionSucceeded": 14,
+        "endToEndPassed": 11
+      },
+      "compact-on": {
+        "expected": 15,
+        "eligible": 15,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 15,
+        "terminal": 15,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 12,
+        "scored": 15,
+        "qualityPassed": 7,
+        "executionSucceeded": 12,
+        "endToEndPassed": 7
+      }
+    },
+    "quality": {
+      "compact-off": {
+        "executionSuccess": {
+          "numerator": 14,
+          "denominator": 15,
+          "value": 0.9333333333333333
+        },
+        "endToEndPass": {
+          "numerator": 11,
+          "denominator": 15,
+          "value": 0.7333333333333333
+        },
+        "conditionalQuality": {
+          "numerator": 11,
+          "denominator": 15,
+          "value": 0.7333333333333333
+        }
+      },
+      "compact-on": {
+        "executionSuccess": {
+          "numerator": 12,
+          "denominator": 15,
+          "value": 0.8
+        },
+        "endToEndPass": {
+          "numerator": 7,
+          "denominator": 15,
+          "value": 0.4666666666666667
+        },
+        "conditionalQuality": {
+          "numerator": 7,
+          "denominator": 15,
+          "value": 0.4666666666666667
+        }
+      }
+    },
+    "terminalPairs": 15,
+    "completeQualityPairs": 11,
+    "completeTokenPairs": 15,
+    "conclusion": "inconclusive"
+  },
+  "variants": {
+    "compact-off": {
+      "members": 15,
+      "states": {
+        "succeeded": 14,
+        "failed": 1
+      },
+      "passed": 11,
+      "usageKnown": 15,
+      "priceKnown": 15,
+      "usdKnown": "0.1573667872",
+      "tokensKnown": 843035,
+      "callsKnown": 131,
+      "toolCallsKnown": 123,
+      "failedChecks": {
+        "continuation": 3,
+        "openapi_valid": 1,
+        "execution": 1
+      },
+      "executionErrors": {
+        "worker_compaction_failed": 1
+      },
+      "traceRuns": 15,
+      "compactionApplied": 13,
+      "postCheckpointRuns": 12,
+      "observationUnavailable": 0,
+      "archiveCalls": 0,
+      "modelPhases": {
+        "main": {
+          "modelCalls": 92,
+          "inputTokens": 417055,
+          "outputTokens": 142645,
+          "totalTokens": 559700,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 745453
+        },
+        "compaction": {
+          "modelCalls": 25,
+          "inputTokens": 140573,
+          "outputTokens": 115144,
+          "totalTokens": 255717,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 623971
+        },
+        "finalization": {
+          "modelCalls": 14,
+          "inputTokens": 8878,
+          "outputTokens": 18740,
+          "totalTokens": 27618,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 119376
+        },
+        "summarization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "controlProjectionRuns": 0,
+      "questionActivatedRuns": 0,
+      "maxMaskedResponses": 0
+    },
+    "compact-on": {
+      "members": 15,
+      "states": {
+        "succeeded": 12,
+        "failed": 3
+      },
+      "passed": 7,
+      "usageKnown": 15,
+      "priceKnown": 15,
+      "usdKnown": "0.2882373108",
+      "tokensKnown": 1468674,
+      "callsKnown": 186,
+      "toolCallsKnown": 197,
+      "failedChecks": {
+        "continuation": 5,
+        "execution": 3
+      },
+      "executionErrors": {
+        "worker_compaction_failed": 2,
+        "worker_context_limit_exceeded": 1
+      },
+      "traceRuns": 15,
+      "compactionApplied": 13,
+      "postCheckpointRuns": 9,
+      "observationUnavailable": 0,
+      "archiveCalls": 0,
+      "modelPhases": {
+        "main": {
+          "modelCalls": 144,
+          "inputTokens": 691939,
+          "outputTokens": 202844,
+          "totalTokens": 894783,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 1090728
+        },
+        "compaction": {
+          "modelCalls": 30,
+          "inputTokens": 221772,
+          "outputTokens": 326489,
+          "totalTokens": 548261,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 1503941
+        },
+        "finalization": {
+          "modelCalls": 12,
+          "inputTokens": 7673,
+          "outputTokens": 17957,
+          "totalTokens": 25630,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 100618
+        },
+        "summarization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "controlProjectionRuns": 0,
+      "questionActivatedRuns": 0,
+      "maxMaskedResponses": 0
+    }
+  },
+  "observations": [
+    "Native operation.kind=context_compaction and later successful tool timestamps measure real continuation. Applied compaction and final quality remain distinct.",
+    "Known outcomes include three worker_compaction_failed and one worker_context_limit_exceeded; no sample replacements.",
+    "A rejected OpenAPI report uses apiKey in:path, a real validator violation. No causality claim that compaction introduced it."
+  ],
+  "recommendation": "Keep current production settings; this frozen three-case study does not support enabling includeReasoning by default. Native verdict remains authoritative.",
+  "frozenInputsOrAssessmentsChanged": false
+}

@@ -1,0 +1,443 @@
+{
+  "task": "V505-004",
+  "at": "2026-11-29T10:13:56.630529+00:00",
+  "expected": 24,
+  "nativeAcceptedAndSelected": 24,
+  "allActualInputHashesMatchReceipts": true,
+  "sourceExecutionUsageEvidenceUnchanged": true,
+  "nativeDeclaredOutputs": {},
+  "exactExportEvidence": 66,
+  "frozenExecutionScorerCommit": "0797f64ecbc42c2c7474b30c654cd06b25139913",
+  "frozenExecutionScorerSHA256": "sha256:0db625ce94181a6648c452d5e9cee6ba97e093d08c00ef909dbc0dcaec0546a7",
+  "collectionAmendment": {
+    "at": "2026-11-29T09:36:46.568078+00:00",
+    "sourceSHA256": "sha256:1a42b84fa08e6d25d279f98f29584deeab725e6b0cab1200f7af127dfda7a4d2",
+    "executionScorerBundleSHA256": "sha256:0db625ce94181a6648c452d5e9cee6ba97e093d08c00ef909dbc0dcaec0546a7",
+    "semanticCodeUnchanged": true,
+    "beforeSemanticLabels": true,
+    "change": "Result outputs={} per native case contract;all exact exports stay in evidence;new deterministic request key",
+    "draftsAndActualInputsRetained": true,
+    "same24RunsNoResubmission": true
+  },
+  "semanticLabelsFrozen": {
+    "at": "2026-11-29T10:04:30.541766+00:00",
+    "expected": 24,
+    "reviewed": 24,
+    "annotationOccurrences": 123,
+    "uniqueFacts": 67,
+    "decisionBankSHA256": "sha256:46f9df25a5351075053f6800b7f75d1f4ab8f8391975b9d246b6237ba91cad47",
+    "allDecisionsBeforeArmCostUnmask": true,
+    "reviewerKind": "agent",
+    "independentHumanRater": false,
+    "labels": [
+      {
+        "memberId": "0d4ef73bccce008f5263dcfe3a453649c8a88eb9d703b3e21081826cfbcf4270",
+        "sha256": "sha256:a17c42917916a549505c5ffb91046ba746fa869b022dd2b3f8ce43870df00a8c",
+        "labels": 7
+      },
+      {
+        "memberId": "3420b25837f1f3f85453aa1bbc5c5f0bea64f8c64619b99c3d21605437daa8cb",
+        "sha256": "sha256:d953536a43c8ad6b2f8d7b1a1a40d0850659ee3d8511d662b46aed645c69b47a",
+        "labels": 7
+      },
+      {
+        "memberId": "b261d23c575d2b1aefb245e8460127353d78d7ecccead460b46d71cc65385d81",
+        "sha256": "sha256:f5733364b24e5376b7c0a76cb40421a6af6c24a25c31c9304dbe8b6dc38c4ad8",
+        "labels": 6
+      },
+      {
+        "memberId": "0d419f64fe760053cb94ce3b9de73147f501f011a35e3d7272af2130f947f346",
+        "sha256": "sha256:515c4e01d816a101cfc4cc0714ad084e7364eb6979f90148635e897dd98252b5",
+        "labels": 5
+      },
+      {
+        "memberId": "5176d4cfc8de10496de84aab728a6c4154990f8f406ae064e05cb50c540d7ed0",
+        "sha256": "sha256:5be5e8d2237603c2d5478525142b5f8d5df5b2c15b5d27646c67f15457557154",
+        "labels": 6
+      },
+      {
+        "memberId": "5b6120dd8c627fcdba96428460a0f3dcd5be983144d5cbdcf480403374ac6cb7",
+        "sha256": "sha256:f76669382a0452c5796258466bd22939707da5b09869e930e9e9e6b85d7144f9",
+        "labels": 6
+      },
+      {
+        "memberId": "dea6d7092e62c3ac1e98329476ee9d8a02935c1aa9f7469c9f7d4b48c8ae9423",
+        "sha256": "sha256:0090e19bef744e037ed5b3a1ca116a1a841d6a5c15b4a02d287da90c50be9b64",
+        "labels": 5
+      },
+      {
+        "memberId": "8438f51c6832ddc0a66c945090490d68ba2d1776c6db39efefd9fdbd2faee030",
+        "sha256": "sha256:0f5cc9622eac1ca15620e7940ae0aca217e6276cca38ac8e18779f2290b5fb10",
+        "labels": 4
+      },
+      {
+        "memberId": "9fc770ba3041ee652d2b85d9b29a2e8af9ad4a58214dfaad174843cebadd08ad",
+        "sha256": "sha256:69f8de5100a01ad7171115ef5a522791546cd6e65144f2ed7148fba24280891f",
+        "labels": 5
+      },
+      {
+        "memberId": "8fbefd1c69885605e9b8ac6facca42df50c17693b97599c0d138b0edce7646da",
+        "sha256": "sha256:b2fe8599e4e167e9840f6206712ef9d48f5a4b0005fa54557ff90eac40745f97",
+        "labels": 0
+      },
+      {
+        "memberId": "391865bfd8361d7665dcdf68132a4f7b76308b0fa64ff98baaa4d592181b6239",
+        "sha256": "sha256:0f5cc9622eac1ca15620e7940ae0aca217e6276cca38ac8e18779f2290b5fb10",
+        "labels": 4
+      },
+      {
+        "memberId": "eab83fc53b98d78d55f51c48531c4464f8c45da90645dd17f744c9c040555008",
+        "sha256": "sha256:cfe6dc20cb9d4584c04db57af7af3e759ee887ee54890dbedf3c374521e04239",
+        "labels": 4
+      },
+      {
+        "memberId": "b4fa4cfbfe4a894c12ce96b6a1674dbdb1d4802ce74b8f515220853ef6c3f2e9",
+        "sha256": "sha256:cb2b8cb6aa4ce580c191a30296ad69b6f28c60e83e6460a3c4d2f985e3e1a090",
+        "labels": 6
+      },
+      {
+        "memberId": "987116529540bf10f27f0d76fbcd27de05d37c11e15236a42a35c6b7c9e58558",
+        "sha256": "sha256:29595b37a5b9ad3546c4dfebcdb152e880d4a818edb0c229667e82fe0387d891",
+        "labels": 4
+      },
+      {
+        "memberId": "7d8da7067e4288922b248e789f8b6a3c60d7e34980f1f89d539cf87d1de4f61c",
+        "sha256": "sha256:7cb3db8a82c39e1cd271c61db1e6ea7902d0bc9e2587d289a071d11f643007aa",
+        "labels": 5
+      },
+      {
+        "memberId": "f9350c4d57f500e7e3f37291b704b85940f0d2f95e2f71b9246c973d7458568b",
+        "sha256": "sha256:c59e4dca714d48cc66c1e9cd31bc2afbc7d4f8fc6926c4d3f45d4dc63d2b26d7",
+        "labels": 5
+      },
+      {
+        "memberId": "7393496ab08a69d94e6d742e69e549d7b0222c99001f01f21e4aa12077cfcc9d",
+        "sha256": "sha256:3f2b264fcaa771c130488e46a028112a3bb3dd056a55d429dd489f8c9e716bbf",
+        "labels": 0
+      },
+      {
+        "memberId": "ab2214ee369514c22c04cea6990625fb9b00d3e44b981b43392fed3d3555a863",
+        "sha256": "sha256:a4598af3a09740ac8cca6d12425ac68524e6e01c633f3287226309f08b9258aa",
+        "labels": 5
+      },
+      {
+        "memberId": "8ff73dd875ec8734811a6259452ce3ce5166e2ba89008ab69396eebeed039ce9",
+        "sha256": "sha256:7031746b0cae642200e83bd60a5bf24f01957c247059743a11f42a97d6b29e66",
+        "labels": 8
+      },
+      {
+        "memberId": "e748ccc4e3c57d54359812eddedc598c377ee405eecf304aa96e955125b2a8d4",
+        "sha256": "sha256:baaafcd6d2dea04eac5bbc96747943b77292e455687dff9898fb4337c38ef2b0",
+        "labels": 6
+      },
+      {
+        "memberId": "102cda7643942f59b118098c03fc574b3f30f52471edaea6932a277701cdf51a",
+        "sha256": "sha256:55867adfcf36ab0f3b6d6333ba32cab15541a1154e49f10eeb06bf7ee06f9e08",
+        "labels": 7
+      },
+      {
+        "memberId": "a5d61346f6c9cf8eef652657bfb4a1fcdcf56f9ead87f09908724a92ddf813c0",
+        "sha256": "sha256:be9a7551611725c75c3ce6039731b32dc44ac52a63677c5f8ea342c0ddf1e65c",
+        "labels": 3
+      },
+      {
+        "memberId": "0feb4b0fcdcba730687c3d6687eb623e7c921849989459168d64895fef524f4c",
+        "sha256": "sha256:3301baf519834573a55f6ac2b3e5cdcd448c3c43b8a6143f282bc570e663c91b",
+        "labels": 7
+      },
+      {
+        "memberId": "fc4025802f26f907847a4b752306cd7ae631add1e6fec36c8c4e26694203d113",
+        "sha256": "sha256:fac46e19e1b2c10f8a148cdafb411319934af3d217438be9d776da49b469f369",
+        "labels": 8
+      }
+    ]
+  },
+  "members": [
+    {
+      "memberId": "e748ccc4e3c57d54359812eddedc598c377ee405eecf304aa96e955125b2a8d4",
+      "resultSHA256": "sha256:dae2c5c8c2b4c08418bf8d3a0b9157da0995bc528d8462ba5c9847a121ff8d89",
+      "assessmentSHA256": "sha256:c717f7a0ffe04216ca16c234332bcc284739d31c9a519ff78f6723c96e9d4de9",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "987116529540bf10f27f0d76fbcd27de05d37c11e15236a42a35c6b7c9e58558",
+      "resultSHA256": "sha256:27ffe7fbb6b588f72d6918ec4fbb33de763a4202e7597ec502bc2a276bdff38c",
+      "assessmentSHA256": "sha256:e952dd4b40203d4f6e38a981756ee0716d76a7e6fbfe8af9a05d2a2e16471ddf",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "391865bfd8361d7665dcdf68132a4f7b76308b0fa64ff98baaa4d592181b6239",
+      "resultSHA256": "sha256:7193cdf102418873b2d0e84facb1adf0a942da3c433a20987463953048a07324",
+      "assessmentSHA256": "sha256:402a315b12dcb8baa56fe6bceb6ec48e036599cebf142892e7516be90efa1105",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "a5d61346f6c9cf8eef652657bfb4a1fcdcf56f9ead87f09908724a92ddf813c0",
+      "resultSHA256": "sha256:b492984b7dd3af023b7a90d480d787083f9ad8670549d931bf685e9969d4e6bc",
+      "assessmentSHA256": "sha256:9ca43a145c1ea3cfe37f709a50b29fd9909e7a4bf7f433835c133d5c078246a6",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "5176d4cfc8de10496de84aab728a6c4154990f8f406ae064e05cb50c540d7ed0",
+      "resultSHA256": "sha256:3cea8fc6518887c75eb2b56349b1e1382900307d8322d9c539df408ca03f45ae",
+      "assessmentSHA256": "sha256:346f1eda6328e48431006ef28f64efb5b5e41b8613d7631ad9920e8c0d0f5f0b",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "102cda7643942f59b118098c03fc574b3f30f52471edaea6932a277701cdf51a",
+      "resultSHA256": "sha256:344ddd26a7ff31904fd147f997e1c45bdfe2319d21c2340df05f0aa8b08ddf25",
+      "assessmentSHA256": "sha256:9f4f95a7f41f6c459e8e63558a5a41c33772b3def2b414f81ed5a1ebf67a7fe9",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "fc4025802f26f907847a4b752306cd7ae631add1e6fec36c8c4e26694203d113",
+      "resultSHA256": "sha256:259d31fc970f657c02fe6ac349044abcb2bc75489f91afdfb93b57cd89776ada",
+      "assessmentSHA256": "sha256:d9af25a75e7d85d013e38e4dc7df46d88de8f2c7cad860e0885398f3d46a376b",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "0d4ef73bccce008f5263dcfe3a453649c8a88eb9d703b3e21081826cfbcf4270",
+      "resultSHA256": "sha256:b5aa9975df8a10e6b515b38254f308c44b1bb48a0027a2455e58f3f8403fc5e1",
+      "assessmentSHA256": "sha256:bef3be6ac7061c6447d0b4335d3b8faf375530018dabe20f0da3469444776aaf",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "3420b25837f1f3f85453aa1bbc5c5f0bea64f8c64619b99c3d21605437daa8cb",
+      "resultSHA256": "sha256:ca1aeb0884d3b5c1743125c8e4cff49de966d62b4e349f4843b335ecc35d022c",
+      "assessmentSHA256": "sha256:d717e3bf9af70351800ea7b4079945ccbfac0f04274206c2a5e617d5eee06dd7",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "7d8da7067e4288922b248e789f8b6a3c60d7e34980f1f89d539cf87d1de4f61c",
+      "resultSHA256": "sha256:8195b2d66c74239d58021e9a16e478b678e9d4c4a15eff1be67bd7ee4a1be057",
+      "assessmentSHA256": "sha256:f1f6247206e6fba26b5f5ce6943389d60e1a38e556b07091e4acc8a2666f113a",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "dea6d7092e62c3ac1e98329476ee9d8a02935c1aa9f7469c9f7d4b48c8ae9423",
+      "resultSHA256": "sha256:b5e07d947f2561cd0f970d00aa018fe43f00740d565dab7ad94bfdd2244542be",
+      "assessmentSHA256": "sha256:0e7f63383be63d104fc478836bf8b8b4989607658c590691244413be8ab23b20",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "8fbefd1c69885605e9b8ac6facca42df50c17693b97599c0d138b0edce7646da",
+      "resultSHA256": "sha256:a292f20b829c37980160c185bed80aed53e38c871f393196e1b209bca8337452",
+      "assessmentSHA256": "sha256:b8e11b75c13e16f15420b05c497a35a41bc7185dc813b30ee00eadc9bd1cd8b9",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [],
+      "evidence": 0
+    },
+    {
+      "memberId": "ab2214ee369514c22c04cea6990625fb9b00d3e44b981b43392fed3d3555a863",
+      "resultSHA256": "sha256:deea4dfa1478d7579acc96e783187ae6d7279b1ac44fc387c35fa9f0d2a9814f",
+      "assessmentSHA256": "sha256:9d758275c2d79031f50246d14dd4b76e3093d02145de85da9ab7e515d9f2e1e1",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "b4fa4cfbfe4a894c12ce96b6a1674dbdb1d4802ce74b8f515220853ef6c3f2e9",
+      "resultSHA256": "sha256:e7fad5b7187a0859f5d821f63b7804e3bb4ee87551bd5cd7785084b86a82b262",
+      "assessmentSHA256": "sha256:41628cee9f48c7858ec5708ac28bdaec2a26ced077336f619d2db00cdae78d76",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "b261d23c575d2b1aefb245e8460127353d78d7ecccead460b46d71cc65385d81",
+      "resultSHA256": "sha256:1ad88eeacab30a552bad4c509ab6465f861d5af9792c18fe0ffcb16c6ec8417f",
+      "assessmentSHA256": "sha256:877f689e0ffa2bd836e731f7188600cc2a7badb7dfe4ae2119b7221f9fa51a14",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "0feb4b0fcdcba730687c3d6687eb623e7c921849989459168d64895fef524f4c",
+      "resultSHA256": "sha256:152ca9796cfef0c08a5d54a12904679628862bc5b96263ec6e6435a8f8ad19f5",
+      "assessmentSHA256": "sha256:d96a30adcf56ee53d6f070535b90f57656293eba05796ca6eca8fe11067e2b7c",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "f9350c4d57f500e7e3f37291b704b85940f0d2f95e2f71b9246c973d7458568b",
+      "resultSHA256": "sha256:ddc289b0c6295b49d0ae3a4618dcf71680f4130b970ea645360ab4d3d8a06c22",
+      "assessmentSHA256": "sha256:0eb95e367e60d0530d01789d40d13bb8ec2144838cae90f5dc89c2028738d8d5",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "7393496ab08a69d94e6d742e69e549d7b0222c99001f01f21e4aa12077cfcc9d",
+      "resultSHA256": "sha256:1281bd2a77723fc231ba88e76c5dfc5cbab26980dc1aad84eecd6a4ee53bfc6e",
+      "assessmentSHA256": "sha256:001e3dc297feda20a4913a34734080d9650a7b062fb6b3923118a225a87b3a9e",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [],
+      "evidence": 0
+    },
+    {
+      "memberId": "eab83fc53b98d78d55f51c48531c4464f8c45da90645dd17f744c9c040555008",
+      "resultSHA256": "sha256:41f34c25e355ed920c63654b6ff802dc3730ff75bfee949414e16479de4af058",
+      "assessmentSHA256": "sha256:de675464037074f71b4d06b63d0c78f0e6785a56b61e15c5e4c5900d5e23c0d4",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "9fc770ba3041ee652d2b85d9b29a2e8af9ad4a58214dfaad174843cebadd08ad",
+      "resultSHA256": "sha256:0187bee2f999fa55d3dae7ac13af54880e500df4b5f238bb79db2e0a1b617233",
+      "assessmentSHA256": "sha256:ce2ef7106a4e7bf33cbad0c006d76a1e8e3b94678366c8e145c00fc9d1d3a0ab",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "0d419f64fe760053cb94ce3b9de73147f501f011a35e3d7272af2130f947f346",
+      "resultSHA256": "sha256:cbbfaaa351b6a5faebc5cb950adaca529743a505eded0188001b1633900873ce",
+      "assessmentSHA256": "sha256:578c96f65a900395b2939115eae95708e4c2b1fd94e33ae14154a76a596f05a4",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "8438f51c6832ddc0a66c945090490d68ba2d1776c6db39efefd9fdbd2faee030",
+      "resultSHA256": "sha256:e18e0e839ce9eb3b394a774be369902f07d95a617c366a6b412a48d163143c5d",
+      "assessmentSHA256": "sha256:01a08b15f41e34fe2fb55a749d95074e38767adfd2afa7ac0cf192459b08392e",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "5b6120dd8c627fcdba96428460a0f3dcd5be983144d5cbdcf480403374ac6cb7",
+      "resultSHA256": "sha256:235d1e49c5f9dd262460ed57ed4b4333ffecf89d5f1650736df7d22e0394f56c",
+      "assessmentSHA256": "sha256:882c15672f9176eaa446146f6b66d3a5b1ad6519d468d26c726de37e856bdca7",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    },
+    {
+      "memberId": "8ff73dd875ec8734811a6259452ce3ce5166e2ba89008ab69396eebeed039ce9",
+      "resultSHA256": "sha256:8cae166b8fc74d11c80d1ca72839009dd3db0ad779ca53aaa33f965039b3907b",
+      "assessmentSHA256": "sha256:f38389a49c9bb8db85d801146400c179e2848d3646a1f5d4b8afe7e39e35a9ec",
+      "exactInputHashVerified": true,
+      "originalOutputRoles": [
+        "taint_report",
+        "workspace_state",
+        "workspace_diff"
+      ],
+      "evidence": 3
+    }
+  ],
+  "permanentFix": "Future live.py collector directly submits outputs={} and exact export evidence;no compatibility dispatch or adapter is retained in executable repository code. Existing R10 records remain immutable.",
+  "checks": {
+    "offline": "16passed,including real parser/overlay/diff through complete collector and captured native ResultInput",
+    "projection": "3pre-label finite amendment checks passed;unbacked/unrecognized exports rejected",
+    "native": "24exact source/usage/execution/evidence records authorized by existing demo Server"
+  }
+}

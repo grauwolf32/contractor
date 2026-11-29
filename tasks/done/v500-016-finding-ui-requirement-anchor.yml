@@ -1,0 +1,38 @@
+schema_version: '1.0'
+id: V500-016
+title: Keep the new Finding validation requirement anchor unique
+milestone: ui-consolidation-2026-10
+epic: ui
+kind: chore
+introduced_by: V497-003
+priority: P1
+status: completed
+depends_on: []
+languages: [markdown, yaml]
+goal: Current-main Finding validation guidance has a unique requirement ID without renumbering the established material-preview contract.
+context:
+  authority: Necessary narrow spec-gate prerequisite during the user's explicit current-main refresh on2026-11-28.
+  finding: docs/spec/ui/ui.md:1931 reuses UI-R248 already owned by code material preview at1763; check_spec rejects current main92e15b916. The new V497-003 reference also points at the duplicated anchor.
+  boundary: Assign the newly added Finding requirement the next free ID UI-R250 and repoint only its new task reference. Preserve established UI-R248 and UI-R249, code, UI behavior and V497-003 work/status.
+  specification: docs/spec/conventions.md
+scope:
+  in:
+    - Unique anchor for the new Finding requirement and its caller reference.
+    - Spec and full lint verification on the merged research tree.
+  out:
+    - Implementing or closing V497-003 and production behavior changes.
+acceptance_criteria:
+  - id: A1
+    text: All requirement definitions are unique, the material-preview UI-R248 contract remains unchanged and the new Finding launch reference resolves to UI-R250.
+  - id: A2
+    text: check_spec and make lint pass with current main merged; V497-003 remains in_progress with its other scope unchanged.
+tests:
+  - command: python3 scripts/check_spec.py
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]
+
+progress:
+  accepted_verification: "check_spec verifies52 owning documents; stable full lint passes. Only newly added Finding requirement/reference nowUI-R250. Existing UI-R248/UI-R249 and V497-003 in_progress status preserved."
+
+implementation_commit: eb44977dc86181f135fffbb11243e6cc57e0b25d

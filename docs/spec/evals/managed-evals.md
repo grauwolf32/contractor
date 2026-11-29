@@ -592,9 +592,17 @@ already enter normal-loop counters; phase and monetary breakdowns are views,
 never additional charges. The same separate summarizer totals enter bounded
 known-token admission lower bounds for Runs and all owned Audit children, with
 the existing overflow saturation. Runtime termination and its normal-loop hard
-budget are unchanged. This intentional collection change uses output normalizer
-version 4 with a new pinned implementation digest (EVF-R53, EVF-R58). Existing
-result history is retained under the ordinary revision/selection rules (EVM-R82).
+budget are unchanged. Direct phase `tokenUsageUnavailable` flags also mark all
+three token measures incomplete: numeric known subtotals remain partial, while
+unknown-only usage is unavailable. Phase counters are never added again. This
+includes in-flight calls and provider responses missing any canonical token
+component, independently of the last settled WorkerBudget snapshot. Separate
+summarizer coverage follows the same conservative token-bundle rule. This
+intentional collection change uses output normalizer version 5 with a new pinned
+implementation digest (EVF-R53, EVF-R58); version 4 added separate summarizer
+usage. Existing selected result history is retained under ordinary revision and
+selection rules (EVM-R82); recollection may create a new revision but never
+silently replaces a selection.
 
 **EVM-R76.** For an Audit, all owned child executions are resolved through
 authoritative common execution/Task associations, including supporting work

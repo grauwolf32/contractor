@@ -3,7 +3,8 @@ package reporting
 import "github.com/grauwolf32/contractor/internal/contracts"
 
 // WorkerModelUsage contains known usage sums. A nonzero unavailable count
-// makes complete token usage unavailable, including while a call is in flight.
+// marks all three token counters incomplete when any component is missing,
+// including while a call is in flight. Known numeric subtotals are retained.
 type WorkerModelUsage struct {
 	ModelCalls            uint64  `json:"modelCalls" strictjson:"required"`
 	InputTokens           uint64  `json:"inputTokens" strictjson:"required"`

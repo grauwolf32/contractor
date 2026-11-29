@@ -1,0 +1,232 @@
+{
+  "command": "make test-e2e",
+  "exitCode": 2,
+  "reason": "Go package overall75m deadline, last normal summary root elapsed2m13s/subcase1s; zero assertion/root failures observed",
+  "completedRootPasses": [
+    "TestAgentSkillsMVPProcesses",
+    "TestArtifactHistoryAcrossProductionProcesses",
+    "TestArtifactImagesAcrossProcesses",
+    "TestAuditBasicExactHandoffAcrossProductionProcesses",
+    "TestAuditProgramCatalogReplacementRestartsServer",
+    "TestAuditCommonObservationProfilesAcrossProductionProcesses",
+    "TestAuditCommonPrepared256PauseRestartAndCancelAcrossProcesses",
+    "TestAuditCompactionPreservesTrustedCompletionAcrossProcesses",
+    "TestAuditCompactionLeaseLossAcrossProcesses",
+    "TestAuditHypothesisContinuationAcrossProductionProcesses",
+    "TestAuditFixedHypothesesAcrossProductionProcesses",
+    "TestAuditIncrementalEvidenceAcrossProcesses",
+    "TestAuditPartialJudgmentsAcrossProcesses",
+    "TestAuditWorkspaceAcrossProductionProcesses",
+    "TestHeterogeneousRuntimeCapabilityPlacement",
+    "TestCodeAnalysisAcrossHeterogeneousRuntimeProcesses",
+    "TestDiscoveryFactsAcrossProcesses",
+    "TestLocalGoToPythonArtifactCopy",
+    "TestEngagementHTTPBoundsAcrossProcesses",
+    "TestEngagementHTTPSelectedEvidenceAcrossProcesses",
+    "TestEngagementHTTPFindingReusesSelectedEvidenceAcrossProcesses",
+    "TestEngagementHTTPLifecycleAcrossProcesses",
+    "TestEngagementHTTPRouteMatrixAcrossProcesses",
+    "TestEngagementIdentityLifecycleAcrossProcesses",
+    "TestEngagementIdentitySessionsAcrossProcesses",
+    "TestEngagementOrdinaryRunAcrossProcesses",
+    "TestEvalFindingProjectNavigationAcrossProcesses",
+    "TestFactExtractionAuditEvalAcrossProcesses",
+    "TestFactExtractionAcrossProcesses",
+    "TestArtifactFilePublicationAcrossProcesses",
+    "TestFindingHTTPRetestAfterFixAcrossProcesses",
+    "TestFindingTargetValidationAcrossProcesses",
+    "TestFindingValidationUncertainAndCancelledAcrossProcesses",
+    "TestFindingsReaderBoundariesAcrossProcesses",
+    "TestFindingLocationsAcrossProcesses",
+    "TestFindingsProducerAndReaderAcrossProcesses",
+    "TestFindingsCollectionsRetainOrdinaryAndAuditReceipts",
+    "TestGatewayRecoveryKeepsThreeQueuedRunsAcrossProcesses",
+    "TestGatewayRecoveryCancellationAndPermanentErrorAcrossProcesses",
+    "TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses",
+    "TestProjectSitemapHTTPCollectionAcrossProductionProcesses",
+    "TestWorkflowMaterialSetsAcrossProductionProcesses",
+    "TestMemorySnapshotAcrossProcesses",
+    "TestNucleiWebWithDeterministicScannerAcrossProcesses",
+    "TestOpenAPIPreparedWorkServerOperation",
+    "TestProcessDatabaseIsolation",
+    "TestIndependentFindingsServersAcrossProcesses",
+    "TestProductionMemoryTemplatesAcrossProcesses",
+    "TestProjectFactsAcrossProcesses",
+    "TestProjectFindingsReaderAcrossProcesses",
+    "TestProjectDocumentResponseRecoveryAcrossProcesses",
+    "TestProjectDocumentOutputLimitRecoveryAcrossProcesses",
+    "TestProjectSitemapReportImportsAcrossProductionProcesses",
+    "TestProjectSitemapServerOperationsAcrossProductionProcesses",
+    "TestProjectSitemapToolsAcrossProductionProcesses",
+    "TestProjectWorkspaceLifecycleAcrossProductionProcesses",
+    "TestRoutingAndEscalationProductionBoundaries",
+    "TestRunMetadataLabelsAcrossProcesses",
+    "TestRuntimeAdapterSelectionAllowsAdditionalCapabilities",
+    "TestRuntimeGuidanceAcrossProductionProcesses",
+    "TestLabelDrivenRuntimeConfigurationAcrossProcesses",
+    "TestRuntimePlacementScannerFixture",
+    "TestRuntimePlacementAcrossProductionProcesses",
+    "TestRuntimeAllocationSlotsAcrossProductionProcesses",
+    "TestRuntimeManagedArtifactWritesAcrossProcesses",
+    "TestRuntimeManagedSitemapEditsAcrossProcesses",
+    "TestRuntimeManagedMaterialVersionsAcrossProcesses",
+    "TestSchedulerConcurrencyAcrossProductionProcesses",
+    "TestMemoryMVPProcesses",
+    "TestTaintAnnotationsAcrossRealRuntimeProcess",
+    "TestTraceFindingCoordinatesAcrossProcesses",
+    "TestWorkerCompactionContinuesIsolatedWorker",
+    "TestWorkerSessionModesAcrossProductionProcesses"
+  ],
+  "incompleteRoots": [
+    "TestWorkerSummarizerProductionBoundaries"
+  ],
+  "rootCount": 74,
+  "skippedRootCount": 0,
+  "reportSha256": "sha256:af3611866fd29ba1ccc24c78c27337cfe1cc15b18c2b387d5e9548cea29b6054",
+  "logSha256": "sha256:8bb01293d8aa2a3c7db539e12f0fa8645bcc0d48ed90f9b2760611942ef55713",
+  "ownedGroupCleanup": "release wrapper reported owned group left alive and joined it; verify no surviving test process before DB cleanup",
+  "coverageIsFullPass": false,
+  "remainingRootVerification": {
+    "command": "go test -json -tags=e2e -count=1 -timeout=14m ./tests/e2e -run '^TestWorkerSummarizerProductionBoundaries$'",
+    "status": "passed",
+    "elapsedSeconds": 204.37,
+    "skips": 0,
+    "reportSha256": "sha256:2cba59411d81d9f4b4a01dae1c4ffe1d8cd0fd9e14d1224a9b5cb8a988a03470"
+  },
+  "allRequiredRootsCoveredAcrossInvocations": 74,
+  "monolithicCommandPassed": false,
+  "note": "73root passes before package75m timer plus final exact root204.37s pass separately; no monolithic green or release-verify claim.",
+  "ownedInterruptedProcessDatabaseCleanup": {
+    "database": "contractor_process_29e32b76b447233f",
+    "oid": 10561243,
+    "migrationStartedAt": "2026-11-28T20:31:21.371726Z",
+    "matchingInterruptedRoot": "TestWorkerSummarizerProductionBoundaries",
+    "rootStartedAt": "2026-11-28T20:31:21.226234Z",
+    "rows": [
+      {
+        "runId": "run_df84919e0b96ffcaad41b5d574f2b9df",
+        "workflow": "worker-summarizer",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "failed",
+        "mode": "cumulative",
+        "createdAt": "2026-11-28T23:31:23.344183+03:00"
+      },
+      {
+        "runId": "run_e0e0d4285579f3151530ee352a0731f1",
+        "workflow": "worker-summarizer-context",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "failed",
+        "mode": "context-window",
+        "createdAt": "2026-11-28T23:31:43.423803+03:00"
+      },
+      {
+        "runId": "run_cfd90320e89401e8e5c9ac33e243a1fa",
+        "workflow": "worker-summarizer",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "succeeded",
+        "mode": "normal-final",
+        "createdAt": "2026-11-28T23:31:53.416566+03:00"
+      },
+      {
+        "runId": "run_0818331e953152d23338b4e812da0fdc",
+        "workflow": "worker-summarizer",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "succeeded",
+        "mode": "missing-usage",
+        "createdAt": "2026-11-28T23:32:03.408965+03:00"
+      },
+      {
+        "runId": "run_1816a52f52c3c9c7330d38513cf00193",
+        "workflow": "worker-summarizer-disabled",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "succeeded",
+        "mode": "disabled",
+        "createdAt": "2026-11-28T23:32:13.390868+03:00"
+      },
+      {
+        "runId": "run_72d98dd71e089438fcf3689c3c22fbec",
+        "workflow": "worker-summarizer-reasoning",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "failed",
+        "mode": "reasoning-on",
+        "createdAt": "2026-11-28T23:32:23.394263+03:00"
+      },
+      {
+        "runId": "run_f77200cb7aa9f4f1d4fe6ed54f1a1611",
+        "workflow": "worker-summarizer",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "failed",
+        "mode": "reasoning-off",
+        "createdAt": "2026-11-28T23:32:33.393748+03:00"
+      },
+      {
+        "runId": "run_4916aaada10f383dbc3f8c7dda47cd46",
+        "workflow": "worker-summarizer-reasoning",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "failed",
+        "mode": "reasoning-absent",
+        "createdAt": "2026-11-28T23:32:43.37762+03:00"
+      },
+      {
+        "runId": "run_af873979d8c2c19c697022f12b81b3e8",
+        "workflow": "worker-summarizer",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "failed",
+        "mode": "invalid-summary",
+        "createdAt": "2026-11-28T23:32:53.37676+03:00"
+      },
+      {
+        "runId": "run_607f41a15c6b58ea7283496815a9b6c6",
+        "workflow": "worker-summarizer",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "failed",
+        "mode": "provider-timeout",
+        "createdAt": "2026-11-28T23:33:03.372734+03:00"
+      },
+      {
+        "runId": "run_c6ef3ec86f12fd9ae2fff463e0ff5921",
+        "workflow": "worker-summarizer",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "failed",
+        "mode": "empty-summary",
+        "createdAt": "2026-11-28T23:33:13.397961+03:00"
+      },
+      {
+        "runId": "run_8b9698c4773bc5932604c7f8ec47ed43",
+        "workflow": "worker-summarizer",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "failed",
+        "mode": "thought-summary",
+        "createdAt": "2026-11-28T23:33:23.417138+03:00"
+      },
+      {
+        "runId": "run_dc9510925eaa75dd5d2d12eec66ad97a",
+        "workflow": "worker-summarizer",
+        "ownerId": "summarizer-e2e-user-65d7731ed071fddf",
+        "state": "failed",
+        "mode": "limited-summary",
+        "createdAt": "2026-11-28T23:33:33.408602+03:00"
+      }
+    ],
+    "cleanup": {
+      "dropped": true,
+      "at": "2026-11-28T20:43:00.186450+00:00",
+      "sessionsBeforeDrop": 0,
+      "ownedProcessGroupGone": true,
+      "matchedOwnInterruptedRootByMigrationAndRunTimestamps": true
+    }
+  },
+  "ownedInterruptedTempDirCleanup": {
+    "owner": "summarizer-e2e-user-65d7731ed071fddf",
+    "matches": [
+      "/private/tmp/TestWorkerSummarizerProductionBoundaries3883639787"
+    ],
+    "cleanup": {
+      "removed": true,
+      "files": 74,
+      "bytes": 42376,
+      "at": "2026-11-28T20:43:22.390622+00:00",
+      "ownedProcessGroupGone": true
+    }
+  }
+}

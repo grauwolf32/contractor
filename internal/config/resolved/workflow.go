@@ -127,6 +127,9 @@ func ValidateStageWorkspace(
 // It is exported so the Scheduler can distrust and revalidate a durable JSON
 // snapshot without consulting the mutable configuration directory.
 func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
+	if err := workflow.StageTimeoutSeconds.Validate(); err != nil {
+		return err
+	}
 	if err := workflow.MaxSubtasks.Validate(); err != nil {
 		return err
 	}
@@ -148,6 +151,9 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 	sort.Strings(names)
 	for _, name := range names {
 		stage := workflow.Stages[name]
+		if stage.StageTimeoutSeconds != workflow.StageTimeoutSeconds {
+			return fmt.Errorf("Stage %q stageTimeoutSeconds differs from its Workflow selection", name)
+		}
 		if stage.MaxSubtasks != workflow.MaxSubtasks {
 			return fmt.Errorf("Stage %q maxSubtasks differs from its Workflow selection", name)
 		}

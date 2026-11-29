@@ -80,13 +80,14 @@ type allocationPageResponse struct {
 }
 
 type workflowSummaryResponse struct {
-	MaxSubtasks  contracts.PlannerSubtaskLimit     `json:"maxSubtasks,omitempty"`
-	Ref          resolved.WorkflowRef              `json:"ref"`
-	Presentation *resolved.WorkflowPresentation    `json:"presentation,omitempty"`
-	EntryStage   string                            `json:"entryStage"`
-	Parameters   map[string]resolved.ParameterSlot `json:"parameters"`
-	Inputs       map[string]resolved.ArtifactSlot  `json:"inputs"`
-	Outputs      map[string]resolved.ArtifactSlot  `json:"outputs"`
+	StageTimeoutSeconds resolved.StageTimeoutSeconds      `json:"stageTimeoutSeconds,omitempty"`
+	MaxSubtasks         contracts.PlannerSubtaskLimit     `json:"maxSubtasks,omitempty"`
+	Ref                 resolved.WorkflowRef              `json:"ref"`
+	Presentation        *resolved.WorkflowPresentation    `json:"presentation,omitempty"`
+	EntryStage          string                            `json:"entryStage"`
+	Parameters          map[string]resolved.ParameterSlot `json:"parameters"`
+	Inputs              map[string]resolved.ArtifactSlot  `json:"inputs"`
+	Outputs             map[string]resolved.ArtifactSlot  `json:"outputs"`
 }
 
 type workflowResourceResponse struct {
@@ -165,10 +166,11 @@ func newWorkflowContextManagementResponse(value contracts.WorkerContextManagemen
 }
 
 type workflowStageResponse struct {
-	Objective    string                          `json:"objective"`
-	Instructions instructionsRefResponse         `json:"instructions,omitzero"`
-	Operation    *resolved.ServerOperationConfig `json:"operation,omitempty"`
-	Planner      resolved.PlannerRef             `json:"planner,omitzero"`
+	StageTimeoutSeconds resolved.StageTimeoutSeconds    `json:"stageTimeoutSeconds,omitempty"`
+	Objective           string                          `json:"objective"`
+	Instructions        instructionsRefResponse         `json:"instructions,omitzero"`
+	Operation           *resolved.ServerOperationConfig `json:"operation,omitempty"`
+	Planner             resolved.PlannerRef             `json:"planner,omitzero"`
 	// PlannerContextManagement is present for every Planner Stage.
 	PlannerContextManagement *plannerContextManagementResponse       `json:"plannerContextManagement,omitempty"`
 	Session                  contracts.WorkerSessionMode             `json:"session"`

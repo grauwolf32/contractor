@@ -64,3 +64,14 @@ def test_valid_usage_is_bounded_to_wire_counter_capacity() -> None:
     assert projected.total_tokens == MAX_TOKEN_COUNT
     assert projected.cached_input_tokens == 2
     assert projected.total_unavailable is False
+
+
+@pytest.mark.parametrize(
+    "missing", ["prompt_token_count", "candidates_token_count", "total_token_count"]
+)
+def test_partial_token_vector_keeps_known_counters_but_not_complete_bundle(missing) -> None:
+    usage = dict(prompt_token_count=8, candidates_token_count=5, total_token_count=13)
+    usage[missing] = None
+    projected = project_token_usage(SimpleNamespace(**usage))
+    assert projected.token_bundle_unavailable
+    assert projected.total_unavailable == (missing == "total_token_count")

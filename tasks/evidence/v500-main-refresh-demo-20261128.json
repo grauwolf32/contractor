@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "context-demo-refresh/v1",
+  "integratedMain": "92e15b91649b8bdbff9eea52ffae6ea596000e23",
+  "serverSourceCommit": "eb44977dc86181f135fffbb11243e6cc57e0b25d",
+  "runtimeSourceCommit": "9d1d3443a922b4309fecc7f3b58ad9245298a17c",
+  "runtimeWireAndControlBytesIdentical": true,
+  "uiVersion": "0.11.51",
+  "appliedMigrations": [
+    {
+      "version": 1,
+      "name": "000001_baseline.sql",
+      "checksum": "00efdcd2e53c24e56db52ee3e4c4ff2136b0e29579ae766629634f98cb4e95af",
+      "applied_at": "2026-11-23T14:41:53.480242+00:00"
+    },
+    {
+      "version": 2,
+      "name": "000002_finding_check_completion.sql",
+      "checksum": "9ce241f8316988378ab84f4a982a58073d2cbd5d040d43ad1e4c32ca3bf1cff0",
+      "applied_at": "2026-11-28T16:52:05.978014+00:00"
+    },
+    {
+      "version": 3,
+      "name": "000003_finding_http_exchanges.sql",
+      "checksum": "167ff8d290f301bfd09ddea0faa4615abdc561379c56e9193c93db78b42eab65",
+      "applied_at": "2026-11-28T16:52:06.529673+00:00"
+    },
+    {
+      "version": 4,
+      "name": "000004_audit_report_progress.sql",
+      "checksum": "edb1cdfbfd21b903aaf807ec589c20dfd86d7c9839cfbbec4b3ed8c182b884eb",
+      "applied_at": "2026-11-28T19:53:03.704725+00:00"
+    }
+  ],
+  "appliedThisUpgrade": [
+    4
+  ],
+  "oldBusinessTablesVerified": 60,
+  "oldColumnsAndCountsPreserved": true,
+  "sequencesPreserved": true,
+  "r6SelectedResultsAndExecutionsUnchanged": 120,
+  "backup": {
+    "status": "rehearsed",
+    "scratchCleanup": {
+      "dropped": true,
+      "verifiedOID": 10471592,
+      "sessionsBeforeDrop": 0,
+      "at": "2026-11-28T20:03:18.114087+00:00",
+      "recoverableBackupPreserved": true
+    },
+    "rehearsal": {
+      "appliedThisRehearsal": [
+        4
+      ],
+      "appliedVersions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "ledger": [
+        {
+          "applied_at": "2026-11-23T14:41:53.480242+00:00",
+          "checksum": "00efdcd2e53c24e56db52ee3e4c4ff2136b0e29579ae766629634f98cb4e95af",
+          "name": "000001_baseline.sql",
+          "version": 1
+        },
+        {
+          "applied_at": "2026-11-28T16:52:05.978014+00:00",
+          "checksum": "9ce241f8316988378ab84f4a982a58073d2cbd5d040d43ad1e4c32ca3bf1cff0",
+          "name": "000002_finding_check_completion.sql",
+          "version": 2
+        },
+        {
+          "applied_at": "2026-11-28T16:52:06.529673+00:00",
+          "checksum": "167ff8d290f301bfd09ddea0faa4615abdc561379c56e9193c93db78b42eab65",
+          "name": "000003_finding_http_exchanges.sql",
+          "version": 3
+        },
+        {
+          "applied_at": "2026-11-28T19:50:45.543774+00:00",
+          "checksum": "edb1cdfbfd21b903aaf807ec589c20dfd86d7c9839cfbbec4b3ed8c182b884eb",
+          "name": "000004_audit_report_progress.sql",
+          "version": 4
+        }
+      ],
+      "modelSelectionUnchangedByThisHelper": true,
+      "oldBusinessColumnsAndCounts": "equal",
+      "progressColumnAndTrigger": {
+        "columns": 1,
+        "nonNull": 0,
+        "trigger": 1
+      },
+      "scratchRetained": true,
+      "sequences": "equal",
+      "sourceDemoUnchanged": true,
+      "verifiedAt": "2026-11-28T19:50:55.368019+00:00"
+    },
+    "manifestSha256": "sha256:e0ec41cba58178ee541961f4817e5599362e30887534f1a97eba7dc7f812f1c1"
+  },
+  "sameExistingDemo": true,
+  "modelSelectionChanged": false
+}

@@ -41,6 +41,10 @@ func TestPostgresSchedulerRunsPassthroughAndPublishesFrozenOutput(t *testing.T) 
 	testPostgresSchedulerPublication(t, schedulerPublicationScenario{})
 }
 
+func TestPostgresSchedulerPinsWorkflowStageTimeoutAcrossResume(t *testing.T) {
+	testPostgresSchedulerPublication(t, schedulerPublicationScenario{resume: true, stageTimeout: 3600})
+}
+
 func TestPostgresSchedulerContinuesManuallyResumedFailedStage(t *testing.T) {
 	testPostgresSchedulerPublication(t, schedulerPublicationScenario{resume: true})
 }
@@ -71,7 +75,8 @@ func TestPostgresSchedulerBoundsTerminalCommitReplaysAfterTransientPublicationFa
 }
 
 type schedulerPublicationScenario struct {
-	resume bool
+	stageTimeout resolved.StageTimeoutSeconds
+	resume       bool
 	// publicationFaults are SQLSTATEs raised, in order, by the first Project
 	// output publication attempts.
 	publicationFaults []string
@@ -119,6 +124,11 @@ func testPostgresSchedulerPublication(t *testing.T, scenario schedulerPublicatio
 	defer cancel()
 	pool := isolatedSchedulerPool(t, ctx)
 	workflow := loadSchedulerWorkflow(t)
+	workflow.StageTimeoutSeconds = scenario.stageTimeout
+	for name, stage := range workflow.Stages {
+		stage.StageTimeoutSeconds = scenario.stageTimeout
+		workflow.Stages[name] = stage
+	}
 	if resume {
 		stage := workflow.Stages[workflow.EntryStage]
 		stage.On.Failed = resolved.TransitionAction{Kind: resolved.TransitionFail}
@@ -275,6 +285,16 @@ func testPostgresSchedulerPublication(t *testing.T, scenario schedulerPublicatio
 	if err != nil || len(executions) != expectedAttempts || executions[len(executions)-1].State != runstore.StageSucceeded ||
 		executions[len(executions)-1].PlannerSessionID == nil || executions[len(executions)-1].AcceptedResult == nil {
 		t.Fatalf("StageExecutions = (%+v, %v)", executions, err)
+	}
+	for index, execution := range executions {
+		storedStage, decodeErr := resolved.DecodeResolvedStageSnapshot(execution.StageSpecSnapshot)
+		if decodeErr != nil || storedStage.StageTimeoutSeconds != scenario.stageTimeout || execution.AdmittedAt == nil {
+			t.Fatalf("persisted Stage allowance/admission = %+v: %v", storedStage.StageTimeoutSeconds, decodeErr)
+		}
+		want := execution.AdmittedAt.Add(scenario.stageTimeout.Duration(20 * time.Second))
+		if len(invoker.deadlines) <= index || !invoker.deadlines[index].Equal(want) {
+			t.Fatalf("dispatch deadline = %v, want %v", invoker.deadlines, want)
+		}
 	}
 	releasable, err := store.ListTerminalStageExecutionsWithAllocations(ctx, nil)
 	if err != nil || len(releasable) != 0 {
@@ -1452,8 +1472,9 @@ func loadSchedulerWorkflow(t *testing.T) resolved.ResolvedWorkflow {
 }
 
 type postgresTestWorkerInvoker struct {
-	result stageresult.StageContentResult
-	calls  int
+	deadlines []time.Time
+	result    stageresult.StageContentResult
+	calls     int
 	// before, when set, acts as the Worker before it answers; its error fails
 	// the Worker invocation.
 	before func(context.Context, contracts.WorkerHandle) error
@@ -1466,6 +1487,7 @@ func (i *postgresTestWorkerInvoker) Invoke(
 	request contracts.StageContentRequest,
 ) (contracts.WorkerCompletion, error) {
 	i.calls++
+	i.deadlines = append(i.deadlines, request.Deadline)
 	if i.before != nil {
 		if err := i.before(ctx, handle); err != nil {
 			return contracts.WorkerCompletion{}, err

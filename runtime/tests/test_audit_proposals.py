@@ -55,6 +55,7 @@ def test_shared_tool_resolves_configured_roles_cas_and_cumulative_selections():
     )
     from contractor_runtime.core.input_errors import ToolInputError
     from contractor_runtime.toolsets.audit_results.proposals import SubmitHypothesisProposalsTool
+    from contractor_runtime.worker.instrumentation import _safe_tool_response
 
     cases = json.loads(
         (Path(__file__).parents[2] / "api/testdata/audit-common/proposals.json").read_text()
@@ -132,9 +133,80 @@ def test_shared_tool_resolves_configured_roles_cas_and_cumulative_selections():
         refs = {
             key: {k: v for k, v in value.items() if k != "revision"} for key, value in refs.items()
         }
-        first = await tool("{}", "[]", selected_materials_json=json.dumps(refs))
+        seed = {
+            "candidate": {
+                "statement": "A selected actor can cross a boundary",
+                "scope": {},
+                "grounds": "Exact selected snapshot",
+                "sources": ["choice-0"],
+            }
+        }
+        private_alias = "PRIVATE_ALIAS_SENTINEL"
+        private_value = "PRIVATE_VALUE_SENTINEL"
+        valid = {"statement": "An actor crosses a boundary", "scope": {}, "grounds": "Evidence"}
+        invalid = [
+            ([], [], "hypotheses_json", "object", "array"),
+            ({private_alias: valid}, {}, "work_json", "array", "object"),
+            ({private_alias: valid}, [private_value], "work_json[<item>]", "object", "string"),
+            (
+                {private_alias: valid | {"scope": private_value}},
+                [],
+                "hypotheses_json[<name>].scope",
+                "object",
+                "string",
+            ),
+            (
+                {private_alias: valid | {"scope": {private_alias: [private_value]}}},
+                [],
+                "hypotheses_json[<name>].scope[<field>]",
+                "string",
+                "array",
+            ),
+            (
+                {private_alias: {"statement": "An actor crosses", "grounds": private_value}},
+                [],
+                "hypotheses_json[<name>].scope",
+                "object",
+                None,
+            ),
+            ({private_alias: valid | {private_alias: private_value}}, [], None, None, None),
+        ]
+        for hypotheses, work, field, expected, actual in invalid:
+            calls_before = len(tool._metrics.tool_calls)
+            with pytest.raises(ToolInputError) as rejected:
+                await tool(json.dumps(hypotheses), json.dumps(work))
+            response = _safe_tool_response(tool.name, rejected.value)
+            assert response["error"]["code"] == "tool_input_invalid"
+            assert not response["error"]["retryable"]
+            assert client.writes == 0
+            assert len(tool._metrics.tool_calls) == calls_before + 1
+            assert private_alias not in json.dumps(response)
+            assert private_value not in json.dumps(response)
+            assert len(json.dumps(response).encode()) < 512
+            if field is not None:
+                assert response["error"]["field"] == field
+                assert response["error"]["expected_type"] == expected
+                if actual is not None:
+                    assert response["error"]["actual_type"] == actual
+                else:
+                    assert "actual_type" not in response["error"]
+            else:
+                assert "field" not in response["error"]
+        for malformed in [
+            '{"PRIVATE_ALIAS_SENTINEL": {}, "PRIVATE_ALIAS_SENTINEL": {}}',
+            "PRIVATE_VALUE_SENTINEL is not JSON",
+        ]:
+            with pytest.raises(ToolInputError) as rejected:
+                await tool(malformed, "[]")
+            response = _safe_tool_response(tool.name, rejected.value)
+            assert private_alias not in json.dumps(response)
+            assert private_value not in json.dumps(response)
+            assert client.writes == 0
+        # A fresh ordinary tool call corrects the rejected content. No automatic
+        # retry, relaxed schema, alternate write or synthetic success is involved.
+        first = await tool(json.dumps(seed), "[]", selected_materials_json=json.dumps(refs))
         assert first["artifact"]["name"] == "drafts"
-        await tool("{}", "[]", selected_materials_json=json.dumps(refs))
+        await tool(json.dumps(seed), "[]", selected_materials_json=json.dumps(refs))
         assert client.writes == 1
         one = {"choice-30": {"namespace": "explorer", "name": "snapshot-30"}}
         await tool("{}", "[]", selected_materials_json=json.dumps(one))

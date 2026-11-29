@@ -16,6 +16,13 @@ class TokenUsageProjection:
     cached_input_tokens: int | None
 
     @property
+    def token_bundle_unavailable(self) -> bool:
+        """Conservative report coverage; known subtotals remain useful."""
+        return any(
+            value is None for value in (self.prompt_tokens, self.output_tokens, self.total_tokens)
+        )
+
+    @property
     def total_unavailable(self) -> bool:
         return self.total_tokens is None
 
@@ -47,10 +54,7 @@ def project_token_usage(usage: Any | None) -> TokenUsageProjection:
 def valid_token_usage(usage: Any | None) -> bool:
     """Require every counter used by the Planner's cumulative budget (PLN-R86)."""
     projected = project_token_usage(usage)
-    return all(
-        value is not None
-        for value in (projected.prompt_tokens, projected.output_tokens, projected.total_tokens)
-    )
+    return not projected.token_bundle_unavailable
 
 
 def _counter(usage: Any | None, name: str, *, positive: bool) -> int | None:

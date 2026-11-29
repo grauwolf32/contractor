@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "playground-current-program-preflight/v1",
+  "task": "V500-022",
+  "checkedAt": "2026-11-28T22:31:51.920545+00:00",
+  "externalRepository": "security-playground",
+  "implementationCommit": "f6f290a5b623ecc538a74115b6e1f17e0b4e270c",
+  "originBranch": "codex/hypothesis-audit-program-20261129",
+  "originVerifiedCommit": "f6f290a5b623ecc538a74115b6e1f17e0b4e270c",
+  "sdkTests": {
+    "command": "uv run --project evals pytest evals/tests",
+    "passed": 320,
+    "seconds": 30.3
+  },
+  "sdkLint": "uv run --project evals ruff check evals/src evals/tests evals/scripts passed",
+  "demoServerSource": "3ac45fb51455ecf973ae908dfa18ebdf084c1e72",
+  "runtimeSource": "9d1d3443a922b4309fecc7f3b58ad9245298a17c",
+  "integratedMain": "3fdc420dbf4f7fe40844db034710095f0d2f5765",
+  "sameDemo": true,
+  "modelChanged": false,
+  "dataset": {
+    "datasetId": "hypothesis-materials-r8",
+    "name": "Hypothesis materials R8",
+    "projectId": "project_b8513a1b18dd7eaaa32d38aecaa63fba",
+    "revision": "revision-72f7609056700cb5679e1aa4d57cef4e",
+    "visibleSha256": "sha256:3c01c8d5462abe956696fc4c09e816d3e302b984287203ab3dc577daed4f1db0",
+    "caseCount": 1,
+    "source": {
+      "system": "security-playground",
+      "id": "hypothesis-materials-20261129",
+      "revision": "1",
+      "sourceSha256": "sha256:085be4be0d760db033ed76a00e103d4e8070dacecab2437ffe519cc7196199d2"
+    }
+  },
+  "comparisons": [
+    {
+      "experimentId": "experiment-8092057f1eab6612e66636afe74bc37b",
+      "variants": [
+        "source",
+        "source-openapi"
+      ],
+      "expected": 10,
+      "pairs": 5,
+      "pinsUnverified": 0,
+      "nativePlanSHA256": "sha256:ca55d68e74afc5448ae450247aa93b9a0ef9da1636cc1f4fbb916a809e0afffc",
+      "portablePlanSHA256": "sha256:ca55d68e74afc5448ae450247aa93b9a0ef9da1636cc1f4fbb916a809e0afffc"
+    },
+    {
+      "experimentId": "experiment-bf295745769e3b8be2701eeba06292a1",
+      "variants": [
+        "source",
+        "source-likec4"
+      ],
+      "expected": 10,
+      "pairs": 5,
+      "pinsUnverified": 0,
+      "nativePlanSHA256": "sha256:f7eadca0b26397916c1d2a71fedec1a9524972f20f652a9dd5162728897ae857",
+      "portablePlanSHA256": "sha256:f7eadca0b26397916c1d2a71fedec1a9524972f20f652a9dd5162728897ae857"
+    },
+    {
+      "experimentId": "experiment-655b97a50be884b026f6e560573f67ae",
+      "variants": [
+        "source",
+        "source-both"
+      ],
+      "expected": 10,
+      "pairs": 5,
+      "pinsUnverified": 0,
+      "nativePlanSHA256": "sha256:3ac15794f8f7bce4bdbb1dbf228a4806f077ea1483ec44d1498846535fb79776",
+      "portablePlanSHA256": "sha256:3ac15794f8f7bce4bdbb1dbf228a4806f077ea1483ec44d1498846535fb79776"
+    },
+    {
+      "experimentId": "experiment-13947c24c24341306d16e89f3ed76a1e",
+      "variants": [
+        "source",
+        "openapi-only"
+      ],
+      "expected": 10,
+      "pairs": 5,
+      "pinsUnverified": 0,
+      "nativePlanSHA256": "sha256:497f9772f28753d3f0a3c8abe0b3b4ccf9c0b06dcaad1d56fec046ecb2f7e424",
+      "portablePlanSHA256": "sha256:497f9772f28753d3f0a3c8abe0b3b4ccf9c0b06dcaad1d56fec046ecb2f7e424"
+    },
+    {
+      "experimentId": "experiment-337e21e21bb5ce74f310ff764c617b03",
+      "variants": [
+        "source",
+        "likec4-only"
+      ],
+      "expected": 10,
+      "pairs": 5,
+      "pinsUnverified": 0,
+      "nativePlanSHA256": "sha256:f9b36370e3349ead9d86f512b457429aef8b9f6ff4c5f7e8c20ca615929e6e70",
+      "portablePlanSHA256": "sha256:f9b36370e3349ead9d86f512b457429aef8b9f6ff4c5f7e8c20ca615929e6e70"
+    },
+    {
+      "experimentId": "experiment-5044423000abb3ad22c9c78e434bd340",
+      "variants": [
+        "source",
+        "documents-only"
+      ],
+      "expected": 10,
+      "pairs": 5,
+      "pinsUnverified": 0,
+      "nativePlanSHA256": "sha256:bbe2e26c52a2df8c4a77c9643fb4182b8d5641789b23a026127fed1c5a31aff4",
+      "portablePlanSHA256": "sha256:bbe2e26c52a2df8c4a77c9643fb4182b8d5641789b23a026127fed1c5a31aff4"
+    }
+  ],
+  "expected": 60,
+  "heldOutSubmitted": 0,
+  "sourceEqualityMeaning": "shared corpus; selected Worker input intentionally differs by condition",
+  "limits": [
+    "Standalone Audit observation/coverage redesign not included",
+    "No quality outcome yet"
+  ],
+  "contractorValidation": {
+    "command": "make tasks-backlog lint",
+    "outcome": "passed",
+    "log": "/tmp/v500-022-contractor-lint.log"
+  }
+}

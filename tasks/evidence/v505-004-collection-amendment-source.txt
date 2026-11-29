@@ -1,0 +1,49 @@
+from ops import *
+import argparse,copy
+sys.path.insert(0,str(WORK/'tests/eval/trace_annotations'));import live
+F=OWN/'corrected';m=json.loads((F/'manifest.json').read_text());SOURCE_SHA=sha(Path(__file__).read_bytes())
+original_collect=live.collect
+
+def project_result(body):
+ draft=copy.deepcopy(body)
+ allowed={'taint_report','workspace_state','workspace_diff'}
+ if not set(draft['outputs'])<=allowed:raise RuntimeError('Unrecognized output role')
+ evidence={item['id']:item['artifact']for item in draft['evidence']}
+ if any(evidence.get(role)!=ref for role,ref in draft['outputs'].items()):raise RuntimeError('Output lacks identical exact evidence')
+ draft['outputs']={}
+ return draft
+
+class CollectionClient(live.h.Client):
+ def request(self,method,path,body=None,**kwargs):
+  if method=='POST'and path.endswith('/results'):
+   original=body;body=project_result(body);mid=body['memberId']
+   key='trace-evidence-result-v1-'+mid;kwargs['key']=key
+   value={'amendmentSHA256':SOURCE_SHA,'originalDraft':original,'submittedInput':body,'idempotencyKey':key}
+   intent=F/'collection-intents'/(mid+'.json')
+   if intent.exists()and json.loads(intent.read_text())!=value:raise RuntimeError('Result intent drift')
+   live.save(intent,value)
+  return super().request(method,path,body,**kwargs)
+
+def collect(client,member,row,manifest,folder):
+ record=original_collect(client,member,row,manifest,folder)
+ if record is not None:
+  intent=json.loads((F/'collection-intents'/(member['memberId']+'.json')).read_text())
+  if intent['originalDraft']!=record['result']:raise RuntimeError('Collected draft drift')
+  record['originalResultDraft']=record['result'];record['result']=intent['submittedInput']
+  record['collectionAmendmentSHA256']=SOURCE_SHA
+ return record
+
+if __name__=='__main__':
+ parser=argparse.ArgumentParser();parser.add_argument('--phase',choices=['run','publish'],default='run');args=parser.parse_args()
+ create=json.loads((F/'create.json').read_text())
+ if any(item['case']['outputs']!={}for item in create['registration']['recipes']):raise RuntimeError('Current native cases must declare empty outputs')
+ record={'at':utc(),'sourceSHA256':SOURCE_SHA,'executionScorerBundleSHA256':m['implementationSHA256'],'semanticCodeUnchanged':True,'beforeSemanticLabels':not(F/'reviews').exists(),'change':'Result outputs={} per native case contract;all exact exports stay in evidence;new deterministic request key','draftsAndActualInputsRetained':True,'same24RunsNoResubmission':True}
+ saved=F/'collection-amendment.json'
+ if not saved.exists():live.save(saved,record)
+ elif json.loads(saved.read_text())['sourceSHA256']!=SOURCE_SHA:raise RuntimeError('Amendment source drift')
+ client=CollectionClient(m['api'],Path(m['tokenFile']).read_text().strip())
+ live.collect=collect
+ if args.phase=='run':live.run(client,m,F)
+ else:
+  import review
+  review.publish(client,m,F)
