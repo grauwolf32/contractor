@@ -7,7 +7,16 @@ import json
 import sys
 from pathlib import Path
 
-from fixtures import ROOT, cases, development_case, digest, encoded, matrix, verify_lock
+from fixtures import (
+    ROOT,
+    case_bytes,
+    cases,
+    development_case,
+    digest,
+    encoded,
+    matrix,
+    verify_lock,
+)
 
 
 def authoring(output, formats):
@@ -28,7 +37,7 @@ def authoring(output, formats):
     case_refs, private = [], {}
     for identity, fixture in cases().items():
         path = "inputs/" + identity + ".json"
-        raw = encoded(fixture["case"])
+        raw = case_bytes(fixture["case"])
         resources[path] = raw
         private[identity] = fixture["truth"]
         case_refs.append(
@@ -74,7 +83,7 @@ def authoring(output, formats):
                 "checks": [
                     {
                         "id": "artifact-quality",
-                        "scorer": "planner-worker-domain@1",
+                        "scorer": "planner-worker-domain@2",
                         "implementation_sha256": scorer_pin,
                         "parameters": {},
                         "ground_truth_role": None,
@@ -97,7 +106,10 @@ def authoring(output, formats):
                 "capabilities": ["output.report@1"],
                 "settings": {
                     "mode": "workflow",
-                    "workflow": "planner-worker-eval-" + arm + "@1",
+                    "workflow": "planner-worker-eval-"
+                    + arm
+                    + "@"
+                    + protocol["studyConfigVersion"],
                     "runtime_labels": ["facts-ab-debug"],
                 },
                 "input_mapping": {
@@ -164,10 +176,10 @@ def authoring(output, formats):
     (output / "private/expectations.json").write_bytes(encoded(private))
     dev = development_case()
     (output / "development").mkdir()
-    (output / "development/source.json").write_bytes(encoded(dev["case"]))
+    (output / "development/source.json").write_bytes(case_bytes(dev["case"]))
     (output / "private/development-expectation.json").write_bytes(encoded(dev["truth"]))
     manifest = {
-        "schemaVersion": "planner-worker-preparation/v1",
+        "schemaVersion": "planner-worker-preparation/v2",
         "expected": len(expected),
         "sourceLockSha256": digest(encoded(lock)),
         "scorerSha256": scorer_pin,

@@ -1,15 +1,15 @@
 {
-  "schemaVersion": "planner-worker-eval-protocol/v1",
-  "id": "planner-worker-comparison-20261129-v1",
+  "schemaVersion": "planner-worker-eval-protocol/v2",
+  "id": "planner-worker-comparison-20261129-v2",
   "arms": [
     "streamline-summary",
     "passthrough-compaction"
   ],
   "cases": [
     "source-short",
-    "source-long",
-    "negative-long",
-    "api-long"
+    "api-control",
+    "cross-evidence-long",
+    "versioned-evidence-long"
   ],
   "repetitions": 5,
   "seed": 503001,
@@ -20,14 +20,22 @@
   "memberMs": 4500000,
   "wallMs": 86400000,
   "cleanupMs": 60000,
-  "contextWindowRatio": 0.016,
+  "contextWindowRatio": 0.175,
   "maxCompactions": 8,
   "maxWorkerDispatches": 8,
   "controlSource": "ordinary Runtime; no controlled callback",
-  "state": "offline_preparation_only",
+  "state": "stress_preparation_main_unfrozen",
   "startAfter": "V500-021 finished/current/scored/released; readiness gate and separate development proof required",
   "costOwner": "native member.usage and ordinary Run llm-cost; phases are views, not addends",
   "quality": "actual required artifact and source-supported content; activation separate",
   "privateTruthUploaded": false,
-  "defaultsChanged": false
+  "defaultsChanged": false,
+  "contextThresholdTokens": 175000,
+  "studyConfigVersion": "2",
+  "workerMaxTotalTokens": 5000000,
+  "developmentSeed": 507007,
+  "developmentMaxRuns": 4,
+  "maxInputBytes": 2097152,
+  "maxOutputBytes": 131072,
+  "maxTraceBytes": 134217728
 }

@@ -41,7 +41,9 @@ context:
     retaining the old0.016ratio. Independently measure actual activation and
     counters; nominal equality is not an assertion of identical implementations.
     Reuse read_artifact, fixed-namespace write_text_artifact, canonical output
-    publication, owning parsers/validators and bounded trace readers. No custom
+    publication, owning parsers/validators and bounded trace readers. Artifact cursors stay invocation-owned; progress
+    stores exact revision and nextStartLine for fresh Worker continuation rather
+    than assuming an old cursor grants authority in a new invocation. No custom
     callback, masking, live target, backend, model substitution or new stand.
   proposed_budget: >-
     Keep finite calls64/tools128 and Planner dispatches8. A task-owned Worker

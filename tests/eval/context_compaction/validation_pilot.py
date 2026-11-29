@@ -155,7 +155,15 @@ def artifact_checks(raw: bytes | None, *, validator=h.valid_openapi) -> dict[str
     return checks
 
 
-def trace_spans(directory: Path, run_id: str, stage_ids: set[str]) -> list[dict]:
+def trace_spans(
+    directory: Path,
+    run_id: str,
+    stage_ids: set[str],
+    *,
+    max_bytes: int = MAX_TRACE_BYTES,
+) -> list[dict]:
+    if not 0 < max_bytes <= 128 * 1024 * 1024:
+        raise ValueError("trace byte bound must be in1..128MiB")
     if IDENTITY.fullmatch(run_id) is None:
         raise ValueError("invalid pilot Run identity")
     if (directory / "collector-gap").exists():
@@ -166,7 +174,7 @@ def trace_spans(directory: Path, run_id: str, stage_ids: set[str]) -> list[dict]
     size, spans, stages = 0, {}, {}
     for path in paths:
         size += path.stat().st_size
-        if size > MAX_TRACE_BYTES:
+        if size > max_bytes:
             raise ValueError("pilot Run trace bound")
         document = json.loads(path.read_bytes())
         for resource in document.get("resourceSpans", []):

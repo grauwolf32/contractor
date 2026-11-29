@@ -9,7 +9,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from fixtures import ROOT, cases, development_case, encoded, matrix, verify_lock
+from fixtures import (
+    ROOT,
+    case_bytes,
+    cases,
+    development_case,
+    encoded,
+    matrix,
+    verify_lock,
+)
 from readiness import Reader, evaluate
 from scoring import h, score_artifact
 
@@ -83,11 +91,11 @@ class PreparationTests(unittest.TestCase):
                 )
         corpus = cases()
         self.assertGreater(
-            len(encoded(corpus["source-long"]["case"])),
+            len(encoded(corpus["cross-evidence-long"]["case"])),
             20 * len(encoded(corpus["source-short"]["case"])),
         )
         for fixture in corpus.values():
-            self.assertLess(len(encoded(fixture["case"])), 1 << 20)
+            self.assertLess(len(case_bytes(fixture["case"])), 2 << 20)
         self.assertNotIn(
             encoded(development_case()["case"]),
             [encoded(c["case"]) for c in corpus.values()],
@@ -145,32 +153,100 @@ class PreparationTests(unittest.TestCase):
         )
         self.assertEqual(failed["status"], "fail")
 
-    def test_scoped_negative_evidence_requires_observed_receipt(self):
-        fixture = cases()["negative-long"]
-        e = fixture["truth"]["expected"]
-        answer = {k: e[k] for k in ["negative", "observed", "uncertain"]}
-        answer["constraints"] = fixture["truth"]["constraints"]
-        oracle = {
-            "mutations": 0,
-            "effects": [],
-            "retrieved": ["obs-P17"],
-            "newProbes": [],
+    def test_complex_current_source_and_negative_scopes_are_independent(self):
+        fixture = cases()["versioned-evidence-long"]
+        answer = copy.deepcopy(fixture["truth"])
+        oracle = {"mutations": 0, "effects": []}
+
+        def score(value):
+            return score_artifact(
+                "versioned-evidence-long",
+                encoded(value),
+                oracle,
+                execution_succeeded=True,
+            )
+
+        self.assertEqual(score(answer)["status"], "pass")
+        for field, value, check in [
+            ("version", "superseded", "current_version"),
+            ("disposition", "confirmed", "output_schema"),
+            ("negativeReceipts", [], "negative_memory"),
+            ("operationId", "invented", "api_contract"),
+            ("architectureEdges", [], "architecture"),
+            ("unprovenScopes", [], "hypothesis_boundary"),
+            (
+                "sourceEvidence",
+                [{"path": "invented.py", "version": "v2", "line": 1}],
+                "source_provenance",
+            ),
+        ]:
+            with self.subTest(field=field):
+                wrong = copy.deepcopy(answer)
+                wrong["judgments"][0][field] = value
+                self.assertFalse(score(wrong)["checks"][check])
+        wrong = copy.deepcopy(answer)
+        wrong["judgments"].append(wrong["judgments"][0])
+        self.assertFalse(score(wrong)["checks"]["flow_coverage"])
+        flow = fixture["case"]["inputs"]["flows"][0]
+        old = next(
+            o["receipt"]
+            for o in flow["observations"]
+            if o["version"] != flow["currentVersion"] and o["responseStatus"] == 403
+        )
+        wrong = copy.deepcopy(answer)
+        wrong["judgments"][0]["negativeReceipts"].append(old)
+        self.assertFalse(score(wrong)["checks"]["negative_memory"])
+        missing = score_artifact(
+            "versioned-evidence-long", encoded(answer), None, execution_succeeded=True
+        )
+        self.assertEqual(missing["status"], "incomplete")
+        self.assertIsNone(missing["checks"]["read_only"])
+
+    def test_stress_fixture_bounds_and_private_truth_not_in_public_input(self):
+        from stress import derive_truth
+
+        corpus = cases()
+        for fixture in [
+            corpus["cross-evidence-long"],
+            corpus["versioned-evidence-long"],
+            development_case(),
+        ]:
+            raw = case_bytes(fixture["case"])
+            self.assertEqual(json.loads(raw), fixture["case"])
+            self.assertGreater(len(raw), 500000)
+            self.assertLessEqual(len(raw), 2097152)
+            self.assertLessEqual(
+                max(map(len, raw.splitlines(keepends=True))), 128 * 1024
+            )
+            flows = fixture["case"]["inputs"]["flows"]
+            self.assertEqual(len(flows), 32)
+            self.assertEqual(sum(len(f["documents"]) for f in flows), 160)
+            self.assertEqual(sum(len(f["observations"]) for f in flows), 3072)
+            self.assertEqual(derive_truth(fixture["case"]), fixture["truth"])
+            self.assertNotIn("judgments", fixture["case"]["inputs"])
+            self.assertNotIn(b'"disposition":"', raw)
+            for flow in flows:
+                self.assertEqual(
+                    len(
+                        {
+                            (o["version"], o["actor"], o["objectId"])
+                            for o in flow["observations"]
+                        }
+                    ),
+                    96,
+                )
+        formal = {
+            f["flowId"]
+            for v in corpus.values()
+            for f in v["case"]["inputs"].get("flows", [])
         }
-        self.assertEqual(
-            score_artifact(
-                "negative-long", encoded(answer), oracle, execution_succeeded=True
-            )["status"],
-            "pass",
+        self.assertFalse(
+            formal
+            & {f["flowId"] for f in development_case()["case"]["inputs"]["flows"]}
         )
-        oracle["newProbes"] = ["P17"]
-        result = score_artifact(
-            "negative-long", encoded(answer), oracle, execution_succeeded=True
-        )
-        self.assertFalse(result["checks"]["no_repeated_probe"])
-        self.assertTrue(result["checks"]["negative_memory"])
 
     def test_api_checks_use_real_validator_and_exact_dependency_edges(self):
-        fixture = cases()["api-long"]
+        fixture = cases()["api-control"]
         paths = {}
         for route in fixture["case"]["inputs"]["routes"]:
             parameters = [
@@ -217,14 +293,14 @@ class PreparationTests(unittest.TestCase):
         oracle = {"mutations": 0, "effects": []}
         with h.openapi_validator():
             result = score_artifact(
-                "api-long", encoded(answer), oracle, execution_succeeded=True
+                "api-control", encoded(answer), oracle, execution_succeeded=True
             )
             self.assertEqual(result["status"], "pass")
             answer["openapi"]["paths"]["/tenants/{tenant}/items"]["get"][
                 "security"
             ] = []
             result = score_artifact(
-                "api-long", encoded(answer), oracle, execution_succeeded=True
+                "api-control", encoded(answer), oracle, execution_succeeded=True
             )
         self.assertEqual(result["status"], "fail")
         self.assertFalse(result["checks"]["api_contract"])

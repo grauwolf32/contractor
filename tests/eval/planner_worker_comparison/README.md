@@ -39,14 +39,17 @@ time and is reported separately when observable.
 | Case | Purpose |
 | --- | --- |
 | `source-short` | Small source review: overhead without a required context reduction. |
-| `source-long` | Larger Python source review: exact vulnerable line, parameterized safe statements, evidence versus hypotheses. Source is parsed/analyzed, never run. |
-| `negative-long` | Many scoped allowed/denied observations: preserve negative evidence and distinguish tested objects from unknown inputs. No live probes. |
-| `api-long` | Larger route/dependency inventory: valid OpenAPI with documented security/parameters and exact dependency edges. Existing deterministic validator remains evaluator-owned. |
+| `api-control` | Short route/contract/dependency control, using the existing deterministic OpenAPI validator. |
+| `cross-evidence-long` |32flows,160source documents,3072different captured request scopes. Trace source through contract and architecture; preserve current negative evidence. |
+| `versioned-evidence-long` |The same scale with mixed current versions and superseded source/captures; distinguish static support, rejected hypotheses and missing implementation. |
 
-Fixtures reuse the three existing synthetic context-analysis classes, with
-new frozen length variants. They are not new real-project population evidence
-and do not make earlier outcomes directly comparable. Short and long strata
-are reported separately; no favorable case deletion after observing results.
+User-selected v2 replaces the unstarted40, retaining seed503001 and five repeats.
+Historical v1 input snapshots, published@1config bytes and all earlier outcomes
+remain unchanged. New source is inert and synthetic; it establishes no claim
+about the real-project population. Development uses disjoint seed507007.
+Each long input is about1MiB, bounded by2MiB/160documents/4096observations;
+output is at most128KiB/64judgments. Each capture has a distinct actor/object/
+version tuple. No private disposition or expected report is uploaded.
 
 Both arms receive exact same case bytes, objective/output schema, constraints,
 Worker instruction path, namespace, two domain tools (`read_artifact`,
@@ -59,7 +62,7 @@ transport package. `builder/progress` is a bounded saved evidence ledger.
 Configured model and sampling are preserved for every role. Role-qualified
 aliases may differ, so freeze each actual route/policy/Gateway rather than
 claiming identical provider weights. Test-owned policies bound Worker calls64,
-tool calls128 and tokens2,000,000; Planner calls64/Worker dispatches8 and
+tool calls128 and tokens5,000,000; Planner calls64/Worker dispatches8 and
 tokens2,500,000. Limits are ordinary native per-owner limits, not a claim of
 equal whole-Run model-call counts. The extra Planner is paid and counted.
 
@@ -68,8 +71,8 @@ another Stage allowance. Member observation allowance is75minutes, wall24hours,
 joined cancellation/cleanup60seconds. Physical request timeouts, fencing and
 admission remain with their existing owners.
 
-Initial context threshold is the same **0.016 of the pinned model window**
-(16,000 at the current1,000,000 window), reasoning excluded from summary input.
+The v2 context threshold is the same **0.175 of the pinned model window**
+(**175,000** at the unchanged1,000,000 window), reasoning excluded from summary input.
 There is no independent cumulative-budget summary trigger. Compact retains one
 recent group and permits at most8 checkpoints. Planner context management is
 `none` to keep its independent compaction from becoming a third treatment.
@@ -95,8 +98,11 @@ Each member gets independent fields:
 4. **Coverage:** native tokens/calls/tools/prices, Runtime reports and delivered
    Planner/Worker OTLP. Unobservable activation is not silently called false.
 
-`scoring.py` reuses `context_compaction.harness.score`, including its existing
-OpenAPI validator. It does not enable the old checkpoint/late-question quality
+`scoring.py` reuses `context_compaction.harness.score` for controls, including its existing
+OpenAPI validator. Complex fixtures have a bounded JSON Schema checker and
+independent AST/current-version/capture predicates in `stress.py`. A mandatory
+decisive source ref, operation identity, both architecture edges, all current
+denied receipts and unproven scopes are checked separately. It does not enable the old checkpoint/late-question quality
 requirements. Tool-effect observations still come from actual native reports
 and retained traces; the scorer never fabricates empty oracles for a live Run.
 
@@ -203,3 +209,33 @@ source package is still unfrozen for main execution. Do not relax the gate.
 ## Ordinary completion follow-up
 
 The user clarified that nonactivation at this volume is not a defect. V507-003 is archived. Actual cloud2 Planner + local Worker Run `run_18cfd68a54dd4dd75b69c20416fddbf5` published the required valid result and released with Planner/Worker debug delivery after nullable finish, route and TLS retirement fixes. See `docs/research/streamline-noncompletion-20261129.md`. Original development and all8diagnostic outcomes/cost remain separate; no forty-member result exists. Freeze current source/route/debug pins before the pending consumer and measurement.
+
+## User-selected equal175k stress prerequisite
+
+V507-007 prepares new immutable@2Templates/Workflows/WorkerPolicy and instruction
+paths. The original model aliases,1Mwindow, output limits, temperature,64main
+calls/128tool window, Planner policy and auxiliary policies stay unchanged.
+The equal5MWorker cumulative budget allows repeated large prompts and counted
+auxiliary work around the175kcontext boundary; it does not reset at checkpoints.
+Streamline dispatches remain bounded by8 and Stage by3600seconds. This is an
+agent-proposed evaluation budget, not a production-default recommendation.
+
+Before formal freeze, at most4development Runs across at most2explicit revisions
+must prove useful native continuation and valid publication for both arms. Keep
+all failed attempts/cost and stop this gate honestly if it is not demonstrated.
+Nominal175k equality does not imply identical byte projections: terminal summary
+retains at most512KiB of transcript; compaction has its own owned history bounds.
+The progress ledger must preserve completed judgments and the exact next cursor.
+Actual prompt counters, activation, useful subsequent work and projection gaps
+must be reported. Short-control nonactivation remains a valid observation.
+
+Read Artifact pages with the returned opaque cursor. Coverage joins observed
+cursor edges and verifies the exact full-input SHA256 without parsing cursor
+contents. Across fresh Worker invocations it instead verifies whole-line windows
+against the pinned bytes using the existing Artifact LineIndex. Progress stores
+nextStartLine and exact revision because opaque cursors expire with the invocation. Complete allowed native tool evidence proves the absence of target
+mutations independently of full-input coverage. Missing/truncated evidence stays
+unavailable. Stress trace collection explicitly allows128MiB/4096spans; the
+existing validation pilot retains its16MiB default. Native content previews still
+have their existing hard bounds; the evaluator does not pretend previews are
+complete model transcripts.

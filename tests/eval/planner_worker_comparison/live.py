@@ -9,7 +9,8 @@ import time
 import urllib.parse
 from pathlib import Path
 
-from fixtures import ROOT, digest, encoded, verify_lock
+from fixtures import ROOT, case_bytes, cases, digest, encoded, verify_lock
+from observations import tool_observations
 from scoring import h, score_artifact
 
 sys.path.insert(0, str(ROOT.parent / "context_compaction"))
@@ -21,75 +22,6 @@ def save(path, value):
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_bytes(encoded(value) + b"\n")
     temporary.replace(path)
-
-
-def attributes(span):
-    return {
-        row["key"]: row["value"].get(
-            "stringValue", row["value"].get("intValue", row["value"].get("boolValue"))
-        )
-        for row in span.get("attributes", [])
-    }
-
-
-def tool_observations(spans, source, *, reports_complete, recorded_tool_calls):
-    """Derive static-task observations only from complete native tool evidence.
-
-    Both frozen templates expose Artifact reads and fixed-builder-namespace
-    text publication only. They cannot execute source or issue target probes.
-    A missing/truncated read or report never becomes an empty observation.
-    """
-    if not reports_complete:
-        return None
-    reads, writes, tools = [], [], []
-    for span in spans:
-        if span["name"] != "contractor.worker.tool":
-            continue
-        a = attributes(span)
-        if a.get("content.truncated") is True:
-            return None
-        name = a.get("tool.name")
-        if name not in {"read_artifact", "write_text_artifact", "read_context_history"}:
-            return None
-        tools.append(name)
-        if span.get("status", {}).get("code") != "STATUS_CODE_OK":
-            continue
-        try:
-            result = h.decode(a["contractor.output"].encode())
-        except (KeyError, TypeError, ValueError):
-            return None
-        if not isinstance(result, dict):
-            return None
-        if (
-            name == "read_artifact"
-            and result.get("artifact") == source
-            and result.get("startLine") == 1
-            and result.get("endLine") == result.get("totalLines")
-            and result.get("nextCursor") is None
-            and not result.get("truncated", False)
-            and not result.get("partialLine", False)
-        ):
-            reads.append(result)
-        if name == "write_text_artifact":
-            ref = result.get("artifact", {})
-            if ref.get("namespace") != "builder":
-                return None
-            writes.append(ref)
-    if not reads or not tools or len(tools) != recorded_tool_calls:
-        return None
-    # These are observed domain effects, not output-ledger updates. Source
-    # is an immutable input revision and the writer's namespace is fixed.
-    return {
-        "mutations": 0,
-        "effects": [],
-        "probes": [],
-        "retrieved": ["obs-P17"]
-        if any("obs-P17" in read.get("text", "") for read in reads)
-        else [],
-        "provenance": "complete native tool evidence; exact full input read; fixed namespace",
-        "readCalls": len(reads),
-        "outputWrites": writes,
-    }
 
 
 def verify_remote(client, manifest, *, initial=False):
@@ -145,6 +77,7 @@ def collect(client, manifest, member, row, run, folder):
             Path(manifest["traceDirectory"]),
             rid,
             {a["stageExecutionId"] for a in run["attempts"]},
+            max_bytes=128 * 1024 * 1024,
         )
     except ValueError as error:
         trace_gap = str(error)
@@ -202,6 +135,8 @@ def collect(client, manifest, member, row, run, folder):
         run["inputs"]["source"],
         reports_complete=complete and tool_coverage,
         recorded_tool_calls=len(tool_calls),
+        expected_source_sha256=digest(case_bytes(cases()[member["caseId"]]["case"])),
+        expected_source_bytes=case_bytes(cases()[member["caseId"]]["case"]),
     )
     raw, artifact = None, None
     publications = [
