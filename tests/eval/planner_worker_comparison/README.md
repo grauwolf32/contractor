@@ -1,6 +1,6 @@
 # Streamline + terminal summary versus Passthrough + Worker compaction
 
-Preparation task: V507-001. Live execution task: V507-002 (pending V507-003 after first development pair).
+Preparation task: V507-001. Live execution task: V507-002 (pending ordinary Planner fixes V507-004/V507-005).
 User authority: 2026-11-29. No live execution is part of preparation.
 
 ## Question and the two actual paths
@@ -132,7 +132,7 @@ fully comparable native pairs and state that denominator separately.
 | Ambiguous submission/selection | Reconcile the existing key/receipt; do not create another sample. |
 | Deadline/cancel/runtime loss | Stop admission if required, cancel/join owned work via existing API; record partial usage and safe debug evidence. Never suppress fencing/code70. |
 | Pin/model/debug drift | Refuse further submission; preserve already executed outcomes and costs. |
-| Development fails to activate/recover | Keep its evidence/cost separately; do not launch40members or pretend the path was demonstrated. |
+| Development cannot complete ordinary execution | Keep its evidence/cost separately; fix the actual Planner failure before40. Nonactivation at this input volume is an observation, not a defect. |
 
 External evaluator/preparation overhead outside native Contractor accounting
 is separately stated as measured or unavailable; it is never inferred zero.
@@ -155,8 +155,10 @@ current experiment is still running is not permission to start.
    ordinary Server reload is needed, use its existing maintenance ownership and
    preserve business data/models. No separate Server/Runtime/PG/catalog stand.
 4. On a disjoint development fixture, run at most one member per arm with debug.
-   Prove `summarized` → Streamline continuation → required output, and native
-   checkpoint → useful continuation → output. Require actual matching
+   Verify ordinary Streamline completion and domain-correct required output.
+   Record any summary/checkpoint continuation actually observed; do not force
+   context reduction merely to satisfy an activation gate on this volume.
+   Require actual matching
    Planner/Worker trace delivery, correct whole-Run accounting, joined release
    and source/config/model pins. Retain development overhead separately.
 5. Generate authoring files using `prepare.py --output <new directory>`.
@@ -189,7 +191,11 @@ later useful tool. Streamline was operator-cancelled without an observed
 completed plan step; cleanup records a pending finalize join and preserved
 exit70. The initiating waiting owner is unproven. All four Runtime owners
 were restored idle on the same source. No main40registration or dispatch.
+User follow-up2026-11-29: compaction was not needed at this volume; that is
+not a defect. The actual gate is reliable ordinary Streamline completion and
+trace delivery. V507-003 is archived; V507-004/V507-005 investigate/fix real
+Planner behavior without a forced activation cohort.
 See [development analysis](../../../docs/research/planner-worker-development-20261129.md)
-and [prerequisite V507-003](../../../tasks/v507-003-demonstrate-planner-worker-continuation.yml).
+and [prerequisite V507-003](../../../tasks/done/v507-003-demonstrate-planner-worker-continuation.yml).
 Original development intent/lock and native request keys remain exact; this
 source package is still unfrozen for main execution. Do not relax the gate.

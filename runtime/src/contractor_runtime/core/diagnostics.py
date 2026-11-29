@@ -36,6 +36,7 @@ _PHASES = frozenset(
         "usage_recording",
         "invocation",
         "request_assembly",
+        "planner_operation",
         "recovery_acquire",
         "recovery_wait",
         "recovery_update",
@@ -164,6 +165,7 @@ def phase(
     *,
     deadline: float | None = None,
     clock: Callable[[], float] = _clock,
+    owned_task: asyncio.Future[object] | None = None,
     **fields: object,
 ) -> Iterator[None]:
     """Record a start/outcome pair while retaining the current waiting owner."""
@@ -195,11 +197,15 @@ def phase(
     if registered:
 
         def slow() -> None:
+            child: dict[str, object] = {}
+            with suppress(Exception):
+                if isinstance(owned_task, asyncio.Task) and not owned_task.done():
+                    child["ownedTaskFrames"] = _safe_frames(owned_task)
             event(
                 name,
                 "slow",
                 level=logging.WARNING,
-                **fields,
+                **{**fields, **child},
                 **_timing(started, clock, effective, invocation),
             )
 

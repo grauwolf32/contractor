@@ -82,7 +82,9 @@ func TestPostgresRuntimePlannerOrderedReplayAndRequiredEvent(t *testing.T) {
 				}{
 					{addSubtaskToolName, addSubtaskArgs{Objective: "Inspect bounded input", Instructions: "Return bounded evidence"}},
 					{executeCurrentSubtaskToolName, workerCallArgs{SubtaskID: "0"}},
-					{finishToolName, finishArgs{Outcome: stageresult.StageSucceeded, Summary: "Complete", Artifacts: map[string]materialSelection{}}},
+					// The model-facing schema permits an explicit null error on
+					// success. Preserve it through the real operation decoder.
+					{finishToolName, map[string]any{"outcome": "succeeded", "summary": "Complete", "artifacts": map[string]any{}, "error": nil}},
 				} {
 					operation("before_model", map[string]any{"retainedBytes": 0})
 					operation("after_model", map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "calls": []string{step.name}, "cost": map[string]any{"currency": "USD", "calls": (sequence + 2) / 3, "groups": []any{map[string]any{"model": "fake-streamline-model", "phase": "main", "source": "gateway", "calls": (sequence + 2) / 3, "amount": fmt.Sprintf("0.0%d", (sequence+2)/3)}}}})

@@ -5,10 +5,51 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	plannermemory "github.com/grauwolf32/contractor/internal/memory"
 )
+
+func TestRuntimeFinishAcceptsSchemaDeclaredNullableError(t *testing.T) {
+	shape, err := jsonschema.For[finishArgs](nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	schema, err := shape.Resolve(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, raw := range []string{
+		`{"outcome":"succeeded","summary":"Complete","artifacts":{}}`,
+		`{"outcome":"succeeded","summary":"Complete","artifacts":{},"error":null}`,
+		`{"outcome":"failed","summary":"Blocked","artifacts":{},"error":{"code":"blocked","message":"Required input unavailable","retryable":false}}`,
+	} {
+		var value any
+		if err := json.Unmarshal([]byte(raw), &value); err != nil {
+			t.Fatal(err)
+		}
+		if err := schema.Validate(value); err != nil {
+			t.Fatalf("published finish schema rejected fixture: %v", err)
+		}
+		var args finishArgs
+		if err := strictjson.DecodeNonNull([]byte(raw), &args); err != nil {
+			t.Fatalf("typed finish decoder rejected schema-valid arguments: %v", err)
+		}
+	}
+	for _, raw := range []string{
+		`{"outcome":null,"summary":"Complete","artifacts":{},"error":null}`,
+		`{"outcome":"succeeded","summary":"Complete","artifacts":null,"error":null}`,
+		`{"outcome":"failed","summary":"Blocked","artifacts":{},"error":{"code":null,"message":"Blocked","retryable":false}}`,
+		`{"outcome":"succeeded","summary":"Complete","artifacts":{},"error":null,"error":null}`,
+	} {
+		var args finishArgs
+		if err := strictjson.DecodeNonNull([]byte(raw), &args); err == nil {
+			t.Fatal("typed finish decoder accepted malformed arguments")
+		}
+	}
+}
 
 func TestRuntimeToolDeclarationsKeepExactWorkerScopes(t *testing.T) {
 	for _, count := range []int{1, 2, 3, 64} {

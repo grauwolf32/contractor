@@ -17,7 +17,7 @@ async def join_owned_task(task: asyncio.Future[object]) -> bool:
     """
 
     interrupted = False
-    with phase("owned_task_join"):
+    with phase("owned_task_join", owned_task=task):
         while not task.done():
             try:
                 await asyncio.wait({task})

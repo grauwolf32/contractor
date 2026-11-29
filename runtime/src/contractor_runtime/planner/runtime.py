@@ -21,6 +21,12 @@ from contractor_runtime.contracts import (
     WorkerResult,
 )
 from contractor_runtime.core.async_tasks import join_owned_task
+from contractor_runtime.core.diagnostics import (
+    bind_correlation,
+    correlation_fields,
+    invocation_deadline,
+    phase,
+)
 from contractor_runtime.digests import verify_model_policy_digest
 from contractor_runtime.llm.cost import CostCollector
 from contractor_runtime.llm.factory import gateway_model, with_gateway_recovery
@@ -58,6 +64,13 @@ class PlannerRuntimeFactory:
 class PlannerRuntime:
     def __init__(self, context, model, transport, model_factory, cost) -> None:
         self.allocation_id = context.allocation_id
+        self._diagnostic_fields = {
+            **correlation_fields(),
+            "allocationId": context.allocation_id,
+            "runId": context.run_id,
+            "stageExecutionId": context.stage_execution_id,
+            "logicalAgentName": context.logical_agent_name,
+        }
         self._context, self._model, self._transport = context, model, transport
         self._model_factory, self._cost = model_factory, cost
         self._active = None
@@ -86,6 +99,10 @@ class PlannerRuntime:
         )
 
     async def invoke(self, request):
+        with bind_correlation(**self._diagnostic_fields, invocationId=self._invocation_id):
+            return await self._invoke(request)
+
+    async def _invoke(self, request):
         if not self._accepting or self._started or request.planner is None:
             return await self.failure_completion(
                 "invalid_worker_request", "Planner invocation is unavailable"
@@ -102,26 +119,32 @@ class PlannerRuntime:
         compactor = None
         try:
             remaining = max(0, (request.deadline - datetime.now(UTC)).total_seconds())
-            async with asyncio.timeout(remaining):
-                host = ServerPlannerHost(
-                    self.allocation_id, self._transport, deadline=request.deadline
-                )
-                if request.planner.compaction is not None:
-                    compactor = self._model_factory(
-                        replace(
-                            self._context,
-                            model_policy=request.planner.compaction.policy,
-                            gateway_recovery=None,
+            timeout = asyncio.timeout(remaining)
+            async with timeout:
+                when = timeout.when()
+                if when is None:
+                    raise RuntimeError("Planner invocation requires a deadline")
+                async with invocation_deadline(when):
+                    with phase("invocation"):
+                        host = ServerPlannerHost(
+                            self.allocation_id, self._transport, deadline=request.deadline
                         )
-                    )
-                loop = PlannerLoop(
-                    self._model,
-                    host,
-                    self._context.model_policy,
-                    compactor=compactor,
-                    cost_snapshot=lambda: self._cost.snapshot(0),
-                )
-                await loop.run(request.planner, request.instructions)
+                        if request.planner.compaction is not None:
+                            compactor = self._model_factory(
+                                replace(
+                                    self._context,
+                                    model_policy=request.planner.compaction.policy,
+                                    gateway_recovery=None,
+                                )
+                            )
+                        loop = PlannerLoop(
+                            self._model,
+                            host,
+                            self._context.model_policy,
+                            compactor=compactor,
+                            cost_snapshot=lambda: self._cost.snapshot(0),
+                        )
+                        await loop.run(request.planner, request.instructions)
             return WorkerCompletion(
                 apiVersion=API_VERSION,
                 invocationId=self._invocation_id,

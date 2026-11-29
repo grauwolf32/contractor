@@ -49,7 +49,7 @@ type finishArgs struct {
 	Outcome   stageresult.StageOutcome     `json:"outcome"`
 	Summary   string                       `json:"summary"`
 	Artifacts map[string]materialSelection `json:"artifacts"`
-	Error     *contracts.TerminationError  `json:"error,omitempty"`
+	Error     *contracts.TerminationError  `json:"error,omitempty" strictjson:"nullable"`
 }
 
 type addSubtaskArgs struct {

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import logging
 from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, Mock
 
@@ -9,9 +11,38 @@ import pytest
 from contractor_runtime.artifacts import ArtifactTransportError
 from contractor_runtime.contracts import API_VERSION
 from contractor_runtime.contracts.planner import MAX_PLANNER_OPERATION_BYTES, PlannerOperationResult
+from contractor_runtime.core.diagnostics import bind_correlation
+from contractor_runtime.log import JsonFormatter
 from contractor_runtime.planner import server_host
 from contractor_runtime.planner.host import PlannerStoppedError
 from contractor_runtime.planner.server_host import ServerPlannerHost
+
+
+def test_planner_operation_diagnostics_do_not_log_custom_tool_names_or_arguments(caplog):
+    async def scenario():
+        reply = PlannerOperationResult(
+            apiVersion=API_VERSION, result={}, stop=False, escalate=False
+        )
+        transport = Mock(planner_operation=AsyncMock(return_value=reply.model_dump(by_alias=True)))
+        host = ServerPlannerHost(
+            "allocation-1", transport, deadline=datetime.now(UTC) + timedelta(minutes=1)
+        )
+        with bind_correlation(runId="run-1", allocationId="allocation-1"):
+            await host.execute("private_tool_canary", {"payload": "private_argument_canary"})
+
+    caplog.set_level(logging.DEBUG, logger="contractor_runtime.core.diagnostics")
+    asyncio.run(scenario())
+    observed = [
+        json.loads(JsonFormatter().format(record))
+        for record in caplog.records
+        if record.name == "contractor_runtime.core.diagnostics"
+    ]
+    assert any(
+        item.get("phase") == "planner_operation" and item.get("ownerPhase") == "tool"
+        for item in observed
+    )
+    assert "private_tool_canary" not in json.dumps(observed)
+    assert "private_argument_canary" not in json.dumps(observed)
 
 
 @pytest.mark.parametrize("disconnect", [False, True])

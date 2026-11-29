@@ -922,6 +922,7 @@ func routingPlannerResponse(
 		return toolCallMessage(scenario+"-finish", "finish", map[string]any{
 			"outcome": "succeeded", "summary": scenario + " completed",
 			"artifacts": map[string]any{resultSlot: materialSelector(artifact)},
+			"error":     nil,
 		}), "tool_calls", "finish", nil
 	default:
 		return nil, "", "", fmt.Errorf("%s exceeded its three-call script", scenario)
