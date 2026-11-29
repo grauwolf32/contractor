@@ -5,7 +5,7 @@ milestone: runtime-owned-tool-versions-2026-11
 epic: projects-artifacts
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V501-002]
 languages: [python, go, markdown]
 goal: >-
@@ -113,3 +113,21 @@ verification_plan_adjustment: >-
   the75minute aggregate limit. Reuse all three existing CI shards and the
   same root set/validators with independent databases; no functional coverage
   or failure case is removed. V500-031 owns the cleanup budget correction.
+
+implementation_commit: 3b1775c47febf86cdd9f44f3dc3198fae3aa86de
+verification:
+  evidence: tasks/evidence/v500-025-cursor-validation-20261129.json
+  checks: >-
+    Regression fails on unfixed source;15cursorcases and repeat/image/text suites
+    pass. RealServer/Runtime/PostgreSQL matching-cursor scenario passes after
+    binding replacement. FullRuntime passes on original6854/136skips and final
+    main6866/136skips; fullprocessA/B/C andvalidators pass76roots. Rootcatalog,
+    wire/API andlint pass; finalmetadata lint is repeated before delivery.
+  live_observation: >-
+    R11retains6failedreads:3earlier-visible cursors with conflicting windows
+    and3unseen/altered cursor strings. No evidence that matchingnamespace/name
+    itselfisforbidden; exactread authority and before-I/O rejection arepreserved.
+    Further opaque-handle convenience is an analysisproposal, notsilentlyadded.
+  limits: >-
+    Originalmonolithic failure/casecoverage and finalCsource scope are retained
+    in V500-031 evidence. Optional136Runtime skips are not passingcoverage.

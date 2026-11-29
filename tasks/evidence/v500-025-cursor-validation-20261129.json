@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "artifact-cursor-verification/v1",
+  "task": "V500-025",
+  "at": "2026-11-29T09:39:19.539294+00:00",
+  "status": "verified",
+  "implementationCommit": "139487ac7047f45ef8b0db0718dcd47d6b994475",
+  "lastImplementationCommit": "3b1775c47febf86cdd9f44f3dc3198fae3aa86de",
+  "behavior": {
+    "cursorAuthority": "exact revision and window",
+    "matchingSelectors": "equality assertions, either/both optional",
+    "nullWindow": "unspecified; inherit cursor, otherwise fresh defaults1/200/0",
+    "conflicts": "bounded field-specific input error before Artifact I/O",
+    "repeatEquivalence": "one canonical selection shared by actual read and existing repeat rule",
+    "newLoopGuard": false
+  },
+  "checks": {
+    "unfixedBaseline": "matching-selector regression failed before implementation",
+    "focusedCursorTests": "15 passed including partial UTF8 continuation and before-I/O invalid assertions",
+    "realProcess": "TestRuntimeManagedMaterialVersionsAcrossProcesses/matching-cursor-selectors passed; real Server/Runtime/PostgreSQL and binding overwrite",
+    "makeTestRuntime": {
+      "exit": 0,
+      "passed": 6854,
+      "skipped": 136,
+      "seconds": 599.51,
+      "reportVerifiers": "runtime and623 compaction cases passed"
+    },
+    "makeLint": "passed",
+    "goTestE2EHelpers": "passed",
+    "rootCatalogRequireLock": "passed",
+    "makeTestE2E": "Original monolithic failed and retained; all three existing CI shards and validators passed76roots, including original74 and2newmain source/retest roots",
+    "currentMainRuntime": {
+      "passed": 6866,
+      "skipped": 136,
+      "seconds": 627.39
+    },
+    "processEvidence": "tasks/evidence/v500-031-process-gates-20261129.json"
+  },
+  "initialRuntimeFailure": {
+    "passed": 6836,
+    "failed": 17,
+    "skipped": 136,
+    "cause": "Runner PATH selected Homebrew ffuf2.1.0-dev instead of provisioned demo ffuf2.3.0; every failed case is ffuf conformance. Corrected PATH, repeated entire Runtime gate successfully.",
+    "productionChangeForFailure": false,
+    "retainedLog": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/runtime-unsupported-homebrew-ffuf.log"
+  },
+  "instructionVersions": {
+    "fact_extractor": "3",
+    "project-facts-extract": "3",
+    "oldPublishedVersionsChanged": false
+  },
+  "logs": {
+    "runtime.log": {
+      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/runtime.log",
+      "sha256": "sha256:07e528e5653ef7de009c439a92957a9405a75aeb81a66419a00530a985975344"
+    },
+    "runtime-unsupported-homebrew-ffuf.log": {
+      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/runtime-unsupported-homebrew-ffuf.log",
+      "sha256": "sha256:2eba3bf913ef47ac3f4f4273c12fe6aaddc3239a41427fa9ed7d330c85fb2c65"
+    },
+    "lint.log": {
+      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/lint.log",
+      "sha256": "sha256:659ece77721d6126b91ac76b4cbbf86dfd3e5619d0ab412d2c1c5ac25e1cdeee"
+    },
+    "cursor-process.log": {
+      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/cursor-process.log",
+      "sha256": "sha256:cbdcf7b5e0a10dbff325126031b27672d1101b0d16a253771fe6725a5a0a58f3"
+    },
+    "e2e-helpers.log": {
+      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/e2e-helpers.log",
+      "sha256": "sha256:61e9b8b9c4773008ed6d3ef4797ba8ed0aeaa46c8fa50d4564dbab1b260ee489"
+    },
+    "config-root.log": {
+      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/config-root.log",
+      "sha256": "sha256:e29ffa6b121523fda4ab9fb79dbdaf6cfdada5d7ded0f3ec7d32f6998667336c"
+    }
+  },
+  "liveCalls": 0,
+  "deploymentMutation": false,
+  "sourceScope": "Cwascompiledbeforeadditivewrite_reportarrived; not oneimmutablefinalclosure. Finalf82 fullRuntime, ownerpackages, wire and real report/taintprocess separately passed; cursor implementationunchanged."
+}
