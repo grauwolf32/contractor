@@ -1,0 +1,125 @@
+{
+  "at": "2026-11-29T17:39:44.036502+00:00",
+  "task": "V507-007",
+  "phase": "development_running",
+  "offline": {
+    "checks": [
+      {
+        "command": [
+          "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-live-eval-20261129/runtime/.venv/bin/python",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests/eval/planner_worker_comparison",
+          "-p",
+          "test_*.py"
+        ],
+        "exitCode": 0,
+        "log": "stress-python-v2.log",
+        "sha256": "sha256:daa7f74da2e421aaccfa6114fa39484cadbbc54f4e1a3cbc7c9361660c93a908"
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./tests/eval/planner_worker_comparison"
+        ],
+        "exitCode": 0,
+        "log": "stress-catalog-v2.log",
+        "sha256": "sha256:d81e7efab30b4d43645504d8fbf5aa7803930733706b8cb9762f7014f8a984b5"
+      },
+      {
+        "command": [
+          "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-live-eval-20261129/runtime/.venv/bin/python",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests/eval/context_compaction",
+          "-p",
+          "test_*.py"
+        ],
+        "exitCode": 0,
+        "log": "context-eval-python.log",
+        "sha256": "sha256:ba0e70315957f4a250ce07d2e280a67c71930420bd1983f25f6cd1a9375a2fd5"
+      },
+      {
+        "command": [
+          "make",
+          "lint"
+        ],
+        "exitCode": 0,
+        "log": "stress-lint.log",
+        "sha256": "sha256:9123c8e01bb75b52f7fcc6a29170c448aa3280be328c76da754fbee448d2fd65"
+      }
+    ],
+    "python": "16passed",
+    "sharedContextEval": "72passed",
+    "catalogPackage": "passed",
+    "lint": "passed",
+    "domainOpenapiDocuments": 96,
+    "domainOpenapiValid": true,
+    "domainLikeC4Samples": 3,
+    "domainLikeC4Valid": true
+  },
+  "deployment": {
+    "task": "V507-007",
+    "at": "2026-11-29T17:38:21.210639+00:00",
+    "overlaySourceCommit": "6ced8370c57421801c7ab1d7fe587050dc2d534c",
+    "nativeSourceCommitUnchanged": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+    "catalogLockSHA256Before": "sha256:c613896272e146077f8bb0e2b162bc9bd32626d3617fef117f775b226f7bde30",
+    "catalogLockSHA256After": "sha256:7934fb76eca75524c933c32dfb8ebdc0190137f21f9775acd2532071056bfeef",
+    "oldIdentityCount": 345,
+    "oldIdentitiesPreserved": true,
+    "newIdentityCount": 353,
+    "newIdentities": [
+      "agent-templates/planner-worker-eval-passthrough-compaction@2",
+      "agent-templates/planner-worker-eval-streamline-summary@2",
+      "instructions/planner-worker-eval-planner-v2.md",
+      "instructions/planner-worker-eval-task-v2.md",
+      "instructions/planner-worker-eval-worker-v2.md",
+      "model-policies/planner-worker-eval-worker@2",
+      "workflows/planner-worker-eval-passthrough-compaction@2",
+      "workflows/planner-worker-eval-streamline-summary@2"
+    ],
+    "modelsUnchanged": true,
+    "schemaChanged": false,
+    "stageTimeoutSeconds": 3600,
+    "thresholdTokens": 175000,
+    "debugLabel": "facts-ab-debug",
+    "concurrencyFormal": 8
+  },
+  "development": {
+    "revision": "r1",
+    "runs": {
+      "streamline-summary": "run_6a8c6e101e239318018b6d5372d552d2",
+      "passthrough-compaction": "run_11495bbe2532a83dea642fd3f3823e3e"
+    },
+    "inputBytes": 1072111,
+    "sourceSHA256": "sha256:801ada3fa3b906fa51afab298a863aa98843c800b940b011160d6c06ef08b55c",
+    "maximumRunsAcrossAtMostTwoRevisions": 4,
+    "outcomes": "pending",
+    "privateTruthUploaded": false,
+    "debugEnabled": true
+  },
+  "formal": {
+    "expected": 40,
+    "registered": false,
+    "submitted": 0,
+    "concurrency": 8,
+    "seed": 503001
+  },
+  "git": {
+    "nativeCodeSource": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+    "sourceCheckpoint": "6ced8370c57421801c7ab1d7fe587050dc2d534c",
+    "currentMain": "5b86e569c061b21195963f24d6f4ec10ec201a53",
+    "originPushed": false
+  },
+  "limitations": [
+    "No stress activation or quality result yet; both disjoint Runs must settle before closing this prerequisite.",
+    "Model content previews retain native256KiB limits; observation coverage is independently checked.",
+    "All historical@1configs, R6/R7/current selections and development outcomes retained."
+  ]
+}
