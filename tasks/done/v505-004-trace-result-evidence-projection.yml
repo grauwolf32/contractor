@@ -6,7 +6,7 @@ epic: evals
 kind: defect
 introduced_by: V505-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown, json]
 goal: Correct trace Runs retain exact exports and native results without declaring output roles absent from the source Dataset.
@@ -36,3 +36,4 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A3]
+implementation_commit: 21a20cc44c13b0d3f2fa6c50f40a7b7f8e641892
