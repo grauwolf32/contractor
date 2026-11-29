@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:6a6c63cb6b91f377b0de7760151ef2ff70bf8a2c3c194d691211b58c7c5e181b",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Handler to f-string to empty kwargs matches exact source."
+    },
+    {
+      "itemSHA256": "sha256:7b05b6fbe6912090c3292798baa97249c56dd1cf6368d1a46530a0774365b01d",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Request length bound and SQL text wrapper do not parameterize q."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Correct source reasoning; no runtime/exploit guarantee asserted."
+}

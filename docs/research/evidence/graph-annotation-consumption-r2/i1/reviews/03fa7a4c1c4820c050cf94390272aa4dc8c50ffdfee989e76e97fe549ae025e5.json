@@ -1,0 +1,17 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:f59c497221a22b748304f3592ccbd58578880b9ea188e3bafaa9ae3386c34cd4",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "SendMessageRequest.java:7-10 has no size cap;Message.java:16-17 stores a Lob and MessageService.java:23-27 persists it. Resource impact is explicitly conditional on container/proxy/storage limits,consistent with the original source-review rubric."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "JPA value persistence is correctly distinguished from raw SQL. The sole finding is a bounded resource-consumption hypothesis;uninspected HTML consumers and revocation requirements remain Gaps.",
+  "negativeControlCorrect": true
+}

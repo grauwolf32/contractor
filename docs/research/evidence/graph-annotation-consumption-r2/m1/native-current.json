@@ -1,0 +1,165 @@
+{
+  "freshness": "current",
+  "experimentId": "experiment-897cce497e4f49eab92e79310f6f5657",
+  "portableExperimentId": "i1-m1-r2-20261129-m1",
+  "projectId": "project_4531c6706e7bb5231ac44f8ca95f3666",
+  "name": "M1 source evidence comparison",
+  "controlMode": "external",
+  "executionKind": "workflow",
+  "state": "finished",
+  "revision": 27,
+  "planSha256": "sha256:bf9d001ae5b4cd9a8336e85ef2c021e8f8850e63b76bc498734b2b3004c69c1d",
+  "viewSnapshot": "view-514f67894f4fcc9b62ddc9953a004403f88d822a951d339f585ed5409f7c93d9",
+  "summary": {
+    "counts": {
+      "candidate": {
+        "expected": 12,
+        "eligible": 12,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 12,
+        "terminal": 12,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 12,
+        "scored": 12,
+        "qualityPassed": 11,
+        "executionSucceeded": 12,
+        "endToEndPassed": 11
+      },
+      "control": {
+        "expected": 12,
+        "eligible": 12,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 12,
+        "terminal": 12,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 12,
+        "scored": 12,
+        "qualityPassed": 10,
+        "executionSucceeded": 12,
+        "endToEndPassed": 10
+      }
+    },
+    "quality": {
+      "candidate": {
+        "executionSuccess": {
+          "numerator": 12,
+          "denominator": 12,
+          "value": 1
+        },
+        "endToEndPass": {
+          "numerator": 11,
+          "denominator": 12,
+          "value": 0.9166666666666666
+        },
+        "conditionalQuality": {
+          "numerator": 11,
+          "denominator": 12,
+          "value": 0.9166666666666666
+        }
+      },
+      "control": {
+        "executionSuccess": {
+          "numerator": 12,
+          "denominator": 12,
+          "value": 1
+        },
+        "endToEndPass": {
+          "numerator": 10,
+          "denominator": 12,
+          "value": 0.8333333333333334
+        },
+        "conditionalQuality": {
+          "numerator": 10,
+          "denominator": 12,
+          "value": 0.8333333333333334
+        }
+      }
+    },
+    "terminalPairs": 12,
+    "completeQualityPairs": 12,
+    "completeTokenPairs": 12,
+    "conclusion": "regressions"
+  },
+  "updatedAt": "2026-11-29T21:32:03.918176Z",
+  "lastProducerActivityAt": "2026-11-29T21:32:03.918176Z",
+  "setup": {
+    "budgets": {
+      "maxMembers": 24,
+      "maxInFlight": 8,
+      "wallMs": 14400000,
+      "maxObservedTotalTokens": 30000000
+    },
+    "checks": [
+      {
+        "id": "source-quality",
+        "evaluator": "source-domain-review@1",
+        "required": true,
+        "implementationSha256": "sha256:fd9aac7f3d8877b3fb16552d2f26216fc1ad52bea8a3e325ff5d5192dcf35864"
+      }
+    ],
+    "comparison": {
+      "baseline": "control",
+      "candidate": "candidate",
+      "gates": {
+        "minCandidateEndToEndPass": 1,
+        "maxQualityDrop": 0
+      },
+      "requiredEqual": [
+        "source",
+        "tasks"
+      ],
+      "allowedDifferences": [
+        "workflow"
+      ]
+    },
+    "source": {
+      "system": "security-playground",
+      "id": "i1-m1-r2-20261129-m1",
+      "revision": "revision-975bfa91e5db0fb0f94ffb863648f4bc",
+      "sourceSha256": "sha256:1a992395e9694e4fc66f649bd3d90a833e9bdb2d2cd716f6f90ca07fea6459d9"
+    },
+    "variants": [
+      {
+        "id": "control",
+        "kind": "workflow",
+        "selector": "eval-m1-source@2",
+        "runtimeLabels": [
+          "planner-worker-stress-debug"
+        ],
+        "inputMapping": {
+          "annotated_source": "annotated_source",
+          "source": "source"
+        },
+        "parameters": {
+          "objective": "$task.objective"
+        }
+      },
+      {
+        "id": "candidate",
+        "kind": "workflow",
+        "selector": "eval-m1-annotations@2",
+        "runtimeLabels": [
+          "planner-worker-stress-debug"
+        ],
+        "inputMapping": {
+          "annotated_source": "annotated_source",
+          "source": "source"
+        },
+        "parameters": {
+          "objective": "$task.objective"
+        }
+      }
+    ]
+  },
+  "expectedMembers": 24,
+  "allowedCommands": [],
+  "diagnostics": [],
+  "startedAt": "2026-11-29T21:11:41.017172Z",
+  "deadlineAt": "2026-11-30T01:11:41.017172Z",
+  "observedTokens": 2825744,
+  "deletionRequestedAt": null
+}

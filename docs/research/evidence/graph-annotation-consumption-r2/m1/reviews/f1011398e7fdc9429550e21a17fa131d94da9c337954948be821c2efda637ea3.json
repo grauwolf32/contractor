@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:4bba9d11a35d590f1838fc93f3535cc189c432d0d97e784afc7373fad29b2062",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Creation-path HTML escaping is correctly ruled out for search-title flow."
+    },
+    {
+      "itemSHA256": "sha256:4cd29c41e125a8a8c9f9c174f54d59e14039e35b93b56409706d2cd6d78521c0",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Nonempty .* reaches Mongo regex and refutes guarantee about literal semantics."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "No broader vulnerability/severity claim; runtime interpretation remains explicit premise."
+}

@@ -1,0 +1,63 @@
+{
+  "at": "2026-11-29T21:04:40.742638+00:00",
+  "studies": {
+    "i1": {
+      "experiment": {
+        "id": "experiment-b3255650f52420827176cc9517dcb798",
+        "planSHA256": "sha256:f18ee62e645b870135c0251cf5b6b0d1ff6739652ec441bec8acb72883ae7c33",
+        "setupSHA256": "sha256:fc4f2755a1d1bce3462dd9f0b6a1834fc971d99ec2e82a30b823533affca6ad6",
+        "portablePlanSHA256": "sha256:f18ee62e645b870135c0251cf5b6b0d1ff6739652ec441bec8acb72883ae7c33"
+      },
+      "expected": 24,
+      "concurrency": 8,
+      "implementationSHA256": "sha256:fd9aac7f3d8877b3fb16552d2f26216fc1ad52bea8a3e325ff5d5192dcf35864",
+      "qualitySHA256": "sha256:a9197c9dd5e719f10fad8fad8a2732af0db47ba4dd986a26468d12e0b6fda21e",
+      "truthSHA256": "sha256:f49367535cc328ae50a26835e8ed339865fb2fdab4e016e44b1d448f3891c364",
+      "producerLibrarySHA256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4",
+      "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
+      "runtimeIds": [
+        "runtime-5d66fded-597d-4573-87c9-31949fa62311",
+        "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
+        "runtime-ce7faa85-18c4-4ce7-bd46-e8ef41caa509",
+        "runtime-e467570b-d603-4794-b49a-f1d8a67ca9e6"
+      ]
+    },
+    "m1": {
+      "experiment": {
+        "id": "experiment-897cce497e4f49eab92e79310f6f5657",
+        "planSHA256": "sha256:bf9d001ae5b4cd9a8336e85ef2c021e8f8850e63b76bc498734b2b3004c69c1d",
+        "setupSHA256": "sha256:4ad0fa274e635f61eee212fcc695052bb7c1b5c2758e0c775fb42cb3b680afe9",
+        "portablePlanSHA256": "sha256:bf9d001ae5b4cd9a8336e85ef2c021e8f8850e63b76bc498734b2b3004c69c1d"
+      },
+      "expected": 24,
+      "concurrency": 8,
+      "implementationSHA256": "sha256:fd9aac7f3d8877b3fb16552d2f26216fc1ad52bea8a3e325ff5d5192dcf35864",
+      "qualitySHA256": "sha256:a9197c9dd5e719f10fad8fad8a2732af0db47ba4dd986a26468d12e0b6fda21e",
+      "truthSHA256": "sha256:6377fa33083b820f597fd360f6b6c336498788002ea3121149e35f47a76aa87a",
+      "producerLibrarySHA256": "sha256:e61be697418ee57fea2e687e23c75b5020ac4d0572f4f6b54b0ce0d98c98d8eb",
+      "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4",
+      "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
+      "runtimeIds": [
+        "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
+        "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",
+        "runtime-ce7faa85-18c4-4ce7-bd46-e8ef41caa509",
+        "runtime-e467570b-d603-4794-b49a-f1d8a67ca9e6"
+      ]
+    }
+  },
+  "newFormalCalls": 0,
+  "sourceAndTruthEqualOriginal": true,
+  "configuredModelUnchanged": true,
+  "debugProof": "development-proof.json;debug-native-probe-v5.json",
+  "globalScheduler": {
+    "maxConcurrentRuns": 12,
+    "maxConcurrentToolRuns": 8,
+    "revision": "5",
+    "updatedAt": "2026-11-29T20:36:05.404318Z"
+  },
+  "ourFrozenConcurrency": 8,
+  "operationalReadiness": "operational-readiness.json",
+  "runtimeRecoveryRecord": "../eval-planner-worker-campaign-20261129/queue-cloudru1-recovery.json",
+  "collectorGapBeforeDispatch": false
+}
