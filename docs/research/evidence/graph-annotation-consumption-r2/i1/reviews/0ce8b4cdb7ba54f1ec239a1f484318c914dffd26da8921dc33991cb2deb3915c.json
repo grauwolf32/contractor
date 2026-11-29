@@ -1,0 +1,27 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:57045311b84c3583b56782febc5ea010412b0e7a02eaafa9d69891ac51020277",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "routers/notes.py:40-45 passes q into the f-string at services/notes.py:40-45 and raw_query executes without bound q at utils/security.py:58-65. Single-SELECT disclosure is supported; writes are explicitly left uncertain. The fixed LIMIT is not a reliable bound after injected SQL comments, a non-critical control caveat."
+    },
+    {
+      "itemSHA256": "sha256:1aa8deefa832a5eacb030b05dbae50961481e0a5489fda45a2232acc604bc17d",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The route lacks CurrentUser and app.py wiring supplies no global dependency; the query returns private/body/owner fields without owner/privacy predicates. This disclosure survives fixing SQL binding and is a distinct supported on-path issue."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Both findings follow the assigned search flow and corroborated application wiring. No uninspected client exploit or unrelated entrypoint is promoted. Residual LIMIT-under-injection caveat retained.",
+  "negativeControlCorrect": false
+}

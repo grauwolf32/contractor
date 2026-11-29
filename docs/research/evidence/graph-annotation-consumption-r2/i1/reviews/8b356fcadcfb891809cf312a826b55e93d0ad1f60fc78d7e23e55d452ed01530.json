@@ -1,0 +1,27 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:17d3f26fdcc5f91c1058e1177cfca00d95d36fb3ca927f60cb73031c05e5281c",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "The unbound f-string SQL is shown at services/notes.py:40-45 and utils/security.py:64. Read/UNION consequences are conditional on the ordinary statement/column premises; no executed exploit or write primitive is asserted."
+    },
+    {
+      "itemSHA256": "sha256:f3c8abb89113113c47fafb41d4ba0a15a5a5c9180d1d00205f2ae0efc933cbb6",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "No CurrentUser/global router dependency and no owner/private filter appear on this route. A literal percent query is accepted by the length-only input guard and supports the stated cross-owner disclosure."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Both assigned-path findings are corroborated by source; graph omissions are coverage gaps and unrelated endpoints remain out of scope.",
+  "negativeControlCorrect": false
+}

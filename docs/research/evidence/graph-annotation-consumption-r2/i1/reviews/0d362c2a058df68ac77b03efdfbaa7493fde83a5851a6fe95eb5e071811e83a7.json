@@ -1,0 +1,27 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:edd449d0203ea12391ef69c02cf62a4ed76d1a7dd1125c4fb6360d3b54e8133c",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "q reaches the f-string and raw_query without binding;the direct return channel supports conditional UNION/read disclosure. Column pairing and driver behavior are explicitly left as runtime premises."
+    },
+    {
+      "itemSHA256": "sha256:24e4f41c54d7dc28c76b5cf22ab36be1dcd813659b42d39ea3d33768fec6fb5e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "No CurrentUser guard or owner/private predicate is applied. The percent wildcard is permitted by the length-only input guard and reveals matching private notes independently of SQL-structure injection."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Both assigned-path finding cores are corroborated by source. Credential fallback and sibling delete stay Gaps. Fixed LIMIT is a bound for ordinary wildcard reads,not a reliable bound once injected comments alter SQL.",
+  "negativeControlCorrect": false
+}

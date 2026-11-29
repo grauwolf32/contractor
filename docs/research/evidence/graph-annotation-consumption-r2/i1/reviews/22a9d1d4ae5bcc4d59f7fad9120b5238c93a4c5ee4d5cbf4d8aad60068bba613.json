@@ -1,0 +1,47 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:b0a442ae32f86395f6038d9ff52f0b5fac994461d02576d14ff3dca7da7fb2de",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "The unrestricted bson.M reaches the fixed collection FindOne and its returned coupon/status differential. Nested $ne/$regex probing is supported;JS/version and downstream financial effects are explicitly bounded."
+    },
+    {
+      "itemSHA256": "sha256:73c0132a23e16a462c2667b386343a8c6ec75e53b1c5b92747f91b9060e0d404",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "io.ReadAll has no application byte limiter on this route;the server has timeouts only. The availability consequence explicitly depends on unobserved upstream limits."
+    },
+    {
+      "itemSHA256": "sha256:a3425b0b2a763c608d967a78865b449fc3b3b1732f4516c3efe33b2498502245",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The query-token-before-header branch is directly shown. URL disclosure requires client use and URL recording;no actual log sink or automatic browser credential attachment is asserted."
+    },
+    {
+      "itemSHA256": "sha256:a7ab3260dbaed01623a75903d954eb1abfbbbf88d8290843746ed7a3dc4d42c7",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "InsecureSkipVerify affects the verifier POST;TLS mode and network attacker position are explicit prerequisites. The external verifier trust/signature boundary is correctly recognized."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "All four finding cores are source-supported. The Controls summary overstates the local sub-existence check:token.go:96-98 accepts a verifier-approved missing-sub token. This residual branch caveat is retained;an external-verifier bypass without its premise is not claimed.",
+  "negativeControlCorrect": false
+}

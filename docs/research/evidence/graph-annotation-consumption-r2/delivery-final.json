@@ -1,0 +1,13 @@
+{
+  "archive": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29.zip",
+  "archiveSHA256": "788757db2cddad71a6b6412c9486d68e207d6631d9a34c2d2d71675b194e4193",
+  "archiveBytes": 5764821,
+  "archiveEntries": 162,
+  "crc": "passed",
+  "reportFiles": 47,
+  "expectedOutcomes": 48,
+  "rootHTMLSHA256": "3c8a4c22cd4dc4f78911148a50c6569e7316d14a2c40b111779d0706bd99c9f8",
+  "r2HTMLSHA256": "fd08c8d06553048623b6e4538b2d5858331dca77e08ee51775d3ab9db93a315a",
+  "mainEvidenceMerge": "pending",
+  "originPush": false
+}

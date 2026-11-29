@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:054fb5b666b3dd7341d37f67ee767413ff376b9fab1a18d2403194af6f0fe3cc",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Integer-only DTO plus funds comparison permits negatives to reach both writes in ordinary balance state."
+    },
+    {
+      "itemSHA256": "sha256:d720766613f6029be11ee0fe3553d645e21ca210db259334bda520091ad33bd8",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Source zero/negative counterexamples defeat every-nonpositive rejection claim."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "DB constraints and Zod runtime premises scoped; arithmetic is direction reversal, not net mint."
+}

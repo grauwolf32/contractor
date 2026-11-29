@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import prompt_candidates as candidate
 import study_configs as original
@@ -12,6 +13,73 @@ import study_recipe as r
 
 
 class RerunContractTests(unittest.TestCase):
+    def test_trace_presence_never_substitutes_for_native_delivery_or_tool_coverage(self):
+        diagnostic = {
+            "logicalAgent": "analyst",
+            "status": "available",
+            "complete": True,
+            "adapters": [
+                {
+                    "ref": "otlp-http@1",
+                    "flushAttempted": True,
+                    "flushSucceeded": True,
+                    "droppedSpans": {"cancelled": "0"},
+                }
+            ],
+        }
+        call = {"tool": "grep", "toolTruncated": False}
+
+        class Client:
+            def request(self, method, path):
+                self_test.assertEqual(method, "GET")
+                if "/runtime-diagnostics?" in path:
+                    return {
+                        "status": "available",
+                        "items": [diagnostic],
+                        "page": {"hasMore": False},
+                    }
+                return {
+                    "status": "available",
+                    "complete": True,
+                    "items": [call],
+                    "page": {"hasMore": False},
+                }
+
+        self_test = self
+        run = {"runId": "run-probe", "attempts": [{"stageExecutionId": "stage-probe"}]}
+        span = {
+            "name": "contractor.worker.tool",
+            "attributes": [{"key": "tool.name", "value": {"stringValue": "grep"}}],
+        }
+
+        def capture(spans):
+            with patch.object(live.owner.traces, "trace_spans", return_value=spans):
+                return live.capture_debug(Client(), {"traceDirectory": "/unused"}, run)[0]
+
+        observed = capture([span])
+        self.assertTrue(observed["deliveryVerified"])
+        self.assertFalse(observed["completeSDKCapture"])
+        self.assertEqual(observed["nativeDroppedSpans"], 0)
+        adapter = diagnostic["adapters"][0]
+        # The original missing Go capture had a finalized, complete report but
+        # flush_timeout and55cancelled spans. Presence alone cannot clear it.
+        adapter.update(flushSucceeded=False, lastErrorCode="flush_timeout")
+        adapter["droppedSpans"]["cancelled"] = "55"
+        failed = capture([span])
+        self.assertFalse(failed["deliveryVerified"])
+        self.assertEqual(failed["nativeDroppedSpans"], 55)
+        adapter.update(flushSucceeded=True, droppedSpans={"cancelled": "0"})
+        self.assertFalse(capture([])["deliveryVerified"])
+        self.assertFalse(capture([span, span])["deliveryVerified"])
+        del adapter["droppedSpans"]
+        self.assertIsNone(capture([span])["nativeDroppedSpans"])
+        with patch.object(
+            live.owner.traces, "trace_spans", side_effect=ValueError("collector gap")
+        ):
+            gap = live.capture_debug(Client(), {"traceDirectory": "/unused"}, run)[0]
+        self.assertEqual(gap["gap"], "collector gap")
+        self.assertFalse(gap["deliveryVerified"])
+
     def test_candidate_is_append_only_and_retains_actual_comparison(self):
         before = original.definitions({"model": "unchanged"})
         after = candidate.definitions({"model": "unchanged"})

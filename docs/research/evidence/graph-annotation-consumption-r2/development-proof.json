@@ -1,0 +1,84 @@
+{
+  "runs": [
+    {
+      "runId": "run_572f118f8b737520699d18654ea7ab1d",
+      "released": true,
+      "format": true,
+      "nativeDebug": {
+        "status": "observed",
+        "uniqueSpans": 24,
+        "gap": null,
+        "nativeWorkerReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "observedWorkerTools": 10,
+        "nativeWorkerTools": 10,
+        "toolSpanCountsMatch": true,
+        "deliveryVerified": true,
+        "completeSDKCapture": false
+      }
+    },
+    {
+      "runId": "run_42b9c1057532a3326b04c0395b64774c",
+      "released": true,
+      "format": false,
+      "nativeDebug": {
+        "status": "observed",
+        "uniqueSpans": 17,
+        "gap": null,
+        "nativeWorkerReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "observedWorkerTools": 6,
+        "nativeWorkerTools": 6,
+        "toolSpanCountsMatch": true,
+        "deliveryVerified": true,
+        "completeSDKCapture": false
+      }
+    },
+    {
+      "runId": "run_a924716d31a37dad365a5f2f076fcfdf",
+      "released": true,
+      "format": true,
+      "nativeDebug": {
+        "status": "observed",
+        "uniqueSpans": 22,
+        "gap": null,
+        "nativeWorkerReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "observedWorkerTools": 10,
+        "nativeWorkerTools": 10,
+        "toolSpanCountsMatch": true,
+        "deliveryVerified": true,
+        "completeSDKCapture": false
+      }
+    },
+    {
+      "runId": "run_07ff602a46a330e7e35fb0dcb7f69d1a",
+      "released": true,
+      "format": true,
+      "nativeDebug": {
+        "status": "observed",
+        "uniqueSpans": 22,
+        "gap": null,
+        "nativeWorkerReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "observedWorkerTools": 9,
+        "nativeWorkerTools": 9,
+        "toolSpanCountsMatch": true,
+        "deliveryVerified": true,
+        "completeSDKCapture": false
+      }
+    }
+  ],
+  "notFormalQualityEvidence": true,
+  "interpretation": {
+    "publicationAndRelease": "4/4",
+    "nativeDeliveryVerified": "4/4",
+    "strictFormat": "3/4",
+    "retainedFailure": "I1shallow Findings says None. then adds an explanatory paragraph;unchanged parser rejects explicit empty findings. No replacement probe or rubric relaxation.",
+    "notFormalQualityEvidence": true
+  }
+}

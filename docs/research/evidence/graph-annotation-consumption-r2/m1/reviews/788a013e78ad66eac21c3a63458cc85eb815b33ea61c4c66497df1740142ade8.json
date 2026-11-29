@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:177eaa0af78343188a90a3f42ef93b9c23078c8bc2f2e1defafbb7f5e0facfbe",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Intervening pagination code does not transform title before raw regex operand."
+    },
+    {
+      "itemSHA256": "sha256:4b84750cdd78eacf99b57849c577b154341e120f21de0056fa6c166b78615271",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "A nonempty dot/alternation is a valid source counterexample to universal neutralization."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Auth middleware and database-engine boundaries appropriately stated."
+}

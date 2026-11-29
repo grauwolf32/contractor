@@ -1,5 +1,8 @@
 # I1 graph availability and M1 trace annotation consumption
 
+This document preserves the historical R1. The completed follow-up is
+[R2: explicit search and source-review instructions](graph-annotation-consumption-r2-evaluation.md).
+
 V510-001, 2026-11-29. Both external Managed Evals are **finished/current**,
 with all48 members selected, succeeded and released. Each24-member series
 reached peak admission8 on the one existing demo. Both native conclusions are
