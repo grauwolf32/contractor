@@ -201,3 +201,20 @@ func TestWorkflowPublicationChecksCandidateBeforeDurableWrite(t *testing.T) {
 		t.Fatal("rejected candidate was published")
 	}
 }
+
+func TestWorkflowPublicationPreservesAbsentContinuationThen(t *testing.T) {
+	root, path := summaryWorkflowFixture(t)
+	source := PublicationRequest{Kind: configurationWorkflows, IdempotencyKey: "continuation-copy", ManifestYAML: strings.Replace(string(readFile(t, path)), "name: artifact-copy", "name: continuation-copy", 1)}
+	manager := newTestManager(t, root, filepath.Join(t.TempDir(), "managed"), ManagerOptions{})
+	if _, err := manager.Publish(t.Context(), source); err != nil {
+		t.Fatal(err)
+	}
+	restarted := newTestManager(t, root, manager.managedRoot, ManagerOptions{})
+	if !snapshotsEqual(manager.Snapshot(), restarted.Snapshot()) {
+		t.Fatal("presence changed on restart")
+	}
+	encoded := string(readFile(t, filepath.Join(manager.managedRoot, "workflows/continuation-copy@1.yaml")))
+	if strings.Contains(encoded, "then:") {
+		t.Fatal("persisted absent then")
+	}
+}

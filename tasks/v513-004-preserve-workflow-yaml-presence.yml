@@ -45,3 +45,19 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+
+verification:
+  date: 2026-11-30
+  result: >-
+    The continuation regression passes with tree serialization and fails against
+    the previous serializer through a Go overlay with the exact absent-then error.
+    Full race suites for config/configload/public passed with disposable PostgreSQL.
+    The real project Workflow process test passed in 166 seconds, including an
+    in-flight original Run, new Workflow execution, restart and replay. make lint
+    passed. No model, catalog, database or Runtime behavior changed.
+  logs:
+    - /tmp/v513-004-regression.log
+    - /tmp/v513-004-before.log
+    - /tmp/v513-004-all-final.log
+    - /tmp/v513-004-process-final.log
+    - /tmp/v513-004-lint.log

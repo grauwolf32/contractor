@@ -52,7 +52,11 @@ func prepareWorkflowPublication(s *Snapshot, request PublicationRequest) (public
 	if err != nil {
 		return publicationCandidate{}, fmt.Errorf("%w: %v", ErrInvalidPublication, err)
 	}
-	encoded, err := yaml.Marshal(document)
+	tree, err := decodeManifest[yaml.Node]([]byte(request.ManifestYAML), "manifestYaml")
+	if err != nil {
+		return publicationCandidate{}, fmt.Errorf("%w: %v", ErrInvalidPublication, err)
+	}
+	encoded, err := yaml.Marshal(&tree)
 	if err != nil {
 		return publicationCandidate{}, err
 	}
