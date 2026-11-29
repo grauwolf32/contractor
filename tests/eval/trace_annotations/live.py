@@ -103,7 +103,7 @@ def collect(client, member, row, manifest, folder):
         raise ValueError("actual task/input selection drift")
     if read_artifact(client, run["runId"], run["inputs"]["source"]) != archive:
         raise ValueError("actual source bytes drift")
-    output_refs, payloads, evidence = {}, {}, []
+    payloads, evidence = {}, []
     media = {
         "taint_report": "text/markdown",
         "workspace_state": "application/vnd.contractor.workspace-overlay+json",
@@ -126,7 +126,6 @@ def collect(client, member, row, manifest, folder):
             "mediaType": kind,
             "sizeBytes": len(raw),
         }
-        output_refs[name] = artifact
         evidence.append({"id": name, "artifact": artifact})
     publication = run["state"] == "succeeded" and set(payloads) == set(media)
     structural = None
@@ -167,7 +166,8 @@ def collect(client, member, row, manifest, folder):
         "source": current["setup"]["source"],
         "execution": row["execution"],
         "usage": row["usage"],
-        "outputs": output_refs,
+        # Native cases declare no output roles; exact Workflow exports are evidence.
+        "outputs": {},
         "evidence": evidence,
         "collection": {
             "status": "complete" if publication else "unavailable",
