@@ -1,0 +1,232 @@
+{
+  "at": "2026-11-29T12:59:52.838359+00:00",
+  "sourceCommit": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+  "declaration": {
+    "name": "fact",
+    "description": "Save one informational Project observation with exact evidence.\n\nSupply memory_name or sources: at least one exact source is required.\nFor an assigned memory named technology, call\nfact(title=\"Reported technology\", description=\"Reported, not independently verified\",\nmemory_name=\"technology\"). Copy the exact name from the assigned snapshot.\nFor other materials, select one to four exact objects through sources instead.\nBoth selectors may be combined within that same total source limit.\n\nAn active Project and selected exact evidence are required. Describe what the\nsource actually reports, including uncertainty; a note is a reported claim.\nThe record has no automatic analyst verdict or severity assessment.\n\nArgs:\n    title: Short non-empty observation title.\n    description: Observation, source quality, conditions and limitations.\n    sources: Required when memory_name is omitted. Selected code, HTTP or artifact\n        objects, native array or serialized once.\n        Artifact selectors use kind=artifact and namespace/name; Runtime supplies\n        the selected revision. Code selects file/start_line/end_line in the opened\n        pinned archive; workspace=true verifies current workspace coordinates.\n        HTTP selects kind=http and a local request_id without replay; multiple\n        exchanges may be selected within the total source limit. Retained sources\n        preserve their original observation context.\n        A fact statement or Memory note does not independently verify its claim.\n    memory_name: Required when sources is omitted. Exact memory name from the\n        assigned memories snapshot.\n        Attaches its complete original content, description and tags; no quotation\n        is required. Describe uncertainty and inference in your own words.\n    item_key: Optional assigned Audit member key to retain Task origin.\n    incidental: True retains Run/Audit origin without a hypothesis. Set false\n        to derive the selected Task's exact hypothesis; batch tasks need item_key.",
+    "parameters": {
+      "$defs": {
+        "ArtifactSource": {
+          "additionalProperties": false,
+          "properties": {
+            "namespace": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Namespace",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "const": "artifact",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "namespace",
+            "name",
+            "kind"
+          ],
+          "title": "ArtifactSource",
+          "type": "object"
+        },
+        "CodeSource": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "code",
+              "title": "Kind",
+              "type": "string"
+            },
+            "file": {
+              "maxLength": 512,
+              "minLength": 1,
+              "title": "File",
+              "type": "string"
+            },
+            "start_line": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "title": "Start Line",
+              "type": "integer"
+            },
+            "end_line": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "title": "End Line",
+              "type": "integer"
+            },
+            "workspace": {
+              "default": false,
+              "title": "Workspace",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "file",
+            "start_line",
+            "end_line"
+          ],
+          "title": "CodeSource",
+          "type": "object"
+        },
+        "HTTPSource": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "http",
+              "title": "Kind",
+              "type": "string"
+            },
+            "request_id": {
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "title": "Request Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "request_id"
+          ],
+          "title": "HTTPSource",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "sources": {
+          "anyOf": [
+            {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "artifact": "#/$defs/ArtifactSource",
+                    "code": "#/$defs/CodeSource",
+                    "http": "#/$defs/HTTPSource"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ArtifactSource"
+                  },
+                  {
+                    "$ref": "#/$defs/HTTPSource"
+                  },
+                  {
+                    "$ref": "#/$defs/CodeSource"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sources"
+        },
+        "memory_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Name"
+        },
+        "item_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item Key"
+        },
+        "incidental": {
+          "default": true,
+          "title": "Incidental",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "title",
+        "description"
+      ],
+      "title": "factParams",
+      "type": "object"
+    }
+  },
+  "declarationUnchangedSinceOriginalFreeze": true,
+  "frozenResourcesStillExact": true,
+  "modelUnchanged": true,
+  "actualRelease": {
+    "serverSource": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+    "runtimeSource": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+    "integratedMain": "7d37d2f2bdb913b35df886cf5d2183ccbec2e6d2",
+    "schemaVersion": 5,
+    "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-f82dbdffc2a9",
+    "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-f82dbdffc2a9/runtime",
+    "runtimeClosureSHA256": "sha256:fe5195022e1fa328091df1253dcc66ba7997531e2a1822fb15a1e90e44a81308",
+    "runtimeHosts": {
+      "cloudru1": {
+        "release": "/opt/contractor-runtime/releases/f82dbdffc2a921690642a3e8c1b51c3084236a63",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16"
+      },
+      "cloudru2": {
+        "release": "/opt/contractor-runtime/releases/f82dbdffc2a921690642a3e8c1b51c3084236a63",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16"
+      }
+    },
+    "runtimeLocal": {
+      "adk": "2.15.0",
+      "sourceClosureVerified": true
+    },
+    "operatorLockSHA256": "sha256:302af311b4b93ffc5f50dfaea8e0ea6b02e4a37493fd57b38722e728989e4f5f"
+  },
+  "auditIsolation": "Native Audit adapter creates an ordinary kind=project per member, verified in current internal/evalservice/member_resources.go. This is not a direct Workflow Run in the evaluation Project.",
+  "freshSmoke": {
+    "status": "observed",
+    "uniqueSpans": 16,
+    "names": {
+      "contractor.planner.session": 2,
+      "contractor.planner.worker": 1,
+      "contractor.planner.invocation": 1,
+      "contractor.worker.model": 5,
+      "contractor.worker.tool": 6,
+      "contractor.worker.a2a_task": 1
+    },
+    "rawRetained": true,
+    "scope": "collector delivery, not complete SDK input capture"
+  },
+  "studyStarted": false
+}
