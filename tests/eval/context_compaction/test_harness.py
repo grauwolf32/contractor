@@ -871,6 +871,19 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual((result["expected"], len(api.submissions)), (120, 1))
         self.assertEqual(sum(row["state"] == "not_submitted" for row in result["members"]), 119)
 
+        self.assertFalse(h.measurement_complete(result))
+        self.assertEqual(result["comparisons"][0]["summary"]["counts"]["fixture"]["expected"], 30)
+        self.assertTrue(all(c["state"] == "finished" for c in result["comparisons"]))
+        self.assertEqual(
+            sum(
+                c[2] == {"kind": "finalize", "planSha256": e["planSha256"]}
+                for c in api.calls
+                for e in manifest["experiments"]
+                if c[0] == "POST"
+            ),
+            4,
+        )
+
     def selected_manifest(self):
         manifest = complete_manifest()
         pair = ["controlled-compact", "masking"]
@@ -1035,23 +1048,12 @@ class HarnessTests(unittest.TestCase):
         )
         commands = [x for x in api.calls if x[0] == "POST" and x[1].endswith("/commands")]
         self.assertEqual(len(api.submissions), 4)
-        self.assertEqual(len(commands), 1)
+        self.assertEqual(sum(c[2]["kind"] == "cancel" for c in commands), 1)
+        self.assertEqual(sum(c[2]["kind"] == "finalize" for c in commands), 3)
         self.assertEqual(len(records), 4)
         self.assertTrue(all(x["cleanupJoined"] for x in records))
         self.assertEqual(sum(m["state"] == "cancelled" for m in result["members"]), 4)
         self.assertFalse(h.measurement_complete(result))
-        self.assertEqual(result["comparisons"][0]["summary"]["counts"]["fixture"]["expected"], 30)
-        self.assertTrue(all(c["state"] == "finished" for c in result["comparisons"]))
-        self.assertEqual(
-            sum(
-                c[2] == {"kind": "finalize", "planSha256": e["planSha256"]}
-                for c in api.calls
-                for e in manifest["experiments"]
-                if c[0] == "POST"
-            ),
-            4,
-        )
-
     def test_normal_campaign_finalizes_only_after_all_submissions_settle(self):
         manifest = complete_manifest()
         manifest["budgets"].update(maxCalls=1000, maxTokens=100000, maxToolCalls=1000)
