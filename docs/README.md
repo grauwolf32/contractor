@@ -29,6 +29,9 @@ from checkpoint recovery, with proposed boundaries, diagrams and open decisions.
 The [Finding validation and retest proposal](proposals/0059-finding-validation-and-retest.md)
 plans source findings checked against a live target and retested after a fix,
 with independent evidence and ordinary Run execution.
+The [hypothesis-centered Audit proposal](proposals/0060-hypothesis-centered-audit-structure.md)
+describes goals as research roles, information and checking tasks, optional
+attack-path projections and bounded ranking over the existing execution model.
 
 Accepted contracts belong in the specification; implementation status belongs
 in [task files](../tasks/) governed by [tasks/index.yml](../tasks/index.yml).
