@@ -1,7 +1,7 @@
 {
   "at": "2026-11-29T17:39:44.036502+00:00",
   "task": "V507-007",
-  "phase": "development_running",
+  "phase": "development_revision2_running",
   "offline": {
     "checks": [
       {
@@ -92,17 +92,32 @@
     "concurrencyFormal": 8
   },
   "development": {
-    "revision": "r1",
+    "revision": "r2",
     "runs": {
-      "streamline-summary": "run_6a8c6e101e239318018b6d5372d552d2",
-      "passthrough-compaction": "run_11495bbe2532a83dea642fd3f3823e3e"
+      "streamline-summary": "run_82a406cf0d44083d61f020763694ee36",
+      "passthrough-compaction": "run_0405f65a7848284192aecc8a7510fdc4"
     },
     "inputBytes": 1072111,
     "sourceSHA256": "sha256:801ada3fa3b906fa51afab298a863aa98843c800b940b011160d6c06ef08b55c",
     "maximumRunsAcrossAtMostTwoRevisions": 4,
-    "outcomes": "pending",
+    "outcomes": "R1invalid+cancelled/released; R2pending",
     "privateTruthUploaded": false,
-    "debugEnabled": true
+    "debugEnabled": true,
+    "revision1": {
+      "status": "cancelled_released_fixture_oracle_invalid",
+      "runs": {
+        "streamline-summary": "run_6a8c6e101e239318018b6d5372d552d2",
+        "passthrough-compaction": "run_11495bbe2532a83dea642fd3f3823e3e"
+      },
+      "quality": "not_applicable; original cross-tenant oracle ignored repository tenant defense; corrected before any formal registration",
+      "knownReportedUSD": "0.1517740415",
+      "costCoverage": "partial both; lower bound, one unpriced call each",
+      "sourceAndTruth": "Retained exact stress-r1-input.json and stress-r1-private-truth.json; never overwrite",
+      "activationObservation": "Streamline7thmain response186135prompttokens\u2192summary128376inputtokens\u2192freshWorkerandnewsourceRead; cancelledbeforevalidpublication; B lastknown152862andno checkpoint",
+      "correctedByCommit": "c8fd6dd0e",
+      "nativeConfigsChanged": false
+    },
+    "remainingPilotRuns": 0
   },
   "formal": {
     "expected": 40,
@@ -113,7 +128,7 @@
   },
   "git": {
     "nativeCodeSource": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
-    "sourceCheckpoint": "6ced8370c57421801c7ab1d7fe587050dc2d534c",
+    "sourceCheckpoint": "c8fd6dd0e33eb6f1594bfb11fb5a89a075a678c6",
     "currentMain": "5b86e569c061b21195963f24d6f4ec10ec201a53",
     "originPushed": false
   },
