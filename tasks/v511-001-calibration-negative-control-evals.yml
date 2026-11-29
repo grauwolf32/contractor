@@ -1,0 +1,48 @@
+schema_version: '1.0'
+id: V511-001
+title: Measure current source review calibration with paired negative controls
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V510-001]
+languages: [python, yaml, markdown, json]
+goal: Produce auditable baseline data on targeted source-risk detection,false positives after a minimal fixture fix,and ordinary repeatability of the unchanged deployed Workflow across a broader set of source families.
+context:
+  authority: User2026-11-29 requests more meaningful eval data while another agent fixes the reported product issues. Keep production code,instructions,tools and configured model unchanged in this lane;existing demo only,debug,max8,HTML records and no origin push persist from the session.
+  specification:
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/tools/workspace.md
+    - docs/spec/tools/code-analysis.md
+  review: docs/research/graph-annotation-consumption-evaluation.md
+  proposal: Agent proposal is24source-risk pairs across at least12distinct upstream/source families,each with an original vulnerable and minimally fixed source snapshot. Two identical Workflow labels give96fresh executions,one per snapshot/label,and an A/A calibration without a prompt or tool intervention. Confirm exact feasible corpus and private source predicates before model calls;do not treat advisory count,Run count or repeated source as independent projects.
+  boundary: Fixture-only source edits create experimental negative controls,not security fixes to Contractor or claims that a whole application is safe. The existing Runtime owns tools/report publication;existing Managed Evals and bounded consumer own receipts/admission. External attributed source review owns targeted labels;publication,format,citations and other findings stay separate. Reuse existing immutable eval-i1-graph@1 rather than publish or deploy another product caller.
+  operational: Another lane owns demo/exporter fixes and deployment. Do not restart or reconfigure its services/collector,or modify its tasks. Read-only readiness,delivery and exact current release attestation precede dispatch;stop new admission on deployment/model/Runtime drift and retain every fixed-denominator outcome. Tool-activation conclusions require coverage;quality artifacts remain the primary evidence.
+scope:
+  in:
+    - Source/readiness inventory and deterministic paired-control fixtures with exact source,patch,oracle,upstream and leakage checks outside model inputs.
+    - Explicit identical A/A variants,shuffled balanced order,frozen denominator and finite execution/token/member budgets before formal calls;at most two disjoint mechanics probes.
+    - Targeted positive detection and fixed-case false-positive rates,case/project-clustered repeatability analysis and full root usage/cost/missingness;all unrelated claims and parser failures visible.
+    - Same-agent review attribution and partial masking,content-hash labels frozen before arm/cost unmask;no claim of independent human review or active exploit validation.
+    - Existing demo max8/debug,coexistence with clone-owned release work,retained historical selections,HTML/evidence and local commits only.
+  out:
+    - Contractor production fixes,new prompts/Skills/tool semantics,model changes,separate stands,active application execution,publishing a production security patch,origin push or automatic main merge.
+acceptance_criteria:
+  - id: A1
+    text: Before formal calls,the full feasible corpus,source-risk-specific positive/negative predicates,minimal patch bounds,source identities and statistical units are frozen;private answers are absent from model inputs and both A/A variants are actually identical.
+  - id: A2
+    text: The fixed matrix executes or retains honest bounded failed/unsubmitted outcomes on the existing demo with max8/debug,verified delivery and exact admission pins;concurrent product work is preserved and all accepted work is joined.
+  - id: A3
+    text: Every expected outcome has immutable artifact/source evidence and attributed target-specific review;precision/recall claims use the declared scope and clustering rather than treating repeated calls as independent source cases.
+  - id: A4
+    text: Offline/catalog/required checks pass,HTML includes metrics,observations and limitations with working mobile/desktop links,historical selected outcomes remain exact,and local commit/push/deployment status is recorded.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/calibration_controls -p 'test_*.py'
+    covers: [A1, A2, A3]
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
+    covers: [A2]
+  - command: contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A4]
+  - command: make lint
+    covers: [A1, A4]
