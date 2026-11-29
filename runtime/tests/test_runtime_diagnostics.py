@@ -84,6 +84,48 @@ def test_long_phase_warns_once_and_cancels_its_scoped_timer(caplog):
     assert observed[-1]["outcome"] == "succeeded"
 
 
+@pytest.mark.parametrize("projection_fails", [False, True])
+def test_slow_join_observes_current_child_frames_without_abandoning_child(
+    caplog, monkeypatch, projection_fails
+):
+    if projection_fails:
+
+        def broken_projection(_task):
+            raise RuntimeError(SECRET)
+
+        monkeypatch.setattr("contractor_runtime.core.diagnostics._safe_frames", broken_projection)
+
+    async def scenario():
+        child = asyncio.create_task(asyncio.sleep(1000), name=SECRET)
+        with bind_correlation(**IDENTITY):
+            owner = asyncio.create_task(join_owned_task(child), name=SECRET)
+        for _ in range(3):
+            await asyncio.sleep(0)
+        advance_clock(SLOW_PHASE_SECONDS + 1)
+        for _ in range(3):
+            await asyncio.sleep(0)
+        slow = [item for item in events(caplog) if item["outcome"] == "slow"]
+        assert len(slow) == 1
+        if projection_fails:
+            assert "ownedTaskFrames" not in slow[0]
+        else:
+            assert "asyncio.tasks.sleep" in slow[0]["ownedTaskFrames"]
+            assert len(slow[0]["ownedTaskFrames"]) <= 256
+        assert slow[0]["runId"] == IDENTITY["runId"]
+        owner.cancel()
+        await asyncio.sleep(0)
+        owner.cancel()
+        await asyncio.sleep(0)
+        assert not owner.done() and not child.done()
+        child.cancel()
+        assert await owner
+        assert child.cancelled()
+
+    caplog.set_level(logging.DEBUG, logger="contractor_runtime.core.diagnostics")
+    run_with_advanceable_clock(scenario())
+    assert SECRET not in json.dumps(events(caplog))
+
+
 @pytest.mark.parametrize("boundary", ["transport_headers", "recovery_acquire", "recovery_wait"])
 def test_hanging_gateway_transport_and_authority_expose_the_last_phase(caplog, boundary):
     async def scenario():

@@ -10,8 +10,26 @@ from contractor_runtime.contracts.planner import (
     PlannerOperation,
     PlannerOperationResult,
 )
+from contractor_runtime.core.diagnostics import phase
 from contractor_runtime.planner.host import PlannerStoppedError
 from contractor_runtime.threads import to_thread_until_done
+
+_DIAGNOSTIC_OPERATIONS = frozenset(
+    {
+        "before_model",
+        "after_model",
+        "model_content",
+        "model_failed",
+        "context",
+        "before_compactor",
+        "after_compactor",
+        "checkpoint",
+        "add_subtask",
+        "list_subtasks",
+        "execute_current_subtask",
+        "finish",
+    }
+)
 
 
 class ServerPlannerHost:
@@ -25,6 +43,11 @@ class ServerPlannerHost:
         self._deadline = deadline
 
     async def execute(self, name, arguments) -> PlannerOperationResult:
+        operation = name if name in _DIAGNOSTIC_OPERATIONS else "tool"
+        with phase("planner_operation", ownerPhase=operation):
+            return await self._execute(name, arguments)
+
+    async def _execute(self, name, arguments) -> PlannerOperationResult:
         async with self._lock:
             self._sequence += 1
             try:

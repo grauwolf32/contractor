@@ -273,6 +273,13 @@ within one transport series; `recoveryPoll` counts authority acquisitions and
 changing them. Each scoped phase emits at most one slow WARNING after30seconds
 (LIM-OBS-29); cancellation and cleanup/fence failures remain WARN/ERROR without
 DEBUG. Runtime DEBUG never enables unreviewed SDK DEBUG/INFO payload dumps.
+The ordinary Planner invocation binds the same trusted identities and its
+effective invocation deadline. `planner_operation` separates ordered host
+requests, including time waiting for their existing serialization lock;
+`ownerPhase` exposes only reviewed built-in operation names, with other tools
+classified as `tool`. A slow `owned_task_join` warning may include the joined
+Task's current bounded safe `ownedTaskFrames`, rather than only its caller's
+wait frame. It reuses the existing one-shot timer and never cancels the child.
 `gatewayRequestId` observes only the exact `x-litellm-call-id` response header
 once headers arrive, before body/cost processing. `providerResponseId` observes
 only `id` from an already strictly decoded successful completion body, before
