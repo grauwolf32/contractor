@@ -164,6 +164,10 @@ DELETE FROM artifact_bindings
 }
 
 var removedAuditProgramProfiles = map[string]bool{
+	"openapi-operation-observe@2":      true,
+	"openapi-operation-trace@2":        true,
+	"owasp-asvs-5-0-l1-source-pilot@4": true,
+	"owasp-top10-2025-source-risk@4":   true,
 	"openapi-operation-observe@1":      true,
 	"openapi-operation-trace@1":        true,
 	"owasp-asvs-5-0-l1-source-pilot@3": true,
@@ -172,9 +176,19 @@ var removedAuditProgramProfiles = map[string]bool{
 
 func removeAuditProgramAuthoringEntries(t *testing.T, configRoot string) {
 	t.Helper()
-	// Remove the current Memory program definitions with their standard sources.
+	// Remove both published versions of the selected program families with their standard sources.
 	// Leave the separate planner instruction files intact.
 	for _, relative := range []string{
+		"audit-profiles/openapi_operation_observe_v2.yaml",
+		"audit-profiles/openapi_operation_trace_v2.yaml",
+		"audit-profiles/owasp_asvs_5_0_l1_source_pilot_v4.yaml",
+		"audit-profiles/owasp_top10_2025_source_risk_v4.yaml",
+		"agent-templates/audit_asvs_source_verifier_v4.yaml",
+		"agent-templates/audit_risk_source_checker_v4.yaml",
+		"instructions/audit-asvs-source-verifier-worker-v4.md",
+		"instructions/audit-risk-source-checker-worker-v4.md",
+		"workflows/audit_asvs_source_verification_v4.yaml",
+		"workflows/audit_top10_source_risk_v4.yaml",
 		"audit-profiles/openapi_operation_observe.yaml",
 		"audit-profiles/openapi_operation_trace.yaml",
 		"audit-profiles/owasp_asvs_5_0_l1_source_pilot.yaml",
@@ -206,6 +220,8 @@ func assertAuditProgramCatalogUnavailable(t *testing.T, client *http.Client, bas
 	}
 	auditProgramGET(t, client, baseURL+"/v1/audit-profiles?limit=100", &page)
 	remainingProfiles := map[string]bool{
+		"source-checklist@4":                false,
+		"owasp-asvs-5-0-l1-source-review@4": false,
 		"source-checklist@3":                false,
 		"owasp-asvs-5-0-l1-source-review@3": false,
 	}

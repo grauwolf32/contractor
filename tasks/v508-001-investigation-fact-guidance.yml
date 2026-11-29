@@ -1,0 +1,57 @@
+schema_version: '1.0'
+id: V508-001
+title: Version exact-source Fact guidance across investigation Workflows
+milestone: project-facts-2026-11
+epic: workflows
+kind: chore
+introduced_by: V481-001
+priority: P2
+status: in_progress
+depends_on: [V481-001, V501-001]
+languages: [yaml, markdown, go, json]
+goal: All sixteen shipped investigation Workflows explain exact-source fact publication consistently, while their existing investigation, evidence and required-result contracts remain intact.
+context:
+  authority: User2026-11-29 explicitly requests the reviewed Fact guidance changes in all16 Workflows, with new instructions and AgentTemplate versions, and a merge into main. This is a local source/configuration change; no remote push, demo deployment or live-model study is requested.
+  specification:
+    - docs/spec/findings/findings.md#FND-R210
+    - docs/spec/findings/findings.md#FND-R238
+    - docs/spec/findings/findings.md#FND-R239
+    - docs/spec/findings/findings.md#FND-R240
+    - docs/spec/findings/findings.md#FND-R242
+    - docs/spec/tools/toolsets.md#TLS-R43
+    - docs/spec/configuration/catalog.md#CAT-R74
+  finding: configs/instructions/workspace-taint-analyst-worker-memory.md:66 and its ten shipped instruction siblings explain general sources but do not distinguish the selected immutable memories snapshot from writable Memory, the conditional eight-call quota, or an evaluation Project from an ordinary Project. The fact-extractor successors already clarify some of these cases, but investigation Workers do not share those instructions.
+  verification_review: The new versioned catalog adds eight direct Planner paths and fifteen summary continuations. Update the existing staging fixture expectations while retaining every per-stage policy assertion, and run the full process gate plus all untagged e2e tests. New Workflows also replace shared Stage instruction refs so old and new Fact guidance cannot mix. The catalog-removal fixture removes both versions of its four deliberately removed profile families (eight exact selectors) before removing their standard packages, and proves old/new unrelated callers remain.
+  boundary: Existing Runtime source selectors and Finding intake retain evidence interpretation, authority, quotas, receipts and publication. Change only versioned composition/instructions; do not add a writer, recovery loop, context field or source fallback. Use direct narrow source guidance in each role's new instruction file; eleven fixed copies are a bounded shipped authoring surface, not a new include/preprocessor mechanism.
+scope:
+  in:
+    - Eleven new instruction paths and AgentTemplate versions; sixteen new Workflow versions select them without other tool/model/budget/result changes.
+    - Thirteen new AuditProfile versions select the upgraded checking/preparation Workflows; preserve their remaining input mapping, hypothesis producer, work policy and limits.
+    - Explain exact code/HTTP/artifact sources, selected memories only, useful optional facts, named input correction without identical invalid loops, conditional quota and authoritative ordinary-Project publication.
+    - Preserve accepted partial facts, required reports and Audit evidence/conclusions, assigned item_key/incidental semantics and existing ambiguous-write reconciliation.
+    - Append immutable identities to the catalog lock, regenerate the dependency document, document selectors, verify the resolved catalog/caller closure and merge through a clean isolated branch into current local main.
+  out:
+    - Changing the three fact-extractor versions, two unbound reusable templates, frozen eval catalogs or historical results.
+    - Backend/API/wire/schema/model/Skill changes, automatic source inference, generic repeated-error interception, report-format migration, live inference, demo changes or origin writes.
+acceptance_criteria:
+  - id: A1
+    text: All16 upgraded Workflows resolve their11 upgraded templates/instructions, retaining exact previous execution/model/tool/input/output/continuation policies; every new template has a real shipped Workflow caller.
+  - id: A2
+    text: All13 affected AuditProfile successors resolve the new Workflows with otherwise identical Programs. Previous published authored bytes and lock digests remain exact; new identities pass locked CLI validation.
+  - id: A3
+    text: The new model-facing guidance retains precise source authority, conditional quota, useful/zero selection, correction and partial/denied publication behavior, with role-specific evidence and final results preserved. Deterministic catalog and real Server/Runtime fact publication tests pass without claiming measured live-model improvement.
+  - id: A4
+    text: Required checks pass, owned test resources are released and the changes/evidence are merged into current local main with no origin push or demo deployment; unrelated work is preserved.
+tests:
+  - command: go test -count=1 ./tests/eval/fact_workflows
+    covers: [A1, A2, A3]
+  - command: make test-config
+    covers: [A1, A2]
+  - command: make test-release-config-fixtures
+    covers: [A1, A2, A3]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A1, A3]
+  - command: make test-e2e
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
