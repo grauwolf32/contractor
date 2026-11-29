@@ -53,7 +53,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | Instruction ref | The normalized configuration-root-relative path of an instruction resource, such as `instructions/openapi/planner.md`. |
 | WorkflowCatalog | The Server component that loads and validates Workflows and resolves their selectors and instruction refs. |
 | AgentTemplateCatalog | The in-process Server configuration boundary that resolves AgentTemplate selectors to exact refs and bodies. |
-| Managed publication | The atomic, create-only addition of a new immutable ModelPolicy or LLMGatewayConfig version to the managed root and the configuration set. |
+| Managed publication | The atomic, create-only addition of a new immutable Workflow, ModelPolicy or LLMGatewayConfig version to the managed root and the configuration set. |
 | Draft | A clone of a published configuration whose typed fields are edited in the Operations authoring flow; it is not executable configuration. |
 | Catalog source fingerprint | The SHA-256 fingerprint of the immutable catalog source a listing result was built from. |
 | Shipped catalog | The operator-root manifests and instruction resources that the repository ships under `configs/`; pinned by its committed digest lock (CAT-R74). |
@@ -101,7 +101,7 @@ publication.
 
 | Kind | Subtree | Authored by | Identity carried into a Run | Content owner |
 | --- | --- | --- | --- | --- |
-| Workflow | `workflows/` | operator | exact `(name, version)`; no Workflow digest, the Run snapshot is the execution authority (CAT-R34) | [Workflows](workflows.md) |
+| Workflow | `workflows/` | operator or managed publication | exact `(name, version)`; no Workflow digest, the Run snapshot is the execution authority (CAT-R34) | [Workflows](workflows.md) |
 | AgentTemplate | `agent-templates/` | operator | `AgentTemplateRef(template_id, version, digest)` ([TPL-R57](agent-templates.md); summarizer included in the digest: [TPL-R52](agent-templates.md)) | [AgentTemplates](agent-templates.md) |
 | ModelPolicy | `model-policies/` | operator or managed publication | `ModelPolicyRef` with digest ([TPL-R34](agent-templates.md)) | [AgentTemplates](agent-templates.md) |
 | LLMGatewayConfig | `llm-gateways/` | operator or managed publication | digest-bearing ref ([RCF-R26](runtime-config.md)) | [Runtime configuration](runtime-config.md) |
@@ -553,12 +553,12 @@ Started Audits retain their pinned closures, and managed Eval rejects changed
 selection digests with `eval_pin_mismatch`. Locking does not change existing
 Run snapshots or those checks.
 
-**CAT-R45.** Workflow, AgentTemplate and
-instruction resources are operator-authored and read-only; UI publication
-accepts only ModelPolicy and LLMGatewayConfig manifests.
+**CAT-R45.** AgentTemplate and instruction resources are operator-authored
+and read-only. Managed publication accepts Workflow, ModelPolicy and
+LLMGatewayConfig manifests; Workflow uses its existing Workflow API.
 
-**CAT-R46.** At runtime Operations may create a new immutable ModelPolicy or
-LLMGatewayConfig version only in the managed root, through managed
+**CAT-R46.** At runtime Operations may create a new immutable Workflow,
+ModelPolicy or LLMGatewayConfig version only in the managed root, through managed
 publication; it cannot replace an existing identity.
 
 **CAT-R47.** Operations lists the version-indexed configuration
@@ -763,3 +763,49 @@ Server is the permanent `409 configuration_drift` (CAT-R75).
 - Retiring configurations and safe garbage collection of published versions
   (CAT-R49).
 - Exercise the committed shipped-catalog lock in release validation (CAT-R74).
+
+### Workflow publication
+
+**CAT-R83.** `POST /v1/workflows` accepts strict JSON containing only
+`manifestYaml`, with Operations capability, ordinary session CSRF protection
+and a required Idempotency-Key. The complete encoded JSON body obeys LIM-API-1.
+Metadata in the single authored Workflow YAML document is the name/version
+authority. Server uses the same strict YAML decoder and Workflow resolver as
+startup, including anchors/aliases, exact installed dependency selectors,
+instruction refs, graph and consumer checks and LIM-CAT-4. Publication performs
+no credential lookup or provider call and does not capture deployment model
+defaults; ordinary Run/Eval admission retains that responsibility.
+
+**CAT-R84.** Workflow publication uses the existing Manager publication lock,
+root reload/drift checks, durable writer, recovery and atomic snapshot swap.
+Resolution uses one reconciled catalog under the lock. All resulting discovery,
+template bindings and Eval capabilities follow the new snapshot. The response is
+201 WorkflowResource, with Idempotency-Replayed on replay. Internal equality is
+contentdigest.JSON of the resolved Workflow before deployment defaults, as in
+the operator catalog lock. It adds no public Workflow digest or execution identity.
+Equivalent formatting/aliases replay; different content or an operator-owned
+identity conflicts. Canonical persisted YAML obeys LIM-CAT-5 and must resolve to
+the same content on restart. Existing Runs, Eval pins and Audit closures retain
+their authority; publication never starts or retargets execution.
+
+**CAT-R85.** Startup and publication share managed Workflow capacity accounting
+(LIM-CAT-12, LIM-CAT-13). Exceeding capacity returns permanent invalid_request
+before writing; identical replay remains available at capacity. Versions are
+create-only under LIFE-CAT-1, with no retirement or automatic deletion. Persistent
+managed storage remains required across process/container replacement (OPS-R9).
+
+**CAT-R86.** Cancellation is checked before load/resolution and before durable
+mutation. File operations stay synchronous with the caller; an operation begun
+before cancellation is joined. After a durable link the version may have committed,
+so cancellation/timeout is not rollback; FAIL-CAT-2 replay/restart applies. The
+ordinary request deadline owns the HTTP request; no background retry is created.
+
+**CAT-R87.** This slice reuses full-root reload and snapshot reconstruction for
+infrequent manual publication. Managed Workflow capacity bounds API growth,
+not the containing operator catalog or other managed kinds. Catalog maintainers
+revisit incremental construction on a measured scale failure or a requirement
+for frequent publication. YAML retains exact dependency refs without a second
+persisted closure; the shipped operator lock protects shipped dependencies.
+Offline edits in an unlocked custom root do not gain cross-restart dependency
+reproducibility. Revisit closure packaging when standalone portable packages are
+required. Already created Run snapshots retain their full guarantee.
