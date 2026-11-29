@@ -135,6 +135,60 @@ class LiveTests(unittest.TestCase):
             (ROOT.parents[2] / "api/openapi/contractor-public-v1.yaml").read_text()
         )["components"]["schemas"]
 
+    def test_metadata_gate_preserves_sufficient_stand_admission_without_raising_eval_parallelism(
+        self,
+    ):
+        import freeze_native
+
+        class PreparationReached(Exception):
+            pass
+
+        for admission in [7, 8, 12]:
+            with (
+                self.subTest(admission=admission),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                folder = Path(directory)
+                token = folder / "token"
+                token.write_text("test-token")
+
+                class Client:
+                    def __init__(self, capacity):
+                        self.capacity = capacity
+
+                    def request(self, method, path):
+                        if method != "GET":
+                            raise AssertionError(
+                                "capacity gate attempted a provider mutation"
+                            )
+                        if path.endswith("/snapshot"):
+                            return {
+                                "allocations": [],
+                                "runtimeAgents": [{"availableSlots": 4}] * 4,
+                            }
+                        if path.endswith("/scheduler"):
+                            return {"maxConcurrentRuns": self.capacity}
+                        if path.endswith("/control"):
+                            return {"paused": False}
+                        return {}
+
+                with (
+                    patch("freeze_native.verify_lock", return_value={}),
+                    patch("live.h.Client", return_value=Client(admission)),
+                    patch(
+                        "live.save_immutable", side_effect=PreparationReached
+                    ) as save,
+                ):
+                    expected = ValueError if admission < 8 else PreparationReached
+                    with self.assertRaises(expected):
+                        freeze_native.prepare(
+                            "http://127.0.0.1:8080", token, folder, folder, folder
+                        )
+                    self.assertEqual(save.call_count, 0 if admission < 8 else 1)
+                self.assertEqual(
+                    json.loads((ROOT / "protocol.json").read_text())["concurrency"], 8
+                )
+
     def test_cli_prepares_real_domain_validator_before_dispatch_and_closes_it(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)

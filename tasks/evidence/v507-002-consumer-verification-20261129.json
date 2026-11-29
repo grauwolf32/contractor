@@ -21,9 +21,9 @@
         "test_*.py"
       ],
       "exitCode": 0,
-      "logSHA256": "sha256:2e518fce8ffc7971d9471c2757aa08fc56a8d2c16592eccb7e69681adc42be3f"
+      "logSHA256": "sha256:8903229f7652ca1e4d004883bd4474cc87e2e0f8f19d40363b28a46c0f9a7317"
     },
-    "pythonTests": 34,
+    "pythonTests": 35,
     "gates": [
       {
         "command": [
@@ -34,7 +34,7 @@
         ],
         "exitCode": 0,
         "log": "formal-consumer-go.log",
-        "sha256": "sha256:138080f0f91b21c00d6f75fd57f232cc3e49d886ec569387f59efc325b494957"
+        "sha256": "sha256:9fdc6573123e3176369f444a81c99efafce185a444496d9147b869679c332f88"
       },
       {
         "command": [
@@ -43,7 +43,7 @@
         ],
         "exitCode": 0,
         "log": "formal-consumer-lint.log",
-        "sha256": "sha256:74d7cf68cab4484bdc8c3dbe572b40f362c13d1bc98782aa588470144f8d448b"
+        "sha256": "sha256:d13662e3a8f1a07463c27387701b2d1b490bb9ff6aa12576420fc21c384fd9a0"
       }
     ]
   },
@@ -59,7 +59,8 @@
     "bounded late trace settlement",
     "release drift before transport",
     "canonical compaction activation and exact builder-output bytes",
-    "real CLI prepares existing OpenAPI validator before any paid admission and closes temporary binary"
+    "real CLI prepares existing OpenAPI validator before any paid admission and closes temporary binary",
+    "Stand admission7 rejects;8 and12 preserve settings and allowchosenEvalparallelism8;GET-only before preparationintent"
   ],
   "sharedDemo": {
     "actualSource": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
@@ -71,7 +72,10 @@
     ],
     "readOnlySnapshot": "pre-formal-current-snapshot.json",
     "noConcurrentDispatch": true,
-    "doNotRollbackDeployment": true
+    "doNotRollbackDeployment": true,
+    "admissionObserved": 12,
+    "chosenEvalConcurrency": 8,
+    "fenceRecovery": "One ordinary cloudru1restart afterexplicitownertransfer;4idle16slots confirmed;source/model/debug/catalog/queue preserved"
   },
   "limitations": [
     "33offline tests are not40live outcomes",
@@ -79,12 +83,12 @@
     "debug capacity proof is background-delivery, not arbitrary backlog guarantee"
   ],
   "originPush": false,
-  "lastVerifiedAt": "2026-11-29T20:40:03.719636+00:00",
+  "lastVerifiedAt": "2026-11-29T21:10:57.893605+00:00",
   "integratedMain": "ed33a209c",
   "mergeCommit": "74dbb84cd",
   "offlineAuthoring": {
     "expected": 40,
-    "sourceLockSha256": "sha256:1faf2723b5190a9734977475662ea6cd96958f2bc5bfcd6234047e6105162a41",
+    "sourceLockSha256": "sha256:82cf9ff626a707669911830854681f7285757e586ddaa945f00e51a5018abd0e",
     "executable": false,
     "providerWrites": 0,
     "modelCalls": 0

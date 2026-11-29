@@ -46,9 +46,9 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     if (
         queue["paused"]
         or snapshot["allocations"]
-        or scheduler["maxConcurrentRuns"] != 8
+        or scheduler["maxConcurrentRuns"] < protocol["concurrency"]
     ):
-        raise ValueError("idle demo/open queue/admission8 required")
+        raise ValueError("idle demo/open queue/admission at least8 required")
     if (
         len(snapshot["runtimeAgents"]) != 4
         or sum(a["availableSlots"] for a in snapshot["runtimeAgents"]) != 16
