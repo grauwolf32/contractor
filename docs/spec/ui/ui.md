@@ -1957,7 +1957,9 @@ never implies remediation. Accepted evidence and conclusions remain readable
 independently of failed, cancelled or deleted producer Runs. A retest comparison
 reads its exact baseline and selected result without recursive ancestry.
 Existing Run queries own polling/backoff and cancellation truth; an observed
-terminal transition refreshes the Finding and selected source history. Closing
+terminal transition refreshes the Finding and selected source history. Reopening
+history refreshes its loaded pages even when a Run finished while the view was
+absent; immutable exact record bodies remain cached. Closing
 an evidence disclosure or navigating away aborts its dependent reads, without
 cancelling backend work. Technical references stay under Technical details.
 
