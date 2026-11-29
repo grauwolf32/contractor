@@ -5,8 +5,8 @@ milestone: dynamic-workflow-publication-2026-11
 epic: workflows
 kind: chore
 priority: P1
-status: in_progress
-depends_on: [V513-001, V513-002, V513-004, V513-005]
+status: completed
+depends_on: [V513-001, V513-002, V513-004, V513-005, V513-006, V513-007]
 languages: [go, typescript, markdown]
 goal: >-
   Establish release readiness of the small API/Studio publication slice with
@@ -73,7 +73,7 @@ acceptance_criteria:
   - id: A4
     text: All listed gates pass with non-empty mandatory selections, explicit skip accounting and cleanup; evidence states whether the branch is merged and that deployment was not performed.
 tests:
-  - command: make test-e2e
+  - command: make -j2 test-e2e
     covers: [A1, A3, A4]
   - command: make test-ui-stack
     covers: [A1, A2, A4]
@@ -84,19 +84,28 @@ tests:
   - command: make lint
     covers: [A3, A4]
 
-progress:
+verification:
   date: 2026-11-30
-  accepted_checks: >-
-    Expanded real project process scenario passed; full real UI stack passed
-    34 Go checks and 181 browser cases with no mandatory skips. Native managed
-    Eval selects Studio-published variants, retains its prepared plan after a
-    later publication and executes through Server restart. API gates, UI verify
-    and final offline lint passed. Local YAML-presence and stale-selector
-    prerequisites are completed as V513-004/005.
-  remaining: >-
-    The original full make test-e2e failed its known monolithic 75-minute budget,
-    after 73 completed top-level roots with one stale file-publication fixture
-    failure. Worker compaction itself passed all six variants in the separate
-    reproduction. V513-006/007 own the bounded correction fixture and reuse of
-    existing CI shards. The full repeated gate and owned-database cleanup remain
-    required before completion; the original report is not passing evidence.
+  result: >-
+    Real API/Studio publication and new execution pass without Server restart;
+    an in-flight Run retains its exact snapshot. Persistent-root restart/replay
+    and immediate Workflow/Eval selection pass. A prepared native Eval keeps its
+    plan after later publication and executes through explicit Server restart.
+    Full process acceptance passes all three existing CI shards and validators:
+    77 unique roots, 252 passing cases, zero failures/skips. The real UI stack
+    passes 34 Go checks and 181 browser cases without skips; mocked browser
+    acceptance passes 302 cases. UI verify passes 2662 unit tests, one existing
+    expected failure and 17 static-server tests. API/PostgreSQL and offline
+    pinned-tool lint gates pass. YAML regression fails against original code
+    and passes corrected code; measured containing catalog has 1257 Workflows.
+    V513-004/005/006/007 contain the local implementation/fixture/gate corrections.
+    Source bytes remained frozen during final acceptance. Both owned databases
+    were explicitly dropped after zero client connections; the owned cluster
+    was stopped and its directory removed. Heavy I/O was not enabled. Full
+    release-verify, demo deployment and live-model quality are not claimed.
+  evidence: tasks/evidence/v513-003-publication-release-20261130.json
+  delivery: >-
+    All changes are committed on codex/workflow-publication in the isolated
+    /Users/ruslan/src/contractor-v513 worktree. This branch is not merged into
+    main and was not deployed. User-owned work in the primary checkout is preserved.
+implementation_commit: ef882b3655e0cbdbd9c88f5407ba4cbfdf5b5ef4
