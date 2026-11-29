@@ -142,6 +142,31 @@ def test_incomplete_compression_is_terminal_before_gateway_json(coding, encode):
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("raw", [False, True])
+def test_gateway_accepts_deflate_in_one_byte_chunks(raw):
+    async def scenario():
+        body = b'{"choices":[{"message":{"content":"ok"}}]}'
+
+        class ByteStream(Stream):
+            async def __aiter__(self):
+                for byte in self.data:
+                    self.received += 1
+                    yield bytes([byte])
+
+        stream = ByteStream(zlib.compress(body, wbits=-zlib.MAX_WBITS if raw else zlib.MAX_WBITS))
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(
+                lambda _: httpx.Response(
+                    200, headers={"content-encoding": "deflate"}, stream=stream
+                )
+            )
+        ) as http:
+            assert await client(http).complete({}) == json.loads(body)
+        assert stream.closed and stream.received == len(stream.data)
+
+    asyncio.run(scenario())
+
+
 @pytest.mark.parametrize("phase", ["success-json", "error-json", "adk-projection"])
 def test_response_cpu_work_runs_off_loop_and_joins_repeated_cancellation(monkeypatch, phase):
     async def scenario():

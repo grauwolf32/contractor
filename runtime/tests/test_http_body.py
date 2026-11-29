@@ -130,6 +130,37 @@ def test_complete_compressed_empty_payload_is_valid(coding, encode) -> None:
     assert read(streamed(encode(b""), coding, chunk=3), 1024) == b""
 
 
+@pytest.mark.parametrize(
+    ("coding", "encode"),
+    [
+        ("deflate", zlib.compress),
+        ("deflate", lambda body: zlib.compress(body, wbits=-zlib.MAX_WBITS)),
+        ("deflate, gzip", lambda body: gzip.compress(zlib.compress(body, wbits=-zlib.MAX_WBITS))),
+        ("gzip, deflate", lambda body: zlib.compress(gzip.compress(body), wbits=-zlib.MAX_WBITS)),
+    ],
+)
+@pytest.mark.parametrize("body", [b"", b"hello from a raw stream", bytes(range(256))])
+def test_deflate_decoding_is_independent_of_transport_splits(coding, encode, body) -> None:
+    wire = encode(body)
+    assert read(streamed(wire, coding, chunk=1), 1024) == body
+    for split in range(1, len(wire)):
+
+        async def split_body():
+            yield wire[:split]
+            yield wire[split:]
+
+        response = httpx.Response(200, headers={"content-encoding": coding}, content=split_body())
+        assert read(response, 1024) == body
+
+
+def test_corrupt_wrapped_deflate_is_not_reinterpreted_as_raw() -> None:
+    wire = zlib.compress(b"hello from a wrapped stream")
+    wire = wire[:-1] + bytes([wire[-1] ^ 1])
+    for chunk in (1, 2, len(wire)):
+        with pytest.raises(httpx.DecodingError):
+            read(streamed(wire, "deflate", chunk=chunk), 1024)
+
+
 def test_content_already_read_by_httpx_is_only_size_checked() -> None:
     assert read(httpx.Response(200, content=b"x" * 10), 10) == b"x" * 10
     with pytest.raises(BodyTooLarge):
