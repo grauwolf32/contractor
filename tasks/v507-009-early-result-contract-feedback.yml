@@ -26,7 +26,8 @@ context:
   - docs/spec/configuration/workflows.md
   - docs/spec/platform/observability.md
   review: tasks/evidence/v507-007-result-feedback-review-20261129.json
-  decision: Reuse WRK-R62/R173 ContinueCompletion before the sole ordinary finalizer. Implement one fixed repair opportunity for eligible ordinary full-Stage Passthrough completion through a Server-owned metadata-only preflight; prefer existing private allocation-authorized mechanisms and no new public configuration knob without a concrete caller need. Generic artifact writes keep their persistence meaning and may save intermediate versions. A new optional model-invoked validation tool is simpler but cannot ensure feedback before the model exits; a fresh Stage repeats paid work and loses the live session. This is an implementation proposal within the user's chosen early feedback direction, not authority to weaken acceptance or expose private from.
+  decision: Reuse WRK-R62/R173 ContinueCompletion before the sole ordinary finalizer. Implement one fixed repair opportunity for eligible ordinary full-Stage Passthrough completion through a Server-owned metadata-only preflight; prefer existing private allocation-authorized mechanisms and no new public configuration knob without a concrete caller need. Generic artifact writes keep their persistence meaning and may save intermediate versions. A new optional model-invoked validation tool is simpler but cannot ensure feedback before the model exits; a fresh Stage repeats paid work and loses the live session. This is an implementation proposal within the user's chosen early feedback direction, not authority to weaken acceptance or expose private from. AfterAstrareview, restrict ONLYthecorrectionturntoalready-grantedread/publishartifactoperationsandownedcontexthistory. InitialWorkflowmaystillhaveactiveHTTP/scanner/browsertools. Declarethisnarrowcapabilityinexistingtoolpreparationowners; donotinfereffectsfromtoolnamesorbuildageneraltoolpolicyframework.
+    Themodelmustseeandbeadmittedonlytothissubsetduringrepair; nonewtools/grantsareadded. Thiskeepscorrectionfocusedonthealready-producedresult.
   assignment: Astra implements this feature in an isolated delegated worktree; root owns integration, demo deployment and the campaign. No concurrent demo mutation by the delegate.
 scope:
   in:
@@ -35,6 +36,7 @@ scope:
   - Safe specific rejection diagnostics in existing Streamline and Router finish paths, which validate their selected refs and may schedule remaining work within existing budgets.
   - Pending Runtime reminder delivery exactly once after effective context projection and admission, including a checkpoint that would otherwise discard user events; repair-used state survives checkpoints.
   - Specs, strict private wire/schema/goldens and every sibling caller, full owning package/runtime checks and real-component regressions.
+  - A correction-only subset of originally granted artifact read/publication and own-history tools, selected by existing preparation owners; initial tool authority unchanged, no active target operations in the correction turn and no tool-name-based behavior inference.
   out:
   - Live model calls or demo deployment by delegate, a new store/lease/receipt framework, speculative plugins, automatic Stage restart or model/default-selection changes.
   - Applying full-Stage required-output checks to partial Streamline/Router subtasks, terminal summaries, Audit/tool-only completion or Runtime workspace exports produced after the ADK loop.
@@ -49,6 +51,8 @@ requirements:
   text: A confirmed checkpoint may renew its existing call windows but never renews repair allowance. Pending feedback survives projection and reaches the next actual admitted main request once; summary/cancel/budget/deadline before delivery remains a truthful incomplete or failed outcome.
 - id: R5
   text: Repeated or declined correction preserves authoritative rejection classification when normal completion proceeds. Budget/deadline/cancel/grant loss retains its own precedence. Unknown/transient metadata is never represented as valid and never causes a model rewrite; bounded read reconciliation and final authoritative checks retain existing meaning.
+- id: R6
+  text: Correction exposes and authorizes only prepared artifact-repair operations already granted to that Worker plus its own history reader. Main execution retains its original tools. No new authority is created; a stale/forged active tool call cannot execute during repair. Workflows with active tools are not excluded wholesale, and no global effect taxonomy or feature-specific tool-name whitelist is introduced.
 failure_outcomes:
 - operation: Allocation-authorized result eligibility check and correction
   success: Valid current exact refs proceed to the sole finalizer and independent final acceptance; happy path adds no model call.
@@ -66,7 +70,7 @@ acceptance_criteria:
 - id: A1
   text: Real Server/Runtime/PG process scenario proves one reminder, corrected ledger CAS, original report publication, sole finalizer, same logical invocation/Stage, and complete paid-call accounting without repeated source work.
 - id: A2
-  text: Already-valid output adds no model call; repeated/declined repair, wrong/foreign refs, metadata ambiguity, budget/cancel/deadline and concurrent binding advance preserve bounded classified outcomes and exact revisions.
+  text: 'Already-valid output adds no model call; repeated/declined repair, wrong/foreign refs, metadata ambiguity, budget/cancel/deadline and concurrent binding advance preserve bounded classified outcomes and exact revisions. IncludeanordinaryWorkerwithanactivetoolinitiallyavailable: thattoolisabsentfromrepairdeclarationsandcannotexecuteifforged, whilethegrantedartifactcorrectionstillworks.'
 - id: A3
   text: Reminder survives a real compact projection and is delivered exactly once, with repair allowance retained; partial subtasks, summary and excluded completion owners do not gain a false global-success requirement.
 - id: A4
