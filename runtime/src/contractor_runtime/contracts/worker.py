@@ -45,6 +45,7 @@ _WIRE_DEADLINE = re.compile(
 
 
 class StageContentRequest(VersionedWireModel):
+    check_result_artifacts: bool = Field(default=False, exclude_if=lambda value: not value)
     planner: PlannerInvocation | None = Field(default=None, exclude_if=lambda value: value is None)
     subtask_id: str = Field(pattern=WORKER_SUBTASK_ID_PATTERN.pattern)
     objective: str

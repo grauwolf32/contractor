@@ -8,14 +8,15 @@ import (
 )
 
 type StageContentRequest struct {
-	Planner         *PlannerInvocation     `json:"planner,omitempty"`
-	APIVersion      string                 `json:"apiVersion" strictjson:"required"`
-	SubtaskID       string                 `json:"subtaskId" strictjson:"required"`
-	Objective       string                 `json:"objective" strictjson:"required"`
-	Instructions    string                 `json:"instructions" strictjson:"required"`
-	Parameters      map[string]string      `json:"parameters" strictjson:"required"`
-	Artifacts       map[string]ArtifactRef `json:"artifacts" strictjson:"required"`
-	ResultArtifacts map[string]ArtifactRef `json:"resultArtifacts,omitempty"`
+	CheckResultArtifacts bool                   `json:"checkResultArtifacts,omitempty"`
+	Planner              *PlannerInvocation     `json:"planner,omitempty"`
+	APIVersion           string                 `json:"apiVersion" strictjson:"required"`
+	SubtaskID            string                 `json:"subtaskId" strictjson:"required"`
+	Objective            string                 `json:"objective" strictjson:"required"`
+	Instructions         string                 `json:"instructions" strictjson:"required"`
+	Parameters           map[string]string      `json:"parameters" strictjson:"required"`
+	Artifacts            map[string]ArtifactRef `json:"artifacts" strictjson:"required"`
+	ResultArtifacts      map[string]ArtifactRef `json:"resultArtifacts,omitempty"`
 	// Deadline is the Planner's effective Worker-call deadline (WRK-R6):
 	// Runtime control data that never enters the model prompt.
 	Deadline time.Time `json:"deadline" strictjson:"required"`

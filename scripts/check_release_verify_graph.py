@@ -78,6 +78,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestTaintAnnotationsAcrossRealRuntimeProcess",
     "TestWorkerCompactionContinuesIsolatedWorker",
     "TestWorkerSessionModesAcrossProductionProcesses",
+    "TestWorkerResultFeedbackProductionBoundary",
     "TestWorkerSummarizerProductionBoundaries",
 }
 

@@ -42,12 +42,14 @@ func validateCandidate(
 	if result.Outcome == stageresult.StageSucceeded {
 		for _, name := range slices.Sorted(maps.Keys(contract)) {
 			if _, ok := result.Artifacts[name]; contract[name].Required && !ok {
-				return NewError(
+				failure := NewError(
 					"result_contract_violation",
 					fmt.Sprintf("Worker omitted required result artifact %q", name),
 					false,
 					nil,
 				)
+				failure.Feedback = &contracts.ResultArtifactFeedback{Kind: "missing_required", Slot: &name}
+				return failure
 			}
 		}
 	}
@@ -79,12 +81,19 @@ func validateCandidate(
 			)
 		}
 		if !contracts.AcceptsMediaType(contract[name].MediaTypes, metadata.MediaType) {
-			return NewError(
+			failure := NewError(
 				"result_contract_violation",
 				fmt.Sprintf("Result artifact %q has an incompatible media type", name),
 				false,
 				nil,
 			)
+			if allowed := contract[name].MediaTypes; len(allowed) != 0 {
+				feedback := contracts.ResultArtifactFeedback{Kind: "wrong_media", Slot: &name, Expected: &allowed[0], Actual: &metadata.MediaType}
+				if feedback.Validate() == nil {
+					failure.Feedback = &feedback
+				}
+			}
+			return failure
 		}
 	}
 	return nil

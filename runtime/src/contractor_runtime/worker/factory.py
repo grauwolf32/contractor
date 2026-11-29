@@ -86,6 +86,7 @@ class AdkWorkerRuntimeFactory:
                 model,
                 model_factory=self._model_factory,
                 workspace_exporter=workspace_exporter,
+                feedback_client_factory=self._artifact_client_factory,
             )
             await runtime.start()
             return runtime

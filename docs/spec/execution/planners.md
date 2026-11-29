@@ -1407,3 +1407,12 @@ compaction, are bounded by LIM-PLN-21/22, and end with executionState. Recovered
 completed Stage results keep their existing exact validation path. Model summaries
 and mutable alias lookups cannot supply a missing version; no extra artifact lookup or persistent registry is introduced. A Runtime
 Planner reaches this same Server-owned operation through PLN-R136. Returned/input metadata retain revisions.
+
+**PLN-R138.** Full terminal Passthrough requests selected by WFL-R99 carry a
+private result-artifact-check flag. Passthrough still validates the returned
+candidate and classifies failure through PLN-R118. A modeled Planner checks
+the exact artifacts it selects at `finish`. Its failed tool-call record
+identifies a missing required role or an observed and accepted canonical media
+type when established by validation. Its model-facing failure class and
+dispatch authority remain those of the ordinary `finish_rejected` path.
+Partial Worker dispatches perform no full-Stage check.

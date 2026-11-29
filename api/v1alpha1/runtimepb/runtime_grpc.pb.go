@@ -216,6 +216,7 @@ const (
 	Allocation_ListFindings_FullMethodName         = "/contractor.runtime.v1alpha1.Allocation/ListFindings"
 	Allocation_ReadFinding_FullMethodName          = "/contractor.runtime.v1alpha1.Allocation/ReadFinding"
 	Allocation_SelectFindings_FullMethodName       = "/contractor.runtime.v1alpha1.Allocation/SelectFindings"
+	Allocation_CheckResultArtifacts_FullMethodName = "/contractor.runtime.v1alpha1.Allocation/CheckResultArtifacts"
 )
 
 // AllocationClient is the client API for Allocation service.
@@ -239,6 +240,7 @@ type AllocationClient interface {
 	ListFindings(ctx context.Context, in *FindingListRequest, opts ...grpc.CallOption) (*FindingListResponse, error)
 	ReadFinding(ctx context.Context, in *FindingReadRequest, opts ...grpc.CallOption) (*ProjectFinding, error)
 	SelectFindings(ctx context.Context, in *FindingSelectionRequest, opts ...grpc.CallOption) (*FindingSelectionResponse, error)
+	CheckResultArtifacts(ctx context.Context, in *ResultArtifactCheck, opts ...grpc.CallOption) (*ResultArtifactFeedback, error)
 }
 
 type allocationClient struct {
@@ -379,6 +381,16 @@ func (c *allocationClient) SelectFindings(ctx context.Context, in *FindingSelect
 	return out, nil
 }
 
+func (c *allocationClient) CheckResultArtifacts(ctx context.Context, in *ResultArtifactCheck, opts ...grpc.CallOption) (*ResultArtifactFeedback, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResultArtifactFeedback)
+	err := c.cc.Invoke(ctx, Allocation_CheckResultArtifacts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AllocationServer is the server API for Allocation service.
 // All implementations must embed UnimplementedAllocationServer
 // for forward compatibility.
@@ -400,6 +412,7 @@ type AllocationServer interface {
 	ListFindings(context.Context, *FindingListRequest) (*FindingListResponse, error)
 	ReadFinding(context.Context, *FindingReadRequest) (*ProjectFinding, error)
 	SelectFindings(context.Context, *FindingSelectionRequest) (*FindingSelectionResponse, error)
+	CheckResultArtifacts(context.Context, *ResultArtifactCheck) (*ResultArtifactFeedback, error)
 	mustEmbedUnimplementedAllocationServer()
 }
 
@@ -448,6 +461,9 @@ func (UnimplementedAllocationServer) ReadFinding(context.Context, *FindingReadRe
 }
 func (UnimplementedAllocationServer) SelectFindings(context.Context, *FindingSelectionRequest) (*FindingSelectionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SelectFindings not implemented")
+}
+func (UnimplementedAllocationServer) CheckResultArtifacts(context.Context, *ResultArtifactCheck) (*ResultArtifactFeedback, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckResultArtifacts not implemented")
 }
 func (UnimplementedAllocationServer) mustEmbedUnimplementedAllocationServer() {}
 func (UnimplementedAllocationServer) testEmbeddedByValue()                    {}
@@ -704,6 +720,24 @@ func _Allocation_SelectFindings_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Allocation_CheckResultArtifacts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResultArtifactCheck)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AllocationServer).CheckResultArtifacts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Allocation_CheckResultArtifacts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AllocationServer).CheckResultArtifacts(ctx, req.(*ResultArtifactCheck))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Allocation_ServiceDesc is the grpc.ServiceDesc for Allocation service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -762,6 +796,10 @@ var Allocation_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SelectFindings",
 			Handler:    _Allocation_SelectFindings_Handler,
+		},
+		{
+			MethodName: "CheckResultArtifacts",
+			Handler:    _Allocation_CheckResultArtifacts_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

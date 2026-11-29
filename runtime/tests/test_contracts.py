@@ -50,11 +50,36 @@ from contractor_runtime.contracts import (
 )
 from contractor_runtime.contracts.base import json_byte_size
 from contractor_runtime.contracts.planner import PlannerOperation, PlannerOperationResult
+from contractor_runtime.contracts.result_feedback import (
+    MAX_CHECK_BYTES,
+    MAX_FEEDBACK_BYTES,
+    ResultArtifactCheck,
+    ResultArtifactFeedback,
+)
 from contractor_runtime.digests import (
     _agent_template_digest,
 )
 
 FIXTURES = Path(__file__).parents[2] / "api" / "testdata" / "v1alpha1"
+
+
+def test_shared_result_artifact_feedback():
+    fixture = json.loads((FIXTURES / "result-artifact-feedback-cases.json").read_text())
+    assert fixture["checkBytes"] == MAX_CHECK_BYTES
+    assert fixture["feedbackBytes"] == MAX_FEEDBACK_BYTES
+    for cases, model in [("checks", ResultArtifactCheck), ("feedback", ResultArtifactFeedback)]:
+        for case in fixture[cases]:
+            if case["valid"]:
+                model.model_validate(case["value"])
+            else:
+                with pytest.raises(ValidationError):
+                    model.model_validate(case["value"])
+    ref = {"namespace": "builder", "name": "report", "revision": "v1"}
+    slots = [{"slot": f"slot-{i}", "artifact": ref} for i in range(fixture["maxRefs"] + 1)]
+    with pytest.raises(ValidationError):
+        ResultArtifactCheck.model_validate({"artifacts": slots})
+    ResultArtifactCheck.model_validate({"artifacts": slots[:-1]})
+
 
 # api/testdata/v1alpha1/index.json assigns every fixture a message type, its
 # JSON Schema and the rejections applicable to each implementation.

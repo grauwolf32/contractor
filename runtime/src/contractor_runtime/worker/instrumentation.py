@@ -161,6 +161,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._model_alias = model_alias
         self._observe_artifacts = observe_artifacts
         self._allowed_tool_names = frozenset(allowed_tool_names)
+        self.correction_tool_ids: frozenset[int] | None = None
         self._check_admission = check_admission
         self._history = history
         self._workspace_observation_source = workspace_observation_source
@@ -614,6 +615,15 @@ class WorkerInstrumentationPlugin(BasePlugin):
         async with self._lock:
             self._require_sdk_context(tool_context)
             self._admit_call()
+            if self.correction_tool_ids is not None and id(tool) not in self.correction_tool_ids:
+                return {
+                    "ok": False,
+                    "error": {
+                        "code": "tool_call_not_executed",
+                        "message": "Only artifact correction tools are available.",
+                        "retryable": False,
+                    },
+                }
             if id(tool_context) in self._pending_tools or id(tool_context) in self._settling_tools:
                 raise RuntimeError("Worker tool callback was already admitted")
             budget = self._budget()
