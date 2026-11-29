@@ -5,7 +5,7 @@ milestone: runtime-owned-tool-versions-2026-11
 epic: projects-artifacts
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V501-002]
 languages: [python, go, markdown]
 goal: >-
@@ -20,7 +20,7 @@ context:
   authority: >-
     User decision 2026-11-29 approves one read_artifact tool, matching optional
     selectors, distinguishable omitted window arguments and concrete conflict
-    feedback. The user requests task formulation before implementation.
+    feedback. User2026-11-29 assigns implementation of all four tasks in one pass.
     This changes the earlier cursor-only contract; it is not legacy fallback.
   specification:
     - docs/spec/artifacts/artifact-store.md#ART-R148

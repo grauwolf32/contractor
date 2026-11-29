@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 11 in progress, 47 pending, 13 deferred. 1797 finished: 1778 completed, 19 archived.
+71 open tasks: 13 in progress, 45 pending, 13 deferred. 1797 finished: 1778 completed, 19 archived.
 
 ## In progress
 
@@ -22,6 +22,8 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
+| [V500-025](v500-025-artifact-cursor-matching-selectors.yml) | projects-artifacts | feature | P1 | Accept matching artifact selectors alongside an exact read cursor |
+| [V500-026](v500-026-grounded-hypothesis-semantic-guidance.yml) | agent-skills | defect | P2 | Teach hypothesis checks to distinguish authorization effects from incidental responses |
 
 ## Pending
 
@@ -39,12 +41,6 @@ the epics are in [epics.yml](epics.yml).
 | [V420-003](v420-003-planner-compaction-fault-scale-conformance.yml) | chore | P1 | — | Verify Planner compaction persistence cancellation and scale boundaries |
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
-
-### Agent Skills (`agent-skills`)
-
-| Task | Kind | Priority | Waiting for | Title |
-| --- | --- | --- | --- | --- |
-| [V500-026](v500-026-grounded-hypothesis-semantic-guidance.yml) | defect | P2 | — | Teach hypothesis checks to distinguish authorization effects from incidental responses |
 
 ### HTTP and Caido tools (`http-tools`)
 
@@ -79,12 +75,6 @@ the epics are in [epics.yml](epics.yml).
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V425-043](v425-043-resolve-historical-run-model-policy-snapshots.yml) | defect | P2 | — | Resolve historical Run snapshots after Workflow-owned model selection |
 | [V500-027](v500-027-ordinary-grounded-hypothesis-workflow.yml) | feature | P2 | V500-025, V500-026 | Offer a grounded hypothesis Workflow that preserves ordinary Audit capabilities |
-
-### Projects, artifacts and lifecycle controls (`projects-artifacts`)
-
-| Task | Kind | Priority | Waiting for | Title |
-| --- | --- | --- | --- | --- |
-| [V500-025](v500-025-artifact-cursor-matching-selectors.yml) | feature | P1 | — | Accept matching artifact selectors alongside an exact read cursor |
 
 ### Audits (`audits`)
 

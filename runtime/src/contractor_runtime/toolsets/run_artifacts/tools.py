@@ -186,6 +186,13 @@ class ReadArtifactTool(ArtifactTool):
     name = "read_artifact"
     description = f"""Read text or a supported image from an artifact in this Workflow Run.
 
+    Start: read_artifact(namespace="inputs", name="report", max_lines=1).
+    Continue: read_artifact(cursor=nextCursor), copying the returned token.
+    You may repeat matching namespace/name alongside cursor. Each supplied field
+    must equal the value fixed by cursor; omitted/null values inherit it. Cursor
+    selects the exact revision and window even if the current binding changes.
+    A fresh namespace/name call without cursor selects current.
+
     PNG/JPEG images are delivered natively when the configured model route confirms
     image support. Images are read whole; leave the line arguments at their defaults.
     Images must have one frame, at most {MAX_IMAGE_BYTES // (1024 * 1024)} MiB,
@@ -202,26 +209,23 @@ class ReadArtifactTool(ArtifactTool):
     are unguarded. Failed reads may be retried.
 
     Text output is limited to 128 KiB; inspect truncated and partialLine before treating
-    the window as complete. Continue with nextCursor alone; it fixes version and
+    the window as complete. Continue with nextCursor; it fixes version and
     position even if the binding changes. A fresh namespace/name call reads current.
     Use the task input readCursor for its pinned version. Old/foreign cursors fail
     rather than selecting current. Long lines continue through the same cursor flow.
 
-    Fresh read example: read_artifact(namespace="inputs", name="report", max_lines=1).
-    Next page example: read_artifact(cursor=nextCursor), copying the returned token.
-    Pinned input example: read_artifact(cursor=readCursor), copying the task input token.
-    In cursor mode omit namespace, name, start_line, max_lines and line_offset;
-    the cursor already contains the exact artifact version and complete window.
+    Use the task input readCursor for its admitted version, or a returned
+    readCursor to reread that exact window. Unknown/expired cursors fail; they
+    never select current as a fallback.
 
     Args:
-        namespace: Required with name for a fresh read; omit when cursor is supplied.
-        name: Exact artifact binding name for a fresh read; omit with cursor.
-        cursor: Returned readCursor/nextCursor or task input readCursor. Supply this
-            alone, omitting every other argument, including window arguments.
-        start_line: First line to read, 1-based and inclusive; defaults to 1.
-        max_lines: Maximum lines to return, from 1 to 400; defaults to 200.
-        line_offset: UTF-8 byte offset into start_line for a fresh window; defaults to 0.
-            For continuation use nextCursor instead.
+        namespace: Required with name for a fresh read; optional matching assertion with cursor.
+        name: Exact binding name; required for a fresh read, optional matching assertion with cursor.
+        cursor: Returned readCursor/nextCursor or task input readCursor. Fixes revision and window.
+        start_line: First line, 1-based. Omitted/null uses cursor value or fresh default 1.
+        max_lines: Maximum 1 to 400 lines. Omitted/null uses cursor value or fresh default 200.
+        line_offset: UTF-8 byte offset into start_line. Omitted/null uses cursor value or 0.
+            With cursor, any explicit non-null window value must match its selected window.
 
     Returns:
         Exact artifact metadata, text, startLine, endLine, totalLines, truncated,
@@ -247,28 +251,27 @@ class ReadArtifactTool(ArtifactTool):
 
     def _selection(self, arguments: Mapping[str, Any]) -> dict[str, Any]:
         cursor = arguments.get("cursor")
-        if cursor is not None:
-            if (
-                arguments.get("namespace") is not None
-                or arguments.get("name") is not None
-                or any(
-                    type(arguments.get(key, default)) is not int
-                    or arguments.get(key, default) != default
-                    for key, default in (
-                        ("start_line", 1),
-                        ("max_lines", DEFAULT_TEXT_READ_LINES),
-                        ("line_offset", 0),
-                    )
-                )
-            ):
+        defaults = {"start_line": 1, "max_lines": DEFAULT_TEXT_READ_LINES, "line_offset": 0}
+        if cursor is None:
+            return {
+                **arguments,
+                **{
+                    key: default if arguments.get(key) is None else arguments[key]
+                    for key, default in defaults.items()
+                },
+            }
+        selected = self._cursors.decode(cursor)
+        for key in ("namespace", "name", *defaults):
+            supplied = arguments.get(key)
+            if supplied is None:
+                continue
+            if type(supplied) is not type(selected[key]) or supplied != selected[key]:
                 raise ToolInputError(
-                    "Use read_artifact(cursor=returned_cursor) alone. "
-                    "Omit namespace, name, start_line, max_lines and line_offset; "
-                    "the cursor fixes the artifact version and window. "
-                    "To select current with a different window, omit cursor instead."
+                    f"{key} conflicts with cursor. Omit this argument or use its matching "
+                    "value to read the cursor's exact version and window. "
+                    "To start a fresh current read, omit cursor and supply namespace/name."
                 )
-            return self._cursors.decode(cursor)
-        return dict(arguments)
+        return selected
 
     def contractor_repeat_rule(self, arguments: Mapping[str, Any]) -> RepeatRule | None:
         if arguments.get("cursor") is None:
@@ -313,9 +316,9 @@ class ReadArtifactTool(ArtifactTool):
         self,
         namespace: str | None = None,
         name: str | None = None,
-        start_line: int = 1,
-        max_lines: int = DEFAULT_TEXT_READ_LINES,
-        line_offset: int = 0,
+        start_line: int | None = None,
+        max_lines: int | None = None,
+        line_offset: int | None = None,
         cursor: str | None = None,
     ) -> dict[str, Any]:
         arguments = {
@@ -341,7 +344,9 @@ class ReadArtifactTool(ArtifactTool):
             if not _matches(ARTIFACT_NAME_PATTERN, namespace) or not _matches(
                 ARTIFACT_NAME_PATTERN, name
             ):
-                raise ToolInputError("Supply namespace and name for a fresh read, or cursor alone")
+                raise ToolInputError(
+                    "Supply namespace and name for a fresh read, or a returned cursor"
+                )
             require_model_visible_binding(namespace, name)
             _validate_line_window(start_line, max_lines)
             if isinstance(line_offset, bool) or not isinstance(line_offset, int) or line_offset < 0:

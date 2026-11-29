@@ -621,7 +621,7 @@ same line numbers as the decoded text. The selected reader accepts `start_line`
 (1-based, default 1), `max_lines` (1 through 400, default 200) and
 `line_offset` (UTF-8 byte offset, default 0). It returns exact artifact metadata,
 `text`, `startLine`, `endLine`, `totalLines`, `truncated`, `partialLine` and
-`readCursor` and `nextCursor`. Continue with `nextCursor` alone; Runtime
+`readCursor` and `nextCursor`. Continue with `nextCursor` (optionally repeating matching selectors); Runtime
 preserves the selected version and position. No encoded payload appears in its text response.
 `text-artifacts@1` exposes only `write_text_artifact` for text authoring.
 Reopen this if a reader needs
@@ -1753,10 +1753,16 @@ checks a new write before its effect, reserving up to 1 KiB for its returned ref
 
 **ART-R148.** Model read arguments contain no `revision`. A fresh
 `read_artifact(namespace, name, ...)` selects current at that call; cursor mode
-accepts only a Runtime-issued `cursor` and default window arguments. A result
-is described with separate fresh-read and cursor-only examples in the tool
-declaration. Conflicting cursor/selectors return a bounded input error listing
-the arguments to omit before any Artifact I/O. A result
+accepts a Runtime-issued `cursor` and optional matching selector/window
+assertions. Each supplied non-null namespace, name, start_line, max_lines or
+line_offset must exactly match its decoded cursor field, including type.
+Omitted/null window fields inherit the cursor; without cursor they use fresh
+read defaults (1, 200, 0). Malformed values are never coerced. Matching fields
+do not resolve the current binding. The same effective selection drives repeat
+admission, independent of redundant argument spelling. The declaration puts
+fresh-read and continuation examples before advanced delivery details.
+Conflicting fields return bounded field-specific correction guidance before
+any Artifact I/O; invalid cursors never fall forward to current. A result
 retains its exact `artifact.revision`, a `readCursor` for its selected window,
 and `nextCursor` (null at end). Continuation fixes version, line, byte offset
 and page size, including partial UTF-8 lines. It never mixes a later binding
