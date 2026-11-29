@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 14 in progress, 43 pending, 1 partial, 13 deferred. 1857 finished: 1837 completed, 20 archived.
+70 open tasks: 13 in progress, 43 pending, 1 partial, 13 deferred. 1858 finished: 1838 completed, 20 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 | [V513-003](v513-003-workflow-publication-release.yml) | workflows | chore | P1 | Verify Workflow publication without Server restart through the real stack |
-| [V513-005](v513-005-select-exact-browser-workflow.yml) | quality | chore | P1 | Select the exact Workflow before asserting the real browser journey |
 
 ## Pending
 
@@ -188,4 +187,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 22 |
-| Quality, CI and process (`quality`) | 12 | 2 | 38 | 161 | 32 |
+| Quality, CI and process (`quality`) | 11 | 2 | 38 | 161 | 32 |

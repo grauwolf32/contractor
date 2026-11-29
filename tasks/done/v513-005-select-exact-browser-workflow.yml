@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 introduced_by: V508-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [typescript]
 goal: Keep the required real browser gate independent of newly published catalog family versions.
@@ -46,3 +46,4 @@ verification:
   logs:
     - /tmp/v513-003-stack-final.log
     - /tmp/v513-003-lint-final.log
+implementation_commit: 8af573252376de441fc1d6fcbab9103cd1cc67f4
