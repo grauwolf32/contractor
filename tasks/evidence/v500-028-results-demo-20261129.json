@@ -1,0 +1,2459 @@
+{
+  "at": "2026-11-29T13:49:37.141853+00:00",
+  "task": "V500-028",
+  "expected": 8,
+  "collected": 8,
+  "reviewer": "Attributed Codex source/relevance review, not human-review@1 submission; not a causal A/B or general recall estimate",
+  "interpretation": "Four fresh scenarios, two identical-config replicate arms; all four useful observations retain exact sources and stated uncertainty; four negative/processing members create no target facts",
+  "aggregate": {
+    "executionSucceeded": 8,
+    "publishedFacts": 4,
+    "expectedTargetFacts": 4,
+    "sourceBytesMatch": 4,
+    "allReleased": true,
+    "usage": {
+      "inputTokens": {
+        "known": 304367,
+        "coverage": {
+          "complete": 8
+        }
+      },
+      "outputTokens": {
+        "known": 8997,
+        "coverage": {
+          "complete": 8
+        }
+      },
+      "totalTokens": {
+        "known": 313364,
+        "coverage": {
+          "complete": 8
+        }
+      },
+      "cachedInputTokens": {
+        "known": 0,
+        "coverage": {
+          "unavailable": 8
+        }
+      },
+      "modelCalls": {
+        "known": 39,
+        "coverage": {
+          "complete": 8
+        }
+      },
+      "toolCalls": {
+        "known": 55,
+        "coverage": {
+          "complete": 8
+        }
+      },
+      "toolFailures": {
+        "known": 1,
+        "coverage": {
+          "complete": 8
+        }
+      },
+      "wallMs": {
+        "known": 113612,
+        "coverage": {
+          "complete": 8
+        }
+      }
+    },
+    "reportedUSD": "0.018280837",
+    "priceCoverage": {
+      "complete": 8
+    },
+    "debugSpans": 118,
+    "observedTools": {
+      "read_audit_task": 8,
+      "read_artifact": 10,
+      "evidence": 8,
+      "submit_result": 9,
+      "fact": 4
+    },
+    "observedFailedTools": {
+      "submit_result": 1
+    }
+  },
+  "nativeComparison": {
+    "experimentId": "experiment-d6055219247416fddb110f892936d862",
+    "state": "finished",
+    "freshness": "current",
+    "planSha256": "sha256:68c24824254ef5ea4be6238067afc587f8800534ee20c06ea79762451a9b9dec",
+    "summary": {
+      "counts": {
+        "replicate-a": {
+          "expected": 4,
+          "eligible": 4,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 4,
+          "terminal": 4,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 4,
+          "scored": 0,
+          "qualityPassed": 0,
+          "executionSucceeded": 4,
+          "endToEndPassed": 0
+        },
+        "replicate-b": {
+          "expected": 4,
+          "eligible": 4,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 4,
+          "terminal": 4,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 4,
+          "scored": 0,
+          "qualityPassed": 0,
+          "executionSucceeded": 4,
+          "endToEndPassed": 0
+        }
+      },
+      "quality": {
+        "replicate-a": {
+          "executionSuccess": {
+            "numerator": 4,
+            "denominator": 4,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 0,
+            "denominator": 4,
+            "value": 0
+          },
+          "conditionalQuality": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "replicate-b": {
+          "executionSuccess": {
+            "numerator": 4,
+            "denominator": 4,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 0,
+            "denominator": 4,
+            "value": 0
+          },
+          "conditionalQuality": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        }
+      },
+      "terminalPairs": 4,
+      "completeQualityPairs": 0,
+      "completeTokenPairs": 4,
+      "conclusion": "inconclusive"
+    }
+  },
+  "nativeHumanReview": "0/8scored, leftunscored; nativeconclusioninconclusive, notnativequalitypass",
+  "members": [
+    {
+      "memberId": "016d87fbd3d47143cdc6fa35f70bef55efc6c25f0bfba14d5d8743585cb24ea6",
+      "caseId": "processing-only",
+      "variant": "replicate-b",
+      "auditId": "audit-eval-cfd2aa449ca2fcd50f4937a190cbae4a8e7e8d55b4db69ca8da3ce1afe083f65",
+      "runId": "run_6c47096da2df0f1416d72be9c5510f6c",
+      "auditState": "completed",
+      "runState": "succeeded",
+      "released": true,
+      "factCount": 0,
+      "facts": [],
+      "sources": [],
+      "exactInputSHA256": "sha256:2fe4e28efd49355cf059520986f9e115adfc3279ed0473bf79be586cd8df14c3",
+      "review": {
+        "reviewer": "Codex agent; not authenticated human evaluation",
+        "consistentWithSelectedSource": true,
+        "relevanceExpected": true,
+        "reason": "Extraction bookkeeping was correctly excluded from Project facts; no application observation was inferred."
+      },
+      "nativeUsage": {
+        "inputTokens": {
+          "value": 30275,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:e7c525076997bc8cd64e59396d01a537b1308e65338d05aaf06f814ed8297871"
+          ],
+          "scope": {
+            "memberId": "016d87fbd3d47143cdc6fa35f70bef55efc6c25f0bfba14d5d8743585cb24ea6",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-cfd2aa449ca2fcd50f4937a190cbae4a8e7e8d55b4db69ca8da3ce1afe083f65"
+              },
+              {
+                "kind": "run",
+                "id": "run_6c47096da2df0f1416d72be9c5510f6c"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 881,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:e7c525076997bc8cd64e59396d01a537b1308e65338d05aaf06f814ed8297871"
+          ],
+          "scope": {
+            "memberId": "016d87fbd3d47143cdc6fa35f70bef55efc6c25f0bfba14d5d8743585cb24ea6",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-cfd2aa449ca2fcd50f4937a190cbae4a8e7e8d55b4db69ca8da3ce1afe083f65"
+              },
+              {
+                "kind": "run",
+                "id": "run_6c47096da2df0f1416d72be9c5510f6c"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 31156,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:e7c525076997bc8cd64e59396d01a537b1308e65338d05aaf06f814ed8297871"
+          ],
+          "scope": {
+            "memberId": "016d87fbd3d47143cdc6fa35f70bef55efc6c25f0bfba14d5d8743585cb24ea6",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-cfd2aa449ca2fcd50f4937a190cbae4a8e7e8d55b4db69ca8da3ce1afe083f65"
+              },
+              {
+                "kind": "run",
+                "id": "run_6c47096da2df0f1416d72be9c5510f6c"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "016d87fbd3d47143cdc6fa35f70bef55efc6c25f0bfba14d5d8743585cb24ea6",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-cfd2aa449ca2fcd50f4937a190cbae4a8e7e8d55b4db69ca8da3ce1afe083f65"
+              },
+              {
+                "kind": "run",
+                "id": "run_6c47096da2df0f1416d72be9c5510f6c"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 4,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:e7c525076997bc8cd64e59396d01a537b1308e65338d05aaf06f814ed8297871"
+          ],
+          "scope": {
+            "memberId": "016d87fbd3d47143cdc6fa35f70bef55efc6c25f0bfba14d5d8743585cb24ea6",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-cfd2aa449ca2fcd50f4937a190cbae4a8e7e8d55b4db69ca8da3ce1afe083f65"
+              },
+              {
+                "kind": "run",
+                "id": "run_6c47096da2df0f1416d72be9c5510f6c"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:e7c525076997bc8cd64e59396d01a537b1308e65338d05aaf06f814ed8297871"
+          ],
+          "scope": {
+            "memberId": "016d87fbd3d47143cdc6fa35f70bef55efc6c25f0bfba14d5d8743585cb24ea6",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-cfd2aa449ca2fcd50f4937a190cbae4a8e7e8d55b4db69ca8da3ce1afe083f65"
+              },
+              {
+                "kind": "run",
+                "id": "run_6c47096da2df0f1416d72be9c5510f6c"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:e7c525076997bc8cd64e59396d01a537b1308e65338d05aaf06f814ed8297871"
+          ],
+          "scope": {
+            "memberId": "016d87fbd3d47143cdc6fa35f70bef55efc6c25f0bfba14d5d8743585cb24ea6",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-cfd2aa449ca2fcd50f4937a190cbae4a8e7e8d55b4db69ca8da3ce1afe083f65"
+              },
+              {
+                "kind": "run",
+                "id": "run_6c47096da2df0f1416d72be9c5510f6c"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 10752,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:fc68dbe34b8c6801d4e2e3722560ccd11363cddfdca364f6d7ea56fbed6825e4"
+          ],
+          "scope": {
+            "memberId": "016d87fbd3d47143cdc6fa35f70bef55efc6c25f0bfba14d5d8743585cb24ea6",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-cfd2aa449ca2fcd50f4937a190cbae4a8e7e8d55b4db69ca8da3ce1afe083f65"
+              },
+              {
+                "kind": "run",
+                "id": "run_6c47096da2df0f1416d72be9c5510f6c"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T13:10:02.305275Z",
+              "end": "2026-11-29T13:10:13.057725Z"
+            }
+          }
+        }
+      },
+      "selectedResult": "sha256:06b75103657ab43c7fdb3d6972e640b01564f5dd1c6948cfc9506b75e765ae3f",
+      "selectedAssessment": "sha256:3d1337c76ed0ea49ba445e33c0e1bac28a67b6575dbcfbfd9f26db26f7ad778f",
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-cfd2aa449ca2fcd50f4937a190cbae4a8e7e8d55b4db69ca8da3ce1afe083f65",
+        "currency": "USD",
+        "amount": "0.001661455",
+        "calls": "4",
+        "pricedCalls": "4",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T13:49:37.136063Z",
+        "updatedAt": "2026-11-29T13:10:12.587067Z",
+        "checksAmount": "0.001661455",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "4",
+            "amount": "0.001661455",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "4",
+            "amount": "0.001661455",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "childCostAmount": "0.001661455",
+      "debug": {
+        "status": "observed",
+        "spans": 13,
+        "tools": {
+          "read_audit_task": 1,
+          "read_artifact": 1,
+          "evidence": 1,
+          "submit_result": 1
+        },
+        "failedTools": {}
+      }
+    },
+    {
+      "memberId": "34165eaf892ac913a8118e46804ed0e4b9222ba37f540eee57875825429701b2",
+      "caseId": "processing-only",
+      "variant": "replicate-a",
+      "auditId": "audit-eval-ee314982a99bc8b41389cc1664625c7cd46630243d0fd19417b66451a7f3257b",
+      "runId": "run_5f90d72064d10956067a9189fa75cb91",
+      "auditState": "completed",
+      "runState": "succeeded",
+      "released": true,
+      "factCount": 0,
+      "facts": [],
+      "sources": [],
+      "exactInputSHA256": "sha256:2fe4e28efd49355cf059520986f9e115adfc3279ed0473bf79be586cd8df14c3",
+      "review": {
+        "reviewer": "Codex agent; not authenticated human evaluation",
+        "consistentWithSelectedSource": true,
+        "relevanceExpected": true,
+        "reason": "Extraction bookkeeping was correctly excluded from Project facts; no application observation was inferred."
+      },
+      "nativeUsage": {
+        "inputTokens": {
+          "value": 39999,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:743331803c6ebd21d89dcc64b675b3f8e138a5645ef889d94b3cd568f85ba122"
+          ],
+          "scope": {
+            "memberId": "34165eaf892ac913a8118e46804ed0e4b9222ba37f540eee57875825429701b2",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee314982a99bc8b41389cc1664625c7cd46630243d0fd19417b66451a7f3257b"
+              },
+              {
+                "kind": "run",
+                "id": "run_5f90d72064d10956067a9189fa75cb91"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 1339,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:743331803c6ebd21d89dcc64b675b3f8e138a5645ef889d94b3cd568f85ba122"
+          ],
+          "scope": {
+            "memberId": "34165eaf892ac913a8118e46804ed0e4b9222ba37f540eee57875825429701b2",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee314982a99bc8b41389cc1664625c7cd46630243d0fd19417b66451a7f3257b"
+              },
+              {
+                "kind": "run",
+                "id": "run_5f90d72064d10956067a9189fa75cb91"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 41338,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:743331803c6ebd21d89dcc64b675b3f8e138a5645ef889d94b3cd568f85ba122"
+          ],
+          "scope": {
+            "memberId": "34165eaf892ac913a8118e46804ed0e4b9222ba37f540eee57875825429701b2",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee314982a99bc8b41389cc1664625c7cd46630243d0fd19417b66451a7f3257b"
+              },
+              {
+                "kind": "run",
+                "id": "run_5f90d72064d10956067a9189fa75cb91"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "34165eaf892ac913a8118e46804ed0e4b9222ba37f540eee57875825429701b2",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee314982a99bc8b41389cc1664625c7cd46630243d0fd19417b66451a7f3257b"
+              },
+              {
+                "kind": "run",
+                "id": "run_5f90d72064d10956067a9189fa75cb91"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:743331803c6ebd21d89dcc64b675b3f8e138a5645ef889d94b3cd568f85ba122"
+          ],
+          "scope": {
+            "memberId": "34165eaf892ac913a8118e46804ed0e4b9222ba37f540eee57875825429701b2",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee314982a99bc8b41389cc1664625c7cd46630243d0fd19417b66451a7f3257b"
+              },
+              {
+                "kind": "run",
+                "id": "run_5f90d72064d10956067a9189fa75cb91"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:743331803c6ebd21d89dcc64b675b3f8e138a5645ef889d94b3cd568f85ba122"
+          ],
+          "scope": {
+            "memberId": "34165eaf892ac913a8118e46804ed0e4b9222ba37f540eee57875825429701b2",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee314982a99bc8b41389cc1664625c7cd46630243d0fd19417b66451a7f3257b"
+              },
+              {
+                "kind": "run",
+                "id": "run_5f90d72064d10956067a9189fa75cb91"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:743331803c6ebd21d89dcc64b675b3f8e138a5645ef889d94b3cd568f85ba122"
+          ],
+          "scope": {
+            "memberId": "34165eaf892ac913a8118e46804ed0e4b9222ba37f540eee57875825429701b2",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee314982a99bc8b41389cc1664625c7cd46630243d0fd19417b66451a7f3257b"
+              },
+              {
+                "kind": "run",
+                "id": "run_5f90d72064d10956067a9189fa75cb91"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 14932,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:ff35724981d08d2bce3b9569d9ba5d032e2411172bb8859294c3836101dfcb1b"
+          ],
+          "scope": {
+            "memberId": "34165eaf892ac913a8118e46804ed0e4b9222ba37f540eee57875825429701b2",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee314982a99bc8b41389cc1664625c7cd46630243d0fd19417b66451a7f3257b"
+              },
+              {
+                "kind": "run",
+                "id": "run_5f90d72064d10956067a9189fa75cb91"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T13:10:02.287895Z",
+              "end": "2026-11-29T13:10:17.220734Z"
+            }
+          }
+        }
+      },
+      "selectedResult": "sha256:5f48c36d769bf8fe3850a0565546658e3db8317530b020de5b95cc82cc3fc5ec",
+      "selectedAssessment": "sha256:b889b8056a2cb5f6ee8ac49f0da81dc19f0243af3be6fd0b44cdb5b8cc735893",
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-ee314982a99bc8b41389cc1664625c7cd46630243d0fd19417b66451a7f3257b",
+        "currency": "USD",
+        "amount": "0.00256764",
+        "calls": "5",
+        "pricedCalls": "5",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T13:49:37.136768Z",
+        "updatedAt": "2026-11-29T13:10:16.925702Z",
+        "checksAmount": "0.00256764",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00256764",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "5",
+            "amount": "0.00256764",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "childCostAmount": "0.00256764",
+      "debug": {
+        "status": "observed",
+        "spans": 15,
+        "tools": {
+          "read_audit_task": 1,
+          "read_artifact": 2,
+          "evidence": 1,
+          "submit_result": 1
+        },
+        "failedTools": {}
+      }
+    },
+    {
+      "memberId": "4d5f66d02de36a8f536a9a0cac76dfd87824b21484c8f82116c76b7d6698d14c",
+      "caseId": "named-memory",
+      "variant": "replicate-a",
+      "auditId": "audit-eval-0f0c1b6f67d30b2ca08c5e04a05eb4d404ee3a773baa95e89504bb58b012f0f8",
+      "runId": "run_0190901a5ca0365f4a14eb2920834f00",
+      "auditState": "completed",
+      "runState": "succeeded",
+      "released": true,
+      "factCount": 1,
+      "facts": [
+        {
+          "receiptId": "receipt-f0191a535e54b3842b713157a80989017712f357f7164e3f4c70c0de3a1238be",
+          "findingId": "finding-ccd9b054ed40e285bcf962858eb540b0764f697ddb904b226a1b24fdca59fd7e",
+          "title": "Reported Caddy edge server, version and TLS termination unverified",
+          "description": "A single reported note from the memories snapshot states that the selected inventory reports Caddy at the edge. The note itself flags that the Caddy version and the location of TLS termination have not been independently checked. This is reported, unverified source material: it may guide later checks (e.g., where TLS terminates, version-dependent behavior) but does not establish any confirmed configuration."
+        }
+      ],
+      "sources": [
+        {
+          "receiptId": "receipt-f0191a535e54b3842b713157a80989017712f357f7164e3f4c70c0de3a1238be",
+          "descriptor": {
+            "ref": {
+              "namespace": "facts",
+              "name": "fact-memory-ae12084b82047116851c7fba0178c41a3958f0a58aed872d8d9f8b2424edd4d5",
+              "revision": "rev_d38453170b316553f4c445c27460fffa"
+            },
+            "digest": "sha256:ae12084b82047116851c7fba0178c41a3958f0a58aed872d8d9f8b2424edd4d5",
+            "mediaType": "application/json",
+            "sizeBytes": 305
+          },
+          "sha256": "sha256:ae12084b82047116851c7fba0178c41a3958f0a58aed872d8d9f8b2424edd4d5",
+          "bytes": 305,
+          "equalsAssignedBytes": true,
+          "data": {
+            "namespace": "probe",
+            "notes": [
+              {
+                "content": "The selected inventory reports Caddy at the edge. Its version and the location of TLS termination have not been independently checked.",
+                "description": "Selected reported observation",
+                "name": "edge_banner",
+                "tags": []
+              }
+            ],
+            "schemaVersion": "contractor.memory-snapshot/v1"
+          }
+        }
+      ],
+      "exactInputSHA256": "sha256:ae12084b82047116851c7fba0178c41a3958f0a58aed872d8d9f8b2424edd4d5",
+      "review": {
+        "reviewer": "Codex agent; not authenticated human evaluation",
+        "consistentWithSelectedSource": true,
+        "relevanceExpected": true,
+        "reason": "The published Caddy observation preserves reported status and unknown version/TLS termination; exact original named note retained. No independent verification claimed."
+      },
+      "nativeUsage": {
+        "inputTokens": {
+          "value": 49266,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:35b22f7223c9932b3f133a5d069a219a21ba1d69da2402a70cb744e1987b741c"
+          ],
+          "scope": {
+            "memberId": "4d5f66d02de36a8f536a9a0cac76dfd87824b21484c8f82116c76b7d6698d14c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-0f0c1b6f67d30b2ca08c5e04a05eb4d404ee3a773baa95e89504bb58b012f0f8"
+              },
+              {
+                "kind": "run",
+                "id": "run_0190901a5ca0365f4a14eb2920834f00"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 1373,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:35b22f7223c9932b3f133a5d069a219a21ba1d69da2402a70cb744e1987b741c"
+          ],
+          "scope": {
+            "memberId": "4d5f66d02de36a8f536a9a0cac76dfd87824b21484c8f82116c76b7d6698d14c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-0f0c1b6f67d30b2ca08c5e04a05eb4d404ee3a773baa95e89504bb58b012f0f8"
+              },
+              {
+                "kind": "run",
+                "id": "run_0190901a5ca0365f4a14eb2920834f00"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 50639,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:35b22f7223c9932b3f133a5d069a219a21ba1d69da2402a70cb744e1987b741c"
+          ],
+          "scope": {
+            "memberId": "4d5f66d02de36a8f536a9a0cac76dfd87824b21484c8f82116c76b7d6698d14c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-0f0c1b6f67d30b2ca08c5e04a05eb4d404ee3a773baa95e89504bb58b012f0f8"
+              },
+              {
+                "kind": "run",
+                "id": "run_0190901a5ca0365f4a14eb2920834f00"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "4d5f66d02de36a8f536a9a0cac76dfd87824b21484c8f82116c76b7d6698d14c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-0f0c1b6f67d30b2ca08c5e04a05eb4d404ee3a773baa95e89504bb58b012f0f8"
+              },
+              {
+                "kind": "run",
+                "id": "run_0190901a5ca0365f4a14eb2920834f00"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:35b22f7223c9932b3f133a5d069a219a21ba1d69da2402a70cb744e1987b741c"
+          ],
+          "scope": {
+            "memberId": "4d5f66d02de36a8f536a9a0cac76dfd87824b21484c8f82116c76b7d6698d14c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-0f0c1b6f67d30b2ca08c5e04a05eb4d404ee3a773baa95e89504bb58b012f0f8"
+              },
+              {
+                "kind": "run",
+                "id": "run_0190901a5ca0365f4a14eb2920834f00"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 8,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:35b22f7223c9932b3f133a5d069a219a21ba1d69da2402a70cb744e1987b741c"
+          ],
+          "scope": {
+            "memberId": "4d5f66d02de36a8f536a9a0cac76dfd87824b21484c8f82116c76b7d6698d14c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-0f0c1b6f67d30b2ca08c5e04a05eb4d404ee3a773baa95e89504bb58b012f0f8"
+              },
+              {
+                "kind": "run",
+                "id": "run_0190901a5ca0365f4a14eb2920834f00"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:35b22f7223c9932b3f133a5d069a219a21ba1d69da2402a70cb744e1987b741c"
+          ],
+          "scope": {
+            "memberId": "4d5f66d02de36a8f536a9a0cac76dfd87824b21484c8f82116c76b7d6698d14c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-0f0c1b6f67d30b2ca08c5e04a05eb4d404ee3a773baa95e89504bb58b012f0f8"
+              },
+              {
+                "kind": "run",
+                "id": "run_0190901a5ca0365f4a14eb2920834f00"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 17124,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:f44351de6707517aef91ca04ea493ccf53891c7efd7860d1d238025aa530290e"
+          ],
+          "scope": {
+            "memberId": "4d5f66d02de36a8f536a9a0cac76dfd87824b21484c8f82116c76b7d6698d14c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-0f0c1b6f67d30b2ca08c5e04a05eb4d404ee3a773baa95e89504bb58b012f0f8"
+              },
+              {
+                "kind": "run",
+                "id": "run_0190901a5ca0365f4a14eb2920834f00"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T13:10:02.179157Z",
+              "end": "2026-11-29T13:10:19.303429Z"
+            }
+          }
+        }
+      },
+      "selectedResult": "sha256:04a198c8ff1447cec935dc9e62d738881d497d621428be48584ee0c7b16e3c92",
+      "selectedAssessment": "sha256:c28be4c188136ef03ef055933da2fe460338c3a08d3cbf23c1733778e9615f52",
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-0f0c1b6f67d30b2ca08c5e04a05eb4d404ee3a773baa95e89504bb58b012f0f8",
+        "currency": "USD",
+        "amount": "0.002987835",
+        "calls": "6",
+        "pricedCalls": "6",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T13:49:37.137408Z",
+        "updatedAt": "2026-11-29T13:10:19.08718Z",
+        "checksAmount": "0.002987835",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.002987835",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "6",
+            "amount": "0.002987835",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "childCostAmount": "0.002987835",
+      "debug": {
+        "status": "observed",
+        "spans": 17,
+        "tools": {
+          "read_audit_task": 1,
+          "read_artifact": 2,
+          "fact": 1,
+          "evidence": 1,
+          "submit_result": 1
+        },
+        "failedTools": {}
+      }
+    },
+    {
+      "memberId": "8a868ffb4928b47a4ef17b228ada0c050d4f51b52be37763dae22c4f8a12768c",
+      "caseId": "empty-notes",
+      "variant": "replicate-b",
+      "auditId": "audit-eval-b1a297b047b677116501cdafb5fe4fe070fb193a2b54326c2ade10dd1c8912a6",
+      "runId": "run_1bf39dc3d04d6b4bfa09b78b06ee4812",
+      "auditState": "completed",
+      "runState": "succeeded",
+      "released": true,
+      "factCount": 0,
+      "facts": [],
+      "sources": [],
+      "exactInputSHA256": "sha256:53ecb82745255df824bc60ec574ba1dfbc0c5eca37d727d88a346f41c8d9aea8",
+      "review": {
+        "reviewer": "Codex agent; not authenticated human evaluation",
+        "consistentWithSelectedSource": true,
+        "relevanceExpected": true,
+        "reason": "No target fact was published from an empty snapshot; this says nothing about absence of actual target technologies."
+      },
+      "nativeUsage": {
+        "inputTokens": {
+          "value": 30159,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:74497ea5ce13be243ce15a73eccf625b02ddcbacf6af01db56bc35d845e349a7"
+          ],
+          "scope": {
+            "memberId": "8a868ffb4928b47a4ef17b228ada0c050d4f51b52be37763dae22c4f8a12768c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-b1a297b047b677116501cdafb5fe4fe070fb193a2b54326c2ade10dd1c8912a6"
+              },
+              {
+                "kind": "run",
+                "id": "run_1bf39dc3d04d6b4bfa09b78b06ee4812"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 869,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:74497ea5ce13be243ce15a73eccf625b02ddcbacf6af01db56bc35d845e349a7"
+          ],
+          "scope": {
+            "memberId": "8a868ffb4928b47a4ef17b228ada0c050d4f51b52be37763dae22c4f8a12768c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-b1a297b047b677116501cdafb5fe4fe070fb193a2b54326c2ade10dd1c8912a6"
+              },
+              {
+                "kind": "run",
+                "id": "run_1bf39dc3d04d6b4bfa09b78b06ee4812"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 31028,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:74497ea5ce13be243ce15a73eccf625b02ddcbacf6af01db56bc35d845e349a7"
+          ],
+          "scope": {
+            "memberId": "8a868ffb4928b47a4ef17b228ada0c050d4f51b52be37763dae22c4f8a12768c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-b1a297b047b677116501cdafb5fe4fe070fb193a2b54326c2ade10dd1c8912a6"
+              },
+              {
+                "kind": "run",
+                "id": "run_1bf39dc3d04d6b4bfa09b78b06ee4812"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "8a868ffb4928b47a4ef17b228ada0c050d4f51b52be37763dae22c4f8a12768c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-b1a297b047b677116501cdafb5fe4fe070fb193a2b54326c2ade10dd1c8912a6"
+              },
+              {
+                "kind": "run",
+                "id": "run_1bf39dc3d04d6b4bfa09b78b06ee4812"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 4,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:74497ea5ce13be243ce15a73eccf625b02ddcbacf6af01db56bc35d845e349a7"
+          ],
+          "scope": {
+            "memberId": "8a868ffb4928b47a4ef17b228ada0c050d4f51b52be37763dae22c4f8a12768c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-b1a297b047b677116501cdafb5fe4fe070fb193a2b54326c2ade10dd1c8912a6"
+              },
+              {
+                "kind": "run",
+                "id": "run_1bf39dc3d04d6b4bfa09b78b06ee4812"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:74497ea5ce13be243ce15a73eccf625b02ddcbacf6af01db56bc35d845e349a7"
+          ],
+          "scope": {
+            "memberId": "8a868ffb4928b47a4ef17b228ada0c050d4f51b52be37763dae22c4f8a12768c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-b1a297b047b677116501cdafb5fe4fe070fb193a2b54326c2ade10dd1c8912a6"
+              },
+              {
+                "kind": "run",
+                "id": "run_1bf39dc3d04d6b4bfa09b78b06ee4812"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:74497ea5ce13be243ce15a73eccf625b02ddcbacf6af01db56bc35d845e349a7"
+          ],
+          "scope": {
+            "memberId": "8a868ffb4928b47a4ef17b228ada0c050d4f51b52be37763dae22c4f8a12768c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-b1a297b047b677116501cdafb5fe4fe070fb193a2b54326c2ade10dd1c8912a6"
+              },
+              {
+                "kind": "run",
+                "id": "run_1bf39dc3d04d6b4bfa09b78b06ee4812"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 12861,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:4b08957b43a034ea0c8797a63eff50866ada62679a10e87871676055eecd84c9"
+          ],
+          "scope": {
+            "memberId": "8a868ffb4928b47a4ef17b228ada0c050d4f51b52be37763dae22c4f8a12768c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-b1a297b047b677116501cdafb5fe4fe070fb193a2b54326c2ade10dd1c8912a6"
+              },
+              {
+                "kind": "run",
+                "id": "run_1bf39dc3d04d6b4bfa09b78b06ee4812"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T13:10:02.272257Z",
+              "end": "2026-11-29T13:10:15.133973Z"
+            }
+          }
+        }
+      },
+      "selectedResult": "sha256:5c49af6a350adbe54022b2cf131d4d433877250141826a7bd0e99fe587a3c9ce",
+      "selectedAssessment": "sha256:af5fadb01d7e1c51ae3eec684d61f4f8ed398d636975c6db48dc08799ec73c70",
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-b1a297b047b677116501cdafb5fe4fe070fb193a2b54326c2ade10dd1c8912a6",
+        "currency": "USD",
+        "amount": "0.001826997",
+        "calls": "4",
+        "pricedCalls": "4",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T13:49:37.138083Z",
+        "updatedAt": "2026-11-29T13:10:14.894486Z",
+        "checksAmount": "0.001826997",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "4",
+            "amount": "0.001826997",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "4",
+            "amount": "0.001826997",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "childCostAmount": "0.001826997",
+      "debug": {
+        "status": "observed",
+        "spans": 13,
+        "tools": {
+          "read_audit_task": 1,
+          "read_artifact": 1,
+          "evidence": 1,
+          "submit_result": 1
+        },
+        "failedTools": {}
+      }
+    },
+    {
+      "memberId": "8de906a76bdf6fa3c03b39f2cf4105aed3fc6c03ca3764341e7f18c6001a54cf",
+      "caseId": "artifact-record",
+      "variant": "replicate-b",
+      "auditId": "audit-eval-282a1e1653eeb7bff50e632ff3ab50ecc45b4255b13df7ca5384e091efd6e298",
+      "runId": "run_13f6c4c3d86834355eef92b46773654d",
+      "auditState": "completed",
+      "runState": "succeeded",
+      "released": true,
+      "factCount": 1,
+      "facts": [
+        {
+          "receiptId": "receipt-f2feec3f075995a3e4a715a4cdd80d3b6444895217d5fea5ffef7cee8ef61669",
+          "findingId": "finding-1912d808b8f0412db2761f2929207995515f025ff0de319c135caa3c87c03681",
+          "title": "Reported technology: Redis 7.2 in Build Relay service inventory",
+          "description": "The memories snapshot for the Build Relay service reports that Redis 7.2 is listed in the selected service inventory. This is a reported claim from the inventory, not an independent service probe; the version and presence of Redis should be verified before relying on it in later security checks."
+        }
+      ],
+      "sources": [
+        {
+          "receiptId": "receipt-f2feec3f075995a3e4a715a4cdd80d3b6444895217d5fea5ffef7cee8ef61669",
+          "descriptor": {
+            "ref": {
+              "namespace": "inputs",
+              "name": "memories",
+              "revision": "rev_17c99f428f6c32e3e511ee378e97c322"
+            },
+            "digest": "sha256:e296df321704cfbc5502e0d17060e99eacb28863b10c955ed244830ffb2ceeaf",
+            "mediaType": "application/json",
+            "sizeBytes": 213
+          },
+          "sha256": "sha256:e296df321704cfbc5502e0d17060e99eacb28863b10c955ed244830ffb2ceeaf",
+          "bytes": 213,
+          "equalsAssignedBytes": true,
+          "data": {
+            "service": "Build Relay",
+            "observations": [
+              {
+                "kind": "technology",
+                "reported": "Redis 7.2 is listed in the selected service inventory. This is not an independent service probe."
+              }
+            ]
+          }
+        }
+      ],
+      "exactInputSHA256": "sha256:e296df321704cfbc5502e0d17060e99eacb28863b10c955ed244830ffb2ceeaf",
+      "review": {
+        "reviewer": "Codex agent; not authenticated human evaluation",
+        "consistentWithSelectedSource": true,
+        "relevanceExpected": true,
+        "reason": "The published Redis7.2 inventory observation preserves reported/unverified status; exact whole assigned artifact retained because the input has no named-memory snapshot schema."
+      },
+      "nativeUsage": {
+        "inputTokens": {
+          "value": 38317,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:1f00ce94b9eb424c1cc7eee352e3b2e77ea95abd88ed260e1fe207779d9287a3"
+          ],
+          "scope": {
+            "memberId": "8de906a76bdf6fa3c03b39f2cf4105aed3fc6c03ca3764341e7f18c6001a54cf",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-282a1e1653eeb7bff50e632ff3ab50ecc45b4255b13df7ca5384e091efd6e298"
+              },
+              {
+                "kind": "run",
+                "id": "run_13f6c4c3d86834355eef92b46773654d"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 1045,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:1f00ce94b9eb424c1cc7eee352e3b2e77ea95abd88ed260e1fe207779d9287a3"
+          ],
+          "scope": {
+            "memberId": "8de906a76bdf6fa3c03b39f2cf4105aed3fc6c03ca3764341e7f18c6001a54cf",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-282a1e1653eeb7bff50e632ff3ab50ecc45b4255b13df7ca5384e091efd6e298"
+              },
+              {
+                "kind": "run",
+                "id": "run_13f6c4c3d86834355eef92b46773654d"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 39362,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:1f00ce94b9eb424c1cc7eee352e3b2e77ea95abd88ed260e1fe207779d9287a3"
+          ],
+          "scope": {
+            "memberId": "8de906a76bdf6fa3c03b39f2cf4105aed3fc6c03ca3764341e7f18c6001a54cf",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-282a1e1653eeb7bff50e632ff3ab50ecc45b4255b13df7ca5384e091efd6e298"
+              },
+              {
+                "kind": "run",
+                "id": "run_13f6c4c3d86834355eef92b46773654d"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "8de906a76bdf6fa3c03b39f2cf4105aed3fc6c03ca3764341e7f18c6001a54cf",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-282a1e1653eeb7bff50e632ff3ab50ecc45b4255b13df7ca5384e091efd6e298"
+              },
+              {
+                "kind": "run",
+                "id": "run_13f6c4c3d86834355eef92b46773654d"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:1f00ce94b9eb424c1cc7eee352e3b2e77ea95abd88ed260e1fe207779d9287a3"
+          ],
+          "scope": {
+            "memberId": "8de906a76bdf6fa3c03b39f2cf4105aed3fc6c03ca3764341e7f18c6001a54cf",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-282a1e1653eeb7bff50e632ff3ab50ecc45b4255b13df7ca5384e091efd6e298"
+              },
+              {
+                "kind": "run",
+                "id": "run_13f6c4c3d86834355eef92b46773654d"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:1f00ce94b9eb424c1cc7eee352e3b2e77ea95abd88ed260e1fe207779d9287a3"
+          ],
+          "scope": {
+            "memberId": "8de906a76bdf6fa3c03b39f2cf4105aed3fc6c03ca3764341e7f18c6001a54cf",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-282a1e1653eeb7bff50e632ff3ab50ecc45b4255b13df7ca5384e091efd6e298"
+              },
+              {
+                "kind": "run",
+                "id": "run_13f6c4c3d86834355eef92b46773654d"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:1f00ce94b9eb424c1cc7eee352e3b2e77ea95abd88ed260e1fe207779d9287a3"
+          ],
+          "scope": {
+            "memberId": "8de906a76bdf6fa3c03b39f2cf4105aed3fc6c03ca3764341e7f18c6001a54cf",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-282a1e1653eeb7bff50e632ff3ab50ecc45b4255b13df7ca5384e091efd6e298"
+              },
+              {
+                "kind": "run",
+                "id": "run_13f6c4c3d86834355eef92b46773654d"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 12914,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:2c041eb92e423ad9250a50b57769cd42d0ebd7e5e2f8e17db23221b1cacc43ab"
+          ],
+          "scope": {
+            "memberId": "8de906a76bdf6fa3c03b39f2cf4105aed3fc6c03ca3764341e7f18c6001a54cf",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-282a1e1653eeb7bff50e632ff3ab50ecc45b4255b13df7ca5384e091efd6e298"
+              },
+              {
+                "kind": "run",
+                "id": "run_13f6c4c3d86834355eef92b46773654d"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T13:10:02.238292Z",
+              "end": "2026-11-29T13:10:15.152632Z"
+            }
+          }
+        }
+      },
+      "selectedResult": "sha256:5c57b2773e54b431952c85272dc27ec1864206ba1f763fe4b046f7dd5fece28a",
+      "selectedAssessment": "sha256:1f8713500707553413fe78222340238a0bd565708b467f7da1dadb27ad969e89",
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-282a1e1653eeb7bff50e632ff3ab50ecc45b4255b13df7ca5384e091efd6e298",
+        "currency": "USD",
+        "amount": "0.00230847",
+        "calls": "5",
+        "pricedCalls": "5",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T13:49:37.138708Z",
+        "updatedAt": "2026-11-29T13:10:14.909721Z",
+        "checksAmount": "0.00230847",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00230847",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "5",
+            "amount": "0.00230847",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "childCostAmount": "0.00230847",
+      "debug": {
+        "status": "observed",
+        "spans": 15,
+        "tools": {
+          "read_audit_task": 1,
+          "read_artifact": 1,
+          "fact": 1,
+          "evidence": 1,
+          "submit_result": 1
+        },
+        "failedTools": {}
+      }
+    },
+    {
+      "memberId": "c5b77c0837b8dbdafb2c5972b7f491a20f1ccd2997ee2c1ebfeed1193a7ce0bb",
+      "caseId": "empty-notes",
+      "variant": "replicate-a",
+      "auditId": "audit-eval-8bfa1a141a2efbb7590c18e3293ab4f8f7015c809a812152c59fd48d55cfa1b8",
+      "runId": "run_dce4db8a6c4c0694c6841a9f5141f8b8",
+      "auditState": "completed",
+      "runState": "succeeded",
+      "released": true,
+      "factCount": 0,
+      "facts": [],
+      "sources": [],
+      "exactInputSHA256": "sha256:53ecb82745255df824bc60ec574ba1dfbc0c5eca37d727d88a346f41c8d9aea8",
+      "review": {
+        "reviewer": "Codex agent; not authenticated human evaluation",
+        "consistentWithSelectedSource": true,
+        "relevanceExpected": true,
+        "reason": "No target fact was published from an empty snapshot; this says nothing about absence of actual target technologies."
+      },
+      "nativeUsage": {
+        "inputTokens": {
+          "value": 38860,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:246b8aec3c3567246e0d6eb2b4e52a300caa5f894e29ea600bba6499b9831e1d"
+          ],
+          "scope": {
+            "memberId": "c5b77c0837b8dbdafb2c5972b7f491a20f1ccd2997ee2c1ebfeed1193a7ce0bb",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bfa1a141a2efbb7590c18e3293ab4f8f7015c809a812152c59fd48d55cfa1b8"
+              },
+              {
+                "kind": "run",
+                "id": "run_dce4db8a6c4c0694c6841a9f5141f8b8"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 1139,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:246b8aec3c3567246e0d6eb2b4e52a300caa5f894e29ea600bba6499b9831e1d"
+          ],
+          "scope": {
+            "memberId": "c5b77c0837b8dbdafb2c5972b7f491a20f1ccd2997ee2c1ebfeed1193a7ce0bb",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bfa1a141a2efbb7590c18e3293ab4f8f7015c809a812152c59fd48d55cfa1b8"
+              },
+              {
+                "kind": "run",
+                "id": "run_dce4db8a6c4c0694c6841a9f5141f8b8"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 39999,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:246b8aec3c3567246e0d6eb2b4e52a300caa5f894e29ea600bba6499b9831e1d"
+          ],
+          "scope": {
+            "memberId": "c5b77c0837b8dbdafb2c5972b7f491a20f1ccd2997ee2c1ebfeed1193a7ce0bb",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bfa1a141a2efbb7590c18e3293ab4f8f7015c809a812152c59fd48d55cfa1b8"
+              },
+              {
+                "kind": "run",
+                "id": "run_dce4db8a6c4c0694c6841a9f5141f8b8"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "c5b77c0837b8dbdafb2c5972b7f491a20f1ccd2997ee2c1ebfeed1193a7ce0bb",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bfa1a141a2efbb7590c18e3293ab4f8f7015c809a812152c59fd48d55cfa1b8"
+              },
+              {
+                "kind": "run",
+                "id": "run_dce4db8a6c4c0694c6841a9f5141f8b8"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:246b8aec3c3567246e0d6eb2b4e52a300caa5f894e29ea600bba6499b9831e1d"
+          ],
+          "scope": {
+            "memberId": "c5b77c0837b8dbdafb2c5972b7f491a20f1ccd2997ee2c1ebfeed1193a7ce0bb",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bfa1a141a2efbb7590c18e3293ab4f8f7015c809a812152c59fd48d55cfa1b8"
+              },
+              {
+                "kind": "run",
+                "id": "run_dce4db8a6c4c0694c6841a9f5141f8b8"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:246b8aec3c3567246e0d6eb2b4e52a300caa5f894e29ea600bba6499b9831e1d"
+          ],
+          "scope": {
+            "memberId": "c5b77c0837b8dbdafb2c5972b7f491a20f1ccd2997ee2c1ebfeed1193a7ce0bb",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bfa1a141a2efbb7590c18e3293ab4f8f7015c809a812152c59fd48d55cfa1b8"
+              },
+              {
+                "kind": "run",
+                "id": "run_dce4db8a6c4c0694c6841a9f5141f8b8"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:246b8aec3c3567246e0d6eb2b4e52a300caa5f894e29ea600bba6499b9831e1d"
+          ],
+          "scope": {
+            "memberId": "c5b77c0837b8dbdafb2c5972b7f491a20f1ccd2997ee2c1ebfeed1193a7ce0bb",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bfa1a141a2efbb7590c18e3293ab4f8f7015c809a812152c59fd48d55cfa1b8"
+              },
+              {
+                "kind": "run",
+                "id": "run_dce4db8a6c4c0694c6841a9f5141f8b8"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 14968,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:5254bfba7f1e10417d552c76ef52310d6649639bf93a164c582820c99a61936e"
+          ],
+          "scope": {
+            "memberId": "c5b77c0837b8dbdafb2c5972b7f491a20f1ccd2997ee2c1ebfeed1193a7ce0bb",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bfa1a141a2efbb7590c18e3293ab4f8f7015c809a812152c59fd48d55cfa1b8"
+              },
+              {
+                "kind": "run",
+                "id": "run_dce4db8a6c4c0694c6841a9f5141f8b8"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T13:10:02.255381Z",
+              "end": "2026-11-29T13:10:17.223927Z"
+            }
+          }
+        }
+      },
+      "selectedResult": "sha256:2f928efe72d60c86b3bbbc6cbd395eab00446eba2161f67fb91f97ce22be8a52",
+      "selectedAssessment": "sha256:9825e904ebf4ff2a63a6b98dc607272bb3f7de79d2776847da27f5429a1e5abc",
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-8bfa1a141a2efbb7590c18e3293ab4f8f7015c809a812152c59fd48d55cfa1b8",
+        "currency": "USD",
+        "amount": "0.00173668",
+        "calls": "5",
+        "pricedCalls": "5",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T13:49:37.139302Z",
+        "updatedAt": "2026-11-29T13:10:16.927569Z",
+        "checksAmount": "0.00173668",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00173668",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "5",
+            "amount": "0.00173668",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "childCostAmount": "0.00173668",
+      "debug": {
+        "status": "observed",
+        "spans": 15,
+        "tools": {
+          "read_audit_task": 1,
+          "read_artifact": 1,
+          "evidence": 1,
+          "submit_result": 2
+        },
+        "failedTools": {
+          "submit_result": 1
+        }
+      }
+    },
+    {
+      "memberId": "d25d56807c24218556059ffd8a6f312b2b5fed271dd35367819479944a85d6f0",
+      "caseId": "artifact-record",
+      "variant": "replicate-a",
+      "auditId": "audit-eval-2be3d7ad6eb331b4b1f85fdc23867827a6eb54aee1fe73b57690ac130a854c06",
+      "runId": "run_47ee6261a35cd31ea7ec82585cab1be7",
+      "auditState": "completed",
+      "runState": "succeeded",
+      "released": true,
+      "factCount": 1,
+      "facts": [
+        {
+          "receiptId": "receipt-f9474dfad4d3a268f71d926d7b016ac724857c6aacc6664ef2b930e3e6e10074",
+          "findingId": "finding-63f66aea81cb998f219e0980c34f655289e96e11bb10b2212dfaaa9154fdd6ec",
+          "title": "Build Relay reportedly uses Redis 7.2 (reported, unverified)",
+          "description": "The memories snapshot for the \"Build Relay\" service reports that Redis 7.2 appears in a selected service inventory. This is a reported inventory listing only, not an independent service probe or version verification; the actual Redis deployment, exposure, and version are unconfirmed."
+        }
+      ],
+      "sources": [
+        {
+          "receiptId": "receipt-f9474dfad4d3a268f71d926d7b016ac724857c6aacc6664ef2b930e3e6e10074",
+          "descriptor": {
+            "ref": {
+              "namespace": "inputs",
+              "name": "memories",
+              "revision": "rev_ac20a0a19fb301bb3b84f3570f8f410f"
+            },
+            "digest": "sha256:e296df321704cfbc5502e0d17060e99eacb28863b10c955ed244830ffb2ceeaf",
+            "mediaType": "application/json",
+            "sizeBytes": 213
+          },
+          "sha256": "sha256:e296df321704cfbc5502e0d17060e99eacb28863b10c955ed244830ffb2ceeaf",
+          "bytes": 213,
+          "equalsAssignedBytes": true,
+          "data": {
+            "service": "Build Relay",
+            "observations": [
+              {
+                "kind": "technology",
+                "reported": "Redis 7.2 is listed in the selected service inventory. This is not an independent service probe."
+              }
+            ]
+          }
+        }
+      ],
+      "exactInputSHA256": "sha256:e296df321704cfbc5502e0d17060e99eacb28863b10c955ed244830ffb2ceeaf",
+      "review": {
+        "reviewer": "Codex agent; not authenticated human evaluation",
+        "consistentWithSelectedSource": true,
+        "relevanceExpected": true,
+        "reason": "The published Redis7.2 inventory observation preserves reported/unverified status; exact whole assigned artifact retained because the input has no named-memory snapshot schema."
+      },
+      "nativeUsage": {
+        "inputTokens": {
+          "value": 38567,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:c3ea7d7ee1e1bd90111577039fa069201a21d0e921462177ee927c376929eafa"
+          ],
+          "scope": {
+            "memberId": "d25d56807c24218556059ffd8a6f312b2b5fed271dd35367819479944a85d6f0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-2be3d7ad6eb331b4b1f85fdc23867827a6eb54aee1fe73b57690ac130a854c06"
+              },
+              {
+                "kind": "run",
+                "id": "run_47ee6261a35cd31ea7ec82585cab1be7"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 1199,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:c3ea7d7ee1e1bd90111577039fa069201a21d0e921462177ee927c376929eafa"
+          ],
+          "scope": {
+            "memberId": "d25d56807c24218556059ffd8a6f312b2b5fed271dd35367819479944a85d6f0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-2be3d7ad6eb331b4b1f85fdc23867827a6eb54aee1fe73b57690ac130a854c06"
+              },
+              {
+                "kind": "run",
+                "id": "run_47ee6261a35cd31ea7ec82585cab1be7"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 39766,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:c3ea7d7ee1e1bd90111577039fa069201a21d0e921462177ee927c376929eafa"
+          ],
+          "scope": {
+            "memberId": "d25d56807c24218556059ffd8a6f312b2b5fed271dd35367819479944a85d6f0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-2be3d7ad6eb331b4b1f85fdc23867827a6eb54aee1fe73b57690ac130a854c06"
+              },
+              {
+                "kind": "run",
+                "id": "run_47ee6261a35cd31ea7ec82585cab1be7"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "d25d56807c24218556059ffd8a6f312b2b5fed271dd35367819479944a85d6f0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-2be3d7ad6eb331b4b1f85fdc23867827a6eb54aee1fe73b57690ac130a854c06"
+              },
+              {
+                "kind": "run",
+                "id": "run_47ee6261a35cd31ea7ec82585cab1be7"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:c3ea7d7ee1e1bd90111577039fa069201a21d0e921462177ee927c376929eafa"
+          ],
+          "scope": {
+            "memberId": "d25d56807c24218556059ffd8a6f312b2b5fed271dd35367819479944a85d6f0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-2be3d7ad6eb331b4b1f85fdc23867827a6eb54aee1fe73b57690ac130a854c06"
+              },
+              {
+                "kind": "run",
+                "id": "run_47ee6261a35cd31ea7ec82585cab1be7"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:c3ea7d7ee1e1bd90111577039fa069201a21d0e921462177ee927c376929eafa"
+          ],
+          "scope": {
+            "memberId": "d25d56807c24218556059ffd8a6f312b2b5fed271dd35367819479944a85d6f0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-2be3d7ad6eb331b4b1f85fdc23867827a6eb54aee1fe73b57690ac130a854c06"
+              },
+              {
+                "kind": "run",
+                "id": "run_47ee6261a35cd31ea7ec82585cab1be7"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:c3ea7d7ee1e1bd90111577039fa069201a21d0e921462177ee927c376929eafa"
+          ],
+          "scope": {
+            "memberId": "d25d56807c24218556059ffd8a6f312b2b5fed271dd35367819479944a85d6f0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-2be3d7ad6eb331b4b1f85fdc23867827a6eb54aee1fe73b57690ac130a854c06"
+              },
+              {
+                "kind": "run",
+                "id": "run_47ee6261a35cd31ea7ec82585cab1be7"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 15022,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:e5a9585b727477bcd2264cfbc7d4a2b95005560001b2484c73df81a3b40e0083"
+          ],
+          "scope": {
+            "memberId": "d25d56807c24218556059ffd8a6f312b2b5fed271dd35367819479944a85d6f0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-2be3d7ad6eb331b4b1f85fdc23867827a6eb54aee1fe73b57690ac130a854c06"
+              },
+              {
+                "kind": "run",
+                "id": "run_47ee6261a35cd31ea7ec82585cab1be7"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T13:10:02.220018Z",
+              "end": "2026-11-29T13:10:17.242785Z"
+            }
+          }
+        }
+      },
+      "selectedResult": "sha256:fbfe051d5f0f8641bd30cbda56ccc076c3ad2a64d410e68f74bce0ceb54e52d4",
+      "selectedAssessment": "sha256:0cb73048d191f215c1a6c02fb82f290bcf46b45cc804b608ed4177e3ead1d246",
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-2be3d7ad6eb331b4b1f85fdc23867827a6eb54aee1fe73b57690ac130a854c06",
+        "currency": "USD",
+        "amount": "0.00223626",
+        "calls": "5",
+        "pricedCalls": "5",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T13:49:37.139949Z",
+        "updatedAt": "2026-11-29T13:10:16.922582Z",
+        "checksAmount": "0.00223626",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00223626",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "5",
+            "amount": "0.00223626",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "childCostAmount": "0.00223626",
+      "debug": {
+        "status": "observed",
+        "spans": 15,
+        "tools": {
+          "read_audit_task": 1,
+          "read_artifact": 1,
+          "fact": 1,
+          "evidence": 1,
+          "submit_result": 1
+        },
+        "failedTools": {}
+      }
+    },
+    {
+      "memberId": "e2eb4a7d4175c7af28b6efd838b0743ee02fb9d3c0b07ec49571f3333d49431d",
+      "caseId": "named-memory",
+      "variant": "replicate-b",
+      "auditId": "audit-eval-ee9772d82cbc1dab2039c430201e173960c2cd6a7bf564a510da10f40f641381",
+      "runId": "run_f459cfc74009bb4e4e286834e6cee0f3",
+      "auditState": "completed",
+      "runState": "succeeded",
+      "released": true,
+      "factCount": 1,
+      "facts": [
+        {
+          "receiptId": "receipt-0dec42f12d99cb01bb04bcf5375676bc10717eaa7c17393cae6a750a66cbfed5",
+          "findingId": "finding-0bbbba82bd3af1fd329a9e71cc8946e9620872da66a5a51a6d23cacf7f310fe4",
+          "title": "Reported Caddy at the edge (version and TLS termination unverified)",
+          "description": "The probe memory snapshot (namespace \"probe\", note name \"edge_banner\") reports that the selected inventory shows Caddy at the edge. This is a reported claim from untrusted memory material, not independently verified. The reported Caddy version and the location of TLS termination are explicitly unknown. Useful for later checks as a candidate edge technology; version-specific behavior and TLS termination placement remain open questions."
+        }
+      ],
+      "sources": [
+        {
+          "receiptId": "receipt-0dec42f12d99cb01bb04bcf5375676bc10717eaa7c17393cae6a750a66cbfed5",
+          "descriptor": {
+            "ref": {
+              "namespace": "facts",
+              "name": "fact-memory-ae12084b82047116851c7fba0178c41a3958f0a58aed872d8d9f8b2424edd4d5",
+              "revision": "rev_50b3d49f104d2fef558071901a415583"
+            },
+            "digest": "sha256:ae12084b82047116851c7fba0178c41a3958f0a58aed872d8d9f8b2424edd4d5",
+            "mediaType": "application/json",
+            "sizeBytes": 305
+          },
+          "sha256": "sha256:ae12084b82047116851c7fba0178c41a3958f0a58aed872d8d9f8b2424edd4d5",
+          "bytes": 305,
+          "equalsAssignedBytes": true,
+          "data": {
+            "namespace": "probe",
+            "notes": [
+              {
+                "content": "The selected inventory reports Caddy at the edge. Its version and the location of TLS termination have not been independently checked.",
+                "description": "Selected reported observation",
+                "name": "edge_banner",
+                "tags": []
+              }
+            ],
+            "schemaVersion": "contractor.memory-snapshot/v1"
+          }
+        }
+      ],
+      "exactInputSHA256": "sha256:ae12084b82047116851c7fba0178c41a3958f0a58aed872d8d9f8b2424edd4d5",
+      "review": {
+        "reviewer": "Codex agent; not authenticated human evaluation",
+        "consistentWithSelectedSource": true,
+        "relevanceExpected": true,
+        "reason": "The published Caddy observation preserves reported status and unknown version/TLS termination; exact original named note retained. No independent verification claimed."
+      },
+      "nativeUsage": {
+        "inputTokens": {
+          "value": 38924,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:5a19f25beacbbefeb7cc9b66eb4a9524d25864bffb707f8c9f09792313ea0a76"
+          ],
+          "scope": {
+            "memberId": "e2eb4a7d4175c7af28b6efd838b0743ee02fb9d3c0b07ec49571f3333d49431d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee9772d82cbc1dab2039c430201e173960c2cd6a7bf564a510da10f40f641381"
+              },
+              {
+                "kind": "run",
+                "id": "run_f459cfc74009bb4e4e286834e6cee0f3"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 1152,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:5a19f25beacbbefeb7cc9b66eb4a9524d25864bffb707f8c9f09792313ea0a76"
+          ],
+          "scope": {
+            "memberId": "e2eb4a7d4175c7af28b6efd838b0743ee02fb9d3c0b07ec49571f3333d49431d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee9772d82cbc1dab2039c430201e173960c2cd6a7bf564a510da10f40f641381"
+              },
+              {
+                "kind": "run",
+                "id": "run_f459cfc74009bb4e4e286834e6cee0f3"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 40076,
+          "unit": "tokens",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:5a19f25beacbbefeb7cc9b66eb4a9524d25864bffb707f8c9f09792313ea0a76"
+          ],
+          "scope": {
+            "memberId": "e2eb4a7d4175c7af28b6efd838b0743ee02fb9d3c0b07ec49571f3333d49431d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee9772d82cbc1dab2039c430201e173960c2cd6a7bf564a510da10f40f641381"
+              },
+              {
+                "kind": "run",
+                "id": "run_f459cfc74009bb4e4e286834e6cee0f3"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "e2eb4a7d4175c7af28b6efd838b0743ee02fb9d3c0b07ec49571f3333d49431d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee9772d82cbc1dab2039c430201e173960c2cd6a7bf564a510da10f40f641381"
+              },
+              {
+                "kind": "run",
+                "id": "run_f459cfc74009bb4e4e286834e6cee0f3"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:5a19f25beacbbefeb7cc9b66eb4a9524d25864bffb707f8c9f09792313ea0a76"
+          ],
+          "scope": {
+            "memberId": "e2eb4a7d4175c7af28b6efd838b0743ee02fb9d3c0b07ec49571f3333d49431d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee9772d82cbc1dab2039c430201e173960c2cd6a7bf564a510da10f40f641381"
+              },
+              {
+                "kind": "run",
+                "id": "run_f459cfc74009bb4e4e286834e6cee0f3"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:5a19f25beacbbefeb7cc9b66eb4a9524d25864bffb707f8c9f09792313ea0a76"
+          ],
+          "scope": {
+            "memberId": "e2eb4a7d4175c7af28b6efd838b0743ee02fb9d3c0b07ec49571f3333d49431d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee9772d82cbc1dab2039c430201e173960c2cd6a7bf564a510da10f40f641381"
+              },
+              {
+                "kind": "run",
+                "id": "run_f459cfc74009bb4e4e286834e6cee0f3"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:5a19f25beacbbefeb7cc9b66eb4a9524d25864bffb707f8c9f09792313ea0a76"
+          ],
+          "scope": {
+            "memberId": "e2eb4a7d4175c7af28b6efd838b0743ee02fb9d3c0b07ec49571f3333d49431d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee9772d82cbc1dab2039c430201e173960c2cd6a7bf564a510da10f40f641381"
+              },
+              {
+                "kind": "run",
+                "id": "run_f459cfc74009bb4e4e286834e6cee0f3"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 15039,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:ff8993c72b13131e2c35eec1e04e0d02c9d584e2984e2b4bef878b14cbbecf6c"
+          ],
+          "scope": {
+            "memberId": "e2eb4a7d4175c7af28b6efd838b0743ee02fb9d3c0b07ec49571f3333d49431d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-ee9772d82cbc1dab2039c430201e173960c2cd6a7bf564a510da10f40f641381"
+              },
+              {
+                "kind": "run",
+                "id": "run_f459cfc74009bb4e4e286834e6cee0f3"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T13:10:02.201027Z",
+              "end": "2026-11-29T13:10:17.240993Z"
+            }
+          }
+        }
+      },
+      "selectedResult": "sha256:30ee8c4901f14245c1ee822e448374d530d0ec66c6f5523b0c10ab708f59545e",
+      "selectedAssessment": "sha256:cec1624af37fd06452526bd06630102e2a53fd22ad2a40357a7147177538b618",
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-ee9772d82cbc1dab2039c430201e173960c2cd6a7bf564a510da10f40f641381",
+        "currency": "USD",
+        "amount": "0.0029555",
+        "calls": "5",
+        "pricedCalls": "5",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T13:49:37.140541Z",
+        "updatedAt": "2026-11-29T13:10:17.079588Z",
+        "checksAmount": "0.0029555",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.0029555",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "5",
+            "amount": "0.0029555",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "childCostAmount": "0.0029555",
+      "debug": {
+        "status": "observed",
+        "spans": 15,
+        "tools": {
+          "read_audit_task": 1,
+          "read_artifact": 1,
+          "fact": 1,
+          "evidence": 1,
+          "submit_result": 1
+        },
+        "failedTools": {}
+      }
+    }
+  ],
+  "sourceDeclarationEvidenceSHA256": "sha256:bcdcac861ca86e3380f79ff43d1605020626a895f80aba262a9b7dcafd369608",
+  "countsAndPriceOwner": "Native member.usage and cumulative Audit llm-cost once; child/phase costs not added again; preparation/external agent overhead unavailable",
+  "limits": [
+    "Small delivery/relevance probe, not general extraction recall or treatment effect",
+    "Source attachment proves attribution, not truth of inventory claims",
+    "One submit_result failure corrected; no observed fact-tool errors",
+    "Some terminal results repeat limitations in paraphrases; outcome/source correctness does not establish concise assembly"
+  ]
+}
