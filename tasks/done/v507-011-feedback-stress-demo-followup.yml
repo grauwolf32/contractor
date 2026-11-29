@@ -36,8 +36,8 @@ scope:
   - Formal40 dispatch, new live stand, model/default changes, silent replacement, forced compactor empty response or an additional unbounded repair loop.
 failure_outcomes:
 - operation: Development submit, observation and collection
-  success: Each ordinary Run publishes exact source-supported output, demonstrates its native continuation and releases all allocations with delivered Planner/Worker evidence.
-  permanent: Failed/invalid/unobservable outcome remains retained and blocks the formal gate; no replacement sample is created.
+  success: Each ordinary Run publishes an exact schema/contract-valid output, demonstrates native continuation and releases allocations with delivered Planner/Worker evidence; independent source/content quality is reported separately.
+  permanent: Native execution, contract, activation or debug failure remains retained and blocks the formal gate. Content-quality failure is retained as a measured outcome without conditioning the comparison on perfect answers; no replacement sample is created.
   retryable: Retry only definite transport reads/writes under existing bounded native request-key receipts and deadlines.
   ambiguous: Reconcile the retained native submit key and exact receipt before any further write.
   cancelled: Cancel and join owned work using existing API; retain known partial usage and unknown measures without zero substitution.
