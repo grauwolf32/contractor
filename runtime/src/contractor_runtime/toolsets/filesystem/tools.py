@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import secrets
+import threading
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -14,6 +16,7 @@ import regex as bounded_regex
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.lines import split_lines
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,
@@ -37,7 +40,7 @@ from contractor_runtime.projectfs.storage import (
     WorkspaceStorageError,
     WorkspaceTextFile,
 )
-from contractor_runtime.threads import to_thread_until_done
+from contractor_runtime.threads import consume_task_exception, to_thread_until_done
 from contractor_runtime.toolsets.common.cursors import (
     decode_cursor,
     encode_cursor,
@@ -53,7 +56,7 @@ from contractor_runtime.workspace import AllocationWorkspace
 MAX_PAGE_ITEMS = 100
 MAX_SCAN_PATHS = 20_000
 MAX_GREP_BYTES = 16 * 1024 * 1024
-MAX_GREP_SECONDS = 1.0
+MAX_GREP_SECONDS = 120.0
 MAX_GREP_PATTERN_CHARS = 512
 MAX_GREP_LINE_CHARS = 65_536
 MAX_EXCERPT_CHARS = 500
@@ -257,17 +260,29 @@ class _FilesystemSession:
             if cursor
             else _Cursor(snapshot="", query="", offset=0)
         )
-        scan = await to_thread_until_done(
-            _scan_grep,
-            snapshot.files,
-            root,
-            glob_matcher,
-            matcher,
-            position.offset,
-            position.line,
-            limit,
-            name="filesystem-grep-cpu",
+        cancelled = threading.Event()
+        scan_task = asyncio.create_task(
+            to_thread_until_done(
+                _scan_grep,
+                snapshot.files,
+                root,
+                glob_matcher,
+                matcher,
+                position.offset,
+                position.line,
+                limit,
+                cancelled,
+                name="filesystem-grep-cpu",
+            ),
+            name="filesystem-grep-owner",
         )
+        try:
+            scan = await asyncio.shield(scan_task)
+        except asyncio.CancelledError:
+            cancelled.set()
+            await join_owned_task(scan_task)
+            consume_task_exception(scan_task)
+            raise
         next_cursor = (
             self._encode_cursor(snapshot, query, scan.file_index, scan.line_index)
             if scan.stopped and scan.file_index < len(snapshot.files)
@@ -624,15 +639,21 @@ def _scan_grep(
     file_index: int,
     line_index: int,
     limit: int,
+    cancelled: threading.Event,
 ) -> _GrepScanResult:
     results: list[dict[str, Any]] = []
     scanned_paths = 0
     scanned_bytes = 0
     incomplete = False
     deadline = time.monotonic() + MAX_GREP_SECONDS
+    start_position = (file_index, line_index)
     stopped = False
     while file_index < len(files):
-        if time.monotonic() >= deadline or scanned_paths >= MAX_SCAN_PATHS:
+        if cancelled.is_set():
+            break
+        if (
+            time.monotonic() >= deadline and (file_index, line_index) != start_position
+        ) or scanned_paths >= MAX_SCAN_PATHS:
             stopped = True
             break
         file = files[file_index]
@@ -649,7 +670,17 @@ def _scan_grep(
             incomplete = True
         lines = split_lines(visible_text)
         while line_index < len(lines):
-            if time.monotonic() >= deadline or scanned_bytes >= MAX_GREP_BYTES:
+            if cancelled.is_set():
+                # The owner discards this page and propagates cancellation only
+                # after joining the thread; never publish an interrupted cursor.
+                return _GrepScanResult(
+                    results, file_index, line_index, scanned_paths, scanned_bytes, incomplete, False
+                )
+            # Preprocessing or a scheduling pause can consume the budget before
+            # the first line. Advance once so the next page cannot repeat forever.
+            if (
+                time.monotonic() >= deadline and (file_index, line_index) != start_position
+            ) or scanned_bytes >= MAX_GREP_BYTES:
                 stopped = True
                 break
             raw_line = lines[line_index]

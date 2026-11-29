@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -90,6 +91,150 @@ def test_grep_requires_explicit_mode_and_reports_applied_semantics(tmp_path: Pat
         empty = await grep("missing", regex=False, path="query.txt", case_sensitive=False)
         assert empty["matches"] == [] and empty["scannedPaths"] > 0
         assert empty["regex"] is False and empty["caseSensitive"] is False
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["direct", "overlay"])
+@pytest.mark.parametrize("regex", [False, True])
+def test_grep_scans_for_120_seconds_before_continuing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str, regex: bool
+) -> None:
+    now = 0.0
+    costs = iter((2.0, 118.0, 0.0))
+    original_matcher = filesystem_module._grep_matcher
+
+    def timed_matcher(*args):
+        match = original_matcher(*args)
+
+        def measured(line):
+            nonlocal now
+            now += next(costs)
+            return match(line)
+
+        return measured
+
+    monkeypatch.setattr(filesystem_module, "time", SimpleNamespace(monotonic=lambda: now))
+    monkeypatch.setattr(filesystem_module, "_grep_matcher", timed_matcher)
+
+    async def scenario():
+        session = await workspace(mode, "grep-budget-" + mode)
+        await session.write_text("budget.txt", "needle one\nneedle two\nneedle three\n")
+        tools = await create_tools(
+            FilesystemToolsetFactory(), session.reader_view(), WorkerState(), tmp_path, ["grep"]
+        )
+        grep = tools["grep"]
+        try:
+            first = await grep("needle", regex=regex, path="budget.txt")
+            assert [match["line"] for match in first["matches"]] == [1, 2]
+            assert first["truncated"] and first["nextCursor"]
+            last = await grep("needle", regex=regex, path="budget.txt", cursor=first["nextCursor"])
+            assert [match["line"] for match in last["matches"]] == [3]
+            assert last["nextCursor"] is None and not last["truncated"]
+        finally:
+            await grep.close()
+            await session.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["direct", "overlay"])
+@pytest.mark.parametrize("regex", [False, True])
+def test_grep_continuation_advances_when_preprocessing_exhausts_deadline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str, regex: bool
+) -> None:
+    now = 0.0
+    original_split = filesystem_module.split_lines
+
+    def delayed_split(text):
+        nonlocal now
+        lines = original_split(text)
+        now += filesystem_module.MAX_GREP_SECONDS + 1
+        return lines
+
+    monkeypatch.setattr(filesystem_module, "time", SimpleNamespace(monotonic=lambda: now))
+    monkeypatch.setattr(filesystem_module, "split_lines", delayed_split)
+
+    async def scenario():
+        session = await workspace(mode, "grep-progress-" + mode)
+        await session.write_text("budget.txt", "first\nsecond\nneedle\n")
+        tools = await create_tools(
+            FilesystemToolsetFactory(), session.reader_view(), WorkerState(), tmp_path, ["grep"]
+        )
+        grep = tools["grep"]
+        try:
+            cursor = ""
+            seen = set()
+            matches = []
+            # Three lines need at most three advancing scan pages. A page may
+            # first skip the preceding workspace entries before hitting its clock.
+            for _ in range(4):
+                page = await grep("needle", regex=regex, path="budget.txt", cursor=cursor)
+                matches.extend(page["matches"])
+                cursor = page["nextCursor"]
+                if cursor is None:
+                    break
+                assert cursor not in seen
+                seen.add(cursor)
+            assert cursor is None
+            assert [match["line"] for match in matches] == [3]
+        finally:
+            await grep.close()
+            await session.close()
+
+    asyncio.run(scenario())
+
+
+def test_grep_cancellation_stops_between_lines_and_joins_the_scan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario():
+        tools = await create_tools(
+            FilesystemToolsetFactory(),
+            _FixedReader("one\ntwo\nthree\n"),
+            WorkerState(),
+            tmp_path,
+            ["grep"],
+        )
+        entered, release = threading.Event(), threading.Event()
+        cancellation = None
+        calls = 0
+        original_scan = filesystem_module._scan_grep
+
+        def held_matcher(*_):
+            def match(line):
+                nonlocal calls
+                calls += 1
+                entered.set()
+                if not release.wait(5):
+                    raise AssertionError("test did not release the active line")
+                return True
+
+            return match
+
+        def observed_scan(*args):
+            nonlocal cancellation
+            cancellation = args[-1]
+            return original_scan(*args)
+
+        monkeypatch.setattr(filesystem_module, "_grep_matcher", held_matcher)
+        monkeypatch.setattr(filesystem_module, "_scan_grep", observed_scan)
+        task = asyncio.create_task(tools["grep"]("one", regex=False))
+        try:
+            assert await asyncio.to_thread(entered.wait, 5)
+            assert cancellation is not None
+            task.cancel()
+            assert await asyncio.to_thread(cancellation.wait, 5)
+            assert not task.done()
+            task.cancel()
+            release.set()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            assert calls == 1
+        finally:
+            release.set()
+            await asyncio.gather(task, return_exceptions=True)
+            await tools["grep"].close()
 
     asyncio.run(scenario())
 

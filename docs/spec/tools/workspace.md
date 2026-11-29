@@ -809,6 +809,14 @@ Trailmark allocation child receives the provider's physical root
 | `read_file(path, start_line=1, max_lines=200, with_line_numbers=False)` | Bounded text lines with total/next metadata and preserved newline information. `start_line == totalLines + 1` returns an empty page; larger values return `workspace_line_invalid`. Optional true prefixes each text with its absolute `N \| ` line number; prefix UTF-8 bytes count toward the existing output limit. |
 | `grep(pattern, regex, path="", glob="**/*", case_sensitive=true, cursor="", limit=100)` | Bounded text matches with line and truncated excerpt. Required `regex` explicitly selects regular expressions (`true`) or literal text (`false`); no implicit mode or syntax inference. Successful results include the effective `regex` and `caseSensitive` booleans, including empty results. |
 
+The `grep` elapsed scan budget is 120 seconds per page (LIM-WSP-16), separate
+from workspace snapshot acquisition. The scanner checks the budget between
+paths and lines. Before yielding on that deadline it advances at least one
+path or bounded line, so preprocessing or a scheduling pause cannot cause a
+continuation to repeat the same position. Existing byte, path, result and
+per-line regex bounds still apply. Cancellation is checked between paths and
+lines, discards the interrupted page and joins the scan before cleanup.
+
 **WSP-R133.** `edit-files@1` provides these tools:
 
 | Tool | Contract |
