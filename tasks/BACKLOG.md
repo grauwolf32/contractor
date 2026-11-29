@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-74 open tasks: 14 in progress, 46 pending, 1 partial, 13 deferred. 1854 finished: 1834 completed, 20 archived.
+73 open tasks: 13 in progress, 46 pending, 1 partial, 13 deferred. 1855 finished: 1835 completed, 20 archived.
 
 ## In progress
 
@@ -23,7 +23,6 @@ the epics are in [epics.yml](epics.yml).
 | [V507-011](v507-011-feedback-stress-demo-followup.yml) | evals | chore | P1 | Prove feedback-enabled context stress on the existing demo |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
-| [V514-001](v514-001-stream-workspace-grep.yml) | workspaces | defect | P2 | Stream workspace grep lines with exact source byte accounting |
 | [V514-002](v514-002-index-sitemap-reduction.yml) | projects-artifacts | chore | P3 | Index sitemap group and member placement within each reduction |
 
 ## Pending
@@ -177,7 +176,7 @@ tasks in `introduced_by`.
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
-| Run workspaces and project filesystem (`workspaces`) | 2 | 16 | 19 | 7 | 20 |
+| Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 19 | 7 | 20 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |

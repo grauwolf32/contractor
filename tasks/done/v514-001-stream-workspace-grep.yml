@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-007
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: cad248e3e63cd2deb9751029b9472865aecffbdd
 depends_on: [V512-001]
 languages: [python, markdown]
 goal: Workspace grep respects its source-byte budget without allocating a complete list of lines.
@@ -64,3 +65,9 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  regression_before: All four real-tool byte pagination cases failed on the original scanner loaded from 216ef27ea. The original dense-file probe allocated a 136 MiB line list; the new memory assertion would reject that allocation.
+  runtime: The full filesystem, observations and local-direct modules passed 103 tests with zero skips, including mixed UTF-8/newlines, oversized lines, result/byte pagination, deadline progress and repeated cancellation.
+  scale: Three 8 MiB newline-dense files now produce pages of exactly 16777216 and 8388608 bytes with all three late matches, rather than one 24 MiB page reporting 18 bytes. A first-match page over a dense 16 MiB file peaked at 4217 auxiliary bytes under tracemalloc, excluding the immutable input snapshot.
+  lint: make lint passed on the combined implementation; task/backlog and specification checks passed after completion metadata updates. No public/wire field, enum or shared grammar changed.
+landing: Committed on codex/grep-sitemap-isolated in /Users/ruslan/src/contractor-v514. Main merge, origin push and demo deployment were not requested or performed; the primary checkout's parallel Workflow publication work is preserved.
