@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 13 in progress, 42 pending, 13 deferred. 1790 finished: 1771 completed, 19 archived.
+69 open tasks: 14 in progress, 42 pending, 13 deferred. 1790 finished: 1771 completed, 19 archived.
 
 ## In progress
 
@@ -23,6 +23,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V497-004](v497-004-finding-check-release.yml) | findings | chore | P1 | Accept the source-to-target validation and post-fix retest release |
 | [V497-005](v497-005-finding-source-validation.yml) | findings | feature | P2 | Validate a target Finding in exact sources and retest a supported source check |
+| [V497-020](v497-020-controlled-events-reconnect.yml) | ui | chore | P2 | Hold the real event disconnect until the browser observes reconnecting |
 | [V503-002](v503-002-source-evidence-fixture-readers.yml) | quality | chore | P1 | Declare the shared source-evidence fixture readers |
 
 ## Pending
@@ -179,7 +180,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 10 | 78 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 4 | 24 | 50 | 26 | 57 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 58 | 84 | 43 | 85 |
+| Web UI (`ui`) | 2 | 58 | 84 | 44 | 85 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 55 | 16 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |

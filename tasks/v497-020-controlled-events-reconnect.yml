@@ -1,0 +1,32 @@
+schema_version: "1.0"
+id: V497-020
+title: Hold the real event disconnect until the browser observes reconnecting
+milestone: finding-validation-retest-2026-11
+epic: ui
+kind: chore
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go, typescript]
+goal: Verify the real Operations reconnect transition deterministically before continuing the Finding journey.
+context:
+  authority: User request 2026-11-29 authorizes V497 acceptance and compact necessary fixture repairs.
+  finding: >-
+    ui/e2e/stack.spec.ts:631 starts looking for reconnecting only after closing
+    the socket. Full-jitter retry can restore live before Playwright observes
+    the transient state. Release attempt4 passes every other stage but fails
+    this assertion before the Finding journey. Earlier complete stack runs pass.
+  origin: The assertion originates in 9a7751bfe9c1bd3b07979893309cd5ab1c55f0e2, which names no task; no known introduced_by can be recorded.
+  decision: Reuse the existing test TLS proxy, connection mutex and control endpoint to block WebSocket upgrades during the controlled disconnect; resume after asserting reconnecting. Preserve real HTTP/Server/Runtime traffic, reconnect count, live assertion, timeouts and strict report inventory.
+  siblings: Operations transport component tests already use injected reconnect scheduling. The real stack gains a controlled network boundary instead of relying on transient timing; other production/mocked event paths stay unchanged.
+scope:
+  in: [Existing uiStack proxy/control fixture and its real browser reconnect assertion.]
+  out: [Production behavior, sleeps, timeout increases, retrying failed browser cases, new runners or reduced assertions.]
+acceptance_criteria:
+  - id: A1
+    text: The actual browser observes reconnecting while upgrades are blocked, then opens another real socket and reaches live after resumption.
+  - id: A2
+    text: Full real UI-stack, UI verification, mocked browser and lint pass with the complete Finding HTTP/source journey and strict nonzero/pass-only reports.
+tests:
+  - command: make test-ui-stack ui-verify ui-browser-mocked lint
+    covers: [A1, A2]
