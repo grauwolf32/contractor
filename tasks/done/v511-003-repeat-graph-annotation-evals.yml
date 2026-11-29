@@ -6,7 +6,8 @@ epic: evals
 kind: chore
 introduced_by: V510-001
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 75df32972d5227065b599293300e0b8dd0022a49
 depends_on: [V511-001, V511-002]
 languages: [python, markdown, json, html]
 goal: Measure the corrected search/prompt bundle through two new fixed24-member demo comparisons,with auditable debug delivery and an HTML comparison preserving the original results.
@@ -52,4 +53,4 @@ verification_results:
   checks: Combined deployment Runtime6915passed/140declared skips and626compaction coverage retained. After current-main integration,full affected filesystem103passed,no skips;graph/annotation harness10passed andshared16passed. Final make lint passed;HTML links/layouts390/760/1440and162entry ZIP CRC passed,recorded in delivery evidence.
   coordination: Calibration96thenourI1/M1thenneighbor40;releaseReady recorded2026-11-29T21:19:10UTC with0allocations/4idle16slots. GlobalScheduler12is separate fromourfrozen8. Coordinator same-source restart before first admission retained explicit successor readiness and original pins.
   report: docs/research/graph-annotation-consumption-r2-evaluation.md and tasks/evidence/v511-003-r2-delivery-20261130.json. External aggregate HTML and282recordcatalog preserve original/neighbor sections and link separateR2report.
-landing: Search/prompts merged into localmain676aanddeployed;final evidence/harness integration into current localmain pending. No origin push.
+landing: Search/prompts merged into localmain676aanddeployed;R2evidence/harness checked and ready for the authorized --no-ff landing into current localmain;actual final merge hash recorded in operational CONTINUE and external delivery.json. No origin push.
