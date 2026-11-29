@@ -1,6 +1,6 @@
 schema_version: '1.0'
 kind: defect
-status: in_progress
+status: completed
 depends_on: []
 id: V506-002
 title: Reject incomplete gzip and deflate HTTP response streams
@@ -49,3 +49,17 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 1b960c51ff59875f51173e981236c7735b7e5af9
+verification: 'Truncation regressions failed before the fix. Every prefix of gzip, wrapped/raw deflate
+  and layered streams now rejects with DecodingError; complete empty streams pass. A complete outer layer
+  cannot hide an incomplete inner stream. Actual Gateway, HTTP/Caido tools and OTLP exporter tests verify
+  failure classification, response closure, retained byte limits, no successful HTTP evidence write, and
+  no Gateway/OTLP replay of malformed content. The final make test-runtime passed with 6896 passed and
+  140 declared optional/platform skips; verify-runtime and verify-compaction-runtime passed (623 selected
+  compaction cases). make lint passed. The first full Runtime run selected host ffuf 2.1.0-dev and had
+  17 scanner conformance failures; all ffuf tests and the final full run passed with the already provisioned
+  ffuf 2.3.0 first on PATH. No scanner code or production setting changed. Logs: /tmp/v506-002-red.log,
+  /tmp/v506-runtime-final.log, /tmp/v506-lint-final.log. Skips are not passing coverage; release-verify
+  was not run.'
+landing: Implemented on codex/review-server-runtime-defects-20261129; not merged into main. No demo deployment
+  or business-data changes.
