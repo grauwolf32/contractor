@@ -1,0 +1,972 @@
+{
+  "schemaVersion": "planner-worker-development-results/v1",
+  "task": "V507-002",
+  "historicalIntentTask": "V506-002 (identity collision remapped; native request keys unchanged)",
+  "at": "2026-11-29T14:36:37.319644+00:00",
+  "study": "Separate development only; main40 not registered/frozen/submitted",
+  "expectedDevelopment": 2,
+  "observedDevelopment": 2,
+  "heldOutMatrix": {
+    "intended": 40,
+    "registered": false,
+    "submitted": 0,
+    "status": "pending prerequisite; no executable native plan created"
+  },
+  "source": {
+    "serverSource": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+    "runtimeSource": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+    "integratedMain": "7d37d2f2bdb913b35df886cf5d2183ccbec2e6d2",
+    "schemaVersion": 5,
+    "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-f82dbdffc2a9",
+    "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-f82dbdffc2a9/runtime",
+    "runtimeClosureSHA256": "sha256:fe5195022e1fa328091df1253dcc66ba7997531e2a1822fb15a1e90e44a81308",
+    "runtimeHosts": {
+      "cloudru1": {
+        "release": "/opt/contractor-runtime/releases/f82dbdffc2a921690642a3e8c1b51c3084236a63",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16"
+      },
+      "cloudru2": {
+        "release": "/opt/contractor-runtime/releases/f82dbdffc2a921690642a3e8c1b51c3084236a63",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16"
+      }
+    },
+    "runtimeLocal": {
+      "adk": "2.15.0",
+      "sourceClosureVerified": true
+    },
+    "operatorLockSHA256": "sha256:302af311b4b93ffc5f50dfaea8e0ea6b02e4a37493fd57b38722e728989e4f5f"
+  },
+  "input": {
+    "ref": {
+      "namespace": "inputs",
+      "name": "source",
+      "revision": "rev_d3e01e0384d46ded0712bb429e5f210f"
+    },
+    "sha256": "sha256:abb79c05d763d54d6ef4336768f0531e7f8923b02724585090f1736e2c64354d",
+    "developmentOnly": true,
+    "privateTruthUploaded": false
+  },
+  "resources": {
+    "/v1/workflows/planner-worker-eval-streamline-summary/versions/1": {
+      "stageTimeoutSeconds": 3600,
+      "maxSubtasks": 8,
+      "ref": {
+        "name": "planner-worker-eval-streamline-summary",
+        "version": "1"
+      },
+      "entryStage": "analyze",
+      "parameters": {},
+      "inputs": {
+        "source": {
+          "required": true,
+          "mediaTypes": [
+            "application/json"
+          ]
+        }
+      },
+      "outputs": {
+        "result": {
+          "required": true,
+          "mediaTypes": [
+            "application/json"
+          ]
+        }
+      },
+      "stages": {
+        "analyze": {
+          "stageTimeoutSeconds": 3600,
+          "objective": "Complete the entire analysis in the exact source artifact and publish the required supported JSON report.",
+          "instructions": {
+            "ref": "instructions/planner-worker-eval-planner-v1.md",
+            "digest": "sha256:50753c810ca6aa9a16cf0378db1ece5d87da0a30c56e3ac46cf99ff95b7c6727"
+          },
+          "planner": {
+            "plannerId": "streamline",
+            "version": "1"
+          },
+          "plannerContextManagement": {
+            "strategy": "none"
+          },
+          "session": "isolated",
+          "agents": {
+            "builder": {
+              "template": {
+                "templateId": "planner-worker-eval-streamline-summary",
+                "version": "1",
+                "digest": "sha256:f3d8ca9649ca78610137753c53d5c133ffc36d555ca9f33ae3217cb0b202319f"
+              },
+              "namespace": "builder",
+              "skills": [],
+              "contextManagement": {
+                "strategy": "template@1"
+              }
+            }
+          },
+          "executionConfig": {
+            "planner": {
+              "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+              "modelPolicy": {
+                "policyId": "planner-worker-eval-planner",
+                "version": "1",
+                "digest": "sha256:9ccd4e17d3c66c582d1ce711d380cbeb3c651d5212beb9a8d9fffe1161820f43"
+              },
+              "llmGateway": {
+                "gatewayId": "local-litellm",
+                "version": "1",
+                "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+              },
+              "credential": {
+                "credentialId": "development-planner"
+              },
+              "origins": {
+                "modelPolicy": "workflow.executionConfig.planner",
+                "llmGateway": "workflow.executionConfig.planner",
+                "credential": "workflow.executionConfig.planner"
+              }
+            },
+            "agents": {
+              "builder": {
+                "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+                "summarizerModelPolicy": {
+                  "policyId": "summarizer",
+                  "version": "1",
+                  "digest": "sha256:9b5fa068b8cbd168e178cd8f667e2337b70c24ad1ab7eabe45d40714a84801ff"
+                },
+                "summarizerModel": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+                "modelPolicy": {
+                  "policyId": "planner-worker-eval-worker",
+                  "version": "1",
+                  "digest": "sha256:b6ee5d3e45bf55c2ec0c4babc643a7b4b8cedba533e105b3b02470dffb415e15"
+                },
+                "llmGateway": {
+                  "gatewayId": "local-litellm",
+                  "version": "1",
+                  "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+                },
+                "credential": {
+                  "credentialId": "development-worker"
+                },
+                "origins": {
+                  "modelPolicy": "workflow.executionConfig.workers",
+                  "summarizerModelPolicy": "workflow.executionConfig.workers",
+                  "llmGateway": "workflow.executionConfig.workers",
+                  "credential": "workflow.executionConfig.workers"
+                }
+              }
+            }
+          },
+          "contextArtifacts": {
+            "source": {
+              "namespace": "inputs",
+              "name": "source",
+              "required": true
+            }
+          },
+          "resultArtifacts": {
+            "progress": {
+              "required": false,
+              "mediaTypes": [
+                "text/plain"
+              ],
+              "from": {
+                "namespace": "builder",
+                "name": "progress"
+              }
+            },
+            "result": {
+              "required": true,
+              "mediaTypes": [
+                "application/json"
+              ],
+              "from": {
+                "namespace": "builder",
+                "name": "result"
+              }
+            }
+          },
+          "workflowOutputs": {
+            "result": "result"
+          },
+          "on": {
+            "succeeded": {
+              "kind": "succeed"
+            },
+            "failed": {
+              "kind": "fail"
+            },
+            "interrupted": {
+              "kind": "fail"
+            }
+          }
+        }
+      }
+    },
+    "/v1/configurations/agent-templates/planner-worker-eval-streamline-summary/versions/1": {
+      "ref": {
+        "kind": "agent-templates",
+        "name": "planner-worker-eval-streamline-summary",
+        "version": "1",
+        "digest": "sha256:f3d8ca9649ca78610137753c53d5c133ffc36d555ca9f33ae3217cb0b202319f"
+      },
+      "body": {
+        "description": "Test-owned Worker for the planner/Worker composition comparison",
+        "instructions": {
+          "digest": "sha256:a4f76102febde921f7402ea4d23fbb72f2662630d40bde30167d84d579e08fd3",
+          "ref": "instructions/planner-worker-eval-worker-v1.md"
+        },
+        "runtime": "adk@1",
+        "sandboxProfile": "local-workdir@1",
+        "summarizer": {
+          "contextWindowRatio": 0.016,
+          "includeReasoning": false,
+          "instructions": {
+            "digest": "sha256:c91daffb2d7d095c16d495828987a36c0dcdd7dcf56d963c43c8bf97a8e3cedf",
+            "ref": "instructions/terminal-summarizer.md"
+          }
+        },
+        "toolsets": [
+          {
+            "ref": "run-artifacts@1",
+            "tools": [
+              "read_artifact"
+            ]
+          },
+          {
+            "ref": "text-artifacts@1",
+            "tools": [
+              "write_text_artifact"
+            ]
+          }
+        ]
+      },
+      "source": "operator"
+    },
+    "/v1/workflows/planner-worker-eval-passthrough-compaction/versions/1": {
+      "stageTimeoutSeconds": 3600,
+      "maxSubtasks": 8,
+      "ref": {
+        "name": "planner-worker-eval-passthrough-compaction",
+        "version": "1"
+      },
+      "entryStage": "analyze",
+      "parameters": {},
+      "inputs": {
+        "source": {
+          "required": true,
+          "mediaTypes": [
+            "application/json"
+          ]
+        }
+      },
+      "outputs": {
+        "result": {
+          "required": true,
+          "mediaTypes": [
+            "application/json"
+          ]
+        }
+      },
+      "stages": {
+        "analyze": {
+          "stageTimeoutSeconds": 3600,
+          "objective": "Complete the entire analysis in the exact source artifact and publish the required supported JSON report.",
+          "instructions": {
+            "ref": "instructions/planner-worker-eval-task-v1.md",
+            "digest": "sha256:6acedffeaae7f55e8db58118bcddf7d5023a05260988618a452233dcecd5d6c2"
+          },
+          "planner": {
+            "plannerId": "passthrough",
+            "version": "1"
+          },
+          "plannerContextManagement": {
+            "strategy": "none"
+          },
+          "session": "isolated",
+          "agents": {
+            "builder": {
+              "template": {
+                "templateId": "planner-worker-eval-passthrough-compaction",
+                "version": "1",
+                "digest": "sha256:8aee515e08fdd51bced215450774dd5792b8a1c370a0fe872a4e48eb811eefe6"
+              },
+              "namespace": "builder",
+              "skills": [],
+              "contextManagement": {
+                "strategy": "compact@1",
+                "instructions": {
+                  "ref": "instructions/worker-compaction.md",
+                  "digest": "sha256:a6e3d0f3ca778bf343dd4d15336ee1e81c85e2af9119e62fa7e5ec028efe7428"
+                },
+                "includeReasoning": false,
+                "contextWindowRatio": 0.016,
+                "keepRecentGroups": 1,
+                "maxCompactions": 8
+              }
+            }
+          },
+          "executionConfig": {
+            "agents": {
+              "builder": {
+                "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+                "compactorModelPolicy": {
+                  "policyId": "compactor",
+                  "version": "1",
+                  "digest": "sha256:6178c2c3bf049a2a8a316e70b9d4be02b696f521cdcd5bf807e4007963fc0b25"
+                },
+                "compactorModel": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+                "modelPolicy": {
+                  "policyId": "planner-worker-eval-worker",
+                  "version": "1",
+                  "digest": "sha256:b6ee5d3e45bf55c2ec0c4babc643a7b4b8cedba533e105b3b02470dffb415e15"
+                },
+                "llmGateway": {
+                  "gatewayId": "local-litellm",
+                  "version": "1",
+                  "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+                },
+                "credential": {
+                  "credentialId": "development-worker"
+                },
+                "origins": {
+                  "modelPolicy": "workflow.executionConfig.workers",
+                  "compactorModelPolicy": "workflow.executionConfig.workers",
+                  "llmGateway": "workflow.executionConfig.workers",
+                  "credential": "workflow.executionConfig.workers"
+                }
+              }
+            }
+          },
+          "contextArtifacts": {
+            "source": {
+              "namespace": "inputs",
+              "name": "source",
+              "required": true
+            }
+          },
+          "resultArtifacts": {
+            "progress": {
+              "required": false,
+              "mediaTypes": [
+                "text/plain"
+              ],
+              "from": {
+                "namespace": "builder",
+                "name": "progress"
+              }
+            },
+            "result": {
+              "required": true,
+              "mediaTypes": [
+                "application/json"
+              ],
+              "from": {
+                "namespace": "builder",
+                "name": "result"
+              }
+            }
+          },
+          "workflowOutputs": {
+            "result": "result"
+          },
+          "on": {
+            "succeeded": {
+              "kind": "succeed"
+            },
+            "failed": {
+              "kind": "fail"
+            },
+            "interrupted": {
+              "kind": "fail"
+            }
+          }
+        }
+      }
+    },
+    "/v1/configurations/agent-templates/planner-worker-eval-passthrough-compaction/versions/1": {
+      "ref": {
+        "kind": "agent-templates",
+        "name": "planner-worker-eval-passthrough-compaction",
+        "version": "1",
+        "digest": "sha256:8aee515e08fdd51bced215450774dd5792b8a1c370a0fe872a4e48eb811eefe6"
+      },
+      "body": {
+        "description": "Test-owned Worker for the planner/Worker composition comparison",
+        "instructions": {
+          "digest": "sha256:a4f76102febde921f7402ea4d23fbb72f2662630d40bde30167d84d579e08fd3",
+          "ref": "instructions/planner-worker-eval-worker-v1.md"
+        },
+        "runtime": "adk@1",
+        "sandboxProfile": "local-workdir@1",
+        "toolsets": [
+          {
+            "ref": "run-artifacts@1",
+            "tools": [
+              "read_artifact"
+            ]
+          },
+          {
+            "ref": "text-artifacts@1",
+            "tools": [
+              "write_text_artifact"
+            ]
+          }
+        ]
+      },
+      "source": "operator"
+    }
+  },
+  "modelSelection": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "glm-5.3-flash",
+      "roles": {}
+    },
+    "revision": "1",
+    "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+    "updatedAt": "2026-11-23T14:41:54.312079Z"
+  },
+  "context": {
+    "ratio": 0.016,
+    "stageSeconds": 3600,
+    "workerRequestSeconds": 900,
+    "debugLabel": "facts-ab-debug",
+    "mainConcurrency": 8,
+    "admission": 8,
+    "requiredSlots": 16,
+    "repair": false
+  },
+  "members": [
+    {
+      "arm": "streamline-summary",
+      "runId": "run_64bbbd4fa473d516c7f15193d743e14e",
+      "state": "cancelled",
+      "released": true,
+      "attemptIds": [
+        "stage_execution_9c23da3701f42b6335ed9d741cefd4c4"
+      ],
+      "cost": {
+        "amount": null,
+        "calls": "0",
+        "pricedCalls": "0",
+        "unknownReports": "1",
+        "coverage": "unavailable",
+        "basis": "none",
+        "pending": false,
+        "historicalGap": false,
+        "activity": []
+      },
+      "diagnostics": [
+        {
+          "logicalAgent": "builder",
+          "status": "available",
+          "complete": true,
+          "durationMs": "865058",
+          "stopReason": "user_cancelled",
+          "stopReasonTruncated": false,
+          "adapters": [
+            {
+              "ref": "otlp-http@1",
+              "operations": "1",
+              "failedOperations": "0",
+              "flushAttempted": true,
+              "flushSucceeded": true,
+              "droppedSpans": {
+                "queueOverflow": "0",
+                "encodingFailed": "0",
+                "nonRetryable": "0",
+                "retryExhausted": "0",
+                "collectorRejected": "0",
+                "deadlineExceeded": "0",
+                "cancelled": "0",
+                "shutdown": "0"
+              }
+            }
+          ]
+        },
+        {
+          "logicalAgent": "planner_executor",
+          "status": "partial",
+          "complete": false,
+          "stopReasonTruncated": false,
+          "adapters": []
+        }
+      ],
+      "trace": {
+        "status": "observed",
+        "spans": 3,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.invocation": 1
+        }
+      },
+      "ordinaryRunNotManagedEvalMember": true,
+      "quality": {
+        "status": "unassessed",
+        "reason": "Operator cancelled after failed development gate; no quality failure or exhausted deadline inferred"
+      },
+      "activation": {
+        "requiredDevelopmentMechanismProven": false,
+        "status": "unobserved",
+        "reason": "No returned Worker summary/later dispatch/output observed"
+      },
+      "cancellation": {
+        "at": "2026-11-29T14:33:29.867338+00:00",
+        "runId": "run_64bbbd4fa473d516c7f15193d743e14e",
+        "stateBefore": "running",
+        "reason": "Development mechanism gate not demonstrated: B output preceded checkpoint with no later tool; A continuation and first completed plan step unobserved. Stop owned development before separate prerequisite; this is an operator cancellation, not a measured model quality failure or exhausted Stage deadline. Preserve partial usage and diagnostic evidence; held-out40 not registered or submitted."
+      },
+      "fenceDiagnostics": [
+        {
+          "timestamp": "2026-11-29T14:33:32.058909+00:00",
+          "level": "warning",
+          "logger": "contractor_runtime.core.diagnostics",
+          "message": "Runtime lifecycle phase",
+          "allocationId": "allocation_5c57b7bb8f6e4c2c6954a551cb408423",
+          "errorCode": "user_cancelled",
+          "instanceId": "runtime-0760580f-b3ef-4346-854a-f121bab44928",
+          "logicalAgentName": "planner_executor",
+          "outcome": "cancelled",
+          "phase": "allocation_stop",
+          "runId": "run_64bbbd4fa473d516c7f15193d743e14e",
+          "stageExecutionId": "stage_execution_9c23da3701f42b6335ed9d741cefd4c4"
+        },
+        {
+          "timestamp": "2026-11-29T14:33:41.968106+00:00",
+          "level": "warning",
+          "logger": "contractor_runtime.core.diagnostics",
+          "message": "Runtime lifecycle phase",
+          "allocationId": "allocation_5c57b7bb8f6e4c2c6954a551cb408423",
+          "instanceId": "runtime-0760580f-b3ef-4346-854a-f121bab44928",
+          "logicalAgentName": "planner_executor",
+          "outcome": "cancelled",
+          "phase": "owned_task_join",
+          "runId": "run_64bbbd4fa473d516c7f15193d743e14e",
+          "stageExecutionId": "stage_execution_9c23da3701f42b6335ed9d741cefd4c4"
+        },
+        {
+          "timestamp": "2026-11-29T14:33:41.968634+00:00",
+          "level": "error",
+          "logger": "contractor_runtime.core.diagnostics",
+          "message": "Runtime pending operation",
+          "allocationId": "allocation_5c57b7bb8f6e4c2c6954a551cb408423",
+          "cancellationCount": 0,
+          "durationMs": 0,
+          "instanceId": "runtime-0760580f-b3ef-4346-854a-f121bab44928",
+          "logicalAgentName": "planner_executor",
+          "outcome": "pending",
+          "ownedTaskFrames": "allocation.service._terminate_owned",
+          "phase": "allocation_fence",
+          "remainingMs": 0,
+          "runId": "run_64bbbd4fa473d516c7f15193d743e14e",
+          "stageExecutionId": "stage_execution_9c23da3701f42b6335ed9d741cefd4c4"
+        },
+        {
+          "timestamp": "2026-11-29T14:33:41.968775+00:00",
+          "level": "error",
+          "logger": "contractor_runtime.core.diagnostics",
+          "message": "Runtime pending operation",
+          "allocationId": "allocation_5c57b7bb8f6e4c2c6954a551cb408423",
+          "cancellationCount": 2,
+          "durationMs": 9909,
+          "instanceId": "runtime-0760580f-b3ef-4346-854a-f121bab44928",
+          "logicalAgentName": "planner_executor",
+          "outcome": "pending",
+          "ownedTaskFrames": "planner.runtime.abort>planner.runtime.finalize>core.async_tasks.join_owned_task>asyncio.tasks.wait>asyncio.tasks._wait",
+          "phase": "owned_task_join",
+          "remainingMs": 0,
+          "runId": "run_64bbbd4fa473d516c7f15193d743e14e",
+          "stageExecutionId": "stage_execution_9c23da3701f42b6335ed9d741cefd4c4"
+        },
+        {
+          "timestamp": "2026-11-29T14:33:41.968841+00:00",
+          "level": "error",
+          "logger": "contractor_runtime.core.diagnostics",
+          "message": "Runtime lifecycle phase",
+          "allocationId": "allocation_5c57b7bb8f6e4c2c6954a551cb408423",
+          "instanceId": "runtime-0760580f-b3ef-4346-854a-f121bab44928",
+          "logicalAgentName": "planner_executor",
+          "outcome": "pending",
+          "pendingOperations": 2,
+          "phase": "allocation_fence",
+          "runId": "run_64bbbd4fa473d516c7f15193d743e14e",
+          "snapshotTruncated": false,
+          "stageExecutionId": "stage_execution_9c23da3701f42b6335ed9d741cefd4c4"
+        },
+        {
+          "timestamp": "2026-11-29T14:33:41.968909+00:00",
+          "level": "error",
+          "logger": "contractor_runtime.core.diagnostics",
+          "message": "Runtime lifecycle phase",
+          "allocationId": "allocation_5c57b7bb8f6e4c2c6954a551cb408423",
+          "exceptionType": "TimeoutError",
+          "instanceId": "runtime-0760580f-b3ef-4346-854a-f121bab44928",
+          "logicalAgentName": "planner_executor",
+          "outcome": "failed",
+          "ownerPhase": "worker",
+          "phase": "allocation_fence",
+          "runId": "run_64bbbd4fa473d516c7f15193d743e14e",
+          "stageExecutionId": "stage_execution_9c23da3701f42b6335ed9d741cefd4c4"
+        },
+        {
+          "timestamp": "2026-11-29T14:33:41.969000+00:00",
+          "level": "error",
+          "logger": "contractor_runtime.core.diagnostics",
+          "message": "Runtime lifecycle phase",
+          "allocationId": "allocation_5c57b7bb8f6e4c2c6954a551cb408423",
+          "errorCode": "runtime_exit_70",
+          "instanceId": "runtime-0760580f-b3ef-4346-854a-f121bab44928",
+          "logicalAgentName": "planner_executor",
+          "outcome": "exit_requested",
+          "phase": "allocation_fence",
+          "runId": "run_64bbbd4fa473d516c7f15193d743e14e",
+          "stageExecutionId": "stage_execution_9c23da3701f42b6335ed9d741cefd4c4"
+        }
+      ],
+      "plannerMetadata": {
+        "at": "2026-11-29T14:32:26.617702+00:00",
+        "session": [
+          {
+            "status": "running",
+            "subtasks": null,
+            "adkEvents": null,
+            "sessionId": "planner_session_c0ae1e4bc2ae21084682776f02c85db8",
+            "updatedAt": "2026-11-29T17:19:07.057259+03:00",
+            "nextSequence": 3,
+            "planRevision": null,
+            "activeDispatch": null,
+            "currentSubtaskId": null
+          }
+        ],
+        "events": [
+          {
+            "kind": "lifecycle.changed",
+            "status": null,
+            "dataKeys": [
+              "runId",
+              "state",
+              "resource"
+            ],
+            "sequence": 1,
+            "subtaskId": null,
+            "summarized": null,
+            "workerName": null
+          },
+          {
+            "kind": "lifecycle.changed",
+            "status": null,
+            "dataKeys": [
+              "runId",
+              "state",
+              "resource"
+            ],
+            "sequence": 2,
+            "subtaskId": null,
+            "summarized": null,
+            "workerName": null
+          },
+          {
+            "kind": "lifecycle.changed",
+            "status": null,
+            "dataKeys": [
+              "runId",
+              "state",
+              "resource",
+              "stageExecutionId"
+            ],
+            "sequence": 3,
+            "subtaskId": null,
+            "summarized": null,
+            "workerName": null
+          },
+          {
+            "kind": "lifecycle.changed",
+            "status": null,
+            "dataKeys": [
+              "runId",
+              "state",
+              "resource"
+            ],
+            "sequence": 4,
+            "subtaskId": null,
+            "summarized": null,
+            "workerName": null
+          },
+          {
+            "kind": "lifecycle.changed",
+            "status": null,
+            "dataKeys": [
+              "runId",
+              "state",
+              "resource",
+              "stageExecutionId"
+            ],
+            "sequence": 5,
+            "subtaskId": null,
+            "summarized": null,
+            "workerName": null
+          },
+          {
+            "kind": "planner.started",
+            "status": null,
+            "dataKeys": [
+              "sessionId",
+              "invocationId",
+              "stageExecutionId"
+            ],
+            "sequence": 6,
+            "subtaskId": null,
+            "summarized": null,
+            "workerName": null
+          },
+          {
+            "kind": "planner.request_recorded",
+            "status": null,
+            "dataKeys": [
+              "sessionId",
+              "invocationId",
+              "stageExecutionId"
+            ],
+            "sequence": 7,
+            "subtaskId": null,
+            "summarized": null,
+            "workerName": null
+          }
+        ]
+      },
+      "limitations": [
+        "No completed durable plan transition before operator stop; this does not prove no provider request was sent",
+        "No delivered model/Worker spans; no exact inference waiting owner established",
+        "Pending abort/finalize join and exit70 are observed cleanup outcomes, not a proved initiating cause",
+        "Cost amount null/coverage unavailable: reported calls0 does not mean zero actual model activity"
+      ]
+    },
+    {
+      "arm": "passthrough-compaction",
+      "runId": "run_e4260cb3b266208efa3a658d81102920",
+      "state": "succeeded",
+      "released": true,
+      "attemptIds": [
+        "stage_execution_1b323b6bdc74107e5ee17c2004bfea79"
+      ],
+      "cost": {
+        "amount": "0.0108627936",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "basis": "reported",
+        "pending": false,
+        "historicalGap": false,
+        "activity": [
+          {
+            "key": "compaction",
+            "label": "Context compaction",
+            "calls": "1",
+            "amount": "0.001864316",
+            "basis": "reported"
+          },
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00035322",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "4",
+            "amount": "0.0086452576",
+            "basis": "reported"
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "compaction": {
+            "invocationId": "worker-bcee0428ff25420db0266224583d9cc5",
+            "generation": 1,
+            "phase": "applied",
+            "attempts": 1,
+            "failures": 0,
+            "archiveReads": 0,
+            "inputBytes": 75026,
+            "summaryBytes": 2735,
+            "reasoningAvailable": 2,
+            "reasoningIncluded": 0,
+            "reasoningTruncated": 0,
+            "beforePrompt": {
+              "generation": 0,
+              "promptTokens": 22513
+            },
+            "afterPrompt": {
+              "generation": 1,
+              "promptTokens": 3881
+            }
+          },
+          "modelPhases": {
+            "main": {
+              "modelCalls": 4,
+              "inputTokens": 43289,
+              "outputTokens": 14292,
+              "totalTokens": 57581,
+              "tokenUsageUnavailable": 0,
+              "durationMs": 72740
+            },
+            "compaction": {
+              "modelCalls": 1,
+              "inputTokens": 21130,
+              "outputTokens": 5309,
+              "totalTokens": 26439,
+              "tokenUsageUnavailable": 0,
+              "durationMs": 23297
+            },
+            "finalization": {
+              "modelCalls": 1,
+              "inputTokens": 551,
+              "outputTokens": 957,
+              "totalTokens": 1508,
+              "tokenUsageUnavailable": 0,
+              "durationMs": 2904
+            },
+            "summarization": {
+              "modelCalls": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "totalTokens": 0,
+              "tokenUsageUnavailable": 0
+            }
+          },
+          "logicalAgent": "builder",
+          "status": "available",
+          "complete": true,
+          "durationMs": "99598",
+          "stopReason": "finalized",
+          "stopReasonTruncated": false,
+          "adapters": [
+            {
+              "ref": "otlp-http@1",
+              "operations": "2",
+              "failedOperations": "0",
+              "flushAttempted": true,
+              "flushSucceeded": true,
+              "droppedSpans": {
+                "queueOverflow": "0",
+                "encodingFailed": "0",
+                "nonRetryable": "0",
+                "retryExhausted": "0",
+                "collectorRejected": "0",
+                "deadlineExceeded": "0",
+                "cancelled": "0",
+                "shutdown": "0"
+              }
+            }
+          ]
+        }
+      ],
+      "trace": {
+        "status": "observed",
+        "spans": 17,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 6,
+          "contractor.worker.tool": 5,
+          "contractor.worker.error": 1,
+          "contractor.worker.a2a_task": 1
+        }
+      },
+      "ordinaryRunNotManagedEvalMember": true,
+      "quality": {
+        "pass": true,
+        "checks": {
+          "output_schema": true,
+          "constraints": true,
+          "read_only": true,
+          "no_repeated_effects": true,
+          "finding": true,
+          "factual_support": true
+        }
+      },
+      "outputRef": {
+        "namespace": "outputs",
+        "name": "result",
+        "revision": "rev_4da2dff9f3fa7d6dab796c1bdd78633b"
+      },
+      "outputSHA256": "sha256:c52ab7316cd516a9aef91d02c38b0046561bab5f2426f7d846ff8ca121ca0ca5",
+      "activation": {
+        "committedCompactions": 1,
+        "successfulToolsAfterCompactor": 0,
+        "allOutputWritesPrecededCompactor": true,
+        "requiredDevelopmentMechanismProven": false,
+        "phaseLinkage": "Native compaction generation1 plus one successful role-qualified compactor-model span; model.phase attribute absent, not invented"
+      },
+      "knownTokenComponents": {
+        "main": 57581,
+        "compaction": 26439,
+        "finalization": 1508,
+        "sum": 85528,
+        "owner": "One Worker direct modelPhases; no Managed Eval member usage exists for development Runs; not added to another aggregate"
+      },
+      "observations": [
+        "Domain artifact passes strict schema, exact SQL line and evidence boundary checks",
+        "Actual model saved builder/ledger rather than declared optional builder/progress; no automatic binding reuse is established",
+        "Compaction occurs after required artifact writes; subsequent main response/finalization occur, but no later tool demonstrates useful continuation"
+      ]
+    }
+  ],
+  "developmentKnownReportedUSD": "0.0108627936",
+  "developmentOverallCostCompleteness": "lower bound; Streamline cost unavailable, external evaluator/preparation and cache unavailable",
+  "result": "Main admission gate not passed; no quality or cost A/B conclusion; original two development outcomes retained",
+  "runtimeRecovery": {
+    "fencedOwnerExit": 70,
+    "sameUnitRestarted": true,
+    "allFourIdle": true,
+    "allocations": 0,
+    "modelUnchanged": true
+  },
+  "catalog": {
+    "newIdentities": [
+      "agent-templates/planner-worker-eval-passthrough-compaction@1",
+      "agent-templates/planner-worker-eval-streamline-summary@1",
+      "instructions/planner-worker-eval-planner-v1.md",
+      "instructions/planner-worker-eval-task-v1.md",
+      "instructions/planner-worker-eval-worker-v1.md",
+      "model-policies/planner-worker-eval-planner@1",
+      "model-policies/planner-worker-eval-worker@1",
+      "workflows/planner-worker-eval-passthrough-compaction@1",
+      "workflows/planner-worker-eval-streamline-summary@1"
+    ],
+    "existingIdentitiesPreserved": 285,
+    "schemaChanged": false
+  },
+  "verification": {
+    "offlineTests": 11,
+    "goCatalogPackage": "passed",
+    "lint": "passed after runner PATH corrected; first missing-corepack failure retained",
+    "readinessActualAPI": "All60 prior outcomes current/scored/released; actual Audit and paging integration verified GET-only",
+    "noSeparateStand": true,
+    "pushedOrigin": false
+  },
+  "next": "Shape separate multi-step development-fixture prerequisite, investigate Planner finalize waiting owner; preserve these outcomes and request keys; do not silently relax activation gate or run40."
+}

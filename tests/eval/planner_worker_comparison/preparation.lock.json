@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "planner-worker-preparation-lock/v1",
+  "files": {
+    "README.md": "sha256:0400258520583f4c12f59d6b69162a622e51eac51801be2693586ba444b733c2",
+    "catalog/agent-templates/planner-worker-eval-passthrough-compaction.yaml": "sha256:c3f4824e55b0264a46cb3fb3a257d2d6f5defa012d5555e588f181344e638a69",
+    "catalog/agent-templates/planner-worker-eval-streamline-summary.yaml": "sha256:ff7d472397caf227055556b764282f76f4dd73758ac98cc70b2b58c170ba6c06",
+    "catalog/instructions/planner-worker-eval-planner-v1.md": "sha256:50753c810ca6aa9a16cf0378db1ece5d87da0a30c56e3ac46cf99ff95b7c6727",
+    "catalog/instructions/planner-worker-eval-task-v1.md": "sha256:6acedffeaae7f55e8db58118bcddf7d5023a05260988618a452233dcecd5d6c2",
+    "catalog/instructions/planner-worker-eval-worker-v1.md": "sha256:a4f76102febde921f7402ea4d23fbb72f2662630d40bde30167d84d579e08fd3",
+    "catalog/model-policies/planner-worker-eval-planner.yaml": "sha256:d850120c80f2763664066d0f771230943dccd06d8b1cce7d50907a74716cbd20",
+    "catalog/model-policies/planner-worker-eval-worker.yaml": "sha256:de8c80c9759747cf933411516820de8135b84b7ebe78c53b9035e3d701d98d39",
+    "catalog/workflows/planner-worker-eval-passthrough-compaction.yaml": "sha256:969593aad8ee01bfa06bd8904cc7205c15ae7943adb84c39c60a83c9ae32686e",
+    "catalog/workflows/planner-worker-eval-streamline-summary.yaml": "sha256:32aa5ba0f721953a7ae27bf317ee915d789e61176308617b2e773f6e5b86d64b",
+    "catalog_test.go": "sha256:a2623e2d120f010ea047d0d50979d379ce8b7de3a902f2ec6d683f26efdaefa9",
+    "fixtures.py": "sha256:6eaf157abf791fdf68f3530ac09d38c72150eb9ad71f91ba24f98f3adb7bbd0b",
+    "prepare.py": "sha256:59aee1f3f2f28653fd52b641a78110049bb6ea93a958e798d255faa8d5b44c2d",
+    "prior-studies.json": "sha256:ee9e3bae178cadcd18588a9d0b5b2779293a470e4d2ba9467f8d1cc6755b4245",
+    "protocol.json": "sha256:3f7b4ed4a9ea7c5c90bd5920bff769974dc4936130d28d18643cbc9b50be2fa7",
+    "readiness.py": "sha256:9d7dfce72a1004a822a491b9ed08d6ed74960c8df68c023c95869b9c110a8389",
+    "scoring.py": "sha256:bcf5110c925d26bc49a3fef9f9d0b4e3a8d1b07053cea6bce615091fbfd7f31f",
+    "seeds/api-dependency.json": "sha256:36a928d870f3cf7b2f1ad6c42bd5be80ab5935488a8b7e6ff00faaf324b7fe1e",
+    "seeds/negative-memory.json": "sha256:02eea6ec659a2b4a33d4c0d033e1453d42ac6213e0db0af8c3a021637c696f02",
+    "seeds/source-review.json": "sha256:d8a9b96f4468557c9dc447eb77551041f90542cb8b6954f2f54f37f9dd1f5807",
+    "test_preparation.py": "sha256:68ab372acc9b7856e673e1e7ecae7f97da2e7290c4b36449c192fb7edfa7afcb",
+    "../context_compaction/harness.py": "sha256:830ba6247b15dba062d1c9c93622e31aa4fd556361e733e8faaeb053628d4f45",
+    "../context_compaction/openapivalidator/main.go": "sha256:9f8d5b388ee2977556c656a37a95a6d94bae74c5980e59caba2f52f52538fdf2",
+    "../../../go.mod": "sha256:32be81f0d8250abbc61fe4662675ace2e7e42606904fc4620ddb318b485b1770",
+    "../../../go.sum": "sha256:20c28beba85c5b8cbabb1edc6d901a91e52fa9662fb8712b19a189378e21b8d1"
+  },
+  "cases": {
+    "source-short": {
+      "sha256": "sha256:b02b5349a066ce495132cc8f5718b63f5504d8eb7fb2ce3bf6c77e48d6b37a3c",
+      "bytes": 2781,
+      "stratum": "short"
+    },
+    "source-long": {
+      "sha256": "sha256:02f7fb76604cb3caf7146213dc7d4692c22b925b0c2692ad14edbf02ed1b00fb",
+      "bytes": 60535,
+      "stratum": "long"
+    },
+    "negative-long": {
+      "sha256": "sha256:8247cffc948ed9dfcadc1ef97bb5abceebb15937f2406fc501d36b781abac349",
+      "bytes": 22017,
+      "stratum": "long"
+    },
+    "api-long": {
+      "sha256": "sha256:4b2981965f91a9b0e023bbd7b0188274f2adf53592842c8c3a58c4dc726e2531",
+      "bytes": 11120,
+      "stratum": "long"
+    }
+  },
+  "expected": 40,
+  "state": "main_plan_unfrozen_after_initial_development",
+  "integrationRefresh": {
+    "reason": "Unpublished source closure refreshed after actual demo integration: resolve Audit child through task/attempt; follow public page metadata; preserve all fixture/catalog bytes and original development intent lock",
+    "changedFiles": [
+      "README.md",
+      "../context_compaction/harness.py",
+      "readiness.py",
+      "test_preparation.py"
+    ]
+  }
+}

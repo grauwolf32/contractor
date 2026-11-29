@@ -1,0 +1,73 @@
+schema_version: '1.0'
+id: V507-003
+title: Demonstrate useful context continuation before the Planner Worker comparison
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+introduced_by: V507-001
+priority: P2
+status: pending
+depends_on: [V507-001]
+languages: [python, yaml, markdown]
+goal: A disjoint development pair proves useful work after context reduction and publishes the required result before the held-out forty-member series starts.
+context:
+  authority: >-
+    User2026-11-29 authorized the queued comparison on existing demo/debug while
+    current analysis finishes. This is an agent-proposed prerequisite discovered
+    by its first two development Runs, not an instruction to change production
+    models, defaults or silently weaken the original activation gate.
+  specification:
+    - docs/spec/execution/planners.md#PLN-R69
+    - docs/spec/execution/worker.md#WRK-R190
+    - docs/spec/execution/worker.md#WRK-R195
+    - docs/spec/platform/observability.md#OBS-R130
+  review: docs/research/planner-worker-development-20261129.md
+  finding: >-
+    tests/eval/planner_worker_comparison/fixtures.py:118 produces one source
+    analysis that can finish before context reduction. Actual Passthrough
+    development published a valid result before its sole checkpoint, with no
+    successful tool afterward. Streamline produced no completed durable plan
+    transition before an explicit operator stop; its pending finalize join was
+    fenced with exit70. This does not establish the initiating inference owner.
+  siblings: >-
+    Keep short overhead control separate from long activation cases. Both arms
+    share Worker instructions and input bytes. Preserve exact published @1
+    identities and all original development evidence; any changed configuration
+    needs a new immutable identity/path, and extra development is a new cohort.
+  boundary: >-
+    Ordinary Workflows, artifacts and existing context owners remain responsible
+    for execution. A multi-step fixture supplies actual remaining work rather
+    than a new callback/backend or a fabricated observer result. Runtime changes
+    need a separately evidenced defect before implementation.
+  decision_needed: >-
+    Recommended: a genuinely multi-step disjoint input with remaining supported
+    work after the threshold, plus evidence that the ordinary Streamline path
+    can reach and return Worker work; investigate the observed waiting owner
+    before more inference. Simpler alternative: describe the first pair only as
+    execution/overhead observations and keep the matrix queued. Running40 with
+    the activation gate silently removed answers a different question and is
+    not the recommended alternative.
+scope:
+  in:
+    - Bound and freeze a distinct development input, recording the choice and any new immutable configs before model calls.
+    - Resolve the Planner waiting boundary with safe actual diagnostics; shape a separate Runtime defect if code must change.
+    - Verify a real summary followed by a later Worker dispatch and valid required output, and a committed checkpoint followed by useful tool work and valid output.
+    - Preserve original two outcomes, partial or unavailable counters, safe pending frames and all failures; verify Planner and Worker trace delivery and joined release.
+  out:
+    - New Runtime hook, custom compactor, model/default/repair changes, replacing unsuccessful samples or weakening the forty-member denominator.
+acceptance_criteria:
+  - id: A1
+    text: An offline regression proves the new disjoint fixture requires remaining analysis beyond its first bounded work segment without exposing private truth to Workers.
+  - id: A2
+    text: At most one new development Run per arm on the existing demo with debug proves the two actual continuation paths, published domain-correct output and exact role/config/source pins; otherwise retain the failed gate and do not dispatch40.
+  - id: A3
+    text: All original and new development costs, outcomes, trace gaps and cancellation/release observations remain separate, with configured models unchanged and no default promotion.
+tests:
+  - command: python3 -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+    covers: [A1, A3]
+  - command: go test -count=1 ./tests/eval/planner_worker_comparison
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A3]
+  - command: Follow the separate development proof and joined release procedure on the existing demo with debug
+    covers: [A2, A3]

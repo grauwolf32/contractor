@@ -1,0 +1,65 @@
+package plannerworkercomparison_test
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"testing"
+
+	"github.com/grauwolf32/contractor/internal/configload"
+)
+
+func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
+	_, source, _, _ := runtime.Caller(0)
+	root := filepath.Clean(filepath.Join(filepath.Dir(source), "../../.."))
+	catalog := t.TempDir()
+	if err := os.CopyFS(catalog, os.DirFS(filepath.Join(root, "configs"))); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.CopyFS(catalog, os.DirFS(filepath.Join(filepath.Dir(source), "catalog"))); err != nil {
+		t.Fatal(err)
+	}
+	managed := filepath.Join(t.TempDir(), "managed")
+	if _, err := configload.UpdateCatalogLock(catalog, managed); err != nil {
+		t.Fatal(err)
+	}
+	snapshot, _, err := configload.LoadUnionReadOnly(catalog, managed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := snapshot.Workflow("planner-worker-eval-streamline-summary@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := snapshot.Workflow("planner-worker-eval-passthrough-compaction@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	left, right := a.Stages["analyze"], b.Stages["analyze"]
+	if len(a.Stages) != 1 || len(b.Stages) != 1 || a.StageTimeoutSeconds != 3600 || b.StageTimeoutSeconds != 3600 {
+		t.Fatal("Both arms must have one bounded60minute Stage without extra attempts")
+	}
+	if left.Planner.Selector() != "streamline@1" || right.Planner.Selector() != "passthrough@1" {
+		t.Fatal("Planner treatment differs from the requested comparison")
+	}
+	if left.PlannerContextManagement != nil || right.PlannerContextManagement != nil {
+		t.Fatal("Independent Planner compaction must remain disabled")
+	}
+	lw, rw := left.Agents["builder"], right.Agents["builder"]
+	if lw.Template.Summarizer == nil || lw.ContextManagement.IsCompact() || rw.Template.Summarizer != nil || !rw.ContextManagement.IsCompact() {
+		t.Fatal("Expected terminal summary versus native Worker compaction")
+	}
+	if !reflect.DeepEqual(lw.Template.Toolsets, rw.Template.Toolsets) ||
+		!reflect.DeepEqual(lw.Template.Instructions, rw.Template.Instructions) || lw.Namespace != rw.Namespace ||
+		!reflect.DeepEqual(left.Result, right.Result) || !reflect.DeepEqual(left.Context, right.Context) {
+		t.Fatal("Shared Worker capability/input/result authority differs")
+	}
+	lc, rc := left.ExecutionConfig.Agents["builder"], right.ExecutionConfig.Agents["builder"]
+	if !reflect.DeepEqual(lc.ModelPolicy, rc.ModelPolicy) || lc.SummarizerModelPolicy == nil || lc.CompactorModelPolicy != nil || rc.SummarizerModelPolicy != nil || rc.CompactorModelPolicy == nil {
+		t.Fatal("Model/policy role closure is not the intended treatment")
+	}
+	if left.ExecutionConfig.Planner == nil || right.ExecutionConfig.Planner != nil {
+		t.Fatal("Passthrough must not acquire a model-backed Planner")
+	}
+}
