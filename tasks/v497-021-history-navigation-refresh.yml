@@ -11,7 +11,10 @@ depends_on: []
 languages: [typescript, markdown]
 goal: Show newly retained check results when the owner returns to Finding history after a check finishes elsewhere.
 context:
-  authority: User request 2026-11-29 authorizes both review fixes, compact reuse, progress commits and V503 status reconciliation; do not run tests yet.
+  authority: >-
+    User request 2026-11-29 authorizes both review fixes, compact reuse, progress
+    commits and V503 status reconciliation, initially without tests. The subsequent
+    request authorizes merging first and running acceptance afterward.
   finding: >-
     ui/src/routes/issues/finding-check-history.tsx:190-198 only refreshes after
     observing an active Run in the same mount. SourceHistory in
@@ -41,4 +44,8 @@ tests:
     covers: [A1, A2, A3]
 verification:
   date: "2026-11-29"
-  result: Not run at the user's request; implementation and regression are pending acceptance.
+  result: >-
+    Initial test deferral ended after merge d854ff593f93abd3c7298190a650b4e68c879af6.
+    The first UI gate passed generation and lint but typecheck caught a mistaken
+    browser locator variable. Corrected to the existing sources locator; full
+    acceptance remains in progress.
