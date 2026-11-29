@@ -1,6 +1,6 @@
 # Streamline + terminal summary versus Passthrough + Worker compaction
 
-Preparation task: V507-001. Live execution task: V507-002 (pending ordinary Planner fixes V507-004/V507-005).
+Preparation task: V507-001. Live execution task: V507-002 (ordinary Planner fixes V507-004/V507-005/V507-006 completed; actual40-member execution pending).
 User authority: 2026-11-29. No live execution is part of preparation.
 
 ## Question and the two actual paths
@@ -199,3 +199,7 @@ See [development analysis](../../../docs/research/planner-worker-development-202
 and [prerequisite V507-003](../../../tasks/done/v507-003-demonstrate-planner-worker-continuation.yml).
 Original development intent/lock and native request keys remain exact; this
 source package is still unfrozen for main execution. Do not relax the gate.
+
+## Ordinary completion follow-up
+
+The user clarified that nonactivation at this volume is not a defect. V507-003 is archived. Actual cloud2 Planner + local Worker Run `run_18cfd68a54dd4dd75b69c20416fddbf5` published the required valid result and released with Planner/Worker debug delivery after nullable finish, route and TLS retirement fixes. See `docs/research/streamline-noncompletion-20261129.md`. Original development and all8diagnostic outcomes/cost remain separate; no forty-member result exists. Freeze current source/route/debug pins before the pending consumer and measurement.

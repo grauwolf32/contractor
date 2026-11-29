@@ -1,0 +1,84 @@
+{
+  "at": "2026-11-29T16:44:20.930125+00:00",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/check_tasks.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:4cb08c0ecb24add8acea63b9c9a34c2eab36b038b3db8c68e24150d724615a08"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_spec.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:af4aedbc081e94c6074a85c11832a8c1d225879ae75b5c0ff2054edf51f8ffdd"
+    },
+    {
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/streamline-main-20261129/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:f7cd04e7db14439030eee1344eb2a70ce59e8879a13b018bd5a1db409cd82be5"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:90ab3f20cc6c650767806213e99a0a131554ef513cac4ba2b605e918bdef9843"
+    }
+  ],
+  "environmentOnlyCorrection": "First offline unittest used system Python without jsonschema; same11 tests passed using locked Runtime venv; initial failed log retained",
+  "input": {
+    "ref": {
+      "source": {
+        "namespace": "inputs",
+        "name": "source",
+        "revision": "rev_0d6eb5626a7300893dc4fe25ca90710d"
+      }
+    },
+    "sha256": "sha256:c8a5f758b385f69c03195bc718e096095fea5789fce5e281accfaebd116390ac",
+    "bytes": 2796,
+    "privateTruthUploaded": false
+  },
+  "publishedWorkflow": "planner-worker-eval-streamline-summary@1",
+  "runtimeConfiguration": {
+    "default": {
+      "label": "default",
+      "bindingRevision": "1",
+      "config": {
+        "name": "contractor-empty",
+        "version": "1",
+        "digest": "sha256:80a1754c01f8443c29fdc8f650a2254b2461694819918b204a55a7ad3425dc5f"
+      }
+    },
+    "labels": [
+      {
+        "label": "facts-ab-debug",
+        "bindingRevision": "1",
+        "config": {
+          "name": "facts-ab-demo-debug-20261128",
+          "version": "1",
+          "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+        }
+      }
+    ]
+  },
+  "preparedUnpublishedLockSemanticChange": "README.md digest only; native/config case bytes unchanged",
+  "sourceCodeChangeAfterFullGates": false,
+  "originPush": false
+}

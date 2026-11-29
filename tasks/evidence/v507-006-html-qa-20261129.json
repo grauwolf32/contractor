@@ -1,0 +1,46 @@
+{
+  "htmlSHA256": "sha256:abc5c5dcfa4508aa42a9b7cba81d8f664bfeb6512e6e7c3b491cd2083e1c53f9",
+  "sourceIndexSHA256": "sha256:c699361e58300c9a341c92d87cf1b2212d79a7e37c531445e231c0a6d3a81848",
+  "qa": {
+    "status": "passed",
+    "viewports": [
+      {
+        "width": 1440,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 56
+      },
+      {
+        "width": 760,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 56
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 56
+      }
+    ],
+    "screenshots": [
+      "r13-1440.png",
+      "r13-760.png",
+      "r13-390.png"
+    ],
+    "screenshotSHA256": {
+      "r13-1440.png": "ee2f4ab0db0f0fc390250878f5b48fec4f1db6900ecbbc9e681a54949631b66e",
+      "r13-760.png": "62fbb74fec815f3566ded6ea2842a24179368d80f0ba95258256744b4669a0da",
+      "r13-390.png": "fe6f79b07a7fa60f0d98dd286569014dd754bcfe3f5cf95110632be2deeaf5f7"
+    }
+  },
+  "allHistoricalSourceSnapshotsPreserved": true,
+  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "originPush": false
+}
