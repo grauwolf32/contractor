@@ -6,7 +6,7 @@ epic: evals
 kind: chore
 introduced_by: V505-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, python, yaml, markdown, json]
 goal: Local main contains the measured trace study and write_report(text), while preserving its independently accepted changes and the exact historical Eval evidence.
@@ -55,3 +55,4 @@ tests:
     covers: [A2]
   - command: contractor server config validate --root ./configs
     covers: [A1, A2]
+implementation_commit: 28713cfec3ab75b5f363a03344f2323e021a63dc
