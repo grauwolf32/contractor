@@ -35,31 +35,40 @@ class BodyTooLarge(Exception):
 
 
 class _ZlibStage:
-    """One gzip/deflate layer with httpx's raw-deflate fallback."""
+    """One bounded gzip/deflate layer, including unwrapped deflate."""
 
     def __init__(self, coding: str) -> None:
-        self._raw_fallback = coding == "deflate"
-        self._first = True
+        self._detect_deflate = coding == "deflate"
+        self._prefix = b""
         self._decompressor = zlib.decompressobj(
             zlib.MAX_WBITS | 16 if coding == "gzip" else zlib.MAX_WBITS
         )
         self._produced = 0
 
     def decode(self, data: bytes, limit: int) -> bytes:
-        first = self._first
-        self._first = False
+        if self._detect_deflate:
+            # A zlib header needs two bytes. Keep at most one byte between
+            # calls, including when an outer decoder has not produced output.
+            data = self._prefix + data
+            if len(data) < 2:
+                self._prefix = data
+                return b""
+            cmf, flg = data[:2]
+            wrapped = cmf & 15 == 8 and cmf >> 4 <= 7 and (cmf * 256 + flg) % 31 == 0
+            if not wrapped:
+                self._decompressor = zlib.decompressobj(-zlib.MAX_WBITS)
+            self._prefix = b""
+            self._detect_deflate = False
         try:
             # One byte beyond the limit is enough to know the body is too large.
             output = self._decompressor.decompress(data, limit - self._produced + 1)
         except zlib.error:
-            if first and self._raw_fallback:
-                # Some servers send raw deflate without the zlib wrapper.
-                self._decompressor = zlib.decompressobj(-zlib.MAX_WBITS)
-                return self.decode(data, limit)
             raise httpx.DecodingError("response content could not be decoded") from None
         return self._count(output, limit)
 
     def flush(self, limit: int) -> bytes:
+        if not self._decompressor.eof:
+            raise httpx.DecodingError("response content could not be decoded")
         try:
             output = self._decompressor.flush()
         except zlib.error:

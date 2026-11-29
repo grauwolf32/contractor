@@ -101,10 +101,105 @@ def test_malformed_compressed_content_is_a_decoding_error() -> None:
         read(streamed(b"not gzip at all", "gzip"), 1024)
 
 
+@pytest.mark.parametrize(
+    ("coding", "encode"),
+    [
+        ("gzip", gzip.compress),
+        ("deflate", zlib.compress),
+        ("deflate", lambda body: zlib.compress(body, wbits=-zlib.MAX_WBITS)),
+        ("deflate, gzip", lambda body: gzip.compress(zlib.compress(body))),
+    ],
+)
+def test_incomplete_compressed_streams_are_rejected(coding, encode) -> None:
+    wire = encode(b'{"ok":true}')
+    for end in range(len(wire)):
+        with pytest.raises(httpx.DecodingError):
+            read(streamed(wire[:end], coding, chunk=3), 1024)
+
+
+def test_complete_outer_layer_does_not_hide_incomplete_inner_stream() -> None:
+    wire = gzip.compress(zlib.compress(b'{"ok":true}')[:-1])
+    with pytest.raises(httpx.DecodingError):
+        read(streamed(wire, "deflate, gzip", chunk=3), 1024)
+
+
+@pytest.mark.parametrize(
+    ("coding", "encode"), [("gzip", gzip.compress), ("deflate", zlib.compress)]
+)
+def test_complete_compressed_empty_payload_is_valid(coding, encode) -> None:
+    assert read(streamed(encode(b""), coding, chunk=3), 1024) == b""
+
+
+@pytest.mark.parametrize(
+    ("coding", "encode"),
+    [
+        ("deflate", zlib.compress),
+        ("deflate", lambda body: zlib.compress(body, wbits=-zlib.MAX_WBITS)),
+        ("deflate, gzip", lambda body: gzip.compress(zlib.compress(body, wbits=-zlib.MAX_WBITS))),
+        ("gzip, deflate", lambda body: zlib.compress(gzip.compress(body), wbits=-zlib.MAX_WBITS)),
+    ],
+)
+@pytest.mark.parametrize("body", [b"", b"hello from a raw stream", bytes(range(256))])
+def test_deflate_decoding_is_independent_of_transport_splits(coding, encode, body) -> None:
+    wire = encode(body)
+    assert read(streamed(wire, coding, chunk=1), 1024) == body
+    for split in range(1, len(wire)):
+
+        async def split_body(boundary=split):
+            yield wire[:boundary]
+            yield wire[boundary:]
+
+        response = httpx.Response(200, headers={"content-encoding": coding}, content=split_body())
+        assert read(response, 1024) == body
+
+
+def test_corrupt_wrapped_deflate_is_not_reinterpreted_as_raw() -> None:
+    wire = zlib.compress(b"hello from a wrapped stream")
+    wire = wire[:-1] + bytes([wire[-1] ^ 1])
+    for chunk in (1, 2, len(wire)):
+        with pytest.raises(httpx.DecodingError):
+            read(streamed(wire, "deflate", chunk=chunk), 1024)
+
+
 def test_content_already_read_by_httpx_is_only_size_checked() -> None:
     assert read(httpx.Response(200, content=b"x" * 10), 10) == b"x" * 10
     with pytest.raises(BodyTooLarge):
         read(httpx.Response(200, content=b"x" * 11), 10)
+
+
+@pytest.mark.parametrize("consumer", ["http", "caido"])
+def test_tools_reject_incomplete_compressed_response(tmp_path: Path, consumer: str) -> None:
+    async def handler(request):
+        return httpx.Response(
+            200,
+            content=chunks(gzip.compress(b'{"data":{}}')[:-4], 13),
+            headers={"content-encoding": "gzip", "content-type": "application/json"},
+            request=request,
+        )
+
+    async def scenario():
+        if consumer == "http":
+            artifacts = FakeArtifactClient()
+            tools, _state = await create_tools(tmp_path, handler, artifacts=artifacts)
+            try:
+                with pytest.raises(HTTPToolError) as caught:
+                    await tools["http_request"]("https://target.example/truncated")
+                assert caught.value.code == "http_request_failed"
+                assert artifacts.writes == 0
+            finally:
+                await close_tools(tools)
+        else:
+            tools, _state, handle = await create_caido_tools(
+                tmp_path, handler, CaidoArtifactClient(), selected={"caido_scope"}
+            )
+            try:
+                with pytest.raises(CaidoToolError) as caught:
+                    await tools["caido_scope"]()
+                assert caught.value.code == "caido_request_failed"
+            finally:
+                await handle.close()
+
+    asyncio.run(scenario())
 
 
 def test_http_request_rejects_a_compression_bomb(

@@ -359,6 +359,36 @@ def acknowledgement(encoding: str, rejected: int = 0, message: str = "provider-s
     return response.SerializeToString()
 
 
+@pytest.mark.parametrize(("coding", "encode"), ACK_ENCODINGS[2:])
+@pytest.mark.parametrize("encoding", ["protobuf", "json"])
+def test_incomplete_compressed_ack_is_terminal(coding, encode, encoding):
+    async def scenario():
+        stream = AckStream([encode(acknowledgement(encoding))[:-1]])
+        calls = []
+
+        def collector(request):
+            calls.append(request)
+            return httpx.Response(
+                200,
+                headers={"content-type": f"application/{encoding}", "content-encoding": coding},
+                stream=stream,
+            )
+
+        adapter = await OTLPHTTPAdapterFactory(httpx.MockTransport(collector)).create(
+            adapter_context(), settings()
+        )
+        enqueue(adapter)
+        try:
+            with pytest.raises(OTLPDeliveryError):
+                await adapter.flush()
+        finally:
+            await adapter.close()
+        assert len(calls) == 1 and stream.closes == 1
+        assert adapter.metrics.dropped_spans.non_retryable == 3
+
+    asyncio.run(scenario())
+
+
 @pytest.mark.parametrize(("coding", "encode"), ACK_ENCODINGS)
 @pytest.mark.parametrize("encoding", ["protobuf", "json"])
 @pytest.mark.parametrize("rejected", [0, 1, 3])

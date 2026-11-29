@@ -1,0 +1,74 @@
+schema_version: '1.0'
+id: V506-004
+title: Merge the confirmed Server and Runtime fixes into current main
+milestone: server-maintenance-2026-10
+epic: execution-core
+kind: chore
+priority: P2
+status: in_progress
+depends_on:
+- V506-001
+- V506-002
+- V506-003
+languages:
+- go
+- python
+- markdown
+goal: Current main contains all three reviewed fixes through a no-fast-forward merge with verified combined
+  behavior.
+context:
+  authority: User request 2026-11-29 explicitly authorizes merging codex/review-server-runtime-defects-20261129
+    into main with --no-ff and running necessary post-merge checks.
+  specification:
+  - docs/spec/evals/managed-evals.md#EVM-R95
+  - docs/spec/execution/worker.md#WRK-R9
+  baseline_main: 44b6b89972df37b06a113e25efc59c9ba5d01158
+  requested_source: 27b1093cf537cc7c5187397589703bd56b0b4494
+  boundary: Preserve all current-main Planner/Worker study preparation, evidence and task statuses. Production
+    code has no overlapping main changes. Regenerate the task backlog through its owning command. Use
+    disposable PostgreSQL and provisioned ffuf 2.3.0 for deterministic checks; preserve the demo stand
+    and configured models.
+scope:
+  in:
+  - Record the merge task, perform git merge --no-ff into current main, and resolve generated backlog
+    with make tasks-backlog.
+  - Run full affected Go packages on PostgreSQL, full Runtime, lint and the current-main Planner/Worker
+    preparation tests.
+  - Record exact parents, post-merge verification and cleanup, and update landing records for V506-001
+    through V506-003.
+  out:
+  - Unrelated code fixes, live evaluations, deployment, demo migrations, remote push and business-data
+    changes.
+acceptance_criteria:
+- id: A1
+  text: main contains the requested branch through a two-parent --no-ff merge and retains all independent
+    current-main study preparation/evidence.
+- id: A2
+  text: Affected Go/PostgreSQL, full Runtime, lint and Planner/Worker preparation tests pass on the merged
+    tree; skips are explicitly recorded.
+- id: A3
+  text: Task/backlog/spec checks are consistent; the owned test database/cluster are removed and the main
+    working tree is clean.
+tests:
+- command: CONTRACTOR_TEST_DATABASE_URL=<disposable-db> go test -json -count=1 ./internal/evalservice
+    ./internal/evalstore ./internal/evalcoordinator ./tests/eval/planner_worker_comparison
+  covers:
+  - A1
+  - A2
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+- command: PYTHONPATH=runtime/src runtime/.venv/bin/python -m pytest -W error tests/eval/planner_worker_comparison/test_preparation.py
+  covers:
+  - A1
+  - A2
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+- command: git diff --check
+  covers:
+  - A1
+  - A3

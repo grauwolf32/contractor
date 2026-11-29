@@ -1,0 +1,73 @@
+schema_version: '1.0'
+kind: defect
+status: completed
+depends_on: []
+id: V506-001
+title: Isolate Eval member reconciliation timeouts from lifecycle progress
+milestone: eval-maintenance-2026-10
+epic: evals
+introduced_by: V298-001
+priority: P1
+languages:
+- go
+- markdown
+goal: A slow Eval member cannot consume the tick budget needed by siblings, budget stops and view publication.
+context:
+  authority: 'User request 2026-11-29: create tasks and fix all three confirmed Server/Runtime review
+    defects.'
+  specification:
+  - docs/spec/evals/managed-evals.md#EVM-R95
+  - docs/spec/platform/persistence.md#PER-R26
+  severity: high
+  finding: internal/evalservice/service.go:206 passes the whole tick context to Reconcile. At :210 an
+    exhausted context skips rotation; :220 then prevents advance and publication. Two injected Run creation
+    timeouts on real PostgreSQL revisit the same member and leave an expired experiment running.
+  siblings: Native Workflow/Audit and accepted external member observations share tickExecution. Member
+    reads, reconciliation and failed-member rotation must preserve parent cancellation and existing receipt/claim
+    authority.
+  boundary: The service divides remaining tick time among pending member observations plus a lifecycle
+    reserve. Each observation has a child context; rotation, admission, budget stops and publication retain
+    the parent context. Existing durable intents own ambiguous retries. A simpler pre-loop budget stop
+    alone would still starve siblings and publication; revisit the allocation policy if legitimate member
+    operations cannot complete within their share.
+scope:
+  in:
+  - Bound each member observation within the existing tick deadline and rotate timed-out members using
+    the live parent context.
+  - Add deterministic PostgreSQL regressions through the ordinary execution driver for slow creation,
+    sibling drain/publication and budget stop, plus parent cancellation.
+  out:
+  - New controller, receipt, background goroutine, database schema or public setting.
+acceptance_criteria:
+- id: A1
+  text: A persistent child timeout does not prevent siblings progressing and publishing or a wall/token
+    budget stop; the uncertain intent remains replayable.
+- id: A2
+  text: Workflow/Audit/external observations use the same bounded path; parent cancellation still joins
+    work before claim release.
+- id: A3
+  text: Regressions expose the shared-context defect without elapsed-time assertions; full touched Go
+    packages and lint pass.
+tests:
+- command: CONTRACTOR_TEST_DATABASE_URL=<disposable-db> go test -count=1 ./internal/evalservice ./internal/evalstore
+    ./internal/evalcoordinator
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A2
+  - A3
+implementation_commit: 97cbecb5396df554b19d1c23d165321e06281a20
+verification: 'The real-PostgreSQL regression passes for wall and token budget stops, sibling admission/publication/drain,
+  retained creation intent/key and final recovery. With child isolation disabled through a Go source overlay,
+  both scenarios fail because no sibling terminal result is published. Deadline ordering and parent cancellation
+  are checked without elapsed-time assertions. go test -json -count=1 ./internal/evalservice ./internal/evalstore
+  ./internal/evalcoordinator passed: 278, 181 and 5 passing test/subtest events respectively, no skips.
+  The final evalservice rerun also passed all 278 events. make lint passed, including Go vet/static checks,
+  task/spec/fixture checks, Ruff and all four Runtime import contracts. Logs: /tmp/v506-go.jsonl, /tmp/v506-evalservice-final.jsonl,
+  /tmp/v506-001-red.log, /tmp/v506-lint-final.log. The owned disposable PostgreSQL database was dropped
+  and its cluster stopped and removed; the demo stand was untouched.'
+landing: Implemented on codex/review-server-runtime-defects-20261129; not merged into main. No demo deployment
+  or business-data changes.
