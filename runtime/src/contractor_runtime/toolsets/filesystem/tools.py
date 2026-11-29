@@ -17,7 +17,7 @@ from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.core.async_tasks import join_owned_task
-from contractor_runtime.core.lines import split_lines
+from contractor_runtime.core.lines import line_spans
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,
     ToolMetrics,
@@ -662,59 +662,77 @@ def _scan_grep(
             file_index += 1
             line_index = 0
             continue
-        visible_text = file.text
-        if file.size > MAX_GREP_BYTES:
-            visible_text = _utf8_prefix(
-                file.text[: MAX_GREP_BYTES // 4].encode("utf-8"), MAX_GREP_BYTES
-            )
-            incomplete = True
-        lines = split_lines(visible_text)
-        while line_index < len(lines):
+        text = file.text
+        ascii_text = text.isascii()
+        for number, (start, end) in enumerate(line_spans(text)):
             if cancelled.is_set():
-                # The owner discards this page and propagates cancellation only
-                # after joining the thread; never publish an interrupted cursor.
+                # The owner discards the page after joining the thread.
                 return _GrepScanResult(
                     results, file_index, line_index, scanned_paths, scanned_bytes, incomplete, False
                 )
-            # Preprocessing or a scheduling pause can consume the budget before
-            # the first line. Advance once so the next page cannot repeat forever.
+            if number < line_index:
+                continue
+            # Always make progress after a scheduling pause, but never exceed
+            # the byte budget to admit another complete line on this page.
             if (
                 time.monotonic() >= deadline and (file_index, line_index) != start_position
             ) or scanned_bytes >= MAX_GREP_BYTES:
                 stopped = True
                 break
-            raw_line = lines[line_index]
-            encoded = raw_line.encode("utf-8")
-            scanned_bytes += min(len(encoded), MAX_GREP_BYTES)
-            candidate = raw_line
-            if len(candidate) > MAX_GREP_LINE_CHARS:
-                candidate = candidate[:MAX_GREP_LINE_CHARS]
+            line_bytes = end - start if ascii_text else _grep_line_bytes(text, start, end)
+            if scanned_bytes and line_bytes > MAX_GREP_BYTES - scanned_bytes:
+                stopped = True
+                break
+            scanned_bytes += min(line_bytes, MAX_GREP_BYTES)
+            content_end = end
+            if text[content_end - 1] == "\n":
+                content_end -= 1
+            if content_end > start and text[content_end - 1] == "\r":
+                content_end -= 1
+            candidate = text[start : min(content_end, start + MAX_GREP_LINE_CHARS)]
+            if content_end - start > MAX_GREP_LINE_CHARS or line_bytes > MAX_GREP_BYTES:
                 incomplete = True
-            matched = matcher(candidate)
-            if matched:
+            if matcher(candidate):
                 excerpt = candidate[:MAX_EXCERPT_CHARS]
                 results.append(
                     {
                         "path": file.path,
-                        "line": line_index + 1,
+                        "line": number + 1,
                         "excerpt": excerpt,
                         "excerptTruncated": len(candidate) > len(excerpt),
                     }
                 )
-            line_index += 1
+            line_index = number + 1
             if len(results) >= limit:
                 stopped = True
+                # Canonicalize EOF without consuming another line from the iterator.
+                if end == len(text):
+                    file_index += 1
+                    line_index = 0
                 break
         if stopped:
-            if line_index >= len(lines):
-                file_index += 1
-                line_index = 0
             break
         file_index += 1
         line_index = 0
     return _GrepScanResult(
         results, file_index, line_index, scanned_paths, scanned_bytes, incomplete, stopped
     )
+
+
+def _grep_line_bytes(text: str, start: int, end: int) -> int:
+    """Count source UTF-8 bytes, including separators, with bounded temporary storage.
+
+    Only distinguish exact in-budget sizes from an oversized line. The latter
+    uses the bounded candidate once and explicitly reports incomplete coverage.
+    """
+    if end - start <= MAX_GREP_LINE_CHARS:
+        return len(text[start:end].encode("utf-8"))
+    size = 0
+    for offset in range(start, end, MAX_GREP_LINE_CHARS):
+        size += len(text[offset : min(end, offset + MAX_GREP_LINE_CHARS)].encode("utf-8"))
+        if size > MAX_GREP_BYTES:
+            break
+    return size
 
 
 def _read_line_window(

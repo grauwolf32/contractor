@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
+import tracemalloc
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -13,6 +14,7 @@ from test_projectfs_paths import reference_glob_matches
 import contractor_runtime.projectfs.paths as paths_module
 import contractor_runtime.toolsets.filesystem.tools as filesystem_module
 from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.core.lines import split_lines
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.projectfs import (
     DirectWorkspaceSession,
@@ -140,20 +142,20 @@ def test_grep_scans_for_120_seconds_before_continuing(
 
 @pytest.mark.parametrize("mode", ["direct", "overlay"])
 @pytest.mark.parametrize("regex", [False, True])
-def test_grep_continuation_advances_when_preprocessing_exhausts_deadline(
+def test_grep_continuation_advances_when_line_iteration_exhausts_deadline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str, regex: bool
 ) -> None:
     now = 0.0
-    original_split = filesystem_module.split_lines
+    original_spans = filesystem_module.line_spans
 
-    def delayed_split(text):
+    def delayed_spans(text):
         nonlocal now
-        lines = original_split(text)
-        now += filesystem_module.MAX_GREP_SECONDS + 1
-        return lines
+        for span in original_spans(text):
+            now += filesystem_module.MAX_GREP_SECONDS + 1
+            yield span
 
     monkeypatch.setattr(filesystem_module, "time", SimpleNamespace(monotonic=lambda: now))
-    monkeypatch.setattr(filesystem_module, "split_lines", delayed_split)
+    monkeypatch.setattr(filesystem_module, "line_spans", delayed_spans)
 
     async def scenario():
         session = await workspace(mode, "grep-progress-" + mode)
@@ -183,6 +185,97 @@ def test_grep_continuation_advances_when_preprocessing_exhausts_deadline(
             await session.close()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["direct", "overlay"])
+@pytest.mark.parametrize("regex", [False, True])
+def test_grep_byte_pages_count_utf8_and_newlines_without_losing_matches(
+    tmp_path, monkeypatch, mode, regex
+):
+    budget = 24
+    monkeypatch.setattr(filesystem_module, "MAX_GREP_BYTES", budget)
+    texts = {"a.txt": "\n\r\n\ré needle\r\nneedle\n", "b.txt": "needle\u2028tail"}
+
+    async def scenario():
+        session = await workspace(mode, "byte-pages-" + mode)
+        await session.make_directory("bytes")
+        for name, text in texts.items():
+            await session.write_text("bytes/" + name, text)
+        tools = await create_tools(
+            FilesystemToolsetFactory(), session.reader_view(), WorkerState(), tmp_path, ["grep"]
+        )
+        try:
+            cursor, seen, matches, counts = "", set(), [], []
+            for _ in range(10):
+                page = await tools["grep"]("needle", path="bytes", regex=regex, cursor=cursor)
+                assert 0 < page["scannedBytes"] <= budget
+                assert page["incomplete"] is False
+                counts.append(page["scannedBytes"])
+                matches.extend((m["path"], m["line"]) for m in page["matches"])
+                cursor = page["nextCursor"]
+                if cursor is None:
+                    break
+                assert cursor not in seen
+                seen.add(cursor)
+            assert cursor is None
+            expected = [
+                ("bytes/" + path, number)
+                for path, text in texts.items()
+                for number, line in enumerate(split_lines(text), 1)
+                if "needle" in line
+            ]
+            assert matches == expected
+            assert sum(counts) == sum(len(t.encode("utf-8")) for t in texts.values())
+        finally:
+            await tools["grep"].close()
+            await session.close()
+
+    asyncio.run(scenario())
+
+
+def test_grep_dense_maximum_file_has_bounded_auxiliary_memory():
+    text = "\n" * (filesystem_module.MAX_GREP_BYTES - len("needle\n")) + "needle\n"
+    file = WorkspaceTextFile(path="dense.txt", text=text, size=len(text))
+    tracemalloc.start()
+    try:
+        page = filesystem_module._scan_grep(
+            (file,),
+            "",
+            paths_module.compile_project_glob("**"),
+            lambda s: True,
+            0,
+            0,
+            1,
+            threading.Event(),
+        )
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert page.scanned_bytes == 1
+    assert [m["line"] for m in page.matches] == [1]
+    assert page.file_index == 0 and page.line_index == 1 and not page.incomplete
+    # Input/snapshot storage is outside the scanner. A line list uses >100 MiB;
+    # streaming needs only bounded candidate/counting buffers, even at 16 MiB.
+    assert peak < 2 * 1024 * 1024
+
+
+@pytest.mark.parametrize("ending", ["\n", "\r\n", "\r", ""])
+def test_grep_oversized_line_is_explicit_and_later_lines_are_reachable(monkeypatch, ending):
+    monkeypatch.setattr(filesystem_module, "MAX_GREP_BYTES", 32)
+    text = "é" * 40 + ending + ("needle\n" if ending else "")
+    file = WorkspaceTextFile(path="long.txt", text=text, size=len(text.encode()))
+    args = ((file,), "", paths_module.compile_project_glob("**"), lambda s: "needle" in s)
+    page = filesystem_module._scan_grep(*args, 0, 0, 100, threading.Event())
+    assert page.incomplete and page.scanned_bytes == 32
+    if ending:
+        assert page.stopped and page.line_index == 1
+        last = filesystem_module._scan_grep(
+            *args, page.file_index, page.line_index, 100, threading.Event()
+        )
+        assert [m["line"] for m in last.matches] == [2]
+        assert last.scanned_bytes == 7 and last.file_index == 1
+    else:
+        assert page.file_index == 1
 
 
 def test_grep_cancellation_stops_between_lines_and_joins_the_scan(

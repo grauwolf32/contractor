@@ -816,6 +816,17 @@ path or bounded line, so preprocessing or a scheduling pause cannot cause a
 continuation to repeat the same position. Existing byte, path, result and
 per-line regex bounds still apply. Cancellation is checked between paths and
 lines, discards the interrupted page and joins the scan before cleanup.
+Its 16 MiB per-page source-byte budget (LIM-WSP-17) includes UTF-8 content
+and CRLF, CR or LF separators. Lines are visited incrementally with bounded
+temporary buffers; a page never materializes a complete list of file lines.
+If the next line exceeds the remaining budget, it starts the next page. A
+single line larger than the entire budget consumes that budget, uses only its
+bounded matching candidate and reports `incomplete`; continuation advances
+past it so later lines remain reachable. The line candidate remains bounded
+to 65536 characters, with `incomplete` when content is excluded. The budget
+counts newly visited lines, excluding relocation to a line cursor. Relocation
+checks cancellation and shares the elapsed deadline; after expiry, the page
+advances at least one line before returning its continuation.
 
 **WSP-R133.** `edit-files@1` provides these tools:
 
