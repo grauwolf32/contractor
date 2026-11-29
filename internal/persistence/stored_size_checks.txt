@@ -146,3 +146,4 @@ audit_item_findings_check                                 invariant: system-deri
 audit_task_findings_check                                 invariant: the same canonical ID projection retained on its settled Task, without report or assessment content
 audit_execution_items_collection_shape                     LIM-ACT-8
 audit_tasks_stop_record_check                               LIM-ACT-8
+audits_report_progress_check                               invariant: compact deterministic finalization cursor with bounded IDs, revisions, phase and counters; checkpoint and report bytes remain in ordinary Artifacts

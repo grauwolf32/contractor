@@ -479,7 +479,9 @@ fence, repeats the drain checks, and commits both exact report Artifacts, both
 logical links and `completed` in one transaction. Claim expiry is checked again
 before commit. Cancel/delete winning the Audit lock prevent publication; when
 publication wins, later owner commands obey the completed revision/state CAS.
-Every exit from finalizing clears the cursor in the same transaction. Prepared
+Every exit from finalizing clears the cursor in the existing owner, controller
+or deletion state-changing SQL statement; no mutating BEFORE UPDATE trigger
+participates (PER-R22). Prepared
 and abandoned immutable Artifacts remain owned by the Audit until its existing
 bounded managed-namespace purge removes them (LIFE-REV-6); no new page table or
 receipt mechanism is introduced. Derived report/checkpoint bytes use the report

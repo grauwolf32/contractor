@@ -253,7 +253,12 @@ func TestFindingHTTPFormatMigrationPreservesIdentitiesWithoutArchives(t *testing
 	if err := f.pool.QueryRow(f.ctx, `SELECT jsonb_agg(jsonb_build_array(tgrelid,tgname,tgenabled) ORDER BY tgrelid,tgname)::text FROM pg_trigger WHERE NOT tgisinternal AND tgrelid IN (SELECT oid FROM pg_class WHERE relnamespace=current_schema()::regnamespace)`).Scan(&guards); err != nil {
 		t.Fatal(err)
 	}
-	result, err := ApplyMigrations(f.ctx, f.pool, MigrationBudgets{})
+	available, err := loadMigrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// This fixture verifies only the HTTP transformation, not later schema changes.
+	result, err := applyMigrations(f.ctx, f.pool, MigrationBudgets{}, available[:3])
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -349,7 +354,7 @@ func TestFindingHTTPFormatMigrationPreservesIdentitiesWithoutArchives(t *testing
 		t.Fatalf("byte counters invalid: %d %v", invalid, err)
 	}
 	before := httpMigrationSnapshot(t, f)
-	if result, err := ApplyMigrations(f.ctx, f.pool, MigrationBudgets{}); err != nil || len(result.AppliedVersions) != 0 {
+	if result, err := applyMigrations(f.ctx, f.pool, MigrationBudgets{}, available[:3]); err != nil || len(result.AppliedVersions) != 0 {
 		t.Fatalf("rerun=%+v %v", result, err)
 	}
 	if httpMigrationSnapshot(t, f) != before {
