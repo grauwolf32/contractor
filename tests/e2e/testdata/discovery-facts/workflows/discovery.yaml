@@ -21,7 +21,7 @@ spec:
       instructions: {ref: instructions/project-discovery-planner.md}
       planner: passthrough@1
       agents:
-        analyst: {template: workspace_source_graph_analyst@1, namespace: analysis}
+        analyst: {template: workspace_source_graph_analyst@2, namespace: analysis}
       context:
         artifacts:
           source: {namespace: inputs, name: source, required: true}

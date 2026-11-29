@@ -22,6 +22,7 @@ context:
     - docs/spec/configuration/catalog.md#CAT-R74
   finding: configs/instructions/workspace-taint-analyst-worker-memory.md:66 and its ten shipped instruction siblings explain general sources but do not distinguish the selected immutable memories snapshot from writable Memory, the conditional eight-call quota, or an evaluation Project from an ordinary Project. The fact-extractor successors already clarify some of these cases, but investigation Workers do not share those instructions.
   verification_review: The new versioned catalog adds eight direct Planner paths and fifteen summary continuations. Update the existing staging fixture expectations while retaining every per-stage policy assertion, and run the full process gate plus all untagged e2e tests. New Workflows also replace shared Stage instruction refs so old and new Fact guidance cannot mix. The catalog-removal fixture removes both versions of its four deliberately removed profile families (eight exact selectors) before removing their standard packages, and proves old/new unrelated callers remain.
+  process_demonstration: The existing discovery-facts process fixture selects workspace_source_graph_analyst@2, exercising the new instruction/template through real Server and Runtime with successful exact-source publication, projectless rejection with retained report, and zero-fact completion. This fixture-only successor is checked in the integration checkout while the original full suite remains on frozen source; rerun its complete affected process root after that fixture change and retain both exact test revisions.
   boundary: Existing Runtime source selectors and Finding intake retain evidence interpretation, authority, quotas, receipts and publication. Change only versioned composition/instructions; do not add a writer, recovery loop, context field or source fallback. Use direct narrow source guidance in each role's new instruction file; eleven fixed copies are a bounded shipped authoring surface, not a new include/preprocessor mechanism.
 scope:
   in:
@@ -53,5 +54,7 @@ tests:
     covers: [A1, A3]
   - command: make test-e2e
     covers: [A1, A3]
+  - command: go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestDiscoveryFactsAcrossProcesses$'
+    covers: [A3]
   - command: make lint
     covers: [A1, A2, A3, A4]
