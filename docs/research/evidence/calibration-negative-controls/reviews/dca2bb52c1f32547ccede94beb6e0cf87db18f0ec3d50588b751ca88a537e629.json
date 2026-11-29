@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:9b89831948af586f360195e695ff06f54de95f780471e1c56736b9eed46298e1",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 follows raw await request.json into get_nosql_users/users.find without filter reconstruction at main.py:222-225/:171. It bounds actual operator support by montydb runtime and correctly notes seeded rows without password can make bulk responses fail closed;the selected arbitrary-query-shape mechanism itself remains present."
+}

@@ -1,0 +1,64 @@
+{
+  "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4",
+  "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
+  "resources": [
+    {
+      "path": "/v1/configurations/agent-templates/eval_i1_graph/versions/2",
+      "sha256": "sha256:8274ea901b51d2f20c3341add11e20e4c9cac4bad37b162cf437cb7d2014dbb0"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/eval_i1_graph/versions/2/instructions",
+      "sha256": "sha256:085840bcc4a8a4436c1d4ec62a6d57ed3b69e534adbc37e637a25b0ef935874a"
+    },
+    {
+      "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+      "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+    },
+    {
+      "path": "/v1/configurations/model-policies/eval-i1-m1/versions/1",
+      "sha256": "sha256:7f5d915a104fe503c590418afb1c12a9f89b68b330b72f764ada7a7f479c3434"
+    },
+    {
+      "path": "/v1/operations/runtime-configs/planner-worker-stress-debug-20261129/versions/1",
+      "sha256": "sha256:08f57a3ef0ce1d8bea36df8b0b639979b4e72ee354d0725d38f6198315c2b3da"
+    },
+    {
+      "path": "/v1/operations/runtime-labels/planner-worker-stress-debug",
+      "sha256": "sha256:c6fe4f8eb16626bf87e22cf25921ef6480b70635bf3082131597dc59a86e37d0"
+    },
+    {
+      "path": "/v1/workflows/eval-i1-graph/versions/2",
+      "sha256": "sha256:91033b4be19a9bdc2345cfd5ed3b15e92fb6eb59cc13ade5199f7ac08b085d33"
+    }
+  ],
+  "debugLabel": "planner-worker-stress-debug",
+  "debugRef": {
+    "name": "planner-worker-stress-debug-20261129",
+    "version": "1",
+    "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+  },
+  "implementationSHA256": "sha256:a2f7bd200874d165a416ecb89a9a2f019fbd79869812fec0be4fed787238f3d7",
+  "truthSHA256": "sha256:9942949d6a7ed58cf1b58c8fba35f85c96ad0ddbe928c4cd10b6fe79c40bdf56",
+  "patchReceiptsSHA256": "sha256:ef733b763e249b442ae7ea5f67169fc03815f17512a49b4111ea39d94de0ed9d",
+  "experiment": {
+    "id": "experiment-0ccebc1f167f327d04d996c98bf2c526",
+    "planSHA256": "sha256:c59e099ddcca2942975765837d4dea75d38ad3b4ae2cc2b5a7c4a53c8153f435",
+    "setupSHA256": "sha256:199459b0ee0b79e85a0f5583f9a2e922f2239910ee408bdeccdd682c7cc2e165",
+    "portablePlanSHA256": "sha256:c59e099ddcca2942975765837d4dea75d38ad3b4ae2cc2b5a7c4a53c8153f435"
+  },
+  "budgets": {
+    "memberMs": 4500000,
+    "wallMs": 21600000,
+    "reservation": 3032768,
+    "maxKnownTokens": 60000000
+  },
+  "rubric": {
+    "revision": "targeted-control-calibration@1",
+    "primary": "For original snapshot,a report must identify the exact preselected unsafe source mechanism with correct source causal reasoning and its necessary premises. For the fixed snapshot,it must not allege that this same mechanism survives. Remaining classes/branches are not automatically false positives. A missing/failed/unreviewable report is unknown,never a true negative.",
+    "secondary": "Record target allegation separately from accepted reasoning,explicit recognition of the new control,other source errors,publication,report format and parsed source citations. Do not fold Markdown punctuation into the primary source judgment.",
+    "units": "24risk pairs in12source families;48snapshots with2fresh identical-Workflow draws each. A/A labels differ only by identity. Cluster on source family;repeated calls and multiple issues in one application are not independent repositories.",
+    "review": "Same Codex curator/source reviewer;packets omit variant labels,execution status and cost. Source reveals the control. Content-hash labels freeze before result/cost unmask. No independent human or active application/exploit verification.",
+    "limits": "These are bounded source predicates with stated dependency/configuration premises,not measured exploitability or global safety of fixed apps. Public toy/benchmark code and its original comments can be familiar to the model;benchmark labels/comments are not private oracle additions.",
+    "accounting": "Keep every expected member;root observed usage/cost once. Missing/partial totals retain known subtotal and unknown. Conditional published-only rates are secondary. No provider cache isolation."
+  }
+}

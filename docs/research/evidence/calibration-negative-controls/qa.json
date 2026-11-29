@@ -1,0 +1,20 @@
+{
+  "layouts": [
+    {
+      "width": 1440,
+      "scrollWidth": 1440
+    },
+    {
+      "width": 760,
+      "scrollWidth": 760
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390
+    }
+  ],
+  "links": 156,
+  "errors": [],
+  "externalRequests": [],
+  "risks": 24
+}

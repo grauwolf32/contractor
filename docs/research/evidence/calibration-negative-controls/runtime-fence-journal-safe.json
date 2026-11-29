@@ -1,0 +1,77 @@
+{
+  "rowsRead": 11,
+  "inputBytes": 27654,
+  "truncated": false,
+  "levelCounts": {
+    "warning": 11
+  },
+  "interesting": [
+    {
+      "timestamp": "2026-11-29T20:36:26.432143+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    },
+    {
+      "timestamp": "2026-11-29T20:36:31.863382+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    },
+    {
+      "timestamp": "2026-11-29T20:36:37.680002+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    },
+    {
+      "timestamp": "2026-11-29T20:36:44.935328+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    },
+    {
+      "timestamp": "2026-11-29T20:36:53.246753+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    },
+    {
+      "timestamp": "2026-11-29T20:37:02.714116+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    },
+    {
+      "timestamp": "2026-11-29T20:38:18.256737+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    },
+    {
+      "timestamp": "2026-11-29T20:38:23.639625+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    },
+    {
+      "timestamp": "2026-11-29T20:38:29.726930+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    },
+    {
+      "timestamp": "2026-11-29T20:39:53.105929+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    },
+    {
+      "timestamp": "2026-11-29T20:39:58.511212+00:00",
+      "level": "warning",
+      "category": "control_heartbeat_failed",
+      "exceptionType": "TimeoutError"
+    }
+  ],
+  "interestingOmitted": 0
+}

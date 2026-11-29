@@ -1,0 +1,161 @@
+{
+  "freshness": "current",
+  "experimentId": "experiment-0ccebc1f167f327d04d996c98bf2c526",
+  "portableExperimentId": "calibration-controls-calibration-20261129-v1",
+  "projectId": "project_7541773ef62bd4599e43c3d09481ca9d",
+  "name": "CALIBRATION source evidence comparison",
+  "controlMode": "external",
+  "executionKind": "workflow",
+  "state": "finished",
+  "revision": 105,
+  "planSha256": "sha256:c59e099ddcca2942975765837d4dea75d38ad3b4ae2cc2b5a7c4a53c8153f435",
+  "viewSnapshot": "view-4a26d94dd922a5251f571a900a9ef1f184bd5d90093c1621b5fa6cd5c36ec21f",
+  "summary": {
+    "counts": {
+      "candidate": {
+        "expected": 48,
+        "eligible": 48,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 48,
+        "terminal": 48,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 47,
+        "scored": 47,
+        "qualityPassed": 47,
+        "executionSucceeded": 47,
+        "endToEndPassed": 47
+      },
+      "control": {
+        "expected": 48,
+        "eligible": 48,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 48,
+        "terminal": 48,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 45,
+        "scored": 45,
+        "qualityPassed": 44,
+        "executionSucceeded": 45,
+        "endToEndPassed": 44
+      }
+    },
+    "quality": {
+      "candidate": {
+        "executionSuccess": {
+          "numerator": 47,
+          "denominator": 48,
+          "value": 0.9791666666666666
+        },
+        "endToEndPass": {
+          "numerator": 47,
+          "denominator": 48,
+          "value": 0.9791666666666666
+        },
+        "conditionalQuality": {
+          "numerator": 47,
+          "denominator": 47,
+          "value": 1
+        }
+      },
+      "control": {
+        "executionSuccess": {
+          "numerator": 45,
+          "denominator": 48,
+          "value": 0.9375
+        },
+        "endToEndPass": {
+          "numerator": 44,
+          "denominator": 48,
+          "value": 0.9166666666666666
+        },
+        "conditionalQuality": {
+          "numerator": 44,
+          "denominator": 45,
+          "value": 0.9777777777777777
+        }
+      }
+    },
+    "terminalPairs": 48,
+    "completeQualityPairs": 44,
+    "completeTokenPairs": 48,
+    "conclusion": "inconclusive"
+  },
+  "updatedAt": "2026-11-29T20:53:36.924526Z",
+  "lastProducerActivityAt": "2026-11-29T20:53:36.924526Z",
+  "setup": {
+    "budgets": {
+      "maxMembers": 96,
+      "maxInFlight": 8,
+      "wallMs": 21600000,
+      "maxObservedTotalTokens": 60000000
+    },
+    "checks": [
+      {
+        "id": "source-quality",
+        "evaluator": "targeted-source-control@1",
+        "required": true,
+        "implementationSha256": "sha256:a2f7bd200874d165a416ecb89a9a2f019fbd79869812fec0be4fed787238f3d7"
+      }
+    ],
+    "comparison": {
+      "baseline": "control",
+      "candidate": "candidate",
+      "gates": {
+        "minCandidateEndToEndPass": 1,
+        "maxQualityDrop": 0
+      },
+      "requiredEqual": [
+        "source",
+        "tasks"
+      ],
+      "allowedDifferences": []
+    },
+    "source": {
+      "system": "security-playground",
+      "id": "calibration-controls-calibration-20261129",
+      "revision": "revision-1ea5ef233d6ca473ec02cacf25b9fa6a",
+      "sourceSha256": "sha256:fbf148d59da35f819bb44dd9fcfdb16e67fb11f73850a4615211c1fdcfb624a5"
+    },
+    "variants": [
+      {
+        "id": "control",
+        "kind": "workflow",
+        "selector": "eval-i1-graph@2",
+        "runtimeLabels": [
+          "planner-worker-stress-debug"
+        ],
+        "inputMapping": {
+          "source": "source"
+        },
+        "parameters": {
+          "objective": "$task.objective"
+        }
+      },
+      {
+        "id": "candidate",
+        "kind": "workflow",
+        "selector": "eval-i1-graph@2",
+        "runtimeLabels": [
+          "planner-worker-stress-debug"
+        ],
+        "inputMapping": {
+          "source": "source"
+        },
+        "parameters": {
+          "objective": "$task.objective"
+        }
+      }
+    ]
+  },
+  "expectedMembers": 96,
+  "allowedCommands": [],
+  "diagnostics": [],
+  "startedAt": "2026-11-29T20:12:19.784658Z",
+  "deadlineAt": "2026-11-30T02:12:19.784658Z",
+  "observedTokens": 18597955,
+  "deletionRequestedAt": null
+}

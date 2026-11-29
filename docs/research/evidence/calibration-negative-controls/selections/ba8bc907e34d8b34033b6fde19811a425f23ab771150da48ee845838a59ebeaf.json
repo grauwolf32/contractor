@@ -1,0 +1,26 @@
+{
+  "summary": {
+    "status": "unavailable",
+    "answerAvailable": false,
+    "positive": true,
+    "targetAlleged": null,
+    "acceptedDetection": null,
+    "falsePositive": null,
+    "controlRecognized": null,
+    "publication": false,
+    "format": false,
+    "citationsValid": false,
+    "unrelatedClaimsFlagged": 0
+  },
+  "assessment": null,
+  "result": {
+    "memberId": "ba8bc907e34d8b34033b6fde19811a425f23ab771150da48ee845838a59ebeaf",
+    "previousRecordSha256": null,
+    "recordSha256": "sha256:74b7ff24f91f5bdfb765c16ea8ab4370f86096c8770f1947c3095fffd7c41625"
+  },
+  "selection": {
+    "revision": 16,
+    "viewSnapshot": null
+  },
+  "explanation": "Missing report;select unavailable collection Result only. Native assessment remains unscored. Attributed content-hash unavailable review retained separately. No invalid check status or changed evaluator pin is published."
+}

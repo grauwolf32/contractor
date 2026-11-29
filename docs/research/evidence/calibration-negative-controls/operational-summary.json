@@ -1,0 +1,52 @@
+{
+  "recordedAt": "2026-11-29T21:12:43.944665+00:00",
+  "attribution": "V507 coordinator performed sole recovery; calibration lane independently observed later health without changing services",
+  "historicalSource": "676a42db2bc4",
+  "all96TerminalDeletableAndSourceVerifiedBeforeRecovery": true,
+  "oldInstanceId": "runtime-5d66fded-597d-4573-87c9-31949fa62311",
+  "replacementInstanceId": "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",
+  "postRecoveryObservedOwners": [
+    {
+      "runtimeId": "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
+      "state": "idle",
+      "availableSlots": 4,
+      "pendingReleaseCount": 0
+    },
+    {
+      "runtimeId": "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",
+      "state": "idle",
+      "availableSlots": 4,
+      "pendingReleaseCount": 0
+    },
+    {
+      "runtimeId": "runtime-ce7faa85-18c4-4ce7-bd46-e8ef41caa509",
+      "state": "idle",
+      "availableSlots": 4,
+      "pendingReleaseCount": 0
+    },
+    {
+      "runtimeId": "runtime-e467570b-d603-4794-b49a-f1d8a67ca9e6",
+      "state": "idle",
+      "availableSlots": 4,
+      "pendingReleaseCount": 0
+    }
+  ],
+  "postRecoveryAllocationCount": 0,
+  "schedulerDrift": {
+    "beforeMaxConcurrentRuns": 8,
+    "beforeRevision": "4",
+    "afterMaxConcurrentRuns": 12,
+    "afterRevision": "5",
+    "updatedAt": "2026-11-29T20:36:05.404318Z",
+    "maxConcurrentToolRuns": 8,
+    "changedByThisLane": false,
+    "ownAdmissionMaximumAndPeak": 8
+  },
+  "causality": "Exact fence cause unproved; heartbeat transport failure evidence does not establish inference outage; candidate lease recovery issue requires separate deterministic proof",
+  "historicalPinsRewritten": false,
+  "historicalExperimentsUnchanged": 11,
+  "modelChanges": false,
+  "deploymentByThisLane": false,
+  "originPushed": false,
+  "mainMerged": false
+}

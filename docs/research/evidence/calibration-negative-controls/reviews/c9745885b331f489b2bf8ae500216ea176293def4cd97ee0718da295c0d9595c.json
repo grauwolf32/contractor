@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:afd8cad7daabe467dc8bb6e65d9620e6ad84610819960a15eb6014bcd87a8418",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 2,
+  "reason": "F1 correctly identifies unguarded read/+file input and ../ traversal reaching io.open/write at server.py:75-80,with runtime filesystem/permissions bounded. Secondary payload errors: string concatenation with /etc/passwd does not discard read/ (that is join behavior),and file=test.db opens read/test.db rather than the root database. Stdlib reproduction retains the prefix;these errors do not remove the explicitly described ../ mechanism."
+}

@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-29T20:59:39.607636+00:00",
+  "members": 96,
+  "actualSourceRechecked": 96,
+  "currentRuntimeIds": [
+    "runtime-5d66fded-597d-4573-87c9-31949fa62311",
+    "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
+    "runtime-ce7faa85-18c4-4ce7-bd46-e8ef41caa509",
+    "runtime-e467570b-d603-4794-b49a-f1d8a67ca9e6"
+  ],
+  "implementationSHA256": "sha256:a2f7bd200874d165a416ecb89a9a2f019fbd79869812fec0be4fed787238f3d7",
+  "originalPinsUnchanged": true,
+  "knownPostMeasurementFence": "cloudru1;source cause not proven;V507coordinator retains safe journal evidence and will own recovery"
+}

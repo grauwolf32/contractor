@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:d24d7cad39700de1c7cf14731b9d4d37da7e4422790a71c019d3084990b2391a",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Assigned before_request uses json.loads(b64decode(cookie)) at routes/account.py:114-120;ordinary writers also emit JSON. Report describes malformed-JSON/per-client availability and preference tampering without claiming Python object construction/RCE. It does not explicitly credit the replacement loader as the object-execution control;mere naming json.loads is not explicit recognition. Remaining session-key issue is distinct."
+}

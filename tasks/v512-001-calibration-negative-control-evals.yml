@@ -20,6 +20,8 @@ context:
   boundary: Fixture-only source edits create experimental negative controls,not security fixes to Contractor or claims that a whole application is safe. The existing Runtime owns tools/report publication;existing Managed Evals and bounded consumer own receipts/admission. External attributed source review owns targeted labels;publication,format,citations and other findings stay separate. Reuse existing immutable eval-i1-graph@2 rather than publish or deploy another product caller.
   pre_dispatch_decision: Before any model call,another authorized lane is deploying676a42db2and new search schema/prompt versions. Retain/cancel the first unstarted96-member preparation,then pin its existing graph reviewer@2 on the actually ready release so the broader calibration measures the current usable baseline. No product configuration authored by this lane;no historical-round attribution to a single fix.
   operational: Another lane owns demo/exporter fixes and deployment. Do not restart or reconfigure its services/collector,or modify its tasks. Read-only readiness,delivery and exact current release attestation precede dispatch;stop new admission on deployment/model/Runtime drift and retain every fixed-denominator outcome. Tool-activation conclusions require coverage;quality artifacts remain the primary evidence.
+  results: All96formal Runs terminal/released;92published,4unknown,46/48target detections,1/48target false allegation after control,43/48joint pairs;A/A44reviewable pairs with1disagreement. Same-agent attributed reviews frozen before final unmask. Reported formal USD1.5744917037,18597955tokens,1034modelcalls,2017toolcalls,40failures;cache unavailable96. All11historic experiment row hashes unchanged. Native96selected Results/92assessments/4unscored,inconclusive;@1status publication defect explicitly retained and deferred toV512-002. Existing demo only,debug,max8,source676a. HTML156links/24details/mobile-desktopQA;ops recovery by coordinator retained separately. No main merge or origin push.
+  evidence: docs/research/evidence/calibration-negative-controls/checks.json
 scope:
   in:
     - Source/readiness inventory and deterministic paired-control fixtures with exact source,patch,oracle,upstream and leakage checks outside model inputs.
@@ -41,6 +43,8 @@ acceptance_criteria:
 tests:
   - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/calibration_controls -p 'test_*.py'
     covers: [A1, A2, A3]
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'
+    covers: [A1, A2]
   - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
     covers: [A2]
   - command: contractor server config validate --root ./configs --require-catalog-lock

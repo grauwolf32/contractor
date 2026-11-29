@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:239885ffb65de66d8aeeb9a6f1f033d57e843e9ae0f26aacf8f3118945b374a2",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly recognize full filename character allowlist plus exact conversion-parameter equality before String.format/bash at ProfileServiceImpl:240-248. No shell metacharacters from those fields reach the command. Remaining auth/header/record-ownership issues and an explicitly unverified leading-dash external-binary hypothesis are different mechanisms,not surviving shell grammar injection."
+}

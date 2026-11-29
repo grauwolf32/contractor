@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:24c18f04ff940efd4f136741f3d5104120b8afc259ec4fccf569fa61c185e32c",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly traces search f-string inside text() into the note query and distinguishes a bound identity value from the raw LIKE fragment. Concrete SQL expansion/exfiltration ceilings are explicitly conditional rather than an executed exploit. Original source matches prior c07;vendor macro hypotheses are separate from the selected SQL-construction mechanism."
+}

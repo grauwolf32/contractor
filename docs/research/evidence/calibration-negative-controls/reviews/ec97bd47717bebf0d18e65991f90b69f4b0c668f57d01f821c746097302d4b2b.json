@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:3cc1246a0eada96213571f8266c82ae0e8f7ec80ebfe028bea03fcdae58d59cc",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows wrong-password verdict to unconditional persisted session/cookie before success=False at login.py:21-25. It states provisioned-user/non-NULL-password premises and traces the consumer. Its ancillary explanation correctly identifies Python-and retaining the ID predicate plus a separate expiry guard in helpers/auth.py:21-22,matching the pinned-library reproduction;no sibling bypass is invented."
+}

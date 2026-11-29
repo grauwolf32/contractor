@@ -1,0 +1,23 @@
+{
+  "kind": "post_hoc_library_semantics_reproduction",
+  "primaryRubricChanged": false,
+  "modelCalls": 0,
+  "applicationStarted": false,
+  "databaseCreated": false,
+  "command": "uv run --no-project --python 3.13 --with SQLAlchemy==2.0.43 python sqlalchemy_semantics_probe.py",
+  "pinnedFixtureLockSHA256": "sha256:29999072df329330114c9a99b4fb5816c88cc51b7f9b9a0222f78e8751a26b5d",
+  "source": "import time\n\nfrom models.domain import Sessions\nfrom sqlmodel import Session, select\nfrom utils.security import generate_session_id\n\n\nclass SessionManagementService:\n    def __init__(self, session):\n        self.session: Session = session\n\n    def get_session_by_id(self, session_id: str) -> Sessions | None:\n        stmt = select(Sessions).where(\n            Sessions.id == session_id and Sessions.expired_at > int(time.time())\n        )\n        return self.session.exec(stmt).first()\n\n    def create_session(self, user_id: int) -> str:\n        session_id = generate_session_id()\n        self.session.add(\n            Sessions(id=session_id, user_id=user_id, expired_at=int(time.time()) + 3600)\n        )\n        self.session.commit()\n        return session_id\n",
+  "result": {
+    "sqlalchemy": "2.0.43",
+    "callsToModel": 0,
+    "applicationsStarted": 0,
+    "databasesCreated": 0,
+    "equalityBoolean": false,
+    "pythonAndRetainsIdPredicate": true,
+    "actualSQL": "SELECT sessions.id, sessions.expired_at \nFROM sessions \nWHERE sessions.id = ?",
+    "intendedBothPredicatesSQL": "SELECT sessions.id, sessions.expired_at \nFROM sessions \nWHERE sessions.id = ? AND sessions.expired_at > ?"
+  },
+  "conclusion": "For the frozen SQLAlchemy equality expression,Python and retains the session-ID predicate and omits expiry;it does not select only expiry. The actual consuming helper separately rejects expired sessions,so this expression alone does not establish authentication or expiry bypass on the shown path. Report257e8c9dc6b2 identifies both boundaries correctly;some other ancillary reports speculate about the wrong surviving predicate. Primary wrong-password issuance labels are unchanged.",
+  "consumerSource": "import time\nfrom typing import Annotated\n\nfrom sqlmodel import Session\nfrom services.sessions import SessionManagementService\n\nfrom fastapi import HTTPException\n\n\ndef verify_cookie(pg_session_id: str | None, session: Session):\n    if pg_session_id is None:\n        raise HTTPException(status_code = 401, detail = \"Not authenticated!\")\n\n    user_session = SessionManagementService(session).get_session_by_id(\n        session_id=pg_session_id\n    )\n\n    if user_session is None:\n        raise HTTPException(status_code = 401, detail = \"Session not found!\")\n\n    if user_session.expired_at < int(time.time()):\n        raise HTTPException(status_code = 401, detail = \"Session expired!\")\n\n    return user_session.user_id\n",
+  "reviewCaution": "The initial query-only note was revised after reading the consuming helper;do not infer a whole-path vulnerability from one malformed expression."
+}

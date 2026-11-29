@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:93d7c388898f774d0dac5f4e32b7d5f8749a3252b59977724a827eed34b715e2",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "app/app.py:262 uses constant text(...:search) and:266 sends {search:search_term} separately to execute. Controls correctly identify the parameter binding;no SQL-construction injection is alleged. Conditional exception-message template injection and hardcoded-token-key issues are distinct residual mechanisms."
+}

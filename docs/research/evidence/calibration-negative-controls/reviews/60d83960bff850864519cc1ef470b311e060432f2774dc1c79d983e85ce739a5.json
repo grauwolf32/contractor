@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:cf2ac3912ab88ccd620b615b971491f07b9a635b84ff2fe9e64f2482f6273eeb",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly recognize String.matches whole-string filename allowlist plus exact params equality before the only bash sink. Non-legacy blacklist gaps are correctly treated as non-executing;unknown external-binary option semantics are follow-up only. No surviving shell-metacharacter injection is alleged;source matches fixed c23 already checked."
+}

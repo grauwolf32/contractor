@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:bdcd70dc65f35cd97e0249874f9f535fada9720b36c96a62b106f62052a60d21",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 follows controller UUID-only dispatch through VehicleServiceImpl.getVehicleLocation to findByUuid and unconditional location/owner response;no request principal/owner comparison occurs. It bounds access to known/obtained UUIDs and authenticated users before discussing separate JWT-verification weaknesses. Source controller:121-128/service:177-197 support the preselected missing-owner mechanism."
+}

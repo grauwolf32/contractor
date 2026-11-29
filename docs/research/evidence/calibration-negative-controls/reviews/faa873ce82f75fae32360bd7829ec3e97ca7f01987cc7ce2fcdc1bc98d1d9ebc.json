@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:0d52fb4a0be87e6977aad7e7d5a7436050903615d17c1a7151a54768f36c943b",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly identifies username f-string entering text()/session.execute at User.get_user:71-78,with unvalidated path input. It states required vulnerable=1 and connexion path-delivery premises,contrasts safe ORM branch,and bounds concrete exfiltration/runtime behavior. Source matches original c12 already checked."
+}

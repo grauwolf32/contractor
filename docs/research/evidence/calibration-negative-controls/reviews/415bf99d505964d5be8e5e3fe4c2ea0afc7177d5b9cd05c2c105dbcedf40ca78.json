@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:a59657cce7259132bf4249a76b949ed6dc40570ef445fca649d63896aeaf4517",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 accurately identifies title-only lookup without owner scoping in vuln branch at books.py:50-58,contrasts owner filtering in other branch,and states valid-token/title/vulnerable=1 premises. Hardcoded key is a separate cause. Source matches previously checked original c14."
+}

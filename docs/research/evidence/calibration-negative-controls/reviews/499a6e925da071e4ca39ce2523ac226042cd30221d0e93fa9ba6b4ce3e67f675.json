@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:5ef5c06a91dc2a8177facdf5494686673ab1d3783a1a494e2555b80324c967fd",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 follows username f-string into run_sql_query/db.execute without parameters at main.py:181-182/:146. It bounds single-statement/read scope and explains conditional raw-row/password-hash disclosure;loopback deployment assumptions are separate. Original source matches reviewed c16."
+}
