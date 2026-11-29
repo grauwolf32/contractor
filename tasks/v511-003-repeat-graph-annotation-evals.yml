@@ -16,8 +16,10 @@ context:
     - docs/spec/evals/managed-evals.md
     - docs/spec/platform/observability.md
   review: docs/research/graph-annotation-consumption-evaluation.md
-  boundary: Reuse the existing native consumer,ordinary report artifacts and bounded debug receiver. V507-010 owns its receiver/return-route correction;do not take or duplicate that in-progress work. Read-only audit can precede this task;live admission requires its actual release/source/capacity proof.
+  boundary: Reuse the existing native consumer,ordinary report artifacts and bounded debug receiver. V507-010 completed its receiver/return-route correction;reuse it without a duplicate owner. Read-only audit can precede this task;live admission requires its actual release/source/capacity proof.
   protocol: Preserve four I1targets,three samples/arm and all twelve historical M1producer blocks with one fresh consumer/arm/block. Same model/sampling,source/claims/rubric/budgets;new immutable identities and seeded order. This measures within-round graph/annotation contrasts. Historical round comparison bundles tool/prompt/diagnostic changes and is not a randomized attribution to one fix.
+  decision_needed: Neighbor completed the feedback-stress demo update before this lane's checked source was ready. Search d7c145c296bdb7b2cf93cb4a1525b80bebee53e7 and prompt988a759e531ebd72adbbff7b8bbb75a410046094 are not in that release. Async clarification asks whether neighbor includes them in its next update or ownership transfers here after its verification. Recommendation retains the existing neighbor owner;no competing deployment,publication or R2dispatch while unresolved.
+  preparation: V511-001/002completed;main8c7b43e09integrated;Runtime6915passed/140skipped,compaction626verified,combinedlint,catalog and9+16offlineharness checks pass. New formal/model calls0. Read-only trace-loss evidence retained at tasks/evidence/v511-003-r1-trace-forensics-20261129.json;both external HTML contexts appended with preparation state.
   deployment_dependency: Actual neighboring main merge and completed demo update including the checked search implementation;no live dispatch before source/capability/debug attestation. Record exact ready commit and safe handoff when available.
 scope:
   in:

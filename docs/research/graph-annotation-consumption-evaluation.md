@@ -176,3 +176,46 @@ Offline5new+16shared tests,Ruff,locked catalog validation and`make lint`passed;
 no new deterministic PostgreSQL coverage is claimed. HTML links/layouts are
 checked at390/760/1440px. All commits remain local;no origin push or main merge
 was performed for this study.
+
+
+## Follow-up preparation: explicit search and trace-loss diagnosis
+
+V511-001/002 prepare a new round; no R2 native/model calls have been made.
+Main `8c7b43e093292f56646fcd0dd29b1c57cfd3da4e` is integrated into the local
+working branch. Its early result feedback and debug-delivery prerequisites do
+not directly overlap the workspace search/prompt changes. The generated task
+backlog was regenerated at merge. The checked search implementation is
+`d7c145c296bdb7b2cf93cb4a1525b80bebee53e7`; prompt candidates/preparation are
+`988a759e531ebd72adbbff7b8bbb75a410046094`. Full combined Runtime verification
+passed6915 with140declared skips;626compaction cases and combined lint passed.
+Offline harness checks passed9+16 and both default and prospective append-only
+candidate catalog validation passed. These checks establish readiness, not
+measured quality improvement.
+
+A read-only audit of the original two missing Go Worker captures found durable
+`otlp-http@1` diagnostics: both `flushSucceeded=false`, `flush_timeout`, and
+cancelled dropped spans55(I1 no-graph) and30(M1 annotations). Both allocations
+were finalized/released on the same Runtime incarnation. The original10second
+lifecycle limited the configured10second flush to at most5seconds under the
+existing host half-budget. Successful output publication therefore did not
+establish debug delivery. The old unattributed `DecodeError` marker lacks
+request identity and declared/received body sizes; the exact packet, its size
+and lost span content remain unproved. Safe IDs, reports and attribution limits
+are retained in
+[tasks/evidence/v511-003-r1-trace-forensics-20261129.json](../../tasks/evidence/v511-003-r1-trace-forensics-20261129.json).
+
+Reuse V507-010's bounded full-body receiver, direct return routes,1MiB batches,
+10second flush and30second finalize/abort. Its representative eight-exporter
+background proof does not guarantee arbitrary backlog delivery; failed burst
+probes remain failed. The neighboring lane already updated the demo and is
+verifying its own pair. That release does not include the newly checked search
+and prompts; deployment ownership/inclusion remains pending explicit
+coordination. No competing update or formal R2 admission occurs here.
+
+Both requested HTML contexts now link a separate R2 preparation/forensics page,
+with working local links,390/760/1440layouts and no external requests. Original
+R1 labels, selections and conclusions are unchanged. Historical R2−R1 changes
+will bundle search, prompts, native feedback and delivery changes; only the
+within-round graph/annotation contrasts retain their original interpretation.
+Commits remain local; neither this follow-up branch nor its changes have been
+merged into local main or pushed to origin.
