@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 12 in progress, 42 pending, 1 partial, 13 deferred. 1846 finished: 1826 completed, 20 archived.
+69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1846 finished: 1826 completed, 20 archived.
 
 ## In progress
 
@@ -20,8 +20,8 @@ the epics are in [epics.yml](epics.yml).
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
-| [V507-007](v507-007-equal-context-stress-preparation.yml) | evals | chore | P1 | Prepare equal175k native context stress with complex source evidence |
 | [V507-008](v507-008-accept-structured-progress-ledger.yml) | evals | defect | P1 | Accept supported progress ledger formats in both comparison Workflows |
+| [V507-009](v507-009-early-result-contract-feedback.yml) | planner-worker | feature | P1 | Return bounded result-contract feedback before ordinary Worker completion |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 
 ## Pending
@@ -87,7 +87,8 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
-| [V507-002](v507-002-planner-worker-demo-evaluation.yml) | chore | P2 | V507-007 | Evaluate Streamline summaries versus Passthrough compaction after current research |
+| [V507-002](v507-002-planner-worker-demo-evaluation.yml) | chore | P2 | V507-007, V507-009 | Evaluate Streamline summaries versus Passthrough compaction after current research |
+| [V507-007](v507-007-equal-context-stress-preparation.yml) | chore | P1 | V507-008, V507-009 | Prepare equal175k native context stress with complex source evidence |
 
 ### Podman sandbox (`sandbox`)
 
@@ -167,7 +168,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 54 | 81 | 52 | 117 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 67 | 55 | 109 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 52 | 67 | 55 | 109 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
