@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 15 in progress, 41 pending, 1 partial, 13 deferred. 1830 finished: 1811 completed, 19 archived.
+69 open tasks: 14 in progress, 41 pending, 1 partial, 13 deferred. 1831 finished: 1812 completed, 19 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V500-027](v500-027-ordinary-grounded-hypothesis-workflow.yml) | workflows | feature | P2 | Offer a grounded hypothesis Workflow that preserves ordinary Audit capabilities |
 | [V500-028](v500-028-fact-guidance-demo-verification.yml) | evals | chore | P2 | Verify delivered Fact source guidance on the existing demo |
 | [V500-029](v500-029-integrate-eval-runtime-main.yml) | execution-core | chore | P1 | Reconcile the evaluated Runtime and current main before demo delivery |
-| [V500-031](v500-031-process-gate-cleanup-budget.yml) | execution-core | chore | P1 | Give owned process-database cleanup a bounded settlement budget |
 | [V505-006](v505-006-trace-main-integration.yml) | evals | chore | P2 | Integrate measured trace annotations and fixed report authoring into main |
 
 ## Pending
@@ -168,7 +167,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 5 | 54 | 80 | 51 | 116 |
+| Run execution core (`execution-core`) | 4 | 54 | 80 | 51 | 116 |
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |

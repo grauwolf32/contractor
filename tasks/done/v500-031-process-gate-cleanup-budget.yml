@@ -5,7 +5,7 @@ milestone: test-gate-cost-2026-10
 epic: execution-core
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, markdown]
 goal: >-
@@ -60,3 +60,17 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+
+implementation_commit: a6dd289c43877846e7f14f0f594c66e8b1240994
+verification:
+  evidence: tasks/evidence/v500-031-process-gates-20261129.json
+  checks: >-
+    Full realPostgreSQL helper package passed, including held-owned-backend
+    cleanup. Allthree CIprocessshards andpostvalidators passed76roots,0skips;
+    original74retainedplus2currentmain source/retestroots. Fullmake lint passed
+    before the metadata closure and is repeated for final delivery.
+  limits: >-
+    Original10secondDROPwaitowner remainsunproven. Originalmonolithic75minute
+    timeout and catalog-authoring races are retained. Csource scope isexplicit
+    in evidence; current-main fullRuntime6866/136skips,wire,Goownerpackages and
+    newreal reportprocess additionallypass. No productiontimeout/fencingchanged.
