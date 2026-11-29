@@ -41,3 +41,18 @@ Native comparison remains **inconclusive**: the existing external-registration p
 5. After the transport/output harness is stable, add an explicitly separate `context management=none` baseline. This study tests two compositions at an artificial175kboundary inside a1Mwindow; it cannot establish compaction benefit over ordinary full context.
 
 These are proposals, not changes applied mid-study. Configured models/reasoning defaults are preserved. Full safe member records, raw native comparison and observed actual execution-policy refs are in the adjacent JSON artifacts; all private traces/payloads remain in the task-owned evidence directory.
+
+## Delivery and verification
+
+The external HTML report now includes section R16 with all 40 outcomes, cost coverage,
+transport and native-pin limitations. Desktop/mobile QA passed at 1440, 760 and 390 px;
+1440 and 390 px screenshots were visually reviewed. All earlier source-copy hashes
+remain exact. [Delivery evidence](../../../tasks/evidence/v507-002-report-delivery-20261130.json)
+records the commands, log hashes, HTML snapshot and final stand health.
+
+After integrating current local main `0183ab0f5`, all 36 Python tests, the complete
+Go comparison package and `make lint` passed. The executed protocol/scorer@5 source
+closure is unchanged. These completion checks claim no additional PostgreSQL or live
+model coverage. All four Runtime owners are idle with 16 available slots, both owned
+reverse routes and their callback/Gateway/OTLP listeners work, and model selection is
+unchanged. The task acceptance records the observed local-main landing. No origin push.
