@@ -1,0 +1,64 @@
+schema_version: "1.0"
+id: V514-002
+title: Index sitemap group and member placement within each reduction
+milestone: project-sitemap-2026-10
+epic: projects-artifacts
+kind: chore
+introduced_by: V410-001
+priority: P3
+status: in_progress
+depends_on: []
+languages: [go, markdown]
+goal: Source regrouping and observation batches avoid repeated full-map identity searches while retaining exact sitemap semantics.
+context:
+  authority: User2026-11-29 requests fixing the remaining quadratic sitemap lookup from the Server/Runtime review.
+  specification:
+    - docs/spec/artifacts/project-sitemap.md
+  finding: >-
+    internal/projectsitemap/reducer.go:426-438 linearly finds each group for each
+    regrouped member; 1000 versus 10000 groups measured about 3 versus 126 ms.
+    ensureMember at 459-481 also searches all groups for every new observation.
+  siblings: >-
+    Regrouped observations, manual declarations, rule declaration groups and
+    ordinary observe/declare placement must use the same indexed group creation.
+    Member movement must retain annotations, summaries, evidence and suppression.
+    Read/view indexes and persistence receipts belong to their existing owners.
+  boundary: >-
+    Local identity-to-group-position maps exist only inside the deterministic
+    reducer and are rebuilt once per operation. Use positions, not pointers that
+    appends can invalidate. Member search within a group stays bounded by 64.
+    Canonical sorting happens after the index is discarded. No stored index,
+    table, cache, provider-specific branch or new public API.
+  alternatives: >-
+    A regroup-only index fixes the measured instance but leaves identical
+    repeated scans in batched ingress. A persistent cache adds invalidation and
+    concurrent-state complexity without a caller requirement.
+scope:
+  in:
+    - Index group identity and member location once for observe/declare, and group identity during regroup.
+    - Test growth, movement, capacity, canonical results and a real PostgreSQL publication at realistic cardinality.
+    - Benchmark multiple valid group cardinalities without wall-clock assertions.
+  out:
+    - Rule matching redesign, document validation changes, schema/API changes, new stores and deployment.
+failure_outcomes:
+  - operation: Indexed sitemap reduction
+    success: Same canonical document, identities, limits and receipt/publication behavior.
+    permanent: Existing invalid/conflict outcomes leave the original document unchanged.
+    retryable: Existing service transaction and history maintenance classifications remain unchanged.
+    ambiguous: Existing keyed receipts reconcile publication.
+    cancelled: No new asynchronous work or resource owner.
+    timeout: Existing operation deadline; no new timeout or retries.
+acceptance_criteria:
+  - id: A1
+    text: Group identity lookup uses a bounded operation-local index; ingress builds member locations once and preserves global member uniqueness and total/member/group bounds.
+  - id: A2
+    text: Group append growth and member relocation preserve metadata and canonical ordering; a real PostgreSQL regroup/publication with thousands of groups preserves all selected members and receipt replay.
+  - id: A3
+    text: Full projectsitemap tests pass on a disposable PostgreSQL database, optional heavy-I/O skips are explicit, and cardinality benchmarks demonstrate the removed repeated group scan.
+tests:
+  - command: CONTRACTOR_TEST_DATABASE_URL=<owned-disposable-db> go test -count=1 ./internal/projectsitemap
+    covers: [A1, A2, A3]
+  - command: go test ./internal/projectsitemap -run '^$' -bench '^BenchmarkSitemapRegroup$' -benchtime=3x -benchmem
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
