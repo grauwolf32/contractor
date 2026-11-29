@@ -5,7 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 5a6145c1224751ae8f38dd437b623881a15e5d8e
 depends_on: [V500-021, V500-023]
 languages: [python, yaml, markdown, json]
 goal: Determine whether shorter outputs, explicit evidence/assumptions/checks and causal constraint discipline improve reliable useful hypothesis publication without changing the model.
@@ -69,3 +70,4 @@ verification:
   html: /Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html
   html_verification: tasks/evidence/v500-024-html-update-20261129.json; desktop/mobile inspected,1440/760/390px passed,24local links,zero external requests/browser errors,original charts/sections/source hashes and repair decision preserved.
   final_checks: make tasks-backlog lint passed after results/report changes;9offline tests passed; check_tasks and git diff --check passed. No new production Runtime code after the already verified V500-023 baseline.
+  delivery: Primary results5a6145c1224751ae8f38dd437b623881a15e5d8e pushed to origin/codex/eval-context-facts-20261128 and exact remote ref verified. Branch remains unmerged into main; external HTML is local, its safe source/QA/hash evidence is versioned.
