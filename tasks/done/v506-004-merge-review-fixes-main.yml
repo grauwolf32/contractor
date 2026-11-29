@@ -5,7 +5,7 @@ milestone: server-maintenance-2026-10
 epic: execution-core
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V506-001
 - V506-002
@@ -72,3 +72,27 @@ tests:
   covers:
   - A1
   - A3
+implementation_commit: b0dd6537c260c95a54942f4f3769961d4efc1a0f
+integration:
+  merge_commit: b0dd6537c260c95a54942f4f3769961d4efc1a0f
+  main_parent: 44b6b89972df37b06a113e25efc59c9ba5d01158
+  source_parent: b59741a1a4c46941a83478945256ac045eba8387
+  conflict_files:
+  - tasks/BACKLOG.md
+  conflict_resolution: Regenerated through make tasks-backlog; no production merge conflicts.
+  preserved: The eight incoming code/spec files match the source parent; independent current-main Planner/Worker
+    preparation/evidence and task statuses are retained.
+verification: 'Post-merge make test-runtime passed: 6896 passed, 140 declared optional/platform skips,
+  no errors; verify-runtime and verify-compaction-runtime passed. Skips are not passing coverage. Full
+  PostgreSQL Go packages passed without skips: evalservice 278, evalstore 181, evalcoordinator 5, and
+  planner_worker_comparison 1 passing test/subtest events. All 11 Python Planner/Worker preparation tests
+  passed. The first preparation run selected a Go bootstrap whose GOTOOLCHAIN=local version was 1.26.9;
+  selecting the installed native Go 1.26.10 binary resolved the existing offline validator build prerequisite
+  without code changes. make lint passed, including static/layer checks, task/spec/fixture validation,
+  Ruff and all four Runtime import contracts. ffuf 2.3.0 was selected for the complete Runtime run. The
+  owned contractor_test_v506_merge database was dropped, PostgreSQL stopped and its private cluster removed.
+  No demo, model, schema migration, deployment or remote push occurred; release-verify was not run. Logs:
+  /tmp/v506-merge-go.jsonl, /tmp/v506-merge-runtime.log, /tmp/v506-merge-preparation-final.log, /tmp/v506-merge-lint.log.'
+landing: Local main contains the requested branch through --no-ff merge b0dd6537c260c95a54942f4f3769961d4efc1a0f,
+  with parents 44b6b89972df37b06a113e25efc59c9ba5d01158 and b59741a1a4c46941a83478945256ac045eba8387.
+  Post-merge acceptance changes tracking metadata only.

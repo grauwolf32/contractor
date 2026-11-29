@@ -61,5 +61,6 @@ verification: 'The original first-chunk fallback failed the one-byte and split-b
   ffuf 2.3.0; an initial run with host ffuf 2.1.0-dev failed scanner-only conformance and was superseded
   by the successful full run. Logs: /tmp/v506-003-red.log, /tmp/v506-http-final.log, /tmp/v506-runtime-final.log,
   /tmp/v506-lint-final.log. Skips do not count as passing coverage; release-verify was not run.'
-landing: Implemented on codex/review-server-runtime-defects-20261129; not merged into main. No demo deployment
-  or business-data changes.
+landing: Merged into local main with --no-ff on 2026-11-29 at b0dd6537c260c95a54942f4f3769961d4efc1a0f.
+  Post-merge verification and owned PostgreSQL cleanup are recorded in V506-004. No demo deployment or
+  remote push.

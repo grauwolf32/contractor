@@ -69,5 +69,6 @@ verification: 'The real-PostgreSQL regression passes for wall and token budget s
   task/spec/fixture checks, Ruff and all four Runtime import contracts. Logs: /tmp/v506-go.jsonl, /tmp/v506-evalservice-final.jsonl,
   /tmp/v506-001-red.log, /tmp/v506-lint-final.log. The owned disposable PostgreSQL database was dropped
   and its cluster stopped and removed; the demo stand was untouched.'
-landing: Implemented on codex/review-server-runtime-defects-20261129; not merged into main. No demo deployment
-  or business-data changes.
+landing: Merged into local main with --no-ff on 2026-11-29 at b0dd6537c260c95a54942f4f3769961d4efc1a0f.
+  Post-merge verification and owned PostgreSQL cleanup are recorded in V506-004. No demo deployment or
+  remote push.
