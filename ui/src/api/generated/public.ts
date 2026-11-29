@@ -6207,6 +6207,9 @@ export interface components {
                 [key: string]: components["schemas"]["ArgumentBinding"] & unknown;
             };
         };
+        PublishWorkflowRequest: {
+            manifestYaml: string;
+        };
         /**
          * @example {
          *       "ref": {
@@ -9670,9 +9673,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    manifestYaml: string;
-                };
+                "application/json": components["schemas"]["PublishWorkflowRequest"];
             };
         };
         responses: {

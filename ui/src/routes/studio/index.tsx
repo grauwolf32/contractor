@@ -26,6 +26,7 @@ import { buildGraph, pathID, type StudioNode } from "./graph";
 import { Inspector } from "./inspector";
 import { StudioLive } from "./live";
 import { validateDraft } from "./validation";
+import { WorkflowPublication } from "./publication";
 import "./studio.css";
 
 interface EditorState {
@@ -268,6 +269,22 @@ export function StudioRoute() {
           >
             Validate
           </Button>
+          {draft.kind === "Workflow" ? (
+            <WorkflowPublication
+              source={draft.source}
+              generation={state.generation}
+              disabled={pendingYAML}
+              onPublished={(source, generation) =>
+                setState((current) =>
+                  current.generation === generation &&
+                  current.draft.source === source &&
+                  current.buffer === source
+                    ? { ...current, saved: source }
+                    : current,
+                )
+              }
+            />
+          ) : null}
           <Button variant="primary" onClick={exportYAML}>
             Export YAML
           </Button>

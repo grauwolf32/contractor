@@ -479,6 +479,7 @@ export type PublicSchemaName =
   | "WorkflowTransitions"
   | "WorkflowStageContract"
   | "ServerOperationConfig"
+  | "PublishWorkflowRequest"
   | "WorkflowResource"
   | "WorkflowPage"
   | "ConfigurationKind"

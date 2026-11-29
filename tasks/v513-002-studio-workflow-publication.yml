@@ -5,7 +5,7 @@ milestone: dynamic-workflow-publication-2026-11
 epic: workflows
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V513-001]
 languages: [typescript, markdown]
 goal: >-
@@ -19,7 +19,7 @@ context:
   authority: >-
     User on 2026-11-29 chose Workflow plus existing dependencies after requesting
     a minimal implementation plan. Reuse of Node Studio with the single publish
-    operation is the agent proposal; this task creation assigns no implementation.
+    operation is the agent proposal; user approved the plan and assigned V513-001/002/003 in order on 2026-11-29.
   proposal: docs/proposals/0051-dynamic-workflow-publication.md
   specification:
     - docs/spec/configuration/catalog.md#CAT-R51
@@ -128,3 +128,19 @@ tests:
     covers: [A1, A2, A3, A4]
   - command: make lint
     covers: [A1, A2, A3, A4]
+
+verification:
+  date: 2026-11-29
+  result: >-
+    make ui-verify passed: 235 unit files, 2662 passing tests and one existing
+    expected failure; 17 static-server tests passed. make ui-browser-mocked
+    verified 302 passing cases across 38 specs with no skips, including new
+    publication cases at 390/1440px across light/dark/black. New focused tests
+    cover unknown-outcome replay, same body/key, late editor responses, permission,
+    byte overflow, conflict and refresh failure. API gates and make lint passed.
+  logs:
+    - /tmp/v513-002-ui-final.log
+    - /tmp/v513-002-browser.log
+    - /tmp/v513-002-unit-final.log
+    - /tmp/v513-002-api.log
+    - /tmp/v513-002-lint.log

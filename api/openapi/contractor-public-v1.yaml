@@ -3334,12 +3334,7 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [manifestYaml]
-              properties:
-                manifestYaml: {type: string, minLength: 1}
+            schema: {$ref: '#/components/schemas/PublishWorkflowRequest'}
       responses:
         '201':
           description: Published exact Workflow (also returned on an identical replay)
@@ -17720,6 +17715,14 @@ components:
                   required: [source]
                   properties:
                     source: {type: string, const: artifact}
+    PublishWorkflowRequest:
+      type: object
+      additionalProperties: false
+      x-max-document-bytes: 1048576
+      required: [manifestYaml]
+      properties:
+        manifestYaml: {type: string, minLength: 1}
+
     WorkflowResource:
       type: object
       additionalProperties: false

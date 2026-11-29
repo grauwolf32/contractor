@@ -555,3 +555,63 @@ test("studio live links to common Tasks and keeps its local design draft", async
   );
   expect(mutations).toEqual([]);
 });
+
+for (const width of [1440, 390]) {
+  for (const theme of ["light", "dark", "black"]) {
+    test(`Studio publishes a confirmed Workflow at ${width}px in ${theme}`, async ({
+      page,
+    }, testInfo) => {
+      const { workflowResource } =
+        await import("../src/test/builders-execution");
+      const published = workflowResource("published-copy");
+      const requests: Array<{ body: unknown; key: string | undefined }> = [];
+      await mockAPI(
+        page,
+        async (route, request, url) => {
+          if (request.method() === "POST" && url.pathname === "/v1/workflows") {
+            requests.push({
+              body: request.postDataJSON(),
+              key: request.headers()["idempotency-key"],
+            });
+            return fulfillJSON(route, published, 201);
+          }
+          return fulfillEmptyPageOrNotFound(route);
+        },
+        { session: authSession("owner", ["user", "operations"]) },
+      );
+      await page.setViewportSize({ width, height: 1000 });
+      await page.goto("/catalog/studio");
+      await page.evaluate(
+        (theme) => (document.documentElement.dataset.theme = theme),
+        theme,
+      );
+      const source = readFileSync(
+        resolve(fixtureRoot, "openapi_from_workspace_v7_memory.yaml"),
+        "utf8",
+      );
+      await page
+        .getByRole("button", { name: "Import YAML", exact: true })
+        .click();
+      await page.getByLabel("Paste YAML").fill(source);
+      await page
+        .getByRole("button", { name: "Load draft", exact: true })
+        .click();
+      await page.getByRole("button", { name: "Publish", exact: true }).click();
+      await expect(
+        page.getByRole("link", { name: "Open published version" }),
+      ).toBeVisible();
+      expect(requests).toHaveLength(1);
+      expect(requests[0]?.body).toEqual({ manifestYaml: source });
+      expect(requests[0]?.key).toMatch(/^publish-workflow-ui-/);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: testInfo.outputPath(`publication-${width}-${theme}.png`),
+        fullPage: true,
+      });
+    });
+  }
+}

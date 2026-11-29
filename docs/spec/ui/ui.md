@@ -1976,3 +1976,19 @@ and requires no target or target identity. History labels source and HTTP
 conclusions independently and reuses code/HTTP Artifact previews. Original source
 discovery comparison displays the retained claim/evidence separately from the
 new accepted conclusion; it does not invent a baseline verdict or aggregate badge.
+
+**UI-R252.** Node Studio offers Publish for an applied Workflow draft to a
+principal with Operations capability, through CAT-R83. Server is the definitive
+validator; local checks and YAML import/export retain their documented scope.
+Pending unapplied YAML must be applied or reverted first. The client checks
+UTF-8 bytes of the complete serialized request against the generated API bound.
+
+**UI-R253.** Studio keeps one in-memory immutable publication body, key and draft
+generation until its outcome is definite. Unknown network/5xx outcomes offer an
+explicit replay of the same request. Concurrent clicks do not create requests;
+late responses cannot overwrite or mark newer edits as saved. Definitive errors
+retain the authored draft. Confirmed publication links the exact version and
+refreshes Workflow, template-usage, Studio picker and Eval capability queries;
+a refresh failure is shown separately from publication success. No draft or
+request is persisted in browser storage. Other clients use ordinary refetch,
+without a global realtime catalog guarantee.
