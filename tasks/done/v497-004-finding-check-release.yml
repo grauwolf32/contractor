@@ -5,7 +5,8 @@ milestone: finding-validation-retest-2026-11
 epic: findings
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 702f1967464529bdac1f1a111f672d75b1c62e72
 depends_on: [V497-001, V497-002, V497-003]
 languages: [go, python, typescript, markdown]
 goal: >-
@@ -110,3 +111,24 @@ verification_requirements:
   - Keep heavy I/O optional unless explicitly enabled by the caller; document disabled skips separately. Deterministic tests use testdata and scripted Gateway with unchanged configured model selection.
   - Save logs and inspect completion/required skip summaries; investigate details only on failure/timeout. Do not narrate healthy per-test progress.
   - Create the evidence report only during actual verification and report whether the branch has been merged; planning provides no implementation_commit or completed status.
+
+verification:
+  date: "2026-11-29"
+  revision: ac6d03f5de1e641fd806f38b1c91dd2035151a0f
+  evidence: tasks/evidence/v497-004-acceptance-20261129.json
+  result: >-
+    A1-A5 pass. All twelve stages of make -k release-verify succeed with real
+    PostgreSQL, Server, Runtime, controlled HTTP and browser processes. Canonical
+    reports contain 11339 Go unit test passes, 512 integration passes and
+    43/71/133 process passes. Runtime has 6799 passes and 140 declared skips;
+    UI has 2656 passes and one declared expected failure, 296 mocked browser
+    passes and 34 real-stack Go test passes across 13 roots without selected skips.
+    Separate Findings, Audit completion/common-program, API and wire gates pass.
+    The evidence maps recovery, authority, 10000-row history, purge and theme/width
+    cases to actual reports and records each prerequisite repair. Optional skips
+    are not passing coverage. Existing mechanisms are reused; acceptance repairs
+    add 52 nonblank production lines and remove the mutating report trigger.
+    All four owned databases are dropped, processes/pools joined and the owned
+    PostgreSQL cluster stopped and removed. Logs and reports are retained.
+  boundary: Deterministic scripted-Gateway acceptance; no live quality, user-target traffic, deployment or automatic analyst decision.
+  landing: Requested regression branch was merged into main before tests; accepted repairs and closure are committed for final main integration.
