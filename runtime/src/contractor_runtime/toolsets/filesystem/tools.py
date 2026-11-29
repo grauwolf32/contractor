@@ -274,6 +274,8 @@ class _FilesystemSession:
             else None
         )
         return {
+            "regex": regex,
+            "caseSensitive": case_sensitive,
             "matches": scan.matches,
             "nextCursor": next_cursor,
             "truncated": next_cursor is not None,
@@ -442,29 +444,33 @@ class GrepWorkspaceTool(_BaseFilesystemTool):
     name = "grep"
     description = """Search project text for a literal string or regular expression.
 
+    Choose regex explicitly for every call: true for expression syntax such as
+    "alpha|beta", false for the exact text "alpha|beta". Check the returned mode
+    and scannedPaths/incomplete before inferring absence from no matches.
     Use a specific pattern and narrow the path or glob when output is truncated.
     Regular expression matching has time and scan limits.
 
     Args:
         pattern: Non-empty search text or expression, at most 512 characters.
+        regex: Required matching mode: true for regex, false for literal text.
         path: Project-relative file or subtree; empty means the workspace root.
         glob: Project-relative file glob; defaults to "**/*".
-        regex: Interpret pattern as a regular expression; defaults to false.
         case_sensitive: Match letter case; defaults to true.
         cursor: Opaque nextCursor from the same query; empty starts a new search.
             Restart after workspace changes invalidate the cursor.
         limit: Maximum matches per page, from 1 to 100; defaults to 100.
 
     Returns:
-        File and line matches with excerpts, pagination and truncation metadata.
+        File and line matches with excerpts, effective matching mode, pagination
+        and bounded scan/truncation metadata.
     """
 
     async def __call__(
         self,
         pattern: str,
+        regex: bool,
         path: str = "",
         glob: str = "**/*",
-        regex: bool = False,
         case_sensitive: bool = True,
         cursor: str = "",
         limit: int = MAX_PAGE_ITEMS,

@@ -56,7 +56,7 @@ def test_filesystem_and_edits_see_external_create_write_rename_delete(tmp_path: 
                     "created/new.txt",
                     "src/a.txt",
                 ]
-                found = await tools["grep"]("external")
+                found = await tools["grep"](pattern="external", regex=False)
                 assert {item["path"] for item in found["matches"]} == {
                     "created/new.txt",
                     "src/a.txt",
@@ -112,7 +112,7 @@ def test_links_and_special_files_do_not_break_tree_tools(tmp_path: Path) -> None
                 paths = {item["path"] for item in matched["matches"]}
                 assert {"venv/lib64", "node_modules/.bin/tool", "pipe", "src/a.txt"} <= paths
                 assert not any(path.startswith("venv/lib64/") for path in paths)
-                found = await tools["grep"]("source")
+                found = await tools["grep"](pattern="source", regex=False)
                 assert {item["path"] for item in found["matches"]} == {"src/a.txt"}
                 await edits["edit"]("src/a.txt", "source", "edited")
                 assert (root / "src/a.txt").read_bytes() == b"edited\r\n"
@@ -144,16 +144,17 @@ def test_external_same_size_restored_mtime_invalidates_filesystem_cursor(
             )
             tool = tools[tool_name]
             argument = {"ls": "", "glob": "**/*", "grep": "needle"}[tool_name]
+            query_mode = {"regex": False} if tool_name == "grep" else {}
             try:
-                first = await tool(argument, limit=1)
+                first = await tool(argument, limit=1, **query_mode)
                 assert first["nextCursor"]
                 path = root / "first.txt"
                 before = path.stat()
                 path.write_bytes(b"needle new\n")
                 os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
                 with pytest.raises(FilesystemToolError, match="workspace_cursor_invalid"):
-                    await tool(argument, cursor=first["nextCursor"], limit=1)
-                assert await tool(argument, limit=1)
+                    await tool(argument, cursor=first["nextCursor"], limit=1, **query_mode)
+                assert await tool(argument, limit=1, **query_mode)
             finally:
                 await tool.close()
 

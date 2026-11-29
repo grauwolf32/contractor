@@ -53,6 +53,48 @@ def test_factory_exposes_only_selected_tools_and_requires_narrow_workspace(
 
 
 @pytest.mark.parametrize("mode", ["direct", "overlay"])
+def test_grep_requires_explicit_mode_and_reports_applied_semantics(tmp_path: Path, mode: str):
+    from types import SimpleNamespace
+
+    from contractor_runtime.worker.function_tools import ContractorFunctionTool
+
+    async def scenario():
+        session = await workspace(mode, "explicit-search-" + mode)
+        await session.write_text("query.txt", "alpha\nbeta\nalpha|beta\n")
+        state = WorkerState()
+        tools = await create_tools(
+            FilesystemToolsetFactory(), session.reader_view(), state, tmp_path, ["grep"]
+        )
+        grep = tools["grep"]
+        native = ContractorFunctionTool(grep, logical_invocation_id=lambda _: "query-test")
+        declaration = native._get_declaration().parameters_json_schema
+        assert set(declaration["required"]) == {"pattern", "regex"}
+        missing = await native.run_async(
+            args={"pattern": "alpha|beta"},
+            tool_context=SimpleNamespace(invocation_id="sdk"),
+        )
+        assert "error" in missing and "regex" in missing["error"]
+        with pytest.raises(TypeError, match="regex"):
+            await grep("alpha|beta")
+        assert not state.metrics.tool_calls
+        literal = await grep("alpha|beta", regex=False, path="query.txt")
+        assert [m["line"] for m in literal["matches"]] == [3]
+        assert literal["regex"] is False and literal["caseSensitive"] is True
+        first = await grep("alpha|beta", regex=True, path="query.txt", limit=1)
+        assert [m["line"] for m in first["matches"]] == [1]
+        assert first["regex"] is True and first["nextCursor"]
+        with pytest.raises(FilesystemToolError, match="cursor"):
+            await grep("alpha|beta", regex=False, path="query.txt", cursor=first["nextCursor"])
+        rest = await grep("alpha|beta", regex=True, path="query.txt", cursor=first["nextCursor"])
+        assert [m["line"] for m in rest["matches"]] == [2, 3]
+        empty = await grep("missing", regex=False, path="query.txt", case_sensitive=False)
+        assert empty["matches"] == [] and empty["scannedPaths"] > 0
+        assert empty["regex"] is False and empty["caseSensitive"] is False
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["direct", "overlay"])
 def test_read_tools_are_sorted_paginated_and_preserve_newlines(tmp_path: Path, mode: str) -> None:
     async def scenario() -> None:
         session = await workspace(mode, f"read-{mode}")
@@ -107,23 +149,63 @@ def test_read_tools_are_sorted_paginated_and_preserve_newlines(tmp_path: Path, m
         ]
         assert not read["truncated"] and read["nextLine"] is None
 
-        literal = await tools["grep"]("needle", "", "**/*.py", False, True, "", 10)
+        literal = await tools["grep"](
+            pattern="needle",
+            path="",
+            glob="**/*.py",
+            regex=False,
+            case_sensitive=True,
+            cursor="",
+            limit=10,
+        )
         assert [(item["path"], item["line"]) for item in literal["matches"]] == [
             ("root.py", 1),
             ("src/a.py", 2),
         ]
-        regex = await tools["grep"](r"NEE[D]LE", "src", "**/*.py", True, False, "", 10)
+        regex = await tools["grep"](
+            pattern=r"NEE[D]LE",
+            path="src",
+            glob="**/*.py",
+            regex=True,
+            case_sensitive=False,
+            cursor="",
+            limit=10,
+        )
         # Line numbers follow read_file: form feed and U+2028 do not break lines.
         assert [(item["path"], item["line"]) for item in regex["matches"]] == [
             ("src/a.py", 2),
             ("src/nested/b.py", 2),
         ]
         # glob is project-relative even when path narrows the search.
-        scoped = await tools["grep"](r"NEE[D]LE", "src", "src/nested/*.py", True, False, "", 10)
+        scoped = await tools["grep"](
+            pattern=r"NEE[D]LE",
+            path="src",
+            glob="src/nested/*.py",
+            regex=True,
+            case_sensitive=False,
+            cursor="",
+            limit=10,
+        )
         assert [item["path"] for item in scoped["matches"]] == ["src/nested/b.py"]
-        relative = await tools["grep"](r"NEE[D]LE", "src", "nested/*.py", True, False, "", 10)
+        relative = await tools["grep"](
+            pattern=r"NEE[D]LE",
+            path="src",
+            glob="nested/*.py",
+            regex=True,
+            case_sensitive=False,
+            cursor="",
+            limit=10,
+        )
         assert relative["matches"] == []
-        single = await tools["grep"](r"NEE[D]LE", "src/a.py", "src/*.py", True, False, "", 10)
+        single = await tools["grep"](
+            pattern=r"NEE[D]LE",
+            path="src/a.py",
+            glob="src/*.py",
+            regex=True,
+            case_sensitive=False,
+            cursor="",
+            limit=10,
+        )
         assert [item["path"] for item in single["matches"]] == ["src/a.py"]
 
         assert len(state.metrics.tool_calls) >= 8
@@ -212,14 +294,14 @@ def test_invalid_paths_binary_reads_regex_and_visible_output_bounds(tmp_path: Pa
             lambda: tools["ls"]("../escape"),
             lambda: tools["glob"]("../**"),
             lambda: tools["read_file"]("../escape"),
-            lambda: tools["grep"]("x", "../escape"),
+            lambda: tools["grep"](pattern="x", path="../escape", regex=False),
         ):
             with pytest.raises(FilesystemToolError, match="path_invalid"):
                 await operation()
         with pytest.raises(FilesystemToolError, match="binary"):
             await tools["read_file"]("image.bin")
         with pytest.raises(FilesystemToolError, match="search_invalid"):
-            await tools["grep"]("[", regex=True)
+            await tools["grep"](regex=True, pattern="[")
         with pytest.raises(FilesystemToolError, match="limit"):
             await tools["ls"]("", "", 101)
 
@@ -319,7 +401,8 @@ def test_large_file_reads_and_grep_keep_event_loop_responsive(
                 assert result["totalLines"] == text.count("\n") + 1
             for use_regex in (False, True):
                 result = await off_thread(
-                    tools["grep"]("missing", "", "**/*", use_regex), "_scan_grep"
+                    tools["grep"](pattern="missing", path="", glob="**/*", regex=use_regex),
+                    "_scan_grep",
                 )
                 assert result["matches"] == []
         finally:
@@ -436,7 +519,7 @@ def test_cancelled_filesystem_scan_waits_for_owned_thread(
                 patch.setattr(filesystem_module, helper, delayed)
                 call = {
                     "read_file": lambda: tools["read_file"]("big.txt"),
-                    "grep": lambda: tools["grep"]("one"),
+                    "grep": lambda: tools["grep"](pattern="one", regex=False),
                     "ls": lambda: tools["ls"](""),
                     "glob": lambda: tools["glob"]("**/*"),
                 }[name]()
