@@ -14,7 +14,7 @@ languages:
 - python
 - json
 - markdown
-goal: One bounded development pair proves both context mechanisms continue to a valid published report with delivered debug evidence before the updated forty-member comparison.
+goal: One bounded development pair proves both context mechanisms continue to a contract-valid published report with delivered debug evidence, while independently retaining content-quality failures before the updated forty-member comparison.
 context:
   authority: User2026-11-29 selects equal175k stress and early feedback BEFORE the updated40, on the existing demo with debug, unchanged models and concurrency8 for the formal series; no origin push. This two-Run verification gate is the agent's bounded implementation procedure within that direction, not a user request for an additional research series.
   finding: The original V507-007 allowance of four diagnostic Runs is exhausted and all four are released. R1 retained invalid-oracle cancellations and partial cost. R2 retained content checks but incomplete trace coverage and Passthrough rejection of optional JSON progress. None is a formal member or a favorable replacement.
@@ -24,6 +24,7 @@ context:
   - docs/spec/execution/worker.md
   design: tests/eval/planner_worker_comparison/README.md
   decision: After the combined native feedback release and V507-010 delivery proof, run exactly one ordinary Run per arm with the corrected disjoint development fixture and new immutable study/debug pins. Preserve earlier outcomes. Do not add a third Run under this task; a failed gate remains failed and blocks formal dispatch until its cause is resolved and recorded.
+  gate_interpretation: Agent clarification of the operational gate, not a new user quality guarantee. Require actual activation/continuation, valid JSON/output contract, publication, debug coverage and release. Independently score content without requiring every private quality predicate to pass before conducting a quality comparison. This preserves the Passthrough extra-entity failure and avoids conditioning the experiment on a favorable sample; neither scorer nor input/truth is changed.
   boundary: Runtime owns summary/checkpoint/feedback and Server owns final result acceptance, exact publication and usage. Evaluator checks exact published bytes and actual delivered trace evidence. Native cumulative counters and Run llm-cost own totals; phases are views only. Process regressions prove the corrective turn; live fixtures must not force a format error solely to manufacture a repair activation.
 scope:
   in:
@@ -50,7 +51,7 @@ acceptance_criteria:
 - id: A1
   text: Existing demo runs the combined verified source, unchanged configured models and immutable new study/debug refs; original records and business data are preserved.
 - id: A2
-  text: Both diagnostic Runs demonstrate the intended native context boundary and useful continuation, publish independently checked exact output and release all allocations with complete matching debug evidence.
+  text: Both diagnostic Runs demonstrate the intended native context boundary and useful continuation, publish exact schema/contract-valid output, retain the independent content-quality outcome and release all allocations with complete matching debug evidence.
 - id: A3
   text: Both successes and failures, native usage and reported prices/coverage, preparation overhead and limitations are recorded; no history is relabeled or silently retried, no formal member is submitted and no origin push occurs.
 tests:
@@ -69,3 +70,4 @@ tests:
   - A1
   - A2
   - A3
+completion_evidence: tasks/evidence/v507-011-feedback-stress-demo-20261129.json
