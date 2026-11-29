@@ -5,7 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 87a2e6ef1de1b1c355c041585c7f0a8f455025f2
 depends_on:
 - V507-001
 - V500-021
@@ -165,3 +166,11 @@ final_verification_20261130:
   html: R16 appended;1440/760/390 automated QA passed;1440/390 visually reviewed;all prior source snapshots preserved
   stand: All4Runtime idle;16available slots;0allocations and pending releases;both reverse-route processes/listeners healthy;model selection unchanged
   evidence: tasks/evidence/v507-002-report-delivery-20261130.json
+
+local_main_integration_20261130:
+  observed_commit: 87a2e6ef1de1b1c355c041585c7f0a8f455025f2
+  method: Fast-forward in the clean existing main worktree after integrating0183ab0f5 and completing Python/Go/lint/HTML gates
+  primary_checkout: Preserved codex/grep-sitemap-review-fixes at fad9fab98f61463d81b0f2e6f878878c6ab75d09; no user files or index changed
+  origin_push: false
+  live_state: finished/current;40unique Runs selected and released;no additional model calls
+  conclusion: Measured inconclusive due transport outage and missing native scorer pin;full denominator, cost and limitations retained rather than favorable replacements
