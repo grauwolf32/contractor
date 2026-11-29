@@ -579,6 +579,10 @@ exact revisions and media types. It cannot accept or advance Artifact bindings.
 
 **PLN-R72.** An invalid completion call returns a bounded tool
 error so the model may correct it within the remaining budget (FAIL-PLN-4).
+The advertised `finish` schema permits a successful candidate to omit `error`
+or supply `error: null`. The typed tool-argument decoder accepts both forms;
+the private execution envelope's omission rule does not reject this declared
+nullable field. A failed candidate still requires its validated error object.
 
 **PLN-R118.** A Planner verifies inside the current RunScope every exact
 artifact reference of a Worker result it receives and of a Stage candidate it

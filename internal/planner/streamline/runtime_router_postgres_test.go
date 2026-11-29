@@ -93,7 +93,7 @@ func TestPostgresRuntimeRouterDispatchHistoryAndReplay(t *testing.T) {
 		if !strings.Contains(string(data), "history_cursor_invalid") {
 			t.Fatal("checkpoint retained stale cursor", stale)
 		}
-		tool(finishToolName, map[string]any{"outcome": "succeeded", "summary": "Complete", "artifacts": map[string]any{}})
+		tool(finishToolName, map[string]any{"outcome": "succeeded", "summary": "Complete", "artifacts": map[string]any{}, "error": nil})
 		return workerCompletion("0", "Planner completed", nil), nil
 	})
 	var err error
