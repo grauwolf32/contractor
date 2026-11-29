@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-29T14:41:32.288243+00:00",
+  "studyMergeCommit": "c636236a12b41e9bdcd3472bca590354a651c6de",
+  "productionSource": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+  "productionPathsEquivalentToDemo": [
+    "cmd",
+    "internal",
+    "runtime/src",
+    "runtime/pyproject.toml",
+    "runtime/uv.lock",
+    "api",
+    "ui",
+    "configs"
+  ],
+  "mainMerged": true,
+  "primaryCheckout": "Concurrent review branch preserved; main delivered through owned isolated main worktree",
+  "originPush": false,
+  "expectedDevelopment": 2,
+  "bothReleased": true,
+  "heldOut40Registered": false,
+  "heldOut40Submitted": 0,
+  "liveTask": "V507-002 pending V507-003",
+  "noAcceptanceOrPromotionClaim": true,
+  "finalHealth": "4idle,16slots,0allocations; same cloudru2 unit restored after confirmed exit70",
+  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "verification": "11offline regressions, full Go catalog package and make lint passed; task check and HTML1440/760/390 QA passed; environment failures retained separately"
+}
