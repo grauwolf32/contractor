@@ -7696,6 +7696,7 @@
       "zero": [],
       "memberAliases": [
         "/apiVersion",
+        "/checkResultArtifacts",
         "/resultArtifacts",
         "/subtaskId"
       ],
