@@ -185,9 +185,32 @@ current experiment is still running is not permission to start.
    research selections unchanged. Restore only owned temporary debug settings
    after release and record final commit/push/merge status.
 
-The execution consumer and actual native registration/freeze belong to pending
-V507-002 after the prerequisite campaign; preparation does not start a watcher,
+The execution consumer and actual native registration/freeze belong to
+V507-002 after the prerequisite campaign. Preparation does not start a watcher,
 automation, publish a campaign or consume model tokens.
+
+The current consumer uses protocol/scorer v4, study configurations@3 and Worker
+policy@2. `freeze_native.py --folder <new-private-directory> --token-file
+<demo-token-file> --trace-directory <existing-receiver-epoch> --release-file
+<demo/current/manifest.json>` performs metadata writes only. It refuses a busy
+stand and retains preparation intent before registration; the release path must
+follow `current`, so a subsequent deployment cannot silently retain old pins.
+Commit its `safe-freeze.json` locally before `live.py --manifest
+<new-private-directory>/manifest.json`. The safe projection contains release
+identities and a digest of the private operational manifest, not its historical
+business-data inventory.
+
+The consumer persists admission before submission and retains exact collection,
+Result, Assessment and selection intents before each keyed mutation. Resume the
+same manifest/directory after a lost response; never create a replacement
+experiment or change a retained assessment under an existing key. Native member
+usage remains authoritative, including partial measures and unavailable cache.
+After released terminal execution it waits up to30seconds for debug settlement;
+later gaps remain incomplete. A committed checkpoint is identified by canonical
+`operation.kind=context_compaction` and success, independently of exported span
+names. Useful publication additionally requires matching exact builder bytes to
+the materialized Run output. Finalize only after accepted work drains, then wait
+for the native experiment to become finished/current and verify all selections.
 
 ## First actual development gate
 

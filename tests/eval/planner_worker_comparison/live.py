@@ -10,7 +10,7 @@ import urllib.parse
 from pathlib import Path
 
 from fixtures import ROOT, case_bytes, cases, digest, encoded, verify_lock
-from observations import tool_observations
+from observations import activation_observations, attributes, tool_observations
 from scoring import h, score_artifact
 
 sys.path.insert(0, str(ROOT.parent / "context_compaction"))
@@ -24,7 +24,30 @@ def save(path, value):
     temporary.replace(path)
 
 
+def save_immutable(path, value):
+    if path.exists():
+        if h.load(path) != value:
+            raise ValueError("retained immutable evaluator record changed")
+        return
+    save(path, value)
+
+
 def verify_remote(client, manifest, *, initial=False):
+    if (
+        manifest["schemaVersion"] != "planner-worker-live/v4"
+        or manifest["concurrency"] != 8
+        or manifest["expected"] != 40
+    ):
+        raise ValueError("current forty-member protocol required")
+    current_release = h.load(Path(manifest["releaseManifestPath"]))
+    for field in [
+        "source_commit",
+        "runtime_source_commit",
+        "cloud_runtime_revision",
+        "server_binary_sha256",
+    ]:
+        if current_release[field] != manifest["release"][field]:
+            raise ValueError("native demo release changed")
     verify_lock()
     if (
         digest(encoded(json.loads((ROOT / "preparation.lock.json").read_bytes())))
@@ -39,7 +62,7 @@ def verify_remote(client, manifest, *, initial=False):
     ):
         raise ValueError("admission changed")
     if (
-        client.request("GET", "/v1/operations/runtime-labels/facts-ab-debug")
+        client.request("GET", "/v1/operations/runtime-labels/" + manifest["debugLabel"])
         != manifest["debugBinding"]
     ):
         raise ValueError("debug binding changed")
@@ -68,8 +91,14 @@ def verify_remote(client, manifest, *, initial=False):
     return {r["member"]["memberId"]: r for r in rows}
 
 
-def collect(client, manifest, member, row, run, folder):
+def collect(client, manifest, member, row, run, folder, *, persist=True):
     rid = row["execution"]["ref"]["id"]
+    record_path = folder / "members" / (member["memberId"] + ".json")
+    if record_path.exists():
+        retained = h.load(record_path)
+        if retained["run"]["runId"] != rid or retained["member"] != member:
+            raise ValueError("retained collection execution changed")
+        return retained
     spans = []
     trace_gap = None
     try:
@@ -138,7 +167,7 @@ def collect(client, manifest, member, row, run, folder):
         expected_source_sha256=digest(case_bytes(cases()[member["caseId"]]["case"])),
         expected_source_bytes=case_bytes(cases()[member["caseId"]]["case"]),
     )
-    raw, artifact = None, None
+    raw, artifact, oversized = None, None, False
     publications = [
         p
         for p in run["outputPublications"]
@@ -158,19 +187,79 @@ def collect(client, manifest, member, row, run, folder):
             + "?"
             + urllib.parse.urlencode({"revision": ref["revision"]})
         )
-        raw = client.request("GET", path, raw=True)
-        artifact = {
-            "scope": "run",
-            "scopeId": rid,
-            **ref,
-            "mediaType": "application/json",
-            "sizeBytes": len(raw),
-            "sha256": digest(raw),
-        }
+        metadata = client.request("GET", path.replace("?", "/metadata?", 1))
+        if metadata["artifact"] != ref:
+            raise ValueError("exact published output metadata changed")
+        oversized = metadata["size"] > 128 * 1024
+        if not oversized:
+            raw = client.request("GET", path, raw=True)
+            if len(raw) != metadata["size"]:
+                raise ValueError("output metadata/bytes disagree")
+            artifact = {
+                "scope": "run",
+                "scopeId": rid,
+                **ref,
+                "mediaType": metadata["mediaType"],
+                "sizeBytes": len(raw),
+                "sha256": digest(raw),
+            }
     quality = score_artifact(
         member["caseId"], raw, oracle, execution_succeeded=run["state"] == "succeeded"
     )
+    if oversized:
+        quality["checks"]["output_size"] = False
+        quality["status"] = "fail"
     cost = client.request("GET", "/v1/runs/" + rid + "/llm-cost")
+    builder_ref = None
+    writes = []
+    for span in spans:
+        values = attributes(span)
+        if (
+            span["name"] != "contractor.worker.tool"
+            or values.get("tool.name") != "write_text_artifact"
+            or span.get("status", {}).get("code") != "STATUS_CODE_OK"
+        ):
+            continue
+        try:
+            ref = json.loads(values["contractor.output"])["artifact"]
+        except (KeyError, ValueError, TypeError):
+            continue
+        if ref.get("namespace") == "builder" and ref.get("name") == "result":
+            writes.append((int(span["endTimeUnixNano"]), ref))
+    if writes and raw is not None:
+        ref = max(writes, key=lambda value: value[0])[1]
+        path = "/v1/runs/" + rid + "/artifacts/builder/result"
+        query = "?" + urllib.parse.urlencode({"revision": ref["revision"]})
+        metadata = client.request("GET", path + "/metadata" + query)
+        if metadata["artifact"] == ref and metadata["size"] <= 128 * 1024:
+            original = client.request("GET", path + query, raw=True)
+            if digest(original) == digest(raw):
+                builder_ref = ref
+    debug_complete = (
+        trace_gap is None
+        and oracle is not None
+        and any(s["name"] == "contractor.worker.model" for s in spans)
+        and any(s["name"].startswith("contractor.planner.") for s in spans)
+        and (
+            member["variantId"] != "streamline-summary"
+            or any(s["name"] == "contractor.planner.model" for s in spans)
+        )
+        and all(
+            adapter.get("flushSucceeded") is not False
+            and not any(
+                int(value) for value in adapter.get("droppedSpans", {}).values()
+            )
+            for report in worker_reports
+            for adapter in report.get("adapters", [])
+        )
+    )
+    activation = activation_observations(
+        spans,
+        member["variantId"],
+        run["inputs"]["source"],
+        coverage_complete=debug_complete,
+        published_builder_ref=builder_ref,
+    )
     record = {
         "member": member,
         "nativeRow": row,
@@ -183,8 +272,16 @@ def collect(client, manifest, member, row, run, folder):
         "oracle": oracle,
         "quality": quality,
         "artifact": artifact,
+        "activation": activation,
+        "debug": {
+            "complete": debug_complete,
+            "traceGap": trace_gap,
+            "toolCoverage": tool_coverage,
+            "workerReportsComplete": complete,
+        },
     }
-    save(folder / "members" / (member["memberId"] + ".json"), record)
+    if persist:
+        save_immutable(record_path, record)
     return record
 
 
@@ -206,47 +303,92 @@ def publish(client, manifest, record, folder):
             "outputs": {"report": artifact} if artifact else {},
             "evidence": [{"id": "report", "artifact": artifact}] if artifact else [],
             "collection": {
-                "status": "complete" if artifact else "unavailable",
-                "gaps": [] if artifact else ["required_output_missing"],
+                "status": ("complete" if record["debug"]["complete"] else "partial")
+                if artifact
+                else "unavailable",
+                "gaps": (
+                    []
+                    if record["debug"]["complete"]
+                    else ["debug_or_tool_coverage_unavailable"]
+                )
+                if artifact
+                else ["required_output_missing_or_oversized"],
             },
             "previousResultSha256": None,
         }
-        save(intent_path, result)
+        save_immutable(intent_path, result)
     receipt = h.keyed_post(client, prefix + "/results", result, key="pw-result-" + mid)
+    save_immutable(folder / "result-receipts" / (mid + ".json"), receipt)
     check = manifest["check"]
-    assessment = {
-        "schemaVersion": "contractor.eval-assessment-input/v1",
-        "resultSha256": receipt["recordSha256"],
-        "source": {
-            "kind": "external",
-            "producerId": "planner-worker-domain",
-            "recordSha256": digest(encoded(record["quality"])),
-        },
-        "checks": [
-            {
-                "id": check["id"],
-                "evaluator": check["evaluator"],
-                "implementationSha256": check["implementationSha256"],
-                "status": record["quality"]["status"],
-                "reason": "Exact published artifact and native static-task observations; activation independent; missing evidence remains incomplete",
-                "evidenceRefs": ["report"] if artifact else [],
-            }
-        ],
-        "previousAssessmentSha256": None,
-    }
+    assessment_path = folder / "assessment-intents" / (mid + ".json")
+    assessment = (
+        h.load(assessment_path)
+        if assessment_path.exists()
+        else {
+            "schemaVersion": "contractor.eval-assessment-input/v1",
+            "resultSha256": receipt["recordSha256"],
+            "source": {
+                "kind": "external",
+                "producerId": "planner-worker-domain",
+                "recordSha256": digest(encoded(record["quality"])),
+            },
+            "checks": [
+                {
+                    "id": check["id"],
+                    "evaluator": check["evaluator"],
+                    "implementationSha256": check["implementationSha256"],
+                    "status": record["quality"]["status"],
+                    "reason": "Exact published artifact and native static-task observations; activation independent; missing evidence remains incomplete",
+                    "evidenceRefs": ["report"] if artifact else [],
+                }
+            ],
+            "previousAssessmentSha256": None,
+        }
+    )
+    if assessment["resultSha256"] != receipt["recordSha256"]:
+        raise ValueError("retained assessment points to a different result")
+    save_immutable(assessment_path, assessment)
     assessed = h.keyed_post(
         client, prefix + "/assessments", assessment, key="pw-assess-" + mid
     )
+    save_immutable(folder / "assessment-receipts" / (mid + ".json"), assessed)
     if row.get("resultSha256") not in {None, receipt["recordSha256"]} or row.get(
         "assessmentSha256"
     ) not in {None, assessed["recordSha256"]}:
         raise ValueError(
             "unexpected existing selection; preserve it for reconciliation"
         )
-    h.select_records(
-        client, member, receipt["recordSha256"], assessed["recordSha256"], selected=row
-    )
-    save(
+    selection_path = folder / "selection-intents" / (mid + ".json")
+    if (
+        row.get("resultSha256") != receipt["recordSha256"]
+        or row.get("assessmentSha256") != assessed["recordSha256"]
+    ):
+        if selection_path.exists():
+            selection = h.load(selection_path)
+        else:
+            revision = client.request(
+                "GET", "/v1/eval-experiments/" + member["experimentId"]
+            )["revision"]
+            body = {
+                "planSha256": member["planSha256"],
+                "selections": [
+                    {
+                        "memberId": mid,
+                        "resultSha256": receipt["recordSha256"],
+                        "assessmentSha256": assessed["recordSha256"],
+                    }
+                ],
+            }
+            selection = {"revision": revision, "body": body, "key": "pw-select-" + mid}
+            save_immutable(selection_path, selection)
+        h.keyed_post(
+            client,
+            "/v1/eval-experiments/" + member["experimentId"] + "/selections",
+            selection["body"],
+            key=selection["key"],
+            revision=selection["revision"],
+        )
+    save_immutable(
         folder / "selections" / (mid + ".json"),
         {"result": receipt, "assessment": assessed},
     )
@@ -338,8 +480,25 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
             if not executed["deletable"]:
                 continue
             record = collect(
-                client, manifest, admission["member"], row, executed, folder
+                client,
+                manifest,
+                admission["member"],
+                row,
+                executed,
+                folder,
+                persist=False,
             )
+            if record["cost"]["pending"]:
+                continue
+            if "collectionStartedAt" not in admission:
+                admission["collectionStartedAt"] = clock()
+                save(state_path, state)
+            if (
+                not record["debug"]["complete"]
+                and clock() - admission["collectionStartedAt"] < 30
+            ):
+                continue
+            save_immutable(folder / "members" / (mid + ".json"), record)
             publish(client, manifest, record, folder)
             state["settled"][mid] = {
                 "state": executed["state"],

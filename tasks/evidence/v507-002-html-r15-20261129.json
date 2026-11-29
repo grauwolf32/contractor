@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-29T20:30:41.056578+00:00",
+  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "section": "R15",
+  "htmlSHA256": "sha256:57e0357713d5545a01bde70defcea70d412309d3dd3808e42041bbe0f21c92d8",
+  "sourceIndexSHA256": "sha256:4ef2f07766bbf43324b9ab0d9f9a4757fbc81007d86a610b2d0c01f9dda0c80b",
+  "priorSnapshotsPreserved": true,
+  "renderQA": {
+    "status": "passed",
+    "viewports": [
+      {
+        "width": 1440,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 63
+      },
+      {
+        "width": 760,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 63
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 63
+      }
+    ],
+    "screenshots": [
+      "r15-1440.png",
+      "r15-760.png",
+      "r15-390.png"
+    ]
+  },
+  "visualInspection": "1440 and390 screenshots checked; no clipping or layout issues",
+  "formalRegistered": 0,
+  "formalSubmitted": 0,
+  "originPush": false
+}

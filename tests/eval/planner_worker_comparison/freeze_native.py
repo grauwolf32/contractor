@@ -12,7 +12,7 @@ from pathlib import Path
 
 import live
 import playground_evals
-from fixtures import ROOT, cases, digest, encoded, verify_lock
+from fixtures import ROOT, case_bytes, cases, digest, encoded, verify_lock
 from playground_evals.adapters.bindings import CONTRACTOR_REGISTRATION
 from playground_evals.adapters.contractor import ContractorAdapter
 from playground_evals.experiments import freeze_plan, write_bundle
@@ -34,6 +34,9 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         raise ValueError("existing demo required")
     lock = verify_lock()
     scorer = digest(encoded(lock))
+    protocol = json.loads((ROOT / "protocol.json").read_bytes())
+    version = protocol["studyConfigVersion"]
+    debug_label = protocol["debugRuntimeLabel"]
     token = token_file.read_text().strip()
     client = live.h.Client(api, token)
     snapshot = client.request("GET", "/v1/operations/snapshot")
@@ -60,11 +63,23 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             "createdAt": datetime.now(UTC).isoformat(),
             "scorerSha256": scorer,
             "sourceLockSha256": digest(encoded(lock)),
+            "models": models,
+            "scheduler": scheduler,
+            "debugBinding": client.request(
+                "GET", "/v1/operations/runtime-labels/" + debug_label
+            ),
         }
     )
     if intent["scorerSha256"] != scorer:
         raise ValueError("retained preparation source changed")
-    live.save(intent_path, intent)
+    if (
+        intent["models"] != models
+        or intent["scheduler"] != scheduler
+        or intent["debugBinding"]
+        != client.request("GET", "/v1/operations/runtime-labels/" + debug_label)
+    ):
+        raise ValueError("retained preparation model/admission/debug selection changed")
+    live.save_immutable(intent_path, intent)
     package = folder / "authoring"
     if not package.exists():
         from playground_evals import formats
@@ -79,47 +94,56 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     }
     resources = {}
     paths = ["/v1/configurations/llm-gateways/local-litellm/versions/1"]
-    for policy in [
-        "planner-worker-eval-worker",
-        "planner-worker-eval-planner",
-        "summarizer",
-        "compactor",
+    for policy, policy_version in [
+        ("planner-worker-eval-worker", protocol["workerPolicyVersion"]),
+        ("planner-worker-eval-planner", "1"),
+        ("summarizer", "1"),
+        ("compactor", "1"),
     ]:
-        paths.append("/v1/configurations/model-policies/" + policy + "/versions/1")
+        paths.append(
+            "/v1/configurations/model-policies/"
+            + policy
+            + "/versions/"
+            + policy_version
+        )
     for arm in protocol["arms"]:
         name = "planner-worker-eval-" + arm
         paths += [
-            "/v1/workflows/" + name + "/versions/1",
-            "/v1/configurations/agent-templates/" + name + "/versions/1",
-            "/v1/configurations/agent-templates/" + name + "/versions/1/instructions",
+            "/v1/workflows/" + name + "/versions/" + version,
+            "/v1/configurations/agent-templates/" + name + "/versions/" + version,
+            "/v1/configurations/agent-templates/"
+            + name
+            + "/versions/"
+            + version
+            + "/instructions",
         ]
     for path in paths:
         resources[path] = client.request("GET", path)
     for arm in protocol["arms"]:
         if (
-            resources["/v1/workflows/planner-worker-eval-" + arm + "/versions/1"][
-                "stageTimeoutSeconds"
-            ]
+            resources[
+                "/v1/workflows/planner-worker-eval-" + arm + "/versions/" + version
+            ]["stageTimeoutSeconds"]
             != 3600
         ):
             raise ValueError("Workflow Stage pin changed")
     public_source = {
         "system": "security-playground",
         "id": protocol["id"],
-        "revision": "1",
+        "revision": "4",
         "sourceSha256": digest(encoded(lock["cases"])),
     }
     fixtures = cases()
     with ManagedClient(api, token) as managed:
         project = managed.create_evaluation_project(
             name="Planner Worker comparison 20261129",
-            description="Forty frozen ordinary Workflow members; debug; unchanged model; no controlled callbacks or repair",
-            idempotency_key="v507002-main-project-v1",
+            description="Forty frozen ordinary Workflow members; debug; unchanged models; native early metadata feedback",
+            idempotency_key="v507002-main-project-v4",
         )
         pid = project["projectId"]
         native_cases = {}
         for case_id, fixture in fixtures.items():
-            raw = encoded(fixture["case"])
+            raw = case_bytes(fixture["case"])
             ref_path = folder / ("input-" + case_id + ".json")
             if ref_path.exists():
                 ref = live.h.load(ref_path)
@@ -158,13 +182,13 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "planner-worker-comparison-v1",
+                "datasetId": "planner-worker-comparison-v4",
                 "name": "Planner Worker four fixed cases",
                 "source": public_source,
                 "privateChecks": [],
                 "cases": list(native_cases.values()),
             },
-            key="v507002-main-dataset-v1",
+            key="v507002-main-dataset-v4",
         )
         live.save(folder / "dataset.json", dataset)
         frozen = freeze_plan(
@@ -173,7 +197,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             registrations=Registrations(
                 providers={"contractor@1": CONTRACTOR_REGISTRATION},
                 scorers={
-                    "planner-worker-domain@1": ScorerRegistration(
+                    protocol["scorerId"]: ScorerRegistration(
                         scorer,
                         {
                             "type": "object",
@@ -204,7 +228,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             raise ValueError("immutable plan changed")
         check = {
             "id": "artifact-quality",
-            "evaluator": "planner-worker-domain@1",
+            "evaluator": protocol["scorerId"],
             "implementationSha256": scorer,
             "required": True,
         }
@@ -217,8 +241,8 @@ def prepare(api, token_file, folder, trace_directory, release_file):
                 {
                     "id": arm,
                     "kind": "workflow",
-                    "selector": "planner-worker-eval-" + arm + "@1",
-                    "runtimeLabels": ["facts-ab-debug"],
+                    "selector": "planner-worker-eval-" + arm + "@" + version,
+                    "runtimeLabels": [debug_label],
                     "inputMapping": {"source": "source"},
                     "outputMapping": {"report": "result"},
                 }
@@ -232,7 +256,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             "comparison": {
                 "baseline": protocol["arms"][0],
                 "candidate": protocol["arms"][1],
-                "requiredEqual": ["source", "tasks"],
+                "requiredEqual": ["source", "tasks", "scorers"],
                 "allowedDifferences": ["workflow", "instructions", "skill_refs"],
                 "gates": {
                     "minCandidateEndToEndPass": 1,
@@ -257,7 +281,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             client,
             "/v1/projects/" + pid + "/eval-experiments",
             create,
-            key="v507002-main-registration-v1",
+            key="v507002-main-registration-v4",
         )
         live.save(folder / "registration.json", receipt)
     current = client.request("GET", "/v1/eval-experiments/" + receipt["experimentId"])
@@ -271,7 +295,12 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     if len(sdk_files) > 1000 or sum(p.stat().st_size for p in sdk_files) > 16 << 20:
         raise ValueError("SDK closure bound")
     manifest = {
-        "schemaVersion": "planner-worker-live/v1",
+        "schemaVersion": "planner-worker-live/v4",
+        "concurrency": protocol["concurrency"],
+        "expected": protocol["expected"],
+        "debugLabel": debug_label,
+        "contextThresholdTokens": protocol["contextThresholdTokens"],
+        "completionPolicy": protocol["completionPolicy"],
         "api": api,
         "tokenFile": str(token_file),
         "traceDirectory": str(trace_directory),
@@ -284,7 +313,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         "models": models,
         "scheduler": scheduler,
         "debugBinding": client.request(
-            "GET", "/v1/operations/runtime-labels/facts-ab-debug"
+            "GET", "/v1/operations/runtime-labels/" + debug_label
         ),
         "resources": [
             {"path": path, "sha256": digest(encoded(value))}
@@ -292,6 +321,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         ],
         "sdkFiles": {str(p): digest(p.read_bytes()) for p in sdk_files},
         "release": live.h.load(release_file),
+        "releaseManifestPath": str(release_file),
         "memberOrder": plan["execution_order"],
         "memberMs": protocol["memberMs"],
         "wallMs": protocol["wallMs"],
@@ -333,7 +363,19 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         modelSelectionSHA256=digest(encoded(models)),
         debugBindingSHA256=digest(encoded(manifest["debugBinding"])),
         resources=manifest["resources"],
-        release=manifest["release"],
+        release={
+            key: manifest["release"][key]
+            for key in [
+                "source_commit",
+                "runtime_source_commit",
+                "cloud_runtime_revision",
+                "integrated_main_commit",
+                "server_binary_sha256",
+                "schema_version",
+                "ui_version",
+            ]
+        },
+        releaseManifestSHA256=digest(encoded(manifest["release"])),
         privateTruthUploaded=False,
         submissions=0,
         originPush=False,

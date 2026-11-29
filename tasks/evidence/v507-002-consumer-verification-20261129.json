@@ -1,0 +1,81 @@
+{
+  "at": "2026-11-29T20:30:41.056578+00:00",
+  "task": "V507-002",
+  "phase": "consumer_verified_waiting_shared_demo_queue",
+  "nativeFormalRegistrations": 0,
+  "formalSubmitted": 0,
+  "expected": 40,
+  "concurrency": 8,
+  "protocol": "planner-worker-comparison-20261129-v4",
+  "scorer": "planner-worker-domain@4",
+  "checks": {
+    "python": {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:f1bea85b53ca0c0154e240c06089af34d696d6dc2e753f08bc01e08bcee65d49"
+    },
+    "pythonTests": 33,
+    "gates": [
+      {
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./tests/eval/planner_worker_comparison"
+        ],
+        "exitCode": 0,
+        "log": "formal-consumer-go.log",
+        "sha256": "sha256:a550bba5da3f8cb6bc70fbee1f5e4c52086328dabee0e32ad59974b780bb8535"
+      },
+      {
+        "command": [
+          "make",
+          "lint"
+        ],
+        "exitCode": 0,
+        "log": "formal-consumer-lint.log",
+        "sha256": "sha256:c8b0b80bc990cc64348cf6fd432470c821e8e7ec7376e2f8b4a32dc8aab4fb66"
+      }
+    ]
+  },
+  "regressions": [
+    "official Result and Assessment schemas",
+    "same-key replay after committed but lost response",
+    "retained Assessment never silently rescored",
+    "foreign selections preserved",
+    "retained collection reused",
+    "max8 admissions across process restart with no duplicate executions",
+    "40-member denominator on wall timeout/rejection",
+    "joined member cancellation",
+    "bounded late trace settlement",
+    "release drift before transport",
+    "canonical compaction activation and exact builder-output bytes"
+  ],
+  "sharedDemo": {
+    "actualSource": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "lastSnapshotAllocations": 6,
+    "precedence": [
+      "current calibration controls",
+      "queued I1 and M1 reruns",
+      "this40-member comparison"
+    ],
+    "readOnlySnapshot": "pre-formal-current-snapshot.json",
+    "noConcurrentDispatch": true,
+    "doNotRollbackDeployment": true
+  },
+  "limitations": [
+    "33offline tests are not40live outcomes",
+    "new actual deployment must be pinned and production-path diff reviewed before registration",
+    "debug capacity proof is background-delivery, not arbitrary backlog guarantee"
+  ],
+  "originPush": false
+}
