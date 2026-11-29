@@ -312,6 +312,7 @@ execution_policy:
   task_statuses:
     pending: Not yet taken into development.
     in_progress: Taken into development; implementation or verification is ongoing.
+    partial: Partly delivered and reviewed with documented gaps; remaining work is not an active delivery blocker.
     deferred: Explicitly on hold after review; must not be selected until the user reactivates it.
     completed: Finished under completion_rule and implementation_commit_rule.
     archived: Deferred out of the active backlog; retained evidence does not imply completion.
@@ -320,9 +321,14 @@ execution_policy:
     Keep it in_progress while implementation or required verification remains;
     an intermediate commit does not complete the task. Set status to completed
     only after completion_rule is satisfied, and record implementation_commit.
-    Only completed tasks satisfy dependencies; pending and in_progress are
+    Only completed tasks satisfy dependencies; pending, in_progress and partial are
     unfinished. Do not independently take an in_progress
     task already being worked on unless explicitly assigned to continue it.
+    Use partial for accepted partial delivery with recorded progress, remaining
+    gaps and the delivery decision. It does not imply full acceptance and is not
+    automatically selected for further implementation. Remove reviewed non-blocking
+    prerequisites from downstream depends_on explicitly; do not treat every partial
+    task as a completed dependency or waive downstream acceptance criteria.
     Exclude deferred tasks from eligible work even when dependencies are complete.
     They do not satisfy dependencies. Preserve their scope and record the date,
     previous status, reason and reactivation condition in deferral. Dependency
@@ -332,7 +338,7 @@ execution_policy:
     satisfy dependencies. Retain their original scope and evidence together
     with the archive date, previous status and reason in the task file.
   task_location_rule: >-
-    Task files are the index. Open tasks (pending, in_progress, deferred) live
+    Task files are the index. Open tasks (pending, in_progress, partial, deferred) live
     in tasks/; finished tasks (completed, archived) live in tasks/done/. The
     commit that sets a terminal status moves the file with git mv and repoints
     links to it. scripts/check_tasks.py (make lint) enforces location, declared

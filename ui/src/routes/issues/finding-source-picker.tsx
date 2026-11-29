@@ -42,10 +42,13 @@ export function FindingSourcePicker({
     enabled: !!archive,
     retry: false,
   });
+  // Media type belongs to a version; a non-ZIP head can retain ZIP sources.
   const items =
-    (archive ? versions.data?.items : materials.items)?.filter(
-      (item) => item.mediaType === "application/zip",
-    ) ?? [];
+    (archive
+      ? versions.data?.items.filter(
+          (item) => item.mediaType === "application/zip",
+        )
+      : materials.items) ?? [];
   const error = archive ? versions.error : materials.error;
   const pending = archive
     ? versions.isFetching
@@ -57,11 +60,11 @@ export function FindingSourcePicker({
   return (
     <MaterialChooser
       key={archive ? JSON.stringify(archive.artifact) : "archives"}
-      title={archive ? "Choose exact source version" : "Choose source archive"}
+      title={archive ? "Choose exact source version" : "Choose source material"}
       context={
         archive
           ? archive.artifact.name
-          : "Project source archives · deployment mapping remains unverified"
+          : "Choose a Project material, then its exact ZIP source version. Deployment mapping remains unverified."
       }
       items={items}
       scope={{ kind: "project", id: projectId }}
@@ -73,10 +76,10 @@ export function FindingSourcePicker({
           setArchive(item);
         }
       }}
-      attachLabel={archive ? "Use exact source version" : "Choose archive"}
-      listLabel={archive ? "Source versions" : "Source archives"}
+      attachLabel={archive ? "Use exact source version" : "Choose material"}
+      listLabel={archive ? "Source versions" : "Project materials"}
       searchLabel={
-        archive ? "Search loaded versions" : "Search loaded archives"
+        archive ? "Search loaded versions" : "Search loaded materials"
       }
       sourceControl={
         archive ? (
@@ -87,7 +90,7 @@ export function FindingSourcePicker({
               setArchive(undefined);
             }}
           >
-            Back to archives
+            Back to materials
           </Button>
         ) : undefined
       }
@@ -107,7 +110,7 @@ export function FindingSourcePicker({
           />
         ) : materials.hasMore ? (
           <Button pending={pending} onClick={materials.loadMore}>
-            More archives
+            More materials
           </Button>
         ) : null
       }

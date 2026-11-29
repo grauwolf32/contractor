@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-29",
+  "tasks": [
+    "V497-021",
+    "V497-022"
+  ],
+  "initial_merge": "d854ff593f93abd3c7298190a650b4e68c879af6",
+  "verified_revision": "f66647f9c932482827dcd9e4c6c882ce19db04c7",
+  "result": "passed after merge",
+  "commands": [
+    {
+      "command": "make ui-verify",
+      "attempt": 1,
+      "exit_code": 2,
+      "reason": "Typecheck found a mistaken history/sources browser locator; corrected by 83a56bc7346d15d460caa73206e4a6df79fdcab0 and merged before rerun."
+    },
+    {
+      "command": "make ui-verify",
+      "attempt": 2,
+      "exit_code": 0,
+      "files": 234,
+      "passed": 2656,
+      "declared_expected_failures": 1,
+      "static_server_passed": 17,
+      "static_server_skips": 0,
+      "generation_lint_typecheck_build": "passed"
+    },
+    {
+      "command": "make ui-browser-mocked",
+      "exit_code": 0,
+      "passed": 296,
+      "specifications": 38,
+      "skips": 0
+    },
+    {
+      "command": "make lint",
+      "exit_code": 0
+    },
+    {
+      "command": "make test-ui-stack",
+      "exit_code": 0,
+      "passed_test_events": 34,
+      "passed_roots": [
+        "TestBrowserReportRequiresExecutedSelection",
+        "TestUIProcessDatabaseIsolation",
+        "TestManagedEvalAssertionsUseCurrentDomainContract",
+        "TestManagedEvalGatewayUsesCurrentCheckerContract",
+        "TestManagedEvalGatewayHasIndependentHistories",
+        "TestUIStackConfigurationClosure",
+        "TestBrowserGatewayGeneratedModelRoutes",
+        "TestModelGatewayFindsNamedInputAfterParameterBlock",
+        "TestBrowserOperationsStack",
+        "TestBrowserScanWidgetsStack",
+        "TestManagedEvalsNativeStack",
+        "TestManagedEvalsExternalStack",
+        "TestBrowserUIBuildSurvivesSiblingRebuild"
+      ],
+      "skips": [],
+      "failures": [],
+      "passed_packages": [
+        "github.com/grauwolf32/contractor/tests/ui-stack"
+      ]
+    }
+  ],
+  "negative_controls": [
+    {
+      "task": "V497-021",
+      "change": "Temporarily removed refetchOnMount; selected the existing 390px/light browser scenario.",
+      "exit_code": 1,
+      "observed": "After returning to History, expected 1 saved record and received 0."
+    },
+    {
+      "task": "V497-022",
+      "change": "Temporarily restored current-inventory ZIP filtering; selected the existing source launch regression.",
+      "exit_code": 1,
+      "observed": "sources/archive@text-latest cannot be found; one selected test failed, seven unselected cases are not coverage."
+    }
+  ],
+  "negative_control_restoration": "Tracked source/config files restored byte-for-byte before positive browser/stack gates; git diff was empty.",
+  "real_source_scenario": "Public API uploads a ZIP, advances the same binding to JSON, then the browser selects the retained exact ZIP for source validation and continues source retest.",
+  "environment": {
+    "node": "24.20.0",
+    "go": "1.26.10",
+    "postgresql": "17.11",
+    "vitest_workers": 2,
+    "go_parallelism": 2,
+    "heavy_io": "not enabled"
+  },
+  "cleanup": {
+    "databases_before": [
+      "contractor_v497_review",
+      "postgres"
+    ],
+    "databases_after_drop": [
+      "postgres"
+    ],
+    "dropped_database": "contractor_v497_review",
+    "owned_cluster_stopped": true,
+    "owned_directory_removed": true,
+    "demo_untouched": true
+  },
+  "logs_root": "/Users/ruslan/.codex/worktrees/d2e6/contractor/.local/v497-review-acceptance-20261129",
+  "logs": [
+    {
+      "file": "ui-verify.log",
+      "sha256": "fd98f209d43abda63e702917e8fe47dba137ed62dc2dbedbfa2029d0df493639",
+      "bytes": 2457
+    },
+    {
+      "file": "ui-verify-r2.log",
+      "sha256": "e08e6017b4289b2313c75dbaa0001150acbfd0ae718bf2b52fdf3a1e1d8f252c",
+      "bytes": 35443
+    },
+    {
+      "file": "ui-browser-mocked.log",
+      "sha256": "5389676029ce3063f4e48364496ad0a455c0b3079660b2e574def3e7e7fe5194",
+      "bytes": 110729
+    },
+    {
+      "file": "lint.log",
+      "sha256": "cccab8889895efbe8175d84f3474b27f5dcf21859fd2cccbc1f681a6b001fc8c",
+      "bytes": 109316
+    },
+    {
+      "file": "ui-stack.log",
+      "sha256": "90dca1df391e0d09b5593bb25643926b5ca6758cc39b44ca6f36a1d6ca3db968",
+      "bytes": 36506
+    },
+    {
+      "file": "ui-stack-summary.json",
+      "sha256": "469e5f2c6907dcd0fd8b698f9d3354d1d24debc02cef413b5672a0ce006ee7b3",
+      "bytes": 756
+    },
+    {
+      "file": "negative-source-picker.log",
+      "sha256": "9b6555eb3dc047e6aa028a6b86fe9a01afbe8e981c9cd3180de4850ebb1bae7a",
+      "bytes": 13504
+    },
+    {
+      "file": "negative-history-navigation.log",
+      "sha256": "70391a80c38c5e7604e115530473b05ba4c2dd15e55f156e882e0aa228a3798d",
+      "bytes": 78544
+    },
+    {
+      "file": "negative-controls.json",
+      "sha256": "0b6289ee8e54d9f193801a1cb2a2dd213ee9af70597662b08bad052ec4e357cb",
+      "bytes": 227
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "35270e024a53400b7780b481f8111db5b70bfc2de82fbb0ca14b050d36e801b8",
+      "bytes": 267
+    }
+  ],
+  "limitations": [
+    "Deterministic browser/Server/Runtime checks use the existing scripted Gateway; no live-model quality claim or demo deployment.",
+    "The declared expected UI failure and unselected negative-control cases are not passing coverage."
+  ]
+}

@@ -43,6 +43,7 @@ context:
       and multiple HTTP evidence. Audit task orchestration/budgets remain with Audit.
   implementation_investigation_2026_11_28:
     authority: User assigns implementation with compact reuse and real-component checks; AGENTS.md 4.1 requires a separate unforeseen prerequisite.
+    evidence: tasks/evidence/v497-001-boundary-investigation.json
     outcome: V497-006 is completed and merged into main; this task is resumed in_progress on the shared owner.
     scope_split: V497-006 generalizes common acceptance/receipts/retention and strict authority. V497-001 then delivers ordinary public launch, exact source selection, configured target/profile and the source-to-HTTP demonstration.
     code_status: Public launch, exact input preparation and the shipped HTTP caller are being implemented and verified through real components.

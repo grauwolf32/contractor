@@ -1,6 +1,6 @@
 """Validate the task records under tasks/ against tasks/index.yml.
 
-Open tasks (pending, in_progress, deferred) live directly in tasks/; finished
+Open tasks (pending, in_progress, partial, deferred) live directly in tasks/; finished
 tasks (completed, archived) live in tasks/done/. The task files are the
 index: this check keeps them consistent instead of a hand-maintained list.
 Every task names an epic declared in tasks/epics.yml and a kind; a task that
@@ -147,7 +147,7 @@ def render_backlog(records: Iterable[Record], policy: Policy) -> str:
     for record in tasks:
         by_status.setdefault(record.data["status"], []).append(record)
     count = {status: len(items) for status, items in by_status.items()}
-    open_total = sum(count.get(s, 0) for s in ("in_progress", "pending", "deferred"))
+    open_total = sum(count.get(s, 0) for s in ("in_progress", "pending", "partial", "deferred"))
     lines = [
         "# Backlog",
         "",
@@ -157,7 +157,8 @@ def render_backlog(records: Iterable[Record], policy: Policy) -> str:
         "the epics are in [epics.yml](epics.yml).",
         "",
         f"{open_total} open tasks: {count.get('in_progress', 0)} in progress, "
-        f"{count.get('pending', 0)} pending, {count.get('deferred', 0)} deferred. "
+        f"{count.get('pending', 0)} pending, {count.get('partial', 0)} partial, "
+        f"{count.get('deferred', 0)} deferred. "
         f"{count.get('completed', 0) + count.get('archived', 0)} finished: "
         f"{count.get('completed', 0)} completed, {count.get('archived', 0)} archived.",
         "",
@@ -194,6 +195,21 @@ def render_backlog(records: Iterable[Record], policy: Policy) -> str:
             lines.append(
                 f"| {_link(r)} | {d['kind']} | {d['priority']} | "
                 f"{', '.join(waiting) or '—'} | {_cell(d['title'])} |"
+            )
+    if by_status.get("partial"):
+        lines += [
+            "",
+            "## Partial (non-blocking)",
+            "",
+            "Accepted partial delivery; remaining gaps are recorded in each task.",
+            "",
+            "| Task | Epic | Kind | Priority | Title |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+        for r in by_status["partial"]:
+            d = r.data
+            lines.append(
+                f"| {_link(r)} | {d['epic']} | {d['kind']} | {d['priority']} | {_cell(d['title'])} |"
             )
     lines += [
         "",

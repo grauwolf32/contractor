@@ -110,6 +110,16 @@ These are settled decisions. Do not reopen them without the user.
   be classified; delete a known violation once it is fixed.
 - **Model choice in live runs is not yours to change.** Keep the project's
   configured model; if a live run is slow, raise the timeout instead.
+- **Live evals and research use the demo stand.** User decision 2026-11-28:
+  run them on the existing demo deployment; do not start separate Server,
+  Runtime, PostgreSQL or catalog copies for an eval/research campaign. Create
+  task-owned Projects, Evals and immutable config identities on that stand,
+  preserve its business data and configured models, and enable debug traces
+  before live execution. Verify trace delivery before the repeated series.
+  For an OpenRouter model, use 4–8 concurrent Eval members within the stand's
+  admission/capacity limits and freeze the chosen concurrency before dispatch.
+  This does not change the disposable-database rule for deterministic tests
+  or recoverable-backup verification.
 - **Do not touch the user's work.** The primary checkout often holds the
   user's uncommitted files. Never `git add -A`, `git stash`, `git reset --hard`
   or `git clean` there. Stage only the paths you changed.
@@ -379,7 +389,7 @@ re-plan it; come back here only when it proves wrong or too small.
 `execution_policy` at the top of `tasks/index.yml`; read them before you
 create or change a task.
 
-- **Layout.** Open tasks (`pending`, `in_progress`, `deferred`) live in
+- **Layout.** Open tasks (`pending`, `in_progress`, `partial`, `deferred`) live in
   `tasks/`; finished tasks (`completed`, `archived`) live in `tasks/done/`.
   The task files are the index; there is no separate list to maintain.
   `tasks/BACKLOG.md` is generated from them: run `make tasks-backlog` after
@@ -393,8 +403,11 @@ create or change a task.
   and record `implementation_commit` as the full hash of the last commit whose
   primary purpose completed the task. In that same commit, `git mv` the file
   into `tasks/done/` and repoint links to it. Do not pick up another agent's
-  `in_progress` task. `deferred` and `archived` tasks are not eligible and do
-  not satisfy dependencies; reactivating them needs the user.
+  `in_progress` task. `partial` records accepted progress, remaining gaps and
+  the delivery decision; it does not satisfy dependencies or automatically
+  authorize further implementation. Remove reviewed non-blocking prerequisites
+  explicitly from downstream tasks. `deferred` and `archived` tasks are not
+  eligible and do not satisfy dependencies; reactivating them needs the user.
 - **Classification.** Every task sets `epic` (one of the areas in
   `tasks/epics.yml`, the area that owns the change) and `kind`: `feature`
   adds or extends a capability, `defect` corrects behaviour that was wrong,

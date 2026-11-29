@@ -201,11 +201,10 @@ flowchart TD
     CAT --> B[V425-017 report bound]
     API --> B
     E --> CAP[V411-007 HTTP evidence]
-    FIX[V411-019 private fixtures] --> HTTP[V411-015 HTTP demo]
+    FIX[V411-019 private fixtures] --> HTTP[V411-015 HTTP demo: partial]
     CAP --> HTTP
     UI --> EXIT[V64-011 базовый gate]
     B --> EXIT
-    HTTP --> EXIT
 ```
 
 Диаграмма показывает основную цепочку функций и сокращает транзитивные рёбра;
@@ -221,6 +220,10 @@ exploratory E2E в V64-002 появляется раньше полного ба
   invocation-owned HTTP exchanges с обычной приёмкой результатов и evidence.
 - [V411-015](../../tasks/v411-015-http-pentest-workflow-presets.yml) даёт ранний
   обычный HTTP Workflow поверх lean Audit без гипотезы по умолчанию.
+  По решению пользователя от 2026-11-28 задача имеет статус `partial`: упрощённый
+  сценарий работает, но аудит иногда завершается преждевременно. Оставшаяся работа
+  по V411-015 больше не блокирует зависимые задачи и базовый gate; их собственная
+  приёмка сохраняется.
 
 Результат проверки сохраняется как обычный output; отдельный assessment ledger
 не создаётся. Подтверждение гипотезы о баге может дать finding, опровержение —

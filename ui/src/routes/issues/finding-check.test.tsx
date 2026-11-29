@@ -39,6 +39,11 @@ const selectedArchive = {
   current: false,
   artifact: { ...archive.artifact, revision: "archive-selected" },
 };
+const currentMaterial = {
+  ...archive,
+  mediaType: "text/plain",
+  artifact: { ...archive.artifact, revision: "text-latest" },
+};
 
 function sourceRoutes(): Routes {
   return {
@@ -54,7 +59,7 @@ function sourceRoutes(): Routes {
     "GET /v1/projects/{projectId}/artifacts": ({ url }) =>
       json(
         url.searchParams.has("cursor")
-          ? page([archive])
+          ? page([currentMaterial])
           : page([], "next-materials"),
       ),
     "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}/versions": ({
@@ -63,7 +68,7 @@ function sourceRoutes(): Routes {
       json(
         url.searchParams.has("cursor")
           ? page([selectedArchive])
-          : page([], "next-version"),
+          : page([currentMaterial], "next-version"),
       ),
     "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}/archive": () =>
       failure(404),
@@ -75,20 +80,24 @@ async function chooseSourceVersion(view: ReturnType<typeof setup>) {
     screen.getByRole("button", { name: "Choose source version" }),
   );
   let chooser = within(
-    screen.getByRole("dialog", { name: "Choose source archive" }),
+    screen.getByRole("dialog", { name: "Choose source material" }),
   );
   await view.user.click(
     await chooser.findByRole("button", {
-      name: "sources/archive@archive-latest",
+      name: "sources/archive@text-latest",
     }),
   );
   await view.user.click(
-    chooser.getByRole("button", { name: "Choose archive" }),
+    chooser.getByRole("button", { name: "Choose material" }),
   );
   chooser = within(
     screen.getByRole("dialog", { name: "Choose exact source version" }),
   );
-  await view.user.click(await chooser.findByRole("button", { name: "Next" }));
+  const next = await chooser.findByRole("button", { name: "Next" });
+  expect(
+    chooser.queryByRole("button", { name: "sources/archive@text-latest" }),
+  ).not.toBeInTheDocument();
+  await view.user.click(next);
   await view.user.click(
     await chooser.findByRole("button", {
       name: "sources/archive@archive-selected",

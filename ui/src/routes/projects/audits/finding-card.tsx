@@ -41,6 +41,8 @@ function SourceHistory({
   const records = useInfiniteQuery({
     queryKey: key,
     staleTime: Infinity,
+    // Checks can finish while this history view is unmounted.
+    refetchOnMount: "always",
     refetchOnWindowFocus: false,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) =>
