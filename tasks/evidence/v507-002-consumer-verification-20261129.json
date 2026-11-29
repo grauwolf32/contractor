@@ -1,7 +1,7 @@
 {
   "at": "2026-11-29T20:30:41.056578+00:00",
   "task": "V507-002",
-  "phase": "v5consumer_all_checks_passed_ready_actual_native_freeze",
+  "phase": "corrected_native_capability_consumer36checks_passed",
   "nativeFormalRegistrations": 0,
   "formalSubmitted": 0,
   "expected": 40,
@@ -21,9 +21,9 @@
         "test_*.py"
       ],
       "exitCode": 0,
-      "logSHA256": "sha256:2cdddd27476293b4ed7ae87004e479404823e5d11806463222b800e00ce303c5"
+      "logSHA256": "sha256:4fbff670dce2b1de36633b742f87a86949f79b7fe7bfdc02f7ba0d390ebcceaf"
     },
-    "pythonTests": 35,
+    "pythonTests": 36,
     "gates": [
       {
         "command": [
@@ -34,7 +34,7 @@
         ],
         "exitCode": 0,
         "log": "formal-consumer-go.log",
-        "sha256": "sha256:ea8e629122debd151789bcf296c724dd906c1ca93ade1da676385db29db703a9"
+        "sha256": "sha256:10b2895498d979a2a6cc98b9cdbd85bf42cb6aaa4f9bd0597f0bfa3812d26731"
       },
       {
         "command": [
@@ -43,7 +43,7 @@
         ],
         "exitCode": 0,
         "log": "formal-consumer-lint.log",
-        "sha256": "sha256:35903f59409d387e7e2eadf38f503e498eee20f84f04059d00de8124d2e8fc4a"
+        "sha256": "sha256:2e9157ee73f0f565710afecc57571c0d9c9f5c2be40e4309bcda6ac7fa2d7434"
       }
     ]
   },
@@ -61,7 +61,8 @@
     "canonical compaction activation and exact builder-output bytes",
     "real CLI prepares existing OpenAPI validator before any paid admission and closes temporary binary",
     "Stand admission7 rejects;8 and12 preserve settings and allowchosenEvalparallelism8;GET-only before preparationintent",
-    "Currentv5protocol12 matches portable and native budgets;capacity11rejects/12and16accept;restart retains exactly40/no duplicate execution;peakadmissions12;deadline12cancelled/28unsubmitted"
+    "Currentv5protocol12 matches portable and native budgets;capacity11rejects/12and16accept;restart retains exactly40/no duplicate execution;peakadmissions12;deadline12cancelled/28unsubmitted",
+    "All4actual native dataset recipe cases useoutput.artifact@1 and preserve report role;portable capability remainsoutput.report@1"
   ],
   "sharedDemo": {
     "actualSource": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
@@ -87,12 +88,12 @@
     "debug capacity proof is background-delivery, not arbitrary backlog guarantee"
   ],
   "originPush": false,
-  "lastVerifiedAt": "2026-11-29T21:29:58.936359+00:00",
+  "lastVerifiedAt": "2026-11-29T21:41:21.451426+00:00",
   "integratedMain": "ed33a209c",
   "mergeCommit": "74dbb84cd",
   "offlineAuthoring": {
     "expected": 40,
-    "sourceLockSha256": "sha256:f9becd5173e7ecfd82df870704900404dd12edd0cd3f6fbb7329e6a5c654ee8b",
+    "sourceLockSha256": "sha256:46befcda51ab429044955bdb2ff8ce99fd80aa7c3bf79e3cb047145149bd7adc",
     "executable": false,
     "providerWrites": 0,
     "modelCalls": 0
@@ -174,5 +175,32 @@
     "logSHA256": "sha256:9e0800081070b44a9e96068ba128a9efaa54d5d4a688c109d59eaa75500f9bb0",
     "laterFullPythonExit": 0,
     "nativeCalls": 0
+  },
+  "nativeRejectedRegistration": {
+    "metadataOnly": true,
+    "error": {
+      "at": "2026-11-29T21:30:33.408077+00:00",
+      "status": 409,
+      "error": {
+        "code": "eval_not_ready",
+        "message": "The experiment is not ready.",
+        "retryable": false,
+        "requestId": "request_5227ad36d396405406287bde961cddb6",
+        "details": {
+          "kind": "eval",
+          "recovery": "edit_draft"
+        }
+      },
+      "requestSHA256": "sha256:f7a15b00ba08ec3514c29ce8a4644c2ae0bd32e49b42f4d8bbb438eb2ea1c37d",
+      "modelCalls": 0
+    },
+    "datasetRevision": "revision-59d1e73779681316cbed0fb6c5de346c",
+    "reason": "Portable output.report@1 copied into native requires instead of generic output.artifact@1",
+    "requestSHA256": "sha256:b9a4dbda0c7a94f882c300629f8a9e9427386e4bdaff1a9c959ca35af41cefd7",
+    "experimentsCreated": 0,
+    "modelCalls": 0,
+    "oldMutationKeysNotReusedForChangedBodies": true,
+    "correctedRegistrationKey": "v507002-main-registration-v5-artifact-capability",
+    "correctedDatasetKey": "v507002-main-dataset-v5-artifact-capability"
   }
 }

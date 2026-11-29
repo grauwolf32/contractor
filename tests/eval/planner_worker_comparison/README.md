@@ -207,6 +207,13 @@ uses it throughout collection, and removes its temporary executable on exit.
 A validator preparation failure therefore submits no paid member; restarting
 the same consumer rebuilds the same pinned deterministic source.
 
+Portable `output.report@1` names a provider output capability. The native recipe
+uses `output.artifact@1`, keeps the `report` role, and maps that role to the
+Workflow's `result`. These are distinct contracts. The initial metadata-only
+registration was rejected before experiment creation because its native recipe
+incorrectly copied the portable capability. Retain that dataset revision and
+request; the corrected revision and registration use new mutation keys.
+
 The consumer persists admission before submission and retains exact collection,
 Result, Assessment and selection intents before each keyed mutation. Resume the
 same manifest/directory after a lost response; never create a replacement

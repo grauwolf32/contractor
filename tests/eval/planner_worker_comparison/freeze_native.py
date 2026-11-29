@@ -173,7 +173,9 @@ def prepare(api, token_file, folder, trace_directory, release_file):
                         "sizeBytes": len(raw),
                     }
                 },
-                "requires": ["output.report@1"],
+                # Native execution capabilities describe artifact access;
+                # `report` remains the portable output role mapped below.
+                "requires": ["output.artifact@1"],
                 "outputs": {
                     "report": {"required": True, "mediaTypes": ["application/json"]}
                 },
@@ -188,7 +190,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
                 "privateChecks": [],
                 "cases": list(native_cases.values()),
             },
-            key="v507002-main-dataset-v5",
+            key="v507002-main-dataset-v5-artifact-capability",
         )
         live.save(folder / "dataset.json", dataset)
         frozen = freeze_plan(
@@ -281,7 +283,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             client,
             "/v1/projects/" + pid + "/eval-experiments",
             create,
-            key="v507002-main-registration-v5",
+            key="v507002-main-registration-v5-artifact-capability",
         )
         live.save(folder / "registration.json", receipt)
     current = client.request("GET", "/v1/eval-experiments/" + receipt["experimentId"])

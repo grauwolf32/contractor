@@ -189,6 +189,79 @@ class LiveTests(unittest.TestCase):
                     json.loads((ROOT / "protocol.json").read_text())["concurrency"], 12
                 )
 
+    def test_native_registration_uses_artifact_capability_and_keeps_report_role(self):
+        import freeze_native
+        from fixtures import digest, encoded
+
+        class DatasetReached(Exception):
+            pass
+
+        class Client:
+            def request(self, method, path):
+                if method != "GET":
+                    raise AssertionError("unexpected API mutation")
+                if path.endswith("/snapshot"):
+                    return {
+                        "allocations": [],
+                        "runtimeAgents": [{"availableSlots": 4}] * 4,
+                    }
+                if path.endswith("/scheduler"):
+                    return {"maxConcurrentRuns": 12}
+                if path.endswith("/control"):
+                    return {"paused": False}
+                if "/workflows/" in path:
+                    return {"stageTimeoutSeconds": 3600}
+                return {}
+
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            token = folder / "token"
+            token.write_text("test-token")
+            package = folder / "authoring"
+            package.mkdir()
+            lock = {"cases": {}}
+            live.save(
+                package / "prepared.json",
+                {
+                    "sourceLockSha256": digest(encoded(lock)),
+                    "resourceDigests": {},
+                },
+            )
+
+            def dataset(_project, body, **_kwargs):
+                self.assertEqual(len(body["cases"]), 4)
+                for case in body["cases"]:
+                    self.assertEqual(case["requires"], ["output.artifact@1"])
+                    self.assertEqual(
+                        case["outputs"]["report"],
+                        {
+                            "required": True,
+                            "mediaTypes": ["application/json"],
+                        },
+                    )
+                raise DatasetReached
+
+            with (
+                patch("freeze_native.verify_lock", return_value=lock),
+                patch("live.h.Client", return_value=Client()),
+                patch("freeze_native.ManagedClient") as managed,
+            ):
+                native = managed.return_value.__enter__.return_value
+                native.create_evaluation_project.return_value = {
+                    "projectId": "project-test"
+                }
+                native.put_exact_project_artifact.return_value = {
+                    "namespace": "planner-worker",
+                    "name": "source",
+                    "revision": "r1",
+                }
+                native.import_dataset.side_effect = dataset
+                with self.assertRaises(DatasetReached):
+                    freeze_native.prepare(
+                        "http://127.0.0.1:8080", token, folder, folder, folder
+                    )
+                self.assertEqual(native.put_exact_project_artifact.call_count, 4)
+
     def test_cli_prepares_real_domain_validator_before_dispatch_and_closes_it(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
