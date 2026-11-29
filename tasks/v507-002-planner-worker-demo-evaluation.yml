@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V507-001, V500-021, V507-004, V507-005, V507-006]
 languages: [python, json, yaml, markdown]
 goal: Measure which ordinary composition more reliably publishes a correct result and its full observed cost on a fixed40-member denominator.

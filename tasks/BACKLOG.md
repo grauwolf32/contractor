@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-66 open tasks: 10 in progress, 42 pending, 1 partial, 13 deferred. 1845 finished: 1825 completed, 20 archived.
+66 open tasks: 11 in progress, 41 pending, 1 partial, 13 deferred. 1845 finished: 1825 completed, 20 archived.
 
 ## In progress
 
@@ -20,6 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
+| [V507-002](v507-002-planner-worker-demo-evaluation.yml) | evals | chore | P2 | Evaluate Streamline summaries versus Passthrough compaction after current research |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 
 ## Pending
@@ -85,7 +86,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
-| [V507-002](v507-002-planner-worker-demo-evaluation.yml) | chore | P2 | — | Evaluate Streamline summaries versus Passthrough compaction after current research |
 
 ### Podman sandbox (`sandbox`)
 
