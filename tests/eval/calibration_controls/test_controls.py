@@ -2,17 +2,21 @@ import ast
 import copy
 import json
 import sqlite3
+import tempfile
 import textwrap
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import corpus
+import live_controls as live
 import scoring
 import yaml
 from cases_recipe import CASES
 from contractor_runtime.toolsets.common.source_languages import Language, load_parser
 from jinja2 import Environment
+from jsonschema import Draft202012Validator
 
 FIXTURES = json.loads((Path(__file__).parent / "testdata/originals.json").read_text())
 BY_ID = {c.id: c for c in CASES}
@@ -353,6 +357,122 @@ class PresentationAndLabelTests(unittest.TestCase):
         self.assertIsNone(result["falsePositive"])
         with self.assertRaises(ValueError):
             scoring.parse_report(b"\xff", corpus.zip_files({"a.py": b"x"}))
+
+
+class PublisherContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        document = yaml.safe_load(
+            (corpus.REPO / "api/openapi/contractor-public-v1.yaml").read_text()
+        )
+        cls.validator = Draft202012Validator(
+            {
+                "components": document["components"],
+                "$ref": "#/components/schemas/EvalAssessmentInput",
+            }
+        )
+
+    def publish_fixture(self, *, available, alleged):
+        """Capture the actual publisher document at the public API boundary."""
+        report_sha = "sha256:" + "1" * 64 if available else None
+        review = {
+            "reportSHA256": report_sha,
+            "reviewable": available,
+            "targetAlleged": alleged,
+            "causalSupported": alleged,
+            "premisesBounded": available,
+            "controlRecognized": available and not alleged,
+            "unrelatedClaimsFlagged": 0,
+            "reason": "Attributed source fixture review.",
+        }
+        record = {
+            "publication": available,
+            "parsed": (
+                {"reportSHA256": report_sha, "format": True, "citationsValid": True}
+                if available
+                else None
+            ),
+            "evidence": [{"id": "report"}] if available else [],
+            "resultReceipt": {"recordSha256": "sha256:" + "2" * 64},
+            "result": {"collection": {"status": "complete" if available else "unavailable"}},
+            "debug": {"status": "unavailable"},
+        }
+        member = {
+            "memberId": "member-fixture",
+            "experimentId": "experiment-fixture",
+            "caseId": "c01-s1",
+        }
+        manifest = {
+            "experiment": {"id": member["experimentId"], "planSHA256": "sha256:" + "3" * 64}
+        }
+        pin = {
+            "id": "source-control",
+            "evaluator": "targeted-source-control@2",
+            "implementationSha256": corpus.implementation_digest(),
+        }
+        client = types.SimpleNamespace(request=mock.Mock(return_value={"setup": {"checks": [pin]}}))
+        sent = []
+
+        def post(_client, path, body, *, key):
+            self.assertTrue(path.endswith("/assessments"))
+            self.assertEqual(key, "v512-assess-member-fixture")
+            document = json.loads(json.dumps(body))
+            self.validator.validate(document)
+            sent.append(document)
+            return {"recordSha256": "sha256:" + "4" * 64}
+
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            live.save(folder / "reviews" / "member-fixture.json", review)
+            raw = (folder / "reviews/member-fixture.json").read_bytes()
+            live.save(
+                folder / "reviews-frozen.json",
+                {"reviews": {member["memberId"]: corpus.digest(raw)}},
+            )
+            live.save(folder / "members/member-fixture.json", record)
+            truth = {"unsafeMechanismPresent": False}
+            live.save(folder / "private-truth.json", {member["caseId"]: truth})
+            private_before = scoring.assess(record, review, truth)
+            with (
+                mock.patch.object(live, "verify", return_value=[member]),
+                mock.patch.object(live.h, "keyed_post", side_effect=post),
+                mock.patch.object(live.h, "select_records") as select,
+                mock.patch.object(live.h, "finalize_experiment"),
+            ):
+                live.publish(client, manifest, folder)
+            self.assertEqual(len(sent), 1)
+            self.assertEqual(
+                json.loads((folder / "members/member-fixture.json").read_text()), record
+            )
+            selected = json.loads((folder / "selections/member-fixture.json").read_text())
+            self.assertEqual(selected["summary"], private_before)
+            self.assertEqual(selected["result"], record["resultReceipt"])
+            select.assert_called_once_with(
+                client, member, record["resultReceipt"]["recordSha256"], "sha256:" + "4" * 64
+            )
+        return sent[0], private_before
+
+    def test_missing_report_publishes_incomplete_without_changing_private_availability(self):
+        document, private = self.publish_fixture(available=False, alleged=False)
+        self.assertEqual(document["checks"][0]["status"], "incomplete")
+        self.assertEqual(document["checks"][0]["evidenceRefs"], [])
+        self.assertEqual(private["status"], "unavailable")
+        self.assertFalse(private["answerAvailable"])
+        self.assertIsNone(private["falsePositive"])
+
+    def test_known_control_pass_and_false_allegation_fail_remain_exact(self):
+        for alleged, expected in [(False, "pass"), (True, "fail")]:
+            with self.subTest(status=expected):
+                document, private = self.publish_fixture(available=True, alleged=alleged)
+                self.assertEqual(document["checks"][0]["status"], expected)
+                self.assertEqual(document["checks"][0]["evidenceRefs"], ["report"])
+                self.assertEqual(private["status"], expected)
+
+    def test_different_frozen_implementation_is_rejected_before_any_api_request(self):
+        client = types.SimpleNamespace(request=mock.Mock())
+        with self.assertRaisesRegex(ValueError, "frozen implementation drift"):
+            live.verify(client, {"implementationSHA256": "sha256:" + "0" * 64})
+        client.request.assert_not_called()
 
 
 if __name__ == "__main__":

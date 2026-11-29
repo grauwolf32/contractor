@@ -6,7 +6,7 @@ epic: evals
 kind: defect
 introduced_by: V512-001
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V512-001]
 languages: [python, yaml, markdown, json]
 goal: A missing source-review report remains unknown and publishes an incomplete assessment using the existing public contract instead of being rejected with422.
@@ -17,6 +17,8 @@ context:
   finding: tests/eval/calibration_controls/scoring.py:99 deliberately names the private unavailable judgment;live_controls.py:180 copies that value into EvalCheckResult.status,whose contract permits incomplete rather than unavailable. The current96-run campaign produced4missing reports;the frozen@1publisher receives422for their check,while92available reports publish normally.
   siblings: Collection.status and private/debug availability legitimately use unavailable;leave them unchanged. Known pass/fail statuses must stay exact. The public schema and Server validation are already correct;this task changes only the publisher projection and its fixture-backed contract tests.
   boundary: Preserve the existing campaign's frozen implementation,labels and selections. Its4unavailable Results are selected without an assessment and remain nativeunscored,with all96attributed reviews retained. Fix forward under a new evaluator revision/digest;do not rewrite or recollect the old campaign,swap its pins,create compatibility dispatch or spend new model calls.
+  results: The actual publisher-to-OpenAPI regression fails against@1with one invalid-enum error and passes after the projection fix;15calibration,5shared and16trace tests pass. Future evaluator@2uses new idempotency namespacev512-r2and implementation SHA25681b060ed7876d6706bd3c60ad083ee227e879ac473b0d5839019fd94741b9916;not published. Read-only native check proves all96member rows and original setup exact,still92assessments/4result-only,inconclusive. No new model calls,production changes,main merge or origin push.
+  evidence: docs/research/evidence/calibration-negative-controls/publisher-forward-fix.json
 scope:
   in:
     - Project the private unavailable judgment to public incomplete at the assessment boundary;preserve collection/debug availability and positive/negative labels.

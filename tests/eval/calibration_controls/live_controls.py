@@ -177,7 +177,9 @@ def publish(client, manifest, folder):
                     "id": pin["id"],
                     "evaluator": pin["evaluator"],
                     "implementationSha256": pin["implementationSha256"],
-                    "status": result["status"],
+                    "status": "incomplete"
+                    if result["status"] == "unavailable"
+                    else result["status"],
                     "reason": (
                         "Target-specific source adjudication;presentation separate;partial ma"
                         "sking;same curator,not independent human or exploit validation"

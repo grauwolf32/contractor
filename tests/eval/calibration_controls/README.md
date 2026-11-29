@@ -60,6 +60,21 @@ non-use of a tool from absent spans. Source artifact quality is primary; tool
 activation claims require Run-scoped delivery evidence. Root usage/cost is
 counted once, cache/unknown counters shown explicitly. Old selections are intact.
 
+The completed 96-run study used `targeted-source-control@1` and exact code at
+1513c240f850ea0643586903c44294c4dad7c713. Its 92 native assessments and 4 result-only
+selections remain immutable; the latter remain unscored after the original
+publisher's 422. Replay that revision to reproduce its scoring and publication.
+
+New preparations use `targeted-source-control@2` with a new implementation digest
+and the `v512-r2` idempotency-key namespace; the old registration receipt is not reused.
+Only the public assessment projection changes: private unknown judgment
+`unavailable` becomes check status `incomplete` under the existing OpenAPI
+contract. Private availability,collection/debug statuses and known pass/fail
+labels are unchanged. The old campaign is not recollected or reselected. An
+implementation-pin mismatch still fails before any API request. Contract tests
+capture the actual publisher document and validate the owning public schema;
+they issue no live requests or model calls.
+
 Checks:
 
 ```sh

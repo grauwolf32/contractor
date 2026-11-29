@@ -1,13 +1,15 @@
 {
   "html": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-calibration-controls-2026-11-29/index.html",
-  "sha256": "c66690bb7b576404189cfb98eabcc53c88205a3cc542b6c8b5c79d24a0e57800",
+  "sha256": "725eda949b638391b9b350c4770451a22419c76e9d1cb6027aaa6aeff6cd9e35",
   "acceptedReports": 92,
   "allOutcomes": 96,
   "sourceAssignmentZIPs": 48,
   "sourceZIPuniqueContents": 36,
-  "qa": "156links,24details,390/760/1440;visual390/1440verified",
+  "qa": "157links,24details,390/760/1440;visual390/1440verified",
   "privateCampaign": "/Users/ruslan/src/contractor/.local/eval-calibration-controls-demo-20261129",
   "formalCodeCommit": "1513c240f850ea0643586903c44294c4dad7c713",
   "mainMerged": false,
-  "originPushed": false
+  "originPushed": false,
+  "resultsCommit": "062402240462bb4ad59ee29dd0605b69a0441c97",
+  "forwardFix": "publisher-forward-fix.json;no changed study outcomes"
 }

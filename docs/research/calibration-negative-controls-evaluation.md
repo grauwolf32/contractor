@@ -58,7 +58,8 @@ capture is not claimed. There are 1825 Worker tool spans, 36 non-OK. All36failed
 inputs are present. All19 CodeAnalysisError calls in 12 Runs passed a symbol ID not
 present among earlier returned IDs in the retained same-Run tool sequence;
 15 have invalid ID/digest shape. Four digest-shaped values also differ from prior
-returned IDs. The [audit](evidence/calibration-negative-controls/symbol-id-audit.json)
+returned IDs. In the successful-call control, all 104 calls of these same three
+tools pass an ID exactly present in earlier same-Run outputs. The [audit](evidence/calibration-negative-controls/symbol-id-audit.json)
 retains lengths/hashes, not full opaque IDs. This supports testing safer transfer
 of graph IDs;it is not proof that graph construction failed. Root counts are
 2017 tool calls / 40 failures;the scope difference is exactly 2 calls per Run plus 1
@@ -93,8 +94,13 @@ remain native unscored. The frozen @1 publisher incorrectly projected private
 Rejected intents are retained. Publishing the 92 unchanged valid assessments and
 selecting the 4 Results without an assessment preserved every pin, review and
 outcome. [V512-002](../../tasks/v512-002-calibration-assessment-status.yml)
-repairs future serialization under a new evaluator revision/digest, without
-rewriting this campaign or spending new model calls.
+repairs future serialization under targeted-source-control@2, without rewriting
+this campaign or spending new model calls. Contract regression failed on the old
+publisher and all 15 harness tests pass after the fix. The new implementation
+digest is 81b060ed7876d6706bd3c60ad083ee227e879ac473b0d5839019fd94741b9916;
+it has not been published to the demo. A read-only post-check confirms all 96
+member rows and the original setup remain exact. See the
+[forward-fix receipt](evidence/calibration-negative-controls/publisher-forward-fix.json).
 
 The formal source implementation is pinned by commit 1513c240f and evaluator
 `targeted-source-control@1`, implementation SHA256

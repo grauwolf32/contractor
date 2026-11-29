@@ -301,5 +301,14 @@
       "closestPreviousIdLength": 251,
       "similarity": 0.7009
     }
-  ]
+  ],
+  "successfulCallControl": {
+    "scope": "Post-hoc successful graph-call control for exact ID comparison/capture,using same retained Run sequence as failure audit",
+    "counts": {
+      "successWithSymbolId": 104,
+      "successExactEarlierReturnedId": 104,
+      "successUnmatched": 0
+    },
+    "newModelCalls": 0
+  }
 }
