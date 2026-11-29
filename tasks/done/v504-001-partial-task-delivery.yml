@@ -5,7 +5,8 @@ milestone: hub-audit-defects-2026-10
 epic: quality
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 676fad240028e7fbfbaa1badf05b771124984908
 depends_on: []
 languages: [python, yaml, markdown]
 goal: >-

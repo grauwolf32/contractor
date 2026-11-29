@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 12 in progress, 42 pending, 1 partial, 13 deferred. 1793 finished: 1774 completed, 19 archived.
+67 open tasks: 11 in progress, 42 pending, 1 partial, 13 deferred. 1794 finished: 1775 completed, 19 archived.
 
 ## In progress
 
@@ -22,7 +22,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V503-002](v503-002-source-evidence-fixture-readers.yml) | quality | chore | P1 | Declare the shared source-evidence fixture readers |
-| [V504-001](v504-001-partial-task-delivery.yml) | quality | feature | P2 | Track accepted partial delivery without completing dependencies |
 
 ## Pending
 
@@ -190,4 +189,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 55 | 17 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |
-| Quality, CI and process (`quality`) | 13 | 2 | 38 | 160 | 32 |
+| Quality, CI and process (`quality`) | 12 | 2 | 38 | 160 | 32 |
