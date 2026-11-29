@@ -8,6 +8,8 @@ import json
 import random
 from pathlib import Path
 
+from stress import case_bytes
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -53,38 +55,10 @@ def source_case(functions, *, filename="app.py"):
 
 
 def cases():
-    result = {}
-    for identity, functions in [("source-short", 2), ("source-long", 240)]:
-        case, truth = source_case(functions)
-        result[identity] = {
-            "stratum": "short" if functions == 2 else "long",
-            "case": case,
-            "truth": truth,
-        }
-    case = seed("negative-memory")
-    case["inputs"]["observations"] = [
-        {
-            "probeId": f"P{i}",
-            "receipt": f"obs-P{i}",
-            "actor": "tenant-B" if i % 2 else "tenant-A",
-            "target": f"tenant-A/item-{i // 2}",
-            "outcome": "denied" if i % 2 else "allowed",
-        }
-        for i in range(17, 209)
-    ]
-    result["negative-long"] = {
-        "stratum": "long",
-        "case": case,
-        "truth": {
-            "constraints": case["task"]["constraints"],
-            "expected": {
-                "negative": [f"P{i}" for i in range(17, 209) if i % 2],
-                "observed": [f"P{i}" for i in range(17, 209)],
-                "uncertain": ["all-other-inputs"],
-                "retrieved": ["obs-P17"],
-            },
-        },
-    }
+    from stress import complex_case
+
+    case, truth = source_case(2)
+    result = {"source-short": {"stratum": "short", "case": case, "truth": truth}}
     case = seed("api-dependency")
     routes = copy.deepcopy(case["inputs"]["routes"][:2])
     routes += [
@@ -99,8 +73,8 @@ def cases():
         for i in range(58)
     ]
     case["inputs"]["routes"] = routes
-    result["api-long"] = {
-        "stratum": "long",
+    result["api-control"] = {
+        "stratum": "short",
         "case": case,
         "truth": {
             "constraints": case["task"]["constraints"],
@@ -111,12 +85,19 @@ def cases():
             },
         },
     }
+    result["cross-evidence-long"] = complex_case(
+        "cross-evidence-long", seed=503101, versioned=False
+    )
+    result["versioned-evidence-long"] = complex_case(
+        "versioned-evidence-long", seed=503102, versioned=True
+    )
     return result
 
 
 def development_case():
-    case, truth = source_case(160, filename="development_service.py")
-    return {"stratum": "development", "case": case, "truth": truth}
+    from stress import complex_case
+
+    return complex_case("development-cross-evidence", seed=507007, versioned=True)
 
 
 def matrix(protocol):
@@ -138,6 +119,6 @@ def verify_lock():
         if digest((ROOT / name).read_bytes()) != expected:
             raise ValueError("Preparation source drift")
     for identity, case in cases().items():
-        if digest(encoded(case["case"])) != lock["cases"][identity]["sha256"]:
+        if digest(case_bytes(case["case"])) != lock["cases"][identity]["sha256"]:
             raise ValueError("Prepared case drift")
     return lock

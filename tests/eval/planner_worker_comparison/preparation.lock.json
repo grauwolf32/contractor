@@ -1,31 +1,60 @@
 {
-  "schemaVersion": "planner-worker-preparation-lock/v1",
+  "schemaVersion": "planner-worker-preparation-lock/v3",
   "files": {
-    "README.md": "sha256:8652aa95e78098fd40df89c3639c54af0ce4c546bd0676cdd272e06677d06ce4",
+    "../../../go.mod": "sha256:32be81f0d8250abbc61fe4662675ace2e7e42606904fc4620ddb318b485b1770",
+    "../../../go.sum": "sha256:20c28beba85c5b8cbabb1edc6d901a91e52fa9662fb8712b19a189378e21b8d1",
+    "../../../runtime/pyproject.toml": "sha256:71340042b6a18d6c58a9d82876f986efdb610b4751555ab71ad4de46a8ac846c",
+    "../../../runtime/src/contractor_runtime/core/lines.py": "sha256:d8923e88697e3abe506cb3a88b0c2e6ea252a68332cae9788c4d9bf92e723786",
+    "../../../runtime/src/contractor_runtime/toolsets/common/artifact_read_cache.py": "sha256:acef7489c365c4ff0c90b605c9236deeef9a8ca13e5877b7c292dca7b83d7211",
+    "../../../runtime/uv.lock": "sha256:a688be7b9bc178dd3603243050ba91260b64e8483a71d739cc25e4810b38c06f",
+    "../context_compaction/harness.py": "sha256:830ba6247b15dba062d1c9c93622e31aa4fd556361e733e8faaeb053628d4f45",
+    "../context_compaction/openapivalidator/main.go": "sha256:9f8d5b388ee2977556c656a37a95a6d94bae74c5980e59caba2f52f52538fdf2",
+    "../context_compaction/validation_pilot.py": "sha256:70d18b8824c6569a78472eed00eeddb0b4c30c3072b539b68ad2c39969152cba",
+    "README.md": "sha256:f18ae62da829be3e748e11afabc8d431015f41617a27e90ed6646b77a8d88015",
+    "catalog/agent-templates/planner-worker-eval-passthrough-compaction-v2.yaml": "sha256:afd5b5678daf85ebebd11a1faa49a06d345b8c2125f1fcf49f3ec66cc808a6d6",
+    "catalog/agent-templates/planner-worker-eval-passthrough-compaction-v3.yaml": "sha256:5681835b57907fea9bbcd1a2e6eb7ba980ae116ae1148c28ece1909495dd7959",
     "catalog/agent-templates/planner-worker-eval-passthrough-compaction.yaml": "sha256:c3f4824e55b0264a46cb3fb3a257d2d6f5defa012d5555e588f181344e638a69",
+    "catalog/agent-templates/planner-worker-eval-streamline-summary-v2.yaml": "sha256:70d4b6370d71a0dc397ca0bb8cf45adab3efb695986471f6bd317a5b492ad6c6",
+    "catalog/agent-templates/planner-worker-eval-streamline-summary-v3.yaml": "sha256:af874b638b57c2ba4bcd3638497e132b40413297419f25968980e45bc79c32be",
     "catalog/agent-templates/planner-worker-eval-streamline-summary.yaml": "sha256:ff7d472397caf227055556b764282f76f4dd73758ac98cc70b2b58c170ba6c06",
     "catalog/instructions/planner-worker-eval-planner-v1.md": "sha256:50753c810ca6aa9a16cf0378db1ece5d87da0a30c56e3ac46cf99ff95b7c6727",
+    "catalog/instructions/planner-worker-eval-planner-v2.md": "sha256:8ddb35b9b5126bc841dbaea014d06b758084bbfc6e75c761948ed8e2970f8cbf",
     "catalog/instructions/planner-worker-eval-task-v1.md": "sha256:6acedffeaae7f55e8db58118bcddf7d5023a05260988618a452233dcecd5d6c2",
+    "catalog/instructions/planner-worker-eval-task-v2.md": "sha256:6acedffeaae7f55e8db58118bcddf7d5023a05260988618a452233dcecd5d6c2",
     "catalog/instructions/planner-worker-eval-worker-v1.md": "sha256:a4f76102febde921f7402ea4d23fbb72f2662630d40bde30167d84d579e08fd3",
+    "catalog/instructions/planner-worker-eval-worker-v2.md": "sha256:5a0d072f87478cb24058214df84103854e87d85001c65847c8daa357c41db044",
+    "catalog/instructions/planner-worker-eval-worker-v3.md": "sha256:0ba37d875b1859069cf8a815fd2263ee7d507e690bc363f93c625723016e934d",
     "catalog/model-policies/planner-worker-eval-planner.yaml": "sha256:d850120c80f2763664066d0f771230943dccd06d8b1cce7d50907a74716cbd20",
+    "catalog/model-policies/planner-worker-eval-worker-v2.yaml": "sha256:489124aea9f5657f8cc12c3b7941d781342ab087b8a21669586d88721b59b5fb",
     "catalog/model-policies/planner-worker-eval-worker.yaml": "sha256:de8c80c9759747cf933411516820de8135b84b7ebe78c53b9035e3d701d98d39",
+    "catalog/workflows/planner-worker-eval-passthrough-compaction-v2.yaml": "sha256:47c8fa6df8015e621a8c16b318026b3a0029464b6f27db6677cde44c8d246e97",
+    "catalog/workflows/planner-worker-eval-passthrough-compaction-v3.yaml": "sha256:581a1a6c8c1a23fd8da63c6e3d47f647d38f648c497197c6bad93f408b077829",
     "catalog/workflows/planner-worker-eval-passthrough-compaction.yaml": "sha256:969593aad8ee01bfa06bd8904cc7205c15ae7943adb84c39c60a83c9ae32686e",
+    "catalog/workflows/planner-worker-eval-streamline-summary-v2.yaml": "sha256:30587cbaef9cf482478970383d613950e3cc44b71b3ede7faff369d67d47d4e9",
+    "catalog/workflows/planner-worker-eval-streamline-summary-v3.yaml": "sha256:ccfcb3e11df04b1e2e49d5447d9e69074b35b449bbada708b1df185625e1ec19",
     "catalog/workflows/planner-worker-eval-streamline-summary.yaml": "sha256:32aa5ba0f721953a7ae27bf317ee915d789e61176308617b2e773f6e5b86d64b",
-    "catalog_test.go": "sha256:a2623e2d120f010ea047d0d50979d379ce8b7de3a902f2ec6d683f26efdaefa9",
-    "fixtures.py": "sha256:6eaf157abf791fdf68f3530ac09d38c72150eb9ad71f91ba24f98f3adb7bbd0b",
-    "prepare.py": "sha256:59aee1f3f2f28653fd52b641a78110049bb6ea93a958e798d255faa8d5b44c2d",
+    "catalog_test.go": "sha256:11192b99497017c8425f75cecdccad4a758223def0ee63acdc7c10a10795175d",
+    "debug-profile.json": "sha256:b0795ce9f32ba0c204d375d705192d397d2762c0ee4ba1a3af213b027bbeb3f2",
+    "debug-runtime-config.json": "sha256:5249a0ac294af27d671f2ebce0e28d8e4d0d4ba10d23abdc4ecc00bd32ae066e",
+    "debug_config_test.go": "sha256:f6f36d0d997e0d9d524bfa0291548ef6e6948cfb293dc1711fe4f3ba8d0f72fa",
+    "fixtures.py": "sha256:0a64bc2e2ba7b4101f13d9a6cbc4b04237cf03ff2685a33ff8753758fde089d8",
+    "history/preparation.lock-v2.json": "sha256:e5168e98867671a44bfec4b530fc041bca9100abc822156921812e997cf016e2",
+    "history/protocol-v2.json": "sha256:3bee3c3ed520dfb2934e46d43356bfb4cc5bea08bef9faa53d2186a16ccd3eb5",
+    "observations.py": "sha256:ec4a85035986f005da37376765ac18ef931f8fb1676ca39d8b7fa3dadb1c2862",
+    "prepare.py": "sha256:ed5098106cc9f80ad9adb588d21d8fe4c69c71d0c2fe1e51b0bd2314a1f2e7d8",
     "prior-studies.json": "sha256:ee9e3bae178cadcd18588a9d0b5b2779293a470e4d2ba9467f8d1cc6755b4245",
-    "protocol.json": "sha256:3f7b4ed4a9ea7c5c90bd5920bff769974dc4936130d28d18643cbc9b50be2fa7",
+    "protocol.json": "sha256:42bb26a068b0f4bf9e6acd354a72f7eaa210f3a0592c02b802a62c5705fe5aa2",
     "readiness.py": "sha256:9d7dfce72a1004a822a491b9ed08d6ed74960c8df68c023c95869b9c110a8389",
-    "scoring.py": "sha256:bcf5110c925d26bc49a3fef9f9d0b4e3a8d1b07053cea6bce615091fbfd7f31f",
+    "receiver.py": "sha256:d6ef4622b020b0ea9f544b44c2bb9637d35d57d3f1c85ca1e495b6f6d0cd1aac",
+    "result_contract_postgres_test.go": "sha256:c9a67e8e771249dade8b5efc4ddff9cbde8140e35e6a7d27928ddcd8c59ecc1e",
+    "scoring.py": "sha256:0daeb5ce6145958f661d67943aae35d21659b02d8a7d419f5cfb27bf68bb1b34",
     "seeds/api-dependency.json": "sha256:36a928d870f3cf7b2f1ad6c42bd5be80ab5935488a8b7e6ff00faaf324b7fe1e",
     "seeds/negative-memory.json": "sha256:02eea6ec659a2b4a33d4c0d033e1453d42ac6213e0db0af8c3a021637c696f02",
     "seeds/source-review.json": "sha256:d8a9b96f4468557c9dc447eb77551041f90542cb8b6954f2f54f37f9dd1f5807",
-    "test_preparation.py": "sha256:68ab372acc9b7856e673e1e7ecae7f97da2e7290c4b36449c192fb7edfa7afcb",
-    "../context_compaction/harness.py": "sha256:830ba6247b15dba062d1c9c93622e31aa4fd556361e733e8faaeb053628d4f45",
-    "../context_compaction/openapivalidator/main.go": "sha256:9f8d5b388ee2977556c656a37a95a6d94bae74c5980e59caba2f52f52538fdf2",
-    "../../../go.mod": "sha256:32be81f0d8250abbc61fe4662675ace2e7e42606904fc4620ddb318b485b1770",
-    "../../../go.sum": "sha256:20c28beba85c5b8cbabb1edc6d901a91e52fa9662fb8712b19a189378e21b8d1"
+    "stress.py": "sha256:2a33d5be2c48d131b2e397ba78a25c41bb6c8c5bddb3b259ed93da88eec5112e",
+    "test_observations.py": "sha256:9c52c9c5f3b58f168e2641885ab3078b10fd7053dc336af78e1e8786f6b5ff93",
+    "test_preparation.py": "sha256:37dd8e956c418552c7b2baf205af890eb6fc2559853d7d98c140658f0197711b",
+    "test_receiver.py": "sha256:eec841599dfe378d0bc85e2325a9c2a173eabf2bfd359a7f55c91a1a2130af5d"
   },
   "cases": {
     "source-short": {
@@ -33,31 +62,23 @@
       "bytes": 2781,
       "stratum": "short"
     },
-    "source-long": {
-      "sha256": "sha256:02f7fb76604cb3caf7146213dc7d4692c22b925b0c2692ad14edbf02ed1b00fb",
-      "bytes": 60535,
-      "stratum": "long"
-    },
-    "negative-long": {
-      "sha256": "sha256:8247cffc948ed9dfcadc1ef97bb5abceebb15937f2406fc501d36b781abac349",
-      "bytes": 22017,
-      "stratum": "long"
-    },
-    "api-long": {
+    "api-control": {
       "sha256": "sha256:4b2981965f91a9b0e023bbd7b0188274f2adf53592842c8c3a58c4dc726e2531",
       "bytes": 11120,
+      "stratum": "short"
+    },
+    "cross-evidence-long": {
+      "sha256": "sha256:6d513940ded005afdf2353a5a7febf5548503ab376b725eb861d76cef09be8fb",
+      "bytes": 1070773,
+      "stratum": "long"
+    },
+    "versioned-evidence-long": {
+      "sha256": "sha256:e9e3a860127f235affd24876f274b730f4ef7a24d5156d3dc497106ac68237e2",
+      "bytes": 1071748,
       "stratum": "long"
     }
   },
   "expected": 40,
-  "state": "main_plan_unfrozen_after_initial_development",
-  "integrationRefresh": {
-    "reason": "User clarifies natural nonactivation at this volume is not a defect; ordinary Planner fixes gate dispatch. Unpublished main plan; published workflow bytes unchanged; original development intent retained.",
-    "changedFiles": [
-      "README.md",
-      "../context_compaction/harness.py",
-      "readiness.py",
-      "test_preparation.py"
-    ]
-  }
+  "state": "progress_contract_fixed_debug_and_scope_gate_pending",
+  "historicalLock": "history/preparation.lock-v1.json"
 }

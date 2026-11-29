@@ -1,0 +1,360 @@
+"""Resolve the prepared package through Playground and register one native external Eval.
+
+This performs metadata/artifact writes only. Dispatch is a separate explicit CLI.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
+import live
+import playground_evals
+from fixtures import ROOT, cases, digest, encoded, verify_lock
+from playground_evals.adapters.bindings import CONTRACTOR_REGISTRATION
+from playground_evals.adapters.contractor import ContractorAdapter
+from playground_evals.experiments import freeze_plan, write_bundle
+from playground_evals.formats import (
+    Registrations,
+    ScorerRegistration,
+    public_projection,
+)
+from playground_evals.managed import ManagedClient
+from prepare import authoring
+
+
+def prepare(api, token_file, folder, trace_directory, release_file):
+    if (folder / "manifest.json").exists():
+        raise ValueError(
+            "reconcile existing immutable experiment before preparing again"
+        )
+    if api.rstrip("/") != "http://127.0.0.1:8080":
+        raise ValueError("existing demo required")
+    lock = verify_lock()
+    scorer = digest(encoded(lock))
+    token = token_file.read_text().strip()
+    client = live.h.Client(api, token)
+    snapshot = client.request("GET", "/v1/operations/snapshot")
+    models = client.request("GET", "/v1/operations/settings/models")
+    scheduler = client.request("GET", "/v1/operations/settings/scheduler")
+    queue = client.request("GET", "/v1/queue/control")
+    if (
+        queue["paused"]
+        or snapshot["allocations"]
+        or scheduler["maxConcurrentRuns"] != 8
+    ):
+        raise ValueError("idle demo/open queue/admission8 required")
+    if (
+        len(snapshot["runtimeAgents"]) != 4
+        or sum(a["availableSlots"] for a in snapshot["runtimeAgents"]) != 16
+    ):
+        raise ValueError("four Runtime owners/sixteen slots required")
+    protocol = json.loads((ROOT / "protocol.json").read_bytes())
+    intent_path = folder / "prepare-intent.json"
+    intent = (
+        live.h.load(intent_path)
+        if intent_path.exists()
+        else {
+            "createdAt": datetime.now(UTC).isoformat(),
+            "scorerSha256": scorer,
+            "sourceLockSha256": digest(encoded(lock)),
+        }
+    )
+    if intent["scorerSha256"] != scorer:
+        raise ValueError("retained preparation source changed")
+    live.save(intent_path, intent)
+    package = folder / "authoring"
+    if not package.exists():
+        from playground_evals import formats
+
+        authoring(package, formats)
+    prepared = live.h.load(package / "prepared.json")
+    if prepared["sourceLockSha256"] != scorer:
+        raise ValueError("unpublished authoring source changed")
+    files = {
+        name: (package / "public" / name).read_bytes()
+        for name in prepared["resourceDigests"]
+    }
+    resources = {}
+    paths = ["/v1/configurations/llm-gateways/local-litellm/versions/1"]
+    for policy in [
+        "planner-worker-eval-worker",
+        "planner-worker-eval-planner",
+        "summarizer",
+        "compactor",
+    ]:
+        paths.append("/v1/configurations/model-policies/" + policy + "/versions/1")
+    for arm in protocol["arms"]:
+        name = "planner-worker-eval-" + arm
+        paths += [
+            "/v1/workflows/" + name + "/versions/1",
+            "/v1/configurations/agent-templates/" + name + "/versions/1",
+            "/v1/configurations/agent-templates/" + name + "/versions/1/instructions",
+        ]
+    for path in paths:
+        resources[path] = client.request("GET", path)
+    for arm in protocol["arms"]:
+        if (
+            resources["/v1/workflows/planner-worker-eval-" + arm + "/versions/1"][
+                "stageTimeoutSeconds"
+            ]
+            != 3600
+        ):
+            raise ValueError("Workflow Stage pin changed")
+    public_source = {
+        "system": "security-playground",
+        "id": protocol["id"],
+        "revision": "1",
+        "sourceSha256": digest(encoded(lock["cases"])),
+    }
+    fixtures = cases()
+    with ManagedClient(api, token) as managed:
+        project = managed.create_evaluation_project(
+            name="Planner Worker comparison 20261129",
+            description="Forty frozen ordinary Workflow members; debug; unchanged model; no controlled callbacks or repair",
+            idempotency_key="v507002-main-project-v1",
+        )
+        pid = project["projectId"]
+        native_cases = {}
+        for case_id, fixture in fixtures.items():
+            raw = encoded(fixture["case"])
+            ref_path = folder / ("input-" + case_id + ".json")
+            if ref_path.exists():
+                ref = live.h.load(ref_path)
+            else:
+                ref = managed.put_exact_project_artifact(
+                    pid,
+                    namespace="planner-worker",
+                    name=case_id,
+                    media_type="application/json",
+                    data=raw,
+                )
+                live.save(ref_path, ref)
+            native_cases[case_id] = {
+                "id": case_id,
+                "task": {
+                    "kind": "context-analysis",
+                    "objective": "Complete the full source-declared analysis and publish its required JSON report.",
+                    "parameters": {},
+                },
+                "inputs": {
+                    "source": {
+                        "scope": "project",
+                        "scopeId": pid,
+                        **ref,
+                        "sha256": digest(raw),
+                        "mediaType": "application/json",
+                        "sizeBytes": len(raw),
+                    }
+                },
+                "requires": ["output.report@1"],
+                "outputs": {
+                    "report": {"required": True, "mediaTypes": ["application/json"]}
+                },
+                "source": public_source,
+            }
+        dataset = managed.import_dataset(
+            pid,
+            {
+                "datasetId": "planner-worker-comparison-v1",
+                "name": "Planner Worker four fixed cases",
+                "source": public_source,
+                "privateChecks": [],
+                "cases": list(native_cases.values()),
+            },
+            key="v507002-main-dataset-v1",
+        )
+        live.save(folder / "dataset.json", dataset)
+        frozen = freeze_plan(
+            prepared["experimentResource"],
+            files,
+            registrations=Registrations(
+                providers={"contractor@1": CONTRACTOR_REGISTRATION},
+                scorers={
+                    "planner-worker-domain@1": ScorerRegistration(
+                        scorer,
+                        {
+                            "type": "object",
+                            "properties": {},
+                            "additionalProperties": False,
+                        },
+                        {},
+                    )
+                },
+            ),
+            adapters={
+                ("contractor@1", "existing-demo"): ContractorAdapter(
+                    managed, "existing-demo"
+                )
+            },
+            created_at=intent["createdAt"],
+        )
+        plan = frozen.plan.data
+        if len(plan["members"]) != 40 or any(
+            m["eligibility"] != "eligible" for m in plan["members"]
+        ):
+            live.save(folder / "rejected-preflight.json", plan)
+            raise ValueError("all forty portable members must be actually eligible")
+        destination = folder / "plan"
+        if not destination.exists():
+            write_bundle(frozen, destination)
+        elif (destination / "plan.json").read_bytes() != frozen.plan.raw:
+            raise ValueError("immutable plan changed")
+        check = {
+            "id": "artifact-quality",
+            "evaluator": "planner-worker-domain@1",
+            "implementationSha256": scorer,
+            "required": True,
+        }
+        registration = {
+            "schemaVersion": "contractor.eval-registration/v1",
+            "sourcePlanSha256": frozen.plan.sha256,
+            "manifest": public_projection(frozen.plan),
+            "source": {**public_source, "revision": dataset["revision"]},
+            "variants": [
+                {
+                    "id": arm,
+                    "kind": "workflow",
+                    "selector": "planner-worker-eval-" + arm + "@1",
+                    "runtimeLabels": ["facts-ab-debug"],
+                    "inputMapping": {"source": "source"},
+                    "outputMapping": {"report": "result"},
+                }
+                for arm in protocol["arms"]
+            ],
+            "recipes": [
+                {"memberId": m["member_id"], "case": native_cases[m["case_id"]]}
+                for m in plan["members"]
+            ],
+            "checks": [check],
+            "comparison": {
+                "baseline": protocol["arms"][0],
+                "candidate": protocol["arms"][1],
+                "requiredEqual": ["source", "tasks"],
+                "allowedDifferences": ["workflow", "instructions", "skill_refs"],
+                "gates": {
+                    "minCandidateEndToEndPass": 1,
+                    "maxQualityDrop": 0,
+                    "maxTotalTokensRatio": 1.0,
+                },
+            },
+            "budgets": {
+                "maxMembers": 40,
+                "maxInFlight": 8,
+                "wallMs": protocol["wallMs"],
+                "maxObservedTotalTokens": None,
+            },
+        }
+        create = {
+            "name": "Streamline summary versus Passthrough compaction",
+            "controlMode": "external",
+            "registration": registration,
+        }
+        live.save(folder / "create.json", create)
+        receipt = live.h.keyed_post(
+            client,
+            "/v1/projects/" + pid + "/eval-experiments",
+            create,
+            key="v507002-main-registration-v1",
+        )
+        live.save(folder / "registration.json", receipt)
+    current = client.request("GET", "/v1/eval-experiments/" + receipt["experimentId"])
+    sdk_root = Path(playground_evals.__file__).resolve().parents[2]
+    sdk_files = sorted(
+        p
+        for directory in [sdk_root / "src/playground_evals", sdk_root / "schemas"]
+        for p in directory.rglob("*")
+        if p.is_file() and p.suffix in {".py", ".json"} and "__pycache__" not in p.parts
+    )
+    if len(sdk_files) > 1000 or sum(p.stat().st_size for p in sdk_files) > 16 << 20:
+        raise ValueError("SDK closure bound")
+    manifest = {
+        "schemaVersion": "planner-worker-live/v1",
+        "api": api,
+        "tokenFile": str(token_file),
+        "traceDirectory": str(trace_directory),
+        "experimentId": receipt["experimentId"],
+        "projectId": pid,
+        "planSha256": current["planSha256"],
+        "setupSha256": digest(encoded(current["setup"])),
+        "source": current["setup"]["source"],
+        "scorerSha256": scorer,
+        "models": models,
+        "scheduler": scheduler,
+        "debugBinding": client.request(
+            "GET", "/v1/operations/runtime-labels/facts-ab-debug"
+        ),
+        "resources": [
+            {"path": path, "sha256": digest(encoded(value))}
+            for path, value in sorted(resources.items())
+        ],
+        "sdkFiles": {str(p): digest(p.read_bytes()) for p in sdk_files},
+        "release": live.h.load(release_file),
+        "memberOrder": plan["execution_order"],
+        "memberMs": protocol["memberMs"],
+        "wallMs": protocol["wallMs"],
+        "check": check,
+        "normalizer": {
+            "id": "contractor-output@5",
+            "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308",
+        },
+        "maxObservedTotalTokens": None,
+    }
+    live.save(folder / "resource-documents.json", resources)
+    live.save(folder / "manifest-preflight.json", manifest)
+    rows = live.verify_remote(client, manifest, initial=True)
+    pairs = client.pages("/v1/eval-experiments/" + receipt["experimentId"] + "/pairs")
+    if len(pairs) != 20 or any(
+        "pins-unverified" in pair["exclusions"] for pair in pairs
+    ):
+        raise ValueError("native equal source/task/check pin coverage")
+    live.save(folder / "manifest.json", manifest)
+    safe = {
+        k: manifest[k]
+        for k in [
+            "experimentId",
+            "projectId",
+            "planSha256",
+            "setupSha256",
+            "scorerSha256",
+            "source",
+            "memberOrder",
+            "memberMs",
+            "wallMs",
+            "normalizer",
+        ]
+    }
+    safe.update(
+        expected=40,
+        concurrency=8,
+        eligible=len(rows),
+        modelSelectionSHA256=digest(encoded(models)),
+        debugBindingSHA256=digest(encoded(manifest["debugBinding"])),
+        resources=manifest["resources"],
+        release=manifest["release"],
+        privateTruthUploaded=False,
+        submissions=0,
+        originPush=False,
+    )
+    live.save(folder / "safe-freeze.json", safe)
+    print(
+        "One external Managed Eval frozen:40eligible members,20verified pairs,concurrency8,zero submissions",
+        flush=True,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ["token-file", "folder", "trace-directory", "release-file"]:
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--api", default="http://127.0.0.1:8080")
+    args = parser.parse_args()
+    prepare(
+        args.api, args.token_file, args.folder, args.trace_directory, args.release_file
+    )
+
+
+if __name__ == "__main__":
+    main()

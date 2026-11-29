@@ -1,0 +1,147 @@
+{
+  "checks": [
+    {
+      "valid": true,
+      "value": {
+        "artifacts": []
+      }
+    },
+    {
+      "valid": true,
+      "value": {
+        "artifacts": [
+          {
+            "slot": "report",
+            "artifact": {
+              "namespace": "builder",
+              "name": "report",
+              "revision": "r1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "value": {}
+    },
+    {
+      "valid": false,
+      "value": {
+        "artifacts": [
+          {
+            "slot": "report",
+            "artifact": {
+              "namespace": "builder",
+              "name": "report",
+              "revision": "r1"
+            }
+          },
+          {
+            "slot": "report",
+            "artifact": {
+              "namespace": "builder",
+              "name": "report",
+              "revision": "r1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "artifacts": [
+          {
+            "slot": "report",
+            "artifact": {
+              "namespace": "builder",
+              "name": "report"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "artifacts": [
+          {
+            "slot": "report",
+            "artifact": {
+              "namespace": "builder",
+              "name": "report",
+              "revision": "r1"
+            },
+            "privateFrom": "private"
+          }
+        ]
+      }
+    }
+  ],
+  "feedback": [
+    {
+      "valid": true,
+      "value": {
+        "kind": "eligible"
+      }
+    },
+    {
+      "valid": true,
+      "value": {
+        "kind": "missing_required",
+        "slot": "report"
+      }
+    },
+    {
+      "valid": true,
+      "value": {
+        "kind": "wrong_media",
+        "slot": "progress",
+        "actual": "application/json",
+        "expected": "text/plain"
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "kind": "eligible",
+        "expected": ""
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "kind": "wrong_media",
+        "slot": "progress",
+        "actual": "text/plain",
+        "expected": "text/plain"
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "kind": "wrong_media",
+        "slot": "progress",
+        "actual": "text/plain\nlog",
+        "expected": "text/plain"
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "kind": "missing_required",
+        "slot": "bad/slot"
+      }
+    },
+    {
+      "valid": false,
+      "value": {
+        "kind": "permanently_accepted"
+      }
+    }
+  ],
+  "maxRefs": 128,
+  "checkBytes": 1048576,
+  "feedbackBytes": 4096
+}

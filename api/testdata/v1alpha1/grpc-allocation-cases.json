@@ -417,6 +417,49 @@
         "proposalSize": 67108864,
         "derivedAnchorsSize": 0
       }
+    },
+    {
+      "type": "ResultArtifactCheck",
+      "value": {
+        "artifacts": []
+      }
+    },
+    {
+      "type": "ResultArtifactCheck",
+      "value": {
+        "artifacts": [
+          {
+            "slot": "report",
+            "artifact": {
+              "namespace": "builder",
+              "name": "report",
+              "revision": "r1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "ResultArtifactFeedback",
+      "value": {
+        "kind": "eligible"
+      }
+    },
+    {
+      "type": "ResultArtifactFeedback",
+      "value": {
+        "kind": "missing_required",
+        "slot": "report"
+      }
+    },
+    {
+      "type": "ResultArtifactFeedback",
+      "value": {
+        "kind": "wrong_media",
+        "slot": "progress",
+        "actual": "application/json",
+        "expected": "text/plain"
+      }
     }
   ],
   "invalid": [
@@ -515,6 +558,16 @@
       "type": "FindingSubmissionHeader",
       "value": {
         "httpEvidenceSize": null
+      }
+    },
+    {
+      "type": "ResultArtifactCheck",
+      "value": {
+        "artifacts": [
+          {
+            "unknown": true
+          }
+        ]
       }
     }
   ]

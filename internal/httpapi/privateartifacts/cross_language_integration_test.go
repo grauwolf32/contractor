@@ -165,9 +165,14 @@ func newCrossLanguageHarness(
 			append(baseArguments, arguments...)...,
 		)
 		command.Dir = filepath.Join(repositoryRoot, "runtime")
-		output, err := command.CombinedOutput()
+		// The probe writes its protocol document to stdout. A successful
+		// cancellation test can also emit a lifecycle warning on stderr.
+		output, err := command.Output()
 		if err != nil {
-			t.Fatalf("Python ArtifactClient probe: %v\n%.4000s", err, output)
+			if exit, ok := err.(*exec.ExitError); ok {
+				t.Fatalf("Python ArtifactClient probe: %v\n%.4000s", err, exit.Stderr)
+			}
+			t.Fatalf("Python ArtifactClient probe: %v", err)
 		}
 		var value map[string]any
 		if err := json.Unmarshal(output, &value); err != nil {

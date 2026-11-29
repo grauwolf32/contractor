@@ -58,6 +58,9 @@ func auditBindingRequirements(run runstore.WorkflowRun, workflow executableWorkf
 			return nil, err
 		}
 	}
+	if workflow.stage.ChecksWorkerResults() && len(bindings) == 1 && bindings[0].CompletionContract == nil {
+		bindings[0].ResultFeedback = resolved.NewWorkerResultRequirements(workflow.stage, workflow.workflow.Outputs)
+	}
 	return bindings, nil
 }
 

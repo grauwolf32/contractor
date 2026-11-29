@@ -1,0 +1,30 @@
+{
+  "apiVersion": "contractor/v1alpha1",
+  "kind": "RuntimeConfig",
+  "metadata": {
+    "name": "planner-worker-stress-debug-20261129",
+    "version": "1"
+  },
+  "spec": {
+    "worker": {
+      "telemetry": {
+        "adapter": "otlp-http@1",
+        "endpoint": "http://127.0.0.1:16006/v1/traces",
+        "flushTimeoutSeconds": 10,
+        "export": {
+          "batchSizeBytes": 1048576,
+          "maxAttempts": 2,
+          "maxPendingSpans": 2048,
+          "maxPendingBytes": 67108864
+        }
+      }
+    },
+    "planner": {
+      "telemetry": {
+        "adapter": "otlp-http@1",
+        "endpoint": "http://127.0.0.1:16006/v1/traces",
+        "flushTimeoutSeconds": 10
+      }
+    }
+  }
+}

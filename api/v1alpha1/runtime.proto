@@ -163,6 +163,7 @@ service Allocation {
   rpc ListFindings(FindingListRequest) returns (FindingListResponse);
   rpc ReadFinding(FindingReadRequest) returns (ProjectFinding);
   rpc SelectFindings(FindingSelectionRequest) returns (FindingSelectionResponse);
+  rpc CheckResultArtifacts(ResultArtifactCheck) returns (ResultArtifactFeedback);
 }
 message PlannerOperationRequest {
   optional string api_version = 1;
@@ -759,4 +760,17 @@ message FindingSubmissionReceipt {
   ExactArtifact proposal = 5;
   ListOfExactArtifact evidence = 6;
   optional bool replayed = 7;
+}
+
+message NamedResultArtifact {
+  optional string slot = 1;
+  ArtifactRef artifact = 2;
+}
+message ListOfNamedResultArtifact { repeated NamedResultArtifact values = 1; }
+message ResultArtifactCheck { ListOfNamedResultArtifact artifacts = 1; }
+message ResultArtifactFeedback {
+  optional string kind = 1;
+  optional string slot = 2;
+  optional string expected = 3;
+  optional string actual = 4;
 }

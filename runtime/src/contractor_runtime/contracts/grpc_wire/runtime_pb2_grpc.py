@@ -266,6 +266,11 @@ class AllocationStub:
                 request_serializer=runtime__pb2.FindingSelectionRequest.SerializeToString,
                 response_deserializer=runtime__pb2.FindingSelectionResponse.FromString,
                 _registered_method=True)
+        self.CheckResultArtifacts = channel.unary_unary(
+                '/contractor.runtime.v1alpha1.Allocation/CheckResultArtifacts',
+                request_serializer=runtime__pb2.ResultArtifactCheck.SerializeToString,
+                response_deserializer=runtime__pb2.ResultArtifactFeedback.FromString,
+                _registered_method=True)
 
 
 class AllocationServicer:
@@ -352,6 +357,12 @@ class AllocationServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def CheckResultArtifacts(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_AllocationServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -419,6 +430,11 @@ def add_AllocationServicer_to_server(servicer, server):
                     servicer.SelectFindings,
                     request_deserializer=runtime__pb2.FindingSelectionRequest.FromString,
                     response_serializer=runtime__pb2.FindingSelectionResponse.SerializeToString,
+            ),
+            'CheckResultArtifacts': grpc.unary_unary_rpc_method_handler(
+                    servicer.CheckResultArtifacts,
+                    request_deserializer=runtime__pb2.ResultArtifactCheck.FromString,
+                    response_serializer=runtime__pb2.ResultArtifactFeedback.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -775,6 +791,33 @@ class Allocation:
             '/contractor.runtime.v1alpha1.Allocation/SelectFindings',
             runtime__pb2.FindingSelectionRequest.SerializeToString,
             runtime__pb2.FindingSelectionResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def CheckResultArtifacts(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/contractor.runtime.v1alpha1.Allocation/CheckResultArtifacts',
+            runtime__pb2.ResultArtifactCheck.SerializeToString,
+            runtime__pb2.ResultArtifactFeedback.FromString,
             options,
             channel_credentials,
             insecure,

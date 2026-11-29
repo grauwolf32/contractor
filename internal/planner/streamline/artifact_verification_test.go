@@ -2,7 +2,9 @@ package streamline
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
@@ -134,85 +136,123 @@ func TestStreamlineClassifiesWorkerArtifactVerificationAndContinues(t *testing.T
 // RunScope rejects stays a non-retryable rejection; either way the Planner
 // keeps reasoning until a valid finish (PLN-R72, PLN-R118).
 func TestStreamlineFinishRejectionKeepsVerificationClass(t *testing.T) {
-	report := exactRef("review", "report", "report-r1")
-	for _, test := range []struct {
-		name      string
-		answers   []error
-		retryable bool
-		retry     map[string]any
-	}{
-		{
-			name: "unverifiable artifact",
-			answers: []error{fmt.Errorf("read artifact metadata: %w",
-				&pgconn.PgError{Code: persistencepostgres.SQLStateLockNotAvailable}), nil},
-			retryable: true,
-			retry:     map[string]any{"report": materialArgs("review", "report")},
-		},
-		{
-			name:    "missing artifact",
-			answers: []error{artifacts.ErrArtifactNotFound},
-			retry:   map[string]any{},
-		},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			lookups, unexpected := 0, ""
-			inspector, err := newStreamlineInspector("run-1", streamlineMetadataReader(
-				func(_ context.Context, ref contracts.ArtifactRef) (artifacts.Metadata, error) {
-					if refKey(ref) != refKey(report) || lookups >= len(test.answers) {
-						unexpected = refKey(ref)
-						return artifacts.Metadata{}, artifacts.ErrArtifactNotFound
-					}
-					answer := test.answers[lookups]
-					lookups++
-					if answer != nil {
-						return artifacts.Metadata{}, answer
-					}
-					return artifacts.Metadata{Ref: ref.Clone(), MediaType: "application/json"}, nil
+	for _, profile := range []plannerProfile{streamlineProfile, routerProfile} {
+		t.Run(profile.ref, func(t *testing.T) {
+			report := exactRef("review", "report", "report-r1")
+			for _, test := range []struct {
+				name            string
+				answers         []error
+				retryable       bool
+				media           string
+				diagnostic      string
+				missingRequired bool
+				retry           map[string]any
+			}{
+				{
+					name: "unverifiable artifact",
+					answers: []error{fmt.Errorf("read artifact metadata: %w",
+						&pgconn.PgError{Code: persistencepostgres.SQLStateLockNotAvailable}), nil},
+					retryable: true,
+					retry:     map[string]any{"report": materialArgs("review", "report")},
 				},
-			))
-			if err != nil {
-				t.Fatal(err)
-			}
-			failedFinish := func(resultArtifacts map[string]any) operationStep {
-				return functionStep(finishToolName, map[string]any{
-					"outcome": string(stageresult.StageFailed), "summary": "partial report", "artifacts": resultArtifacts,
-					"error": map[string]any{"code": "incomplete", "message": "the review is incomplete", "retryable": false},
+				{name: "missing required", missingRequired: true, diagnostic: `Required result "report" is missing.`, retry: map[string]any{}},
+				{name: "wrong media", answers: []error{nil}, media: "text/plain", retry: map[string]any{}, diagnostic: `Result "report" has media type text/plain. An accepted media type is application/json.`},
+				{
+					name:    "missing artifact",
+					answers: []error{artifacts.ErrArtifactNotFound},
+					retry:   map[string]any{},
+				},
+			} {
+				t.Run(test.name, func(t *testing.T) {
+					lookups, unexpected := 0, ""
+					inspector, err := newStreamlineInspector("run-1", streamlineMetadataReader(
+						func(_ context.Context, ref contracts.ArtifactRef) (artifacts.Metadata, error) {
+							if refKey(ref) != refKey(report) || lookups >= len(test.answers) {
+								unexpected = refKey(ref)
+								return artifacts.Metadata{}, artifacts.ErrArtifactNotFound
+							}
+							answer := test.answers[lookups]
+							lookups++
+							if answer != nil {
+								return artifacts.Metadata{}, answer
+							}
+							media := test.media
+							if media == "" {
+								media = "application/json"
+							}
+							return artifacts.Metadata{Ref: ref.Clone(), MediaType: media}, nil
+						},
+					))
+					if err != nil {
+						t.Fatal(err)
+					}
+					failedFinish := func(resultArtifacts map[string]any) operationStep {
+						return functionStep(finishToolName, map[string]any{
+							"outcome": string(stageresult.StageFailed), "summary": "partial report", "artifacts": resultArtifacts,
+							"error": map[string]any{"code": "incomplete", "message": "the review is incomplete", "retryable": false},
+						})
+					}
+					first := failedFinish(map[string]any{"report": materialArgs("review", "report")})
+					if test.missingRequired {
+						first = functionStep(finishToolName, map[string]any{"outcome": string(stageresult.StageSucceeded), "summary": "report ready", "artifacts": map[string]any{}})
+					}
+					model := &operationScript{steps: []operationStep{
+						first,
+						failedFinish(test.retry),
+					}}
+					sessions := newFakeSessions()
+					factory, err := runtimeScriptFactory(profile,
+						sessions, &fakeWorkerInvoker{}, inspector, unavailableWorkerStateReader{}, model, Limits{},
+					)
+					if err != nil {
+						t.Fatal(err)
+					}
+					invocation := testInvocation("builder")
+					invocation.Stage.Planner = resolved.PlannerRef{PlannerID: strings.TrimSuffix(profile.ref, "@1"), Version: "1"}
+					invocation.Context.Artifacts["selected_report"] = pointerRef(report)
+					invocation.Stage.Context.Artifacts["selected_report"] = resolved.ContextArtifact{Namespace: report.Namespace, Name: report.Name, Required: true}
+					instance, err := factory.Create(invocation)
+					if err != nil {
+						t.Fatal(err)
+					}
+					result, err := instance.Run(t.Context())
+					if err != nil || result.Outcome != stageresult.StageFailed || len(result.Artifacts) != len(test.retry) ||
+						unexpected != "" {
+						t.Fatalf("Run = (%+v, %v), unexpected lookup %q", result, err, unexpected)
+					}
+					if len(model.results) != 2 {
+						t.Fatalf("model-visible replies = %d", len(model.results))
+					}
+					var reply completionToolOutput
+					if err := json.Unmarshal(model.results[0].Result, &reply); err != nil {
+						t.Fatal(err)
+					}
+					want := test.diagnostic
+					if want == "" {
+						want = "finish candidate does not satisfy the Stage result contract"
+					}
+					if test.retryable {
+						want = "finish candidate artifacts could not be verified"
+					}
+					if reply.Accepted || reply.Error == nil || reply.Error.Code != "finish_rejected" || reply.Error.Message != want || reply.Error.Retryable != test.retryable || model.results[0].Stop || model.results[0].Escalate {
+						t.Fatalf("model-visible rejection = %+v, want %q retryable=%t", reply, want, test.retryable)
+					}
+					if strings.Contains(string(model.results[0].Result), "read artifact metadata") || strings.Contains(string(model.results[0].Result), "report-r1") {
+						t.Fatal("private metadata leaked into model feedback")
+					}
+					reported, _ := instance.(planner.ReportProvider).ExecutionReport()
+					var finishes []reporting.ToolCallRecord
+					for _, call := range reported.ToolCalls {
+						if call.Tool == finishToolName {
+							finishes = append(finishes, call)
+						}
+					}
+					if len(finishes) != 2 || finishes[0].Error == nil || finishes[0].Error.Code != "finish_rejected" ||
+						finishes[0].Error.Retryable == nil || *finishes[0].Error.Retryable != test.retryable ||
+						finishes[1].Outcome != reporting.ToolCallSucceeded || (test.diagnostic != "" && finishes[0].Error.Message != test.diagnostic) {
+						t.Fatalf("finish calls = %+v, want one rejection retryable=%t then acceptance", finishes, test.retryable)
+					}
 				})
-			}
-			model := &operationScript{steps: []operationStep{
-				failedFinish(map[string]any{"report": materialArgs("review", "report")}),
-				failedFinish(test.retry),
-			}}
-			sessions := newFakeSessions()
-			factory, err := runtimeScriptFactory(streamlineProfile,
-				sessions, &fakeWorkerInvoker{}, inspector, unavailableWorkerStateReader{}, model, Limits{},
-			)
-			if err != nil {
-				t.Fatal(err)
-			}
-			invocation := testInvocation("builder")
-			invocation.Context.Artifacts["selected_report"] = pointerRef(report)
-			invocation.Stage.Context.Artifacts["selected_report"] = resolved.ContextArtifact{Namespace: report.Namespace, Name: report.Name, Required: true}
-			instance, err := factory.Create(invocation)
-			if err != nil {
-				t.Fatal(err)
-			}
-			result, err := instance.Run(t.Context())
-			if err != nil || result.Outcome != stageresult.StageFailed || len(result.Artifacts) != len(test.retry) ||
-				unexpected != "" {
-				t.Fatalf("Run = (%+v, %v), unexpected lookup %q", result, err, unexpected)
-			}
-			reported, _ := instance.(planner.ReportProvider).ExecutionReport()
-			var finishes []reporting.ToolCallRecord
-			for _, call := range reported.ToolCalls {
-				if call.Tool == finishToolName {
-					finishes = append(finishes, call)
-				}
-			}
-			if len(finishes) != 2 || finishes[0].Error == nil || finishes[0].Error.Code != "finish_rejected" ||
-				finishes[0].Error.Retryable == nil || *finishes[0].Error.Retryable != test.retryable ||
-				finishes[1].Outcome != reporting.ToolCallSucceeded {
-				t.Fatalf("finish calls = %+v, want one rejection retryable=%t then acceptance", finishes, test.retryable)
 			}
 		})
 	}

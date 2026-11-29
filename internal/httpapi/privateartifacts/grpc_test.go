@@ -127,7 +127,7 @@ func TestAllocationRPCRejectsAuthorityBeforeBody(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, method := range []string{pb.Allocation_PlannerOperation_FullMethodName, pb.Allocation_GatewayRecovery_FullMethodName, pb.Allocation_ReadArtifactMetadata_FullMethodName, pb.Allocation_SubmitAuditEvidence_FullMethodName} {
+	for _, method := range []string{pb.Allocation_PlannerOperation_FullMethodName, pb.Allocation_GatewayRecovery_FullMethodName, pb.Allocation_ReadArtifactMetadata_FullMethodName, pb.Allocation_CheckResultArtifacts_FullMethodName, pb.Allocation_SubmitAuditEvidence_FullMethodName} {
 		for _, test := range []struct {
 			name, allocation, instance, want string
 			trusted                          bool

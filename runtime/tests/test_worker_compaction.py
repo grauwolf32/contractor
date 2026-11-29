@@ -7,6 +7,7 @@ import json
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -202,6 +203,54 @@ def page_bytes(page: dict[str, Any]) -> int:
 
 def finish(runtime: AdkWorkerRuntime) -> Any:
     return runtime.finalize(datetime.now(UTC) + timedelta(seconds=10))
+
+
+def test_result_feedback_survives_checkpoint_once(tmp_path: Path) -> None:
+    async def run() -> None:
+        effects: list[str] = []
+        model = CapturingScriptedLlm(
+            model="worker-model",
+            responses=[
+                step("one", 100),
+                step("two", 100),
+                usage(text_result("Ready."), 500),
+                usage(text_result("No further changes."), 100),
+            ],
+        )
+        compactor = scripted_model([summary("Two records completed.")], model=COMPACTOR_MODEL)
+        runtime = await compact_runtime(
+            tmp_path, WorkerState(), {"step": recording_step(effects)}, model, compactor
+        )
+        checks = []
+
+        async def check(allocation_id, body):
+            checks.append((allocation_id, body))
+            return {"kind": "missing_required", "slot": "report"}
+
+        runtime._feedback_client_factory = lambda *_: SimpleNamespace(
+            allocation_id="test", transport=SimpleNamespace(check_result_artifacts=check)
+        )
+        request = stage_request().model_copy(update={"check_result_artifacts": True})
+        try:
+            result = await runtime.invoke(request)
+            assert result.failure is None
+            assert len(checks) == 2
+            assert effects == ["one", "two"]
+            assert len(compactor.requests) == 1
+            assert all(
+                "required deliverable" not in item["contentText"] for item in compactor.requests
+            )
+            delivered = [
+                item for item in model.requests if "required deliverable" in item["contentText"]
+            ]
+            assert len(delivered) == 1
+            assert "Context checkpoint 1" in delivered[0]["contentText"]
+            assert delivered[0]["toolNames"] == [HISTORY_TOOL_NAME]
+            assert model.requests[-1]["hasResponseSchema"]
+        finally:
+            await finish(runtime)
+
+    asyncio.run(run())
 
 
 def test_boundary_uses_ratio_and_output_reserve() -> None:

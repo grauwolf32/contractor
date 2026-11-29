@@ -2077,3 +2077,17 @@ precedence. A reset may lose trailers entirely; that remains an explicit
 ambiguous transport failure, reconciled through the existing Artifact binding
 or finding receipt. Runtime never replays a frame or invents a domain rejection
 from an SDK diagnostic string.
+
+**CTL-R178.** The private allocation RPC `CheckResultArtifacts` is a read-only
+operation on the current Run and Stage grant for a WRK-R206 Worker. Scheduler
+freezes the result slots, private source bindings and mapped output constraints
+in the grant. Server checks the Runtime principal, incarnation, current
+allocation, write fence and Stage identity. It verifies at most 128 unique slot
+and exact-reference pairs against the granted namespace and binding, reads only
+their exact metadata, and checks the grant again before returning a decision.
+A concurrent binding update leaves the selected revision authoritative.
+The request domain limit is 1 MiB, the response limit is 4 KiB, and one read
+has at most five seconds within the invocation deadline. The allowed replies
+are `eligible`, `missing_required` and `wrong_media`. Authorization and
+transport failures use the existing classified allocation RPC errors. This
+operation creates no binding, receipt, Stage decision or output publication.

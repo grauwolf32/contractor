@@ -7,8 +7,10 @@ from collections.abc import AsyncGenerator
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
+import grpc
 import httpx
 import pytest
 from fakes.clock import advance_clock, run_with_advanceable_clock
@@ -32,6 +34,7 @@ from pydantic import Field
 
 import contractor_runtime.worker.finalizer as finalizer_module
 import contractor_runtime.worker.runtime as worker_runtime_module
+from contractor_runtime._allocation_errors import ArtifactAPIError, ArtifactTransportError
 from contractor_runtime.adapters import (
     AdapterHandles,
     RuntimeInstrumentation,
@@ -1550,6 +1553,102 @@ def test_adk_worker_maps_unexpected_result_finalizer_failure_safely(tmp_path: Pa
         assert state.metrics.counters["llm_errors"] == 1
         assert "sensitive finalizer failure" not in completion.model_dump_json(by_alias=True)
         await runtime.abort(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("outcome", "want_failure", "call_count"),
+    [
+        ("unknown", None, 2),
+        ("malformed", None, 2),
+        ("summary", None, 1),
+        ("grant", "worker_draining", 1),
+        ("deadline", "worker_timeout", 1),
+        ("budget", "worker_budget_exhausted", 1),
+    ],
+)
+def test_result_check_preserves_error_budget_and_deadline(
+    tmp_path, outcome, want_failure, call_count
+):
+    async def scenario():
+        model = scripted_model([terminal_text("Provisional result.")])
+        summary_model = (
+            scripted_model([structured_result("Partial progress.")], model="worker-summary-model")
+            if outcome == "summary"
+            else None
+        )
+        runtime = await create_runtime(
+            tmp_path,
+            WorkerState(),
+            {},
+            model,
+            max_model_calls=1 if outcome == "budget" else 8,
+            summary_model=summary_model,
+            cumulative_budget=10 if summary_model is not None else None,
+        )
+        calls = []
+
+        async def check(allocation, document):
+            calls.append(document)
+            if outcome == "unknown":
+                raise ArtifactTransportError("metadata unavailable")
+            if outcome == "malformed":
+                return {"kind": "invalid", "private": SECRET}
+            if outcome == "grant":
+                raise ArtifactAPIError(
+                    grpc.StatusCode.FAILED_PRECONDITION, "allocation_unavailable", False
+                )
+            if outcome == "deadline":
+                advance_clock(PAST_STAGE_DEADLINE_SECONDS)
+            return {"kind": "missing_required", "slot": "report"}
+
+        runtime._feedback_client_factory = lambda *_: SimpleNamespace(
+            allocation_id="test", transport=SimpleNamespace(check_result_artifacts=check)
+        )
+        request = stage_request().model_copy(update={"check_result_artifacts": True})
+        try:
+            completion = await runtime.invoke(request)
+            assert (completion.failure.code if completion.failure else None) == want_failure
+            assert len(model.requests) == call_count
+            assert len(calls) == 1
+            assert all("required deliverable" not in r["contentText"] for r in model.requests)
+            if summary_model is not None:
+                assert completion.result is not None and completion.result.summarized
+                assert len(summary_model.requests) == 1
+                assert "required deliverable" not in summary_model.requests[0]["contentText"]
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=10))
+
+    run_with_advanceable_clock(scenario())
+
+
+def test_cancel_joins_result_metadata_read(tmp_path: Path):
+    async def scenario():
+        model = scripted_model([terminal_text("Provisional result.")])
+        runtime = await create_runtime(tmp_path, WorkerState(), {}, model)
+        started, joined = asyncio.Event(), asyncio.Event()
+
+        async def check(allocation, document):
+            started.set()
+            try:
+                await asyncio.Future()
+            finally:
+                joined.set()
+
+        runtime._feedback_client_factory = lambda *_: SimpleNamespace(
+            allocation_id="test", transport=SimpleNamespace(check_result_artifacts=check)
+        )
+        invocation = asyncio.create_task(
+            runtime.invoke(stage_request().model_copy(update={"check_result_artifacts": True}))
+        )
+        await asyncio.wait_for(started.wait(), timeout=5)
+        await runtime.abort(datetime.now(UTC) + timedelta(seconds=10))
+        with pytest.raises(asyncio.CancelledError):
+            await invocation
+        assert joined.is_set()
+        assert len(model.requests) == 1
+        assert runtime._feedback_client_factory is None
 
     asyncio.run(scenario())
 

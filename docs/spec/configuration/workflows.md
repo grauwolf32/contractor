@@ -1155,3 +1155,15 @@ with failure after a successful cleanup or publication Stage. This does not
 rewrite either Stage outcome. Scanner presets use a separate publication branch
 after a failed/interrupted scan, preserving the Run's failure while retaining
 complete positive Findings. The transition performs no scanner retry.
+
+**WFL-R99.** Early Worker result feedback applies to a full single-model-Worker
+Passthrough Stage with result bindings in the Worker's own namespace and a
+mapped Workflow output. Its
+success transition ends the Run successfully and its failure, interruption and
+optional summary transitions terminate without dispatching additional work.
+The allocation must use ordinary Worker completion and have no post-loop
+workspace export. For an output mapped from a Stage slot, the advisory check
+requires both sets of media constraints and treats either required flag as
+required. Final publication still applies WFL-R75 independently. Generic
+artifact writes retain their existing semantics, including intermediate
+revisions with different media types.
