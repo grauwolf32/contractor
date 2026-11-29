@@ -11,7 +11,7 @@ languages: [python, go, yaml, markdown, json]
 goal: A tracing Worker publishes its required report by supplying only text, without choosing or mistyping its binding or MIME type.
 demonstration: An ordinary trace Workflow selects write_report(text); Runtime publishes analysis/report as text/markdown through the existing Artifact owner and ordinary result publication exposes the required report and workspace exports.
 context:
-  authority: User2026-11-29 explicitly proposes write_report as a narrower write_text_artifact operation with fewer arguments after the Go development probe saved analysis-report instead of required report. Implement the one-argument operation, keep the frozen24 R10 members unchanged, and verify the new candidate separately. Proposal narrowed after owner review; this lane supplies production-process proof and ready opt-in configs; the user-assigned clone owns the coordinated Server/Runtime demo release.
+  authority: User2026-11-29 explicitly proposes write_report as a narrower write_text_artifact operation with fewer arguments after the Go development probe saved analysis-report instead of required report. Implement the one-argument operation, keep the frozen24 R10 members unchanged, and verify the new candidate separately. Agent proposal narrowed after checking the user-assigned deployment ownership; this lane supplies production-process proof and ready opt-in configs; the user-assigned clone owns the coordinated Server/Runtime demo release.
   specification:
     - docs/spec/artifacts/artifact-store.md
     - docs/spec/tools/toolsets.md
