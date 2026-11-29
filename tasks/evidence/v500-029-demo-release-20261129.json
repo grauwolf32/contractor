@@ -1,0 +1,295 @@
+{
+  "sourceCommit": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+  "integratedMain": "e29e5a75ef247f6fb16b28ad7bbcaf9b9b423f18",
+  "verifiedMain": "7d37d2f2bdb913b35df886cf5d2183ccbec2e6d2",
+  "latestMainMetadata": "977400472f65cee83e5dbdfa48d894d7628fb33a",
+  "schemaVersion": 5,
+  "migrationsAppliedFirstUpgrade": [
+    {
+      "version": 1,
+      "name": "000001_baseline.sql",
+      "checksum": "00efdcd2e53c24e56db52ee3e4c4ff2136b0e29579ae766629634f98cb4e95af",
+      "applied_at": "2026-11-23T14:41:53.480242+00:00"
+    },
+    {
+      "version": 2,
+      "name": "000002_finding_check_completion.sql",
+      "checksum": "9ce241f8316988378ab84f4a982a58073d2cbd5d040d43ad1e4c32ca3bf1cff0",
+      "applied_at": "2026-11-28T16:52:05.978014+00:00"
+    },
+    {
+      "version": 3,
+      "name": "000003_finding_http_exchanges.sql",
+      "checksum": "167ff8d290f301bfd09ddea0faa4615abdc561379c56e9193c93db78b42eab65",
+      "applied_at": "2026-11-28T16:52:06.529673+00:00"
+    },
+    {
+      "version": 4,
+      "name": "000004_audit_report_progress.sql",
+      "checksum": "edb1cdfbfd21b903aaf807ec589c20dfd86d7c9839cfbbec4b3ed8c182b884eb",
+      "applied_at": "2026-11-28T19:53:03.704725+00:00"
+    },
+    {
+      "version": 5,
+      "name": "000005_audit_report_cursor_owner.sql",
+      "checksum": "1e530668a9c4a3d345ae1393afd6db4e0deb0a9d8571810f36b6d4110f79a6fc",
+      "applied_at": "2026-11-29T10:59:42.292594+00:00"
+    }
+  ],
+  "migrationsAppliedLaterUpgrade": [],
+  "businessRowsBeforeStartupPreserved": true,
+  "backup": {
+    "verified": true,
+    "sourceSchemaVersion": 4,
+    "tables": 61,
+    "blobFiles": 0,
+    "blobBytes": 0,
+    "dumpSHA256": "sha256:b755664e51316d689e4554cd4451378e1d219e4073ba83fcc47d4e31a3b8faea",
+    "blobArchiveSHA256": "sha256:a5e068f9aec4d21e3eeb42c1aefafb643136d6c636d939e677f1297d90a0bb99",
+    "method": "quiescent pg_dump/pg_restore with exit-on-error; all public table row counts and sorted row-hash signatures equal; all restored blob file sizes/SHA256 equal"
+  },
+  "catalog": {
+    "originalIdentitiesPreserved": 258,
+    "afterFirst": 282,
+    "beforeLatestPreserved": 282,
+    "latestAdded": [
+      "agent-templates/eval_trace_analyst@4",
+      "instructions/eval-trace-report-v4.md",
+      "workflows/eval-trace-annotations@4"
+    ]
+  },
+  "runtime": {
+    "count": 4,
+    "slots": 16,
+    "source": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+    "hosts": {
+      "cloudru1": {
+        "release": "/opt/contractor-runtime/releases/f82dbdffc2a921690642a3e8c1b51c3084236a63",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16"
+      },
+      "cloudru2": {
+        "release": "/opt/contractor-runtime/releases/f82dbdffc2a921690642a3e8c1b51c3084236a63",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16"
+      }
+    },
+    "newTool": "write_report",
+    "capabilityVerifiedOnAllFour": true,
+    "adk": "2.15.0"
+  },
+  "modelsChanged": false,
+  "admission": 8,
+  "debugLabel": "facts-ab-debug",
+  "runtimeGate": {
+    "passed": 6866,
+    "skipped": 136,
+    "seconds": 627.39,
+    "compactionCases": 623
+  },
+  "processGates": {
+    "at": "2026-11-29T13:46:40.289768+00:00",
+    "allShardsPassed": true,
+    "passedRootCount": 76,
+    "expectedRootCount": 76,
+    "originalRootCount": 74,
+    "allOriginalRootsRetained": true,
+    "additionalCurrentMainRoots": [
+      "TestFindingSourceDiscoveryRetestAcrossProcesses",
+      "TestFindingSourceValidationAndRetestAcrossProcesses"
+    ],
+    "shards": {
+      "a": {
+        "command": "make test-release-process-e2e-a",
+        "passedRoots": [
+          "TestArtifactFilePublicationAcrossProcesses",
+          "TestArtifactHistoryAcrossProductionProcesses",
+          "TestArtifactImagesAcrossProcesses",
+          "TestAuditBasicExactHandoffAcrossProductionProcesses",
+          "TestAuditCommonObservationProfilesAcrossProductionProcesses",
+          "TestAuditCommonPrepared256PauseRestartAndCancelAcrossProcesses",
+          "TestAuditCompactionLeaseLossAcrossProcesses",
+          "TestAuditCompactionPreservesTrustedCompletionAcrossProcesses",
+          "TestAuditFixedHypothesesAcrossProductionProcesses",
+          "TestAuditHypothesisContinuationAcrossProductionProcesses",
+          "TestAuditIncrementalEvidenceAcrossProcesses",
+          "TestAuditPartialJudgmentsAcrossProcesses",
+          "TestAuditWorkspaceAcrossProductionProcesses",
+          "TestGatewayRecoveryKeepsThreeQueuedRunsAcrossProcesses",
+          "TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses",
+          "TestLocalGoToPythonArtifactCopy",
+          "TestMemoryMVPProcesses",
+          "TestOpenAPIPreparedWorkServerOperation",
+          "TestProjectSitemapHTTPCollectionAcrossProductionProcesses",
+          "TestProjectSitemapReportImportsAcrossProductionProcesses",
+          "TestProjectSitemapServerOperationsAcrossProductionProcesses",
+          "TestProjectSitemapToolsAcrossProductionProcesses",
+          "TestRuntimeManagedArtifactWritesAcrossProcesses",
+          "TestRuntimeManagedMaterialVersionsAcrossProcesses",
+          "TestRuntimeManagedSitemapEditsAcrossProcesses",
+          "TestWorkflowMaterialSetsAcrossProductionProcesses"
+        ],
+        "passedRootCount": 26,
+        "skippedCases": [],
+        "seconds": 1236.08,
+        "reportSHA256": "sha256:16edbbf5f9b4117e0e512342ca333fd919537ae00d7e3d47d87c458ed983120a",
+        "logPath": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/shard-a-frozen.log",
+        "logSHA256": "sha256:b356d17ebf21c6bb6fbed7c296510bd8177396ff30648e2eceac54a68b97915a",
+        "owningPostValidators": "All make recipe validators passed; completion exit checked separately"
+      },
+      "b": {
+        "command": "make test-release-process-e2e-b",
+        "passedRoots": [
+          "TestAuditProgramCatalogReplacementRestartsServer",
+          "TestEngagementHTTPBoundsAcrossProcesses",
+          "TestEngagementHTTPFindingReusesSelectedEvidenceAcrossProcesses",
+          "TestEngagementHTTPLifecycleAcrossProcesses",
+          "TestEngagementHTTPRouteMatrixAcrossProcesses",
+          "TestEngagementHTTPSelectedEvidenceAcrossProcesses",
+          "TestEngagementIdentityLifecycleAcrossProcesses",
+          "TestEngagementIdentitySessionsAcrossProcesses",
+          "TestEngagementOrdinaryRunAcrossProcesses",
+          "TestLabelDrivenRuntimeConfigurationAcrossProcesses",
+          "TestRoutingAndEscalationProductionBoundaries",
+          "TestRunMetadataLabelsAcrossProcesses",
+          "TestRuntimeAdapterSelectionAllowsAdditionalCapabilities",
+          "TestSchedulerConcurrencyAcrossProductionProcesses",
+          "TestTaintAnnotationsAcrossRealRuntimeProcess",
+          "TestWorkerSummarizerProductionBoundaries"
+        ],
+        "passedRootCount": 16,
+        "skippedCases": [],
+        "seconds": 1061.832,
+        "reportSHA256": "sha256:42f62a5950a9cea5b545c1750027bf8fe3a267e7735baf2977418c61e717b1da",
+        "logPath": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/shard-b-frozen.log",
+        "logSHA256": "sha256:ded7c886dfc7023132626f652429ba9b11d09b54f25ae413df1a69d996606936",
+        "owningPostValidators": "All make recipe validators passed; completion exit checked separately"
+      },
+      "c": {
+        "command": "make test-release-process-e2e-c",
+        "passedRoots": [
+          "TestAgentSkillsMVPProcesses",
+          "TestCodeAnalysisAcrossHeterogeneousRuntimeProcesses",
+          "TestDiscoveryFactsAcrossProcesses",
+          "TestEvalFindingProjectNavigationAcrossProcesses",
+          "TestFactExtractionAcrossProcesses",
+          "TestFactExtractionAuditEvalAcrossProcesses",
+          "TestFindingHTTPRetestAfterFixAcrossProcesses",
+          "TestFindingLocationsAcrossProcesses",
+          "TestFindingSourceDiscoveryRetestAcrossProcesses",
+          "TestFindingSourceValidationAndRetestAcrossProcesses",
+          "TestFindingTargetValidationAcrossProcesses",
+          "TestFindingValidationUncertainAndCancelledAcrossProcesses",
+          "TestFindingsCollectionsRetainOrdinaryAndAuditReceipts",
+          "TestFindingsProducerAndReaderAcrossProcesses",
+          "TestFindingsReaderBoundariesAcrossProcesses",
+          "TestGatewayRecoveryCancellationAndPermanentErrorAcrossProcesses",
+          "TestHeterogeneousRuntimeCapabilityPlacement",
+          "TestIndependentFindingsServersAcrossProcesses",
+          "TestMemorySnapshotAcrossProcesses",
+          "TestNucleiWebWithDeterministicScannerAcrossProcesses",
+          "TestProcessDatabaseIsolation",
+          "TestProductionMemoryTemplatesAcrossProcesses",
+          "TestProjectDocumentOutputLimitRecoveryAcrossProcesses",
+          "TestProjectDocumentResponseRecoveryAcrossProcesses",
+          "TestProjectFactsAcrossProcesses",
+          "TestProjectFindingsReaderAcrossProcesses",
+          "TestProjectWorkspaceLifecycleAcrossProductionProcesses",
+          "TestRuntimeAllocationSlotsAcrossProductionProcesses",
+          "TestRuntimeGuidanceAcrossProductionProcesses",
+          "TestRuntimePlacementAcrossProductionProcesses",
+          "TestRuntimePlacementScannerFixture",
+          "TestTraceFindingCoordinatesAcrossProcesses",
+          "TestWorkerCompactionContinuesIsolatedWorker",
+          "TestWorkerSessionModesAcrossProductionProcesses"
+        ],
+        "passedRootCount": 34,
+        "skippedCases": [],
+        "seconds": 2702.66,
+        "reportSHA256": "sha256:1e8dd7c36f69eda663a0dcd63e77507015799b8fdc945becfec781e8f4ad7941",
+        "logPath": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/shard-c.log",
+        "logSHA256": "sha256:8887e6dea0e221c9e31d4af4809bdddf6d1e1dbff17bb9e976cb32f244e4882f",
+        "owningPostValidators": "All make recipe validators passed; completion exit checked separately"
+      }
+    },
+    "originalMonolithic": "Failed:72 completed roots; owned DB DROP10s timeout in RuntimeSlots, final summarizer interrupted by75m aggregate. Preserved original log/report; no production assertion failure established.",
+    "firstShardFailure": "A/B failed because agent edited unpublished config files/catalog lock while process tests read them. Preserved logs; repeated after catalog freeze. No validator/test removed.",
+    "sourceScope": "A/Bfrozenrepeatcompiledcombined291source andpassedallvalidators. Ccompiledthatcombinedsource; laterexplicitusernewmain7d37addedwrite_report/allowlist whileCran, soCisnotcertifiedasoneimmutablefinalsourceclosure. Existingcursor/Factimplementationsunchanged. Finalf82source additionallypassesfullRuntime6866/136declaredskips, completeGo config/contracts, fullwire andnewreal report/taintprocess. No testorfunctionalcoveragewaived; this source-scope limitation is retained.",
+    "skips": "Explicit optional heavy IO skips remain skipped, never counted as passing coverage"
+  },
+  "postStudy": {
+    "historicalMembersCompared": 250,
+    "allSelectionsAndExecutionsEqual": true,
+    "allocations": 0,
+    "agents": 4,
+    "pendingReleases": 0,
+    "modelUnchanged": true
+  },
+  "transportObservation": "Existing cloudru2SSHtunnel timedoutpoststudy; same tunnel reopened, all4ready. No new reconnectservice; proposedoperationfollowup deferredwhileanalysisfirst.",
+  "report": {
+    "path": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+    "sha256": "sha256:0ffdb2afe0b609f6dd8b9f86aeb2b342b2d9275e9174576d14ac9876012b2aa0",
+    "QA": {
+      "status": "passed",
+      "viewports": [
+        {
+          "width": 1440,
+          "overflow": false,
+          "consoleErrors": 0,
+          "externalRequests": 0,
+          "missingLocalLinks": 0,
+          "links": 47
+        },
+        {
+          "width": 760,
+          "overflow": false,
+          "consoleErrors": 0,
+          "externalRequests": 0,
+          "missingLocalLinks": 0,
+          "links": 47
+        },
+        {
+          "width": 390,
+          "overflow": false,
+          "consoleErrors": 0,
+          "externalRequests": 0,
+          "missingLocalLinks": 0,
+          "links": 47
+        }
+      ],
+      "screenshots": [
+        "r11-1440.png",
+        "r11-760.png",
+        "r11-390.png"
+      ]
+    }
+  },
+  "push": {
+    "performed": false,
+    "authority": "Latestdirectuserinstruction: nooriginpush"
+  },
+  "queuedWork": "V503-002 remains unstarted; userrequestsfinishanalysisfirst",
+  "ownedDisposableDatabaseCleanup": {
+    "databases": [
+      {
+        "database": "contractor_v500_followups_20261129",
+        "activeOwnersBefore": 0,
+        "dropped": true
+      },
+      {
+        "database": "contractor_v500_integration_20261129",
+        "activeOwnersBefore": 0,
+        "dropped": true
+      },
+      {
+        "database": "contractor_v500_shardc_20261129",
+        "activeOwnersBefore": 0,
+        "dropped": true
+      }
+    ],
+    "demoUntouched": true
+  },
+  "queuedStudy": "After R11/Facts completion/release, user explicitly requested starting queued study while analysis continues. Two separate development Runs now on same demo; six new task-owned configs appended; original285 immutable identities preserved. No new migration/model/source changes."
+}
