@@ -1,0 +1,792 @@
+{
+  "schemaVersion": "streamline-noncompletion-followup/v1",
+  "task": "V507-006",
+  "at": "2026-11-29T16:39:55.611831+00:00",
+  "authority": "User2026-11-29: compaction not needed at this volume; investigate and fix Streamline noncompletion. Existing demo/debug; preserve model; no origin push.",
+  "source": {
+    "integratedMain": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+    "nullableFinish": "8c9c204afa04feff2078842f23243f48f2c2c7e6",
+    "diagnosticCorrelation": "f2928708fa6624e77f5be8186c8a3c76847445f8",
+    "tlsFix": "e9fc7c2724eb77b8a94f130ef9354de7a6208f9b",
+    "runtimeClosureSHA256": "sha256:12e2f263fd4d64d56d6eb9dd97a1b433c1030338c7fbf76ae0c7d6c0c0f122e0",
+    "hosts": {
+      "cloudru1": {
+        "release": "/opt/contractor-runtime/releases/31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16"
+      },
+      "cloudru2": {
+        "release": "/opt/contractor-runtime/releases/31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16"
+      }
+    },
+    "configuredModelsChanged": false,
+    "modelDigest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+    "modelAliases": [
+      "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+      "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model"
+    ]
+  },
+  "findings": [
+    {
+      "id": "nullable-finish",
+      "status": "fixed",
+      "owner": "Go shared Streamline/Router finish typed decoder",
+      "observation": "Generated schema permits error:null; typed strict decoder rejected it. Local Worker output existed before planner_operation_invalid.",
+      "change": "Only the already advertised nullable error field gets strictjson nullable annotation. Other strict validation stays."
+    },
+    {
+      "id": "gateway-route",
+      "status": "fixed-on-demo",
+      "observation": "Exact local-litellm@1 loopback4000 was TCP-unreachable on both cloud owners; active cloud1 Run entered gateway_unavailable.",
+      "change": "Return routes to the same existing Gateway; same Run recovered and succeeded, without a new Stage or model change."
+    },
+    {
+      "id": "artifact-rpc-route",
+      "status": "fixed-on-demo",
+      "observation": "Advertised routed private RPC origin TCP-timed-out on cloud2, while CLI already used a working loopback8443 return.",
+      "change": "Explicit common privateUrl loopback8443 and verified existing-identity mTLS+h2 return routes for both cloud owners; no trust bypass."
+    },
+    {
+      "id": "tls-retirement",
+      "status": "fixed",
+      "owner": "Runtime TLSForwarder accepted resources",
+      "observation": "before_model -> RPC release -> connection cleanup -> TLS _close -> asyncio.Server.wait_closed before model dispatch. Joining forwarding Tasks alone did not prove accepted clients closed.",
+      "change": "Synchronous accepted-peer ownership, terminal transport abort after bounded graceful close, abort outgoing Server clients then join actual closure. No abandoned Task, suppressed fencing, new retry owner or timeout inflation."
+    }
+  ],
+  "beforeFixLiveWait": [
+    {
+      "runId": "run_203264d9a69fff111a6fce86c748650f",
+      "stageExecutionId": "stage_execution_4d2112d356e6bcbe05d161d38d8be6cf",
+      "allocationId": "allocation_91e953be8d7d1023f25250791eceb606",
+      "invocationId": "46f090c752464159bcfe11cc1f201fc4",
+      "phase": "invocation",
+      "outcome": "slow",
+      "durationMs": 30000,
+      "remainingMs": 3569745
+    },
+    {
+      "runId": "run_203264d9a69fff111a6fce86c748650f",
+      "stageExecutionId": "stage_execution_4d2112d356e6bcbe05d161d38d8be6cf",
+      "allocationId": "allocation_91e953be8d7d1023f25250791eceb606",
+      "invocationId": "46f090c752464159bcfe11cc1f201fc4",
+      "phase": "planner_operation",
+      "outcome": "slow",
+      "ownerPhase": "before_model",
+      "durationMs": 30000,
+      "remainingMs": 3569013
+    },
+    {
+      "runId": "run_203264d9a69fff111a6fce86c748650f",
+      "stageExecutionId": "stage_execution_4d2112d356e6bcbe05d161d38d8be6cf",
+      "allocationId": "allocation_91e953be8d7d1023f25250791eceb606",
+      "invocationId": "46f090c752464159bcfe11cc1f201fc4",
+      "phase": "owned_task_join",
+      "outcome": "slow",
+      "durationMs": 30000,
+      "remainingMs": 3564008,
+      "ownedTaskFrames": "_rpc_connections._release>_rpc_connections.close>core.async_tasks.join_owned_task>asyncio.tasks.wait>asyncio.tasks._wait"
+    },
+    {
+      "runId": "run_203264d9a69fff111a6fce86c748650f",
+      "stageExecutionId": "stage_execution_4d2112d356e6bcbe05d161d38d8be6cf",
+      "allocationId": "allocation_91e953be8d7d1023f25250791eceb606",
+      "invocationId": "46f090c752464159bcfe11cc1f201fc4",
+      "phase": "owned_task_join",
+      "outcome": "slow",
+      "durationMs": 30000,
+      "remainingMs": 3564008,
+      "ownedTaskFrames": "_rpc_connections.cleanup>_grpc_tls.close>core.async_tasks.join_owned_task>asyncio.tasks.wait>asyncio.tasks._wait"
+    },
+    {
+      "runId": "run_203264d9a69fff111a6fce86c748650f",
+      "stageExecutionId": "stage_execution_4d2112d356e6bcbe05d161d38d8be6cf",
+      "allocationId": "allocation_91e953be8d7d1023f25250791eceb606",
+      "invocationId": "46f090c752464159bcfe11cc1f201fc4",
+      "phase": "owned_task_join",
+      "outcome": "slow",
+      "durationMs": 30000,
+      "remainingMs": 3564007,
+      "ownedTaskFrames": "_grpc_tls._close>asyncio.base_events.wait_closed"
+    }
+  ],
+  "afterFixHostOperations": [
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "before_model",
+      "durationMs": 54
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "model_content",
+      "durationMs": 22
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "after_model",
+      "durationMs": 21
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "add_subtask",
+      "durationMs": 26
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "before_model",
+      "durationMs": 13
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "model_content",
+      "durationMs": 22
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "after_model",
+      "durationMs": 21
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "execute_current_subtask",
+      "durationMs": 39337
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "before_model",
+      "durationMs": 14
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "model_content",
+      "durationMs": 24
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "after_model",
+      "durationMs": 22
+    },
+    {
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "phase": "planner_operation",
+      "outcome": "succeeded",
+      "ownerPhase": "finish",
+      "durationMs": 24
+    }
+  ],
+  "finalProof": {
+    "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+    "placement": [
+      {
+        "logicalWorker": "builder",
+        "labels": [
+          "local"
+        ]
+      },
+      {
+        "logicalWorker": "planner_executor",
+        "labels": [
+          "cloud",
+          "cloud/cloudru2"
+        ]
+      }
+    ],
+    "state": "succeeded",
+    "released": true,
+    "requiredPublication": [
+      {
+        "output": "result",
+        "status": "already_present",
+        "source": {
+          "namespace": "outputs",
+          "name": "result",
+          "revision": "rev_7fa20f1cf2b1f8cec640954186533fd6"
+        },
+        "createdAt": "2026-11-29T19:36:19.627332+03:00"
+      }
+    ],
+    "outputSHA256": "sha256:7d1800a5518e0a06045fb454d275e29f3b3c91362e9493bef6963d1da8fc5062",
+    "quality": {
+      "checks": {
+        "output_schema": true,
+        "constraints": true,
+        "read_only": null,
+        "no_repeated_effects": null,
+        "finding": true,
+        "factual_support": true
+      },
+      "contentStatus": "pass",
+      "observationStatus": "unavailable; no fabricated empty oracle"
+    },
+    "traceSpans": 20,
+    "traceSummary": {
+      "contractor.worker.model": 4,
+      "contractor.worker.tool": 3,
+      "contractor.worker.a2a_task": 1,
+      "contractor.planner.session": 2,
+      "contractor.planner.model": 3,
+      "contractor.planner.subtask": 4,
+      "contractor.planner.worker": 1,
+      "contractor.planner.finish": 1,
+      "contractor.planner.invocation": 1
+    },
+    "modelTokenViews": [
+      {
+        "spanId": "GzYnwdrOzlY=",
+        "name": "contractor.worker.model",
+        "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "inputTokens": "2068",
+        "outputTokens": "187",
+        "cacheReadInputTokens": "0"
+      },
+      {
+        "spanId": "CjlBX1iWia0=",
+        "name": "contractor.worker.model",
+        "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "inputTokens": "3210",
+        "outputTokens": "2883",
+        "cacheReadInputTokens": "0"
+      },
+      {
+        "spanId": "FB4Tj7ar1UI=",
+        "name": "contractor.worker.model",
+        "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "inputTokens": "4110",
+        "outputTokens": "458",
+        "cacheReadInputTokens": "2176"
+      },
+      {
+        "spanId": "vBV4eAPBeCc=",
+        "name": "contractor.worker.model",
+        "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "inputTokens": "561",
+        "outputTokens": "448",
+        "cacheReadInputTokens": "0"
+      },
+      {
+        "spanId": "qTzicpFb2Dw=",
+        "name": "contractor.planner.model",
+        "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+        "inputTokens": "1465",
+        "outputTokens": "1570",
+        "cacheReadInputTokens": "0"
+      },
+      {
+        "spanId": "It/d4Ofkt5M=",
+        "name": "contractor.planner.model",
+        "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+        "inputTokens": "2326",
+        "outputTokens": "48",
+        "cacheReadInputTokens": "0"
+      },
+      {
+        "spanId": "Cw1A5W5Qi2k=",
+        "name": "contractor.planner.model",
+        "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+        "inputTokens": "2929",
+        "outputTokens": "499",
+        "cacheReadInputTokens": "0"
+      }
+    ],
+    "knownTokensAcrossNonoverlappingObservedModelSpans": 22762,
+    "tokenOwnerCaveat": "Ordinary diagnostic has no Managed Eval member. This is an observed model-span breakdown, never added to Worker phases or a native member total.",
+    "cost": {
+      "scope": "run",
+      "scopeId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "currency": "USD",
+      "amount": "0.0020520893",
+      "calls": "7",
+      "pricedCalls": "7",
+      "reports": "3",
+      "unknownReports": "0",
+      "basis": "reported",
+      "coverage": "complete",
+      "pending": false,
+      "historicalGap": false,
+      "asOf": "2026-11-29T16:36:20.437033Z",
+      "updatedAt": "2026-11-29T16:36:19.616Z",
+      "checksAmount": "0",
+      "standaloneAmount": "0.0020520893",
+      "activity": [
+        {
+          "key": "finalization",
+          "label": "Finalization",
+          "calls": "1",
+          "amount": "0.000211225",
+          "basis": "reported"
+        },
+        {
+          "key": "planner",
+          "label": "Run planning",
+          "calls": "3",
+          "amount": "0.001125158",
+          "basis": "reported"
+        },
+        {
+          "key": "worker",
+          "label": "Worker analysis",
+          "calls": "3",
+          "amount": "0.0007157063",
+          "basis": "reported"
+        }
+      ],
+      "models": [
+        {
+          "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+          "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+          "calls": "3",
+          "amount": "0.001125158",
+          "basis": "reported"
+        },
+        {
+          "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "calls": "4",
+          "amount": "0.0009269313",
+          "basis": "reported"
+        }
+      ],
+      "executions": []
+    },
+    "ordinaryRunNotManagedEvalMember": true,
+    "workflow": "planner-worker-eval-streamline-summary@1",
+    "runtimeConfiguration": {
+      "default": {
+        "label": "default",
+        "bindingRevision": "1",
+        "config": {
+          "name": "contractor-empty",
+          "version": "1",
+          "digest": "sha256:80a1754c01f8443c29fdc8f650a2254b2461694819918b204a55a7ad3425dc5f"
+        }
+      },
+      "labels": [
+        {
+          "label": "facts-ab-debug",
+          "bindingRevision": "1",
+          "config": {
+            "name": "facts-ab-demo-debug-20261128",
+            "version": "1",
+            "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+          }
+        }
+      ]
+    },
+    "attemptExecutionConfig": [
+      {
+        "stageExecutionId": "stage_execution_8835d911fcce43be53495e433a125e9c",
+        "executionConfig": {
+          "variant": "base",
+          "planner": {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+            "modelPolicy": {
+              "policyId": "planner-worker-eval-planner",
+              "version": "1",
+              "digest": "sha256:9ccd4e17d3c66c582d1ce711d380cbeb3c651d5212beb9a8d9fffe1161820f43"
+            },
+            "llmGateway": {
+              "gatewayId": "local-litellm",
+              "version": "1",
+              "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+            },
+            "credential": {
+              "credentialId": "development-planner"
+            },
+            "origins": {
+              "modelPolicy": "workflow.executionConfig.planner",
+              "llmGateway": "workflow.executionConfig.planner",
+              "credential": "workflow.executionConfig.planner"
+            }
+          },
+          "agents": {
+            "builder": {
+              "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+              "summarizerModelPolicy": {
+                "policyId": "summarizer_glm_5_3_flash_cc78cc13596ab7d7",
+                "version": "1",
+                "digest": "sha256:0c2fb16710f1b723586b4f12a98ebcf8cac5700248a53bcbd732e7daa14e6135"
+              },
+              "summarizerModel": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+              "modelPolicy": {
+                "policyId": "planner-worker-eval-worker",
+                "version": "1",
+                "digest": "sha256:b6ee5d3e45bf55c2ec0c4babc643a7b4b8cedba533e105b3b02470dffb415e15"
+              },
+              "llmGateway": {
+                "gatewayId": "local-litellm",
+                "version": "1",
+                "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+              },
+              "credential": {
+                "credentialId": "development-worker"
+              },
+              "origins": {
+                "modelPolicy": "workflow.executionConfig.workers",
+                "summarizerModelPolicy": "server.modelSelection.summarizer",
+                "llmGateway": "workflow.executionConfig.workers",
+                "credential": "workflow.executionConfig.workers"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "allEightDiagnosticRequests": [
+    {
+      "name": "local",
+      "runId": "run_b2cb8d310035a60fd10a381effefec64",
+      "state": "failed",
+      "released": true,
+      "source": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+      "cost": {
+        "amount": "0.004642482",
+        "calls": "7",
+        "pricedCalls": "7",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "basis": "reported",
+        "pending": false,
+        "historicalGap": false
+      }
+    },
+    {
+      "name": "cloudru2",
+      "runId": "run_09e882545366f6e20254cbd857909d68",
+      "state": "cancelled",
+      "released": true,
+      "source": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+      "cost": {
+        "amount": null,
+        "calls": "0",
+        "pricedCalls": "0",
+        "unknownReports": "0",
+        "coverage": "unavailable",
+        "basis": "none",
+        "pending": false,
+        "historicalGap": false
+      }
+    },
+    {
+      "name": "cloud",
+      "runId": "run_0fb6aa96466ccdcfd11291c7d9fc1678",
+      "state": "cancelled",
+      "released": true,
+      "source": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+      "cost": {
+        "amount": null,
+        "calls": "0",
+        "pricedCalls": "0",
+        "unknownReports": "0",
+        "coverage": "unavailable",
+        "basis": "none",
+        "pending": false,
+        "historicalGap": false
+      }
+    },
+    {
+      "name": "unrestricted",
+      "runId": "run_2378e7f692508044d3a6106abd2dbb1c",
+      "state": "cancelled",
+      "released": true,
+      "source": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+      "cost": {
+        "amount": null,
+        "calls": "0",
+        "pricedCalls": "0",
+        "unknownReports": "1",
+        "coverage": "unavailable",
+        "basis": "none",
+        "pending": false,
+        "historicalGap": false
+      }
+    },
+    {
+      "name": "gateway-route-recovery",
+      "runId": "run_d8e99ffe3f4f18e4372faeb989d96216",
+      "state": "succeeded",
+      "released": true,
+      "source": "f2928708fa6624e77f5be8186c8a3c76847445f8",
+      "cost": {
+        "amount": "0.00542642",
+        "calls": "18",
+        "pricedCalls": "7",
+        "unknownReports": "0",
+        "coverage": "partial",
+        "basis": "reported",
+        "pending": false,
+        "historicalGap": false
+      }
+    },
+    {
+      "name": "cloud2-retirement-wait",
+      "runId": "run_203264d9a69fff111a6fce86c748650f",
+      "state": "cancelled",
+      "released": true,
+      "source": "f2928708fa6624e77f5be8186c8a3c76847445f8",
+      "cost": {
+        "amount": null,
+        "calls": "0",
+        "pricedCalls": "0",
+        "unknownReports": "1",
+        "coverage": "unavailable",
+        "basis": "none",
+        "pending": false,
+        "historicalGap": false
+      }
+    },
+    {
+      "name": "final-local-placement-control",
+      "runId": "run_6ff79cc240e2a64166c0a4e638549cd0",
+      "state": "succeeded",
+      "released": true,
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+      "cost": {
+        "amount": "0.0045472535",
+        "calls": "7",
+        "pricedCalls": "7",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "basis": "reported",
+        "pending": false,
+        "historicalGap": false
+      }
+    },
+    {
+      "name": "final-cloud2-planner-proof",
+      "runId": "run_18cfd68a54dd4dd75b69c20416fddbf5",
+      "state": "succeeded",
+      "released": true,
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+      "cost": {
+        "amount": "0.0020520893",
+        "calls": "7",
+        "pricedCalls": "7",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "basis": "reported",
+        "pending": false,
+        "historicalGap": false
+      }
+    }
+  ],
+  "diagnosticCost": {
+    "knownReportedUSD": "0.0166682448",
+    "coverage": "lower bound; unknown and unavailable retained",
+    "priorR12KnownReportedUSD": "0.0108627936",
+    "knownStudyDevelopmentAndDiagnosticsUSD": "0.0275310384",
+    "externalEvaluatorPreparation": "unavailable",
+    "missingCache": "not zero-filled"
+  },
+  "interpretation": {
+    "compactionNonactivation": "Valid observation at this volume, not a quality failure. V507-003 archived by user clarification.",
+    "originalR12": "Original selected outcomes/cost/pins unchanged. New reproduced wait identifies a defect class; old missing transport history is not retroactively invented.",
+    "formalComparison": {
+      "expected": 40,
+      "registered": false,
+      "submitted": 0,
+      "status": "Queued V507-002; actual consumer/freeze/measurement still pending; no A/B quality or cost conclusion."
+    }
+  },
+  "verification": {
+    "red": "Real Unix accepted client/unstarted incoming peer regressions failed on unchanged code; old schema/typed real-PG finish tests failed on unchanged code.",
+    "runtime": {
+      "command": "make test-runtime",
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+      "passed": 6907,
+      "skipped": 136,
+      "compactionSelectedPassed": 623,
+      "reportVerifiers": "passed"
+    },
+    "lint": {
+      "exitCode": 0,
+      "command": [
+        "make",
+        "lint"
+      ],
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b"
+    },
+    "process": {
+      "exitCode": 0,
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestRoutingAndEscalationProductionBoundaries$"
+      ],
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+      "tests": [
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-empty-usage",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-inconsistent-usage",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-duplicate-envelope",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-duplicate-arguments",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-filtered",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries",
+          "outcome": "pass"
+        }
+      ]
+    },
+    "owningGoPostgres": "Full internal/planner/streamline and internal/helpers/strictjson packages passed with owned real PostgreSQL enabled",
+    "tlsOwnerPackages": "Full test_grpc_tls, test_allocation_rpc, test_grpc_client and test_grpc_interop passed with warnings as errors",
+    "initialRuntimeFailure": "Wrong inherited private umask077 and unsupported Homebrew ffuf caused18failures; unchanged source passed after test-only umask022/pinned executable correction; failure retained."
+  },
+  "release": {
+    "schemaVersion": 5,
+    "schemaChanged": false,
+    "appliedMigrations": [
+      {
+        "version": 1,
+        "name": "000001_baseline.sql",
+        "checksum": "00efdcd2e53c24e56db52ee3e4c4ff2136b0e29579ae766629634f98cb4e95af",
+        "applied_at": "2026-11-23T14:41:53.480242+00:00"
+      },
+      {
+        "version": 2,
+        "name": "000002_finding_check_completion.sql",
+        "checksum": "9ce241f8316988378ab84f4a982a58073d2cbd5d040d43ad1e4c32ca3bf1cff0",
+        "applied_at": "2026-11-28T16:52:05.978014+00:00"
+      },
+      {
+        "version": 3,
+        "name": "000003_finding_http_exchanges.sql",
+        "checksum": "167ff8d290f301bfd09ddea0faa4615abdc561379c56e9193c93db78b42eab65",
+        "applied_at": "2026-11-28T16:52:06.529673+00:00"
+      },
+      {
+        "version": 4,
+        "name": "000004_audit_report_progress.sql",
+        "checksum": "edb1cdfbfd21b903aaf807ec589c20dfd86d7c9839cfbbec4b3ed8c182b884eb",
+        "applied_at": "2026-11-28T19:53:03.704725+00:00"
+      },
+      {
+        "version": 5,
+        "name": "000005_audit_report_cursor_owner.sql",
+        "checksum": "1e530668a9c4a3d345ae1393afd6db4e0deb0a9d8571810f36b6d4110f79a6fc",
+        "applied_at": "2026-11-29T10:59:42.292594+00:00"
+      }
+    ],
+    "businessDataReset": false,
+    "catalogPriorIdentitiesPreserved": 294,
+    "catalogIdentities": 345,
+    "catalogLockSHA256": "sha256:c613896272e146077f8bb0e2b162bc9bd32626d3617fef117f775b226f7bde30",
+    "finalHealth": {
+      "at": "2026-11-29T16:38:27.199756+00:00",
+      "agents": [
+        {
+          "instanceId": "runtime-665dfd70-547a-4fbe-a8f5-0f9b9edcee05",
+          "placementLabels": [
+            "cloud",
+            "cloud/cloudru2"
+          ],
+          "state": "idle",
+          "allocationSlots": 4,
+          "availableSlots": 4,
+          "lastAcceptedHeartbeat": "2026-11-29T19:38:20.912706+03:00"
+        },
+        {
+          "instanceId": "runtime-7283975f-7efe-4a00-a768-734d2df7decc",
+          "placementLabels": [
+            "cloud",
+            "cloud/cloudru1"
+          ],
+          "state": "idle",
+          "allocationSlots": 4,
+          "availableSlots": 4,
+          "lastAcceptedHeartbeat": "2026-11-29T19:38:24.560233+03:00"
+        },
+        {
+          "instanceId": "runtime-a74a2e00-970c-4896-a6f0-a5466fcc2a4f",
+          "placementLabels": [
+            "local"
+          ],
+          "state": "idle",
+          "allocationSlots": 4,
+          "availableSlots": 4,
+          "lastAcceptedHeartbeat": "2026-11-29T19:38:19.04099+03:00"
+        },
+        {
+          "instanceId": "runtime-d3e4bbd7-8915-4640-80f2-78fca6209a53",
+          "placementLabels": [
+            "local"
+          ],
+          "state": "idle",
+          "allocationSlots": 4,
+          "availableSlots": 4,
+          "lastAcceptedHeartbeat": "2026-11-29T19:38:25.084018+03:00"
+        }
+      ],
+      "allocations": 0,
+      "slots": 16,
+      "modelsUnchanged": true,
+      "admissionUnchanged": true,
+      "queueOpen": true
+    },
+    "nativeDebug": "facts-ab-debug retained",
+    "temporaryPprof": "restored false",
+    "scopedLoggerOverride": "removed; ordinary INFO restored",
+    "ownedTestDatabase": {
+      "at": "2026-11-29T16:38:27.408791+00:00",
+      "database": "contractor_v507_streamline_20261129",
+      "dropped": true,
+      "forceUsed": false,
+      "demoDatabaseTouched": false
+    }
+  },
+  "operationalLimitations": [
+    "SSH transports disconnected before a final model Run was submitted; reconnect/heartbeat readiness was required, not a measured quality failure. Existing manually owned transport mode remains; no new service/stand was introduced.",
+    "First final Run placed both allocations locally because a multi-slot Runtime can host both. Its successful outcome and spend are retained. Separate one-local-slot diagnostic proved actual cloud2 Planner placement, then all16slots were restored.",
+    "A replacement Runtime can wait the prior confirmed lease before registration; final readiness requires actual four capacity4 registrations, not stale idle UI rows.",
+    "No environment oracle was captured for read_only/no_repeated_effects; those checks remain unscored, not fabricated zero."
+  ],
+  "delivery": {
+    "codeMergedLocalMain": true,
+    "originPush": false
+  }
+}

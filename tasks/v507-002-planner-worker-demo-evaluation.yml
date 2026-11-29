@@ -6,7 +6,7 @@ epic: evals
 kind: chore
 priority: P2
 status: pending
-depends_on: [V507-001, V500-021, V507-004, V507-005]
+depends_on: [V507-001, V500-021, V507-004, V507-005, V507-006]
 languages: [python, json, yaml, markdown]
 goal: Measure which ordinary composition more reliably publishes a correct result and its full observed cost on a fixed40-member denominator.
 context:
@@ -36,7 +36,7 @@ context:
     delivery before freezing new identities. Source changes require new pins.
 scope:
   in:
-    - At most two development members on a disjoint fixture to prove actual terminal-summary continuation and native compaction paths before main freeze.
+    - Retain original two development members and separate defect diagnostics; verify ordinary completion/output and actual traces, recording context-reduction activation independently without a forced cohort.
     - Freeze four inputs, two ordinary compositions, five repeats, seed503001, expected40 and concurrency8 using observed capacity.
     - Existing external Managed Eval registration, bounded submission/collection and exact selected results; use current native output normalizer.
     - Report all40outcomes, independent quality/activation, known tokens/calls/tools/USD by scope, completeness and paired uncertainty conditional on fixtures.
@@ -85,21 +85,11 @@ actual_gate_integration: >-
   cover these actual public shapes. No new execution owner or model call.
 
 development_gate_result: >-
-  Initial two Runs executed with debug on existing demo and are released.
-  Passthrough output passes but checkpoint occurs after writes, with no later
-  tool. Streamline operator-cancelled; safe snapshot shows pending finalize
-  join, followed by preserved exit70. Initiating waiting owner unproven.
-  Same Runtime restored, four idle owners/16slots, zero allocations. Main40
-  has no native registration or submissions; no A/B verdict or zero-cost
-  inference claim. See V507-003 and exact development evidence/report.
+  Original R12 pair remains exact and released. Follow-up reproduces nullable finish and cloud2 TLS retirement defects, fixes routing/ownership and proves actual cloud2 Planner + local Worker publication with debug. V507-003 is archived by user clarification; compaction nonactivation is not a defect. Main40 registration/freeze/consumer and actual comparison remain pending; no A/B verdict.
 partial_implementation_commits:
   - 6e4c522755d66e1cb40e005850724577f3760148
 verification: >-
-  Eleven offline regressions, full Go catalog package and make lint pass.
-  First lint failure was missing corepack in runner PATH and is retained.
-  Actual GET-only gate confirms prior60 current/scored/released; new-model
-  debug proof remains incomplete and therefore blocks main dispatch.
-
+  Preparation offline/catalog/lint checks passed. Ordinary Streamline proof and latest-main Runtime6907/136skip, real-process and lint passed; see completed V507-004/005/006 and R13 report. Actual native40-member consumer/freeze/run/selection is not yet implemented or executed.
 authority_update_20261129: >-
   User: compaction was simply not needed at this volume; investigate why
   Streamline did not complete because that is a problem. Archive the proposed
