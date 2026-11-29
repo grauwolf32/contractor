@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V510-001
+title: Evaluate graph tools and downstream trace annotation consumption on demo
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, yaml, markdown, json]
+goal: Measure the useful quality and full observed cost of graph tools and pre-existing trace annotations through two separately frozen live comparisons, retaining every outcome and observations in the user's HTML.
+context:
+  authority: User2026-11-29 explicitly requests I1 and M1 on the existing demo with debug and concurrency8, recording results and observations in HTML, and prohibits origin push. Keep the configured model. This authorizes bounded fresh Evals and task-owned config publication, not production defaults or another stand.
+  specification:
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/tools/code-analysis.md
+    - docs/spec/tools/workspace.md
+    - docs/spec/artifacts/artifact-store.md
+  review: docs/research/trace-annotations-evaluation.md
+  proposal: I1 compares identical passive source-review callers with versus without graph operations, retaining shallow AST and filesystem tools. M1 compares an identical downstream verifier with source and common candidate claims, with versus without a pinned annotation diff. Reuse every one of the twelve R10 candidate producer outputs rather than choose favorable annotations or repeat the producer; make this a conditional consumption study, report fresh consumer cost and historical producer cost separately, and state limits of any combined pipeline cost scenario. Four source targets,three repeats/arm gives24fresh members per comparison,48total; finalize exact inputs,private labels and gates after read-only source/preflight checks and before measured calls.
+  boundary: Runtime owns source parsing,graph capability,annotation syntax and ordinary report publication. The external evaluator owns private expected issues,source adjudication and immutable Result/Assessment requests through existing Managed Evals. No new product validator,execution engine or finalizer. Report-domain judgments are ordinary artifacts,not a model-authored transport/result envelope. Native Workflow members do not receive incompatible Finding/Fact tools that require an ordinary Project.
+scope:
+  in:
+    - Reuse existing Playground archive,private source expectations,graph/shallow tools,native receipts,annotation overlay/diff parsers and bounded external consumer owners.
+    - Separate immutable I1/M1 identities and exact source/config/Skill/Runtime/SDK/model/scorer/annotation pins; preserve historical selected R6-R10 outcomes and fixed denominators.
+    - Existing demo readiness and debug delivery before series,concurrency8 frozen within native capacity,finite per-member/aggregate budgets and at most four disjoint development probes with separate accounting.
+    - Strict publication/format/activation checks plus attributed source-based quality review before outcome/cost unmasking where feasible; honest partial masking and lack of an independent human rater.
+    - All failures,unsubmitted work,known/unknown cost and tool/trace gaps; repository evidence and HTML append with source snapshots and desktop/mobile QA; local commits only.
+  out:
+    - New Runtime/Server production mechanisms,model/default changes,repair/retry promotion,active target execution,rewriting historical labels,origin push or a competing demo binary deployment.
+acceptance_criteria:
+  - id: A1
+    text: Frozen source/parameter/tool diffs prove the intended contrasts,private truth stays evaluator-only,and M1 preserves all chosen producer outcomes without source mutation or favorable filtering.
+  - id: A2
+    text: Both fixed24-member comparisons execute or honestly retain every bounded failed/unsubmitted outcome on the existing demo with observed debug and concurrency8; actual native tasks/config/source match their pins.
+  - id: A3
+    text: Exact artifacts,attributed source review and native Result/Assessment selections support measured conclusions with publication/format/content/activation separated and all consumer/producer/cost/missingness limits explicit.
+  - id: A4
+    text: Applicable offline/catalog/lint checks pass,owned resources settle,previous study selections remain exact,and the separate HTML presents results and limitations with working links and readable390/760/1440px layouts. Branch stays local with no origin push.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'
+    covers: [A1, A2, A3]
+  - command: contractor server config validate --root ./configs
+    covers: [A1, A4]
+  - command: make lint
+    covers: [A1, A4]
