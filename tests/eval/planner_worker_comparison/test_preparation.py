@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fixtures import ROOT, cases, development_case, encoded, matrix, verify_lock
-from readiness import evaluate
+from readiness import Reader, evaluate
 from scoring import h, score_artifact
 
 
@@ -21,6 +21,49 @@ class PreparationTests(unittest.TestCase):
         )
         self.network.start()
         self.addCleanup(self.network.stop)
+
+    def test_prerequisite_audit_resolves_ordinary_task_attempt_before_run(self):
+        reader = Reader("http://127.0.0.1:8080", "test-only")
+        run = {"runId": "child", "deletable": True}
+        with (
+            patch.object(
+                reader, "get", side_effect=[{"holdState": "released"}, run]
+            ) as get,
+            patch.object(
+                reader,
+                "pages",
+                side_effect=[
+                    [{"document": {"task_id": "generation"}}],
+                    [{"run_id": "child"}],
+                ],
+            ) as pages,
+        ):
+            self.assertEqual(
+                reader.execution_runs({"kind": "audit", "id": "prior"}), [run]
+            )
+            self.assertEqual(get.call_args_list[-1].args, ("/v1/runs/child",))
+            self.assertEqual(
+                pages.call_args_list[-1].args,
+                ("/v1/audits/prior/tasks/generation/attempts",),
+            )
+        with (
+            patch.object(reader, "get", return_value={"holdState": "held"}),
+            self.assertRaisesRegex(ValueError, "not released"),
+        ):
+            reader.execution_runs({"kind": "audit", "id": "prior"})
+
+    def test_prerequisite_pages_follow_public_page_metadata_and_reject_cycle(self):
+        reader = Reader("http://127.0.0.1:8080", "test-only")
+        first = {"items": [1], "page": {"hasMore": True, "nextCursor": "next"}}
+        last = {"items": [2], "page": {"hasMore": False, "nextCursor": None}}
+        with patch.object(reader, "get", side_effect=[first, last]) as get:
+            self.assertEqual(reader.pages("/members"), [1, 2])
+            self.assertIn("cursor=next", get.call_args_list[-1].args[0])
+        with (
+            patch.object(reader, "get", return_value=first),
+            self.assertRaisesRegex(ValueError, "repeated"),
+        ):
+            reader.pages("/members")
 
     def test_fixed_matrix_and_reproducible_substantive_lengths(self):
         protocol = json.loads((ROOT / "protocol.json").read_text())

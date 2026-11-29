@@ -16,12 +16,12 @@
     "prepare.py": "sha256:59aee1f3f2f28653fd52b641a78110049bb6ea93a958e798d255faa8d5b44c2d",
     "prior-studies.json": "sha256:ee9e3bae178cadcd18588a9d0b5b2779293a470e4d2ba9467f8d1cc6755b4245",
     "protocol.json": "sha256:3f7b4ed4a9ea7c5c90bd5920bff769974dc4936130d28d18643cbc9b50be2fa7",
-    "readiness.py": "sha256:864413fc7845a393050f399d3e0e51271311f5739c7eef7c922cb29714263732",
+    "readiness.py": "sha256:9d7dfce72a1004a822a491b9ed08d6ed74960c8df68c023c95869b9c110a8389",
     "scoring.py": "sha256:bcf5110c925d26bc49a3fef9f9d0b4e3a8d1b07053cea6bce615091fbfd7f31f",
     "seeds/api-dependency.json": "sha256:36a928d870f3cf7b2f1ad6c42bd5be80ab5935488a8b7e6ff00faaf324b7fe1e",
     "seeds/negative-memory.json": "sha256:02eea6ec659a2b4a33d4c0d033e1453d42ac6213e0db0af8c3a021637c696f02",
     "seeds/source-review.json": "sha256:d8a9b96f4468557c9dc447eb77551041f90542cb8b6954f2f54f37f9dd1f5807",
-    "test_preparation.py": "sha256:de7dd65764bc2626a857b85e73b22932e9284c4a4fde3f16deeacc7abdac1741",
+    "test_preparation.py": "sha256:68ab372acc9b7856e673e1e7ecae7f97da2e7290c4b36449c192fb7edfa7afcb",
     "../context_compaction/harness.py": "sha256:830ba6247b15dba062d1c9c93622e31aa4fd556361e733e8faaeb053628d4f45",
     "../context_compaction/openapivalidator/main.go": "sha256:9f8d5b388ee2977556c656a37a95a6d94bae74c5980e59caba2f52f52538fdf2",
     "../../../go.mod": "sha256:32be81f0d8250abbc61fe4662675ace2e7e42606904fc4620ddb318b485b1770",
@@ -52,10 +52,12 @@
   "expected": 40,
   "state": "unpublished_preparation",
   "integrationRefresh": {
-    "reason": "Currentmainbyteclosure andnoncollidingtaskIDs; unpublishedcatalog/cases unchanged",
+    "reason": "Unpublished source closure refreshed after actual demo integration: resolve Audit child through task/attempt; follow public page metadata; preserve all fixture/catalog bytes and original development intent lock",
     "changedFiles": [
       "README.md",
-      "../context_compaction/harness.py"
+      "../context_compaction/harness.py",
+      "readiness.py",
+      "test_preparation.py"
     ]
   }
 }

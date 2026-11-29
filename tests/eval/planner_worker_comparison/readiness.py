@@ -90,7 +90,7 @@ class Reader:
         return json.loads(raw)
 
     def pages(self, path):
-        rows, cursor = [], None
+        rows, cursor, seen = [], None, set()
         for _ in range(4):
             query = {"limit": 100}
             if cursor:
@@ -99,10 +99,35 @@ class Reader:
             rows.extend(page["items"])
             if len(rows) > 100:
                 raise ValueError("Prerequisite member bound exceeded")
-            cursor = page.get("nextCursor")
+            metadata = page["page"]
+            cursor = metadata.get("nextCursor")
             if not cursor:
+                if metadata["hasMore"]:
+                    raise ValueError("Readiness page omitted continuation")
                 return rows
+            if cursor in seen:
+                raise ValueError("Readiness cursor repeated")
+            seen.add(cursor)
         raise ValueError("Readiness page bound exceeded")
+
+    def execution_runs(self, ref):
+        if ref["kind"] == "run":
+            return [self.get("/v1/runs/" + ref["id"])]
+        if ref["kind"] != "audit":
+            raise ValueError("Unexpected prerequisite execution kind")
+        prefix = "/v1/audits/" + ref["id"]
+        audit = self.get(prefix)
+        if audit["holdState"] != "released":
+            raise ValueError("Prerequisite Audit not released")
+        tasks = self.pages(prefix + "/tasks")
+        if len(tasks) != 1:
+            raise ValueError("Prerequisite generation-only task count changed")
+        attempts = self.pages(
+            prefix + "/tasks/" + tasks[0]["document"]["task_id"] + "/attempts"
+        )
+        if len(attempts) != 1 or not attempts[0].get("run_id"):
+            raise ValueError("Prerequisite generation-only attempt count changed")
+        return [self.get("/v1/runs/" + attempts[0]["run_id"])]
 
 
 def main():
@@ -123,7 +148,7 @@ def main():
         for member in reader.pages(prefix + "/members"):
             ref = (member.get("execution") or {}).get("ref")
             if ref:
-                runs.append(reader.get("/v1/runs/" + ref["id"]))
+                runs.extend(reader.execution_runs(ref))
     report = evaluate(
         prior,
         experiments,

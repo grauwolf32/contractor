@@ -77,3 +77,9 @@ identity_reservation: >-
   fixes after our first integration. Reserve V507-001/002 for this study.
   Existing development intent/idempotency keys retain their historical
   V506 prefix; no new or replacement live member is created by this rename.
+
+actual_gate_integration: >-
+  Existing prerequisite executions are Audits, not Runs. Resolve their single
+  generation task and attempt through public owners, require released Audit,
+  and follow page.nextCursor with bounded cycle detection. Regression tests
+  cover these actual public shapes. No new execution owner or model call.
