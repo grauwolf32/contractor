@@ -1,0 +1,937 @@
+{
+  "schema_version": "1.0",
+  "task": "V497-004",
+  "date": "2026-11-29",
+  "outcome": "Sources Finding -> target validation -> post-fix HTTP retest, plus exact source validation/retest, work through real Server/PostgreSQL/Runtime and browser. Results, provenance and evidence remain independent of analyst assessment and survive producer/verification Run purge.",
+  "aggregate": {
+    "command": "GOFLAGS=-p=2 VITEST_MAX_WORKERS=2 make -k release-verify",
+    "revision": "ac6d03f5de1e641fd806f38b1c91dd2035151a0f",
+    "result": "passed",
+    "exit_code": 0,
+    "stages": 12,
+    "log": "logs/release-verify-r5.log",
+    "reports": [
+      {
+        "file": "audit-research-ui.jsonl",
+        "sha256": "55871a820cd6fbbfa2bd7e6c0fff77844f9bbe36e611745eb30d1519e83d33c4",
+        "bytes": 57178,
+        "counts": {
+          "test_pass": 3,
+          "package_pass": 1
+        },
+        "test_skips": []
+      },
+      {
+        "file": "go-integration.jsonl",
+        "sha256": "d007b665ef5804a254cc7a6cf831fb108d8d07d285bf1649c21a3d98e966d2d1",
+        "bytes": 980900,
+        "counts": {
+          "test_skip": 4,
+          "test_pass": 512,
+          "package_pass": 20
+        },
+        "test_skips": [
+          "TestPostgresRunRevisionLimitAndBoundedPurge",
+          "TestPostgresRunRevisionLimitIsNotRefundedByHistoryRetention",
+          "TestSharedPostgresCommonTaskPagesAndPurgeAtCeiling",
+          "TestPostgresHydratesNineMaximumSizeProposalsAcrossBatches"
+        ]
+      },
+      {
+        "file": "go-process-a.jsonl",
+        "sha256": "3c09e187799a6aa84125bf299357b8af719d7ccb78c9a1269b817ad4e3c80300",
+        "bytes": 366077,
+        "counts": {
+          "test_pass": 43,
+          "package_pass": 1
+        },
+        "test_skips": []
+      },
+      {
+        "file": "go-process-b.jsonl",
+        "sha256": "97b155e9fbd752ec36fc687f6c2d5ec24bf7b16091efea99b19b5e784078cc00",
+        "bytes": 344426,
+        "counts": {
+          "test_pass": 71,
+          "package_pass": 1
+        },
+        "test_skips": []
+      },
+      {
+        "file": "go-process-c.jsonl",
+        "sha256": "df9810af3de63bacd3c9dc0e0df1eb46b25da3731a70cd37660cb34904328ca9",
+        "bytes": 667116,
+        "counts": {
+          "test_pass": 133,
+          "package_pass": 1
+        },
+        "test_skips": []
+      },
+      {
+        "file": "go-unit.jsonl",
+        "sha256": "c508421641d29efbc2a29ecd38b357e3986acb82ab750d2b6955b4c9f24495b3",
+        "bytes": 12821681,
+        "counts": {
+          "package_skip": 31,
+          "test_pass": 11339,
+          "package_pass": 123,
+          "test_skip": 15
+        },
+        "test_skips": [
+          "TestPostgresIntegration64MiBPayloadBoundary",
+          "TestPostgresArtifactSelectiveQueryPlans",
+          "TestPostgresAuditClaimReadsOnlyTheReconcilableAudits",
+          "TestPostgresAuditReadsAtFindingScale",
+          "TestPostgresAuditPurgeAtScaleProbesForeignKeysThroughIndexes",
+          "TestSourcePushRejectsRuntimeUnopenableBundleBeforeArtifactRequest/file_and_directory_collide_after_NFC",
+          "TestSharedPostgresCommonTaskPagesAndPurgeAtCeiling",
+          "TestPinnedLiteLLMContract",
+          "TestReadRejectsFileOwnedByAnotherUser",
+          "TestLocalNVIDIAGPU",
+          "TestPostgresSitemapSingleRunExceedsRemovedPublicationCaps",
+          "TestSharedBuildAcceptsOnlyRuntimeOpenableFixtureBundles/file_and_directory_names_collide_after_NFC_normalization",
+          "TestBuildStillRejectsDistinctUnicodeNamesThatNormalizeTogether",
+          "TestPlannerOTLPCollectorProjection",
+          "TestLiveProjectWorkflows"
+        ]
+      },
+      {
+        "file": "runtime.xml",
+        "sha256": "d4654f1399f401b1b380cdf9ed76b43d8cb25445e1b8441a9e47eeab00a2f72e",
+        "bytes": 21832983,
+        "counts": {
+          "tests": 6939,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 140,
+          "passed": 6799
+        }
+      },
+      {
+        "file": "shared-fixture-reads.log",
+        "sha256": "a6830d8f3899839f067d0ae0a0bb2e06279f04cd33e6ec0370e6937ec7abb5b0",
+        "bytes": 823825
+      }
+    ],
+    "ui": {
+      "files": 234,
+      "passed": 2656,
+      "declared_expected_failures": 1,
+      "static_server_tests_passed": 17,
+      "mocked_browser_passed": 296,
+      "mocked_specs": 38,
+      "mocked_skipped": 0,
+      "real_ui_stack_test_passes": 34,
+      "real_ui_stack_roots": 13,
+      "real_ui_stack_skipped": 0
+    }
+  },
+  "incremental_focused_commands": [
+    {
+      "command": "go test -json -p 2 -tags=integration -count=1 ./internal/findingintake/... ./internal/auditstore/... ./internal/auditservice/... ./internal/runservice/... ./internal/runstore/... ./internal/httpapi/... ./internal/config/...",
+      "result": "passed",
+      "passing_test_events": 2987,
+      "optional_heavy_skips": 5,
+      "log": "logs/go-v497-packages.log",
+      "report": "logs/go-v497-packages.jsonl",
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "go test -json -p 2 -tags=integration -count=1 ./internal/findingintake/... ./internal/runservice/...",
+      "result": "passed after original-discovery repair",
+      "passing_test_events": 278,
+      "optional_heavy_skips": 1,
+      "log": "logs/go-source-owners-final.log",
+      "report": "logs/go-source-owners-final.jsonl",
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "make test-runtime test-wire-cross-language test-config verify-public-api verify-public-api-postgres",
+      "result": "passed",
+      "runtime": {
+        "passed": 6799,
+        "declared_skips": 140
+      },
+      "wire": {
+        "fixtures": 443,
+        "go_shared_tests": 494,
+        "python_shared_tests": 310,
+        "optional_heavy_skips": 1
+      },
+      "log": "logs/runtime-wire-api.log",
+      "runtime_report": "focused-runtime.xml",
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "make ui-verify",
+      "result": "passed with VITEST_MAX_WORKERS=2 after product disclosure/public-metadata repairs",
+      "ui": {
+        "files": 234,
+        "passed": 2656,
+        "declared_expected_failure": 1
+      },
+      "log": "logs/disclosure-ui-final-r2.log",
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "make ui-browser-mocked",
+      "result": "passed",
+      "browser": {
+        "passed": 296,
+        "specs": 38,
+        "skips": 0
+      },
+      "log": "logs/disclosure-ui-final-r2.log",
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "make test-audit-completion-e2e test-audit-common-programs-e2e",
+      "result": "passed",
+      "completion_go_cases": 241,
+      "completion_runtime_cases": 490,
+      "common_process_cases": 8,
+      "selected_skips": 0,
+      "log": "logs/audit-completion-programs-r2.log",
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "make lint",
+      "result": "passed after all product repairs",
+      "log": "logs/disclosure-lint-final.log",
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "make test-findings-e2e",
+      "result": "passed",
+      "log": "logs/findings-full-r3.log",
+      "mandatory_process_cases": 47,
+      "selected_skips": 0,
+      "seconds": 1190.514,
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "make test-ui-stack",
+      "result": "passed",
+      "log": "logs/ui-stack-r9.log",
+      "passing_go_test_events": 34,
+      "roots": 13,
+      "selected_skips": 0,
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "go test -json -tags=integration -count=1 ./internal/httpapi/public/...; make verify-public-api verify-public-api-postgres",
+      "result": "passed; Go JSONL independently verified with package terminal pass,1053 test passes and0skips",
+      "reports": [
+        "logs/public-history-final.jsonl",
+        "logs/history-public-api-final.log"
+      ],
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "pnpm run typecheck",
+      "result": "passed after final UI-stack fixture helpers; final source Preview loop reuses already typed methods",
+      "log": "logs/final-fixture-typecheck.log",
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "go test -json -p2 -race -tags=integration -count=1 ./internal/persistence/... ./internal/auditstore/... ./internal/auditcontroller/... ./internal/auditservice/... ./internal/helpers/pagelimit/... ./internal/archtest/...",
+      "result": "passed",
+      "test_passes": 934,
+      "package_passes": 11,
+      "optional_heavy_skips": 4,
+      "report": "logs/final-prerequisite-packages.jsonl",
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "make docs-erd; make docs-dependencies; make lint test-context-compaction-eval-fixtures",
+      "result": "passed usingnativeGo1.26.10;7guardregressionspass; ownershipnegativecontrolbefore/after retained",
+      "logs": [
+        "logs/report-erd.log",
+        "logs/report-dependencies.log",
+        "logs/final-prerequisite-lint-r2.log"
+      ],
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    },
+    {
+      "command": "make test-ui-stack ui-verify ui-browser-mocked lint",
+      "result": "passed after controlledreconnectfixture;34stacktestpasses/13roots/0skips,2656UIpasses/1expectedfail,296mockedpasses/38specs,lint",
+      "revision": "cfd3df0eb",
+      "log": "logs/controlled-reconnect-full.log",
+      "phase": "incremental acceptance; final aggregate below verifies the complete integrated revision"
+    }
+  ],
+  "outcome_coverage": {
+    "HTTP journey": "Real Server/PostgreSQL/Runtime/browser and independent controlled HTTP target exercise source Finding -> HTTP validation -> post-fix retest, retained vulnerable negative control, independent exact conditions/results, and unchanged analyst assessment.",
+    "Source journey": "Real source-analysis tools validate the retained HTTP assertion against an exact ZIP, retain archive/file/range/code proof, and retest against a fixed exact archive; historical HTTP reproduction remains visible and does not imply deployment correspondence.",
+    "Recovery and authority": "Existing real PostgreSQL/process matrices cover replayed launch keys, lost publication acknowledgements, foreign/stale/wrong-media inputs, frozen closure and artifact identity, write fences, cancellation, partial evidence, and concurrent analyst edits.",
+    "Retention and scale": "Existing10000-row multi-source history/purge cases and both source process roots retain exact evidence/baselines after producer/verification Run purge, support repeated original-discovery retest, and explicitly reject removed required provenance.",
+    "UI": "Existing Finding components, mocked browser matrix at390/1440px in light/dark/black themes and real UI-stack exercise all cursor pages, exact source versions, code/HTTP preview, retained disclosures across terminal refetch, and independent comparisons.",
+    "Regression": "Audit completion/common programs, public API/clients, shared wire fixtures, immutable catalog/configs and complete release gate use the existing owners and validators."
+  },
+  "repaired_tasks": {
+    "V497-008": "685d74f0be5256ff18654d8ec892be8280616bed",
+    "V497-009": "f4944c4065ea4661c0cd4dcba0d0ec3d446ce7e8",
+    "V497-010": "d114bf86d48ec0fc79989e58a6405a9564c40e1b",
+    "V497-011": "b28e4c81c2905333f6574787900091f9ce2a4c2d",
+    "V497-012": "02ef8f5d7daf1bd7958d8a7a8401869b6c503425",
+    "V497-013": "8680a17991baa9c181bb1b57f0558a628946d3fd",
+    "V497-014": "5bbf2a8e92c67a08d20bb7cabef0a72b17fdd95a",
+    "V497-015": "f82260061c968cb5d48ece3e7fcb4e6c05573d66",
+    "V497-016": "98a98a15e6e8d5703ccd244b796bb707cd6aba89",
+    "V497-017": "bbab801d02fbd5641b7cdc552fca996950c9ab2f",
+    "V497-005": "a6fd5a14cc839fc15d3ec7b9391a23e9b16cdcc5",
+    "V497-018": "4997dcd58344e38864601a9c3b80df99717a09ad",
+    "V497-019": "04316f26584568afc2ebba8a3bef7e4676d9ec35",
+    "V497-020": "cfd3df0eb6c8fa73421da2e80f48552a938aba71"
+  },
+  "failed_attempts": {
+    "source_forks": "V497-008",
+    "shared_fixture": "V497-009",
+    "foreign_project": "V497-010",
+    "browser_inventory_and_material_link": "V497-011",
+    "discovery_assertion": "V497-012",
+    "UI_target_shares_protected_Gateway_port": "V497-013",
+    "external_raw_evidence_assumes_report_absence": "V497-014",
+    "aggregate_findings_timeout": "V497-015",
+    "owned_PostgreSQL_stop": "The ad hoc orphan filter erroneously stopped the owned PostgreSQL daemon during UI-stack-r2, causing its native Eval500 and making findings-r2/ui-stack-r3 fail before real DB work. The owned cluster recovered with WAL replay and was explicitly restarted at50529; fresh full attempts replace the interrupted evidence.",
+    "source_history_public_metadata": "V497-016; public Artifact projection omitted canUploadNewVersion; real API negative control fails before repair and passes after.",
+    "history_disclosure_refresh": "V497-017; exact record open state was lost on terminal history reset; existing HTTP/source component matrix fails before repair and passes after.",
+    "source_material_preview_fixture": "V497-005; three actual retained materials are required and Preview controls are addressed within stable file rows.",
+    "early_release_attempts": "Two earlier release commands were interrupted with exit130 to repair blockers; neither is passing evidence.",
+    "aggregate_release_attempt3": "Complete command on1405064dc exits2:6Go unit failures in3packages, correspondingrace failures, and offlineEvalbuilder localtoolchain mismatch. All12stagesattempted. Allintegration512passes/4optionalheavy skips, processA43/B71/C133passes/0skips, AuditResearchUI3passes, Runtime/UI/browserchecks passed. Reports copied to release-attempt3-reports; not an aggregate pass.",
+    "report_persistence_and_context_architecture": "V497-018 and019 compact repairs; rawreport cursor lifecycle mutation moved from BEFOREtrigger to existingSQL, sharedpageconstant andCHECKregistryfixed, HTTPmigrationfixture scopedto3.",
+    "aggregate_release_attempt4": "Finishedexit2;ONLYtest-release-ui-stack-a/TestBrowserOperationsStack fails at stack.spec.ts631, transient Operations events:reconnecting missed after immediately successful random-jitterreconnect. All other stagespass; GoUnit11339pass/123packages/15skips, integration512pass/4heavy, processA43/B71/C133allpass0skip. R4reportscopiedrelease-attempt4-reports.",
+    "transient_browser_reconnect": "V497-020:existing real TLSproxy nowholds reconnect through its existingcontrol/mutexuntilbrowserassertsstate,thenresumes; unchangedtimeouts/assertionsandproduction. Originalassertioncommit9a7751bfehasnoknowntaskID."
+  },
+  "reuse_and_production_size": {
+    "baseline": "d4b8c5112fef383a47ce3aae9abc1094e346c2e5",
+    "revision": "ac6d03f5de1e641fd806f38b1c91dd2035151a0f",
+    "metric": "Nonblank physical lines, including comments, in hand-written production Go/Python/UI and authored migration SQL files touched by V497 commits. Whole-file baseline/current counts include existing shared callers and independent changes merged in those files; they do not attribute every added line to V497. Tests, fixtures, generated files, configuration and documentation are excluded.",
+    "files": [
+      {
+        "file": "internal/app/composition_audit.go",
+        "before_nonblank": 150,
+        "after_nonblank": 150
+      },
+      {
+        "file": "internal/app/finding_run.go",
+        "before_nonblank": 0,
+        "after_nonblank": 17
+      },
+      {
+        "file": "internal/auditdomain/finding_source_history.go",
+        "before_nonblank": 18,
+        "after_nonblank": 26
+      },
+      {
+        "file": "internal/auditservice/evidence.go",
+        "before_nonblank": 244,
+        "after_nonblank": 177
+      },
+      {
+        "file": "internal/auditservice/judgments.go",
+        "before_nonblank": 360,
+        "after_nonblank": 371
+      },
+      {
+        "file": "internal/auditservice/result_owner.go",
+        "before_nonblank": 0,
+        "after_nonblank": 277
+      },
+      {
+        "file": "internal/auditstore/internal/pgstore/deletion_sql.go",
+        "before_nonblank": 59,
+        "after_nonblank": 60
+      },
+      {
+        "file": "internal/auditstore/internal/pgstore/finding_intake.go",
+        "before_nonblank": 96,
+        "after_nonblank": 103
+      },
+      {
+        "file": "internal/auditstore/internal/pgstore/report.go",
+        "before_nonblank": 0,
+        "after_nonblank": 164
+      },
+      {
+        "file": "internal/auditstore/internal/pgstore/transition_sql.go",
+        "before_nonblank": 119,
+        "after_nonblank": 121
+      },
+      {
+        "file": "internal/contracts/auditcontract/codec.go",
+        "before_nonblank": 656,
+        "after_nonblank": 695
+      },
+      {
+        "file": "internal/contracts/auditcontract/evidence.go",
+        "before_nonblank": 127,
+        "after_nonblank": 141
+      },
+      {
+        "file": "internal/contracts/auditcontract/judgments.go",
+        "before_nonblank": 234,
+        "after_nonblank": 269
+      },
+      {
+        "file": "internal/contracts/finding_check.go",
+        "before_nonblank": 0,
+        "after_nonblank": 53
+      },
+      {
+        "file": "internal/findingintake/check_baseline.go",
+        "before_nonblank": 0,
+        "after_nonblank": 240
+      },
+      {
+        "file": "internal/findingintake/check_history.go",
+        "before_nonblank": 0,
+        "after_nonblank": 13
+      },
+      {
+        "file": "internal/findingintake/check_launch.go",
+        "before_nonblank": 0,
+        "after_nonblank": 207
+      },
+      {
+        "file": "internal/findingintake/check_source.go",
+        "before_nonblank": 0,
+        "after_nonblank": 26
+      },
+      {
+        "file": "internal/findingintake/check_source_discovery.go",
+        "before_nonblank": 0,
+        "after_nonblank": 135
+      },
+      {
+        "file": "internal/findingintake/check_source_sql.go",
+        "before_nonblank": 0,
+        "after_nonblank": 8
+      },
+      {
+        "file": "internal/findingintake/service.go",
+        "before_nonblank": 562,
+        "after_nonblank": 566
+      },
+      {
+        "file": "internal/findingintake/types.go",
+        "before_nonblank": 378,
+        "after_nonblank": 379
+      },
+      {
+        "file": "internal/httpapi/public/project_source_handlers.go",
+        "before_nonblank": 112,
+        "after_nonblank": 115
+      },
+      {
+        "file": "internal/httpapi/public/run_handlers.go",
+        "before_nonblank": 606,
+        "after_nonblank": 607
+      },
+      {
+        "file": "internal/httpapi/public/types_run_project.go",
+        "before_nonblank": 386,
+        "after_nonblank": 400
+      },
+      {
+        "file": "internal/persistence/migrations/000005_audit_report_cursor_owner.sql",
+        "before_nonblank": 0,
+        "after_nonblank": 4
+      },
+      {
+        "file": "internal/rundeletion/deleter.go",
+        "before_nonblank": 189,
+        "after_nonblank": 192
+      },
+      {
+        "file": "internal/runservice/digest.go",
+        "before_nonblank": 52,
+        "after_nonblank": 55
+      },
+      {
+        "file": "internal/runservice/finding_check.go",
+        "before_nonblank": 0,
+        "after_nonblank": 122
+      },
+      {
+        "file": "internal/runservice/public.go",
+        "before_nonblank": 354,
+        "after_nonblank": 395
+      },
+      {
+        "file": "internal/runservice/repeat.go",
+        "before_nonblank": 327,
+        "after_nonblank": 331
+      },
+      {
+        "file": "internal/runservice/types.go",
+        "before_nonblank": 139,
+        "after_nonblank": 146
+      },
+      {
+        "file": "internal/runstore/audit_completion.go",
+        "before_nonblank": 39,
+        "after_nonblank": 73
+      },
+      {
+        "file": "internal/runstore/scan.go",
+        "before_nonblank": 147,
+        "after_nonblank": 147
+      },
+      {
+        "file": "internal/scheduler/audit_completion.go",
+        "before_nonblank": 69,
+        "after_nonblank": 69
+      },
+      {
+        "file": "runtime/src/contractor_runtime/audit_evidence.py",
+        "before_nonblank": 112,
+        "after_nonblank": 114
+      },
+      {
+        "file": "runtime/src/contractor_runtime/audit_judgments.py",
+        "before_nonblank": 132,
+        "after_nonblank": 139
+      },
+      {
+        "file": "runtime/src/contractor_runtime/contracts/audit_documents.py",
+        "before_nonblank": 146,
+        "after_nonblank": 158
+      },
+      {
+        "file": "runtime/src/contractor_runtime/toolsets/audit_results/collector.py",
+        "before_nonblank": 388,
+        "after_nonblank": 394
+      },
+      {
+        "file": "runtime/src/contractor_runtime/toolsets/audit_results/encoding.py",
+        "before_nonblank": 99,
+        "after_nonblank": 107
+      },
+      {
+        "file": "runtime/src/contractor_runtime/toolsets/audit_results/evidence.py",
+        "before_nonblank": 135,
+        "after_nonblank": 138
+      },
+      {
+        "file": "ui/src/api/artifacts.ts",
+        "before_nonblank": 459,
+        "after_nonblank": 463
+      },
+      {
+        "file": "ui/src/api/audits.ts",
+        "before_nonblank": 637,
+        "after_nonblank": 645
+      },
+      {
+        "file": "ui/src/api/project-artifacts.ts",
+        "before_nonblank": 222,
+        "after_nonblank": 225
+      },
+      {
+        "file": "ui/src/api/projects.ts",
+        "before_nonblank": 365,
+        "after_nonblank": 367
+      },
+      {
+        "file": "ui/src/api/runs.ts",
+        "before_nonblank": 428,
+        "after_nonblank": 434
+      },
+      {
+        "file": "ui/src/api/scoped-artifacts.ts",
+        "before_nonblank": 93,
+        "after_nonblank": 98
+      },
+      {
+        "file": "ui/src/modules/checks/materials.ts",
+        "before_nonblank": 0,
+        "after_nonblank": 84
+      },
+      {
+        "file": "ui/src/modules/checks/results.ts",
+        "before_nonblank": 0,
+        "after_nonblank": 41
+      },
+      {
+        "file": "ui/src/routes/artifacts/preview.tsx",
+        "before_nonblank": 169,
+        "after_nonblank": 169
+      },
+      {
+        "file": "ui/src/routes/checks/start/data.ts",
+        "before_nonblank": 197,
+        "after_nonblank": 119
+      },
+      {
+        "file": "ui/src/routes/checks/start/use-start-check.ts",
+        "before_nonblank": 724,
+        "after_nonblank": 726
+      },
+      {
+        "file": "ui/src/routes/checks/start/web-scan-setup.tsx",
+        "before_nonblank": 233,
+        "after_nonblank": 233
+      },
+      {
+        "file": "ui/src/routes/issues/evidence-file.tsx",
+        "before_nonblank": 234,
+        "after_nonblank": 234
+      },
+      {
+        "file": "ui/src/routes/issues/finding-check-command.ts",
+        "before_nonblank": 0,
+        "after_nonblank": 249
+      },
+      {
+        "file": "ui/src/routes/issues/finding-check-data.ts",
+        "before_nonblank": 0,
+        "after_nonblank": 163
+      },
+      {
+        "file": "ui/src/routes/issues/finding-check-history.tsx",
+        "before_nonblank": 0,
+        "after_nonblank": 681
+      },
+      {
+        "file": "ui/src/routes/issues/finding-check-launch.tsx",
+        "before_nonblank": 0,
+        "after_nonblank": 301
+      },
+      {
+        "file": "ui/src/routes/issues/finding-source-picker.tsx",
+        "before_nonblank": 0,
+        "after_nonblank": 115
+      },
+      {
+        "file": "ui/src/routes/issues/issue-detail.tsx",
+        "before_nonblank": 246,
+        "after_nonblank": 291
+      },
+      {
+        "file": "ui/src/routes/issues/issues.css",
+        "before_nonblank": 1218,
+        "after_nonblank": 1250
+      },
+      {
+        "file": "ui/src/routes/issues/source-data.ts",
+        "before_nonblank": 18,
+        "after_nonblank": 23
+      },
+      {
+        "file": "ui/src/routes/projects/audits/finding-card.tsx",
+        "before_nonblank": 259,
+        "after_nonblank": 345
+      },
+      {
+        "file": "ui/src/routes/projects/audits/task-result.ts",
+        "before_nonblank": 102,
+        "after_nonblank": 66
+      },
+      {
+        "file": "ui/src/routes/runs/status.ts",
+        "before_nonblank": 54,
+        "after_nonblank": 58
+      },
+      {
+        "file": "ui/src/test/finding-check-fixtures.ts",
+        "before_nonblank": 0,
+        "after_nonblank": 72
+      },
+      {
+        "file": "ui/src/widgets/artifact-preview/plan.ts",
+        "before_nonblank": 125,
+        "after_nonblank": 126
+      },
+      {
+        "file": "ui/src/widgets/artifact-preview/previews/code-evidence-document.ts",
+        "before_nonblank": 118,
+        "after_nonblank": 165
+      },
+      {
+        "file": "ui/src/widgets/artifact-preview/previews/code-evidence.tsx",
+        "before_nonblank": 69,
+        "after_nonblank": 84
+      }
+    ],
+    "totals": {
+      "before_nonblank": 12405,
+      "after_nonblank": 15731,
+      "files": 69
+    },
+    "reuse": [
+      "Ordinary Project Run admission, idempotency, target credential pinning, configured models, isolated Worker scheduling and cancel/purge fences.",
+      "Existing audit completion result/evidence assembly and acknowledgement reconciliation; no new result persistence owner.",
+      "Existing exact Artifact readers, batches, frozen forks, protected history bindings and Project deletion.",
+      "Existing Finding sources/history, Run query state, MaterialChooser, evidence preview and bounded cursor traversal."
+    ],
+    "necessary_extensions": [
+      "Optional exact source and baseline selectors on the existing FindingCheck contract.",
+      "One concrete HTTP and source profile pair with retained resolved executor closure, no registry.",
+      "Current-source proof admission reuses existing common evidence natural identity across fork revisions.",
+      "One exact original-discovery proposal read using the existing reader; transactional receipt rows do not hydrate documents.",
+      "Source history reuses the existing public Artifact page projection with uploads disabled.",
+      "The existing SourceHistory owner retains transient disclosure state by exact history row identity across terminal refetch; existing bounded pagination and polling own all reads.",
+      "Migration5 removes the report cursor-mutating trigger; three existing owner/controller/deletion SQL assignments clear it atomically, while the existing cursor CHECK remains strict and report pages reuse pagelimit.MaxRows. Published migration4 stays unchanged."
+    ],
+    "new_mechanisms": {
+      "tables": 0,
+      "endpoints": 0,
+      "controllers": 0,
+      "receipt_stores": 0,
+      "provider_parsers_on_server": 0,
+      "comparison_projections": 0,
+      "mutating_triggers_removed": 1
+    },
+    "acceptance_repair_production_files": [
+      {
+        "file": "internal/auditservice/evidence.go",
+        "before_nonblank": 174,
+        "after_nonblank": 177
+      },
+      {
+        "file": "internal/auditservice/judgments.go",
+        "before_nonblank": 359,
+        "after_nonblank": 371
+      },
+      {
+        "file": "internal/auditstore/internal/pgstore/deletion_sql.go",
+        "before_nonblank": 59,
+        "after_nonblank": 60
+      },
+      {
+        "file": "internal/auditstore/internal/pgstore/report.go",
+        "before_nonblank": 163,
+        "after_nonblank": 164
+      },
+      {
+        "file": "internal/auditstore/internal/pgstore/transition_sql.go",
+        "before_nonblank": 119,
+        "after_nonblank": 121
+      },
+      {
+        "file": "internal/findingintake/check_baseline.go",
+        "before_nonblank": 239,
+        "after_nonblank": 240
+      },
+      {
+        "file": "internal/findingintake/check_source_discovery.go",
+        "before_nonblank": 127,
+        "after_nonblank": 135
+      },
+      {
+        "file": "internal/httpapi/public/project_source_handlers.go",
+        "before_nonblank": 112,
+        "after_nonblank": 115
+      },
+      {
+        "file": "internal/persistence/migrations/000005_audit_report_cursor_owner.sql",
+        "before_nonblank": 0,
+        "after_nonblank": 4
+      },
+      {
+        "file": "ui/src/routes/issues/finding-check-history.tsx",
+        "before_nonblank": 675,
+        "after_nonblank": 681
+      },
+      {
+        "file": "ui/src/routes/projects/audits/finding-card.tsx",
+        "before_nonblank": 334,
+        "after_nonblank": 345
+      }
+    ],
+    "acceptance_repair_totals": {
+      "baseline": "97e0ae8a24ca35f1c003711a7d7ae5f297791bf8",
+      "before_nonblank": 2361,
+      "after_nonblank": 2413,
+      "net_nonblank": 52
+    }
+  },
+  "prerequisites_and_skips": {
+    "database": "owned disposable PostgreSQL17.11 with CREATEDB; real database checks executed",
+    "go": "native Go1.26.10",
+    "node": "Node24.20",
+    "runtime": "locked Python3.13 environment",
+    "heavy_io_enabled": false,
+    "runtime_skip_categories": {
+      "Linux filename/path fixture": 2,
+      "separate pinned Interactsh upstream gate": 1,
+      "live Gateway not configured": 4,
+      "allocation Podman backend requires Linux": 94,
+      "explicit rootless startup gate": 2,
+      "explicit rootless deployment gate": 1,
+      "explicit rootless command gate": 13,
+      "explicit rootless owner-process gate": 3,
+      "explicit real Podman release gate": 5,
+      "explicit Podman supervisor gate": 11,
+      "real Semgrep executable absent": 4
+    },
+    "skip_accounting": "Disabled heavy-I/O, declared platform/live/upstream/engine skips and the one expected UI failure are recorded separately and are not passing coverage. Canonical report entries above list every Go skipped test. Family targets skipped in consolidated mode are not claimed as focused execution; the separate focused commands record those executions."
+  },
+  "dependency_hashes": {
+    "runtime/uv.lock": "a688be7b9bc178dd3603243050ba91260b64e8483a71d739cc25e4810b38c06f",
+    "go.mod": "32be81f0d8250abbc61fe4662675ace2e7e42606904fc4620ddb318b485b1770",
+    "go.sum": "20c28beba85c5b8cbabb1edc6d901a91e52fa9662fb8712b19a189378e21b8d1",
+    "ui/pnpm-lock.yaml": "bc46b8e5ccbedbc0d5b34f7afce781241648e06798df5ae2e495caf55590ba3e",
+    "configs/catalog.lock.json": "356146b2d08eddf0e1d492db453d3282c84f64029927ad73110edf7c65f1112a",
+    "api/testdata/readers.json": "779c1df403e6c03a7b7e7c29b375a3f46875f4d3d1e6170e3d32c26c87bbd54e"
+  },
+  "cleanup": {
+    "result": "completed",
+    "cluster_owner_verified": true,
+    "active_client_pools_before_drop": 0,
+    "owned_test_processes_remaining": 0,
+    "dropped_databases": [
+      "contractor_budget_42901f5e023210ad",
+      "contractor_process_bd63d979c208f140",
+      "contractor_process_e8b5943589b13e79",
+      "contractor_v497_acceptance"
+    ],
+    "remaining_database_before_stop": [
+      "postgres"
+    ],
+    "cluster_stopped": true,
+    "owned_pgdata_removed": true,
+    "owned_temporary_tree_cleared": true,
+    "retained": [
+      "logs",
+      "canonical reports",
+      "acceptance manifests",
+      "empty temporary directory for final metadata checks"
+    ],
+    "containers_volumes_networks_created": 0,
+    "permission_fixture_cleanup": "Restored access only to owned real test directories without following symlinks before clearing the temporary tree."
+  },
+  "scope_limits": [
+    "Scripted local Gateway and independently controlled HTTP fixture; no live-model quality or user-target/deployment claim.",
+    "Source proof establishes a bounded path/cause in the exact selected archive; it does not establish live deployment identity.",
+    "No automatic analyst assessment or Finding resolution."
+  ],
+  "integration": {
+    "requested_branch": "codex/v497-source-regressions",
+    "requested_head": "a6cbdb282488514197d3c66113cfb0627c47220f",
+    "merged_into_main_before_tests": "97e0ae8a24ca35f1c003711a7d7ae5f297791bf8",
+    "additional_main_integrated_into_verified_revision": "2baa39ee429e58d457a56d003a804a9b0605d19e",
+    "acceptance_branch": "codex/v497-acceptance",
+    "acceptance_branch_status_at_report_creation": "verified; final main integration follows evidence/task closure",
+    "post_verification_changes_allowed": "Evidence, task and proposal metadata only; compare final integrated code to aggregate.revision before landing."
+  },
+  "artifact_root": "/private/tmp/contractor-v497-acceptance-iwfrkf3x",
+  "artifacts": [
+    {
+      "file": "focused-runtime.xml",
+      "sha256": "50581cbf5b0d8d54f16900686e15cb41a2efd56da80825912308ccbdbdd5f218",
+      "bytes": 21832985
+    },
+    {
+      "file": "logs/audit-completion-programs-r2.log",
+      "sha256": "741dd79cad0f933888799342f8560b755292c037b6bc6332bb38725345f80d0e",
+      "bytes": 63365
+    },
+    {
+      "file": "logs/controlled-reconnect-full.log",
+      "sha256": "fbb50d4b4e33c48ed3a917ce1ed768a6a4cfaa586a7e1f45a1257773bfb3732f",
+      "bytes": 277800
+    },
+    {
+      "file": "logs/disclosure-lint-final.log",
+      "sha256": "625144058cec7fd5d9acaede13f98615e09530f9360ddb8a4e6069e3d6f38bb0",
+      "bytes": 109036
+    },
+    {
+      "file": "logs/disclosure-ui-final-r2.log",
+      "sha256": "dc6f873a26ff51eac26fee86e9f712a9f4a03496e062ad469967073383327d9b",
+      "bytes": 132658
+    },
+    {
+      "file": "logs/final-fixture-typecheck.log",
+      "sha256": "185c8fdb8a890146ea19aa1eb885cf2e9e7c62f1f1025403e148cf440ec82694",
+      "bytes": 50
+    },
+    {
+      "file": "logs/final-prerequisite-lint-r2.log",
+      "sha256": "d05029abbadd62377e6ac21486efe7a8f7a13c3b6af1bb6902b54d2ae3583846",
+      "bytes": 159341
+    },
+    {
+      "file": "logs/final-prerequisite-packages.jsonl",
+      "sha256": "b9b3a00034c6a7b0a10f8b791ddc4d72a81d7e3819f0f3af390b170ad21b3b2f",
+      "bytes": 1056481
+    },
+    {
+      "file": "logs/findings-full-r3.log",
+      "sha256": "fea65a18ff26d79d8715c2e9860248d609eb620a35e4dee03545470d1253899e",
+      "bytes": 130554
+    },
+    {
+      "file": "logs/go-source-owners-final.jsonl",
+      "sha256": "7228575ef18ef76aeb3c04c091de32c3808203eb30f9b9d9ed4ada6f0190b0ab",
+      "bytes": 715248
+    },
+    {
+      "file": "logs/go-source-owners-final.log",
+      "sha256": "7228575ef18ef76aeb3c04c091de32c3808203eb30f9b9d9ed4ada6f0190b0ab",
+      "bytes": 715248
+    },
+    {
+      "file": "logs/go-v497-packages.jsonl",
+      "sha256": "e6765314df5b5242040cd3d559834ff9f928d107e2ce491b678725af545bbc6b",
+      "bytes": 3746525
+    },
+    {
+      "file": "logs/go-v497-packages.log",
+      "sha256": "e6765314df5b5242040cd3d559834ff9f928d107e2ce491b678725af545bbc6b",
+      "bytes": 3746525
+    },
+    {
+      "file": "logs/history-public-api-final.log",
+      "sha256": "7076fd8f0a9683856b2a2654694c7f07891df927100b3df808d9c8c513ee8b06",
+      "bytes": 3596
+    },
+    {
+      "file": "logs/public-history-final.jsonl",
+      "sha256": "e3e039cf8c1f68d1e1b848f0363307ebb888b3d6ce7179dd19bf03b3eaf3d526",
+      "bytes": 1126389
+    },
+    {
+      "file": "logs/release-verify-r5.log",
+      "sha256": "f3ab42fad25b5d9cff04e58bc5d8cf0593a55c0487b4199d4930c8960d875c11",
+      "bytes": 15615835
+    },
+    {
+      "file": "logs/report-dependencies.log",
+      "sha256": "0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420",
+      "bytes": 116
+    },
+    {
+      "file": "logs/report-erd.log",
+      "sha256": "2e97a2bde58d3f6de56837e8492a7b370bbac1c23f26e489d80477aed344bc7f",
+      "bytes": 364
+    },
+    {
+      "file": "logs/report-owner-after-fix.log",
+      "sha256": "c0d0c5db0329459e457b203475938760a08f30b452284dcafb17f8f16b5f9838",
+      "bytes": 82
+    },
+    {
+      "file": "logs/report-owner-before-fix.log",
+      "sha256": "3e7812e9bc7c35129fd2b2c2420b508f19b969f103b57503b3938dd9b227264b",
+      "bytes": 688
+    },
+    {
+      "file": "logs/require-database-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "logs/runtime-wire-api.log",
+      "sha256": "af3ada1443637ea9fc3c9f91f43dce41b278075ae04c27888982024854d30705",
+      "bytes": 18210
+    },
+    {
+      "file": "logs/ui-stack-r9.log",
+      "sha256": "82c05f1b818014d0276e6f3d8b5e3bfa7bae430c61df484dce7e8f36ff3b9574",
+      "bytes": 36356
+    }
+  ]
+}
