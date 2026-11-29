@@ -145,9 +145,9 @@ def test_deflate_decoding_is_independent_of_transport_splits(coding, encode, bod
     assert read(streamed(wire, coding, chunk=1), 1024) == body
     for split in range(1, len(wire)):
 
-        async def split_body():
-            yield wire[:split]
-            yield wire[split:]
+        async def split_body(boundary=split):
+            yield wire[:boundary]
+            yield wire[boundary:]
 
         response = httpx.Response(200, headers={"content-encoding": coding}, content=split_body())
         assert read(response, 1024) == body
