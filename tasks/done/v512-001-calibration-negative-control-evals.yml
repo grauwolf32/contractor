@@ -5,7 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 062402240462bb4ad59ee29dd0605b69a0441c97
 depends_on: [V510-001]
 languages: [python, yaml, markdown, json]
 goal: Produce auditable baseline data on targeted source-risk detection,false positives after a minimal fixture fix,and ordinary repeatability of the unchanged deployed Workflow across a broader set of source families.

@@ -1,7 +1,7 @@
 # Source calibration and paired negative controls
 
 Measured on the existing demo on 2026-11-29; report completed 2026-11-30.
-Task: [V512-001](../../tasks/v512-001-calibration-negative-control-evals.yml).
+Task: [V512-001](../../tasks/done/v512-001-calibration-negative-control-evals.yml).
 [HTML report](/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-calibration-controls-2026-11-29/index.html).
 
 All 96 fresh formal Runs finished and released with admission maximum/peak 8,
