@@ -13,6 +13,7 @@ depends_on:
 - V507-008
 - V507-009
 - V507-010
+- V507-011
 languages:
 - python
 - go
@@ -39,7 +40,7 @@ scope:
   - Source/OpenAPI/LikeC4 and scoped negative observations requiring distributed evidence integration, current-versus-superseded facts and explicit hypothesis/evidence boundaries.
   - Fixed coverage and independent bounded scoring against exact source refs/versions, negative receipts and declared output schema; no model self-score.
   - Initial@2thresholdsuccessorsandfinalimmutableversionsafterV507-008/V507-009; bounded observation collection for paginated Artifact reads and stress-sized debug traces.
-  - Offline validation and at most four explicitly versioned pilot Runs across at most two development revisions; retain every failure/cost, no favorable replacement in formal40.
+  - Offline validation and the exhausted original four explicitly versioned pilot Runs; V507-011 separately owns one bounded followup pair after feedback/debug fixes. Retain every failure/cost, no favorable replacement in formal40.
   out:
   - Dispatching formal40 before this demonstration, silently replacing results or unbounded repair, changing production defaults or reviving archived V507-003.
 failure_outcomes:
@@ -79,7 +80,7 @@ tests:
   - A1
   - A2
   - A4
-- command: Existing demo/debug disjoint development pair with frozen@2config/source/model pins and retained cost
+- command: Existing demo/debug V507-011 followup pair with final immutable config/source/model/debug pins and retained cost
   covers:
   - A1
   - A2

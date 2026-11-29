@@ -1,0 +1,71 @@
+schema_version: '1.0'
+id: V507-011
+title: Prove feedback-enabled context stress on the existing demo
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on:
+- V507-008
+- V507-009
+- V507-010
+languages:
+- python
+- json
+- markdown
+goal: One bounded development pair proves both context mechanisms continue to a valid published report with delivered debug evidence before the updated forty-member comparison.
+context:
+  authority: User2026-11-29 selects equal175k stress and early feedback BEFORE the updated40, on the existing demo with debug, unchanged models and concurrency8 for the formal series; no origin push. This two-Run verification gate is the agent's bounded implementation procedure within that direction, not a user request for an additional research series.
+  finding: The original V507-007 allowance of four diagnostic Runs is exhausted and all four are released. R1 retained invalid-oracle cancellations and partial cost. R2 retained content checks but incomplete trace coverage and Passthrough rejection of optional JSON progress. None is a formal member or a favorable replacement.
+  specification:
+  - docs/spec/evals/managed-evals.md
+  - docs/spec/platform/observability.md
+  - docs/spec/execution/worker.md
+  design: tests/eval/planner_worker_comparison/README.md
+  decision: After the combined native feedback release and V507-010 delivery proof, run exactly one ordinary Run per arm with the corrected disjoint development fixture and new immutable study/debug pins. Preserve earlier outcomes. Do not add a third Run under this task; a failed gate remains failed and blocks formal dispatch until its cause is resolved and recorded.
+  boundary: Runtime owns summary/checkpoint/feedback and Server owns final result acceptance, exact publication and usage. Evaluator checks exact published bytes and actual delivered trace evidence. Native cumulative counters and Run llm-cost own totals; phases are views only. Process regressions prove the corrective turn; live fixtures must not force a format error solely to manufacture a repair activation.
+scope:
+  in:
+  - Combined release on the same demo, source/config/model/Gateway/runtime/debug pins and idle capacity verification with existing business data preserved.
+  - Two fresh diagnostic identities and stable native request keys, one per ordinary composition, using the corrected disjoint source fixture and nominal175000 context tokens.
+  - Actual summary followed by remaining-work dispatch and checkpoint followed by useful tool work, before valid required publication and joined release.
+  - Exact results, coverage, full cost and limitations; future protocol and dependent gate updated without rewriting history.
+  out:
+  - Formal40 dispatch, new live stand, model/default changes, silent replacement, forced compactor empty response or an additional unbounded repair loop.
+failure_outcomes:
+- operation: Development submit, observation and collection
+  success: Each ordinary Run publishes exact source-supported output, demonstrates its native continuation and releases all allocations with delivered Planner/Worker evidence.
+  permanent: Failed/invalid/unobservable outcome remains retained and blocks the formal gate; no replacement sample is created.
+  retryable: Retry only definite transport reads/writes under existing bounded native request-key receipts and deadlines.
+  ambiguous: Reconcile the retained native submit key and exact receipt before any further write.
+  cancelled: Cancel and join owned work using existing API; retain known partial usage and unknown measures without zero substitution.
+  timeout: Stage3600seconds and member75minutes are separate from bounded joined cleanup and debug flush. No renewed Stage or model substitution.
+cardinality:
+- collection: Development Runs
+  expected: Two ordinary Runs, one per arm, zero formal members.
+  maximum: Two new Runs total, input2MiB, output128KiB, delivered trace128MiB and4096spans per Run; at most two concurrently active development Runs.
+  bound: Stable exact request keys, retained intents/receipts, finite native policies and one fixed pair. Formal OpenRouter concurrency8 remains unchanged.
+acceptance_criteria:
+- id: A1
+  text: Existing demo runs the combined verified source, unchanged configured models and immutable new study/debug refs; original records and business data are preserved.
+- id: A2
+  text: Both diagnostic Runs demonstrate the intended native context boundary and useful continuation, publish independently checked exact output and release all allocations with complete matching debug evidence.
+- id: A3
+  text: Both successes and failures, native usage and reported prices/coverage, preparation overhead and limitations are recorded; no history is relabeled or silently retried, no formal member is submitted and no origin push occurs.
+tests:
+- command: Existing-demo debug development pair with exact source/config pins and full retained native evidence
+  covers:
+  - A1
+  - A2
+  - A3
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
