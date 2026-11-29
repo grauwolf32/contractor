@@ -1,4 +1,4 @@
-"""Freeze actual public resources and native membership before measured model calls."""
+"Freeze actual public resources and native membership before measured model calls."
 
 from __future__ import annotations
 
@@ -15,7 +15,28 @@ import study_recipe as r
 import study_scoring as scoring
 
 
-def prepare(args):
+def prepare(
+    args,
+    *,
+    materialize=None,
+    implementation_digest=None,
+    selectors_override=None,
+    expected=24,
+    repetitions_override=None,
+    seed_override=None,
+    key_prefix="v510",
+    source_prefix="i1-m1",
+    project_name=None,
+    scorer_name="source-domain-review@1",
+    allowed_differences=None,
+    rubric=None,
+    verify_manifest=None,
+    wall_ms=14400000,
+    max_known_tokens=30000000,
+    runtime_label="facts-ab-debug",
+    receipts_file="producer-library.json",
+    receipts_key="producerLibrarySHA256",
+):
     sys.path.insert(0, str(args.playground / "evals/src"))
     import playground_evals
     from playground_evals.adapters.bindings import CONTRACTOR_REGISTRATION
@@ -45,17 +66,27 @@ def prepare(args):
         )
     ):
         raise ValueError("shared demo not idle;do not freeze during another lane")
-    source_cases, truth, producers = r.materials(args.study, args.playground, args.producers)
-    if len(source_cases) * (3 if args.study == "i1" else 1) * 2 != 24:
+    repetitions = (
+        repetitions_override
+        if repetitions_override is not None
+        else (3 if args.study == "i1" else 1)
+    )
+    differences = ["workflow"] if allowed_differences is None else allowed_differences
+    if expected < 2 or expected > 128 or expected % 2 or repetitions < 1:
+        raise ValueError("bounded paired protocol")
+    source_cases, truth, producers = (materialize or r.materials)(
+        args.study, args.playground, args.producers
+    )
+    if len(source_cases) * repetitions * 2 != expected:
         raise ValueError("fixed matrix")
-    implementation = r.implementation_digest()
+    implementation = (implementation_digest or r.implementation_digest)()
     resources = {}
 
     def get(path):
         resources[path] = client.request("GET", path)
         return resources[path]
 
-    selectors = {
+    selectors = selectors_override or {
         "control": "eval-i1-graph@1" if args.study == "i1" else "eval-m1-source@1",
         "candidate": "eval-i1-shallow@1" if args.study == "i1" else "eval-m1-annotations@1",
     }
@@ -73,6 +104,9 @@ def prepare(args):
                 )
                 get(base)
                 get(base + "/instructions")
+    debug_binding = get("/v1/operations/runtime-labels/" + runtime_label)
+    debug_ref = debug_binding["config"]
+    get("/v1/operations/runtime-configs/" + debug_ref["name"] + "/versions/" + debug_ref["version"])
     get("/v1/configurations/model-policies/eval-i1-m1/versions/1")
     get("/v1/configurations/llm-gateways/local-litellm/versions/1")
     intent_path = folder / "prepare-intent.json"
@@ -96,7 +130,7 @@ def prepare(args):
         raise ValueError("preparation intent drift")
     live.save(intent_path, intent)
     live.save(folder / "private-truth.json", truth)
-    live.save(folder / "producer-library.json", producers)
+    live.save(folder / receipts_file, producers)
     files = {}
     case_docs = []
     native = {}
@@ -109,14 +143,14 @@ def prepare(args):
 
     source = {
         "system": "security-playground",
-        "id": "i1-m1-" + args.study + "-20261129",
+        "id": source_prefix + "-" + args.study + "-20261129",
         "revision": "1",
         "sourceSha256": intent["visibleSHA256"],
     }
     registrations = Registrations(
         providers={"contractor@1": CONTRACTOR_REGISTRATION},
         scorers={
-            "source-domain-review@1": ScorerRegistration(
+            scorer_name: ScorerRegistration(
                 implementation,
                 {"type": "object", "properties": {}, "additionalProperties": False},
                 {},
@@ -125,11 +159,12 @@ def prepare(args):
     )
     with ManagedClient(args.api, args.token_file.read_text().strip()) as managed:
         project = managed.create_evaluation_project(
-            name="I1 graph availability"
-            if args.study == "i1"
-            else "M1 fixed annotation consumption",
+            name=project_name
+            or (
+                "I1 graph availability" if args.study == "i1" else "M1 fixed annotation consumption"
+            ),
             description="Passive source judgments;debug;attributed review;no active target",
-            idempotency_key="v510-" + args.study + "-project-v1",
+            idempotency_key=key_prefix + "-" + args.study + "-project-v1",
         )
         pid = project["projectId"]
         for case, value in source_cases.items():
@@ -220,13 +255,13 @@ def prepare(args):
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "i1-m1-" + args.study + "-20261129-v1",
+                "datasetId": source_prefix + "-" + args.study + "-20261129-v1",
                 "name": args.study + " exact source cases",
                 "source": source,
                 "privateChecks": [],
                 "cases": list(native.values()),
             },
-            key="v510-" + args.study + "-dataset-v1",
+            key=key_prefix + "-" + args.study + "-dataset-v1",
         )
         live.save(folder / "dataset.json", dataset)
         suite = doc(
@@ -240,7 +275,7 @@ def prepare(args):
                     "checks": [
                         {
                             "id": "source-quality",
-                            "scorer": "source-domain-review@1",
+                            "scorer": scorer_name,
                             "implementation_sha256": implementation,
                             "parameters": {},
                             "ground_truth_role": None,
@@ -265,7 +300,7 @@ def prepare(args):
                     "settings": {
                         "mode": "workflow",
                         "workflow": selector,
-                        "runtime_labels": ["facts-ab-debug"],
+                        "runtime_labels": [runtime_label],
                         "parameter_mapping": {
                             "target": "parameters.target",
                             "objective": "objective",
@@ -288,25 +323,27 @@ def prepare(args):
             "experiment.json",
             {
                 "schema_version": "playground.experiment/v1",
-                "id": "i1-m1-" + args.study + "-20261129-v1",
+                "id": source_prefix + "-" + args.study + "-20261129-v1",
                 "suites": [suite],
                 "variants": [{"id": arm, "binding": binding} for arm, binding in bindings.items()],
-                "repetitions": 3 if args.study == "i1" else 1,
+                "repetitions": repetitions,
                 "order": {
                     "kind": "seeded_shuffle",
-                    "seed": 510001 if args.study == "i1" else 510002,
+                    "seed": seed_override
+                    if seed_override is not None
+                    else (510001 if args.study == "i1" else 510002),
                 },
                 "budgets": {
-                    "max_members": 24,
+                    "max_members": expected,
                     "max_in_flight": 8,
-                    "wall_ms": 14400000,
-                    "max_observed_total_tokens": 30000000,
+                    "wall_ms": wall_ms,
+                    "max_observed_total_tokens": max_known_tokens,
                 },
                 "comparison": {
                     "baseline": "control",
                     "candidate": "candidate",
                     "required_equal": ["source", "tasks", "scorers"],
-                    "allowed_differences": ["workflow"],
+                    "allowed_differences": differences,
                 },
                 "publication": {
                     "provider": "contractor@1",
@@ -331,7 +368,7 @@ def prepare(args):
             created_at=intent["createdAt"],
         )
         plan = frozen.plan.data
-        if len(plan["members"]) != 24 or any(
+        if len(plan["members"]) != expected or any(
             v["eligibility"] != "eligible" for v in plan["members"]
         ):
             live.save(folder / "rejected-preflight.json", plan)
@@ -350,7 +387,7 @@ def prepare(args):
                     "id": arm,
                     "kind": "workflow",
                     "selector": selector,
-                    "runtimeLabels": ["facts-ab-debug"],
+                    "runtimeLabels": [runtime_label],
                     "parameters": {"objective": "$task.objective"},
                     "inputMapping": {key: key for key in roles},
                     "outputMapping": {},
@@ -364,7 +401,7 @@ def prepare(args):
             "checks": [
                 {
                     "id": "source-quality",
-                    "evaluator": "source-domain-review@1",
+                    "evaluator": scorer_name,
                     "implementationSha256": implementation,
                     "required": True,
                 }
@@ -373,14 +410,14 @@ def prepare(args):
                 "baseline": "control",
                 "candidate": "candidate",
                 "requiredEqual": ["source", "tasks"],
-                "allowedDifferences": ["workflow"],
+                "allowedDifferences": differences,
                 "gates": {"minCandidateEndToEndPass": 1, "maxQualityDrop": 0},
             },
             "budgets": {
-                "maxMembers": 24,
+                "maxMembers": expected,
                 "maxInFlight": 8,
-                "wallMs": 14400000,
-                "maxObservedTotalTokens": 30000000,
+                "wallMs": wall_ms,
+                "maxObservedTotalTokens": max_known_tokens,
             },
         }
         r.tr.validate_native_tasks(registration["variants"], native, frozen_cases)
@@ -394,7 +431,7 @@ def prepare(args):
             client,
             "/v1/projects/" + pid + "/eval-experiments",
             create,
-            key="v510-" + args.study + "-register-v1",
+            key=key_prefix + "-" + args.study + "-register-v1",
         )
         live.save(folder / "registration.json", receipt)
         until = time.monotonic() + 90
@@ -423,7 +460,9 @@ def prepare(args):
         "serverRelease": str((args.demo / "current").resolve()),
         "runtimeRelease": str((args.demo / "runtime-current").resolve()),
         "traceDirectory": str(args.trace_directory),
-        "expected": 24,
+        "debugLabel": runtime_label,
+        "debugRef": debug_ref,
+        "expected": expected,
         "concurrency": 8,
         "implementationSHA256": implementation,
         "modelSelection": model,
@@ -436,7 +475,7 @@ def prepare(args):
         "sdkFiles": {str(p): r.digest(p.read_bytes()) for p in sdk_files},
         "cases": frozen_cases,
         "truthSHA256": intent["truthSHA256"],
-        "producerLibrarySHA256": r.digest(r.encoded(producers)),
+        receipts_key: r.digest(r.encoded(producers)),
         "projectId": pid,
         "dataset": dataset,
         "memberOrder": plan["execution_order"],
@@ -448,17 +487,24 @@ def prepare(args):
         },
         "budgets": {
             "memberMs": 4500000,
-            "wallMs": 14400000,
+            "wallMs": wall_ms,
             "reservation": 3032768,
-            "maxKnownTokens": 30000000,
+            "maxKnownTokens": max_known_tokens,
         },
-        "rubric": scoring.RUBRIC,
+        "rubric": scoring.RUBRIC if rubric is None else rubric,
     }
     live.save(folder / "resource-documents.json", resources)
     live.save(folder / "manifest-preflight.json", manifest)
-    live.verify(client, manifest)
+    (verify_manifest or live.verify)(client, manifest)
     live.save(folder / "manifest.json", manifest)
-    print("Frozen", args.study, "24members/12verified native pairs;zero model submissions")
+    print(
+        "Frozen",
+        args.study,
+        expected,
+        "members",
+        expected // 2,
+        "verified native pairs;zero model submissions",
+    )
 
 
 if __name__ == "__main__":
