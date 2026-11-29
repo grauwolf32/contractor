@@ -6,12 +6,16 @@ epic: ui
 kind: defect
 introduced_by: V497-005
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: d8b5c1bc1f5c77e05ffdd36b4756691d2f6fd8da
 depends_on: []
 languages: [typescript, markdown]
 goal: Let the owner select a retained ZIP source version even when the same material's current version uses another media type.
 context:
-  authority: User request 2026-11-29 authorizes both review fixes, compact reuse, progress commits and V503 status reconciliation; do not run tests yet.
+  authority: >-
+    User request 2026-11-29 authorizes both review fixes, compact reuse, progress
+    commits and V503 status reconciliation, initially without tests. The subsequent
+    request authorizes merging first and running acceptance afterward.
   finding: >-
     ui/src/routes/issues/finding-source-picker.tsx:45-48 filters the current
     inventory by application/zip before opening version history. An older ZIP
@@ -42,4 +46,15 @@ tests:
     covers: [A1, A2, A3]
 verification:
   date: "2026-11-29"
-  result: Not run at the user's request; implementation and regressions are pending acceptance.
+  result: >-
+    A1-A3 pass after merge. Restoring the old current-version ZIP filter makes the
+    selected source-launch regression fail because the material cannot be chosen.
+    Full UI passes 234 files/2656 cases with one declared expected failure, plus
+    all 17 static-server tests, generation, lint, typecheck and build. The complete
+    mocked browser gate passes 296 cases/38 specs without skips. Real UI-stack
+    passes 34 test events/13 roots without skips: its public API advances a ZIP
+    binding to JSON, the browser selects the historical exact ZIP and completes
+    source validation/retest through Server, Runtime and disposable PostgreSQL.
+    Full repository lint passes. Owned database and cluster were removed.
+  evidence: tasks/evidence/v497-review-fixes-acceptance-20261129.json
+  landing: Implementation is merged into main; this commit records post-merge acceptance.

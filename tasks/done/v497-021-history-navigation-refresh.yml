@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V497-003
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 83a56bc7346d15d460caa73206e4a6df79fdcab0
 depends_on: []
 languages: [typescript, markdown]
 goal: Show newly retained check results when the owner returns to Finding history after a check finishes elsewhere.
@@ -45,7 +46,12 @@ tests:
 verification:
   date: "2026-11-29"
   result: >-
-    Initial test deferral ended after merge d854ff593f93abd3c7298190a650b4e68c879af6.
-    The first UI gate passed generation and lint but typecheck caught a mistaken
-    browser locator variable. Corrected to the existing sources locator; full
-    acceptance remains in progress.
+    A1-A3 pass after merge. Removing refetchOnMount makes the browser regression
+    miss the new history record (expected 1, received 0); restoring the fix passes
+    the full 296-case browser gate across 38 specs, including all six width/theme
+    variants. Full UI passes 234 files/2656 cases with one declared expected
+    failure, plus all 17 static-server tests, generation, lint, typecheck and build.
+    Full repository lint and the real UI-stack also pass. The initial mistaken
+    browser locator variable was corrected and merged before the successful gates.
+  evidence: tasks/evidence/v497-review-fixes-acceptance-20261129.json
+  landing: Implementation and locator correction are merged into main; this commit records post-merge acceptance.
