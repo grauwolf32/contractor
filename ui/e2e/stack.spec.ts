@@ -811,12 +811,12 @@ test("operates the real single-VM stack without crossing secret boundaries", asy
   await page
     .getByRole("button", { name: "All workflows", exact: true })
     .click();
-  await expect(
-    page.getByLabel("Version of openapi-from-workspace", { exact: true }),
-  ).toHaveValue("1");
   await page
     .getByLabel("Version of openapi-from-workspace", { exact: true })
     .selectOption("1");
+  await expect(
+    page.getByLabel("Version of openapi-from-workspace", { exact: true }),
+  ).toHaveValue("1");
   await page
     .getByRole("button", { name: "Configure openapi-from-workspace@1" })
     .click();

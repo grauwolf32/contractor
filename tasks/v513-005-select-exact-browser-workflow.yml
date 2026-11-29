@@ -34,3 +34,15 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+
+verification:
+  date: 2026-11-30
+  result: >-
+    make test-ui-stack passed in full with the original exact-version Run
+    scenario preserved, including Operations, model-free widgets and native/external
+    managed Evals. Mandatory browser reports require non-empty selections and
+    zero skips/unexpected/flaky attempts. make lint passed. Production behavior
+    and shipped configuration were not changed by this gate correction.
+  logs:
+    - /tmp/v513-003-stack-final.log
+    - /tmp/v513-003-lint-final.log
