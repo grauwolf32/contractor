@@ -1,0 +1,147 @@
+{
+  "at": "2026-11-29T00:44:02.907731+00:00",
+  "path": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "beforeSHA256": "sha256:5cd0124654906097256461f69b125128cfe242d72d8a047b18281b7fe52dd075",
+  "afterSHA256": "sha256:f483f001cf8dc2d93a4c3994a24c7181c39719053b8916e07d20a6fa9f4222c9",
+  "sources": [
+    {
+      "source": "docs/research/hypothesis-harness-evaluation.md",
+      "copy": "evidence/hypothesis-harness-evaluation.md",
+      "sha256": "57bb16587fe380a0469a2e92d0647c631fcd2ac7ad0fb0e6304a43ee14f1da9a",
+      "bytes": 11643
+    },
+    {
+      "source": "tasks/evidence/v500-024-results-demo-20261129.json",
+      "copy": "evidence/v500-024-results-demo-20261129.json",
+      "sha256": "13e645a449c2c567f36ea7d84a78fb66142f1e9da70e565968b4d404bece525b",
+      "bytes": 138302
+    },
+    {
+      "source": "tasks/evidence/v500-024-freeze-demo-20261129.json",
+      "copy": "evidence/v500-024-freeze-demo-20261129.json",
+      "sha256": "30f50c1a001beddff5da0cbc524905c85b2a297d32bcc7bacec0f2445ab6712e",
+      "bytes": 14476
+    },
+    {
+      "source": "tasks/evidence/v500-023-proposal-argument-feedback-20261129.json",
+      "copy": "evidence/v500-023-proposal-argument-feedback-20261129.json",
+      "sha256": "56c64f84e9ecb259a3ef5026b5faf5ea20acfeb0549042141736d4554b400c8c",
+      "bytes": 3002
+    }
+  ],
+  "priorSnapshotsPreserved": true,
+  "userRepairDecisionPreserved": true,
+  "renderQA": {
+    "passed": true,
+    "widths": [
+      {
+        "width": 1440,
+        "documentWidth": 1440,
+        "metrics": 10,
+        "cases": 2,
+        "r8": 1,
+        "r9": 1,
+        "repairDecision": true,
+        "badAnchors": []
+      },
+      {
+        "width": 760,
+        "documentWidth": 760,
+        "metrics": 10,
+        "cases": 2,
+        "r8": 1,
+        "r9": 1,
+        "repairDecision": true,
+        "badAnchors": []
+      },
+      {
+        "width": 390,
+        "documentWidth": 390,
+        "metrics": 10,
+        "cases": 2,
+        "r8": 1,
+        "r9": 1,
+        "repairDecision": true,
+        "badAnchors": []
+      }
+    ],
+    "externalRequests": 0,
+    "browserErrors": 0,
+    "localLinksVerified": 24,
+    "screenshots": [
+      "preview-r9-1440.png",
+      "preview-r9-390.png",
+      "preview-r9-top-1440.png",
+      "preview-r9-top-390.png"
+    ],
+    "visualInspection": "Desktop1440 and mobile390 screenshots inspected; readable tables/text, no clipping; original charts/anchors also passed",
+    "originalReportQA": {
+      "passed": true,
+      "widths": [
+        {
+          "width": 1440,
+          "documentWidth": 1440,
+          "title": "Contractor · Что показали eval’ы · 29 ноября 2026",
+          "headings": [
+            "Что именно проверялось",
+            "Что получилось",
+            "Факты теряются на границе инструментов",
+            "Compact лучше masking в этой серии",
+            "Дополнительная стадия стоит дороже",
+            "Usage теперь отражает неполное покрытие",
+            "Предыдущая серия нашла проблемы harness",
+            "OpenAPI и LikeC4: гипотезы с кодом и без него",
+            "Короткий обоснованный ответ дешевле",
+            "Куда направить следующую итерацию",
+            "Что подтверждают эти данные"
+          ],
+          "images": 4,
+          "brokenAnchors": []
+        },
+        {
+          "width": 760,
+          "documentWidth": 760,
+          "title": "Contractor · Что показали eval’ы · 29 ноября 2026",
+          "headings": [
+            "Что именно проверялось",
+            "Что получилось",
+            "Факты теряются на границе инструментов",
+            "Compact лучше masking в этой серии",
+            "Дополнительная стадия стоит дороже",
+            "Usage теперь отражает неполное покрытие",
+            "Предыдущая серия нашла проблемы harness",
+            "OpenAPI и LikeC4: гипотезы с кодом и без него",
+            "Короткий обоснованный ответ дешевле",
+            "Куда направить следующую итерацию",
+            "Что подтверждают эти данные"
+          ],
+          "images": 4,
+          "brokenAnchors": []
+        },
+        {
+          "width": 390,
+          "documentWidth": 390,
+          "title": "Contractor · Что показали eval’ы · 29 ноября 2026",
+          "headings": [
+            "Что именно проверялось",
+            "Что получилось",
+            "Факты теряются на границе инструментов",
+            "Compact лучше masking в этой серии",
+            "Дополнительная стадия стоит дороже",
+            "Usage теперь отражает неполное покрытие",
+            "Предыдущая серия нашла проблемы harness",
+            "OpenAPI и LikeC4: гипотезы с кодом и без него",
+            "Короткий обоснованный ответ дешевле",
+            "Куда направить следующую итерацию",
+            "Что подтверждают эти данные"
+          ],
+          "images": 4,
+          "brokenAnchors": []
+        }
+      ],
+      "externalRequests": 0,
+      "browserErrors": [],
+      "localLinksVerified": 24
+    }
+  }
+}

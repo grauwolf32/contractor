@@ -63,3 +63,9 @@ verification:
   report: docs/research/hypothesis-harness-evaluation.md
   checks: Nine offline cases and full lint pass. Root catalog validation covers baseline; actual opt-in identities locked/validated in existing demo operator root. Canonical Skill and zero-issue Vacuum/LikeC4 checks pass.
   deployment: Existing four Runtime owners upgraded to98078addb085; independent typed-publication/debug smoke passed with16spans; model/admission/schema unchanged. Zero heldout submissions at freeze.
+  results: tasks/evidence/v500-024-results-demo-20261129.json
+  measured: All16selected/released; native finished/current pass. Control8/8published/E2E and25/32useful; candidate8/8and31/32. Tokens973165vs512738; reportedUSD0.1151873757vs0.0623585264, complete. No defaults/repair/model change; two authored cases and agent judgment limit conclusions.
+  history: All120R6 and60R8 selected result/assessment/execution exact; frozen R8 scorer untouched. Four Runtime IDs unchanged through16;16idle slots/zeroallocations afterward; no new disposable DB/stand or migration.
+  html: /Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html
+  html_verification: tasks/evidence/v500-024-html-update-20261129.json; desktop/mobile inspected,1440/760/390px passed,24local links,zero external requests/browser errors,original charts/sections/source hashes and repair decision preserved.
+  final_checks: make tasks-backlog lint passed after results/report changes;9offline tests passed; check_tasks and git diff --check passed. No new production Runtime code after the already verified V500-023 baseline.

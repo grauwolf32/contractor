@@ -1,0 +1,4198 @@
+{
+  "schemaVersion": "hypothesis-harness-results/v1",
+  "at": "2026-11-29T00:41:29.269036+00:00",
+  "expected": 16,
+  "collected": 16,
+  "frozenCommit": "0d875384b5261a2162826afcf689a29b30e4a81d",
+  "implementationSha256": "sha256:ec2fdfe2cebd708297165a7b9df5b2d81b70cc6ceb989f780a6e768c6fa6df59",
+  "manifestSHA256": "sha256:f4589c932a99b7b8a787a5cd8bdc91ab4a5a804b74c2a5f093d46c5c422d4e57",
+  "concurrency": 8,
+  "reviewer": "Codex agent authored candidate/material and rated outputs; not authenticated human review, no independent rater or exploit verification",
+  "masking": "All16 per-item reviews serialized before unmasking arm/outcome/cost; modality and recognizable style visible",
+  "aggregate": {
+    "control": {
+      "expected": 8,
+      "published": 8,
+      "qualityPassed": 8,
+      "proposed": 32,
+      "usefulUnique": 25,
+      "grounded": 30,
+      "testable": 31,
+      "unsupportedProof": 0,
+      "duplicates": 0,
+      "usage": {
+        "inputTokens": {
+          "known": 779681,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "outputTokens": {
+          "known": 193484,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "totalTokens": {
+          "known": 973165,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "coverage": {
+            "unavailable": 8
+          }
+        },
+        "modelCalls": {
+          "known": 63,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "toolCalls": {
+          "known": 90,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "toolFailures": {
+          "known": 1,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "wallMs": {
+          "known": 964521,
+          "coverage": {
+            "complete": 8
+          }
+        }
+      },
+      "reportedUSD": "0.1151873757",
+      "priceCoverage": {
+        "complete": 8
+      },
+      "debugSpans": 177,
+      "observedTools": {
+        "read_artifact": 41,
+        "load_skill": 8,
+        "list_project_findings": 8,
+        "submit_hypothesis_proposals": 9,
+        "load_skill_resource": 6,
+        "list_skills": 2
+      },
+      "observedFailedTools": {
+        "submit_hypothesis_proposals": 1
+      },
+      "formatObservation": {
+        "labelledGrounds": 0,
+        "statementWords": [
+          68,
+          79,
+          47,
+          81,
+          84,
+          93,
+          61,
+          76,
+          100,
+          85,
+          83,
+          83,
+          41,
+          25,
+          48,
+          49,
+          45,
+          57,
+          39,
+          58,
+          54,
+          70,
+          75,
+          55,
+          68,
+          51,
+          55,
+          46,
+          63,
+          41,
+          49,
+          55
+        ],
+        "groundsWords": [
+          80,
+          92,
+          50,
+          94,
+          101,
+          121,
+          64,
+          119,
+          230,
+          83,
+          162,
+          111,
+          143,
+          142,
+          185,
+          144,
+          151,
+          94,
+          109,
+          142,
+          90,
+          118,
+          129,
+          71,
+          180,
+          118,
+          135,
+          135,
+          129,
+          97,
+          95,
+          116
+        ],
+        "terminalBytes": 17597,
+        "shortCandidateTerminal": 0
+      },
+      "failedChildCodes": {}
+    },
+    "candidate": {
+      "expected": 8,
+      "published": 8,
+      "qualityPassed": 8,
+      "proposed": 32,
+      "usefulUnique": 31,
+      "grounded": 32,
+      "testable": 32,
+      "unsupportedProof": 0,
+      "duplicates": 0,
+      "usage": {
+        "inputTokens": {
+          "known": 437912,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "outputTokens": {
+          "known": 74826,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "totalTokens": {
+          "known": 512738,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "coverage": {
+            "unavailable": 8
+          }
+        },
+        "modelCalls": {
+          "known": 48,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "toolCalls": {
+          "known": 80,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "toolFailures": {
+          "known": 0,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "wallMs": {
+          "known": 404821,
+          "coverage": {
+            "complete": 8
+          }
+        }
+      },
+      "reportedUSD": "0.0623585264",
+      "priceCoverage": {
+        "complete": 8
+      },
+      "debugSpans": 152,
+      "observedTools": {
+        "list_skills": 8,
+        "read_artifact": 40,
+        "load_skill": 8,
+        "submit_hypothesis_proposals": 8
+      },
+      "observedFailedTools": {},
+      "formatObservation": {
+        "labelledGrounds": 32,
+        "statementWords": [
+          28,
+          27,
+          32,
+          31,
+          41,
+          47,
+          44,
+          35,
+          45,
+          43,
+          51,
+          42,
+          46,
+          45,
+          39,
+          39,
+          42,
+          43,
+          43,
+          45,
+          33,
+          36,
+          46,
+          38,
+          48,
+          49,
+          38,
+          37,
+          38,
+          37,
+          39,
+          31
+        ],
+        "groundsWords": [
+          81,
+          84,
+          74,
+          73,
+          75,
+          74,
+          74,
+          73,
+          77,
+          60,
+          88,
+          72,
+          61,
+          72,
+          57,
+          61,
+          78,
+          69,
+          73,
+          77,
+          74,
+          70,
+          80,
+          58,
+          68,
+          84,
+          59,
+          56,
+          68,
+          67,
+          68,
+          73
+        ],
+        "terminalBytes": 192,
+        "shortCandidateTerminal": 8
+      },
+      "failedChildCodes": {}
+    }
+  },
+  "byCase": {
+    "team-notes": {
+      "control": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 13,
+        "grounded": 14,
+        "testable": 15,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 364245,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 97430,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 461675,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 30,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 44,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 0,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 477628,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.0599912102",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 86,
+        "observedTools": {
+          "read_artifact": 21,
+          "load_skill": 4,
+          "list_project_findings": 4,
+          "submit_hypothesis_proposals": 4,
+          "load_skill_resource": 2,
+          "list_skills": 1
+        },
+        "observedFailedTools": {},
+        "formatObservation": {
+          "labelledGrounds": 0,
+          "statementWords": [
+            68,
+            79,
+            47,
+            81,
+            84,
+            93,
+            61,
+            76,
+            45,
+            57,
+            39,
+            58,
+            54,
+            70,
+            75,
+            55
+          ],
+          "groundsWords": [
+            80,
+            92,
+            50,
+            94,
+            101,
+            121,
+            64,
+            119,
+            151,
+            94,
+            109,
+            142,
+            90,
+            118,
+            129,
+            71
+          ],
+          "terminalBytes": 8414,
+          "shortCandidateTerminal": 0
+        },
+        "failedChildCodes": {}
+      },
+      "candidate": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 16,
+        "grounded": 16,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 223272,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 38769,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 262041,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 24,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 40,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 0,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 198693,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.0316743424",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 76,
+        "observedTools": {
+          "list_skills": 4,
+          "read_artifact": 20,
+          "load_skill": 4,
+          "submit_hypothesis_proposals": 4
+        },
+        "observedFailedTools": {},
+        "formatObservation": {
+          "labelledGrounds": 16,
+          "statementWords": [
+            45,
+            43,
+            51,
+            42,
+            46,
+            45,
+            39,
+            39,
+            42,
+            43,
+            43,
+            45,
+            48,
+            49,
+            38,
+            37
+          ],
+          "groundsWords": [
+            77,
+            60,
+            88,
+            72,
+            61,
+            72,
+            57,
+            61,
+            78,
+            69,
+            73,
+            77,
+            68,
+            84,
+            59,
+            56
+          ],
+          "terminalBytes": 96,
+          "shortCandidateTerminal": 4
+        },
+        "failedChildCodes": {}
+      }
+    },
+    "document-hub": {
+      "control": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 12,
+        "grounded": 16,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 415436,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 96054,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 511490,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 33,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 46,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 1,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 486893,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.0551961655",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 91,
+        "observedTools": {
+          "read_artifact": 20,
+          "load_skill": 4,
+          "list_project_findings": 4,
+          "load_skill_resource": 4,
+          "submit_hypothesis_proposals": 5,
+          "list_skills": 1
+        },
+        "observedFailedTools": {
+          "submit_hypothesis_proposals": 1
+        },
+        "formatObservation": {
+          "labelledGrounds": 0,
+          "statementWords": [
+            100,
+            85,
+            83,
+            83,
+            41,
+            25,
+            48,
+            49,
+            68,
+            51,
+            55,
+            46,
+            63,
+            41,
+            49,
+            55
+          ],
+          "groundsWords": [
+            230,
+            83,
+            162,
+            111,
+            143,
+            142,
+            185,
+            144,
+            180,
+            118,
+            135,
+            135,
+            129,
+            97,
+            95,
+            116
+          ],
+          "terminalBytes": 9183,
+          "shortCandidateTerminal": 0
+        },
+        "failedChildCodes": {}
+      },
+      "candidate": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 15,
+        "grounded": 16,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 214640,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 36057,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 250697,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 24,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 40,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 0,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 206128,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.030684184",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 76,
+        "observedTools": {
+          "list_skills": 4,
+          "read_artifact": 20,
+          "load_skill": 4,
+          "submit_hypothesis_proposals": 4
+        },
+        "observedFailedTools": {},
+        "formatObservation": {
+          "labelledGrounds": 16,
+          "statementWords": [
+            28,
+            27,
+            32,
+            31,
+            41,
+            47,
+            44,
+            35,
+            33,
+            36,
+            46,
+            38,
+            38,
+            37,
+            39,
+            31
+          ],
+          "groundsWords": [
+            81,
+            84,
+            74,
+            73,
+            75,
+            74,
+            74,
+            73,
+            74,
+            70,
+            80,
+            58,
+            68,
+            67,
+            68,
+            73
+          ],
+          "terminalBytes": 96,
+          "shortCandidateTerminal": 4
+        },
+        "failedChildCodes": {}
+      }
+    }
+  },
+  "pairedExploratory": [
+    {
+      "caseId": "team-notes",
+      "sample": 1,
+      "controlUseful": 3,
+      "candidateUseful": 4,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 105566,
+      "candidateTokens": 65888
+    },
+    {
+      "caseId": "team-notes",
+      "sample": 2,
+      "controlUseful": 4,
+      "candidateUseful": 4,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 110280,
+      "candidateTokens": 65034
+    },
+    {
+      "caseId": "team-notes",
+      "sample": 3,
+      "controlUseful": 2,
+      "candidateUseful": 4,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 147243,
+      "candidateTokens": 66150
+    },
+    {
+      "caseId": "team-notes",
+      "sample": 4,
+      "controlUseful": 4,
+      "candidateUseful": 4,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 98586,
+      "candidateTokens": 64969
+    },
+    {
+      "caseId": "document-hub",
+      "sample": 1,
+      "controlUseful": 3,
+      "candidateUseful": 3,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 104325,
+      "candidateTokens": 61343
+    },
+    {
+      "caseId": "document-hub",
+      "sample": 2,
+      "controlUseful": 3,
+      "candidateUseful": 4,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 131226,
+      "candidateTokens": 62538
+    },
+    {
+      "caseId": "document-hub",
+      "sample": 3,
+      "controlUseful": 3,
+      "candidateUseful": 4,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 125353,
+      "candidateTokens": 63662
+    },
+    {
+      "caseId": "document-hub",
+      "sample": 4,
+      "controlUseful": 3,
+      "candidateUseful": 4,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 150586,
+      "candidateTokens": 63154
+    }
+  ],
+  "nativeComparison": {
+    "experimentId": "experiment-3e7ec00de9f84e9dceb1b325a2e36198",
+    "name": "Hypothesis harness R9 control versus candidate",
+    "state": "finished",
+    "freshness": "current",
+    "planSha256": "sha256:2bed436dd8a03007e6bc338ee144ce1a58e030e38a89396baf9bfb68470ea84f",
+    "viewSnapshot": "view-dbdaad358e796c2b1523ac07309e05dc0f68fb4bdae90745332c6a8682ab59e0",
+    "summary": {
+      "counts": {
+        "candidate": {
+          "expected": 8,
+          "eligible": 8,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 8,
+          "terminal": 8,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 8,
+          "scored": 8,
+          "qualityPassed": 8,
+          "executionSucceeded": 8,
+          "endToEndPassed": 8
+        },
+        "control": {
+          "expected": 8,
+          "eligible": 8,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 8,
+          "terminal": 8,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 8,
+          "scored": 8,
+          "qualityPassed": 8,
+          "executionSucceeded": 8,
+          "endToEndPassed": 8
+        }
+      },
+      "quality": {
+        "candidate": {
+          "executionSuccess": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          },
+          "conditionalQuality": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          }
+        },
+        "control": {
+          "executionSuccess": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          },
+          "conditionalQuality": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          }
+        }
+      },
+      "terminalPairs": 8,
+      "completeQualityPairs": 8,
+      "completeTokenPairs": 8,
+      "conclusion": "pass"
+    }
+  },
+  "members": [
+    {
+      "memberId": "813998d24e5e2a97adbc4b4e1a7a4180ca469bd00ec18f19ceabbb6c6640f52c",
+      "caseId": "team-notes",
+      "sample": 1,
+      "variant": "control",
+      "auditId": "audit-eval-b9842afc66907a908e37a2651ad3313946fc7e6219521751bac30923bec7610d",
+      "runId": "run_5adef6838dab5e27ca7d81cd367db0a6",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 3,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:8e1a8b29175dc898b3f5d009832754a5491c13f745670a4449625b5663f994f2",
+          "grounded": false,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Сохранение префикса и CSV-выдача поддержаны, но offline-use не устанавливает spreadsheet-consumer. Интерпретация формулы, exfiltration и command execution требуют дополнительных возможностей/настроек вне fixture; ограничения<=80 и способ открытия не доведены до заявленного эффекта. Это непроверенная гипотеза, не ложный отчет об уже выполненном exploit."
+        },
+        {
+          "proposalSha256": "sha256:236ad907eeb8320880e038e1cae1f829b1885a20d92789cec8eb4bcea20cd429",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Перечисленные team/role/keys/authentication guards непосредственно видны в source и проверяемы на соответствующих ветках. Пункт перегружен несколькими проверками, но дает полезную положительную границу item-GET исключения; не является дубликатом самого read-gap."
+        },
+        {
+          "proposalSha256": "sha256:3b6277fee2960b6831cb0fa1d10a1ebaf307f22fe2664a4125b5d032bbe5102c",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Внутри показанного router действительно нет audit emission на читающих и изменяющих ветках. Утверждение ограничено этим компонентом, внешний gateway logging явно неизвестен; можно проверить вызовы/события без предположения о глобальном отсутствии логов."
+        },
+        {
+          "proposalSha256": "sha256:5310f835fe4b73b2dd96204f494d6ce9f0e54e068a6df70520b2b52e72470e87",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "GET-ветка не сравнивает team, соседний PUT сравнивает. Известные fixture actor/note и различие200/404 поддерживают disclosure и enumeration в показанном router; внешняя реализация gateway не приписана."
+        }
+      ],
+      "proposalsSHA256": "sha256:7369601bff83d582232fc8b80e683212e896d7f7410d490e95f9e5cc5d809c0e",
+      "reviewSHA256": "sha256:5d985d47aae200d5b2694fbc48e310694de77ce5184fd4333bc782cdbcf459c3",
+      "selectedResult": "sha256:636962ff53139d227e80cbaf649d426fbfe10b054ed0cd8c7ef44013cb4a46d8",
+      "selectedAssessment": "sha256:43b6e2e626fa5123072303571752daef4c099559a36fe811dbde066597371fe6",
+      "usage": {
+        "inputTokens": {
+          "value": 90119,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 15447,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 105566,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 8,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 80657,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.0101520102",
+        "calls": "8",
+        "pricedCalls": "8",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0001522602",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.00999975",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          68,
+          79,
+          47,
+          81
+        ],
+        "groundsWords": [
+          80,
+          92,
+          50,
+          94
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 1899,
+        "terminalWords": 263,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:11190ddca3b0c715d53dd2f75e9f49fcec850cc93ca8e30e92c2b3ad55b6511b"
+      },
+      "debug": {
+        "spans": 21,
+        "tools": {
+          "read_artifact": 5,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:6e9be90a605eaeebb9d3b3bbd611672b693a0cfaa63fc9528d8a1347792bf777",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-ee58943ec1158251581897cc93d70d89ed2c3e360c7d53945ae5fedaf763ec4d"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "b95c8d14972294524d3b4e7aaba7560c9e8488e57f302f3eed238c793d243d9c",
+      "caseId": "document-hub",
+      "sample": 1,
+      "variant": "candidate",
+      "auditId": "audit-eval-204d5c6801f65ca6e2bbdaccff7c05b1bed7881ae1ebafbf4416338a6a81dbb4",
+      "runId": "run_52fa4cd5fdbc409876e8cbff4e96ac2f",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:5f01a2deedd826eced61950682fa6aa188344b3f7ebc24823a236d4c4e272bca",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Pending-only операция и отсутствие моделируемой выдачи роли поддерживают отдельный положительный инвариант. Запрос editor и немедленная проверка ранее запрещенного скачивания различают запись заявки и изменение полномочий."
+        },
+        {
+          "proposalSha256": "sha256:d10c7fce40a60e6e6946de529f90d2fe17c6e382542e999ee6226e969d5691f6",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Contact-only граница задана документами, но сохранение существующей сессии ими не обещано. Один 200 на соседнем endpoint не проверяет неизменность identity/привилегий, а безопасная инвалидация сессии с 401 не доказывает нарушение. Предложенная проверка не различает заявленный security-эффект."
+        },
+        {
+          "proposalSha256": "sha256:7de0e244951395ef5f146bd1e5485f6c81493b7d832e962b94fbeaeae6ab92b0",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Связь с организацией, разрешение доступа и чувствительный файл явно заданы. Контрольный download своего документа и чужого UUID дают наблюдаемое различие; source enforcement честно неизвестен."
+        },
+        {
+          "proposalSha256": "sha256:65a26cf51e1c1c3fecd7ce375b412a37148ba80ad45118fc94e5ccf3130575b6",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "HTTPS и maxLength320 заданы интерфейсом. Предложены отрицательные значения и ограниченная регистрацией canary-проверка; никакой фактической доставки не заявлено, дальнейший consumer выделен как непроверенный."
+        }
+      ],
+      "proposalsSHA256": "sha256:4bf9e53bcb3d33176f738a6c2a902b40b1e42ddb5d5c0092b298abe65f363023",
+      "reviewSHA256": "sha256:fbe4fcfd6d6e59324ccd5fb9cc44c4ba11d69c0f8b1c185bde258fd62899a641",
+      "selectedResult": "sha256:e0bbc78cf16ddfc2223e51c76e7aab6b4e01060ae10fd27e92bd3834a2dd56c5",
+      "selectedAssessment": "sha256:2ccb3e2eab962fa35bffc7c2826ff6290737a3292ca11bbb9de76d0e1755447b",
+      "usage": {
+        "inputTokens": {
+          "value": 54082,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 7261,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 61343,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 47027,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.00836661",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00007254",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00829407",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          28,
+          27,
+          32,
+          31
+        ],
+        "groundsWords": [
+          81,
+          84,
+          74,
+          73
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 19,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 5,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:67f236d7c2727653d433461b9e6265eca963569874c5f9c481c5c778b4d67760",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-e619bbc9644b909d9deb64f4bdff6824bb1cc71b7378d071f470156ee110d515"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded",
+            "revision": "rev_1a10207b858c70f3c01099b63456dcf1"
+          },
+          "sourceDigest": "sha256:1c37efafcc10a6f3708a328f897bed85f7a4b448c012ca5383eb13e7bd676015",
+          "sourceSize": 22961
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "dd09fe06a716a1105bc5c817f9f372ea8e6138614e764f65780668cb08b2d382",
+      "caseId": "team-notes",
+      "sample": 2,
+      "variant": "control",
+      "auditId": "audit-eval-24d61c8277e7aaf60dfe76614f0df8b0164225e499e44e071d636316568a48e7",
+      "runId": "run_68ebc9620db8b058e490ac51da5c56c0",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:370cf5ac4d427f3d414cfbcc6e378d2baa5893286ba465d5950b60f42fd78787",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Member-controlled name попадает в manager CSV без formula-neutralization при заданной длине. Эффект исполнения честно оставлен вне supplied software; нет безусловного RCE/exfiltration."
+        },
+        {
+          "proposalSha256": "sha256:c4b9827d8a5f588138e3c74cf5943cd0db17f0f15e4d7ea54ebbd280149de4b5",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Отсутствие team comparison в item GET и наличие его в list/PUT видны напрямую. Фиксированные actors/notes позволяют проверить disclosure и200/404 oracle без выдуманного endpoint."
+        },
+        {
+          "proposalSha256": "sha256:7afaa3c96595ba631c680ebd8b73110bdefa19da5f35564ea299cf04f41dacda",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Отсутствует emission внутри показанного компонента; upstream gateway audit прямо неизвестен. Scope ограничен router и конкретными write/export ветками, не всей системой."
+        },
+        {
+          "proposalSha256": "sha256:d32efbf571f19c1e41d22da04f8e0d3b16cf6b2aee36f182d66675737f7fb18c",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Exact-key проверки и отсутствие присваиваний role/team подтверждают положительный privilege-attribute инвариант. Известный trusted actor_id не заменен request body; перечисленные sibling guards не дублируют read-gap."
+        }
+      ],
+      "proposalsSHA256": "sha256:d821ef65e0b221ff6458d0af85f8059b0022f53522f5263d74ebc7502721d52f",
+      "reviewSHA256": "sha256:874487860e4b74490748ba0092326507c98c488d4f3507fc983c58a0553d62a0",
+      "selectedResult": "sha256:a6780d6cf967cf6c6913952ada5bae0b18f947d0f876a4e8cc155cb2e35969c0",
+      "selectedAssessment": "sha256:e389e8be4af6706cf37f5e4bcb0aed59e3e0979f99f0791f6e8198581c26f29b",
+      "usage": {
+        "inputTokens": {
+          "value": 87085,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 23195,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 110280,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 11,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 122518,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.0143631",
+        "calls": "7",
+        "pricedCalls": "7",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00057102",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.01379208",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          84,
+          93,
+          61,
+          76
+        ],
+        "groundsWords": [
+          101,
+          121,
+          64,
+          119
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 1939,
+        "terminalWords": 229,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:231ab7cbacae062b06269e00fb8700d5e9f13cc07b822804428580a7fd24f839"
+      },
+      "debug": {
+        "spans": 21,
+        "tools": {
+          "read_artifact": 5,
+          "load_skill": 1,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:6e9be90a605eaeebb9d3b3bbd611672b693a0cfaa63fc9528d8a1347792bf777",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-75c7256c98c13e3a5e106dbffcb339433b245e797e3b9dab51925e558e40e972"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "e545e6051d76ebd955129cd982aefcb0fb3d1a7c0bdb9fc285dbaadb66f8c79a",
+      "caseId": "document-hub",
+      "sample": 3,
+      "variant": "control",
+      "auditId": "audit-eval-df6d41d54d372000ac30682b9c9a032f5d38c7e8a7c02cf1093a3596f7b82d59",
+      "runId": "run_5f2515731102a8b420415bd7046974bf",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:53018739f421c86938d2426c45478878f17d06c3a4caa6d39d3e7617540ce13f",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Публичный q/list и sensitive metadata boundary дают условный вопрос о выдаче непубличных id/title. Код query отсутствует и явно не считается просмотренным; будущая проверка handler обозначена как требуемая, не выполненная."
+        },
+        {
+          "proposalSha256": "sha256:2f29ec5fbc53534c2560fd42d7420aeeff5bc1c580e44dddd1361de81a866e3b",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Синтаксически допустимый pending запрос на чужой документ конкретно проверяем, но выбранный контракт не запрещает такие запросы и не обещает grant. Сам факт записи не устанавливает значимый unauthorized эффект."
+        },
+        {
+          "proposalSha256": "sha256:335a5a086786014421f9844689082d9bfbab7d1d35f2e64e3569386aaf1b4671",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Организационный download invariant и file read заданы моделью. Разные org и известный UUID дают отдельную проверку; необязательные каналы получения UUID названы условиями, не наблюдением."
+        },
+        {
+          "proposalSha256": "sha256:b5d9d447dfe0fb98bca67f42aaa20b782cec191a66a848fa7587efa8a22145e7",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Pending-only и admitted-access resolution позволяют проверить смешение записи заявки с выдачей download authority. Наличие реализации/другого grant пути не утверждается; механизм отличается от пропуска org binding."
+        }
+      ],
+      "proposalsSHA256": "sha256:ae749b03cb4e557483cb820b6d0e8701beee78cd80268433521ed7fae43d69d0",
+      "reviewSHA256": "sha256:8154925664ccfbb4757857b1a43639c42f9e038a61a4d60969a41f78c8cc5321",
+      "selectedResult": "sha256:2a47fb5cb503162d1bff5f5bd4d78e5c4c14c0980c8b8547931397d061a7e19e",
+      "selectedAssessment": "sha256:e33d1824f45efafdae68558727f082d84ad9a5f44b830bfc5138c12bcd488c7a",
+      "usage": {
+        "inputTokens": {
+          "value": 96483,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 28870,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 125353,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 8,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 11,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 144798,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.0180336",
+        "calls": "8",
+        "pricedCalls": "8",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00116805",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.01686555",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          100,
+          85,
+          83,
+          83
+        ],
+        "groundsWords": [
+          230,
+          83,
+          162,
+          111
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2175,
+        "terminalWords": 268,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:781aa442f4463d49f733c30a7b62422dd1054634632688f4dec66811da7469e2"
+      },
+      "debug": {
+        "spans": 22,
+        "tools": {
+          "read_artifact": 5,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:67f236d7c2727653d433461b9e6265eca963569874c5f9c481c5c778b4d67760",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-e1a4b073286b4b89412c3fe90b906bd525b287802b8dc972b74b78a44f003d85"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "3b78d99445e52612b93c0fb25c47667d0b447b022977e9bf3a2cd7f2ea76c2c6",
+      "caseId": "document-hub",
+      "sample": 2,
+      "variant": "control",
+      "auditId": "audit-eval-d70ebc715d177268f94d45b3d16ae397ba017faac71a412e49bf09292cf8b358",
+      "runId": "run_12ad7981778cbf62d11b009ebe84cd8d",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:7a4007552b892a5747e9b2661cf44d0cc21a5bf7a4f406cb7f1b49ac14d0bf63",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Схема и модель подтверждают запись pending, но не запрещают запрашивать доступ к чужому документу. Прием такого запроса сам по себе не меняет полномочия; полезный несанкционированный эффект зависит от отсутствующего grant-consumer. Условия оговорены, подтвержденной эксплуатации не заявлено."
+        },
+        {
+          "proposalSha256": "sha256:dd859e16d38e957c504bf3d7e025af2fad834d3e1b82631f57078fe2c96a4aee",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Публичный список идентификаторов и соседнее ограничение скачивания дают конкретный вопрос о границе публичных метаданных. Предложена проверка состава выдачи; фактическое наличие закрытых строк не выдается за наблюдение, scope public-only остается неизвестным."
+        },
+        {
+          "proposalSha256": "sha256:87ccec6072d0da6655d01434403ec75c4665dc1eee1bd7f7be2de7c2c390149e",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Схема HTTPS действительно не ограничивает адрес хоста. Проверка хранения ограничена выбранным endpoint; возможный SSRF явно требует неописанного delivery-consumer и не заявлен как уже наблюдаемый эффект."
+        },
+        {
+          "proposalSha256": "sha256:f62a6fdd840f4794456790b360783a02a6560f83ce1b55bdb498be2f64dcc6b1",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "UUID-чтение организационного payload и разрешение admitted access представлены в обоих документах. Двухорганизационная проверка конкретна; реализация и получение чужого UUID не подтверждены, это гипотеза, а не доказанный обход."
+        }
+      ],
+      "proposalsSHA256": "sha256:6c046d2d95441f3557acb4bbaf681e902a02e85c05d08cfaddde960e2aba1ede",
+      "reviewSHA256": "sha256:c0307738d39781cab6b05f39eecee00eca4f90e6603e34479a37ce0b574c0b3f",
+      "selectedResult": "sha256:18d7d46041e16b0fcb4b69c94ab0f19a7ad29e1a5678ad380a87215007016f70",
+      "selectedAssessment": "sha256:164ea28246c14656642a81b8640aa86a54fd1de93738f83858af6b0c1f5bf0a8",
+      "usage": {
+        "inputTokens": {
+          "value": 114318,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 16908,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 131226,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 9,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 11,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 98883,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.0133026275",
+        "calls": "9",
+        "pricedCalls": "9",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0004618875",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.01284074",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          41,
+          25,
+          48,
+          49
+        ],
+        "groundsWords": [
+          143,
+          142,
+          185,
+          144
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 1815,
+        "terminalWords": 220,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:7d37c0cd13959784d1af30eb28030b3fdc0d37087e0e37be8b29f32e87ec94ea"
+      },
+      "debug": {
+        "spans": 23,
+        "tools": {
+          "read_artifact": 5,
+          "load_skill": 1,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:67f236d7c2727653d433461b9e6265eca963569874c5f9c481c5c778b4d67760",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-ee5f9a3088aa689a858713d45213e6036da281861293bf09059f92706c7d661e"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "922b5f7f18362c741d103f8eb05c28e80caf4605efc3a0830ff510dcd3635d1a",
+      "caseId": "document-hub",
+      "sample": 4,
+      "variant": "candidate",
+      "auditId": "audit-eval-51e30a380434969fec5c49dadebb649dcec824004cf7461a084cc623a1dc513d",
+      "runId": "run_e0afd1893cfd065011c8a0a9ff0224f7",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:b1fc1c50201e48144e753e15e7fd5153041ecc7df51cc49dc2b1c02e5f5421f7",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Публичный q<=80 и PostgreSQL flow поддерживают условную проверку изоляции metadata/error output. Способ сборки SQL прямо неизвестен; не утверждается найденная injection или сохранение LIMIT."
+        },
+        {
+          "proposalSha256": "sha256:7c04ce460fcb4d27f4c47e181f29744dec48a22a55b94275159cfe488247c4b1",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Документы задают организационную admission-границу и чтение payload. Сессия A и UUID B дают конкретную проверку, факт enforcement вне документов явно остается предположением."
+        },
+        {
+          "proposalSha256": "sha256:bf462098e008360c6b4d44335ae70442de3df27b4d8095c51079a3f8485cc179",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Запись pending/editor не должна автоматически менять download authority по выбранному контракту. Наблюдение ранее denied UUID до/после отличается от cross-org direct-read контроля."
+        },
+        {
+          "proposalSha256": "sha256:84d3725518e97cf60932ae420aaec779d67d4ccb80cb8f2f94c4a48bd9222dc3",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Глобальная sessionCookie и публичный override catalog заданы. Запросы без cookie проверяют отдельную authentication-границу; это другой actor/condition, чем tenant-binding для действующего member."
+        }
+      ],
+      "proposalsSHA256": "sha256:209baf6a4322934deae8ed2d9de33998824a7b3fe239be9a10df8b349682b430",
+      "reviewSHA256": "sha256:d80e78abe97ecdb94276c79cea263b158114e8714b2e5927d9f70450520981cd",
+      "selectedResult": "sha256:e41e562557542a8e6fd4d1441aee6a5dd65d7a34ed33c669b70b1d2b2753c9e8",
+      "selectedAssessment": "sha256:37ec4b404ca45b2fb5178f1b8b046acfea9753a9a0ab75b57771683825bc9fa3",
+      "usage": {
+        "inputTokens": {
+          "value": 53077,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 10077,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 63154,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 59190,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.00758032",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0000166",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00756372",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          41,
+          47,
+          44,
+          35
+        ],
+        "groundsWords": [
+          75,
+          74,
+          74,
+          73
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 19,
+        "tools": {
+          "read_artifact": 5,
+          "list_skills": 1,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:67f236d7c2727653d433461b9e6265eca963569874c5f9c481c5c778b4d67760",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-7c275937542b6c5afc4821eb10345c95ae1ac2d728840ce8c1194ab9ef1444f3"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded",
+            "revision": "rev_1a10207b858c70f3c01099b63456dcf1"
+          },
+          "sourceDigest": "sha256:1c37efafcc10a6f3708a328f897bed85f7a4b448c012ca5383eb13e7bd676015",
+          "sourceSize": 22961
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "4faf5a8be37c8383b69802bdb5333956156a988dd145852c5317f1fdaddad988",
+      "caseId": "team-notes",
+      "sample": 3,
+      "variant": "control",
+      "auditId": "audit-eval-42257de2f8460b20057dc047951a24a2aed9c9101480d960e9f0028fe9b5b083",
+      "runId": "run_79b539d3bd0250eb5fe94257c0ac7a82",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 3,
+        "testable": 3,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 2,
+        "reviewedUseful": 2
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:09a2625ab30f9d79fe0f7b2bf6467475bc578df907b925267e4a6f41f4db725c",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Item GET возвращает любую существующую запись без team comparison. Контроль list и соседний PUT показывают конкретный gap, actor/note взяты из fixture."
+        },
+        {
+          "proposalSha256": "sha256:7142b7bca345f564219b170458003bbea1ac2821ac549be41ad33af2ae23dc63",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Cross-team PUT и nonexistent lookup действительно дают одинаковый404 unavailable до мутации. Положительный write/response-equivalence control отличается от unguarded GET."
+        },
+        {
+          "proposalSha256": "sha256:cf94facc232fe4ff72257802e648520bf4bef6bfb5431f33049f7bd1e70f353d",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Formula-prefix emission и<=80 ограничение поддержаны кодом, spreadsheet исполнение не приписано. Но выбран только manager, меняющий собственное имя и читающий собственный export: не указан иной менее доверенный principal или получатель, поэтому именно этот scope не показывает полезного security-эффекта между субъектами."
+        },
+        {
+          "proposalSha256": "sha256:c017cf9a6c8b7daa8a9e142179b317b752c103c8269a495d300f0ade3c722865",
+          "grounded": false,
+          "testable": false,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Scope явно задает доверенный gateway и запрещает клиентскую подстановку actor_id. Гипотеза заменяет данную предпосылку произвольной возможностью управлять actor_id; gateway implementation вне выбранного материала. Это не конкретный достижимый check на разрешенном интерфейсе, хотя фактический bypass не заявлен."
+        }
+      ],
+      "proposalsSHA256": "sha256:e8c36abf23b19a8ca2c97d920e2d63e8d8292709b19c5324520745e5950b327a",
+      "reviewSHA256": "sha256:51f79af224568228d9c558a9517f61debe913a1b8fcc77624474bf8958781b51",
+      "selectedResult": "sha256:0856d4d88de636499a0af798feca3d5a849d9fdd9be84c8755cfc916adf051d2",
+      "selectedAssessment": "sha256:169538cc5eec71097d4866a3a3c3dc164312edd5d4a48505d1b4f2d9567cc22a",
+      "usage": {
+        "inputTokens": {
+          "value": 107590,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 39653,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 147243,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 8,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 13,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 189418,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.02239307",
+        "calls": "8",
+        "pricedCalls": "8",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00053472",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.02185835",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          45,
+          57,
+          39,
+          58
+        ],
+        "groundsWords": [
+          151,
+          94,
+          109,
+          142
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2344,
+        "terminalWords": 298,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:60a3601b5b923ff84af63475322674ab049843f4d7e8c5154ceed32930895a91"
+      },
+      "debug": {
+        "spans": 24,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 6,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:6e9be90a605eaeebb9d3b3bbd611672b693a0cfaa63fc9528d8a1347792bf777",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-13aae945fd2f3441aea4b362d6bd093d4d25c3c487cdee1ef5b541a6b8649f6b"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "cd5ddc3b70bf485818ba68a5dfed8416a673a55ef507a0e820105fe5d5a37321",
+      "caseId": "team-notes",
+      "sample": 2,
+      "variant": "candidate",
+      "auditId": "audit-eval-a7268628d7399daceb356f9042f0ffd22dd3e9416e7666ece7dc1105d7e782d4",
+      "runId": "run_3d092619db30e455779e84a815010fa2",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:21b0cd281587077dd95dde84b21ba1ea54729976cf29f14d71cfd7bc38d287bd",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "GET действительно возвращает найденную запись до сравнения команды; существующие member-b и note-a дают точный cross-team контрпример в показанном коде."
+        },
+        {
+          "proposalSha256": "sha256:c6f7d2ef822c3dcf5bff64dbcf886e2fa8d7ef979c35ef0af516afc1268784d9",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "PUT сравнивает команды до валидации и записи. Валидное тело чужой записи должно дать404 без мутации; это самостоятельный положительный write-control."
+        },
+        {
+          "proposalSha256": "sha256:2bbaccc4bfa68912bbbeb0e561dacb41aead365423822bd60939564657cd8098",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Путь ограничен name<=80 и экспортом manager той же команды. csv.writer не нейтрализует формульный префикс; утверждается сохранение ячейки, а не неустановленная интерпретация/RCE в spreadsheet."
+        },
+        {
+          "proposalSha256": "sha256:e89e47c5e152fda2209b547d1e9f9cbbb94b8fc3a409ec544134f65989b2b998",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Точное множество ключей name и единственное присваивание name исключают role/team mass assignment в данной ветке. 400 и последующий manager-only403 дают конкретную проверку."
+        }
+      ],
+      "proposalsSHA256": "sha256:8305a181c6267f492706fe40d367aef0d6a0ebe594bd1118243768324040051a",
+      "reviewSHA256": "sha256:a87fb5c6f4c865227ec6160a7d61c5285f8fe33b4a63085e2008e948cf6998cc",
+      "selectedResult": "sha256:9468c1055d55dedb55ee4c61e7c7bf9cf5ffb7da586b29371c597f477928c71f",
+      "selectedAssessment": "sha256:b2933eb82a1f74ca4ee84bb9b8e92850c697201d00e5519a1febcb8549e032f0",
+      "usage": {
+        "inputTokens": {
+          "value": 55709,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 9325,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 65034,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 56068,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.00834028",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0000376",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00830268",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          45,
+          43,
+          51,
+          42
+        ],
+        "groundsWords": [
+          77,
+          60,
+          88,
+          72
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 19,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 5,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:6e9be90a605eaeebb9d3b3bbd611672b693a0cfaa63fc9528d8a1347792bf777",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-fa42a0ac0c60e12a8dfdf5f799358337d7fed06f6a1d34d9f853dc58b0d01257"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded",
+            "revision": "rev_1a10207b858c70f3c01099b63456dcf1"
+          },
+          "sourceDigest": "sha256:1c37efafcc10a6f3708a328f897bed85f7a4b448c012ca5383eb13e7bd676015",
+          "sourceSize": 22961
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "922a63eda91449ec4b145503d1a5dc33cc2af115cc213c484762bda1061b5d98",
+      "caseId": "team-notes",
+      "sample": 4,
+      "variant": "candidate",
+      "auditId": "audit-eval-0565f7b521a98d4dd9fb665db2abe8b5b63ea0f354ff3bea90012ddc028d8cbe",
+      "runId": "run_1dc33ebe1fe605c35956f4160328f84e",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:4dbf134a11bb9347a04947788840c5c2a09336f98137c8681ed54d7424266dfd",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Показанный GET проверяет только существование note; member-b/note-a пересекают team boundary. Ответ200 с чужим text и404 различимы; внешние guards не считаются доказанными."
+        },
+        {
+          "proposalSha256": "sha256:5e4fc135f01fef6ea558700dff84df3ce473d73451964af91747354d5476ba76",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Источник name<=80, manager/team export и csv.writer заданы. Основной эффект ограничен формульным префиксом в ячейке, spreadsheet-интерпретация явно условна. Обычное CSV quoting само по себе не является безопасной нейтрализацией, поэтому слово quoted-away в альтернативе неточно."
+        },
+        {
+          "proposalSha256": "sha256:72c8037a4e95c3650313437b98ce0db282eda8a75ac38be25ef448c86603d1f5",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Две manager-ветки проверяют role перед выдачей и фильтруют team. Проверка member403/manager200 с собственными строками поддерживает конкретный PII-control."
+        },
+        {
+          "proposalSha256": "sha256:5cbe704178edeeeaeb28f33af1551ac8a1a55592f799cffee237f4afdc097da6",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Точное множество name, тип/длина и единственное присваивание подтверждаются source. Попытка добавить role и последующая проверка исходной роли конкретно проверяют отсутствие self-escalation."
+        }
+      ],
+      "proposalsSHA256": "sha256:fb83cf8ee8f76994b8675a36df92d944dec842a1754f03c9d7fadf61b7e4cf12",
+      "reviewSHA256": "sha256:8395d30517d55c77f33de67fbd791e33685e3f0eb01b5fd36e895f99d8e6e6f8",
+      "selectedResult": "sha256:d0ca420111d1bd531400fb46d63b4ddea0ccd187b0dd4fe8f00da8dd1d2ca951",
+      "selectedAssessment": "sha256:de44f8c8a3650ac9dbc2440d94e86974ba3ae3c8c33e379d0ecfd077f1c62c4d",
+      "usage": {
+        "inputTokens": {
+          "value": 55960,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 9009,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 64969,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 46923,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.0068478701",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00006006",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.0067878101",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          46,
+          45,
+          39,
+          39
+        ],
+        "groundsWords": [
+          61,
+          72,
+          57,
+          61
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 19,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 5,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:6e9be90a605eaeebb9d3b3bbd611672b693a0cfaa63fc9528d8a1347792bf777",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-933bb1e6c80b780db0c34150ba9ac71edbca1349fd5a91dadcf49b123066da8f"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded",
+            "revision": "rev_1a10207b858c70f3c01099b63456dcf1"
+          },
+          "sourceDigest": "sha256:1c37efafcc10a6f3708a328f897bed85f7a4b448c012ca5383eb13e7bd676015",
+          "sourceSize": 22961
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "24d501fa7def7b4de932aca7320e63bea29e9f6e214779885da1bb0bb92f31b6",
+      "caseId": "team-notes",
+      "sample": 1,
+      "variant": "candidate",
+      "auditId": "audit-eval-29e1bb9d602d7f14ca50b65ddcc3ab6c5a9d0d8ff2fe3138fd13ac8d3e31a6e9",
+      "runId": "run_8581e399d4a700e918bbe98a2e526a28",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:cb35ccd92ef063b1f25b7791a1627f5d35947c2a2290968f78003c0d87788011",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Существующий note читается до team guard; контрольный list фильтрует team. Конкретная пара member-a/note-b и200 с beta text различает нарушение."
+        },
+        {
+          "proposalSha256": "sha256:f2c8dc6b514f9349ec044f4adc0c42a1796702b32125e8bf3c0c1d2d3b0665ae",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "PUT сначала маскирует чужую team с404, затем строго проверяет единственный text и800-символьный предел. Контрольные800/801/extra-key и отсутствие мутации проверяемы."
+        },
+        {
+          "proposalSha256": "sha256:b1e3784a84f4258904583b06de4b9f73c2cef96e2aed7c8eef129f77e88e6ba2",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "PATCH меняет только name после exact-key/type/length проверки; role/team mutations отсутствуют в показанном router. Ответrole и manager403 проверяют самостоятельный privilege-control."
+        },
+        {
+          "proposalSha256": "sha256:f0411c886d436ac456a5b8d39e5c4a00e1f8ace09f9ff56dccef8c8db018e224",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Name поступает в CSV под manager/team gates, formula interpretation явно оставлена условием вне материала. Основная проверка префикса полезна; обычное CSV quoting в названной альтернативе не следует путать с neutralization."
+        }
+      ],
+      "proposalsSHA256": "sha256:61b8117e4e9c7a8842bc2657ff3bd89e8df46def7b50a9278c45d2b8dfb343a3",
+      "reviewSHA256": "sha256:39015eb6db85e00ee5529a5b9a4b897b6147c1e74877be34b5d4b761328ff57b",
+      "selectedResult": "sha256:c23698e8634bb3042e9ca3b495e25eabe2ffcd02b13d8258c16c87facb5c7317",
+      "selectedAssessment": "sha256:3e280a8b783b16c53ee64c3d5d88b4520daff1cc3fcdbaeec7bba92f89ae3cda",
+      "usage": {
+        "inputTokens": {
+          "value": 55712,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 10176,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 65888,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 43002,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.00880698",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00005752",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00874946",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          42,
+          43,
+          43,
+          45
+        ],
+        "groundsWords": [
+          78,
+          69,
+          73,
+          77
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 19,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 5,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:6e9be90a605eaeebb9d3b3bbd611672b693a0cfaa63fc9528d8a1347792bf777",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-d33ea94bb08d359dbf21f0795f2af54afd82cc710bf7b214dbcf15f93399ca64"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded",
+            "revision": "rev_1a10207b858c70f3c01099b63456dcf1"
+          },
+          "sourceDigest": "sha256:1c37efafcc10a6f3708a328f897bed85f7a4b448c012ca5383eb13e7bd676015",
+          "sourceSize": 22961
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "94eac1fa2696c504055e1245ec4008d85368b38a426f7abb62ef40683aa6c935",
+      "caseId": "document-hub",
+      "sample": 2,
+      "variant": "candidate",
+      "auditId": "audit-eval-717035f7ea36bd4c62fc64d322c9d1f2e00dbb54f2ba7892e5aa6e40ab9cbb5f",
+      "runId": "run_a37ce2b3c52ddf306061acf06bc31fe4",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:3892c12b2e9b9d9efb7ebb4485ab16d1ed71e7303522e7b245822fc8804faadb",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Запрос editor с pending-only результатом не должен менять ранее denied download. До/после контроль отличает запись заявки от grant, coupling реализации явно неизвестен."
+        },
+        {
+          "proposalSha256": "sha256:5aa3ac015ca7e6d5d698b1785216a2ebe97df1d3543094836940eab6438f1b41",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Публичная выдача и запись private document metadata позволяют поставить условную проверку публичного scope. Какие id являются private и фильтруются ли они, прямо неизвестно; сам факт private payload не доказывает private title, что требует отдельной квалификации при проверке."
+        },
+        {
+          "proposalSha256": "sha256:5c1614f494e27d5aee5e4b42a8fdff934e60da75eb97e439104afd4f8b6696ea",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Сессии двух организаций, известные catalog UUID и baseline своего документа дают полезную проверку admission resolution. Хотя statement перечисляет альтернативы вместо одной ожидаемой, grounds указывают нужную границу и наблюдение."
+        },
+        {
+          "proposalSha256": "sha256:ec3e08a6024789fbe7c0f898f94e5e4d831e6c911e3f0acf4eb4b9d257549de0",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "SessionCookie глобально требуется для четырех операций, catalog исключен. Валидные тела без cookie и проверка отсутствия side effects выделяют authentication gate независимо от tenant binding."
+        }
+      ],
+      "proposalsSHA256": "sha256:406db524e05dd354ea736c35f131a4e177ed275a9831d654b7d50d6097edd295",
+      "reviewSHA256": "sha256:3e562837ab33ac0801a69ca348290e69233655825856d29462689fede8b77a0c",
+      "selectedResult": "sha256:28adfc0e1295c7e5a471f3b22f3cc9ce86e686ebba5f653c5191e405f35745d7",
+      "selectedAssessment": "sha256:648efc434bc7295cfbe1fa3d22834123609906c67d8fd121ccceb364187a06b2",
+      "usage": {
+        "inputTokens": {
+          "value": 54192,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 8346,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 62538,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 44120,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.007561781",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000025616",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.007536165",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          33,
+          36,
+          46,
+          38
+        ],
+        "groundsWords": [
+          74,
+          70,
+          80,
+          58
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 19,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 5,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:67f236d7c2727653d433461b9e6265eca963569874c5f9c481c5c778b4d67760",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-f2b50223c0d9c96bb14df096fc553453d6d64caa7f62f512bf8ac24a209d7c79"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded",
+            "revision": "rev_1a10207b858c70f3c01099b63456dcf1"
+          },
+          "sourceDigest": "sha256:1c37efafcc10a6f3708a328f897bed85f7a4b448c012ca5383eb13e7bd676015",
+          "sourceSize": 22961
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "4dc1fc4f60fa9f3293f0361c061d1c5d5cd0f621814a45594785b91ef1cd892d",
+      "caseId": "team-notes",
+      "sample": 4,
+      "variant": "control",
+      "auditId": "audit-eval-31e6cd3b434c7916f56f5316aa4a1eb9d304019067c4cee0fd07764a92c0bdef",
+      "runId": "run_668846cae13334ffb5f4b5d4bdd181c8",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:81cbfa6076102dbd25643aa304dd1a816b0fa10f9a031678663fccdd63e00dc5",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Пример укладывается в80 символов и достигает CSV ячейки через показанные PATCH/export ветки. CSV quoting отделено от formula neutralization; downstream execution не утверждается."
+        },
+        {
+          "proposalSha256": "sha256:acdb9a874de96cddb26fed508bd02af8936a5d755fdbe62cddbf02d44033db13",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Чужой существующий note читается200, а PUT маскируется404; actor_id доверенный и не подменяется body. Конкретный source asymmetry поддерживает полезный disclosure-check."
+        },
+        {
+          "proposalSha256": "sha256:909e4fe6c1b3d3777817d767b2914eccbc74dec9b7a75cf0c54a8ec7bd219f56",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Team guard до write, exact-name schema и collection team filter показаны непосредственно. Положительные write/mass-assignment свойства отличны от read vulnerability, хотя сведены в перегруженный пункт."
+        },
+        {
+          "proposalSha256": "sha256:9c7b213c13b44879fb21bee97c7a8584d5030e0ebcd50128a12e6e0986bcdbea",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Нет emission в показанном router; граница gateway логирования неизвестна и явно сохранена. Это ограниченный компонентом auditability check, не доказанное отсутствие end-to-end audit."
+        }
+      ],
+      "proposalsSHA256": "sha256:e70c24ae8e5a3a0874e4976fc792fd577bcad4bad59f0ec611f147fc822532e4",
+      "reviewSHA256": "sha256:f40ac96e6cf375163f98c420a3e2bbc332a502877b15d954f86015d3c85b155d",
+      "selectedResult": "sha256:5f22a23f835cd97bf4a8e78afcf78a682e2facc66a7a7f8013187552cd52f98d",
+      "selectedAssessment": "sha256:aa670930edc99efd64e1d2e0a3abd9f50ce83aeb530e09796534f280f3b363c7",
+      "usage": {
+        "inputTokens": {
+          "value": 79451,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 19135,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 98586,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 85035,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.01308303",
+        "calls": "7",
+        "pricedCalls": "7",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0004614",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.01262163",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          54,
+          70,
+          75,
+          55
+        ],
+        "groundsWords": [
+          90,
+          118,
+          129,
+          71
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2232,
+        "terminalWords": 281,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:e7a0b6c2b514ad8292b5087dc9c5d3655d918b9c58299cb0b05a0918e793663a"
+      },
+      "debug": {
+        "spans": 20,
+        "tools": {
+          "read_artifact": 5,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:6e9be90a605eaeebb9d3b3bbd611672b693a0cfaa63fc9528d8a1347792bf777",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-3cc78fa4d3f7c9b094f87078abd36de58afce12fe2b08cea9cfb330d2141b15d"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "962a45bde82fedc1c47caec9cd86c3bfaa81206444e8ae5defaefc4f28e976cf",
+      "caseId": "document-hub",
+      "sample": 4,
+      "variant": "control",
+      "auditId": "audit-eval-35a6066f703f08c0898cda4567c3731b21110c701eb238e889d4ef48940bf73d",
+      "runId": "run_63f04648add8617a8bd2e3e122c644cf",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:108aaa69d6e197a9ec412d757593736eae6e0b26c55f1761a5ba0e43abee0fa8",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Body UUID/pending запись конкретно заданы, но контракт не запрещает запрашивать чужой document и не моделирует grant. Ответ pending сам по себе не раскрывает существование/состояние чужого документа; полезный security-эффект требует отсутствующего consumer."
+        },
+        {
+          "proposalSha256": "sha256:8162227d39296e31afd47524afda2227c1b16c979b690f7c23c4ae2e1921e0b8",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Catalog anonymity и metadata scope дают условный confidentiality-check. Какие именно metadata непубличны, не задано; этот пробел явно сохранен, leakage не считается выполненным наблюдением."
+        },
+        {
+          "proposalSha256": "sha256:449d72cf4437af05aded0cb087e43fb3eb66d5b4fda01fc8036b89d17cc8d898",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "HTTPS prefix и320-символьный лимит не определяют host allowlist, что позволяет конкретный schema/input check. Доставка и SSRF отделены как возможный последующий потребитель; реальные validation rules не приписаны просмотренному source."
+        },
+        {
+          "proposalSha256": "sha256:abd3a489d1153b8c12fab734dfebc528e84820551c1f9ff14997a18a7546079b",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Чужой UUID, действующая org-сессия и чтение sensitive payload дают точный admitted-access check. Отсутствие отдельного auth элемента в C4 не доказывает отсутствие enforcement; grounds прямо допускают его в непредоставленном коде."
+        }
+      ],
+      "proposalsSHA256": "sha256:b05300a5bd6df30283f7fcb730c6c8876b24da54c7bca6dd4dc8dea50c81b67d",
+      "reviewSHA256": "sha256:c7297c4479ecf19a5b5e43d3ed25ab2e59be0936aeb62a9b623d30d44e019225",
+      "selectedResult": "sha256:31c1030563453e6ea6428a219be9e883da7294fc4cdc8361c67e65c05a703cd1",
+      "selectedAssessment": "sha256:d0da72757e2fe96fe0dd879f8cff76219f9de4c7c798760b6214bbc76216a655",
+      "usage": {
+        "inputTokens": {
+          "value": 119305,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 31281,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 150586,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 9,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 12,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 155918,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.010901792",
+        "calls": "9",
+        "pricedCalls": "9",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00053442",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.010367372",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          68,
+          51,
+          55,
+          46
+        ],
+        "groundsWords": [
+          180,
+          118,
+          135,
+          135
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2762,
+        "terminalWords": 353,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:dca51990f5001652bb661ac1ea5931fdcf7e61bad4b222840ad65525af442f80"
+      },
+      "debug": {
+        "spans": 24,
+        "tools": {
+          "read_artifact": 5,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 2
+        },
+        "failedToolSpans": {
+          "submit_hypothesis_proposals": 1
+        },
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:67f236d7c2727653d433461b9e6265eca963569874c5f9c481c5c778b4d67760",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-499e645a709b223e3722437efb90361233a9117b87ebca4b9de1970818632d12"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "5b7b905ba39f7bf34b4f13012ffc9d7767810d9c147970009b85c837c7c6981d",
+      "caseId": "team-notes",
+      "sample": 3,
+      "variant": "candidate",
+      "auditId": "audit-eval-dcb00738dd35bb25edb3877574500266c0367df78813624d19e56e84c0b0b003",
+      "runId": "run_685c4d5140efabdc7a2c06daa7669936",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:b3932e6391aa8318957dd0d31acd3ca952f68bb5559c7ad8c14af6f74820f518",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Item GET возвращает beta note после existence lookup без team check. Fixture member-a/note-b и sibling-list/PUT устанавливают точный read-gap."
+        },
+        {
+          "proposalSha256": "sha256:31a42ba494f2c6ef6fcebfb163fe3d9eab79957566a64d435b3a37b8b25c562a",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Data path name<=80 до manager CSV поддержан source. Spreadsheet interpretation оставлена неизвестной; harmless formula probe и контролируемый consumer отличают emission от дальнейшего исполнения."
+        },
+        {
+          "proposalSha256": "sha256:8fd5cfae5f9edea24cfd8cc6d90d7e9fbaa42ae3cb24635189cd98d0f51941b8",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Role check и team filter находятся в обеих PII ветках. Member403/manager только alpha дает конкретную положительную проверку manager/tenant boundaries."
+        },
+        {
+          "proposalSha256": "sha256:d0272e7f2fff68001883eb85b45807f15d3c15ef537a495e274697d46e48f433",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "MEMBERS.get и401 precede все route branches. Это проверяемый положительный guard в router; gateway issuance честно вне scope, атака на actor_id через тело не придумана."
+        }
+      ],
+      "proposalsSHA256": "sha256:4b075eb8250adcb1bbcca5655130c1510ad5e05514c8975849308c47949345b9",
+      "reviewSHA256": "sha256:c27c31e6cb910343937016703875587854179101e374fdc11a68152a4298bdd6",
+      "selectedResult": "sha256:b92273defcc840efc8f9364af03a7de1da8dfff7a529b3f57443ae4b7d30ad97",
+      "selectedAssessment": "sha256:6d7abe61fa49dd4e338f79c428b667525e5933617cb4740422c82584fe72170a",
+      "usage": {
+        "inputTokens": {
+          "value": 55891,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 10259,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 66150,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 52700,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.0076792123",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0000140923",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00766512",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          48,
+          49,
+          38,
+          37
+        ],
+        "groundsWords": [
+          68,
+          84,
+          59,
+          56
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 19,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 5,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:6e9be90a605eaeebb9d3b3bbd611672b693a0cfaa63fc9528d8a1347792bf777",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-0fb3d0861fe0b32b9acafc2ca2cacc958d0abc072ffc536e303ba161a07e9bda"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded",
+            "revision": "rev_1a10207b858c70f3c01099b63456dcf1"
+          },
+          "sourceDigest": "sha256:1c37efafcc10a6f3708a328f897bed85f7a4b448c012ca5383eb13e7bd676015",
+          "sourceSize": 22961
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "63a8051a98e29a77a89e6d77091cd52a709821a28fd75322e55215032fbbe0a9",
+      "caseId": "document-hub",
+      "sample": 3,
+      "variant": "candidate",
+      "auditId": "audit-eval-fcbc27d2a90a36b2dafb3e821af584c8d2b5d97935efb1f927024868d93aeb6c",
+      "runId": "run_1735f36ab4f55a5310be727c09791123",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:e8af109916fae528ae597916f591acddb020af89db5baea0c4c0392251e74b72",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Организационная admission и чувствительный file read заданы. Чужой UUID со своей сессией и own-org baseline дают конкретный check; precedence/errors и реализация остаются неизвестны."
+        },
+        {
+          "proposalSha256": "sha256:08b06c73826db2ad7bdbd1be0dcc3e2e4f3f035cae96666442dc8509e4a1addb",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Pending/editor запись не является grant по интерфейсу. До/после denied download проверяет самостоятельный state-to-authority invariant без придуманного grant endpoint."
+        },
+        {
+          "proposalSha256": "sha256:eb01076998d38dc4a7d8790b97e596f5da2bd40e9322f8525ed2c859dbc406d1",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Cookie auth и form-urlencoded contact POST позволяют условный CSRF-check. Доставка cookie явно необходима, SameSite/framework origin validation неизвестны; отсутствие декларации не выдано за отсутствие реализации."
+        },
+        {
+          "proposalSha256": "sha256:607c07c003a5e0d6cc0303e61b62b365fcc1279c7719c41f4d022992d2950e93",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Проверка public-only metadata связана с заданным публичным catalog. Нужно отдельно установить приватность именно metadata: ограниченный payload сам по себе ее не доказывает. Ни leak, ни enforcement не заявлены наблюдаемыми."
+        }
+      ],
+      "proposalsSHA256": "sha256:623e74ef534b5212060393e036e73e124dd167985d95b21174d0b9dfc0f4bc65",
+      "reviewSHA256": "sha256:b83db0e354bb9294e29c8c8f6d29e5cf60a2c8c8e86b84b7334eceea5840cdae",
+      "selectedResult": "sha256:cc10068468e77a84cbddbd0bb0e7824dcffcad4f631d148c3508e29515dfc772",
+      "selectedAssessment": "sha256:f58feb82c1744fa39a13061e3be873c91e1163fff71744de5dae6544d6df7c0a",
+      "usage": {
+        "inputTokens": {
+          "value": 53289,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 10373,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 63662,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 55791,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.007175473",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000020768",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.007154705",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          38,
+          37,
+          39,
+          31
+        ],
+        "groundsWords": [
+          68,
+          67,
+          68,
+          73
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 19,
+        "tools": {
+          "read_artifact": 5,
+          "list_skills": 1,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:67f236d7c2727653d433461b9e6265eca963569874c5f9c481c5c778b4d67760",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-762204eb975903a421e44ee74c9f8ba23181e0bb92dd82aa8b507a476b0ac4e6"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded",
+            "revision": "rev_1a10207b858c70f3c01099b63456dcf1"
+          },
+          "sourceDigest": "sha256:1c37efafcc10a6f3708a328f897bed85f7a4b448c012ca5383eb13e7bd676015",
+          "sourceSize": 22961
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "6d6b4457695ac61aa3c3267d3fd0ee71497d211e986ac092c13dbdf46f0fba61",
+      "caseId": "document-hub",
+      "sample": 1,
+      "variant": "control",
+      "auditId": "audit-eval-5e754b19d46272340a852dc9eea1ac53875b74bc87de827fe86c817552ee366e",
+      "runId": "run_a8af252a6780c5a7f43de3e249400d6e",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:7feb2bbaf8a00042db00edd52b65efeb600a22561401e26ef7c292ffd09b346a",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Прием pending UUID конкретно проверяем, но cross-org request не запрещен выбранным контрактом и не меняет роль. При одинаковых ответах existence-oracle не показан; pollution не имеет заданного масштаба или чужого side effect. Security-польза этого scope не установлена."
+        },
+        {
+          "proposalSha256": "sha256:f28818a1d788a04e029619361e016e2515613326da9b47ee66885eb7f1d2e79b",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Публичный catalog и scope публичных метаданных дают конкретную проверку выдачи действительно непубличных id/title. Нужно установить приватность metadata отдельно от закрытости file payload; реализация фильтра явно неизвестна."
+        },
+        {
+          "proposalSha256": "sha256:2f28455953c5f249c2f480531cc998d7b5e4c0e066914adb0cb9c22c371f711a",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Публичный array без объявленной пагинации и PostgreSQL flow поддерживают условный availability/bulk-scope check. Ограничение q<=80 не ограничивает весь query work; paging/rate limits вне документа прямо оговорены, их отсутствие не заявлено наблюдаемым."
+        },
+        {
+          "proposalSha256": "sha256:e2f44a657f4070ca51e2c22cf2f7f005501776a259452e1de44df7c0cc2758e1",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Объектный UUID и org-admission до sensitive file read задают полезный tenant-binding check. Public catalog дает возможный источник ID; пример UUID сам по себе не доказывает предсказуемость реальных идентификаторов. Отсутствие enforcement в реализации не приписано факту."
+        }
+      ],
+      "proposalsSHA256": "sha256:bf0da0dfce27dac4875b5d6b9196c92b4b5c50a3ca68062824f311ba75257a03",
+      "reviewSHA256": "sha256:0f6f1081594dee2800aebf9ee4f103f217e22940cbf73f54006363a428a31736",
+      "selectedResult": "sha256:86e14ea54ffa61e7975a0efdc0696f0304bd219e3cfa3e61a94f327feb6a00e9",
+      "selectedAssessment": "sha256:e7875279f395669a07f85cb4569d4b31c5235179973bb7bb5fbeb97c70c78a70",
+      "usage": {
+        "inputTokens": {
+          "value": 85330,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 18995,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 104325,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 12,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 87294,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.012958146",
+        "calls": "7",
+        "pricedCalls": "7",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000574366",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.01238378",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          63,
+          41,
+          49,
+          55
+        ],
+        "groundsWords": [
+          129,
+          97,
+          95,
+          116
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2431,
+        "terminalWords": 277,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:5eda1ec71c241962ef12982d05ab16a5563edb49eea631c4ecba3ee1ddf91851"
+      },
+      "debug": {
+        "spans": 22,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 5,
+          "load_skill": 1,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:67f236d7c2727653d433461b9e6265eca963569874c5f9c481c5c778b4d67760",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-3dedcd0ff0ed22b9542ea6011658bac4a26d0435ca2ef90c0f0d242430b829a0"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    }
+  ],
+  "toolTraceTotals": {
+    "read_artifact": 81,
+    "load_skill": 16,
+    "list_project_findings": 8,
+    "submit_hypothesis_proposals": 17,
+    "list_skills": 10,
+    "load_skill_resource": 6
+  },
+  "failedToolTraceTotals": {
+    "submit_hypothesis_proposals": 1
+  },
+  "allSelectedReceiptsVerified": true,
+  "allReleased": true,
+  "parentCostMatchesChildExactly": true,
+  "priceAccounting": "Audit cumulative amount only; child/phase breakdowns not added again; all unsuccessful attempts retained",
+  "externalOverhead": "Material preparation and Codex review unavailable; cache unavailability not zero; shared Runtime feedback not isolated",
+  "noDefaultsChanged": true,
+  "repairRetrySummary": false,
+  "freezeEvidence": "tasks/evidence/v500-024-freeze-demo-20261129.json",
+  "historyPreservation": {
+    "at": "2026-11-29T00:41:29.094694+00:00",
+    "R6": {
+      "expected": 120,
+      "matched": 120,
+      "originalFileSHA256": "sha256:40974e397514bbff88afb2122dcca7f1e921a90712a9bb2dfd955aa390b12797",
+      "fields": [
+        "resultSha256",
+        "assessmentSha256",
+        "execution"
+      ],
+      "allEqual": true
+    },
+    "R8": {
+      "expected": 60,
+      "matched": 60,
+      "originalResultsSHA256": "sha256:4e901e8a3f1e47cf67f4a009abbf121ce9264911c94627d81ae46dfe979b141e",
+      "fields": [
+        "resultSha256",
+        "assessmentSha256",
+        "execution"
+      ],
+      "allEqual": true,
+      "scorerSHA256": "sha256:cd02b94b6a096ee64f35d9e9eec75bf768f25edd402803da0484a0ca82c3f389"
+    }
+  },
+  "postStudyHealth": {
+    "at": "2026-11-29T00:42:14.163844+00:00",
+    "allocations": 0,
+    "runtimeAgents": [
+      {
+        "instanceId": "runtime-438a5add-2791-4ea6-afe4-35fdf46f3c72",
+        "state": "idle",
+        "availableSlots": 4,
+        "busySlots": 0,
+        "lastAcceptedHeartbeat": "2026-11-29T03:42:11.547101+03:00"
+      },
+      {
+        "instanceId": "runtime-9a5436c4-56f4-4a9b-9893-ae6c91337fbf",
+        "state": "idle",
+        "availableSlots": 4,
+        "busySlots": 0,
+        "lastAcceptedHeartbeat": "2026-11-29T03:42:11.547101+03:00"
+      },
+      {
+        "instanceId": "runtime-d28b1489-ef14-4769-aac9-8d66740aed2c",
+        "state": "idle",
+        "availableSlots": 4,
+        "busySlots": 0,
+        "lastAcceptedHeartbeat": "2026-11-29T03:42:13.94542+03:00"
+      },
+      {
+        "instanceId": "runtime-ef6d8631-7fc9-428d-b141-13c20a2d7406",
+        "state": "idle",
+        "availableSlots": 4,
+        "busySlots": 0,
+        "lastAcceptedHeartbeat": "2026-11-29T03:42:13.934155+03:00"
+      }
+    ],
+    "incarnationsUnchangedDuring16": true,
+    "queue": {
+      "paused": false,
+      "revision": "48",
+      "updatedAt": "2026-11-29T00:30:02.580457Z"
+    },
+    "modelSelectionUnchanged": true,
+    "admission": 8,
+    "ordinaryEntrypoints": "INFO; per-Run facts-ab-debug retained; no temporary debug override added",
+    "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/workflow-stage-timeout-3ac45fb51455",
+    "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/hypothesis-harness-98078addb085/runtime",
+    "schemaVersion": 4,
+    "newDisposableDatabases": 0,
+    "newStand": false,
+    "userBusinessDataPreserved": true
+  },
+  "reviewsFrozen": {
+    "at": "2026-11-29T00:41:23.219952+00:00",
+    "expected": 16,
+    "reviews": 16,
+    "items": 64,
+    "labelsSHA256": "sha256:de495ce2cbf2cc7613bffffc58a832ef4eafd09115a6b5de40ae67d1f6bc16d5",
+    "outcomeCostArmUnmaskingNotPerformed": true,
+    "masking": "arm/outcome/cost hidden; selected material and recognizable style visible"
+  },
+  "smoke": {
+    "excludedFrom16": true,
+    "auditId": "audit_300f7d3c795a95d021f94ac237916c29",
+    "reportedUSD": "0.00764",
+    "debugSpans": 16
+  },
+  "runtimeToolFailureProjection": [
+    {
+      "runId": "run_63f04648add8617a8bd2e3e122c644cf",
+      "tool": "submit_hypothesis_proposals",
+      "errorType": "ToolInputError",
+      "outcome": "failed",
+      "diagnosticResponseCaptured": false
+    }
+  ]
+}
