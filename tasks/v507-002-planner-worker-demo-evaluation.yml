@@ -1,12 +1,12 @@
 schema_version: '1.0'
-id: V506-002
+id: V507-002
 title: Evaluate Streamline summaries versus Passthrough compaction after current research
 milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
 status: in_progress
-depends_on: [V506-001, V500-021]
+depends_on: [V507-001, V500-021]
 languages: [python, json, yaml, markdown]
 goal: Measure which ordinary composition more reliably publishes a correct result and its full observed cost on a fixed40-member denominator.
 context:
@@ -70,4 +70,10 @@ current_authority: >-
   andreleased; R11iscurrent/scored, Factsintentionallyhuman-unscored. Noorigin
   push perlatestdirectinstruction; commitfreezelocally. IncomingV503-001/002
   collidedwithexistingcompletedmain tasks, so thisunpublishedpreparation/live
-  pairisremappedtoV506-001/002; seed/protocol/configidentitiesunchanged.
+  pairisremappedtoV507-001/002; seed/protocol/configidentitiesunchanged.
+
+identity_reservation: >-
+  Concurrent main independently assigned V506-001/002/003 to HTTP/timeout
+  fixes after our first integration. Reserve V507-001/002 for this study.
+  Existing development intent/idempotency keys retain their historical
+  V506 prefix; no new or replacement live member is created by this rename.

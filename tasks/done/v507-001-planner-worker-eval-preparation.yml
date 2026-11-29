@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V506-001
+id: V507-001
 title: Prepare a frozen Streamline summary versus Passthrough compaction Eval
 milestone: eval-maintenance-2026-10
 epic: evals
@@ -76,10 +76,10 @@ verification: >-
   no executable native plan. GET-only demo gate remains blocked on the current
   campaign and future model/admission/debug proof. Zero config publications,
   native registrations, service/deployment changes or live model calls.
-  V506-002 remains pending until V500-021 completes; actual development,
+  V507-002 remains pending until V500-021 completes; actual development,
   registration/freeze, dispatch and live quality/cost evidence are outstanding.
 
 identity_reconciliation: >-
   IncominglocalpreparationwasnamedV503-001beforeintegration. Currentmain already
-  ownsV503-001context-finalization; remapthispreparationtoV506-001andliveexecution
-  toV506-002. Historicalbranchcommitsandexperimentseed503001arepreserved.
+  ownsV503-001context-finalization; remapthispreparationtoV507-001andliveexecution
+  toV507-002. Historicalbranchcommitsandexperimentseed503001arepreserved.

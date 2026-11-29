@@ -23,7 +23,7 @@ the epics are in [epics.yml](epics.yml).
 | [V500-027](v500-027-ordinary-grounded-hypothesis-workflow.yml) | workflows | feature | P2 | Offer a grounded hypothesis Workflow that preserves ordinary Audit capabilities |
 | [V500-028](v500-028-fact-guidance-demo-verification.yml) | evals | chore | P2 | Verify delivered Fact source guidance on the existing demo |
 | [V500-029](v500-029-integrate-eval-runtime-main.yml) | execution-core | chore | P1 | Reconcile the evaluated Runtime and current main before demo delivery |
-| [V506-002](v506-002-planner-worker-demo-evaluation.yml) | evals | chore | P2 | Evaluate Streamline summaries versus Passthrough compaction after current research |
+| [V507-002](v507-002-planner-worker-demo-evaluation.yml) | evals | chore | P2 | Evaluate Streamline summaries versus Passthrough compaction after current research |
 
 ## Pending
 
