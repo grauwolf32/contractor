@@ -135,6 +135,38 @@ class LiveTests(unittest.TestCase):
             (ROOT.parents[2] / "api/openapi/contractor-public-v1.yaml").read_text()
         )["components"]["schemas"]
 
+    def test_cli_prepares_real_domain_validator_before_dispatch_and_closes_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            token = folder / "token"
+            token.write_text("test-token")
+            manifest = folder / "manifest.json"
+            manifest.write_text(
+                json.dumps({"api": "http://127.0.0.1:8080", "tokenFile": str(token)})
+            )
+            previous = live.h.os.environ.get(live.h.VALIDATOR_ENV)
+
+            def dispatch(_client, _manifest, _folder):
+                self.assertTrue(
+                    live.h.valid_openapi(
+                        {
+                            "openapi": "3.1.0",
+                            "info": {"title": "Control", "version": "1"},
+                            "paths": {},
+                        }
+                    )
+                )
+                self.assertFalse(live.h.valid_openapi({"openapi": "invalid"}))
+
+            with (
+                patch("sys.argv", ["live.py", "--manifest", str(manifest)]),
+                patch("live.h.Client"),
+                patch("live.run", side_effect=dispatch) as run,
+            ):
+                live.main()
+            run.assert_called_once()
+            self.assertEqual(live.h.os.environ.get(live.h.VALIDATOR_ENV), previous)
+
     def test_release_drift_blocks_before_any_dispatch(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.json"

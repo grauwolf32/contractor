@@ -531,7 +531,10 @@ def main():
     args = parser.parse_args()
     manifest = h.load(args.manifest)
     client = h.Client(manifest["api"], Path(manifest["tokenFile"]).read_text().strip())
-    run(client, manifest, args.manifest.parent)
+    # Prepare the existing deterministic domain validator before admitting any
+    # paid work; retain it for collection and remove it when the consumer exits.
+    with h.openapi_validator():
+        run(client, manifest, args.manifest.parent)
 
 
 if __name__ == "__main__":

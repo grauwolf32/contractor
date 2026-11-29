@@ -116,3 +116,5 @@ execution_queue_20261129: Shared demo refreshed by another authorized lane to676
   model-based pilot allowance.
 
 consumer_checkpoint_20261129: Consumer4f1b7f346 and main merge74dbb84cd retain durable native owner requests; full33Python tests and post-main Go+lint passed. Offline actual-source authoring ready with40expected/0provider writes/0modelcalls. Runtime source,lock,binary,config and ADK2.15.0 on current676a release attested; queue awaits calibration→I1/M1→this40. No competing deployment or origin push.
+
+validator_entrypoint_fix_20261129: Before first formal registration,read-only CLI review found missing OpenAPI validator lifetime in live.main; existing unit scorer tests supplied it explicitly and masked the integration gap. Original CLI regression fails with RuntimeError before any API/model call; current CLI prepares the existing deterministic Go validator before admission,shares it through collection,and closes it on exit. Full Python package now34passed; original unpublished authoring draft retained and successor regenerated under updated source closure.

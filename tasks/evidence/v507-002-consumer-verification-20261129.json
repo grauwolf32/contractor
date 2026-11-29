@@ -21,9 +21,9 @@
         "test_*.py"
       ],
       "exitCode": 0,
-      "logSHA256": "sha256:f1bea85b53ca0c0154e240c06089af34d696d6dc2e753f08bc01e08bcee65d49"
+      "logSHA256": "sha256:2e518fce8ffc7971d9471c2757aa08fc56a8d2c16592eccb7e69681adc42be3f"
     },
-    "pythonTests": 33,
+    "pythonTests": 34,
     "gates": [
       {
         "command": [
@@ -34,7 +34,7 @@
         ],
         "exitCode": 0,
         "log": "formal-consumer-go.log",
-        "sha256": "sha256:8a3ae0e1841685e2b16d13437d2101e834802977a8bd229991dfc75fa16b5d02"
+        "sha256": "sha256:138080f0f91b21c00d6f75fd57f232cc3e49d886ec569387f59efc325b494957"
       },
       {
         "command": [
@@ -43,7 +43,7 @@
         ],
         "exitCode": 0,
         "log": "formal-consumer-lint.log",
-        "sha256": "sha256:785f686a2d36861c8b7daa09b6a6e7385e2dccb3d51b82d6a369821ef03e4df0"
+        "sha256": "sha256:74d7cf68cab4484bdc8c3dbe572b40f362c13d1bc98782aa588470144f8d448b"
       }
     ]
   },
@@ -58,7 +58,8 @@
     "joined member cancellation",
     "bounded late trace settlement",
     "release drift before transport",
-    "canonical compaction activation and exact builder-output bytes"
+    "canonical compaction activation and exact builder-output bytes",
+    "real CLI prepares existing OpenAPI validator before any paid admission and closes temporary binary"
   ],
   "sharedDemo": {
     "actualSource": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
@@ -83,10 +84,28 @@
   "mergeCommit": "74dbb84cd",
   "offlineAuthoring": {
     "expected": 40,
-    "sourceLockSha256": "sha256:993adddde802d516b16df3063085015b704af5df877e08098492169944440b09",
+    "sourceLockSha256": "sha256:1faf2723b5190a9734977475662ea6cd96958f2bc5bfcd6234047e6105162a41",
     "executable": false,
     "providerWrites": 0,
     "modelCalls": 0
   },
-  "runtimeAttestation": "tasks/evidence/v507-002-pre-formal-runtime-20261129.json"
+  "runtimeAttestation": "tasks/evidence/v507-002-pre-formal-runtime-20261129.json",
+  "validatorEntrypointRed": {
+    "oldCommit": "4f1b7f346",
+    "testsRun": 1,
+    "errors": 1,
+    "failures": 0,
+    "expected": "RuntimeError local OpenAPI validator is not prepared",
+    "logSHA256": "sha256:e20095d2857d28fe4896392d69e63177e13a056ffa77acfaa05a5aad859f400c",
+    "modelCalls": 0,
+    "apiCalls": 0
+  },
+  "unpublishedDraftReplaced": "Private authoring-before-cli-validator retained;no native registration or model call",
+  "validatorEntrypointGreen": {
+    "testsRun": 34,
+    "allPassed": true,
+    "fullPackage": true,
+    "apiCalls": 0,
+    "modelCalls": 0
+  }
 }

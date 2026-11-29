@@ -200,6 +200,11 @@ Commit its `safe-freeze.json` locally before `live.py --manifest
 identities and a digest of the private operational manifest, not its historical
 business-data inventory.
 
+The live CLI builds the existing local OpenAPI validator before any admission,
+uses it throughout collection, and removes its temporary executable on exit.
+A validator preparation failure therefore submits no paid member; restarting
+the same consumer rebuilds the same pinned deterministic source.
+
 The consumer persists admission before submission and retains exact collection,
 Result, Assessment and selection intents before each keyed mutation. Resume the
 same manifest/directory after a lost response; never create a replacement
