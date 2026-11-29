@@ -6,93 +6,80 @@ epic: evals
 kind: chore
 priority: P2
 status: pending
-depends_on: [V507-001, V500-021, V507-004, V507-005, V507-006]
-languages: [python, json, yaml, markdown]
+depends_on:
+- V507-001
+- V500-021
+- V507-004
+- V507-005
+- V507-006
+- V507-007
+- V507-009
+languages:
+- python
+- json
+- yaml
+- markdown
 goal: Measure which ordinary composition more reliably publishes a correct result and its full observed cost on a fixed40-member denominator.
 context:
-  authority: >-
-    User2026-11-29 requests this comparison on existing demo/debug after current
-    Evals finish. This pending task is the execution contract, not authorization
-    to interrupt, reconfigure or share capacity with the current60-member study.
-    Keep configured models, original histories and the decision not to enable
-    repair. No automatic production promotion follows a favorable result.
+  authority: User2026-11-29 requests this comparison on existing demo/debug after current Evals finish. This pending task is the execution contract, not authorization to interrupt, reconfigure or share capacity with the current60-member study. Keep configured models, original histories and the decision not to enable repair. No automatic production promotion follows a favorable result.
   specification:
-    - docs/spec/execution/planners.md
-    - docs/spec/execution/worker.md
-    - docs/spec/evals/managed-evals.md
-    - docs/spec/platform/observability.md
+  - docs/spec/execution/planners.md
+  - docs/spec/execution/worker.md
+  - docs/spec/evals/managed-evals.md
+  - docs/spec/platform/observability.md
   design: tests/eval/planner_worker_comparison/README.md
-  boundary: >-
-    Existing demo owners and native Managed Eval controllers own admission,
-    exact snapshots, usage, Results/Assessments/selections and comparison. The
-    evaluator scores actual published artifacts and retains exact projections.
-    It does not infer aggregate usage by adding phase views or treat external
-    evaluator work as free native usage. No parallel stand or Runtime masking.
-  start_gate: >-
-    V500-021 completed; every recorded prerequisite experiment finished/current,
-    all60expected outcomes retained/scored, all its Runs released; no other live
-    Eval owns allocations or maintenance. Recheck current release/source/lock,
-    model/credential availability, admission8,16slot capacity and actual debug
-    delivery before freezing new identities. Source changes require new pins.
+  boundary: Existing demo owners and native Managed Eval controllers own admission, exact snapshots, usage, Results/Assessments/selections and comparison. The evaluator scores actual published artifacts and retains exact projections. It does not infer aggregate usage by adding phase views or treat external evaluator work as free native usage. No parallel stand or Runtime masking.
+  start_gate: V500-021 completed; every recorded prerequisite experiment finished/current, all60expected outcomes retained/scored, all its Runs released; no other live Eval owns allocations or maintenance. Recheck current release/source/lock, model/credential availability, admission8,16slot capacity and actual debug delivery before freezing new identities. Source changes require new pins.
 scope:
   in:
-    - Retain original two development members and separate defect diagnostics; verify ordinary completion/output and actual traces, recording context-reduction activation independently without a forced cohort.
-    - Freeze four inputs, two ordinary compositions, five repeats, seed503001, expected40 and concurrency8 using observed capacity.
-    - Existing external Managed Eval registration, bounded submission/collection and exact selected results; use current native output normalizer.
-    - Report all40outcomes, independent quality/activation, known tokens/calls/tools/USD by scope, completeness and paired uncertainty conditional on fixtures.
-    - Restore only owned temporary debug settings after all owned Runs release; retain business data and evidence and publish a reviewable report.
+  - Retain original two development members and separate defect diagnostics; verify ordinary completion/output and actual traces, recording context-reduction activation independently without a forced cohort.
+  - Freeze four inputs, two ordinary compositions, five repeats, seed503001, expected40 and concurrency8 using observed capacity.
+  - Existing external Managed Eval registration, bounded submission/collection and exact selected results; use current native output normalizer.
+  - Report all40outcomes, independent quality/activation, known tokens/calls/tools/USD by scope, completeness and paired uncertainty conditional on fixtures.
+  - Restore only owned temporary debug settings after all owned Runs release; retain business data and evidence and publish a reviewable report.
   out:
-    - Reusing previous executions as fresh baseline samples, favorable replacements, rescoring immutable R6/R7 history, model/default promotion or new repair behavior.
+  - Reusing previous executions as fresh baseline samples, favorable replacements, rescoring immutable R6/R7 history, model/default promotion or new repair behavior.
 acceptance_criteria:
-  - id: A1
-    text: Current Evals are completed/released before config publication or model calls; a safe actual freeze records Server/Runtime/ADK/model/Gateway/config/scorer/debug/capacity pins and all40expected members.
-  - id: A2
-    text: Development verifies ordinary Streamline completes and publishes domain-correct required output, with actual Planner/Worker trace delivery. Record summary/compaction activation independently; absence of needed context reduction on this input volume is not a defect or a reason to force a separate cohort.
-  - id: A3
-    text: All40expected outcomes, including failures/unsubmitted/partial measurements, retain the full denominator. Quality requires exact declared final artifacts and source-supported content. Activation and short-control overhead are separate dimensions.
-  - id: A4
-    text: Native cumulative usage and reported cost include all Planner, Worker, summary, compactor, finalizer, retry and recovery overhead exactly once. Unknown usage/prices/cache remain unavailable/partial; no complete paired-cost claim is made from partial members.
-  - id: A5
-    text: Debug evidence covers every executed member and joined cleanup; any gap is retained. Results/limitations, configured-model preservation, release state and final branch/push status are recorded.
+- id: A1
+  text: Current Evals are completed/released before config publication or model calls; a safe actual freeze records Server/Runtime/ADK/model/Gateway/config/scorer/debug/capacity pins and all40expected members.
+- id: A2
+  text: Development verifies ordinary Streamline completes and publishes domain-correct required output, with actual Planner/Worker trace delivery. Record summary/compaction activation independently; absence of needed context reduction on this input volume is not a defect or a reason to force a separate cohort.
+- id: A3
+  text: All40expected outcomes, including failures/unsubmitted/partial measurements, retain the full denominator. Quality requires exact declared final artifacts and source-supported content. Activation and short-control overhead are separate dimensions.
+- id: A4
+  text: Native cumulative usage and reported cost include all Planner, Worker, summary, compactor, finalizer, retry and recovery overhead exactly once. Unknown usage/prices/cache remain unavailable/partial; no complete paired-cost claim is made from partial members.
+- id: A5
+  text: Debug evidence covers every executed member and joined cleanup; any gap is retained. Results/limitations, configured-model preservation, release state and final branch/push status are recorded.
 tests:
-  - command: python3 -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
-    covers: [A1, A3, A4]
-  - command: go test -count=1 ./tests/eval/planner_worker_comparison
-    covers: [A1, A3, A4]
-  - command: make lint
-    covers: [A1, A3, A4]
-  - command: Follow tests/eval/planner_worker_comparison/README.md development, freeze, execution and retention procedure on existing demo
-    covers: [A1, A2, A3, A4, A5]
-
-current_authority: >-
-  User2026-11-29 explicitlydelegatedexecutionaftercurrentevals, then requested
-  startingqueuedEvalswhileanalysiscontinues. R11fresh16andFacts8arefinished
-  andreleased; R11iscurrent/scored, Factsintentionallyhuman-unscored. Noorigin
-  push perlatestdirectinstruction; commitfreezelocally. IncomingV503-001/002
-  collidedwithexistingcompletedmain tasks, so thisunpublishedpreparation/live
-  pairisremappedtoV507-001/002; seed/protocol/configidentitiesunchanged.
-
-identity_reservation: >-
-  Concurrent main independently assigned V506-001/002/003 to HTTP/timeout
-  fixes after our first integration. Reserve V507-001/002 for this study.
-  Existing development intent/idempotency keys retain their historical
-  V506 prefix; no new or replacement live member is created by this rename.
-
-actual_gate_integration: >-
-  Existing prerequisite executions are Audits, not Runs. Resolve their single
-  generation task and attempt through public owners, require released Audit,
-  and follow page.nextCursor with bounded cycle detection. Regression tests
-  cover these actual public shapes. No new execution owner or model call.
-
-development_gate_result: >-
-  Original R12 pair remains exact and released. Follow-up reproduces nullable finish and cloud2 TLS retirement defects, fixes routing/ownership and proves actual cloud2 Planner + local Worker publication with debug. V507-003 is archived by user clarification; compaction nonactivation is not a defect. Main40 registration/freeze/consumer and actual comparison remain pending; no A/B verdict.
+- command: python3 -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  covers:
+  - A1
+  - A3
+  - A4
+- command: go test -count=1 ./tests/eval/planner_worker_comparison
+  covers:
+  - A1
+  - A3
+  - A4
+- command: make lint
+  covers:
+  - A1
+  - A3
+  - A4
+- command: Follow tests/eval/planner_worker_comparison/README.md development, freeze, execution and retention procedure on existing demo
+  covers:
+  - A1
+  - A2
+  - A3
+  - A4
+  - A5
+current_authority: User2026-11-29 explicitlydelegatedexecutionaftercurrentevals, then requested startingqueuedEvalswhileanalysiscontinues. R11fresh16andFacts8arefinished andreleased; R11iscurrent/scored, Factsintentionallyhuman-unscored. Noorigin push perlatestdirectinstruction; commitfreezelocally. IncomingV503-001/002 collidedwithexistingcompletedmain tasks, so thisunpublishedpreparation/live pairisremappedtoV507-001/002; seed/protocol/configidentitiesunchanged.
+identity_reservation: Concurrent main independently assigned V506-001/002/003 to HTTP/timeout fixes after our first integration. Reserve V507-001/002 for this study. Existing development intent/idempotency keys retain their historical V506 prefix; no new or replacement live member is created by this rename.
+actual_gate_integration: Existing prerequisite executions are Audits, not Runs. Resolve their single generation task and attempt through public owners, require released Audit, and follow page.nextCursor with bounded cycle detection. Regression tests cover these actual public shapes. No new execution owner or model call.
+development_gate_result: Original R12 pair remains exact and released. Follow-up reproduces nullable finish and cloud2 TLS retirement defects, fixes routing/ownership and proves actual cloud2 Planner + local Worker publication with debug. V507-003 is archived by user clarification; compaction nonactivation is not a defect. Main40 registration/freeze/consumer and actual comparison remain pending; no A/B verdict.
 partial_implementation_commits:
-  - 6e4c522755d66e1cb40e005850724577f3760148
-verification: >-
-  Preparation offline/catalog/lint checks passed. Ordinary Streamline proof and latest-main Runtime6907/136skip, real-process and lint passed; see completed V507-004/005/006 and R13 report. Actual native40-member consumer/freeze/run/selection is not yet implemented or executed.
-authority_update_20261129: >-
-  User: compaction was simply not needed at this volume; investigate why
-  Streamline did not complete because that is a problem. Archive the proposed
-  forced-activation prerequisite V507-003 and keep the existing model/configs,
-  fixture matrix and honest historical observations. Real Planner defects and
-  debug coverage, not forced compaction activation, block fresh matrix dispatch.
+- 6e4c522755d66e1cb40e005850724577f3760148
+verification: Preparation offline/catalog/lint checks passed. Ordinary Streamline proof and latest-main Runtime6907/136skip, real-process and lint passed; see completed V507-004/005/006 and R13 report. Actual native40-member consumer/freeze/run/selection is not yet implemented or executed.
+authority_update_20261129: 'User: compaction was simply not needed at this volume; investigate why Streamline did not complete because that is a problem. Archive the proposed forced-activation prerequisite V507-003 and keep the existing model/configs, fixture matrix and honest historical observations. Real Planner defects and debug coverage, not forced compaction activation, block fresh matrix dispatch.'
+user_stress_update_20261129: User explicitly chooses updating the unstarted40 with short controls and complex long tasks at an equal175kcontext-token boundary. V507-007 owns the new immutable@2configuration/corpus and disjoint live demonstration; no old selected outcome or@1bytes change. This task waits for that prerequisite, then freezes a new v2native plan and performs all40. Native consumer checkpoint is partial only; no actual native experiment, dataset registration or formal model submission has occurred.
+user_early_feedback_20261129: Userexplicitlychooses implementingearlyfeedbackbeforeupdated40. Re-freeze source/config/scorer/membershipandstudyprotocolafterfeatureanddebugproof; previousrepair-offconditionisobsoleteforfutureplans, everyoldoutcome/pinremains.

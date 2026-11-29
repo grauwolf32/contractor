@@ -322,7 +322,7 @@ func stageRequest(invocation Invocation) (contracts.StageContentRequest, error) 
 	request := contracts.StageContentRequest{
 		APIVersion: contracts.APIVersion, SubtaskID: "0", Objective: invocation.Stage.Objective,
 		Instructions: invocation.Stage.Instructions.Text, Parameters: parameters, Artifacts: artifacts,
-		ResultArtifacts: resultArtifacts, Deadline: invocation.Deadline,
+		ResultArtifacts: resultArtifacts, Deadline: invocation.Deadline, CheckResultArtifacts: invocation.Stage.ChecksWorkerResults(),
 	}
 	if err := request.Validate(); err != nil {
 		return contracts.StageContentRequest{}, fmt.Errorf("invalid StageContentRequest: %w", err)

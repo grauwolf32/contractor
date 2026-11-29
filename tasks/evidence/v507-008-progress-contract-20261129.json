@@ -1,0 +1,172 @@
+{
+  "at": "2026-11-29T18:39:52.517951+00:00",
+  "task": "V507-008",
+  "implementationCommit": "680f0eb1241df25d7be44b5796ef36bc41d96d7d",
+  "outcome": "New symmetric@3Workflow/Template/instruction source accepts JSON/plainprogress with strict JSONrequiredresult; no validator weakening or historical outcome change",
+  "verification": {
+    "realStoreRed": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 1,
+      "logSHA256": "sha256:66c431a40e388e5eed517811e10d68d4a099134e80bb314ddc29d1d9e3362d88"
+    },
+    "realStoreGreen": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:b6bc4d04d4ba3ffc8adb0a525acf167f37cf588b1929f63f553c14b0a772b3de"
+    },
+    "realStoreTests": [
+      {
+        "test": "TestOrdinaryCompositionsResolveWithSameWorkerContract",
+        "outcome": "pass"
+      },
+      {
+        "test": "TestPostgresComparisonAcceptsStructuredLedgerWithoutWeakeningResult/streamline-summary",
+        "outcome": "pass"
+      },
+      {
+        "test": "TestPostgresComparisonAcceptsStructuredLedgerWithoutWeakeningResult/passthrough-compaction",
+        "outcome": "pass"
+      },
+      {
+        "test": "TestPostgresComparisonAcceptsStructuredLedgerWithoutWeakeningResult",
+        "outcome": "pass"
+      }
+    ],
+    "offline": [
+      {
+        "command": [
+          "runtime/.venv/bin/python",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests/eval/planner_worker_comparison",
+          "-p",
+          "test_*.py"
+        ],
+        "exitCode": 0,
+        "log": "ledger-python.log",
+        "sha256": "sha256:c18d91a78bdd6e186786cc3c542b2a2010f3bc87d846534d7f9f0b18ad674fe1"
+      },
+      {
+        "command": [
+          "make",
+          "lint"
+        ],
+        "exitCode": 0,
+        "log": "ledger-lint.log",
+        "sha256": "sha256:7ac14f5e7e173de0a31f09ec90cc67f5e9fff141a6ac74a9a0601c5452119a4f"
+      }
+    ],
+    "pythonTests": 17,
+    "databaseCleanup": {
+      "at": "2026-11-29T18:30:14.851236+00:00",
+      "name": "contractor_v507_ledger_20261129",
+      "activeConnectionsBefore": 0,
+      "dropped": true,
+      "force": false,
+      "demoBusinessDatabaseUntouched": true
+    }
+  },
+  "originalFailure": {
+    "runId": "run_0405f65a7848284192aecc8a7510fdc4",
+    "termination": {
+      "outcome": "interrupted",
+      "code": "result_contract_violation",
+      "message": "Result artifact \"progress\" has an incompatible media type",
+      "retryable": false,
+      "phase": "running",
+      "occurredAt": "2026-11-29T20:53:46.129543+03:00"
+    },
+    "artifacts": {
+      "result": {
+        "metadata": {
+          "storageTimestamps": {
+            "scopeCreatedAt": "2026-11-29T17:44:50.020852Z",
+            "blobCreatedAt": "2026-11-29T17:53:19.703391Z",
+            "versionCreatedAt": "2026-11-29T17:53:19.703669Z",
+            "bindingUpdatedAt": "2026-11-29T17:53:19.703349Z"
+          },
+          "artifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_2728a9928085565ee105313bf26fdb0b"
+          },
+          "mediaType": "application/json",
+          "size": 47607,
+          "current": true,
+          "frozen": false,
+          "createdAt": "2026-11-29T17:53:19.703886Z",
+          "canUploadNewVersion": false
+        },
+        "sha256": "sha256:ad2700a237df43c6974137ab748163b6604211fdc8725e555b46f68ac9f3bbc4",
+        "bytes": 47607
+      },
+      "progress": {
+        "metadata": {
+          "storageTimestamps": {
+            "scopeCreatedAt": "2026-11-29T17:44:50.020852Z",
+            "blobCreatedAt": "2026-11-29T17:53:27.603347Z",
+            "versionCreatedAt": "2026-11-29T17:53:27.603502Z",
+            "bindingUpdatedAt": "2026-11-29T17:53:27.603295Z"
+          },
+          "artifact": {
+            "namespace": "builder",
+            "name": "progress",
+            "revision": "rev_88303dfae5843a6699474ba4799415b9"
+          },
+          "mediaType": "application/json",
+          "size": 4681,
+          "current": true,
+          "frozen": false,
+          "createdAt": "2026-11-29T17:53:27.60368Z",
+          "canUploadNewVersion": false
+        },
+        "sha256": "sha256:8c8d799239b8a73d9f811d685bfa8424f610ddc97ab947fff1537f509870e630",
+        "bytes": 4681
+      }
+    },
+    "forensicContentChecks": {
+      "output_schema": true,
+      "constraints": true,
+      "flow_coverage": true,
+      "current_version": true,
+      "source_judgment": true,
+      "source_provenance": true,
+      "api_contract": true,
+      "architecture": true,
+      "negative_memory": true,
+      "hypothesis_boundary": true
+    },
+    "nativeOutcomeUnchanged": true,
+    "forensicReportNotPublishedRunOutput": true
+  },
+  "configs": {
+    "workflowVersion": "3",
+    "templateVersion": "3",
+    "workerPolicyVersion": "2",
+    "configuredModelUnchanged": true,
+    "nominalContextThreshold": 175000,
+    "oldPublishedVersions1And2Exact": true,
+    "publishedToDemo": false,
+    "reasonNotYetPublished": "Userselectsproductearlyfeedbackbeforeupdated40; final source/debug/pinsfreeze followsV507-009"
+  },
+  "scope": {
+    "productFeedback": "SeparateV507-009in_progressbyAstra",
+    "formalRegistered": false,
+    "formalSubmitted": 0,
+    "originPushed": false
+  }
+}

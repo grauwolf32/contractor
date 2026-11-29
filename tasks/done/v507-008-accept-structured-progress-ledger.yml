@@ -1,0 +1,74 @@
+schema_version: '1.0'
+id: V507-008
+title: Accept supported progress ledger formats in both comparison Workflows
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+introduced_by: V507-001
+priority: P1
+status: completed
+depends_on:
+- V507-001
+languages:
+- go
+- yaml
+- json
+- python
+goal: A complete valid report is eligible for Stage acceptance when its optional working ledger is either JSON or plain text, while required reports and unsupported formats retain strict validation.
+context:
+  authority: User2026-11-29 asks to investigate result_contract_violation and improve the late feedback boundary, explicitly requesting Astra's assistance. Earlier authorization permits Workflow changes for harness quality. This task fixes the demonstrated eval contract only; the proposed early same-Worker feedback is a separate consequential product change, not silently enabled in the repair-off comparison. No origin push, configured model changes or new stand. Lateruserexplicitlychoosesimplementingearlyfeedbackbeforeupdated40; V507-009ownstheproductchangeandthiscompletedtaskonlycorrectstheledgercontract.
+  finding: tests/eval/planner_worker_comparison/catalog/workflows/planner-worker-eval-passthrough-compaction-v2.yaml:54-60 and its Streamline sibling restrict optional progress to text/plain, while common worker-v2 instructions:17-23 request a structured ledger without that restriction. R2B run_0405f65a7848284192aecc8a7510fdc4 wrote a valid47607byte builder/result(application/json), passing every content check, then a4681byte JSON progress ledger. Server correctly rejected progress through internal/planner/result.go:81-87 after Worker return. Native failed/interrupted outcome, original refs and complete USD0.142772171 cost remain historical. git blame identifies897537ba6847165314ca8b35891dc5ceb32b7380/V507-001.
+  siblings: Both study Workflows share this narrow ledger contract and both need new immutable versions. Required result remains application/json. Existing Server candidate validation and generic artifact publication are correct; they must not drop invalid optional refs, coerce MIME or skip final checks. Intermediate progress-pN artifacts not selected into result roles remain ordinary artifacts. No unrelated shipped domain report contracts change.
+  specification:
+  - docs/spec/configuration/workflows.md#WFL-R65
+  - docs/spec/execution/planners.md#PLN-R118
+  - docs/spec/execution/worker.md#WRK-R39
+  - docs/spec/execution/worker.md#WRK-R40
+  decision: New symmetric@3Workflow/Template/instruction identities accept text/plain and application/json for progress and explain both formats in the shared Worker instruction. Keep WorkerModelPolicy@2, Planner/auxiliary@1,175k thresholds, budgets and ordinary execution paths. Removing the optional result slot is simpler but loses its trusted exact continuation reference; changing the Server to ignore invalid optional material weakens its contract.
+scope:
+  in:
+  - Immutable successors for both arms; preserve every published@1/@2byte and digest.
+  - Real PostgreSQL ArtifactStore plus owning ValidateCandidate regression proving old contract rejection and new acceptance of both ledger formats, with strict required report and unsupported optional MIME rejection.
+  - Updated unfrozen protocol and source closure; recorded R2 forensic evidence and unchanged native outcome/cost.
+  out:
+  - Product repair protocol, extra live model Runs, historical outcome rewriting, new service or model selection.
+failure_outcomes:
+- operation: Result contract verification and new config publication
+  permanent: Unsupported MIME, missing required output or foreign/exact-ref rejection stays a classified failure; immutable identity collision aborts before dispatch.
+  retryable: Existing typed transient metadata errors and config operation receipts keep their ordinary bounds; no blind artifact rewrite.
+  ambiguous: Reconcile existing identity/digest and artifact revision through current owners; no replacement sample.
+  cancelled: Join test connections and operations, preserve saved outcomes and remove only the owned disposable test database.
+  timeout: Deterministic test context and ordinary native Stage deadline remain independent; no timeout or budget reset.
+cardinality:
+- collection: Comparison contract regression and publication
+  expected: Two Workflow arms, two supported ledger formats, one required report.
+  maximum: Four new config identities plus one instruction path; at most128candidate refs under existing bounds; no payload reads for metadata validation.
+  bound: Existing catalog loader/lock and candidate validator; isolated PostgreSQL schema and one owned test database.
+acceptance_criteria:
+- id: A1
+  text: Both new resolved arms accept optional JSON and plain ledgers and keep the required report JSON-only with identical model/context/authority settings.
+- id: A2
+  text: Real-store regression reproduces the old rejection, accepts supported exact ledger revisions, rejects unsupported MIME and missing or wrong-format required output, and never mutates original revisions during validation.
+- id: A3
+  text: All historical identities/outcomes remain exact; catalog, full touched package and lint pass, and evidence records the Source/config distinction and repair-off behavior.
+tests:
+- command: CONTRACTOR_TEST_DATABASE_URL=<owned-disposable-db> go test -count=1 ./tests/eval/planner_worker_comparison
+  covers:
+  - A1
+  - A2
+  - A3
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  covers:
+  - A1
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: 680f0eb1241df25d7be44b5796ef36bc41d96d7d
+verification:
+  evidence: tasks/evidence/v507-008-progress-contract-20261129.json
+  result: RealPGred→green,fullcomparisonGopackage,17Pythonandlintpassed; ownedtestDBdropped; oldconfigbytesexact
+  deployment: Sourceprepared,notpublished; V507-009earlyfeedbackanddebugdeliverygateprecedetheupdated40
+  git: Localbranchonly,nopush

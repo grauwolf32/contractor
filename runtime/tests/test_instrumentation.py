@@ -110,6 +110,44 @@ class RecordingSpan:
             self.attributes.update(attributes)
 
 
+def test_result_correction_rejects_stale_and_unprepared_tool_even_with_matching_name():
+    async def scenario():
+        state = WorkerStateStore()
+        plugin = WorkerInstrumentationPlugin(
+            state=state,
+            execution=state.resources.execution,
+            allowed_tool_names=ALLOWED_TOOL_NAMES,
+            budget=lambda: None,
+            instrumentation=None,
+            model_alias="test",
+            observe_artifacts=lambda owner, cursor: None,
+        )
+        context = FakeContext("initial")
+        plugin.prepare_invocation(invocation_id="initial", subtask_id="1")
+        await plugin.before_run_callback(invocation_context=context)
+        prepared = FakeTool("probe", FakeOwner())
+        forged = FakeTool("probe", FakeOwner())
+        plugin.correction_tool_ids = frozenset({id(prepared)})
+        plugin.prepare_continuation(invocation_id="initial", sdk_invocation_id="repair")
+        correction = FakeContext("repair", session=context.session)
+        await plugin.before_run_callback(invocation_context=correction)
+        with pytest.raises(RuntimeError, match="stale"):
+            await plugin.before_tool_callback(tool=prepared, tool_args={}, tool_context=context)
+        denied = await plugin.before_tool_callback(
+            tool=forged, tool_args={}, tool_context=correction
+        )
+        assert denied["error"]["code"] == "tool_call_not_executed"
+        assert (
+            await plugin.before_tool_callback(tool=prepared, tool_args={}, tool_context=correction)
+            is None
+        )
+        await plugin.after_tool_callback(
+            tool=prepared, tool_args={}, tool_context=correction, result={"ok": True}
+        )
+
+    asyncio.run(scenario())
+
+
 def test_plugin_correlates_every_callback_path_without_double_counting(
     caplog: pytest.LogCaptureFixture,
 ) -> None:

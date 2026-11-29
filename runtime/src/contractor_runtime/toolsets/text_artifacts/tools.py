@@ -82,6 +82,7 @@ class TextArtifactsToolsetFactory:
 
 
 class WriteTextArtifactTool(ArtifactTool):
+    result_correction_tool = True
     name = "write_text_artifact"
     description = """Create or update a UTF-8 artifact in the Worker's fixed namespace.
 

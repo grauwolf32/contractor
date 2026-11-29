@@ -1521,3 +1521,35 @@ class FindingSubmissionReceipt(_message.Message):
     evidence: ListOfExactArtifact
     replayed: bool
     def __init__(self, api_version: _Optional[str] = ..., finding_id: _Optional[str] = ..., proposal_id: _Optional[str] = ..., receipt_id: _Optional[str] = ..., proposal: _Optional[_Union[ExactArtifact, _Mapping]] = ..., evidence: _Optional[_Union[ListOfExactArtifact, _Mapping]] = ..., replayed: _Optional[bool] = ...) -> None: ...
+
+class NamedResultArtifact(_message.Message):
+    __slots__ = ("slot", "artifact")
+    SLOT_FIELD_NUMBER: _ClassVar[int]
+    ARTIFACT_FIELD_NUMBER: _ClassVar[int]
+    slot: str
+    artifact: ArtifactRef
+    def __init__(self, slot: _Optional[str] = ..., artifact: _Optional[_Union[ArtifactRef, _Mapping]] = ...) -> None: ...
+
+class ListOfNamedResultArtifact(_message.Message):
+    __slots__ = ("values",)
+    VALUES_FIELD_NUMBER: _ClassVar[int]
+    values: _containers.RepeatedCompositeFieldContainer[NamedResultArtifact]
+    def __init__(self, values: _Optional[_Iterable[_Union[NamedResultArtifact, _Mapping]]] = ...) -> None: ...
+
+class ResultArtifactCheck(_message.Message):
+    __slots__ = ("artifacts",)
+    ARTIFACTS_FIELD_NUMBER: _ClassVar[int]
+    artifacts: ListOfNamedResultArtifact
+    def __init__(self, artifacts: _Optional[_Union[ListOfNamedResultArtifact, _Mapping]] = ...) -> None: ...
+
+class ResultArtifactFeedback(_message.Message):
+    __slots__ = ("kind", "slot", "expected", "actual")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    SLOT_FIELD_NUMBER: _ClassVar[int]
+    EXPECTED_FIELD_NUMBER: _ClassVar[int]
+    ACTUAL_FIELD_NUMBER: _ClassVar[int]
+    kind: str
+    slot: str
+    expected: str
+    actual: str
+    def __init__(self, kind: _Optional[str] = ..., slot: _Optional[str] = ..., expected: _Optional[str] = ..., actual: _Optional[str] = ...) -> None: ...

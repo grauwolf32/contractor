@@ -64,6 +64,8 @@ ARTIFACT_HISTORY_MAINTENANCE_PENDING = "artifact_history_maintenance_pending"
 
 
 class ArtifactTransport(Protocol):
+    async def check_result_artifacts(self, allocation_id: str, value: Mapping) -> Mapping: ...
+
     async def planner_operation(
         self, allocation_id: str, value: Mapping, *, timeout_seconds: float
     ) -> Mapping: ...
@@ -453,6 +455,9 @@ class MTLSArtifactTransport:
         origin = base_url.rstrip("/")
         self._rpc = AllocationRPC(rpc_connections, origin, runtime_instance_id, timeout_seconds)
         self._bulk = BulkRPC(bulk_connections, origin, runtime_instance_id, timeout_seconds)
+
+    async def check_result_artifacts(self, allocation_id, value):
+        return await self._rpc.check_result_artifacts(allocation_id, value)
 
     async def planner_operation(self, allocation_id, value, *, timeout_seconds):
         return await self._rpc.planner_operation(

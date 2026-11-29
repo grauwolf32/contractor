@@ -1,0 +1,167 @@
+{
+  "at": "2026-11-29T17:39:44.036502+00:00",
+  "task": "V507-007",
+  "phase": "original_four_pilots_retained;feedback_release_and_V507-011_followup_pending",
+  "offline": {
+    "checks": [
+      {
+        "command": [
+          "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-live-eval-20261129/runtime/.venv/bin/python",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests/eval/planner_worker_comparison",
+          "-p",
+          "test_*.py"
+        ],
+        "exitCode": 0,
+        "log": "stress-python-v2.log",
+        "sha256": "sha256:daa7f74da2e421aaccfa6114fa39484cadbbc54f4e1a3cbc7c9361660c93a908"
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./tests/eval/planner_worker_comparison"
+        ],
+        "exitCode": 0,
+        "log": "stress-catalog-v2.log",
+        "sha256": "sha256:d81e7efab30b4d43645504d8fbf5aa7803930733706b8cb9762f7014f8a984b5"
+      },
+      {
+        "command": [
+          "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-live-eval-20261129/runtime/.venv/bin/python",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests/eval/context_compaction",
+          "-p",
+          "test_*.py"
+        ],
+        "exitCode": 0,
+        "log": "context-eval-python.log",
+        "sha256": "sha256:ba0e70315957f4a250ce07d2e280a67c71930420bd1983f25f6cd1a9375a2fd5"
+      },
+      {
+        "command": [
+          "make",
+          "lint"
+        ],
+        "exitCode": 0,
+        "log": "stress-lint.log",
+        "sha256": "sha256:9123c8e01bb75b52f7fcc6a29170c448aa3280be328c76da754fbee448d2fd65"
+      }
+    ],
+    "python": "16passed",
+    "sharedContextEval": "72passed",
+    "catalogPackage": "passed",
+    "lint": "passed",
+    "domainOpenapiDocuments": 96,
+    "domainOpenapiValid": true,
+    "domainLikeC4Samples": 3,
+    "domainLikeC4Valid": true
+  },
+  "deployment": {
+    "task": "V507-007",
+    "at": "2026-11-29T17:38:21.210639+00:00",
+    "overlaySourceCommit": "6ced8370c57421801c7ab1d7fe587050dc2d534c",
+    "nativeSourceCommitUnchanged": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+    "catalogLockSHA256Before": "sha256:c613896272e146077f8bb0e2b162bc9bd32626d3617fef117f775b226f7bde30",
+    "catalogLockSHA256After": "sha256:7934fb76eca75524c933c32dfb8ebdc0190137f21f9775acd2532071056bfeef",
+    "oldIdentityCount": 345,
+    "oldIdentitiesPreserved": true,
+    "newIdentityCount": 353,
+    "newIdentities": [
+      "agent-templates/planner-worker-eval-passthrough-compaction@2",
+      "agent-templates/planner-worker-eval-streamline-summary@2",
+      "instructions/planner-worker-eval-planner-v2.md",
+      "instructions/planner-worker-eval-task-v2.md",
+      "instructions/planner-worker-eval-worker-v2.md",
+      "model-policies/planner-worker-eval-worker@2",
+      "workflows/planner-worker-eval-passthrough-compaction@2",
+      "workflows/planner-worker-eval-streamline-summary@2"
+    ],
+    "modelsUnchanged": true,
+    "schemaChanged": false,
+    "stageTimeoutSeconds": 3600,
+    "thresholdTokens": 175000,
+    "debugLabel": "facts-ab-debug",
+    "concurrencyFormal": 8
+  },
+  "development": {
+    "revision": "r2",
+    "runs": {
+      "streamline-summary": "run_82a406cf0d44083d61f020763694ee36",
+      "passthrough-compaction": "run_0405f65a7848284192aecc8a7510fdc4"
+    },
+    "inputBytes": 1072111,
+    "sourceSHA256": "sha256:801ada3fa3b906fa51afab298a863aa98843c800b940b011160d6c06ef08b55c",
+    "maximumRunsAcrossAtMostTwoRevisions": 4,
+    "outcomes": "R1invalid+cancelled/released; R2pending",
+    "privateTruthUploaded": false,
+    "debugEnabled": true,
+    "revision1": {
+      "status": "cancelled_released_fixture_oracle_invalid",
+      "runs": {
+        "streamline-summary": "run_6a8c6e101e239318018b6d5372d552d2",
+        "passthrough-compaction": "run_11495bbe2532a83dea642fd3f3823e3e"
+      },
+      "quality": "not_applicable; original cross-tenant oracle ignored repository tenant defense; corrected before any formal registration",
+      "knownReportedUSD": "0.1517740415",
+      "costCoverage": "partial both; lower bound, one unpriced call each",
+      "sourceAndTruth": "Retained exact stress-r1-input.json and stress-r1-private-truth.json; never overwrite",
+      "activationObservation": "Streamline7thmain response186135prompttokens\u2192summary128376inputtokens\u2192freshWorkerandnewsourceRead; cancelledbeforevalidpublication; B lastknown152862andno checkpoint",
+      "correctedByCommit": "c8fd6dd0e",
+      "nativeConfigsChanged": false
+    },
+    "remainingPilotRuns": 0
+  },
+  "formal": {
+    "expected": 40,
+    "registered": 0,
+    "submitted": 0,
+    "concurrency": 8,
+    "frozenNativePlan": false
+  },
+  "git": {
+    "nativeCodeSource": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+    "sourceCheckpoint": "c8fd6dd0e33eb6f1594bfb11fb5a89a075a678c6",
+    "currentMain": "5b86e569c061b21195963f24d6f4ec10ec201a53",
+    "originPushed": false
+  },
+  "limitations": [
+    "No stress activation or quality result yet; both disjoint Runs must settle before closing this prerequisite.",
+    "Model content previews retain native256KiB limits; observation coverage is independently checked.",
+    "All historical@1configs, R6/R7/current selections and development outcomes retained."
+  ],
+  "updatedAt": "2026-11-29T19:21:57.569429+00:00",
+  "latestUserDecision": "Early feedback BEFORE updated40, superseding prior repair-off for future plans; original outcomes unchanged",
+  "originalPilotDenominator": {
+    "runs": 4,
+    "released": 4,
+    "remainingOriginalAllowance": 0,
+    "revision1": "invalid_oracle_cancelled_quality_not_applicable",
+    "revision2": "A published with content checks passed but trace coverage incomplete; B native failed on optional JSON progress, correct report remained unpublished",
+    "knownReportedUSD": "0.3830320475",
+    "coverage": "lower_bound_R1_partial",
+    "revision2ReportedUSD": "0.2312580060",
+    "revision2PriceCoverage": "complete",
+    "oldSnapshotsRewritten": false
+  },
+  "revision2RetainedSummary": {
+    "sha256": "sha256:3760ec491e05f9dd83b06e72cf8b59d1dd03c281dd16ebc0b647aff6d345549a",
+    "path": "private stress-r2-summary.json",
+    "exactRejectionForensicsSHA256": "sha256:1e3e1c85eee758cdced78ec868ddf719fae1b8dec5ea013b66a10dea8791a91b",
+    "allRawOutcomesRemainExact": true
+  },
+  "prerequisites": {
+    "V507-008": "completed; new@3identities not yet published",
+    "V507-009": "integrated plus6bffe2e26modeled-feedback correction, full delegate gates pending",
+    "V507-010": "completed,8backgroundnativeexporters/256spans/no drops; overload4MiB failures retained; native lifecycle30 deployment pending",
+    "V507-011": "pending bounded2Runfollowup after combined deployment"
+  },
+  "report": "docs/research/planner-worker-stress-development-20261129.md"
+}

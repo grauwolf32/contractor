@@ -172,6 +172,7 @@ func normalizeReservationRequest(request ReservationRequest) (string, []BindingR
 		}
 		seen[binding.LogicalAgentName] = struct{}{}
 		bindings[index] = BindingRequirement{
+			ResultFeedback:     binding.ResultFeedback,
 			CompletionContract: contracts.CloneWorkerCompletionContract(binding.CompletionContract),
 			LogicalAgentName:   binding.LogicalAgentName, Namespace: binding.Namespace,
 			WorkerSessionMode: binding.WorkerSessionMode,

@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "v507-debug-delivery-evidence/v1",
+  "at": "2026-11-29T19:18:38.483601+00:00",
+  "task": "V507-010",
+  "nativeAdapterSourceMatchesUpcomingRelease": {
+    "runtime/src/contractor_runtime/adapters/host.py": true,
+    "runtime/src/contractor_runtime/adapters/otlp_http.py": true
+  },
+  "runtimeConfig": {
+    "name": "planner-worker-stress-debug-20261129",
+    "version": "1",
+    "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+  },
+  "runtimeLabel": "planner-worker-stress-debug",
+  "existingFactsLabelUnchanged": true,
+  "existingReceiverReplacedOnly": true,
+  "listenerHosts": [
+    "10.77.0.10",
+    "127.0.0.1"
+  ],
+  "sourceReceiverSHA256": "sha256:d6ef4622b020b0ea9f544b44c2bb9637d35d57d3f1c85ca1e495b6f6d0cd1aac",
+  "backgroundCapacity": {
+    "concurrency": 8,
+    "offeredSpans": 256,
+    "persistedSpans": 256,
+    "offeredContentBytesPerExporter": 4194304,
+    "offerIntervalSeconds": 1,
+    "maxTailFlushMs": 689,
+    "maxPendingBytes": 1182268,
+    "droppedSpans": 0,
+    "failedOperations": 0,
+    "metricsAfterAdapterClose": true,
+    "result": "pass"
+  },
+  "overload": {
+    "sameTime4MiBBacklog": "failed_cloudru2_10second_flush",
+    "nestedJump": {
+      "cancelledPerExporter": 7,
+      "snapshotBeforeClose": true,
+      "unreportedShutdownLossNotZero": true
+    },
+    "directPublicSSH": {
+      "cancelledPerExporter": 7,
+      "shutdownPerExporter": 25,
+      "worseThanJump": true
+    },
+    "passedBackgroundDoesNotSupersedeBurstFailure": true
+  },
+  "bootstrapFailures": {
+    "missingSharedConfig": 8,
+    "wrongRemoteConfigPath": 4,
+    "retained": true,
+    "beforeNativeTransport": true
+  },
+  "historicalTraceFilesPreserved": 751,
+  "historicalGapsPreserved": 1,
+  "newEpochGap": false,
+  "nativeLifecycleConfig": {
+    "existingRangeFlushSeconds": 10,
+    "combinedReleaseFinalizationSeconds": 30,
+    "combinedReleaseAbortSeconds": 30,
+    "combinedLifecycleStillPending": true
+  },
+  "receiverBounds": {
+    "requestBytes": 16777216,
+    "runBytes": 134217728,
+    "totalBytes": 6442450944,
+    "spansPerRun": 4096,
+    "inflight": 32
+  },
+  "modelsChanged": false,
+  "nativeRuns": 0,
+  "modelCalls": 0,
+  "originPush": false,
+  "privateProofSHA256": "sha256:de038ddc18e9a3f46e49f31851ed9218b47e68b50815e5790b73aa36eca5902b",
+  "nativeProbeSHA256": "sha256:a3399b18440abc7d7fd78b7383f2bc38a4c96ea84be4ad4e3398909f60baf78c",
+  "requiredLiveDevelopmentGate": "V507-011: actual complete Planner+Worker traces, continuation, output and release before40",
+  "checks": [
+    {
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-live-eval-20261129/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": "debug-offline-all.log",
+      "sha256": "sha256:8a6ea5250cb16a4d3578b65ea9fdff3385eae86b4df6c306751e07b21c8711cf"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 0,
+      "log": "debug-go-all.log",
+      "sha256": "sha256:a8d5d1e26a5b35d9ffa8f3a276b6c88d3027a4dbd9a20b1bc38b6c77fd339342"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "log": "debug-source-lint.log",
+      "sha256": "sha256:bb68c667fa3d462703db0463b508316c31ded914220fe812172ac33d25f2f598"
+    },
+    {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "log": "combined-docs-dependencies.log",
+      "sha256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    },
+    {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": "debug-final-python.log",
+      "sha256": "sha256:dd84dd8601be729053e588ee3f8235414582d1c8a73d4adb7ff963230d7a932d"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "log": "feedback-root-final-lint.log",
+      "sha256": "sha256:253394bcb523faada4fd6a1efe84871a83c21173ab46fcd0d5e4984fd3595170"
+    }
+  ],
+  "receiverImplementationCommit": "45f5c4e677ef168f179bb3ca6eb03f5277467f6b",
+  "status": "source_config_and_background_capacity_accepted; combined_native_lifecycle_rollout_and_live_gate_pending"
+}

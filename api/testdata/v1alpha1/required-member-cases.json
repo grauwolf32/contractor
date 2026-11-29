@@ -6004,6 +6004,7 @@
         "/artifacts/source/name",
         "/artifacts/source/namespace",
         "/artifacts/source/revision",
+        "/checkResultArtifacts",
         "/deadline",
         "/instructions",
         "/objective",

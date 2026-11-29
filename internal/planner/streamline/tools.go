@@ -418,6 +418,9 @@ func (p *streamlinePlanner) finish(
 			failure.Message, failure.Retryable = "finish candidate artifacts could not be verified", true
 		}
 		span.End("rejected", telemetry.PlannerSpanAttributes{ErrorCode: failure.Code})
+		if err.Feedback != nil && err.Feedback.Validate() == nil {
+			failure.Message = err.Feedback.Message()
+		}
 		state.recordTool(finishToolName, map[string]any{"outcome": safeOutcome}, false, time.Since(started), 0, &failure)
 		return completionToolOutput{Error: toolFailureFrom(failure)}
 	}
