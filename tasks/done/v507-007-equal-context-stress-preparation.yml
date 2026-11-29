@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V507-004
 - V507-005
@@ -87,3 +87,5 @@ tests:
   - A3
   - A4
 development_gate_result: FouroriginalpilotRunsreleased. R1invalidoraclecancelled withpartialcostretained; R2bothcontentpass, A published buttracecoveragegap, B rejectedoptionalJSONprogress. FullStagefeedbackV507-009 andseparateboundeddebugdeliveryfixareprerequisites; do not silently dispatch morepilotRuns under the exhausted original4allowance.
+implementation_commit: 5d57228dae1c8a36f35a66835b7c65a012cbc4a9
+completion_evidence: tasks/evidence/v507-007-equal-context-stress-20261129.json
