@@ -11,20 +11,20 @@ languages: [python, go, yaml, markdown, json]
 goal: A tracing Worker publishes its required report by supplying only text, without choosing or mistyping its binding or MIME type.
 demonstration: An ordinary trace Workflow selects write_report(text); Runtime publishes analysis/report as text/markdown through the existing Artifact owner and ordinary result publication exposes the required report and workspace exports.
 context:
-  authority: User2026-11-29 explicitly proposes write_report as a narrower write_text_artifact operation with fewer arguments after the Go development probe saved analysis-report instead of required report. Implement the one-argument operation, keep the frozen24 R10 members unchanged, and verify the new candidate separately after they settle.
+  authority: User2026-11-29 explicitly proposes write_report as a narrower write_text_artifact operation with fewer arguments after the Go development probe saved analysis-report instead of required report. Implement the one-argument operation, keep the frozen24 R10 members unchanged, and verify the new candidate separately. Proposal narrowed after owner review; this lane supplies production-process proof and ready opt-in configs; the user-assigned clone owns the coordinated Server/Runtime demo release.
   specification:
     - docs/spec/artifacts/artifact-store.md
     - docs/spec/tools/toolsets.md
     - docs/spec/configuration/agent-templates.md
   boundary: The existing text-artifacts factory owns this fixed-destination authoring operation; reuse WriteTextArtifactTool publication/CAS/redaction/observations. ArtifactStore retains identity,authorization,persistence,retention and reconciliation. No model-selected destination,extra backend,receipt or automatic result synthesis.
   alternatives: A prose-only instruction now specifies name=report but still exposes three arguments; the user requested the stronger bounded interface. A configurable generalized binding tool is unnecessary for this concrete report caller. Existing generic text authoring has other actual callers and retains its contract.
-  deployment: No source or capability change on the demo until all frozen V505-001 allocations settle. Earlier main merge/deployment and unrelated prompt/Facts work belong to the clone. Freeze the later tool candidate as a separate functional pilot; no retrospective R10 scoring changes.
+  deployment: No source or capability change on the demo until all frozen V505-001 allocations settle. Earlier main merge/deployment and unrelated prompt/Facts work belong to the clone. Record a separate live functional pilot as the next release-owner check; no retrospective R10 scoring changes or competing deployment.
 scope:
   in:
     - Explicit write_report(text) selection in text-artifacts@1,Server descriptor and Runtime capability construction,with one recorded tool call and fixed report/text-markdown destination in the Worker namespace.
     - Shared document-only recovery eligibility in Go/Python and a shared fixture; ordinary version bases,CAS,ambiguous recovery,authorization,size/cancellation/redaction remain owned by existing code.
     - New immutable trace candidate template/Workflow/instruction paths with write_report only for report authoring; leave existing published versions unchanged.
-    - Real production-process output-contract regression,full touched-package/Runtime/lint/wire checks,and a bounded separate existing-demo/debug pilot with the configured model.
+    - Real production-process output-contract regression,full touched-package/Runtime/lint/wire checks,and a concrete release-owner handoff for the later existing-demo/debug pilot with the configured model.
   out:
     - General destination configuration,new public API fields,automatic report content generation or production-default promotion.
 requirements:
@@ -57,7 +57,7 @@ acceptance_criteria:
   - id: A2
     text: Server/Runtime descriptor and document recovery fixture agree; a real Server+Runtime production-process regression obtains the required report through write_report and ordinary finalization without model-authored structured results.
   - id: A3
-    text: Full touched packages,Runtime,wire,catalog and lint pass; frozen R10 results remain exact; separate functional demo pilot/debug receipts and limitations are recorded,resources settle and branch is pushed.
+    text: Full touched packages,Runtime,wire,catalog and lint pass; frozen R10 results remain exact; real production-process report publication and release-owner pilot instructions/limitations are recorded,resources settle and branch is pushed. The new tool is not claimed deployed or live-quality-proven before the coordinated release.
 tests:
   - command: make test-runtime
     covers: [A1, A2, A3]

@@ -76,6 +76,25 @@ class ControlledProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "intention"):
             r.validate_native_tasks(variants, cases, frozen)
 
+    def test_report_tool_candidate_changes_only_authoring_surface(self):
+        root = r.REPO / "configs/evals/trace-annotations"
+        prior = json.loads((root / "agent-templates/eval_trace_analyst_v3.yaml").read_text())[
+            "spec"
+        ]
+        report = json.loads((root / "agent-templates/eval_trace_analyst_v4.yaml").read_text())[
+            "spec"
+        ]
+        prior.pop("instructions")
+        report.pop("instructions")
+        for selection in prior["toolsets"]:
+            if selection["ref"] == "text-artifacts@1":
+                selection["tools"] = ["write_report"]
+        self.assertEqual(prior, report)
+        text = (root / "instructions/eval-trace-report-v4.md").read_text()
+        self.assertIn("write_report(text)", text)
+        self.assertNotIn("write_text_artifact", text)
+        self.assertNotIn("{", text)
+
     def test_candidate_instruction_does_not_require_adk_state_substitution(self):
         text = (
             r.REPO / "configs/evals/trace-annotations/instructions/eval-trace-evidence-v3.md"

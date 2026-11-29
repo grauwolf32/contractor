@@ -470,6 +470,7 @@
     },
     "text-artifacts@1": {
       "tools": [
+        "write_report",
         "write_text_artifact"
       ],
       "infrastructureChannels": {},

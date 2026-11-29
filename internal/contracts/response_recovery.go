@@ -17,7 +17,7 @@ func (t ResolvedAgentTemplate) ValidateResponseRecovery() error {
 			"search_memory": true, "list_memory_tags": true,
 		},
 		"run-artifacts":  {"read_artifact": true},
-		"text-artifacts": {"write_text_artifact": true},
+		"text-artifacts": {"write_text_artifact": true, "write_report": true},
 		"security-findings": {
 			"list_project_findings": true, "read_project_finding": true,
 			"select_project_findings": true, "read_finding_selection": true,

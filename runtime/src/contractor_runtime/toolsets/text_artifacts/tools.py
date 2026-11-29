@@ -45,7 +45,7 @@ class TextArtifactsToolsetFactory:
     """Construct only the explicitly selected ``text-artifacts@1`` tools."""
 
     ref = "text-artifacts@1"
-    exported_tools = frozenset({"write_text_artifact"})
+    exported_tools = frozenset({"write_text_artifact", "write_report"})
     infrastructure_channels = MappingProxyType({})
 
     def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
@@ -76,6 +76,7 @@ class TextArtifactsToolsetFactory:
         secrets = runtime_secrets(runtime_settings)
         constructors = {
             "write_text_artifact": partial(WriteTextArtifactTool, namespace=namespace),
+            "write_report": partial(WriteReportTool, namespace=namespace),
         }
         return {name: constructors[name](client, metrics, secrets) for name in selected}
 
@@ -168,3 +169,22 @@ class WriteTextArtifactTool(ArtifactTool):
                 }
             )
             return serialized
+
+
+class WriteReportTool(WriteTextArtifactTool):
+    name = "write_report"
+    description = """Create or update the Markdown report in the Worker's fixed namespace.
+
+    The destination binding is always report and the media type is text/markdown.
+    Read an existing report before replacing it; Runtime checks the last read or
+    saved version. A concurrent change requires another read.
+
+    Args:
+        text: Complete Markdown report, limited to 1 MiB after UTF-8 encoding.
+
+    Returns:
+        Saved artifact metadata including its exact revision, mediaType and size.
+    """
+
+    async def __call__(self, text: str) -> dict[str, Any]:
+        return await super().__call__(name="report", text=text, media_type="text/markdown")
