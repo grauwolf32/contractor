@@ -1,0 +1,129 @@
+{
+  "task": "V505-001",
+  "at": "2026-11-29T10:31:49.804214+00:00",
+  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "beforeSHA256": "sha256:f483f001cf8dc2d93a4c3994a24c7181c39719053b8916e07d20a6fa9f4222c9",
+  "afterSHA256": "sha256:99b02ca7eddeec25f0c45a38bca9ed5e91debdd1482c7f360ca3a82afae1cb7f",
+  "sourceIndexSHA256": "sha256:f4d8b5fbe29426c0ead2aa95481b1564dfc910a5b0b59d17a42056f7721f1c50",
+  "sourceHead": "2fab91287ec50a515010fb3adbd3001b04181b22",
+  "sources": [
+    {
+      "source": "docs/research/trace-annotations-evaluation.md",
+      "copy": "evidence/trace-annotations-evaluation.md",
+      "sha256": "a2a45c0932e7f7e6400de4de82f26d00da3d5ef78cff5e9b2ec44bd0786789ce",
+      "bytes": 13505
+    },
+    {
+      "source": "docs/research/write-report-tool-verification.md",
+      "copy": "evidence/write-report-tool-verification.md",
+      "sha256": "979e08c86d8713d59e5000c96a19093a1b290135a401844d4a902d8dfadb714e",
+      "bytes": 3562
+    },
+    {
+      "source": "tasks/evidence/v505-001-results-demo-20261129.json",
+      "copy": "evidence/v505-001-results-demo-20261129.json",
+      "sha256": "d2425985859b971da43d5140e3caadf4bbab0e1763ede3fb7b7087ce27b7f53d",
+      "bytes": 702299
+    },
+    {
+      "source": "tasks/evidence/v505-001-freeze-demo-20261129.json",
+      "copy": "evidence/v505-001-freeze-demo-20261129.json",
+      "sha256": "e0356f828a26a9ee969c52ead7eebcd1a1bcd818ed4273a0a094217761f5aced",
+      "bytes": 32438
+    },
+    {
+      "source": "tasks/evidence/v505-001-finding-context-boundary.json",
+      "copy": "evidence/v505-001-finding-context-boundary.json",
+      "sha256": "b64803f6e3796db135d4ba47e9a72f1f71129db06c47c4a0fcbc55b46e530eeb",
+      "bytes": 1861
+    },
+    {
+      "source": "tasks/evidence/v505-002-report-tool-verification.json",
+      "copy": "evidence/v505-002-report-tool-verification.json",
+      "sha256": "21cce5081a2adb771e3b48460f751f03ec1c1978cf9ed910ddde976d68398e27",
+      "bytes": 2517
+    },
+    {
+      "source": "tasks/evidence/v505-004-native-result-evidence-proof.json",
+      "copy": "evidence/v505-004-native-result-evidence-proof.json",
+      "sha256": "7a1a512e8f5af9194f2f26efa9bc6dcd5c5b771fb73acb35414fa5030700b7c9",
+      "bytes": 18375
+    },
+    {
+      "source": "tasks/evidence/v505-003-native-parameter-proof.json",
+      "copy": "evidence/v505-003-native-parameter-proof.json",
+      "sha256": "9f2dbcc7a7e813bdf517154a09c91aea80d08b1fbca71e0979c9c212813a93d8",
+      "bytes": 2903
+    },
+    {
+      "source": "tasks/evidence/v505-001-history-preservation.json",
+      "copy": "evidence/v505-001-history-preservation.json",
+      "sha256": "f27dc5531bc19d379bd8c3a75a161b95803baa228336702ea2d529bfd21ea114",
+      "bytes": 724
+    }
+  ],
+  "qa": {
+    "passed": true,
+    "widths": [
+      {
+        "width": 1440,
+        "documentWidth": 1440,
+        "sections": 1,
+        "metrics": 11,
+        "anchors": 0,
+        "tableClient": 1046,
+        "tableWidth": 1046
+      },
+      {
+        "width": 760,
+        "documentWidth": 760,
+        "sections": 1,
+        "metrics": 11,
+        "anchors": 0,
+        "tableClient": 680,
+        "tableWidth": 680
+      },
+      {
+        "width": 390,
+        "documentWidth": 390,
+        "sections": 1,
+        "metrics": 11,
+        "anchors": 0,
+        "tableClient": 310,
+        "tableWidth": 310
+      }
+    ],
+    "localLinksVerified": 31,
+    "snapshotDigestsVerified": 25,
+    "externalRequests": 0,
+    "browserErrors": []
+  },
+  "existingReportQA": {
+    "passed": true,
+    "localLinksVerified": 31,
+    "externalRequests": 0,
+    "browserErrors": [],
+    "priorInlineSVGCount": 4
+  },
+  "visuallyInspected": [
+    {
+      "file": "preview-r10-metrics-1440.png",
+      "sha256": "sha256:3bd201983e9270872c2b7d0397b1e1a5e083fb88d0e7780da0ac35f776f03c62"
+    },
+    {
+      "file": "preview-r10-metrics-390.png",
+      "sha256": "sha256:7e624541cd14ac0c870c8d8d4acbe80d2713d960c7e65bbf02f714f3c89f0186"
+    },
+    {
+      "file": "preview-r10-context-390.png",
+      "sha256": "sha256:fe8f572d0bcee00264f6e7770e597ffe72830ffdcea69b5a26b228211f3d54f4"
+    }
+  ],
+  "visualResult": "Desktop and390px tables readable;both arms visible without horizontal overflow;Project-context limitation readable.760px also passes layout checks.",
+  "oldSnapshotsPreserved": true,
+  "knownCredentialValuesAbsentFromNewExports": true,
+  "researchBranchMerged": false,
+  "writeReportDeployed": false,
+  "binaryDeploymentOwner": "User-assigned clone",
+  "noSecondLiveStand": true
+}
