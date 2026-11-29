@@ -93,4 +93,10 @@ progress:
     later publication and executes through Server restart. API gates, UI verify
     and final offline lint passed. Local YAML-presence and stale-selector
     prerequisites are completed as V513-004/005.
-  remaining: The already-running full make test-e2e command must finish successfully before completion; then record exact report/skip summary and drop the owned database.
+  remaining: >-
+    The original full make test-e2e failed its known monolithic 75-minute budget,
+    after 73 completed top-level roots with one stale file-publication fixture
+    failure. Worker compaction itself passed all six variants in the separate
+    reproduction. V513-006/007 own the bounded correction fixture and reuse of
+    existing CI shards. The full repeated gate and owned-database cleanup remain
+    required before completion; the original report is not passing evidence.

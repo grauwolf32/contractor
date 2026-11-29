@@ -1,0 +1,38 @@
+schema_version: "1.0"
+id: V513-006
+title: Account for the bounded result correction in file publication proof
+milestone: dynamic-workflow-publication-2026-11
+epic: quality
+kind: chore
+introduced_by: V507-009
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go]
+goal: Keep the required process gate truthful when a missing source triggers the existing one-turn result correction.
+context:
+  authority: Local gate prerequisite discovered during the user's assigned V513-003 acceptance on 2026-11-30; no new product behavior.
+  finding: >-
+    tests/e2e/file_publication_process_test.go:25 ends its missing-source model
+    script immediately after the first final text, but V507-009 permits one
+    bounded correction turn for the missing required report. The real process
+    gate therefore reports unexpected additional LLM invocation. Preserve the
+    intended failed Run and zero publication assertion while checking the actual
+    correction message and exhausting that one opportunity with a factual reply.
+  siblings: The successful file case already publishes a valid exact result and needs no correction. Other result-feedback fixtures explicitly model correction; no Runtime change is needed.
+scope:
+  in:
+    - Extend the missing-source Gateway script with one validated correction response.
+    - Rerun the real file publication fixture and existing complete process gate.
+  out:
+    - Runtime feedback behavior, call budgets, shipped configuration and ArtifactStore changes.
+acceptance_criteria:
+  - id: A1
+    text: A missing local file returns tool_input_invalid, receives one missing-report correction message, ends failed and publishes zero report revisions without unexpected Gateway invocations.
+  - id: A2
+    text: The successful file still preserves exact bytes/media/receipt, and the real process and lint gates pass.
+tests:
+  - command: go test -tags=e2e -count=1 -timeout=5m ./tests/e2e -run '^TestArtifactFilePublicationAcrossProcesses$'
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
