@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 14 in progress, 42 pending, 1 partial, 13 deferred. 1842 finished: 1822 completed, 20 archived.
+69 open tasks: 13 in progress, 42 pending, 1 partial, 13 deferred. 1843 finished: 1823 completed, 20 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V507-005](v507-005-planner-owned-wait-diagnostics.yml) | operations | defect | P1 | Correlate Planner operations and identify owned child waits |
 | [V507-006](v507-006-join-tls-forwarder-client-retirement.yml) | execution-core | defect | P1 | Close all TLS forwarder clients before joined retirement |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V508-002](v508-002-http-selected-report-fixture.yml) | http-tools | chore | P2 | Match HTTP process fixture report tools to its explicit selection |
 
 ## Pending
 
@@ -175,7 +174,7 @@ tasks in `introduced_by`.
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 16 | 7 | 17 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
-| HTTP and Caido tools (`http-tools`) | 5 | 27 | 38 | 19 | 39 |
+| HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 24 | 18 | 19 | 33 |

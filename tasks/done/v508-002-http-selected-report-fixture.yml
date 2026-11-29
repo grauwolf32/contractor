@@ -6,7 +6,7 @@ epic: http-tools
 kind: chore
 introduced_by: V505-002
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V505-002]
 languages: [go]
 goal: Both HTTP/Caido process scenarios verify the tools their Worker explicitly selects while retaining exact target, proxy, Caido, publication and release assertions.
@@ -31,3 +31,4 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A2]
+implementation_commit: b0fe73712231e040c311a15c2ab7d0cb62add52d
