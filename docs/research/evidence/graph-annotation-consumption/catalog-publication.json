@@ -1,0 +1,95 @@
+{
+  "phase": "ready",
+  "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/streamline-debug-31686ddc4ee9",
+  "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/streamline-debug-31686ddc4ee9/runtime",
+  "schemaChanged": false,
+  "noNewStand": true,
+  "previousCatalogIdentities": 353,
+  "newCatalogIdentities": [
+    "agent-templates/eval_i1_graph@1",
+    "agent-templates/eval_i1_shallow@1",
+    "agent-templates/eval_m1_verifier@1",
+    "instructions/eval-i1-m1-stage-v1.md",
+    "instructions/eval-i1-review-v1.md",
+    "instructions/eval-m1-verify-v1.md",
+    "model-policies/eval-i1-m1@1",
+    "workflows/eval-i1-graph@1",
+    "workflows/eval-i1-shallow@1",
+    "workflows/eval-m1-annotations@1",
+    "workflows/eval-m1-source@1"
+  ],
+  "newFiles": [
+    {
+      "path": "agent-templates/eval_i1_graph.yaml",
+      "sha256": "sha256:5c27600fb88c3a2b0f416fbe34661b3b0bf0f4df41959060a8cb2c059fe21feb"
+    },
+    {
+      "path": "agent-templates/eval_i1_shallow.yaml",
+      "sha256": "sha256:e75d40074aecc444e6bb66e40c10725a2739ebcb60fae1696b61b1aad8f914a3"
+    },
+    {
+      "path": "agent-templates/eval_m1_verifier.yaml",
+      "sha256": "sha256:acdd48819276c280aa4303fd6853f04b10d81848872007b63dd216de7df20c3a"
+    },
+    {
+      "path": "instructions/eval-i1-m1-stage-v1.md",
+      "sha256": "sha256:4a3c6cf9a85df0b67f93876e31725e1b4ce1a30d315de2dbf2868cd8381b4d73"
+    },
+    {
+      "path": "instructions/eval-i1-review-v1.md",
+      "sha256": "sha256:70902e97a1c70e3b784f7d58591907cdc059c18b57e56c6ba4451c17acb29d08"
+    },
+    {
+      "path": "instructions/eval-m1-verify-v1.md",
+      "sha256": "sha256:10fc3044e7c85f00a78338ac53d1e41290fdbdd8f7f052b4f90625da504c1011"
+    },
+    {
+      "path": "model-policies/eval_i1_m1.yaml",
+      "sha256": "sha256:1c671f4bb33c2f62a2fbc161d6c4902d0bc52bf7ac63f5a7eb4db4bdaa1f6cd7"
+    },
+    {
+      "path": "workflows/eval_i1_graph.yaml",
+      "sha256": "sha256:5fda5f19dc8cfe45f0088a34bd3eaa9e39c0dcd5eafdc2556eec54c9ac1288b6"
+    },
+    {
+      "path": "workflows/eval_i1_shallow.yaml",
+      "sha256": "sha256:07156901cf8f5e927843204d86bdf008ce4bc187f945e18a1ed4231153f31091"
+    },
+    {
+      "path": "workflows/eval_m1_annotations.yaml",
+      "sha256": "sha256:bcb1034cd3b6023061f798fb22f91f48b5ade4df269737a1b6de561eefb0214e"
+    },
+    {
+      "path": "workflows/eval_m1_source.yaml",
+      "sha256": "sha256:3c842510351e2612f72c1e06c39c362e2b6b2aab0be8e95ec84899c7b79e577c"
+    }
+  ],
+  "runtimeAfter": [
+    {
+      "instanceId": "runtime-0673cb25-c6f4-44fb-9f70-7a271fdbde01",
+      "state": "idle",
+      "availableSlots": 4,
+      "lastAcceptedHeartbeat": "2026-11-29T21:30:12.913949+03:00"
+    },
+    {
+      "instanceId": "runtime-8366788c-0720-4896-bdc0-75a7acbec2a8",
+      "state": "idle",
+      "availableSlots": 4,
+      "lastAcceptedHeartbeat": "2026-11-29T21:30:13.174151+03:00"
+    },
+    {
+      "instanceId": "runtime-f2f4624b-c42b-42a1-82fa-bf4667db6ad3",
+      "state": "idle",
+      "availableSlots": 4,
+      "lastAcceptedHeartbeat": "2026-11-29T21:30:04.383943+03:00"
+    },
+    {
+      "instanceId": "runtime-f555d413-d55e-4e0c-9b4c-e92f46ea52a2",
+      "state": "idle",
+      "availableSlots": 4,
+      "lastAcceptedHeartbeat": "2026-11-29T21:30:04.38395+03:00"
+    }
+  ],
+  "startedAt": "2026-11-29T18:29:55.736970+00:00",
+  "completedAt": "2026-11-29T18:30:13.456820+00:00"
+}

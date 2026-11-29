@@ -64,7 +64,9 @@ def test_retained_read_edit_tree_and_newline_behavior(
             "lf.txt",
             "tree/child/file.txt",
         ]
-        assert (await reads["grep"]("beta", "", "**/*.txt"))["matches"][0]["path"] == "lf.txt"
+        assert (await reads["grep"]("beta", regex=False, glob="**/*.txt"))["matches"][0][
+            "path"
+        ] == "lf.txt"
 
         await edits["append_file"]("crlf.txt", "four\nfive")
         await edits["insert_line"]("crlf.txt", 2, "inserted")

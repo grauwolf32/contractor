@@ -1,0 +1,14 @@
+{
+  "i1": {
+    "nativeMembers": 24,
+    "exactResultAndAssessmentSelections": true,
+    "completeInputOutputTotalCounters": true,
+    "configuredModelRuntimeSDKAndResourcesStillPinned": true
+  },
+  "m1": {
+    "nativeMembers": 24,
+    "exactResultAndAssessmentSelections": true,
+    "completeInputOutputTotalCounters": true,
+    "configuredModelRuntimeSDKAndResourcesStillPinned": true
+  }
+}

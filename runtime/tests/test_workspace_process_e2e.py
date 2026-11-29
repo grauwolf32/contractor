@@ -50,7 +50,7 @@ def test_external_process_changes_reach_direct_worker_and_observations(tmp_path:
         model = scripted_model(
             [
                 tool_call("read_file", {"path": "source.txt"}, call_id="disk-read"),
-                tool_call("grep", {"pattern": "external"}, call_id="disk-search"),
+                tool_call("grep", {"pattern": "external", "regex": False}, call_id="disk-search"),
                 tool_call(
                     "edit",
                     {"path": "source.txt", "old": "extern", "new": "after"},

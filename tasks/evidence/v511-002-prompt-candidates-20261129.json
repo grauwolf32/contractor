@@ -1,0 +1,80 @@
+{
+  "task": "V511-002",
+  "at": "2026-11-29T19:51:14.638445+00:00",
+  "implementationCommit": "988a759e531ebd72adbbff7b8bbb75a410046094",
+  "mainIntegrated": "8c7b43e093292f56646fcd0dd29b1c57cfd3da4e",
+  "checks": [
+    {
+      "command": "runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'",
+      "exitCode": 0,
+      "tests": 9
+    },
+    {
+      "command": "runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'",
+      "exitCode": 0,
+      "tests": 16
+    },
+    {
+      "command": "contractor server config validate --root ./configs --require-catalog-lock",
+      "exitCode": 0,
+      "defaultCatalogOnly": true
+    },
+    {
+      "command": "make lint",
+      "exitCode": 0,
+      "log": "/tmp/v511-lint-combined.log"
+    }
+  ],
+  "prospectiveCandidateLoader": {
+    "kind": "deterministic offline config loader fixture; no live process, inference, publication or deployment",
+    "files": [
+      "agent-templates/eval_i1_graph.yaml",
+      "agent-templates/eval_i1_shallow.yaml",
+      "agent-templates/eval_m1_verifier.yaml",
+      "instructions/eval-i1-m1-stage-v1.md",
+      "instructions/eval-i1-review-v1.md",
+      "instructions/eval-m1-verify-v1.md",
+      "model-policies/eval_i1_m1.yaml",
+      "workflows/eval_i1_graph.yaml",
+      "workflows/eval_i1_shallow.yaml",
+      "workflows/eval_m1_annotations.yaml",
+      "workflows/eval_m1_source.yaml",
+      "agent-templates/eval_i1_graph_v2.yaml",
+      "agent-templates/eval_i1_shallow_v2.yaml",
+      "agent-templates/eval_m1_verifier_v2.yaml",
+      "instructions/eval-i1-review-v2.md",
+      "instructions/eval-m1-verify-v2.md",
+      "workflows/eval_i1_graph_v2.yaml",
+      "workflows/eval_i1_shallow_v2.yaml",
+      "workflows/eval_m1_annotations_v2.yaml",
+      "workflows/eval_m1_source_v2.yaml"
+    ],
+    "commands": [
+      {
+        "command": "contractor server config lock --root <disposable-validation-fixture>",
+        "exitCode": 0,
+        "output": "{\"time\":\"2026-11-29T22:46:33.902134+03:00\",\"level\":\"INFO\",\"msg\":\"catalog lock updated\",\"root\":\"/private/tmp/v511-config-validation-w0gffdjq/configs\"}\n"
+      },
+      {
+        "command": "contractor server config validate --root <disposable-validation-fixture> --require-catalog-lock",
+        "exitCode": 0,
+        "output": "{\"time\":\"2026-11-29T22:46:34.057581+03:00\",\"level\":\"INFO\",\"msg\":\"configuration valid\",\"root\":\"/private/tmp/v511-config-validation-w0gffdjq/configs\",\"managed_root\":\"/private/tmp/v511-config-validation-w0gffdjq/managed-configs\",\"workflows\":66,\"agent_templates\":59,\"model_policies\":11,\"llm_gateways\":1,\"audit_profiles\":30,\"instructions\":69}\n"
+      }
+    ],
+    "removedOnExit": true
+  },
+  "scope": [
+    "Nine append-only files:two instructions,three AgentTemplates,four Workflows@2; original v1bytes unchanged",
+    "Original source/private truth/producer-library equality checked before mutable API preparation",
+    "Distinct campaign keys and explicit debug selection; unchanged quality file gets separate pin",
+    "No fixture answers in general instructions; graph or annotated hydration remain the sole within-round contrasts"
+  ],
+  "notClaimed": [
+    "Actual live candidate publication/deployment",
+    "Live model quality improvement or independent causal effect versus R1",
+    "Completion of V511-001 full Runtime gate or V511-003 live series"
+  ],
+  "newModelCalls": 0,
+  "newNativeRuns": 0,
+  "originPush": false
+}
