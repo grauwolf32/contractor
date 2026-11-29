@@ -6,7 +6,7 @@ epic: evals
 kind: defect
 introduced_by: V505-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown, json]
 goal: Every trace comparison Run receives the exact frozen neutral target,context and objective before model execution begins.
@@ -35,3 +35,4 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A3]
+implementation_commit: 0797f64ecbc42c2c7474b30c654cd06b25139913
