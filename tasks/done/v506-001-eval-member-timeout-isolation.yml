@@ -1,6 +1,6 @@
 schema_version: '1.0'
 kind: defect
-status: in_progress
+status: completed
 depends_on: []
 id: V506-001
 title: Isolate Eval member reconciliation timeouts from lifecycle progress
@@ -59,3 +59,15 @@ tests:
   covers:
   - A2
   - A3
+implementation_commit: 97cbecb5396df554b19d1c23d165321e06281a20
+verification: 'The real-PostgreSQL regression passes for wall and token budget stops, sibling admission/publication/drain,
+  retained creation intent/key and final recovery. With child isolation disabled through a Go source overlay,
+  both scenarios fail because no sibling terminal result is published. Deadline ordering and parent cancellation
+  are checked without elapsed-time assertions. go test -json -count=1 ./internal/evalservice ./internal/evalstore
+  ./internal/evalcoordinator passed: 278, 181 and 5 passing test/subtest events respectively, no skips.
+  The final evalservice rerun also passed all 278 events. make lint passed, including Go vet/static checks,
+  task/spec/fixture checks, Ruff and all four Runtime import contracts. Logs: /tmp/v506-go.jsonl, /tmp/v506-evalservice-final.jsonl,
+  /tmp/v506-001-red.log, /tmp/v506-lint-final.log. The owned disposable PostgreSQL database was dropped
+  and its cluster stopped and removed; the demo stand was untouched.'
+landing: Implemented on codex/review-server-runtime-defects-20261129; not merged into main. No demo deployment
+  or business-data changes.
