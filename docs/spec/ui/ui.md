@@ -1968,7 +1968,9 @@ supported discovery family, **Retest source discovery**. Source-check result
 retest keeps its exact accepted baseline and requires explicit selection of the
 current source archive. The existing material chooser and inventory query are
 shared with check setup; version selection uses the ordinary exact Artifact
-version pages and cursor controls, including empty continuation pages. Setup
+version pages and cursor controls, including empty continuation pages. A material's
+versions remain accessible when its current media type is not ZIP; only exact
+ZIP versions are selectable as sources. Setup
 shows current/baseline source revisions and unverified deployment correspondence,
 and requires no target or target identity. History labels source and HTTP
 conclusions independently and reuses code/HTTP Artifact previews. Original source

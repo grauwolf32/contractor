@@ -51,7 +51,7 @@ export async function exerciseFindingChecks(
       },
       { apiURL, method, path, body, revision },
     );
-    expect([200, 202, 204]).toContain(response);
+    expect([200, 201, 202, 204]).toContain(response);
   };
   await write(
     "PATCH",
@@ -221,6 +221,17 @@ export async function exerciseFindingChecks(
     "finding-before",
     process.env.CONTRACTOR_UI_E2E_FINDING_SOURCE_BEFORE,
   );
+  // The source ZIP must stay selectable after this binding changes media type.
+  await write(
+    "PUT",
+    `/v1/projects/${projectId}/artifacts/sources/${originalSource.name}`,
+    { note: "The source archive is retained in the previous version." },
+    originalSource.revision,
+  );
+  const latestSource = await read<S["ArtifactMetadata"]>(
+    `/v1/projects/${projectId}/artifacts/sources/${originalSource.name}/metadata`,
+  );
+  expect(latestSource.mediaType).toBe("application/json");
   const fixedSource = await uploadSource(
     "finding-after",
     process.env.CONTRACTOR_UI_E2E_FINDING_SOURCE_AFTER,
@@ -232,22 +243,27 @@ export async function exerciseFindingChecks(
     { httpTarget: null },
     currentProject.revision,
   );
-  const selectSource = async (ref: S["ExactArtifactRef"]) => {
+  const selectSource = async (ref: S["ExactArtifactRef"], current = ref) => {
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "Choose source version", exact: true })
       .click();
     let picker = page.getByRole("dialog", {
-      name: "Choose source archive",
+      name: "Choose source material",
       exact: true,
     });
     await picker
-      .getByRole("searchbox", { name: "Search loaded archives", exact: true })
+      .getByRole("searchbox", { name: "Search loaded materials", exact: true })
       .fill(ref.name);
     const label = `${ref.namespace}/${ref.name}@${ref.revision}`;
-    await picker.getByRole("button", { name: label, exact: true }).click();
     await picker
-      .getByRole("button", { name: "Choose archive", exact: true })
+      .getByRole("button", {
+        name: `${current.namespace}/${current.name}@${current.revision}`,
+        exact: true,
+      })
+      .click();
+    await picker
+      .getByRole("button", { name: "Choose material", exact: true })
       .click();
     picker = page.getByRole("dialog", {
       name: "Choose exact source version",
@@ -265,7 +281,7 @@ export async function exerciseFindingChecks(
     .getByRole("dialog")
     .getByLabel("Assertion to check")
     .fill("The selected code's probe returns a hard-coded private key");
-  await selectSource(originalSource);
+  await selectSource(originalSource, latestSource.artifact);
   const sourceValidation = await launch("Start validation");
   const sourceResult = await openResult(await accepted(sourceValidation));
   await expect(

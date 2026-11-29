@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V497-022
+title: Keep historical ZIP sources selectable after a media type change
+milestone: finding-source-validation-2026-11
+epic: ui
+kind: defect
+introduced_by: V497-005
+priority: P2
+status: in_progress
+depends_on: []
+languages: [typescript, markdown]
+goal: Let the owner select a retained ZIP source version even when the same material's current version uses another media type.
+context:
+  authority: User request 2026-11-29 authorizes both review fixes, compact reuse, progress commits and V503 status reconciliation; do not run tests yet.
+  finding: >-
+    ui/src/routes/issues/finding-source-picker.tsx:45-48 filters the current
+    inventory by application/zip before opening version history. An older ZIP
+    becomes unreachable after a supported media type change of that binding,
+    although ordinary exact-version Server admission still accepts it.
+  specification:
+    - docs/spec/ui/ui.md#UI-R251
+    - docs/spec/ui/journeys.md#UIJ-R122
+    - docs/spec/artifacts/artifact-store.md#ART-R63
+  siblings: Source validation, accepted-result retest and original-discovery retest share FindingSourcePicker. Ordinary Artifact version pages and Server media validation already operate on the selected exact revision; HTTP checks are unaffected.
+  decision: Reuse the existing complete material inventory and cursor-based version picker; filter ZIP at exact-version selection only. Label the first step as material selection. Do not scan histories in advance or add a source-specific API or index.
+  cardinality: Existing four-page automatic inventory budget and manual continuation remain; only the chosen material's version pages are read, including pages with no ZIP matches.
+scope:
+  in:
+    - Source chooser filtering/copy and its specification.
+    - Existing component and real UI-stack source scenarios extended with a newer non-ZIP revision and the retained ZIP selection.
+  out:
+    - New endpoints, persistence changes, relaxed Server media checks or running tests before user authorization.
+acceptance_criteria:
+  - id: A1
+    text: A material with a non-ZIP current version exposes its historical ZIP versions for validation and both source retest paths.
+  - id: A2
+    text: Non-ZIP revisions cannot be selected as sources; empty continuation pages, exact revision selection and lazy version reads remain intact.
+  - id: A3
+    text: Regressions fail on the old filter and pass after repair; full UI, mocked-browser and real UI-stack gates pass.
+tests:
+  - command: make ui-verify ui-browser-mocked test-ui-stack
+    covers: [A1, A2, A3]
+verification:
+  date: "2026-11-29"
+  result: Not run at the user's request; implementation and regressions are pending acceptance.
