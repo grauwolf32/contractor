@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V513-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V513-001]
 languages: [go]
 goal: Publish valid continuation Workflows without changing absent fields to explicit nulls.
@@ -61,3 +61,4 @@ verification:
     - /tmp/v513-004-all-final.log
     - /tmp/v513-004-process-final.log
     - /tmp/v513-004-lint.log
+implementation_commit: 25fb9bf1059cd2fc8e2cdfe69642fb73509e5b5d

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 15 in progress, 43 pending, 1 partial, 13 deferred. 1856 finished: 1836 completed, 20 archived.
+71 open tasks: 14 in progress, 43 pending, 1 partial, 13 deferred. 1857 finished: 1837 completed, 20 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 | [V513-003](v513-003-workflow-publication-release.yml) | workflows | chore | P1 | Verify Workflow publication without Server restart through the real stack |
-| [V513-004](v513-004-preserve-workflow-yaml-presence.yml) | workflows | defect | P1 | Preserve authored field presence when persisting published Workflows |
 | [V513-005](v513-005-select-exact-browser-workflow.yml) | quality | chore | P1 | Select the exact Workflow before asserting the real browser journey |
 
 ## Pending
@@ -180,7 +179,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 26 | 19 | 20 | 35 |
+| Workflow catalog and document workflows (`workflows`) | 8 | 26 | 19 | 20 | 35 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 23 | 81 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 7 | 26 | 61 | 43 | 71 |
