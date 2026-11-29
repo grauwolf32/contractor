@@ -1,0 +1,70 @@
+{
+  "task": "V511-001",
+  "at": "2026-11-29T19:53:54.994575+00:00",
+  "implementationCommit": "d7c145c296bdb7b2cf93cb4a1525b80bebee53e7",
+  "mainIntegrated": "8c7b43e093292f56646fcd0dd29b1c57cfd3da4e",
+  "mainMergeCommit": "5fb6f92b4af68a32c5da84703987bbbe633fe83f",
+  "overlapReview": {
+    "mainChangedFiles": 108,
+    "directCodePathOverlap": [],
+    "generatedTaskBacklogConflict": "Regenerated from both task sets;no task state discarded.",
+    "reusedOwners": [
+      "V507-010 bounded receiver/routes/lifecycle budget",
+      "V507-009 bounded pre-finalizer result feedback"
+    ],
+    "ownProductionFile": "runtime/src/contractor_runtime/toolsets/filesystem/tools.py"
+  },
+  "checks": [
+    {
+      "command": "cd runtime && uv run pytest tests/test_filesystem_toolset.py tests/test_filesystem_observations.py",
+      "exitCode": 0,
+      "passed": 49,
+      "regressionOriginal": "The2direct/overlay declaration tests failed on original code;missing regex was optional.",
+      "log": "/tmp/v511-search-tests.log"
+    },
+    {
+      "command": "make test-runtime",
+      "exitCode": 0,
+      "passed": 6915,
+      "skipped": 140,
+      "compactionCasesVerified": 626,
+      "log": "/tmp/v511-runtime-combined.log",
+      "skipReasons": {
+        "OPS-R1: Linux byte-exact filename/long-path fixture; excluded from macOS acceptance": 2,
+        "run make test-interactsh-protocol for the pinned upstream server": 1,
+        "live LLM Gateway environment is not configured": 4,
+        "OPS-R1: the allocation-scoped Podman backend needs Linux host capabilities (AF_UNIX SOCK_SEQPACKET socket pairs, pidfd_open)": 94,
+        "explicit real-rootless startup capability gate": 2,
+        "explicit real-rootless deployment/workflow gate": 1,
+        "explicit real-rootless command execution gate": 13,
+        "explicit real-rootless owner-process gate": 3,
+        "explicit real Podman release gate": 5,
+        "explicit real gate: make test-podman-supervisor": 11,
+        "real Semgrep executable not installed": 4
+      },
+      "environment": "Go1.26.10 on PATH,pinned ffuf2.3.0,symlink-free short TMPDIR=/private/tmp;heavy I/O not enabled"
+    },
+    {
+      "command": "make lint",
+      "exitCode": 0,
+      "log": "/tmp/v511-lint-combined.log"
+    }
+  ],
+  "retainedInitialFailure": {
+    "log": "/tmp/v511-runtime-full.log",
+    "passed": 6829,
+    "skipped": 140,
+    "failed": 24,
+    "errors": 52,
+    "causes": [
+      "Missing Go executable on initial PATH",
+      "Host ffuf2.1.0-dev is unsupported by pinned2.3.0 conformance",
+      "Default macOS temp path exceeds Unix socket bound",
+      "Five sibling test cases still used old omitted/positional grep mode;fixed before full combined rerun"
+    ],
+    "claim": "Initial attempt failed;only the corrected complete rerun establishes the pass."
+  },
+  "boundaries": "No matcher,scan/cursor/cancellation/observation owner changes;required model-facing mode and returned scalar metadata only. Archive search_source is outside both study callers and retains its separate contract.",
+  "liveStatus": "Not deployed by this lane;no R2native/model calls;neighbor owns demo update.",
+  "originPush": false
+}

@@ -1,0 +1,23 @@
+{
+  "layouts": [
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": []
+    },
+    {
+      "width": 760,
+      "scrollWidth": 760,
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": []
+    }
+  ],
+  "links": 56,
+  "errors": [],
+  "externalRequests": [],
+  "members": 48
+}

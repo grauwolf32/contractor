@@ -485,7 +485,7 @@ def test_real_adk_runtime_projects_workspace_observations_into_worker_result(
                 tool_call("read_file", {"path": "docs/readme.txt"}, call_id="read-1"),
                 tool_call(
                     "grep",
-                    {"pattern": "needle", "path": "", "glob": "**/*.py"},
+                    {"pattern": "needle", "regex": False, "path": "", "glob": "**/*.py"},
                     call_id="grep-1",
                 ),
                 text_result("Workspace inspected"),
