@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "streamline-fix-evidence/v1",
+  "task": "V507-004",
+  "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+  "implementationCommit": "8c9c204afa04feff2078842f23243f48f2c2c7e6",
+  "checks": {
+    "owningGoPostgres": "go test -count=1 ./internal/planner/streamline ./internal/helpers/strictjson:passed; real PostgreSQL enabled",
+    "realProcess": {
+      "exitCode": 0,
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestRoutingAndEscalationProductionBoundaries$"
+      ],
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+      "tests": [
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-empty-usage",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-inconsistent-usage",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-duplicate-envelope",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-duplicate-arguments",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-filtered",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries",
+          "outcome": "pass"
+        }
+      ]
+    },
+    "lint": {
+      "exitCode": 0,
+      "command": [
+        "make",
+        "lint"
+      ],
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b"
+    },
+    "runtime": {
+      "command": "make test-runtime",
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+      "passed": 6907,
+      "skipped": 136,
+      "compactionSelectedPassed": 623,
+      "reportVerifiers": "passed"
+    }
+  },
+  "details": {
+    "finding": "Tool schema accepts error:null; strict typed finish decoder lacked nullable tag",
+    "redRegression": "Shared schema/typed decode, actual PostgreSQL Streamline and Router fail on unchanged code",
+    "liveProof": {
+      "runId": "run_d8e99ffe3f4f18e4372faeb989d96216",
+      "state": "succeeded",
+      "published": true,
+      "released": true,
+      "traceSpans": 19,
+      "model": "configured GLM5.3Flash preserved",
+      "costCoverage": "partial; network recovery overhead retained"
+    },
+    "boundaries": "Only the schema-declared nullable finish field changes. Duplicate/unknown/nonnullable inputs remain strict."
+  },
+  "originPush": false,
+  "historicalOutcomesPreserved": true
+}
