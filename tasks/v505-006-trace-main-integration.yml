@@ -1,0 +1,47 @@
+schema_version: '1.0'
+id: V505-006
+title: Integrate measured trace annotations and fixed report authoring into main
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+introduced_by: V505-001
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go, python, yaml, markdown, json]
+goal: Local main contains the measured trace study and write_report(text), while preserving its independently accepted changes and the exact historical Eval evidence.
+context:
+  authority: User2026-11-29 explicitly requests merging the delivered trace branch into main, then explicitly prohibits sending it to origin for now. Local integration only; demo binary deployment remains with the other lane.
+  boundary: Merge branch6767f1c5aab6cb6061d42533bfb07eec413f1ad4 into local main305608373c1e2f51d94fbc89581d50c8d28929e5 through an isolated integration worktree. Retain both histories and immutably published configurations. Resolve generated API clients through their generators, never manual edits. Record additional conflicts before widening behavior.
+scope:
+  in:
+    - Non-fast-forward integration of the completed trace branch and its previously accepted prerequisite history.
+    - Preserve current main behavior, task delivery metadata, user instructions and historical source selections; regenerate shared indexes and API products where necessary.
+    - Verify merged Runtime, report publication, shared wire/API contracts, native trace collection and configuration; retain exact logs and an integration evidence record.
+    - Advance clean local main only after checks pass, with compare-before-update protection; explicitly record no push and no demo deployment.
+  out:
+    - New model calls, re-scoring historical outcomes, production default changes, demo updates or remote writes.
+acceptance_criteria:
+  - id: A1
+    text: A two-parent merge retains both pinned heads and the delivered trace code/evidence, without losing independently accepted main changes or modifying published identities.
+  - id: A2
+    text: Applicable merged checks pass and generated files match their owners; failures and declared skips are reported as such.
+  - id: A3
+    text: Local main contains the verified integration; primary working files remain clean or byte-preserved and origin is unchanged by this lane.
+tests:
+  - command: make lint
+    covers: [A1, A2]
+  - command: make test-runtime
+    covers: [A2]
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
+    covers: [A2]
+  - command: go test ./internal/config/... ./internal/contracts/...
+    covers: [A2]
+  - command: make verify-public-api
+    covers: [A2]
+  - command: make test-wire-cross-language
+    covers: [A2]
+  - command: make test-taint-annotations-e2e
+    covers: [A2]
+  - command: contractor server config validate --root ./configs
+    covers: [A1, A2]
