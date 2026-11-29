@@ -92,11 +92,12 @@ class TLSForwarder:
         )
         os.chmod(path, 0o600)
 
-    def _own(self, coroutine) -> None:
+    def _own(self, coroutine) -> asyncio.Task:
         task = asyncio.create_task(coroutine, name="grpc-tls-connection")
         self._connections.add(task)
         task.add_done_callback(self._connections.discard)
         task.add_done_callback(consume_task_exception)
+        return task
 
     async def _accept(self, context: ssl.SSLContext, backends: Mapping[str, Path]) -> None:
         loop = asyncio.get_running_loop()
@@ -105,7 +106,10 @@ class TLSForwarder:
             if self._closed or len(self._connections) >= CONNECTION_LIMIT:
                 peer.close()
                 continue
-            self._own(self._incoming(peer, context, backends))
+            task = self._own(self._incoming(peer, context, backends))
+            # Ownership starts at accept, before the coroutine's first step.
+            # A task cancelled before starting cannot execute its finally.
+            task.add_done_callback(lambda _, peer=peer: peer.close())
 
     async def _incoming(
         self, peer: socket.socket, context: ssl.SSLContext, backends: Mapping[str, Path]
@@ -199,6 +203,9 @@ class TLSForwarder:
         await asyncio.gather(*tasks, return_exceptions=True)
         self._connections.difference_update(tasks)
         if self._server is not None:
+            # Joining tasks alone does not close clients whose coroutine never
+            # started, or a writer that could not finish its bounded drain.
+            self._server.abort_clients()
             await self._server.wait_closed()
 
 
@@ -233,6 +240,9 @@ async def _forward(reader, writer, other, remote) -> None:
 
 async def _close_writer(writer: asyncio.StreamWriter) -> None:
     writer.close()
-    with contextlib.suppress(OSError, TimeoutError):
-        async with asyncio.timeout(CLOSE_SECONDS):
-            await writer.wait_closed()
+    try:
+        with contextlib.suppress(OSError, TimeoutError):
+            async with asyncio.timeout(CLOSE_SECONDS):
+                await writer.wait_closed()
+    finally:
+        writer.transport.abort()

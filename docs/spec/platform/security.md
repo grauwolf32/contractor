@@ -211,7 +211,12 @@ TLS probe is not identity verification for another connection.
 The adapter bounds accepted connections before handshake by LIM-CTL-24,
 handshake/close by LIM-CTL-25 and read/write buffers by LIM-CTL-26. Shutdown
 closes admission and cancels/joins all forwarding tasks before removing the
-socket directory. This choice preserves the existing single-CA PKI; reconsider
+socket directory. Accepted resource ownership starts synchronously, including
+peers whose forwarding coroutine has not started. After the bounded graceful
+writer close, remaining owned transports are aborted; outgoing listener clients
+are all terminated before joining actual listener closure. Cancellation cannot
+leave an accepted client holding channel retirement indefinitely. This does not
+abandon forwarding tasks or bypass their joins. This choice preserves the existing single-CA PKI; reconsider
 it only if grpcio offers equivalent actual-peer verification or a separately
 approved PKI design makes its native chain verification prove the role.
 
