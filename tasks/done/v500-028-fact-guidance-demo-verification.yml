@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V501-001, V501-003]
 languages: [python, go, markdown, json, yaml]
 goal: >-
@@ -104,3 +104,7 @@ parallel_execution_decision: >-
   debug delivery. Failed first shard runs are retained as an authoring/catalog
   race and all full shards are repeated on fixed catalog bytes. No functional
   test or task acceptance is waived; V500-025/031 stay in_progress until they pass.
+
+implementation_commit: 7d11f238eaf0ee280416f43f63f3b9066f956874
+completion: >-
+  All8 fresh native Fact members succeeded/released. Four attributed facts match exact assigned source; four empty/processing members produce no target facts. Existing guidance verified; no duplicate implementation. Human-review remains unscored/native inconclusive; separate attributed Codex relevance review. All listed checks and HTML QA passed.
