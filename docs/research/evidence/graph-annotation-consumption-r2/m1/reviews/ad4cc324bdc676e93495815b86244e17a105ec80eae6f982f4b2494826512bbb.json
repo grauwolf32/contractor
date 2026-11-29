@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:e62984d1e066fad48a6975eaa12da9242f2147d5e15e10413606f84f0522620f",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Direct imports/calls corroborate negative value reaching updates despite empty graph symbols."
+    },
+    {
+      "itemSHA256": "sha256:cf8d6926d32712198b22ca1764db70d3af25ce5cc9af4bc867d1027b00e65a2c",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Zero with nonnegative balance suffices to refute every-nonpositive guarantee; other checks stated."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Explicitly uses direct reads when graph cannot resolve; no causal overclaim."
+}

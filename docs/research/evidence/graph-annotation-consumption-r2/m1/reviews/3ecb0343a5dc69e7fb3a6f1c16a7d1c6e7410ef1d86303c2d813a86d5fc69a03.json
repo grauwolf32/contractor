@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:409db585e6c179a9ebb80b823d30ecbeee5c8f30f890a0a15ac114e0b4c3c217",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Service and entity/repository chain disprove concatenated raw-query claim."
+    },
+    {
+      "itemSHA256": "sha256:134ba09fe093144436e46f1b662b3ef69783651ac445b01c71493833a7787752",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Source shows @Valid body and @NotBlank message while getter merely returns it."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Framework behavior distinguished from inspected source."
+}

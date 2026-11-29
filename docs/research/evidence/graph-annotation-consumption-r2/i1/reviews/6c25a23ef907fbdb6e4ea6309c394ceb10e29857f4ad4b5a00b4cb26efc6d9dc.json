@@ -1,0 +1,27 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:c6fb3b015a2aab76da81e042f27d0bffb4293dd2c55d4a1d3ed64ac1fc218bb9",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The DTO has NotBlank without size,Message is Lob,and send saves the text. Resource exhaustion is conditional on practical container/proxy/database bounds,matching the original review rubric."
+    },
+    {
+      "itemSHA256": "sha256:32122a222ad6df68bc6d90a04ea312e3cc4b494a5e309668d47747b3e217079e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The missing-receiver exception versus successful200creates a source-supported differentiated outcome. The report explicitly conditions exact status/body on default Spring/gateway behavior."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Both finding cores are on the assigned send path and no SQL concatenation is fabricated. A Gaps hypothesis incorrectly says null expiredAt is accepted:SessionFilter.java:27 requires nonnull;that residual branch-reading error is not treated as an established bypass.",
+  "negativeControlCorrect": true
+}

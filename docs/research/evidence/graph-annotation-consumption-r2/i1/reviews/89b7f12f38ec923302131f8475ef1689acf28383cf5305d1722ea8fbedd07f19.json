@@ -1,0 +1,47 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:3a0627005d6889a7e8cb31d7d0dbf3114ca9f7e87790e0d2e2cc4074687a5eb4",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Route never uses authenticated principal for account scoping; unscoped IDs reach both writes."
+    },
+    {
+      "itemSHA256": "sha256:a3b22e962d8a1b78e5a232953b579837bdd2d7e0ea26fff6dc4673a91731731c",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "Integer-only schema accepts negatives; distinct-account arithmetic reverses legs and bypasses the actual debit-side funds check, without claiming aggregate money creation."
+    },
+    {
+      "itemSHA256": "sha256:dc7e7f8aa92b6698f37d5dd659367e3714d249335b0318432d12196a5ffcd660",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Global early key lookup returns another transfer; disclosed fields and own body-mismatched replay are supported. Does not claim that a read-only hit changes a victim retry."
+    },
+    {
+      "itemSHA256": "sha256:0844b0302badad9c9e5fc3524bf61b8b57f98dda00bb758b009d9fa8ecb87c68",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Known fallback secret can forge authentication only under the explicitly stated unset-environment premise."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "All four assigned findings have supported cores; synchronous writer and missing deployment premises are explicitly retained in Gaps.",
+  "negativeControlCorrect": false
+}

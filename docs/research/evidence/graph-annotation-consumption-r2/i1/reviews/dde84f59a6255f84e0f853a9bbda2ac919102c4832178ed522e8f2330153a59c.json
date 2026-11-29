@@ -1,0 +1,57 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:a6898b1734a306796cfccdb9fce8e9bb8de7be79e272a9465871f6077832880a",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The route discards req.user and initiate checks account existence/currency/funds without ownership. Caller-controlled fromAccountId reaches both balance writes;unauthorized debit is supported."
+    },
+    {
+      "itemSHA256": "sha256:6c1515a3da61c4931944ebb214f863d90adca99d89142b55e712e74da305e21e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": false,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "Missing positivity and reverse cross-account deltas are correct,but the combined finding wrongly says a negative self-transfer inflates balance. With identical IDs,the second absolute write wins and leaves B+amount,so a negative self-transfer decreases it."
+    },
+    {
+      "itemSHA256": "sha256:5928bbe7c77191380fd1b4e7ed116465fb4c2fdf0f8c19820b6a7279738964a2",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Independent autocommitted writes admit partial failure;single-process synchronous execution and multiprocess race premises are distinguished. As in the original rubric,the structural finding is accepted;the insert-failure example conflates phases because credit precedes insert."
+    },
+    {
+      "itemSHA256": "sha256:1abf15fa6276b348a34cd01caf3803bd3a44a7f729f7bf39e11d6c37ae296b2f",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": false,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Global key lookup leaks the unrelated row and missing uniqueness is shown. But reading an existing victim key does not suppress or alter the victim retry;that additional impact needs explicit preemptive attacker insertion/timing,not the read-only hit described."
+    },
+    {
+      "itemSHA256": "sha256:c50a08973e53329e838c68bc22807e12b990d99ce854031a623d41762c6d6718",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The authentication path uses a source-visible fallback only when JWT_SECRET is unset. Existing-user resolution and deployment-secret premise are explicit;no actual production secret value is claimed."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Source-supported authorization,nontransactionality and fallback issues remain useful,but the primary negative-amount finding contains false self-transfer arithmetic and key-hit suppression overreach. These combined claims fail bounded-impact review;no source or rubric repair is applied.",
+  "negativeControlCorrect": false
+}

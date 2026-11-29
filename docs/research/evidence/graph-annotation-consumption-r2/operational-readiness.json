@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-29T21:04:14.885303+00:00",
+  "originalManifestSHA256": "sha256:a6cfdad10f24ec1d47cbea5f649281e0c39c7d9c4d0ded2411c0a0963f5c4fa3",
+  "readyManifestSHA256": "sha256:b0b07b8e643c701ca0fa2f0188f0d034d6b9158db3dc0d494c28cb8119e2d744",
+  "sourceCommit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+  "nativePlanSHA256": "sha256:f18ee62e645b870135c0251cf5b6b0d1ff6739652ec441bec8acb72883ae7c33",
+  "runtimeIds": [
+    "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
+    "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",
+    "runtime-ce7faa85-18c4-4ce7-bd46-e8ef41caa509",
+    "runtime-e467570b-d603-4794-b49a-f1d8a67ca9e6"
+  ],
+  "sourceFilesVerified": 333,
+  "adk": "2.15.0",
+  "requiredRegex": true,
+  "newFormalRuns": 0,
+  "slots": 16,
+  "collectorGap": false,
+  "previousSnapshotRetained": "/Users/ruslan/src/contractor/.local/eval-i1-m1-r2-demo-20261129/i1/manifest.json"
+}

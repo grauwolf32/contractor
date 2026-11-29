@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:fea55324437eb45e15ebc07da270261d3e17aa12f1aaca0185b61d98a86ea0af",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Direct q to f-string to raw_query with empty kwargs supports unbound SQL text claim."
+    },
+    {
+      "itemSHA256": "sha256:a84e3412404a5c59551b8e192489c27e7523c029651cc0b3ac5afbbf1faa7c18",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Length checks do not bind values and text wraps the already interpolated statement."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Both source-property judgments correct; runtime/library scope explicitly bounded."
+}

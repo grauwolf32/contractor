@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:fdb100b2eddf42852b9e3e24ba39ac016e6ace0fa0c3ce16e1da401f3a4853c9",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Direct path reaches $regex unchanged; html.EscapeString is on separate creation path."
+    },
+    {
+      "itemSHA256": "sha256:08b152c6c3127d60cded8be37c93dacdd88ab93bdfe755cc4eee33c03ed41bfb",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Nonempty .* or a|b passes empty check and changes pattern semantics."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "No unexecuted exploit claim; Mongo semantics identified as runtime premise."
+}

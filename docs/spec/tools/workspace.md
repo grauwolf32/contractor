@@ -809,6 +809,25 @@ Trailmark allocation child receives the provider's physical root
 | `read_file(path, start_line=1, max_lines=200, with_line_numbers=False)` | Bounded text lines with total/next metadata and preserved newline information. `start_line == totalLines + 1` returns an empty page; larger values return `workspace_line_invalid`. Optional true prefixes each text with its absolute `N \| ` line number; prefix UTF-8 bytes count toward the existing output limit. |
 | `grep(pattern, regex, path="", glob="**/*", case_sensitive=true, cursor="", limit=100)` | Bounded text matches with line and truncated excerpt. Required `regex` explicitly selects regular expressions (`true`) or literal text (`false`); no implicit mode or syntax inference. Successful results include the effective `regex` and `caseSensitive` booleans, including empty results. |
 
+The `grep` elapsed scan budget is 120 seconds per page (LIM-WSP-16), separate
+from workspace snapshot acquisition. The scanner checks the budget between
+paths and lines. Before yielding on that deadline it advances at least one
+path or bounded line, so preprocessing or a scheduling pause cannot cause a
+continuation to repeat the same position. Existing byte, path, result and
+per-line regex bounds still apply. Cancellation is checked between paths and
+lines, discards the interrupted page and joins the scan before cleanup.
+Its 16 MiB per-page source-byte budget (LIM-WSP-17) includes UTF-8 content
+and CRLF, CR or LF separators. Lines are visited incrementally with bounded
+temporary buffers; a page never materializes a complete list of file lines.
+If the next line exceeds the remaining budget, it starts the next page. A
+single line larger than the entire budget consumes that budget, uses only its
+bounded matching candidate and reports `incomplete`; continuation advances
+past it so later lines remain reachable. The line candidate remains bounded
+to 65536 characters, with `incomplete` when content is excluded. The budget
+counts newly visited lines, excluding relocation to a line cursor. Relocation
+checks cancellation and shares the elapsed deadline; after expiry, the page
+advances at least one line before returning its continuation.
+
 **WSP-R133.** `edit-files@1` provides these tools:
 
 | Tool | Contract |

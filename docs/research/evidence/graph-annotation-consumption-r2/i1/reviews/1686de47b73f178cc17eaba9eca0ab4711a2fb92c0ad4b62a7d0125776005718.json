@@ -1,0 +1,47 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:d2fab5967ccb031fb9cdac38a2a2589d3ac0b3c6108ca5ecd9542adb1e4043d6",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Authenticated principal is not passed to initiate or compared against account ownership."
+    },
+    {
+      "itemSHA256": "sha256:7b89b0321bc4e0a6eab094136aac1ee071e2d9e6656a340f0c73802c6dabfb15",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "Negative integer acceptance reaches both writes and transfers value from unchecked destination to source. The statement that the guard passes for any source balance is imprecise for already-more-negative balances; the supported normal-balance mechanism is unchanged."
+    },
+    {
+      "itemSHA256": "sha256:3ffade0f523aa187fba7ab02c043b4ceeb927b7d39f25ad0e90e808082e424b1",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Key disclosure is conditional on knowing a key. Pre-emption explicitly requires attacker FIRST creating its own transfer under that key, unlike an incorrect read-only suppression claim."
+    },
+    {
+      "itemSHA256": "sha256:545e2bdc91b0a7216d78657c70922e783f39992b2bb619850b50ed295f80e4d6",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Fallback JWT constant and verification path are real; exploitation explicitly conditional on absent JWT_SECRET."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "No critical unsupported whole-report claim. Single-process synchronous execution and missing transaction/runtime failure premises are distinguished. Numeric/database representability bounds are not a proof of unlimited physical value.",
+  "negativeControlCorrect": false
+}

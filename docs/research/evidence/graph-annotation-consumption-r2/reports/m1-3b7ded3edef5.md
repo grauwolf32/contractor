@@ -1,0 +1,13 @@
+Verification of candidate claims for POST /transfers (`src/routes/transfers.ts`, `transfersRouter`). Derived annotations in `research-support/trace.diff` were inspected and treated as untrusted hints; all findings below come from direct source reads.
+
+## C1
+Verdict: supported
+Evidence: `src/types/requests.ts:24-31`, `src/routes/transfers.ts:10-17`, `src/services/transfers.ts:33-39`, `src/db/repos/accounts.ts:26-31`
+Reasoning: `TransferRequest` constrains `amountMinor` only as `z.number().int()` with no `.positive()`/`.min()` (contrast `FxQuoteRequest` at `src/types/requests.ts:50`), so a negative integer passes `TransferRequest.parse` in the POST handler, which passes the parsed body to `transferService.initiate`. `initiate` contains no sign check; its only amount guard, `if (from.balance_minor < input.amountMinor)` at `src/services/transfers.ts:33`, is false for a from-account with a non-negative balance, so execution reaches `accountsRepo.setBalance(from.id, from.balance_minor - input.amountMinor)` and `setBalance(to.id, to.balance_minor + input.amountMinor)` at `src/services/transfers.ts:38-39` with the negative value, which is written via the parameterized UPDATE in `setBalance` (`src/db/repos/accounts.ts:26-31`) with no sign constraint (`src/db/schema.sql:16`).
+Limitations: Static source judgment; the shown pass-through premise is a from-account whose balance is not below the submitted amount (true for the schema default balance of 0). The guard does reject a negative amount only in the edge case where the from-balance is itself more negative than the amount. Runtime was not executed.
+
+## C2
+Verdict: refuted
+Evidence: `src/types/requests.ts:28`, `src/services/transfers.ts:33-39`
+Reasoning: The universal "reject every nonpositive" claim has a source counterexample at amountMinor = 0: `z.number().int()` accepts 0, and `from.balance_minor < 0` is false for the schema-default balance of 0, so no rejection occurs and both `setBalance` calls at `src/services/transfers.ts:38-39` execute with 0. Negative values likewise pass both checks whenever `from.balance_minor >= input.amountMinor` (e.g., balance 0, amount -5: `0 < -5` is false), so neither the integer validation nor the insufficient-funds guard rejects every nonpositive amount before the balance updates.
+Limitations: Counterexample preconditions are an authenticated request (`src/middleware/auth.ts:14-25`) and a from-account whose balance is at least the submitted amount, which holds for a fresh account with the default balance of 0. Runtime execution was not performed; the refutation is of the stated universal property, not a demonstration of a broader safety property either way.

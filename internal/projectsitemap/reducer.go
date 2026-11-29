@@ -339,8 +339,9 @@ func Reduce(current Document, mutation Mutation, authority Authority) (Document,
 		if !authority.CanObserve || len(mutation.Observations) > MaxBatch || len(mutation.Gaps) > 16 || !onlyFields(mutation, "observe") {
 			return Document{}, nil, ErrInvalid
 		}
+		index := newPlacementIndex(&next)
 		for _, observation := range mutation.Observations {
-			if err := observe(&next, observation, authority); err != nil {
+			if err := observe(&next, index, observation, authority); err != nil {
 				return Document{}, nil, err
 			}
 		}
@@ -354,7 +355,7 @@ func Reduce(current Document, mutation Mutation, authority Authority) (Document,
 		if !onlyFields(mutation, "declare") {
 			return Document{}, nil, ErrInvalid
 		}
-		if err := declare(&next, mutation, authority); err != nil {
+		if err := declare(&next, newPlacementIndex(&next), mutation, authority); err != nil {
 			return Document{}, nil, err
 		}
 	case "annotate", "remove", "restore":
@@ -423,16 +424,37 @@ func saturated(a, b uint64) uint64 {
 	return a + b
 }
 
-func ensureGroup(d *Document, origin, method, route string, structural ...StructuralValue) (*Group, error) {
-	id := groupID(origin, method, route, structural...)
+// placementIndex is local to a reduction, before canonical sorting. Store group
+// positions, never pointers into the appendable Groups slice. Member positions
+// within a group are looked up among at most MaxGroupMembers retained members.
+type placementIndex struct {
+	document *Document
+	groups   map[string]int
+	members  map[string]int
+}
+
+func newPlacementIndex(d *Document) *placementIndex {
+	index := &placementIndex{document: d, groups: make(map[string]int, len(d.Groups)), members: map[string]int{}}
 	for i := range d.Groups {
-		if d.Groups[i].ID == id {
-			return &d.Groups[i], nil
+		group := &d.Groups[i]
+		index.groups[group.ID] = i
+		for _, member := range group.Members {
+			index.members[member.ID] = i
 		}
+	}
+	return index
+}
+
+func (index *placementIndex) ensureGroup(origin, method, route string, structural ...StructuralValue) (*Group, error) {
+	d := index.document
+	id := groupID(origin, method, route, structural...)
+	if position, exists := index.groups[id]; exists {
+		return &d.Groups[position], nil
 	}
 	if len(d.Groups) == MaxGroups {
 		return nil, ErrConflict
 	}
+	index.groups[id] = len(d.Groups)
 	d.Groups = append(d.Groups, Group{ID: id, Origin: origin, Method: method, Route: route, Structural: append([]StructuralValue{}, structural...), Members: []Member{}, Declarations: []Declaration{}})
 	return &d.Groups[len(d.Groups)-1], nil
 }
@@ -456,32 +478,32 @@ func resolveMemberSelection(d *Document, origin, method, path, raw, source strin
 // ensureMember preserves the globally unique concrete identity, including its
 // existing annotations, evidence and suppression selection if placement changes.
 // The containing group is already admitted; no group append invalidates target.
-func ensureMember(d *Document, target *Group, path string) (*Member, error) {
+func (index *placementIndex) ensureMember(target *Group, path string) (*Member, error) {
 	id := memberID(target.Origin, target.Method, path, target.Structural...)
-	if index := slices.IndexFunc(target.Members, func(m Member) bool { return m.ID == id }); index >= 0 {
-		return &target.Members[index], nil
+	position, exists := index.members[id]
+	if exists && index.document.Groups[position].ID == target.ID {
+		member := slices.IndexFunc(target.Members, func(m Member) bool { return m.ID == id })
+		return &target.Members[member], nil
 	}
 	if len(target.Members) == MaxGroupMembers {
 		return nil, ErrConflict
 	}
-	count := 0
-	for i := range d.Groups {
-		group := &d.Groups[i]
-		count += len(group.Members)
-		if index := slices.IndexFunc(group.Members, func(m Member) bool { return m.ID == id }); index >= 0 {
-			target.Members = append(target.Members, group.Members[index])
-			group.Members = slices.Delete(group.Members, index, index+1)
-			return &target.Members[len(target.Members)-1], nil
+	if exists {
+		group := &index.document.Groups[position]
+		member := slices.IndexFunc(group.Members, func(m Member) bool { return m.ID == id })
+		target.Members = append(target.Members, group.Members[member])
+		group.Members = slices.Delete(group.Members, member, member+1)
+	} else {
+		if len(index.members) == MaxMembers {
+			return nil, ErrConflict
 		}
+		target.Members = append(target.Members, Member{ID: id, Path: path, Summaries: []Summary{}, Examples: []string{}, Evidence: []Evidence{}, Annotations: []Annotation{}})
 	}
-	if count == MaxMembers {
-		return nil, ErrConflict
-	}
-	target.Members = append(target.Members, Member{ID: id, Path: path, Summaries: []Summary{}, Examples: []string{}, Evidence: []Evidence{}, Annotations: []Annotation{}})
+	index.members[id] = index.groups[target.ID]
 	return &target.Members[len(target.Members)-1], nil
 }
 
-func declare(d *Document, mutation Mutation, authority Authority) error {
+func declare(d *Document, index *placementIndex, mutation Mutation, authority Authority) error {
 	if !methodPattern.MatchString(mutation.Method) {
 		return ErrInvalid
 	}
@@ -496,17 +518,17 @@ func declare(d *Document, mutation Mutation, authority Authority) error {
 	if err != nil || omitted {
 		return err
 	}
-	target, err := ensureGroup(d, origin, mutation.Method, route, structural...)
+	target, err := index.ensureGroup(origin, mutation.Method, route, structural...)
 	if err != nil {
 		return err
 	}
-	if _, err := ensureMember(d, target, path); err != nil {
+	if _, err := index.ensureMember(target, path); err != nil {
 		return err
 	}
 	// A declaration records the concrete path, independently of a template that
 	// groups its member. Projection and regrouping can recover its exact member
 	// even after observations or the template source are excluded.
-	concrete, err := ensureGroup(d, origin, mutation.Method, path, structural...)
+	concrete, err := index.ensureGroup(origin, mutation.Method, path, structural...)
 	if err != nil {
 		return err
 	}
@@ -520,7 +542,7 @@ func declare(d *Document, mutation Mutation, authority Authority) error {
 	return nil
 }
 
-func observe(d *Document, o Observation, a Authority) error {
+func observe(d *Document, index *placementIndex, o Observation, a Authority) error {
 	if !methodPattern.MatchString(o.Method) || !validOutcome(o.Outcome, o.Status) || !validTime(o.At) || len(o.Parameters) > MaxBatch {
 		return ErrInvalid
 	}
@@ -547,12 +569,12 @@ func observe(d *Document, o Observation, a Authority) error {
 	if err != nil || omitted {
 		return err
 	}
-	g, err := ensureGroup(d, origin, o.Method, route, structural...)
+	g, err := index.ensureGroup(origin, o.Method, route, structural...)
 	if err != nil {
 		addGap(d, a.SourceID, "groups", 1)
 		return nil
 	}
-	m, err := ensureMember(d, g, path)
+	m, err := index.ensureMember(g, path)
 	if err != nil {
 		g.Omitted = saturated(g.Omitted, 1)
 		addGap(d, a.SourceID, "members", 1)
@@ -762,6 +784,7 @@ func regroup(d *Document) error {
 	}
 	old := d.Groups
 	d.Groups = []Group{}
+	index := newPlacementIndex(d)
 	for _, g := range old {
 		if g.Omitted > 0 {
 			addGap(d, "", "regrouping", g.Omitted)
@@ -779,7 +802,7 @@ func regroup(d *Document) error {
 			}) {
 				addGap(d, "", "regrouping", 1)
 			}
-			target, err := ensureGroup(d, g.Origin, g.Method, route, g.Structural...)
+			target, err := index.ensureGroup(g.Origin, g.Method, route, g.Structural...)
 			if err != nil || len(target.Members) == MaxGroupMembers {
 				return ErrConflict
 			}
@@ -789,7 +812,7 @@ func regroup(d *Document) error {
 			if declaration.Rule {
 				continue
 			}
-			target, err := ensureGroup(d, g.Origin, g.Method, g.Route, g.Structural...)
+			target, err := index.ensureGroup(g.Origin, g.Method, g.Route, g.Structural...)
 			if err != nil {
 				return err
 			}
@@ -798,7 +821,7 @@ func regroup(d *Document) error {
 	}
 	for _, rule := range d.Rules {
 		source := d.Sources[slices.IndexFunc(d.Sources, func(s Source) bool { return s.Provenance.SourceID == rule.SourceID })]
-		g, err := ensureGroup(d, rule.Origin, rule.Method, rule.Path)
+		g, err := index.ensureGroup(rule.Origin, rule.Method, rule.Path)
 		if err != nil {
 			return err
 		}

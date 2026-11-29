@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:68d7c14077c761f2e5fdb72dd2a28440b087221365ec2054fced27363dc3d02e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Correctly states generic @sink db.query is not assertion of raw construction; actual JPA save refutes claim."
+    },
+    {
+      "itemSHA256": "sha256:c1eeffcbb79f721dacc5a9d6693ee9642af033fb37f76c028b7a60f49b6fdfa0",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "@Valid, @NotBlank and unvalidated plain getter agree with exact source."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Explicitly avoids R1 generic-sink misinterpretation. JPA-generated SQL remains external framework behavior."
+}
