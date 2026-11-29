@@ -238,7 +238,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "hypothesis-workflow-r10",
+                "datasetId": "hypothesis-workflow-r11",
                 "name": "Hypothesis harness fresh cases",
                 "source": source,
                 "privateChecks": [],
@@ -386,7 +386,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             },
         }
         create = {
-            "name": "Hypothesis harness R10 control versus candidate",
+            "name": "Hypothesis harness R11 control versus candidate",
             "controlMode": "external",
             "registration": registration,
         }

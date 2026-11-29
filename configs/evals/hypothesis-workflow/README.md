@@ -1,6 +1,6 @@
 # Ordinary hypothesis Workflow follow-up
 
-Opt-in R10 comparison on two new static application/material cases. Both arms
+Opt-in R11 comparison on two new static application/material cases. Both arms
 use the configured model with the existing bounded eval-hypothesis-materials
 policy, Stage3600s, no retry/repair/summary, caller cap4 and concurrency8.
 Control composes ordinary audit-hypothesis-generation@1 instructions/template;
@@ -14,7 +14,7 @@ hypothesis-research-documents@1 is a source-free, generation-only caller over a
 single material or native material set; its declared limits belong to that
 Program, not to the general Worker instructions. Existing profiles stay pinned.
 
-R10's caller cap and empty-work objective are study conditions, not ordinary
+R11's caller cap and empty-work objective are study conditions, not ordinary
 Workflow restrictions. The real-process hypothesis scenario exercises @2 with
 selected prior results/Findings, native material sets, nonempty allowed work and
 empty completion. Old R6-R9 inputs, labels and frozen identities are unchanged.
