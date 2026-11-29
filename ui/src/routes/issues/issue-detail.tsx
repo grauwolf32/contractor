@@ -268,6 +268,14 @@ function IssueDetailContent({
                 />
               ) : tab === "summary" ? (
                 <IssueOverview
+                  onOpenHistory={() => {
+                    setTab("history");
+                    header.current
+                      ?.querySelector<HTMLButtonElement>(
+                        '[role="tab"][id$="-tab-history"]',
+                      )
+                      ?.focus();
+                  }}
                   finding={value}
                   supporting={
                     <TechnicalDetails>

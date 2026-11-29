@@ -1,0 +1,68 @@
+schema_version: "1.0"
+id: V497-023
+title: Read verification results across the Finding and artifact views
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V497-003, V497-005, V497-006]
+languages: [typescript]
+goal: >-
+  Reviewers can inspect the recorded finding conclusion, the conditions behind
+  it and its exact source from Issues, Inbox, Audit results and artifact previews.
+demonstration: >-
+  Open a Finding, follow the verification panel to its history, and inspect its
+  saved direct assessment. Open a result revision in the material reader and
+  inspect the archive and baseline on a narrow screen.
+context:
+  authority: >-
+    On 2026-11-30 the user requested a review and UI coverage of features added
+    to main including Finding validation and retest.
+  specification:
+    - docs/spec/ui/ui.md#UI-R249
+    - docs/spec/ui/ui.md#UI-R251
+    - docs/spec/configuration/workflows.md#WFL-R98
+scope:
+  in:
+    - Read-only Finding and artifact results, scoped Audit presentation, Workflow overview and Studio validation of the published timeout field.
+  out:
+    - New public operations, execution profiles and Workflow publication (V513-002).
+requirements:
+  - id: R1
+    text: Distinguish method, exact source, historic assessment, and execution state across views.
+  - id: R2
+    text: Use the shared result schema and timed Workflow fixtures; preserve exact Source access.
+failure_outcomes:
+  - operation: Read a saved result or source history record
+    permanent: Preserve source access and identify invalid content; never infer a verdict.
+    retryable: Existing query retry controls and artifact transport apply.
+    cancelled: Discard stale reads on selection change.
+    timeout: Existing API request timeout applies.
+cardinality:
+  - collection: Common result document
+    maximum: 64 items and the encoded byte limit from the common Audit contract.
+    bound: Render item detail on disclosure in multi-item records.
+lifecycle:
+  - entity: Immutable result
+    retention: Use the owning Project or Run revision; human review and execution state stay independent.
+acceptance_criteria:
+  - id: A1
+    given: A Finding with independent sources or no recorded history
+    when: The reviewer opens History from its summary
+    then: The selected Finding and keyboard focus remain in context. An empty final page and a saved direct assessment are distinct.
+  - id: A2
+    given: An HTTP result, source retest or Audit result batch
+    when: The reviewer changes revisions or opens one item
+    then: The view shows the current method and verdict with rationale, conditions and references; original JSON remains available.
+  - id: A3
+    given: A Workflow version with an explicit or omitted per-attempt timeout
+    when: The user views its overview or checks an edited Studio document
+    then: The overview reflects the exact version and Studio applies the published schema range.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm exec playwright test project-finding-sources.spec.ts code-evidence-preview.spec.ts
+    covers: [A1, A2]
