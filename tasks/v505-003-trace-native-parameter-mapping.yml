@@ -1,0 +1,37 @@
+schema_version: '1.0'
+id: V505-003
+title: Preserve exact case target and context in native trace submissions
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+introduced_by: V505-001
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown, json]
+goal: Every trace comparison Run receives the exact frozen neutral target,context and objective before model execution begins.
+context:
+  authority: Agent correction2026-11-29 to the user-authorized trace study; strict collector caught wrong native parameters after the first8 admissions. Preserve those24 expected outcomes and costs as an invalid harness attempt; no quality claims or replacement scores under its identity.
+  specification: docs/spec/evals/managed-evals.md#EVM-R132
+  severity: high
+  finding: tests/eval/trace_annotations/prepare.py:327-333 overrides case target/context with unsupported literal $task.parameters.* strings. EVM-R132 substitutes only $task.objective; correct native case parameters are already inherited. Eligibility and equality of both arms do not prove intended task identity.
+  siblings: Portable SDK parameter_mapping paths are correct and stay unchanged. Native registration retains only the supported objective override and inherits exact case target/context. Collector already rejects actual task drift; preparation and a zero-model paused-queue Run prove intended parameters before later dispatch.
+scope:
+  in:
+    - New immutable protocol/project/dataset/plan identities, unchanged comparison Skill/instructions/scorer/rubric and explicit retained failed-attempt evidence.
+    - Validate the narrow native parameter contract and frozen visible case tasks before preparation; regression rejects nested task placeholders or target/context overrides.
+    - Public native create/association while existing demo queue is CAS-paused and idle; exact Run parameters/source verified before resuming first formal member and concurrency8 series.
+  out:
+    - General nested templating support in Managed Evals, backend changes or reinterpretation of invalid prior members as quality samples.
+acceptance_criteria:
+  - id: A1
+    text: Native variants inherit case target/context, use only supported objective substitution and match each exact frozen visible case; offline regression fails the previous overrides.
+  - id: A2
+    text: Real demo native association exposes exact task/source before the first formal Run is admitted to model execution; queue ownership is restored with CAS and no unrelated work is interrupted.
+  - id: A3
+    text: Invalid attempt retains all24 expected members,8submitted/16unsubmitted, terminal/released resources and known/unknown costs. New series/scorer/config pins remain exact; offline/lint checks pass and correction is pushed.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A3]
