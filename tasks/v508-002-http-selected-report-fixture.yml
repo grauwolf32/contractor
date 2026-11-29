@@ -1,0 +1,33 @@
+schema_version: '1.0'
+id: V508-002
+title: Match HTTP process fixture report tools to its explicit selection
+milestone: http-caido-tools-hardening
+epic: http-tools
+kind: chore
+introduced_by: V505-002
+priority: P2
+status: in_progress
+depends_on: [V505-002]
+languages: [go]
+goal: Both HTTP/Caido process scenarios verify the tools their Worker explicitly selects while retaining exact target, proxy, Caido, publication and release assertions.
+context:
+  authority: Necessary test-only prerequisite discovered during the user-requested V508-001 Workflow verification on2026-11-29. No new Workflow capability or tool selection is requested.
+  specification: docs/spec/tools/toolsets.md
+  finding: tests/e2e/http_caido_gateway_test.go:34 expects the entire text-artifacts descriptor although http_explorer@1 selects only write_text_artifact. V505-002 added write_report to that descriptor, causing both real HTTP process roots to reject the first request before any target interaction.
+  siblings: The sitemap collection scenario reuses the same HTTP gateway stage and fails identically. The Caido stage already lists write_text_artifact explicitly. Repository search finds no other gatewayToolsetTools(text-artifacts@1) use in tests/e2e.
+  evidence: The frozen419f aggregate records72 passed roots,two exact tool-declaration failures,and a global75minute timeout with the final ADK subcase only3seconds old;do not claim an ADK hang or overwrite that failed aggregate.
+scope:
+  in: [Explicitly expect the one selected report writer in the shared HTTP stage and rerun both real process roots plus the complete untagged e2e package and lint.]
+  out: [Production tools,shipped manifests,instructions,models,live inference,demo changes and a new global process timeout.]
+acceptance_criteria:
+  - id: A1
+    text: Both ordinary HTTP/Caido and sitemap-collecting real process scenarios pass with the explicit writer expectation;all preexisting target/proxy/Caido/evidence/release checks remain intact.
+  - id: A2
+    text: Exact tool exposure remains enforced;the fixture does not expose write_report or broaden production selections to satisfy its assertion. Complete untagged e2e tests and lint pass.
+tests:
+  - command: go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^(TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses|TestProjectSitemapHTTPCollectionAcrossProductionProcesses)$'
+    covers: [A1, A2]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A2]
+  - command: make lint
+    covers: [A2]
