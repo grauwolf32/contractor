@@ -5,8 +5,8 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P2
-status: pending
-depends_on: [V500-024, V500-025, V500-026]
+status: in_progress
+depends_on: [V500-024, V500-026]
 languages: [yaml, markdown, python, go]
 goal: >-
   An ordinary Audit can select a new hypothesis Workflow with concise grounded
@@ -99,7 +99,7 @@ acceptance_criteria:
     when: "The report and HTML are updated."
     then: "Limits of the small sample and rater independence are explicit; permissive native pass is not general quality proof, old outcomes stay exact and default promotion remains separate."
 tests:
-  - command: make test-e2e
+  - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestAuditHypothesisContinuationAcrossProductionProcesses$'"
     covers: [A1, A2]
   - command: "runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_harness -p 'test_harness_*.py'"
     covers: [A3, A4]
@@ -112,3 +112,20 @@ verification_requirements:
   - "Record fresh application/material selection, reviewer provenance and actual semantic-case coverage. Existing permissive scoring is insufficient alone; add attributed item review without rewriting a historical scorer."
   - "Validate actual selected immutable operator configs and Skill snapshots; verify debug delivery before the series, retain full failure denominator and report unavailable counters as unavailable."
   - "Use the existing demo for live checks, preserve business data, and verify release readiness; no deployment or model change occurs merely by creating this pending task."
+execution_order_review: >-
+  User2026-11-29 assigns the batch in one pass. Config/fixture preparation is
+  independent of accepting the broad process gate: V500-025 already passes
+  full Runtime (6854; combined6855), real cursor processes and wire/API checks.
+  Remove it as an authoring dependency, retaining it as a mandatory live
+  precondition. Its original monolithic process failure is not hidden; all
+  existing CI shards must pass before demo model dispatch. No acceptance or
+  functional coverage is removed by this ordering change.
+live_preconditions:
+  - "V500-025 completed with full process-shard coverage and V500-031 cleanup correction verified."
+  - "Existing demo upgraded to the verified combined source; configured model unchanged, debug delivery verified, concurrency frozen at8."
+verification_scope_review: >-
+  All process families run once through the V500-025/031 CI shards on the
+  combined Runtime/Server. This task changes only additive ordinary catalog
+  instructions/Skill selection; rerun the complete affected hypothesis process
+  root after its new ordinary-version scenario, plus catalog/offline/lint checks.
+  Do not claim a later full monolithic make test-e2e pass from this focused run.

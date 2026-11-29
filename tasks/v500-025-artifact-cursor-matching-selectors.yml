@@ -99,7 +99,17 @@ acceptance_criteria:
 tests:
   - command: make test-runtime
     covers: [A1, A2, A3, A4]
-  - command: make test-e2e
+  - command: make test-release-process-e2e-a
+    covers: [A1, A2, A3]
+  - command: make test-release-process-e2e-b
+    covers: [A1, A2, A3]
+  - command: make test-release-process-e2e-c
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A4]
+verification_plan_adjustment: >-
+  The original full make test-e2e is retained as failed:72roots passed, one
+  test-database cleanup exceeded10seconds and the final summarizer root met
+  the75minute aggregate limit. Reuse all three existing CI shards and the
+  same root set/validators with independent databases; no functional coverage
+  or failure case is removed. V500-031 owns the cleanup budget correction.

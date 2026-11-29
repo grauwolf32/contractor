@@ -5,8 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: pending
-depends_on: [V501-001, V501-003, V500-025]
+status: in_progress
+depends_on: [V501-001, V501-003]
 languages: [python, go, markdown, json]
 goal: >-
   Establish whether the existing deployed fact tool actually exposes the
@@ -70,7 +70,7 @@ tests:
     covers: [A1, A2]
   - command: "go test -count=1 ./tests/eval/project_facts"
     covers: [A3, A4]
-  - command: make test-e2e
+  - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^(TestProjectFactsAcrossProcesses|TestFactExtractionAcrossProcesses|TestFactExtractionAuditEvalAcrossProcesses)$'"
     covers: [A2]
   - command: make lint
     covers: [A1, A2, A3, A4]
@@ -78,3 +78,19 @@ verification_requirements:
   - "Use one owned disposable database for deterministic process verification and drop it after its owners stop; live research uses only the demo."
   - "Record the exact commands, delivery pins, source receipts and skipped coverage. Offline tests and successful trace export alone do not establish model behavior."
   - "No production implementation changes are assigned by this chore. If a real gap is found, record evidence and shape a separate defect before changing its owner."
+execution_order_review: >-
+  User2026-11-29 assigns the batch in one pass. Config/fixture preparation is
+  independent of accepting the broad process gate: V500-025 already passes
+  full Runtime (6854; combined6855), real cursor processes and wire/API checks.
+  Remove it as an authoring dependency, retaining it as a mandatory live
+  precondition. Its original monolithic process failure is not hidden; all
+  existing CI shards must pass before demo model dispatch. No acceptance or
+  functional coverage is removed by this ordering change.
+live_preconditions:
+  - "V500-025 completed with full process-shard coverage and V500-031 cleanup correction verified."
+  - "Existing demo upgraded to the verified combined source; configured model unchanged, debug delivery verified, concurrency frozen at8."
+verification_scope_review: >-
+  This chore adds no production behavior. Reuse the full combined process
+  family verification from V500-025/031; execute all three existing Fact process
+  roots and the complete affected Runtime source/facade suites, rather than
+  repeating unrelated process families after adding only fresh study inputs.

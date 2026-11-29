@@ -6,7 +6,7 @@ epic: execution-core
 kind: chore
 priority: P1
 status: in_progress
-depends_on: [V497-005]
+depends_on: [V497-005, V500-030]
 languages: [go, python, yaml, markdown]
 goal: >-
   The four assigned follow-up tasks can be delivered on a combined current main

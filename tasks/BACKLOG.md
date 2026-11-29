@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1825 finished: 1806 completed, 19 archived.
+69 open tasks: 14 in progress, 41 pending, 1 partial, 13 deferred. 1825 finished: 1806 completed, 19 archived.
 
 ## In progress
 
@@ -21,6 +21,8 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V500-025](v500-025-artifact-cursor-matching-selectors.yml) | projects-artifacts | feature | P1 | Accept matching artifact selectors alongside an exact read cursor |
+| [V500-027](v500-027-ordinary-grounded-hypothesis-workflow.yml) | workflows | feature | P2 | Offer a grounded hypothesis Workflow that preserves ordinary Audit capabilities |
+| [V500-028](v500-028-fact-guidance-demo-verification.yml) | evals | chore | P2 | Verify delivered Fact source guidance on the existing demo |
 | [V500-029](v500-029-integrate-eval-runtime-main.yml) | execution-core | chore | P1 | Reconcile the evaluated Runtime and current main before demo delivery |
 | [V500-031](v500-031-process-gate-cleanup-budget.yml) | execution-core | chore | P1 | Give owned process-database cleanup a bounded settlement budget |
 
@@ -66,7 +68,6 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V425-043](v425-043-resolve-historical-run-model-policy-snapshots.yml) | defect | P2 | — | Resolve historical Run snapshots after Workflow-owned model selection |
-| [V500-027](v500-027-ordinary-grounded-hypothesis-workflow.yml) | feature | P2 | V500-025 | Offer a grounded hypothesis Workflow that preserves ordinary Audit capabilities |
 
 ### Audits (`audits`)
 
@@ -88,7 +89,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
-| [V500-028](v500-028-fact-guidance-demo-verification.yml) | chore | P2 | V500-025 | Verify delivered Fact source guidance on the existing demo |
 
 ### Podman sandbox (`sandbox`)
 
