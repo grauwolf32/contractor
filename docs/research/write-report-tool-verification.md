@@ -44,7 +44,12 @@ the new Server,append only those three new identities,and verify all four
 existing Runtime owners advertise write_report. Keep the configured model and
 source/Skill pins. Verify debug delivery with a separately accounted short
 source/report probe,then run the eight-member functional pilot:all four R10
-source targets,two repeats each,max concurrency8. Save all outputs,errors,
+source targets,two repeats each,max concurrency8. Use a task-owned ordinary
+Project with kind=project for this functional pilot: the R10 Workflow Eval
+Project has kind=evaluation and Finding intake rejects it. A caller that
+includes fact/finding must have the corresponding execution context; changing
+a model parameter cannot grant that authority. The revised private pilot-plan-v2
+records this prerequisite without altering the earlier undispatched plan. Save all outputs,errors,
 traces,usage/cost and release evidence. A success requires the three required
 exports and the exact report binding;this is a functional delivery check,not
 an independent annotation-quality comparison. No default is promoted here.
