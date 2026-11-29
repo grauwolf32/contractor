@@ -114,3 +114,5 @@ execution_start_20261129: V507-007/008/009/010/011/012completed; localmain8c7b43
 execution_queue_20261129: Shared demo refreshed by another authorized lane to676a42db2; calibration controls active, followed by queued I1/M1. Preserve those owners and finish/release
   before registering this formal40. Current consumer checks dynamic demo/current manifest and refuses changed release; no old643 pin may be represented as the current40 source. No further
   model-based pilot allowance.
+
+consumer_checkpoint_20261129: Consumer4f1b7f346 and main merge74dbb84cd retain durable native owner requests; full33Python tests and post-main Go+lint passed. Offline actual-source authoring ready with40expected/0provider writes/0modelcalls. Runtime source,lock,binary,config and ADK2.15.0 on current676a release attested; queue awaits calibration→I1/M1→this40. No competing deployment or origin push.

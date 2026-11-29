@@ -34,7 +34,7 @@
         ],
         "exitCode": 0,
         "log": "formal-consumer-go.log",
-        "sha256": "sha256:a550bba5da3f8cb6bc70fbee1f5e4c52086328dabee0e32ad59974b780bb8535"
+        "sha256": "sha256:8a3ae0e1841685e2b16d13437d2101e834802977a8bd229991dfc75fa16b5d02"
       },
       {
         "command": [
@@ -43,7 +43,7 @@
         ],
         "exitCode": 0,
         "log": "formal-consumer-lint.log",
-        "sha256": "sha256:c8b0b80bc990cc64348cf6fd432470c821e8e7ec7376e2f8b4a32dc8aab4fb66"
+        "sha256": "sha256:785f686a2d36861c8b7daa09b6a6e7385e2dccb3d51b82d6a369821ef03e4df0"
       }
     ]
   },
@@ -77,5 +77,16 @@
     "new actual deployment must be pinned and production-path diff reviewed before registration",
     "debug capacity proof is background-delivery, not arbitrary backlog guarantee"
   ],
-  "originPush": false
+  "originPush": false,
+  "lastVerifiedAt": "2026-11-29T20:40:03.719636+00:00",
+  "integratedMain": "ed33a209c",
+  "mergeCommit": "74dbb84cd",
+  "offlineAuthoring": {
+    "expected": 40,
+    "sourceLockSha256": "sha256:993adddde802d516b16df3063085015b704af5df877e08098492169944440b09",
+    "executable": false,
+    "providerWrites": 0,
+    "modelCalls": 0
+  },
+  "runtimeAttestation": "tasks/evidence/v507-002-pre-formal-runtime-20261129.json"
 }
