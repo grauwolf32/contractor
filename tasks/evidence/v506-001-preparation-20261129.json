@@ -1,7 +1,7 @@
 {
   "schemaVersion": "planner-worker-preparation-evidence/v1",
-  "task": "V503-001",
-  "liveTask": "V503-002 pending",
+  "task": "V506-001",
+  "liveTask": "V506-002 pending",
   "preparedFrom": "829be5ed0526441806c0afae8bef7af244688535",
   "userAuthority": "2026-11-29: prepare two ordinary compositions; run after current Evals on existing demo/debug; retain quality and full cost",
   "protocol": {

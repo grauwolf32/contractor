@@ -1,6 +1,6 @@
 # Streamline + terminal summary versus Passthrough + Worker compaction
 
-Preparation task: V503-001. Live execution task: V503-002 (pending).
+Preparation task: V506-001. Live execution task: V506-002 (in_progress).
 User authority: 2026-11-29. No live execution is part of preparation.
 
 ## Question and the two actual paths
@@ -177,5 +177,5 @@ current experiment is still running is not permission to start.
    after release and record final commit/push/merge status.
 
 The execution consumer and actual native registration/freeze belong to pending
-V503-002 after the prerequisite campaign; preparation does not start a watcher,
+V506-002 after the prerequisite campaign; preparation does not start a watcher,
 automation, publish a campaign or consume model tokens.

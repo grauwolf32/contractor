@@ -1,7 +1,7 @@
 {
   "schemaVersion": "planner-worker-preparation-lock/v1",
   "files": {
-    "README.md": "sha256:31ec5b05156208197993f265d8ce23ca7cd14e53f694d4b606bc94cabead494c",
+    "README.md": "sha256:1256d1f8a5c79db22058ce44bf5bd3cdb5f2fe2feac3e4cdaf822ac79d8bc36b",
     "catalog/agent-templates/planner-worker-eval-passthrough-compaction.yaml": "sha256:c3f4824e55b0264a46cb3fb3a257d2d6f5defa012d5555e588f181344e638a69",
     "catalog/agent-templates/planner-worker-eval-streamline-summary.yaml": "sha256:ff7d472397caf227055556b764282f76f4dd73758ac98cc70b2b58c170ba6c06",
     "catalog/instructions/planner-worker-eval-planner-v1.md": "sha256:50753c810ca6aa9a16cf0378db1ece5d87da0a30c56e3ac46cf99ff95b7c6727",
@@ -22,7 +22,7 @@
     "seeds/negative-memory.json": "sha256:02eea6ec659a2b4a33d4c0d033e1453d42ac6213e0db0af8c3a021637c696f02",
     "seeds/source-review.json": "sha256:d8a9b96f4468557c9dc447eb77551041f90542cb8b6954f2f54f37f9dd1f5807",
     "test_preparation.py": "sha256:de7dd65764bc2626a857b85e73b22932e9284c4a4fde3f16deeacc7abdac1741",
-    "../context_compaction/harness.py": "sha256:97b281b9fe3bf6eaa1747644ce706c15b95895c1deaf482215aac97daea62b80",
+    "../context_compaction/harness.py": "sha256:830ba6247b15dba062d1c9c93622e31aa4fd556361e733e8faaeb053628d4f45",
     "../context_compaction/openapivalidator/main.go": "sha256:9f8d5b388ee2977556c656a37a95a6d94bae74c5980e59caba2f52f52538fdf2",
     "../../../go.mod": "sha256:32be81f0d8250abbc61fe4662675ace2e7e42606904fc4620ddb318b485b1770",
     "../../../go.sum": "sha256:20c28beba85c5b8cbabb1edc6d901a91e52fa9662fb8712b19a189378e21b8d1"
@@ -50,5 +50,12 @@
     }
   },
   "expected": 40,
-  "state": "unpublished_preparation"
+  "state": "unpublished_preparation",
+  "integrationRefresh": {
+    "reason": "Currentmainbyteclosure andnoncollidingtaskIDs; unpublishedcatalog/cases unchanged",
+    "changedFiles": [
+      "README.md",
+      "../context_compaction/harness.py"
+    ]
+  }
 }

@@ -1,12 +1,12 @@
 schema_version: '1.0'
-id: V503-002
+id: V506-002
 title: Evaluate Streamline summaries versus Passthrough compaction after current research
 milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: pending
-depends_on: [V503-001, V500-021]
+status: in_progress
+depends_on: [V506-001, V500-021]
 languages: [python, json, yaml, markdown]
 goal: Measure which ordinary composition more reliably publishes a correct result and its full observed cost on a fixed40-member denominator.
 context:
@@ -63,3 +63,11 @@ tests:
     covers: [A1, A3, A4]
   - command: Follow tests/eval/planner_worker_comparison/README.md development, freeze, execution and retention procedure on existing demo
     covers: [A1, A2, A3, A4, A5]
+
+current_authority: >-
+  User2026-11-29 explicitlydelegatedexecutionaftercurrentevals, then requested
+  startingqueuedEvalswhileanalysiscontinues. R11fresh16andFacts8arefinished
+  andreleased; R11iscurrent/scored, Factsintentionallyhuman-unscored. Noorigin
+  push perlatestdirectinstruction; commitfreezelocally. IncomingV503-001/002
+  collidedwithexistingcompletedmain tasks, so thisunpublishedpreparation/live
+  pairisremappedtoV506-001/002; seed/protocol/configidentitiesunchanged.
