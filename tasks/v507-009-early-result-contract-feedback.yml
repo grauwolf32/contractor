@@ -15,8 +15,8 @@ languages:
 - python
 - json
 - markdown
-goal: A model can correct a deterministic result-contract mistake in the same Worker session before completion, preserving exact artifact authority and all existing execution bounds.
-demonstration: With real Server, Runtime and PostgreSQL and a deterministic Gateway, a full Passthrough Worker writes a correct required report and a wrong-format optional ledger, receives one precise pre-finalizer reminder, saves only the corrected ledger revision, then publishes the original report without a new Stage or repeated source analysis.
+goal: A model can correct a deterministic result-contract mistake in the same Worker session at a terminal report-publication Stage, preserving exact artifact authority and all existing execution bounds.
+demonstration: With real Server, Runtime and PostgreSQL and a deterministic Gateway, a terminal full Passthrough Worker writes a correct required report and a wrong-format optional ledger, receives one precise pre-finalizer reminder, saves only the corrected ledger revision, then publishes the original report without a new Stage or repeated source analysis.
 context:
   authority: User2026-11-29 asks why result validation happens after Worker completion, whether the model can correct it, requests Astra's help, and explicitly selects implementing early feedback BEFORE running the updated forty-member comparison. This supersedes the earlier repair-off condition for future study configuration and pins; all existing outcomes stay exact. Keep the configured models, existing demo/debug and concurrency8; no origin push.
   specification:
@@ -27,7 +27,7 @@ context:
   - docs/spec/platform/observability.md
   review: tasks/evidence/v507-007-result-feedback-review-20261129.json
   decision: Reuse WRK-R62/R173 ContinueCompletion before the sole ordinary finalizer. Implement one fixed repair opportunity for eligible ordinary full-Stage Passthrough completion through a Server-owned metadata-only preflight; prefer existing private allocation-authorized mechanisms and no new public configuration knob without a concrete caller need. Generic artifact writes keep their persistence meaning and may save intermediate versions. A new optional model-invoked validation tool is simpler but cannot ensure feedback before the model exits; a fresh Stage repeats paid work and loses the live session. This is an implementation proposal within the user's chosen early feedback direction, not authority to weaken acceptance or expose private from. AfterAstrareview, restrict ONLYthecorrectionturntoalready-grantedread/publishartifactoperationsandownedcontexthistory. InitialWorkflowmaystillhaveactiveHTTP/scanner/browsertools. Declarethisnarrowcapabilityinexistingtoolpreparationowners; donotinfereffectsfromtoolnamesorbuildageneraltoolpolicyframework.
-    Themodelmustseeandbeadmittedonlytothissubsetduringrepair; nonewtools/grantsareadded. Thiskeepscorrectionfocusedonthealready-producedresult.
+    Themodelmustseeandbeadmittedonlytothissubsetduringrepair; nonewtools/grantsareadded. Thiskeepscorrectionfocusedonthealready-producedresult. Firstproductdeliverableisaterminalartifact-publicationStage(on.succeeded.succeed,notagotoedge). BothcomparisonWorkflowsareeligible. Do notchangetheexistingmodeledPlannercontinuation/redispatchpolicy; improveitssafediagnosticsonly. ThisMVPdoesnotclaimcoverageofarbitraryintermediateStagesorexternalartifactconsumers.
   assignment: Astra implements this feature in an isolated delegated worktree; root owns integration, demo deployment and the campaign. No concurrent demo mutation by the delegate.
 scope:
   in:
@@ -40,6 +40,7 @@ scope:
   out:
   - Live model calls or demo deployment by delegate, a new store/lease/receipt framework, speculative plugins, automatic Stage restart or model/default-selection changes.
   - Applying full-Stage required-output checks to partial Streamline/Router subtasks, terminal summaries, Audit/tool-only completion or Runtime workspace exports produced after the ADK loop.
+  - Automatic repair for intermediate/nonterminal Stage graphs; current terminal report-publication behavior is the first end-to-end deliverable. Existing modeled Planner continuation authority remains unchanged.
 requirements:
 - id: R1
   text: Server retains rule ownership and authorization. Preflight reads bounded metadata of exact admitted refs and never mutates bindings, selects a Stage outcome or acknowledges publication; final Planner/Scheduler exact checks remain mandatory.
