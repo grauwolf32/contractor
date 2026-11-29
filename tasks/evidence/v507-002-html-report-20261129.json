@@ -1,0 +1,42 @@
+{
+  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "htmlSHA256": "sha256:bf537ef3bbdc4dd3b9647bf71d6400445a060b95e7565e4f628ce3a886130226",
+  "sourceIndexSHA256": "sha256:0d6e2da379666b11fadd49ac4c79191b5eebaeaeae0b4730e90264eba4d94abf",
+  "priorSnapshotsPreserved": true,
+  "renderQA": {
+    "status": "passed",
+    "viewports": [
+      {
+        "width": 1440,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 51
+      },
+      {
+        "width": 760,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 51
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 51
+      }
+    ],
+    "screenshots": [
+      "r12-1440.png",
+      "r12-760.png",
+      "r12-390.png"
+    ]
+  },
+  "visualInspection": "Desktop1440 and phone390 readable; table remains inside its horizontal scroll container",
+  "state": "Development gate unproven; both2released, main40notregistered/submitted; no A/B conclusion"
+}

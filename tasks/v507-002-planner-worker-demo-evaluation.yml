@@ -5,8 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
-depends_on: [V507-001, V500-021]
+status: pending
+depends_on: [V507-001, V500-021, V507-003]
 languages: [python, json, yaml, markdown]
 goal: Measure which ordinary composition more reliably publishes a correct result and its full observed cost on a fixed40-member denominator.
 context:
@@ -83,3 +83,19 @@ actual_gate_integration: >-
   generation task and attempt through public owners, require released Audit,
   and follow page.nextCursor with bounded cycle detection. Regression tests
   cover these actual public shapes. No new execution owner or model call.
+
+development_gate_result: >-
+  Initial two Runs executed with debug on existing demo and are released.
+  Passthrough output passes but checkpoint occurs after writes, with no later
+  tool. Streamline operator-cancelled; safe snapshot shows pending finalize
+  join, followed by preserved exit70. Initiating waiting owner unproven.
+  Same Runtime restored, four idle owners/16slots, zero allocations. Main40
+  has no native registration or submissions; no A/B verdict or zero-cost
+  inference claim. See V507-003 and exact development evidence/report.
+partial_implementation_commits:
+  - 6e4c522755d66e1cb40e005850724577f3760148
+verification: >-
+  Eleven offline regressions, full Go catalog package and make lint pass.
+  First lint failure was missing corepack in runner PATH and is retained.
+  Actual GET-only gate confirms prior60 current/scored/released; new-model
+  debug proof remains incomplete and therefore blocks main dispatch.

@@ -1,6 +1,6 @@
 # Streamline + terminal summary versus Passthrough + Worker compaction
 
-Preparation task: V507-001. Live execution task: V507-002 (in_progress).
+Preparation task: V507-001. Live execution task: V507-002 (pending V507-003 after first development pair).
 User authority: 2026-11-29. No live execution is part of preparation.
 
 ## Question and the two actual paths
@@ -165,7 +165,8 @@ current experiment is still running is not permission to start.
    members. This local package contains no fake native IDs or executable plan.
    Supply exact uploaded Project refs, publication/version digests, current
    normalizer/scorer, release/source/lock/model/Gateway/debug/runtime pins and
-   capacity. Retain/push the safe actual freeze before first held-out dispatch.
+   capacity. Commit the safe actual freeze locally before first held-out dispatch. The
+   latest direct user instruction forbids an origin push.
 6. Run the existing bounded external consumer pattern: at most8active members,
    native submit/receipt reconciliation, wait terminal+released+native usage,
    fetch exact output/diagnostics, score, ingest Result/Assessment, explicitly
@@ -179,3 +180,16 @@ current experiment is still running is not permission to start.
 The execution consumer and actual native registration/freeze belong to pending
 V507-002 after the prerequisite campaign; preparation does not start a watcher,
 automation, publish a campaign or consume model tokens.
+
+## First actual development gate
+
+The initial two development Runs are retained and released. Passthrough
+publishes a domain-correct output but compacts after artifact writes, with no
+later useful tool. Streamline was operator-cancelled without an observed
+completed plan step; cleanup records a pending finalize join and preserved
+exit70. The initiating waiting owner is unproven. All four Runtime owners
+were restored idle on the same source. No main40registration or dispatch.
+See [development analysis](../../../docs/research/planner-worker-development-20261129.md)
+and [prerequisite V507-003](../../../tasks/v507-003-demonstrate-planner-worker-continuation.yml).
+Original development intent/lock and native request keys remain exact; this
+source package is still unfrozen for main execution. Do not relax the gate.
