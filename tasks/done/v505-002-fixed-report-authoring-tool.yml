@@ -5,7 +5,7 @@ milestone: runtime-owned-tool-versions-2026-11
 epic: projects-artifacts
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, go, yaml, markdown, json]
 goal: A tracing Worker publishes its required report by supplying only text, without choosing or mistyping its binding or MIME type.
@@ -69,3 +69,4 @@ tests:
     covers: [A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 0cc0d3f2accc78f93fc877282c403182fc43e00b
