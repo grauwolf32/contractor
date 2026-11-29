@@ -5,7 +5,11 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
+<<<<<<< HEAD
 68 open tasks: 13 in progress, 41 pending, 1 partial, 13 deferred. 1832 finished: 1813 completed, 19 archived.
+=======
+69 open tasks: 12 in progress, 44 pending, 13 deferred. 1795 finished: 1776 completed, 19 archived.
+>>>>>>> 9a7ed184add9846019bad3fc4179e8ac6e82b9c2
 
 ## In progress
 
@@ -88,6 +92,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
+| [V503-002](v503-002-planner-worker-demo-evaluation.yml) | chore | P2 | V500-021 | Evaluate Streamline summaries versus Passthrough compaction after current research |
 
 ### Podman sandbox (`sandbox`)
 
@@ -175,11 +180,19 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
+<<<<<<< HEAD
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 24 | 18 | 18 | 32 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 5 | 26 | 57 | 36 | 65 |
+=======
+| Findings tools and collections (`findings`) | 3 | 27 | 18 | 15 | 31 |
+| Workflow catalog and document workflows (`workflows`) | 6 | 23 | 18 | 17 | 30 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 80 |
+| Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
+| Evaluations (`evals`) | 5 | 26 | 54 | 31 | 60 |
+>>>>>>> 9a7ed184add9846019bad3fc4179e8ac6e82b9c2
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 89 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 59 | 17 | 36 |
