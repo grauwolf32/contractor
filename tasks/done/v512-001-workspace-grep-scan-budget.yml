@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-007
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 39bf371e3bb7b12bfd627d2aa50fab6b81776d47
 depends_on: []
 languages: [python, markdown]
 goal: Workspace grep can inspect dense source files without spending its entire page budget before reaching the first line.
@@ -72,5 +73,7 @@ tests:
 verification:
   regression_before: All eight injected-clock cases failed on the original scanner, covering both modes and both managed reader variants.
   runtime: Final filesystem, observation and real local-direct suites passed all 94 tests, including repeated cancellation while a scan thread holds its current line.
+  lint: make lint passed on the final implementation with the installed Go 1.26.10 and Node 24.20.0 toolchains on PATH; all four Runtime import contracts passed.
   review_probe: The original dense 16 MiB file returned file 0/line 0 with no matches; the 120-second scanner found the last-line match and completed in about 4.2 seconds locally. This measurement is not a wall-clock acceptance assertion.
   remaining_review: Newline bytes are still omitted from the pre-existing scannedBytes accounting and split_lines still materializes all lines. These are separate review findings, not fixed or accepted as harmless by this timeout change.
+landing: Committed locally on the existing codex/plan-workflow-publication branch. No main merge, origin push, demo deployment or live eval was performed; parallel Workflow publication edits remain outside these commits.
