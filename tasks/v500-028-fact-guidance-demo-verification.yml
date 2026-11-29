@@ -7,7 +7,7 @@ kind: chore
 priority: P2
 status: in_progress
 depends_on: [V501-001, V501-003]
-languages: [python, go, markdown, json]
+languages: [python, go, markdown, json, yaml]
 goal: >-
   Establish whether the existing deployed fact tool actually exposes the
   implemented memory_name/sources guidance and produces exactly attributed
@@ -66,6 +66,8 @@ acceptance_criteria:
   - id: A4
     text: "Repository and HTML records distinguish already implemented V501-001 behavior from new observations, preserve prior results, and identify any newly demonstrated defect separately without silently expanding this task."
 tests:
+  - command: "runtime/.venv/bin/python -m unittest discover -s tests/eval/fact_guidance -p 'test_*.py'"
+    covers: [A3, A4]
   - command: "cd runtime && uv run pytest -W error tests/test_memory_fact_sources.py tests/test_finding_facades.py tests/test_project_facts.py tests/test_security_findings_toolset.py tests/test_finding_tool_contracts.py"
     covers: [A1, A2]
   - command: "go test -count=1 ./tests/eval/project_facts"
