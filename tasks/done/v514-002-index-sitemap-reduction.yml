@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: chore
 introduced_by: V410-001
 priority: P3
-status: in_progress
+status: completed
+implementation_commit: 65ac370b9846d8d4753fc3d8314d4711c2da7f0c
 depends_on: []
 languages: [go, markdown]
 goal: Source regrouping and observation batches avoid repeated full-map identity searches while retaining exact sitemap semantics.
@@ -62,3 +63,9 @@ tests:
     covers: [A1, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  postgres: Full projectsitemap package passed 100 tests/subtests with the owned PostgreSQL 17 database contractor_v514_review on loopback port 55414. No database tests skipped; only TestPostgresSitemapSingleRunExceedsRemovedPublicationCaps skipped under the explicit heavy-I/O policy. The database was dropped, the owned cluster stopped and its data directory removed after tests.
+  regression: New coverage exercises group-array growth, repeated member movement after slice deletion, per-group capacity, all 10000 groups and 50000 members, and real ArtifactStore publication/regroup with 10000 members, retained annotations/declarations/suppression and original receipt replay. Existing structural, source-conflict, metadata and lifecycle tests passed.
+  benchmark: The same valid 1000/5000/10000-group fixtures, three iterations per case, measured 3.54/45.13/164.82 ms before versus 3.23/16.01/31.55 ms after on this machine. The 10000-group case improved about 5.2 times. Temporary index allocations add about 0.9 MB there; no timing assertion is used.
+  lint: make lint passed, including Go vet/staticcheck, ownership/architecture guards and all four Runtime import contracts. Task/backlog and spec checks passed after completion metadata updates.
+landing: Committed on codex/grep-sitemap-isolated in /Users/ruslan/src/contractor-v514. Main merge, origin push and demo deployment were not requested or performed.
