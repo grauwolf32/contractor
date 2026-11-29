@@ -6,7 +6,7 @@ epic: agent-skills
 kind: defect
 introduced_by: V500-024
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V500-024]
 languages: [markdown, yaml, python]
 goal: >-
@@ -17,7 +17,7 @@ context:
   authority: >-
     User decision 2026-11-29 requests tasks for planned improvements 1-3,
     including semantic prompt/Skill corrections grounded in the recorded
-    evaluations. Task preparation does not execute the new candidate.
+    evaluations. User2026-11-29 subsequently assigns implementation of all four tasks in one pass.
   specification:
     - docs/spec/tools/skills.md
     - docs/spec/configuration/catalog.md#CAT-R74
