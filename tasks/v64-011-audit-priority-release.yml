@@ -10,7 +10,6 @@ depends_on:
 - V64-009
 - V64-010
 - V64-034
-- V411-015
 - V425-017
 - V64-023
 languages:
@@ -25,6 +24,10 @@ demonstration: One deterministic real Server/Runtime/PostgreSQL/browser matrix e
   hypotheses, generates a hypothesis from prior results, checks fixed/generated assertions and preserves
   all evidence through replay/pause/purge.
 context:
+  demo_dependency_2026_11_28: >-
+    User accepts V411-015 as a working partial demo with intermittent premature
+    completion. Its remaining work no longer gates this task; other prerequisites
+    and this task's own acceptance remain required.
   authority: 'User direction on 2026-11-05: the base gate requires proposal 0054 and completed V64-033/034,
     including in-Run Finding selection as grounds, initial generation without prior Tasks,
     bounded material sets and no self-trigger. Historical V64-013 passing tests are insufficient.

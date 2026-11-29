@@ -3,7 +3,7 @@ import unittest
 from check_tasks import Policy, Record, render_backlog, validate, validate_templates
 
 POLICY = Policy(
-    statuses=frozenset({"pending", "in_progress", "deferred", "completed", "archived"}),
+    statuses=frozenset({"pending", "in_progress", "partial", "deferred", "completed", "archived"}),
     priorities=frozenset({"P0", "P1", "P2", "P3"}),
     exit_tasks={},
     epics=frozenset({"core"}),
@@ -41,6 +41,7 @@ class ValidateTasksTest(unittest.TestCase):
             Record("done/v1-002-done.yml", task("V1-002", "completed", depends_on=["V1-001"])),
             Record("done/v1-003-archived.yml", task("V1-003", "archived")),
             Record("v1-004-deferred.yml", task("V1-004", "deferred")),
+            Record("v1-005-partial.yml", task("V1-005", "partial")),
         ]
         self.assertEqual(validate(records, POLICY), [])
 
@@ -49,8 +50,10 @@ class ValidateTasksTest(unittest.TestCase):
         self.assertEqual(errors, ["v1-001-x.yml: completed task belongs in tasks/done/"])
 
     def test_open_task_inside_done_fails(self):
-        errors = validate([Record("done/v1-001-x.yml", task("V1-001", "in_progress"))], POLICY)
-        self.assertEqual(errors, ["done/v1-001-x.yml: in_progress task belongs in tasks/, not tasks/done/"])
+        for status in ("in_progress", "partial"):
+            with self.subTest(status=status):
+                errors = validate([Record("done/v1-001-x.yml", task("V1-001", status))], POLICY)
+                self.assertEqual(errors, [f"done/v1-001-x.yml: {status} task belongs in tasks/, not tasks/done/"])
 
     def test_undeclared_status_and_priority_fail(self):
         errors = validate([Record("v1-001-x.yml", task("V1-001", "complete", priority="P9"))], POLICY)
@@ -109,21 +112,24 @@ class RenderBacklogTest(unittest.TestCase):
         )
         records = [
             Record("done/v1-001-a.yml", task("V1-001", "completed")),
-            Record("v2-001-b.yml", task("V2-001", depends_on=["V1-001", "V10-001"], title="Pipe | title")),
+            Record("v2-001-b.yml", task("V2-001", depends_on=["V1-001", "V10-001", "V4-001"], title="Pipe | title")),
             Record("v10-001-c.yml", task("V10-001", "in_progress", epic="ui", kind="defect", introduced_by="V1-001")),
             Record(
                 "v3-001-d.yml",
                 task("V3-001", "deferred", deferral={"date": "2026-10-01", "reactivate_when": "User\n approval"}),
             ),
+            Record("v4-001-partial.yml", task("V4-001", "partial", title="Working demo with gaps")),
         ]
         text = render_backlog(records, policy)
-        self.assertIn("3 open tasks: 1 in progress, 1 pending, 1 deferred. 1 finished: 1 completed, 0 archived.", text)
+        self.assertIn("4 open tasks: 1 in progress, 1 pending, 1 partial, 1 deferred. 1 finished: 1 completed, 0 archived.", text)
         self.assertIn("| [V10-001](v10-001-c.yml) | ui | defect | P1 | t |", text)
         self.assertIn("### Core (`core`)", text)
         self.assertNotIn("### Web UI", text)
-        self.assertIn("| [V2-001](v2-001-b.yml) | feature | P1 | V10-001 | Pipe \\| title |", text)
+        self.assertIn("| [V2-001](v2-001-b.yml) | feature | P1 | V10-001, V4-001 | Pipe \\| title |", text)
+        self.assertIn("## Partial (non-blocking)", text)
+        self.assertIn("| [V4-001](v4-001-partial.yml) | core | feature | P1 | Working demo with gaps |", text)
         self.assertIn("| [V3-001](v3-001-d.yml) | core | 2026-10-01 | User approval |", text)
-        self.assertIn("| Core (`core`) | 2 | 3 | 0 | 0 | 1 |", text)
+        self.assertIn("| Core (`core`) | 3 | 4 | 0 | 0 | 1 |", text)
         self.assertIn("| Web UI (`ui`) | 1 | 0 | 1 | 0 | 0 |", text)
 
 

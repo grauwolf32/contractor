@@ -389,7 +389,7 @@ re-plan it; come back here only when it proves wrong or too small.
 `execution_policy` at the top of `tasks/index.yml`; read them before you
 create or change a task.
 
-- **Layout.** Open tasks (`pending`, `in_progress`, `deferred`) live in
+- **Layout.** Open tasks (`pending`, `in_progress`, `partial`, `deferred`) live in
   `tasks/`; finished tasks (`completed`, `archived`) live in `tasks/done/`.
   The task files are the index; there is no separate list to maintain.
   `tasks/BACKLOG.md` is generated from them: run `make tasks-backlog` after
@@ -403,8 +403,11 @@ create or change a task.
   and record `implementation_commit` as the full hash of the last commit whose
   primary purpose completed the task. In that same commit, `git mv` the file
   into `tasks/done/` and repoint links to it. Do not pick up another agent's
-  `in_progress` task. `deferred` and `archived` tasks are not eligible and do
-  not satisfy dependencies; reactivating them needs the user.
+  `in_progress` task. `partial` records accepted progress, remaining gaps and
+  the delivery decision; it does not satisfy dependencies or automatically
+  authorize further implementation. Remove reviewed non-blocking prerequisites
+  explicitly from downstream tasks. `deferred` and `archived` tasks are not
+  eligible and do not satisfy dependencies; reactivating them needs the user.
 - **Classification.** Every task sets `epic` (one of the areas in
   `tasks/epics.yml`, the area that owns the change) and `kind`: `feature`
   adds or extends a capability, `defect` corrects behaviour that was wrong,
