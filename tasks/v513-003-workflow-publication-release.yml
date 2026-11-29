@@ -5,7 +5,7 @@ milestone: dynamic-workflow-publication-2026-11
 epic: workflows
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V513-001, V513-002]
 languages: [go, typescript, markdown]
 goal: >-
@@ -15,7 +15,7 @@ context:
   authority: >-
     User on 2026-11-29 requested planning with minimal code growth and selected
     Workflow plus installed dependencies. This integration gate is an agent
-    proposal; planning starts no implementation, live research or demo deployment.
+    proposal; user assigned all three tasks in order on 2026-11-29. Live research and demo deployment remain out of scope.
   proposal: docs/proposals/0051-dynamic-workflow-publication.md
   specification:
     - docs/spec/configuration/catalog.md#CAT-R51
