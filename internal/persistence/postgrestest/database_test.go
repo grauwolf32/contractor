@@ -72,3 +72,45 @@ func TestDatabaseIsolationOptionsAndCancelledCleanup(t *testing.T) {
 		}
 	}
 }
+
+func TestDatabaseCleanupSettlesHeldOwnedBackend(t *testing.T) {
+	base := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
+	if base == "" {
+		t.Skip("CONTRACTOR_TEST_DATABASE_URL is not set")
+	}
+	admin, err := pgx.Connect(t.Context(), base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer admin.Close(context.Background())
+	var held *pgx.Conn
+	var name string
+	t.Run("owned", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		dsn := NewDatabase(t, ctx, base)
+		held, err = pgx.Connect(ctx, dsn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := held.QueryRow(ctx, "SELECT current_database()").Scan(&name); err != nil {
+			t.Fatal(err)
+		}
+		cancel()
+		// Keep this independent backend open across the owner cleanup. The existing
+		// FORCE operation must settle it without affecting the parent database.
+	})
+	if held == nil {
+		t.Fatal("owned backend was not created")
+	}
+	defer held.Close(context.Background())
+	if err := held.Ping(t.Context()); err == nil {
+		t.Fatal("owned backend survived database cleanup")
+	}
+	var exists bool
+	if err := admin.QueryRow(t.Context(), "SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname=$1)", name).Scan(&exists); err != nil || exists {
+		t.Fatalf("owned database remains: exists=%t error=%v", exists, err)
+	}
+	if err := admin.Ping(t.Context()); err != nil {
+		t.Fatal("parent database was affected", err)
+	}
+}

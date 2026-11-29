@@ -51,10 +51,10 @@ func NewDatabase(t testing.TB, ctx context.Context, databaseURL string) string {
 		if !cleanupPossible {
 			return
 		}
-		cleanup, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		cleanup, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 		defer cancel()
 		if _, err := admin.Exec(cleanup, "DROP DATABASE IF EXISTS "+identifier+" WITH (FORCE)"); err != nil {
-			t.Error("drop owned PostgreSQL process test database:", err)
+			t.Error("drop owned PostgreSQL process test database", name, ":", err)
 		}
 	})
 	if _, err := admin.Exec(ctx, "CREATE DATABASE "+identifier); err != nil {

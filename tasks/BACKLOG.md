@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1825 finished: 1806 completed, 19 archived.
+69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1825 finished: 1806 completed, 19 archived.
 
 ## In progress
 
@@ -22,6 +22,7 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V500-025](v500-025-artifact-cursor-matching-selectors.yml) | projects-artifacts | feature | P1 | Accept matching artifact selectors alongside an exact read cursor |
 | [V500-029](v500-029-integrate-eval-runtime-main.yml) | execution-core | chore | P1 | Reconcile the evaluated Runtime and current main before demo delivery |
+| [V500-031](v500-031-process-gate-cleanup-budget.yml) | execution-core | chore | P1 | Give owned process-database cleanup a bounded settlement budget |
 
 ## Pending
 
@@ -166,7 +167,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 4 | 54 | 80 | 50 | 116 |
+| Run execution core (`execution-core`) | 5 | 54 | 80 | 51 | 116 |
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |

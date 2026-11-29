@@ -1,0 +1,62 @@
+schema_version: "1.0"
+id: V500-031
+title: "Give owned process-database cleanup a bounded settlement budget"
+milestone: test-gate-cost-2026-10
+epic: execution-core
+kind: chore
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, markdown]
+goal: >-
+  Full process verification retains every case while owned database deletion
+  has enough independent bounded time under concurrent test load and identifies
+  an unremoved owned database without exposing connection settings.
+context:
+  authority: "User2026-11-29 assigns all four follow-ups in one pass and current-main delivery; this is a verification prerequisite discovered by the required full process run."
+  finding: >-
+    internal/persistence/postgrestest/database.go:54 allows10seconds for one
+    DROP DATABASE FORCE. The full gate reports its timeout after the Runtime
+    slots scenario; its exact old waiting owner is not observable. Separately,
+    72 completed roots consume4247.82seconds and the package75minute deadline
+    interrupts the last Worker summarizer case. No product cursor assertion fails.
+  history: "The database helper is attributed only to squashed baseline14dddad611a579c7a8611ecdb5727ec3647b58ad; an original introducing task cannot be established."
+  boundary: >-
+    Change only the test helper's existing single-drop cleanup budget and safe
+    owned-name diagnostic. Preserve LIFO owner joins, FORCE only for the generated
+    owned name, cancelled-setup cleanup and definite/ambiguous creation handling.
+    No product timeout, receipt, lease or model setting changes. The precise
+    cause of the old10second wait remains unproven.
+  verification_plan: >-
+    Reuse existing CI process shards A/B/C for the follow-up verification,
+    with independent owned parent databases and exactly the same discovered
+    process roots/validators; retain the original failed monolithic report.
+    No skipped test is counted as a pass and no timeout case is removed.
+  siblings: >-
+    Schema-only NewPool cleanup is a separate operation and remains unchanged.
+    Runtime process stop/join/fencing and production database owners are unchanged.
+scope:
+  in:
+    - "Use one independent60second cleanup context for the existing owned process database DROP; report the generated owned name on failure."
+    - "Prove cancelled-setup and still-connected-backend cleanup against real PostgreSQL, without timing assertions."
+    - "Run full helper suites and retain original process failure plus complete repeated CI-shard coverage."
+  out:
+    - "Changing production timeouts or introducing retries, global cleanup, extra live stands, test suppression or a new gate runner."
+acceptance_criteria:
+  - id: A1
+    text: "Only the owned random process database is dropped, after owner cleanups, under one independent finite60second context. Failure identifies its generated name without DSN/environment values."
+  - id: A2
+    text: "Real PostgreSQL tests prove parent-database preservation, distinct ownership, cancellation-independent cleanup and forced settlement of a held owned connection."
+  - id: A3
+    text: "Helper suites and full existing process shards pass, with original failure/timeout and every expected root/validator recorded."
+tests:
+  - command: "go test -count=1 ./internal/persistence/postgrestest"
+    covers: [A1, A2]
+  - command: make test-release-process-e2e-a
+    covers: [A3]
+  - command: make test-release-process-e2e-b
+    covers: [A3]
+  - command: make test-release-process-e2e-c
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
