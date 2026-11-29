@@ -723,6 +723,14 @@ holds its in-flight slot, but does not stop admission or publication of other
 members, budget stops or the drain of the rest. Its error is reported after the
 coordinator tick has done that work (FAIL-EVM-3).
 
+Each member observation, including its metadata read and execution-service
+calls, receives a child deadline: the remaining tick time divided among the
+pending observations plus one share for lifecycle progress and publication.
+An exhausted child is joined and its member rotated under the live tick
+context; its original intent and idempotency key remain available for retry.
+The child deadline does not extend the tick or its claim. Cancellation of the
+tick still cancels and joins its current observation before claim release.
+
 **EVM-R96.** A `finished` experiment can have a `pass`, `regressions` or
 `inconclusive` conclusion. `finished` means accepted executions have drained,
 even if human review is still pending; awaiting assessment is separate from

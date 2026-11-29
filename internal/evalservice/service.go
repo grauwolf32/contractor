@@ -51,6 +51,9 @@ type Service struct {
 	driver   ExecutionDriver
 	now      func() time.Time
 	purges   *evalstore.PurgeMeter
+	// memberContext partitions a tick deadline. Tests inject budget exhaustion
+	// at a service boundary without relying on elapsed time.
+	memberContext func(context.Context, int) (context.Context, context.CancelFunc)
 }
 
 func New(o Options) (*Service, error) {
@@ -65,7 +68,8 @@ func New(o Options) (*Service, error) {
 	}
 	return &Service{storage: o.Storage,
 		pool: o.Pool, resolver: o.Resolver, driver: o.Driver, now: o.Now,
-		purges: evalstore.NewPurgeMeter(o.Logger, o.Now),
+		purges:        evalstore.NewPurgeMeter(o.Logger, o.Now),
+		memberContext: memberObservationContext,
 	}, nil
 }
 
@@ -198,18 +202,14 @@ func (s *Service) tickExecution(ctx context.Context, claim evalstore.Claim) (pro
 		return false, nil, err
 	}
 	var memberErrors []error
-	for _, memberID := range outstanding {
-		m, err := store.Member(ctx, e.OwnerID, e.ID, memberID)
-		if err != nil {
-			return false, errors.Join(memberErrors...), err
-		}
-		if err = s.driver.Reconcile(ctx, e, m, claim); err != nil {
+	for i, memberID := range outstanding {
+		if err = s.reconcileMember(ctx, e, claim, memberID, len(outstanding)-i); err != nil {
 			memberErrors = append(memberErrors, err)
 			// Rotate failed observations as well: one uncertain member must not
 			// starve cancellation/recovery of the rest of a large experiment.
 			if ctx.Err() == nil {
 				if rotateErr := s.tx(ctx, func(st *evalstore.Store) error {
-					return st.RecoverMember(scope(e), e.ID, m.MemberID, claim).ObserveTokens(ctx, 0)
+					return st.RecoverMember(scope(e), e.ID, memberID, claim).ObserveTokens(ctx, 0)
 				}); rotateErr != nil {
 					return false, errors.Join(memberErrors...), rotateErr
 				}
@@ -222,6 +222,28 @@ func (s *Service) tickExecution(ctx context.Context, claim evalstore.Claim) (pro
 	}
 	progressed, err = s.advance(ctx, e, claim, len(outstanding) > 0)
 	return progressed, memberErr, err
+}
+
+// memberObservationContext leaves a share for each pending observation and
+// one for lifecycle/publication. A child timeout never cancels the tick, while
+// shutdown and claim cancellation still propagate to every child.
+func memberObservationContext(ctx context.Context, pending int) (context.Context, context.CancelFunc) {
+	deadline, bounded := ctx.Deadline()
+	if !bounded {
+		return context.WithCancel(ctx)
+	}
+	return context.WithTimeout(ctx, time.Until(deadline)/time.Duration(pending+1))
+}
+
+func (s *Service) reconcileMember(ctx context.Context, e evalstore.Experiment, claim evalstore.Claim, memberID string, pending int) error {
+	memberCtx, cancel := s.memberContext(ctx, pending)
+	defer cancel()
+	m, err := evalstore.NewPostgresStore(s.pool, s.storage).Member(memberCtx, e.OwnerID, e.ID, memberID)
+	if err != nil {
+		return err
+	}
+	err = s.driver.Reconcile(memberCtx, e, m, claim)
+	return errors.Join(err, memberCtx.Err())
 }
 
 // advance applies budget stops, native admission and drain transitions to the
