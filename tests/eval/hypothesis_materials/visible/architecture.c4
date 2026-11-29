@@ -1,0 +1,59 @@
+specification {
+  element person
+  element system
+  element component
+  element database
+  element storage
+  relationship calls
+  tag external
+  tag trusted
+  tag sensitive
+}
+model {
+  user = person 'Account holder' { #external
+    description 'An authenticated account holder owns invoice records and a profile; browsers can use a session cookie.'
+  }
+  administrator = person 'Administrator' { #external
+    description 'The administrative role manages user information.'
+  }
+  application = system 'Invoice application' { #trusted
+    identity = component 'Identity and session boundary' {
+      description 'Resolves bearer or cookie identity, profile email and role; establishes browser sessions.'
+    }
+    invoices = component 'Invoice operations' {
+      description 'Search by vendor query; approve pending invoices; refund amounts into account balances; store and render notes. Intended scope is the owning account.'
+    }
+    administration = component 'User administration' {
+      description 'Lists account names, email addresses and roles for administrative use.'
+    }
+    browserFlows = component 'Browser account flows' {
+      description 'Changes account email and redirects to a selected navigation destination.'
+    }
+    attachments = component 'Attachment access' {
+      description 'Resolves user-selected names within application attachment storage and returns bounded UTF-8 content.'
+    }
+    records = database 'SQLite records' { #sensitive
+      description 'Account names, roles, email and balances; invoice identifiers, owners, vendors, amounts, statuses, refund flags and notes.'
+    }
+    files = storage 'Attachment directory' { #sensitive
+      description 'Application-managed files; filesystem paths cross a distinct storage boundary.'
+    }
+  }
+  destination = system 'Navigation destination' { #external
+    description 'Destination selected by a caller for a browser redirect.'
+  }
+  user -> application.identity 'Authenticate and manage session'
+  user -> application.invoices 'Search,approve,refund and use notes'
+  user -> application.browserFlows 'Email update and navigation'
+  user -> application.attachments 'Request named attachment'
+  administrator -> application.administration 'Administrative access'
+  application.identity -> application.records 'Profile and identity records'
+  application.invoices -> application.records 'Owner-scoped invoice reads and state changes'
+  application.administration -> application.records 'User directory'
+  application.browserFlows -> application.records 'Account email update'
+  application.browserFlows -> destination 'Redirect browser'
+  application.attachments -> application.files 'Read selected file'
+}
+views {
+  view overview { include * }
+}

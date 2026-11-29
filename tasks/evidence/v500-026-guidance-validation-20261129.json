@@ -1,0 +1,23 @@
+{
+  "task": "V500-026",
+  "mode": "offline config validation only; no services or live catalog copy started",
+  "existingIdentitiesPreserved": 255,
+  "newIdentities": [
+    "agent-templates/eval_hypothesis_generator@4",
+    "instructions/eval-hypothesis-generator-v4.md",
+    "workflows/eval-hypothesis-harness@3"
+  ],
+  "skillFiles": {
+    "configs/skills/stride-grounded-v2/SKILL.md": "sha256:5db30856728b6851e8d7e5c58fe671bb3b28857bf343e467bdefbfe7c46bc534",
+    "configs/skills/stride-grounded-v2/references/likec4-modeling.md": "sha256:ae772b0e50aff6d3a21f49d24d0f3ce606f4cb8ed1fb5f9fa356d16d97b1f7a6"
+  },
+  "review": "docs/research/hypothesis-guidance-control-review.md",
+  "liveModelQualityClaim": false,
+  "runtimePackageValidation": {
+    "name": "stride-grounded-v2",
+    "entries": 2,
+    "storedBytes": 10195,
+    "expandedBytes": 24516,
+    "method": "owning Runtime validate_package, in-memory ZIP; published canonical digest observed separately at deployment"
+  }
+}

@@ -27,7 +27,11 @@ from contractor_runtime.a2a_server import (
     grpc_endpoint,
 )
 from contractor_runtime.adapters import RuntimeInstrumentation
-from contractor_runtime.adapters.instrumentation import end_isolated_span, start_isolated_span
+from contractor_runtime.adapters.instrumentation import (
+    diagnostic_trace_id,
+    end_isolated_span,
+    start_isolated_span,
+)
 from contractor_runtime.agent_skills.runtime import (
     EXACT_SKILL_TOOL_NAMES,
     PreparedAgentSkills,
@@ -42,6 +46,16 @@ from contractor_runtime.contracts import (
     WorkerSessionMode,
 )
 from contractor_runtime.core.async_tasks import join_owned_task
+from contractor_runtime.core.diagnostics import (
+    bind_correlation,
+    correlation_fields,
+    invocation_deadline,
+    pending_snapshot,
+    phase,
+)
+from contractor_runtime.core.diagnostics import (
+    event as diagnostic_event,
+)
 from contractor_runtime.core.tool_errors import ToolExecutionError
 from contractor_runtime.core.worker_completion import (
     ContinueCompletion,
@@ -130,6 +144,13 @@ class AdkWorkerRuntime:
         require_supported_adk_features()
         self.allocation_id = context.allocation_id
         self._context = context
+        self._diagnostic_fields = {
+            **correlation_fields(),
+            "allocationId": context.allocation_id,
+            "runId": context.run_id,
+            "stageExecutionId": context.stage_execution_id,
+            "logicalAgentName": context.logical_agent_name,
+        }
         self._completion = bind_worker_completion(
             tools=context.tools,
             contract=context.completion_contract,
@@ -303,6 +324,17 @@ class AdkWorkerRuntime:
         return await self._worker_state.agent_state_snapshot()
 
     async def invoke(self, request: StageContentRequest) -> WorkerCompletion:
+        with (
+            bind_correlation(
+                **self._diagnostic_fields,
+                invocationId=f"worker-{uuid.uuid4().hex}",
+                traceId=diagnostic_trace_id(self._instrumentation),
+            ),
+            phase("invocation"),
+        ):
+            return await self._invoke_traced(request)
+
+    async def _invoke_traced(self, request: StageContentRequest) -> WorkerCompletion:
         if request.planner is not None:
             return await self.failure_completion(
                 "worker_request_invalid", "Worker rejects Planner input"
@@ -422,7 +454,7 @@ class AdkWorkerRuntime:
         self, request: StageContentRequest, session_id: str, budget: _InvocationBudget
     ) -> tuple[WorkerCompletion, dict[str, int]]:
         model_errors_before = self._metrics.counters.get("llm_errors", 0)
-        invocation_id = f"worker-{uuid.uuid4().hex}"
+        invocation_id = correlation_fields().get("invocationId") or f"worker-{uuid.uuid4().hex}"
         invocation_phase: InvocationPhase = "failed"
         outcome: WorkerResult | WorkerFailure
         state_snapshot: dict[str, Any] | None = None
@@ -610,6 +642,13 @@ class AdkWorkerRuntime:
         # independently inside model/tool clients (WRK-R157).
         deadline = InvocationDeadline(request.deadline)
         self._invocation.deadline = deadline
+        diagnostic_event(
+            "invocation",
+            "admitted",
+            invocationRemainingMs=max(
+                0, int((deadline.when - asyncio.get_running_loop().time()) * 1000)
+            ),
+        )
         sdk_invocation_id = invocation_id
         response_recovered = False
         model = self._model
@@ -625,7 +664,7 @@ class AdkWorkerRuntime:
                     task_prompt=prompt,
                     secrets=_summarizer_secrets(self._context),
                 )
-            async with deadline.scope:
+            async with deadline.scope, invocation_deadline(deadline.when):
                 # An expired request starts no model or tool work.
                 deadline.check()
                 while True:
@@ -1100,27 +1139,52 @@ class AdkWorkerRuntime:
             raise self._invocation.budget.failure
 
     async def _stop(self, deadline: datetime) -> None:
+        remaining = max(0.0, (deadline - datetime.now(UTC)).total_seconds())
+        with (
+            bind_correlation(
+                **self._diagnostic_fields, traceId=diagnostic_trace_id(self._instrumentation)
+            ),
+            phase(
+                "worker_stop",
+                deadline=asyncio.get_running_loop().time() + remaining,
+            ),
+        ):
+            await self._stop_owned(deadline)
+
+    async def _stop_owned(self, deadline: datetime) -> None:
         self._accepting = False
         task = self._invocation.task
         if task is not None and task is not asyncio.current_task() and not task.done():
-            task.cancel()
-            remaining = max(0.0, (deadline - datetime.now(UTC)).total_seconds())
-            if remaining <= 0:
-                raise TimeoutError("Worker stop deadline expired")
-            done, _ = await asyncio.wait({task}, timeout=remaining)
-            if not done:
-                raise TimeoutError("active ADK invocation did not stop")
+            diagnostic_event(
+                "worker_cancel_join",
+                "cancelled",
+                level=30,
+                errorCode="allocation_stopped",
+                cancellationCount=task.cancelling() + 1,
+            )
+            with phase("worker_cancel_join"):
+                task.cancel()
+                remaining = max(0.0, (deadline - datetime.now(UTC)).total_seconds())
+                if remaining <= 0:
+                    pending_snapshot(allocation_id=self.allocation_id)
+                    raise TimeoutError("Worker stop deadline expired")
+                done, _ = await asyncio.wait({task}, timeout=remaining)
+                if not done:
+                    pending_snapshot(allocation_id=self.allocation_id)
+                    raise TimeoutError("active ADK invocation did not stop")
         runner = self._runner
         self._runner = None
         failures: list[Exception] = []
         try:
             if runner is not None:
                 try:
-                    await runner.close()
+                    with phase("runner_close"):
+                        await runner.close()
                 except Exception as error:
                     failures.append(error)
             try:
-                await self._session_lifecycle.close()
+                with phase("session_close"):
+                    await self._session_lifecycle.close()
             except Exception as error:
                 failures.append(error)
             agent_skills = self._agent_skills

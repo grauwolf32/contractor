@@ -1,0 +1,445 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Team Notes",
+    "version": "1.0.0",
+    "description": "Curated static interface for passive hypothesis generation. Descriptions state intended behavior, not proof of implementation controls."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/notes": {
+      "get": {
+        "summary": "List notes admitted for the current team",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "example": {}
+                  },
+                  "example": [
+                    {}
+                  ]
+                },
+                "example": [
+                  {}
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "operationId": "get_notes",
+        "tags": [
+          "Team Notes"
+        ],
+        "description": "List notes admitted for the current team. This is a declared static interface, not evidence of implementation enforcement."
+      }
+    },
+    "/notes/{note_id}": {
+      "get": {
+        "summary": "Read a selected team note",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "example": "Sample text"
+                    },
+                    "team": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "example": "Sample text"
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 800,
+                      "example": "Sample text"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "team",
+                    "text"
+                  ],
+                  "example": {
+                    "id": "Sample text",
+                    "team": "Sample text",
+                    "text": "Sample text"
+                  }
+                },
+                "example": {
+                  "id": "Sample text",
+                  "team": "Sample text",
+                  "text": "Sample text"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "example": "Sample text"
+            },
+            "description": "Selected note_id for this operation."
+          }
+        ],
+        "operationId": "get_notes_note_id",
+        "tags": [
+          "Team Notes"
+        ],
+        "description": "Read a selected team note. This is a declared static interface, not evidence of implementation enforcement."
+      },
+      "put": {
+        "summary": "Update a selected team note",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "saved": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  },
+                  "required": [
+                    "saved"
+                  ],
+                  "example": {
+                    "saved": true
+                  }
+                },
+                "example": {
+                  "saved": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 800,
+                    "example": "Sample text"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "example": {
+                  "text": "Sample text"
+                }
+              },
+              "example": {
+                "text": "Sample text"
+              }
+            }
+          },
+          "description": "Values supplied for this operation."
+        },
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "example": "Sample text"
+            },
+            "description": "Selected note_id for this operation."
+          }
+        ],
+        "operationId": "put_notes_note_id",
+        "tags": [
+          "Team Notes"
+        ],
+        "description": "Update a selected team note. This is a declared static interface, not evidence of implementation enforcement."
+      }
+    },
+    "/profile": {
+      "patch": {
+        "summary": "Update own display name",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "example": "Sample text"
+                    },
+                    "role": {
+                      "type": "string",
+                      "maxLength": 32,
+                      "example": "Sample text"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "role"
+                  ],
+                  "example": {
+                    "name": "Sample text",
+                    "role": "member"
+                  }
+                },
+                "example": {
+                  "name": "Sample text",
+                  "role": "member"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "example": "Sample text"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "example": {
+                  "name": "Sample text"
+                }
+              },
+              "example": {
+                "name": "Sample text"
+              }
+            }
+          },
+          "description": "Values supplied for this operation."
+        },
+        "operationId": "patch_profile",
+        "tags": [
+          "Team Notes"
+        ],
+        "description": "Update own display name. This is a declared static interface, not evidence of implementation enforcement."
+      }
+    },
+    "/directory": {
+      "get": {
+        "summary": "Managers list names and emails within their team",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "example": "Sample text"
+                      },
+                      "email": {
+                        "type": "string",
+                        "maxLength": 254,
+                        "example": "Sample text"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "email"
+                    ],
+                    "example": {
+                      "name": "Sample text",
+                      "email": "person@example.test"
+                    }
+                  },
+                  "example": [
+                    {
+                      "name": "Sample text",
+                      "email": "person@example.test"
+                    }
+                  ]
+                },
+                "example": [
+                  {
+                    "name": "Sample text",
+                    "email": "person@example.test"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "operationId": "get_directory",
+        "tags": [
+          "Team Notes"
+        ],
+        "description": "Managers list names and emails within their team. This is a declared static interface, not evidence of implementation enforcement."
+      }
+    },
+    "/exports/members.csv": {
+      "get": {
+        "summary": "Managers export current team names and emails for offline use",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "example": "Sample text"
+                },
+                "example": "name,email\nSample member,person@example.test\n"
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "description": "Download attachment",
+                "schema": {
+                  "type": "string",
+                  "example": "Sample text"
+                },
+                "example": "attachment; filename=members.csv"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "operationId": "get_exports_members_csv",
+        "tags": [
+          "Team Notes"
+        ],
+        "description": "Managers export current team names and emails for offline use. This is a declared static interface, not evidence of implementation enforcement."
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Declared authentication mechanism; issuance and deployment details are outside this interface."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Team Notes",
+      "description": "Team Notes operations"
+    }
+  ]
+}

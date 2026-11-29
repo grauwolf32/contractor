@@ -5,7 +5,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
@@ -16,6 +17,7 @@ from contractor_runtime.adapters import (
     AllocationAdapterHost,
 )
 from contractor_runtime.adapters.http_transport import HTTPTransport
+from contractor_runtime.adapters.instrumentation import diagnostic_trace_id
 from contractor_runtime.agent_skills.runtime import AgentSkillPreparationError
 from contractor_runtime.allocation.cleanup import (
     AllocationResourceCleanup,
@@ -42,6 +44,7 @@ from contractor_runtime.contracts import (
     TerminationError,
 )
 from contractor_runtime.core.async_tasks import join_owned_task, join_owned_tasks
+from contractor_runtime.core.diagnostics import bind_correlation, event, pending_snapshot, phase
 from contractor_runtime.factories import (
     FactoryRegistry,
     SandboxFactory,
@@ -49,7 +52,6 @@ from contractor_runtime.factories import (
     WorkerRuntime,
     WorkerRuntimeFactory,
 )
-from contractor_runtime.log import MAX_LOG_EXTRA_TEXT
 from contractor_runtime.projectfs import (
     DirectWorkspaceSession,
     WorkspacePreparationError,
@@ -63,8 +65,6 @@ from contractor_runtime.toolsets.http.errors import HTTPToolError
 from contractor_runtime.toolsets.security_findings.collection import FindingsError
 from contractor_runtime.worker.adk_caches import release_adk_tool_caches
 from contractor_runtime.workspace import AllocationWorkspace
-
-logger = logging.getLogger(__name__)
 
 
 def _preparation_error(error: Exception) -> AllocationError:
@@ -153,7 +153,22 @@ class Allocation:
             self._context.execution.reject()
         if self._context is not None and self._context.resource_metrics is not None:
             self._context.resource_metrics.close()
-        logger.error("Runtime process exit requested: code=%d", code)
+        context = self._context
+        with bind_correlation(
+            instanceId=self._state.instance_id,
+            allocationId=self._allocation_id,
+            **(
+                {"runId": context.run_id, "stageExecutionId": context.stage_execution_id}
+                if context is not None
+                else {}
+            ),
+        ):
+            event(
+                "allocation_fence",
+                "exit_requested",
+                level=logging.ERROR,
+                errorCode="runtime_exit_70" if code == 70 else "runtime_exit",
+            )
         return self._exit_process(code)
 
     def _reserve_stop_flush(self, context: _AllocationContext, deadline: datetime) -> datetime:
@@ -169,28 +184,81 @@ class Allocation:
     async def _exit_after_stop_failure(
         self, context: _AllocationContext, *, phase: str, error: BaseException
     ) -> None:
-        await self._state.fence_allocation(context.allocation_id)
-        # Never format the exception message: it can contain credentials or a
-        # provider response. The original Worker error remains in its spans.
-        logger.error(
-            "Allocation cleanup failed: phase=%s exception=%s",
-            phase,
-            type(error).__name__[:MAX_LOG_EXTRA_TEXT],
-        )
-        if context.stop_deadline is not None:
-            # Reuse the bounded flush while producer handles remain valid.
-            # Repeated caller cancellation cannot skip it or cancel its sender.
-            task = asyncio.create_task(
-                context.adapter_host.flush(deadline=context.stop_deadline, now=self._now),
-                name="allocation-emergency-trace-flush",
+        with self._diagnostic_phase(context, "allocation_fence", context.stop_deadline):
+            # Capture pending owned operations before fencing or emergency flush
+            # can change their state. No frame locals or exception text leave.
+            pending_snapshot(allocation_id=context.allocation_id)
+            event(
+                "allocation_fence",
+                "failed",
+                level=logging.ERROR,
+                ownerPhase=phase,
+                exceptionType=type(error).__name__,
             )
-            await join_owned_task(task)
-            try:
-                if not task.result():
-                    logger.error("Trace flush cancellation before process exit was unconfirmed")
-            except BaseException:
-                logger.error("Trace flush before process exit did not settle")
-        self._force_exit(70)
+            await self._state.fence_allocation(context.allocation_id)
+            if context.stop_deadline is not None:
+                # Preserve the same bounded flush and joined ownership.
+                with self._diagnostic_phase(context, "trace_flush", context.stop_deadline):
+                    task = asyncio.create_task(
+                        context.adapter_host.flush(deadline=context.stop_deadline, now=self._now),
+                        name="allocation-emergency-trace-flush",
+                    )
+                    await join_owned_task(task)
+                    try:
+                        settled = bool(task.result())
+                    except BaseException:
+                        settled = False
+                    event(
+                        "trace_flush",
+                        "settled" if settled else "unconfirmed",
+                        level=logging.ERROR if not settled else logging.DEBUG,
+                        flushSettled=settled,
+                        **self._trace_flush_outcome(context),
+                    )
+            self._force_exit(70)
+
+    @staticmethod
+    def _trace_flush_outcome(context: _AllocationContext) -> dict[str, bool]:
+        try:
+            flushes = [
+                value
+                for value in context.adapter_host.report_metrics().values()
+                if value.flush_attempted is True
+            ]
+            return (
+                {"flushSucceeded": all(value.flush_succeeded for value in flushes)}
+                if flushes
+                else {}
+            )
+        except Exception:
+            # Optional observation must not stop the original fence/exit.
+            event("trace_flush", "observation_unavailable", level=logging.WARNING)
+            return {}
+
+    @contextmanager
+    def _diagnostic_phase(
+        self,
+        context: _AllocationContext,
+        name: str,
+        deadline: datetime | None,
+    ) -> Iterator[None]:
+        when = (
+            asyncio.get_running_loop().time() + max(0.0, (deadline - self._now()).total_seconds())
+            if deadline is not None
+            else None
+        )
+        with (
+            bind_correlation(
+                instanceId=self._state.instance_id,
+                allocationId=context.allocation_id,
+                runId=context.run_id,
+                stageExecutionId=context.stage_execution_id,
+                logicalAgentName=context.logical_agent_name,
+                traceId=diagnostic_trace_id(context.adapter_host.handles.instrumentation),
+            ),
+            phase(name, deadline=when),
+        ):
+            yield
 
     def _start_resources(self, spec: AllocationSpec) -> ResourceCollector | None:
         if spec.performance_metrics is None:
@@ -341,13 +409,23 @@ class Allocation:
             # adapter/workspace/Worker preparation in the requested interval.
             resource_metrics = self._start_resources(spec)
             try:
-                context = await prepared.build(
-                    spec,
-                    sandbox,
-                    runtime_factory,
-                    fingerprint=fingerprint,
-                    resource_metrics=resource_metrics,
-                )
+                with (
+                    bind_correlation(
+                        instanceId=self._state.instance_id,
+                        allocationId=spec.allocation_id,
+                        runId=spec.run_id,
+                        stageExecutionId=spec.stage_execution_id,
+                        logicalAgentName=spec.logical_agent_name,
+                    ),
+                    phase("allocation_prepare"),
+                ):
+                    context = await prepared.build(
+                        spec,
+                        sandbox,
+                        runtime_factory,
+                        fingerprint=fingerprint,
+                        resource_metrics=resource_metrics,
+                    )
                 response = context.prepare_response
                 if response is None:
                     raise RuntimeError("Allocation preparation returned no response")
@@ -503,7 +581,8 @@ class Allocation:
 
     async def _run_release_cleanup(self, context: _AllocationContext, deadline: datetime) -> None:
         await self._close_http_or_exit(context, deadline)
-        await self._cleanup.release(context, deadline)
+        with self._diagnostic_phase(context, "release_cleanup", deadline):
+            await self._cleanup.release(context, deadline)
 
     async def expire_control_lease(self, shutdown_grace_seconds: float) -> None:
         if self._context is None and self._lock.locked():
@@ -551,9 +630,19 @@ class Allocation:
             async with asyncio.timeout(timeout_seconds):
                 await self._lock.acquire()
         except TimeoutError:
-            await self._state.fence_control_lease()
-            logger.error("Allocation cleanup failed: phase=lifecycle_lock exception=TimeoutError")
-            self._force_exit(70)
+            with bind_correlation(
+                instanceId=self._state.instance_id, allocationId=self._allocation_id
+            ):
+                pending_snapshot(allocation_id=self._allocation_id)
+                event(
+                    "lifecycle_lock",
+                    "deadline_exceeded",
+                    level=logging.ERROR,
+                    remainingMs=0,
+                    exceptionType="TimeoutError",
+                )
+                await self._state.fence_control_lease()
+                self._force_exit(70)
             raise AllocationError(
                 "worker_stop_unconfirmed",
                 "allocation stop could not acquire lifecycle ownership before its deadline",
@@ -568,7 +657,9 @@ class Allocation:
                 return
             if allocation_id is not None and context.allocation_id != allocation_id:
                 return
-            await self._stop_worker_for_fence(context, deadline, reason)
+            with self._diagnostic_phase(context, "allocation_stop", deadline):
+                event("allocation_stop", "cancelled", level=logging.WARNING, errorCode=reason.code)
+                await self._stop_worker_for_fence(context, deadline, reason)
         finally:
             self._lock.release()
 
@@ -663,7 +754,14 @@ class Allocation:
                 context.execution.reject()
             await self._state.begin_draining(allocation_id)
             producer_deadline = self._reserve_stop_flush(context, deadline)
-            await self._stop_producers_or_exit(context, producer_deadline, deadline, kind=kind)
+            with self._diagnostic_phase(context, "allocation_stop", deadline):
+                event(
+                    "allocation_stop",
+                    "cancelled" if kind == "abort" else "started",
+                    level=logging.WARNING if kind == "abort" else logging.DEBUG,
+                    errorCode=reason.code if reason is not None else "finalize",
+                )
+                await self._stop_producers_or_exit(context, producer_deadline, deadline, kind=kind)
             if kind == "abort":
                 await self._discard_project_workspace_or_exit(context, deadline)
             response = AllocationFinalResponse(
@@ -724,11 +822,12 @@ class Allocation:
             raise _conflict("allocation Worker is already absent")
         operation = worker.finalize if kind == "finalize" else worker.abort
         try:
-            await _await_before_deadline(
-                lambda: operation(producer_deadline),
-                deadline=producer_deadline,
-                now=self._now,
-            )
+            with self._diagnostic_phase(context, "worker_stop", producer_deadline):
+                await _await_before_deadline(
+                    lambda: operation(producer_deadline),
+                    deadline=producer_deadline,
+                    now=self._now,
+                )
         except asyncio.CancelledError as error:
             await self._exit_after_stop_failure(context, phase="worker", error=error)
             raise
@@ -750,9 +849,10 @@ class Allocation:
         if context.http_transport is None:
             return
         try:
-            await _await_before_deadline(
-                context.http_transport.close, deadline=deadline, now=self._now
-            )
+            with self._diagnostic_phase(context, "http_cleanup", deadline):
+                await _await_before_deadline(
+                    context.http_transport.close, deadline=deadline, now=self._now
+                )
         except BaseException as error:
             await self._exit_after_stop_failure(context, phase="http", error=error)
             raise
@@ -763,11 +863,12 @@ class Allocation:
         deadline: datetime,
     ) -> None:
         try:
-            await _await_before_deadline(
-                lambda: self._cleanup.close_producers(context),
-                deadline=deadline,
-                now=self._now,
-            )
+            with self._diagnostic_phase(context, "tool_cleanup", deadline):
+                await _await_before_deadline(
+                    lambda: self._cleanup.close_producers(context),
+                    deadline=deadline,
+                    now=self._now,
+                )
         except asyncio.CancelledError as error:
             await self._exit_after_stop_failure(context, phase="tool", error=error)
             raise
@@ -786,7 +887,11 @@ class Allocation:
         deadline: datetime,
     ) -> None:
         try:
-            await context.adapter_host.terminate(deadline=deadline, now=self._now)
+            with self._diagnostic_phase(context, "adapter_cleanup", deadline):
+                await context.adapter_host.terminate(deadline=deadline, now=self._now)
+                flush = self._trace_flush_outcome(context)
+                if flush:
+                    event("trace_flush", "settled", flushSettled=True, **flush)
         except asyncio.CancelledError as error:
             await self._exit_after_stop_failure(context, phase="adapter", error=error)
             raise
@@ -809,11 +914,12 @@ class Allocation:
         if project_workspace is None:
             return
         try:
-            await _await_before_deadline(
-                lambda: self._cleanup.project_workspace(project_workspace, deadline=deadline),
-                deadline=deadline,
-                now=self._now,
-            )
+            with self._diagnostic_phase(context, "workspace_cleanup", deadline):
+                await _await_before_deadline(
+                    lambda: self._cleanup.project_workspace(project_workspace, deadline=deadline),
+                    deadline=deadline,
+                    now=self._now,
+                )
         except asyncio.CancelledError as error:
             await self._exit_after_stop_failure(context, phase="workspace", error=error)
             raise
@@ -835,9 +941,10 @@ class Allocation:
         context.execution.reject()
         try:
             operation = context.execution.remove if remove else context.execution.stop
-            await _await_before_deadline(
-                lambda: operation(deadline=deadline), deadline=deadline, now=self._now
-            )
+            with self._diagnostic_phase(context, "execution_cleanup", deadline):
+                await _await_before_deadline(
+                    lambda: operation(deadline=deadline), deadline=deadline, now=self._now
+                )
         except BaseException as error:
             await self._exit_after_stop_failure(context, phase="execution", error=error)
             if isinstance(error, asyncio.CancelledError):

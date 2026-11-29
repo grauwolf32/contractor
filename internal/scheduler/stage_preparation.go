@@ -277,7 +277,7 @@ func (s *Scheduler) discardUnadmittedPlacement(ctx context.Context, runID, stage
 }
 
 func (s *Scheduler) stageDeadline(execution runstore.StageExecution, stage resolved.ResolvedStage) time.Time {
-	allowance := s.options.PlannerTimeout
+	allowance := stage.StageTimeoutSeconds.Duration(s.options.PlannerTimeout)
 	if execution.StageContext.Continuation != nil {
 		// The policy is validated before preparation. Every retry/manual resume
 		// gets this explicitly declared per-attempt allowance, never a copied

@@ -1,0 +1,228 @@
+{
+  "schemaVersion": "journal-reader-correction/v1",
+  "task": "V500-019",
+  "problem": "Kernel boot UUID includes hyphens; journal _BOOT_ID query uses32hex. V1 remote zero rows cannot establish absence of Runtime logs.",
+  "boundary": "private on-demand operational reader only; production Runtime9d/ServerEB/config/models/frozen plans and all native outcomes unchanged",
+  "originalReaderSha256": "sha256:fa8e1abdc1faf42be8b4246b95c1fbaef55b98180c324a21bab1449a3ff9c3ff",
+  "newReaderSha256": "sha256:f43855a668155a137960955c8a1f0dbfc833027664ef4a2e587dbcbd1191f0f6",
+  "newOfflineTestSha256": "sha256:58427f59bb44071757818cd6c26e7ec5bad3db729c76aa55cc39e38eba629e03",
+  "offlinePreparation": {
+    "schemaVersion": "runtime-journal-reader-v2-preparation/v1",
+    "task": "V500-019",
+    "status": "prepared-offline",
+    "sourcePins": [
+      {
+        "path": "journal_metadata_v2.py",
+        "sha256": "sha256:f43855a668155a137960955c8a1f0dbfc833027664ef4a2e587dbcbd1191f0f6"
+      },
+      {
+        "path": "test_journal_metadata_v2_private.py",
+        "sha256": "sha256:58427f59bb44071757818cd6c26e7ec5bad3db729c76aa55cc39e38eba629e03"
+      },
+      {
+        "path": "debug-probe/journal-reader-v2-README.md",
+        "sha256": "sha256:82ffe8785b7475d4e8ec94539fc482cf717490025bedc7cb56bc84057554bd4d"
+      },
+      {
+        "path": "journal-metadata-v2-test.log",
+        "sha256": "sha256:48e45b6e6e110696c2db3957e548a14d98d24eecc172f75f3aaf5d17fc7ce01b"
+      }
+    ],
+    "preservedOriginalPins": [
+      {
+        "path": "journal_metadata.py",
+        "sha256": "sha256:fa8e1abdc1faf42be8b4246b95c1fbaef55b98180c324a21bab1449a3ff9c3ff",
+        "preserved": true
+      },
+      {
+        "path": "test_journal_metadata_private.py",
+        "sha256": "sha256:6fecd8e87f03e990c80dd7004eb8aa4b6dd6873b41307734b1205a8ea1e5fdb7",
+        "preserved": true
+      },
+      {
+        "path": "debug-probe/journal-window.json",
+        "sha256": "sha256:e535db8406cd45e125b970e3c680f064e3f25c3f07dd75f404ad64c820ccbddb",
+        "preserved": true
+      },
+      {
+        "path": "r7-journal-window.json",
+        "sha256": "sha256:87c7ffc16e2919f7d6d7a846073118f167d6b84b820ec47a6af6de4ec736b621",
+        "preserved": true
+      }
+    ],
+    "tests": {
+      "command": "runtime/.venv/bin/python -m unittest discover -s /Users/ruslan/src/contractor/.local/eval-context-demo-r7-20261128 -p test_journal_metadata_v2_private.py",
+      "passed": 12,
+      "networkDenied": true,
+      "fixtureFilesOnly": true,
+      "originalHelperAgainstSameKernelProjectionRegression": {
+        "testsRun": 1,
+        "expectedFailuresObserved": 1,
+        "errors": 0
+      }
+    },
+    "ruff": "passed",
+    "liveInitExecutedByPreparer": false,
+    "liveReadExecutedByPreparer": false,
+    "apiServiceDatabaseModelCallsByPreparer": false,
+    "limitation": "Original remote zero-row queries used a hyphenated _BOOT_ID; they do not prove complete remote lifecycle coverage. New v2 windows are additive and do not replace original freezes or Run/Eval outcomes."
+  },
+  "delta": [
+    "--- journal_metadata.py",
+    "+++ journal_metadata_v2.py",
+    "@@ -1,4 +1,4 @@",
+    "-\"\"\"On-demand, bounded lifecycle metadata reader for the existing four Runtime owners.",
+    "+\"\"\"Version 2 on-demand lifecycle metadata reader with canonical journal boot IDs.",
+    " ",
+    " init records source windows only. read projects on each host before SSH return.",
+    " No watcher, source application, raw-log output, API call or service mutation.",
+    "@@ -19,6 +19,7 @@",
+    " from contextlib import suppress",
+    " from datetime import UTC, datetime",
+    " from pathlib import Path",
+    "+from uuid import UUID",
+    " ",
+    " MAX_SOURCE_BYTES = 16 * 1024 * 1024",
+    " MAX_SOURCE_LINES = 10_000",
+    "@@ -36,8 +37,8 @@",
+    " )",
+    " LOCAL_HOSTS = (\"runtime-local-1\", \"runtime-local-2\")",
+    " REMOTE_HOSTS = (\"cloudru1\", \"cloudru2\")",
+    "-ROOT = Path(globals().get(\"__file__\", \"journal_metadata.py\")).resolve().parent",
+    "-DEFAULT_STATE = ROOT / \"debug-probe/journal-window.json\"",
+    "+ROOT = Path(globals().get(\"__file__\", \"journal_metadata_v2.py\")).resolve().parent",
+    "+DEFAULT_STATE = ROOT / \"debug-probe/journal-window-v2.json\"",
+    " DEMO = ROOT.parent / \"demo\"",
+    " ",
+    " ",
+    "@@ -232,8 +233,20 @@",
+    "     return \"contractor-runtime-\" + host + \"-1.service\"",
+    " ",
+    " ",
+    "+def canonical_boot_id(value: str) -> str:",
+    "+    \"\"\"Adapt the kernel UUID representation to journalctl's 32-hex field.\"\"\"",
+    "+    if type(value) is not str:",
+    "+        raise SourceError(\"invalid_boot_id\", \"journal\")",
+    "+    try:",
+    "+        return UUID(value).hex",
+    "+    except ValueError:",
+    "+        raise SourceError(\"invalid_boot_id\", \"journal\") from None",
+    "+",
+    "+",
+    " def boot_id() -> str:",
+    "-    return Path(\"/proc/sys/kernel/random/boot_id\").read_text().strip()",
+    "+    return canonical_boot_id(",
+    "+        Path(\"/proc/sys/kernel/random/boot_id\").read_text().strip()",
+    "+    )",
+    " ",
+    " ",
+    " def remote_init(host: str) -> dict:",
+    "@@ -268,7 +281,7 @@",
+    "         \"--until=\" + journal_timestamp(until),",
+    "         \"_SYSTEMD_USER_UNIT=\" + state[\"unit\"],",
+    "         \"_UID=\" + str(state[\"uid\"]),",
+    "-        \"_BOOT_ID=\" + state[\"bootId\"],",
+    "+        \"_BOOT_ID=\" + canonical_boot_id(state[\"bootId\"]),",
+    "     ]",
+    " ",
+    " ",
+    "@@ -320,7 +333,10 @@",
+    " ",
+    " def remote_read(state: dict, run_id: str, *, fetch=bounded_journal):",
+    "     host = state[\"host\"]",
+    "-    if boot_id() != state[\"bootId\"] or projector_identity() != state[\"projector\"]:",
+    "+    if (",
+    "+        canonical_boot_id(boot_id()) != canonical_boot_id(state[\"bootId\"])",
+    "+        or projector_identity() != state[\"projector\"]",
+    "+    ):",
+    "         raise SourceError(\"remote_window_or_projector_changed\", host)",
+    "     until = utc_now()",
+    "     if datetime.fromisoformat(until) < datetime.fromisoformat(state[\"since\"]):"
+  ],
+  "newOperationalWindowSha256": "sha256:df1515fe354463eb280a7cb26e6a2f94b214d2a84444294b4ad1e076bc05476a",
+  "newWindowStartsMidR7": true,
+  "sourceReceipt": {
+    "schemaVersion": "runtime-journal-read-receipt/v1",
+    "readerSha256": "sha256:f43855a668155a137960955c8a1f0dbfc833027664ef4a2e587dbcbd1191f0f6",
+    "windowSha256": "sha256:df1515fe354463eb280a7cb26e6a2f94b214d2a84444294b4ad1e076bc05476a",
+    "readAt": "2026-11-28T20:28:05.154877+00:00",
+    "runId": "run-eval-349b8fec3635efcf09b5a1883c0f5334c43d7a38d94dada87a6140e1a9ebca80",
+    "sources": [
+      {
+        "host": "runtime-local-1",
+        "sourceLines": 12,
+        "oversizedLinesSkipped": 0,
+        "windowStart": 3618560,
+        "windowEnd": 3621080,
+        "sourceTruncated": false,
+        "queryUntil": "2026-11-28T20:28:03.098109+00:00"
+      },
+      {
+        "host": "runtime-local-2",
+        "sourceLines": 962,
+        "oversizedLinesSkipped": 0,
+        "windowStart": 22380691,
+        "windowEnd": 23059631,
+        "sourceTruncated": false,
+        "queryUntil": "2026-11-28T20:28:03.101670+00:00"
+      },
+      {
+        "host": "cloudru1",
+        "sourceLines": 12,
+        "oversizedLinesSkipped": 0,
+        "sourceTruncated": false,
+        "queryTimedOut": false,
+        "queryUntil": "2026-11-28T20:28:03.920403+00:00"
+      },
+      {
+        "host": "cloudru2",
+        "sourceLines": 12,
+        "oversizedLinesSkipped": 0,
+        "sourceTruncated": false,
+        "queryTimedOut": false,
+        "queryUntil": "2026-11-28T20:28:05.100145+00:00"
+      }
+    ],
+    "sourceWindowComplete": true,
+    "payloadsReturned": false
+  },
+  "targetRunMetadata": {
+    "runId": "run-eval-349b8fec3635efcf09b5a1883c0f5334c43d7a38d94dada87a6140e1a9ebca80",
+    "events": 78,
+    "sources": [
+      {
+        "host": "runtime-local-1",
+        "readBytes": 2776,
+        "metadataRows": 0,
+        "sourceTruncated": false
+      },
+      {
+        "host": "runtime-local-2",
+        "readBytes": 679196,
+        "metadataRows": 78,
+        "sourceTruncated": false
+      },
+      {
+        "host": "cloudru1",
+        "readBytes": 2520,
+        "metadataRows": 0,
+        "sourceTruncated": false
+      },
+      {
+        "host": "cloudru2",
+        "readBytes": 2520,
+        "metadataRows": 0,
+        "sourceTruncated": false
+      }
+    ],
+    "payloadsReturned": false,
+    "metadataSha256": "sha256:548bcdd51e11e5d25a277a11629b411fe1b661ac52dbab3b2dbfdb5ef55da603"
+  },
+  "limits": [
+    "Original reader, debug2/R7v1 windows, freezes and native results retained byte-exact.",
+    "Debug2 native known+partial and actual local same-call responseID\u2192OTLP evidence remain valid; they do not prove remote inference journal delivery.",
+    "New four-source read has12actualsource rows from each remote exactunit/currentboot, and78targetRun events from its local2owner. Zero remote matches for this localRun are not a remote Worker smoke.",
+    "Independent originalOTLP/public diagnostics own pilot/R7 quality; privatejournal queryfix does not rescore/change those results.",
+    "No new Run/modelcall/service/schema/config mutation for this correction."
+  ]
+}

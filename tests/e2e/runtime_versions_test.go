@@ -210,6 +210,7 @@ spec:
 }
 
 func TestRuntimeManagedMaterialVersionsAcrossProcesses(t *testing.T) {
+	t.Run("matching-cursor-selectors", exerciseArtifactCursorMatchingSelectorsAcrossProcesses)
 	var h *findingsHarness
 	const originalTail = "old-tail\n"
 	original := strings.Repeat("old-line\n", 200) + originalTail

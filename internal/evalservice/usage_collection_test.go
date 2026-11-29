@@ -205,3 +205,45 @@ func TestEvalAttemptMetricsOverflowIsOrderIndependent(t *testing.T) {
 		}
 	}
 }
+
+// The direct phase view never adds charges, but its in-flight/incomplete flag
+// makes the existing numeric subtotal partial even without a WorkerBudget.
+func TestEvalAttemptMetricsDirectPhaseCoverageRetainsKnownSums(t *testing.T) {
+	value := func(v int64) *int64 { return &v }
+	for _, phase := range []string{"main", "compaction", "finalization"} {
+		for _, known := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/known=%t", phase, known), func(t *testing.T) {
+				phases := &reporting.WorkerModelPhases{}
+				usage := &phases.Main
+				if phase == "compaction" {
+					usage = &phases.Compaction
+				}
+				if phase == "finalization" {
+					usage = &phases.Finalization
+				}
+				*usage = reporting.WorkerModelUsage{ModelCalls: 2, InputTokens: 8, OutputTokens: 5, TotalTokens: 13, TokenUsageUnavailable: 1}
+				metrics := reporting.ExecutionMetrics{ModelCalls: value(2), ModelPhases: phases, Tools: map[string]reporting.ToolMetrics{}}
+				if known {
+					metrics.InputTokens, metrics.OutputTokens, metrics.TotalTokens = value(8), value(5), value(13)
+				}
+				raw, err := json.Marshal(metricSnapshot{Workers: map[string]metricReport{"worker": {Complete: true, Metrics: metrics}}, Runtime: map[string]struct {
+					Complete bool `json:"complete" strictjson:"required"`
+				}{"worker": {Complete: true}}})
+				if err != nil {
+					t.Fatal(err)
+				}
+				observed, err := attemptMetrics("run", "stage", raw, 1)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !slices.Equal(observed.IncompleteMetrics, []string{"inputTokens", "outputTokens", "totalTokens"}) || observed.Metrics["modelCalls"] != 2 {
+					t.Fatalf("wrong coverage: %+v", observed)
+				}
+				got, present := observed.Metrics["totalTokens"]
+				if present != known || known && got != 13 {
+					t.Fatalf("phase doublecount or lost subtotal: %+v", observed)
+				}
+			})
+		}
+	}
+}

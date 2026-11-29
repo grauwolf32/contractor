@@ -33,6 +33,7 @@ TEMPLATES = {
 }
 MASK = "[Observation masked; re-read the exact artifact if needed.]"
 MAX_QUESTIONS_BYTES = 64 * 1024
+MAX_QUESTION_CHARACTERS = 2048
 MAX_RECORD_BYTES = 2 * 1024 * 1024
 MAX_REQUEST_BYTES = 4 * 1024 * 1024
 CASE_PREFIX = re.compile(r'^\s*\{\s*"id"\s*:\s*"([a-z-]+)"')
@@ -54,7 +55,9 @@ def load_questions(path, expected):
     h.require(
         isinstance(questions, dict)
         and set(questions) == CASES
-        and all(isinstance(q, str) and 0 < len(q) <= 2048 for q in questions.values()),
+        and all(
+            isinstance(q, str) and 0 < len(q) <= MAX_QUESTION_CHARACTERS for q in questions.values()
+        ),
         "invalid private question matrix",
     )
     return questions
@@ -119,7 +122,7 @@ class RequestProbe:
                 data = response.response or {}
                 artifact = data.get("artifact", {})
                 if (
-                    response.name == "read_text_artifact"
+                    response.name == "read_artifact"
                     and artifact.get("namespace") == "inputs"
                     and artifact.get("name") == "source"
                     and isinstance(data.get("text"), str)
@@ -151,7 +154,7 @@ class RequestProbe:
                     if (
                         response is not None
                         and response.id in responses
-                        and response.name == "read_text_artifact"
+                        and response.name == "read_artifact"
                         and isinstance(response.response.get("text"), str)
                         and bool(response.response["text"])
                     ):
@@ -220,8 +223,8 @@ def controlled_worker(questions, record):
                     "unsupported controlled Worker configuration",
                 )
                 h.require(
-                    "read_text_artifact" in context.tools
-                    and set(context.tools) <= {"read_text_artifact", "write_text_artifact"}
+                    "read_artifact" in context.tools
+                    and set(context.tools) <= {"read_artifact", "write_text_artifact"}
                     and not context.resolved_skills,
                     "controlled probes require the frozen text-only capability set",
                 )

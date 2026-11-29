@@ -1,0 +1,68 @@
+schema_version: '1.0'
+id: V500-019
+title: Canonicalize private journal boot IDs and retain corrected remote evidence
+milestone: runtime-telemetry-2026-10
+epic: operations
+kind: defect
+introduced_by: V500-012
+priority: P1
+status: completed
+depends_on: []
+languages:
+- python
+- markdown
+goal: The bounded private remote journal reader selects the actual boot and distinguishes an empty source
+  from an invalid identity representation.
+context:
+  authority: Necessary evidence-reader correction within user-assigned Runtime diagnostics and existing-demo
+    debug research,2026-11-28. This changes private operational collection only; no Runtime/service/config/model/campaign
+    mutation.
+  finding: Private .local/eval-context-demo-r7-20261128/journal_metadata.py initialize/query uses /proc
+    boot UUID with hyphens for journalctl _BOOT_ID, whose actual retained field is32hex. R7 remote queries
+    returned0rows with sourceTruncatedfalse despite100same-unit UID999 journal rows. The original two
+    diagnostic Runs were locally observed and their native@5 usage/responseID→OTLP proof remains valid;
+    remote source-window coverage needs an explicit limitation.
+  siblings: Canonicalize boot identity at init and comparison/query boundaries, validate malformed/changed
+    identity, preserve original reader/windows/source hashes and all native outcomes. Local file windows
+    and production scalar projector remain unchanged.
+  specification: docs/spec/platform/observability.md
+  boundary: Use a new immutable private reader version and a fresh operational window. Capture safe metadata
+    on host before SSH. Preserve existing UTC/UID/unit/row/byte/query bounds and joins; no payload/raw
+    log publication, new service or alternate accounting owner.
+scope:
+  in:
+  - Private v2 helper and deterministic regression on real UUID-to-query argument projection; old helper
+    remains byte-exact.
+  - Bounded same-unit remote journal delivery proof without new model calls.
+  - Additive limitation/correction evidence and research report; all prior freezes and native results
+    preserved.
+  out:
+  - Production Runtime logging/deadline/fence behavior,live campaign source/config/model changes,new live
+    stand and result/assessment replacement.
+acceptance_criteria:
+- id: A1
+  text: Real kernel UUID spelling becomes the exact32hex journal query, equivalent spellings compare correctly,
+    malformed or changed boot identity fails closed.
+- id: A2
+  text: Offline regression fails against original helper behavior and passes v2; source/byte/event/SSH
+    bounds and redaction remain verified. Bounded existing-demo same-unit read now yields correlated Run
+    lifecycle metadata without any new inference.
+- id: A3
+  text: Original reader/windows/freeze/results remain unchanged; additive evidence identifies the old
+    remote-query limitation, exact new hashes and coverage. Task/spec metadata checks and lint pass.
+tests:
+- command: runtime/.venv/bin/python -m unittest discover -s /Users/ruslan/src/contractor/.local/eval-context-demo-r7-20261128 -p test_journal_metadata_v2_private.py
+  covers:
+  - A1
+  - A2
+- command: python3 scripts/check_tasks.py
+  covers:
+  - A3
+- command: make lint
+  covers:
+  - A3
+
+progress:
+  accepted_verification: "12 private offline regressions and Ruff passed; exact task command passed. Old-kernel UUID projection regression fails once against original with zeroerrors. Both original reader/windows unchanged. New canonical four-source read captured12actual rows per remote exactunit/currentboot and78targetRun lifecycle events on local2; no new inference. Positive local debug2/native@5/OTLP evidence retained with explicit old remote coverage limitation. Source delta/hashes/bounded read receipt in tasks/evidence/v500-019-journal-reader-correction-20261128.json. Full pinned-toolchain lint passed; first final-lint attempt lacked Corepack PATH and failed before checks, setup failure retained."
+
+implementation_commit: 01316c0faafc8e0b765385e808f6bd335a1b2d87

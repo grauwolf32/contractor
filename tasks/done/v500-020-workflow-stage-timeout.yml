@@ -1,0 +1,148 @@
+schema_version: '1.0'
+id: V500-020
+title: Pin the execution allowance for each Stage attempt in its Workflow
+milestone: configuration-maintenance-2026-10
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: []
+languages: [go, json, markdown]
+goal: Long analysis Workflows can select a sixty-minute Stage allowance without extending unrelated Workflows or physical model requests.
+demonstration: A new immutable research Workflow selects stageTimeoutSeconds3600; the real Scheduler uses admission plus3600seconds on the existing demo, while omitted selection keeps the process default30minutes.
+context:
+  authority: >-
+    User2026-11-29 asks to raise the30minute limit to60minutes, then explicitly
+    moves this configuration into Workflow and confirms60minutes for each Stage
+    attempt from admission, excluding queue time. OpenRouter concurrency8 is a
+    separate deployment admission setting, not Workflow authority.
+  specification:
+    - docs/spec/configuration/workflows.md
+    - docs/spec/execution/scheduler.md
+    - docs/spec/operations/operations.md
+  finding: >-
+    internal/scheduler/stage_preparation.go:279 derives every ordinary Stage
+    allowance from process PlannerTimeout. internal/app/config_validate.go:67
+    caps that setting at30minutes. A first operational attempt to set60minutes
+    was rejected before startup; the original demo was immediately restored,
+    with no migration/model changes. Do not increase that global ceiling.
+  boundary: >-
+    Workflow owns optional stageTimeoutSeconds, integer1..3600. Catalog resolves
+    it into exact Workflow and derived Stage snapshots, validated on every read.
+    Omission selects the existing Server PlannerTimeout default. Scheduler owns
+    the absolute admission deadline; existing StageRequest/Runtime invocation
+    deadline transports it without a new wire field. Streamline and Router must
+    not reapply a smaller process-default wall allowance to an explicit selection.
+    Summary continuation remains capped by its own declared deadlineSeconds and
+    the selected Stage allowance. Existing physical Worker/Planner request,
+    token/call, cleanup, heartbeat and fencing limits remain independent.
+  alternatives: >-
+    A global60minute process setting would extend unrelated Workflows and is
+    rejected in favor of user-selected Workflow authority. A whole-Run budget
+    would change retry/multi-stage semantics; the user chose per-attempt allowance.
+    No per-Stage override, runtime mutable override or new deadline ledger is needed.
+scope:
+  in:
+    - Strict authored selection and immutable Workflow/Stage snapshot propagation.
+    - Admission-based ordinary/retry/resume/summary/server-operation deadlines and modeled Planner wall allowance.
+    - Shared authoring/snapshot fixtures, real PostgreSQL Scheduler proof, bounded-clock regression and operator documentation.
+    - Publish only new research Workflow identities and record the actual demo deadline without changing old Runs or R6/R7 pins.
+  out:
+    - Global timeout default/ceiling changes, whole-Run budgets, per-model request settings, Runtime wire fields or Eval concurrency overrides.
+requirements:
+  - id: R1
+    text: Optional spec.stageTimeoutSeconds is an integer1..3600; explicit null,zero,negative,fraction,string,overflow and unknown aliases are rejected. Omission uses PlannerTimeout. Derived Stage snapshot must equal Workflow selection.
+  - id: R2
+    text: Every admitted attempt gets its exact finite allowance from its own admittedAt. Queue time is excluded, a restart/retry/resume cannot reset the existing admission, and summary continuation additionally applies its declared cap.
+  - id: R3
+    text: All execution paths consume the selected allowance, including Streamline/Router and server operations; physical request and cleanup deadlines remain independent. No new persistent entity, model loop or Runtime round trip.
+failure_outcomes:
+  - operation: Resolve and execute a Workflow-selected Stage allowance
+    permanent: Invalid authored/snapshot values fail existing config validation before dispatch; no partial publication.
+    retryable: Existing Workflow retry bounds apply after stage_deadline_exceeded; earlier usage stays retained.
+    ambiguous: Existing admission/transition receipts reconcile the same attempt and absolute deadline.
+    cancelled: Existing claim cancellation and joined allocation cleanup own all in-flight work.
+    timeout: The earlier enclosing cancellation/selected absolute Stage deadline applies; summary and physical request limits can end earlier.
+cardinality:
+  - collection: Workflow Stages
+    expected: One research Stage
+    maximum: Existing Workflow graph and snapshot limits
+    bound: One scalar copied during the existing bounded resolution pass; no new query or history scan.
+lifecycle:
+  - entity: Immutable Workflow and Stage snapshot selection
+    delete: Existing Run/config lifecycle applies; no new owner.
+    cascade: Existing artifact and Run references remain unchanged.
+    retention: Existing snapshots preserve the exact selected allowance; published identities are immutable.
+acceptance_criteria:
+  - id: A1
+    given: Authored selection or persisted snapshot
+    when: The catalog or Run reader validates it
+    then: Shared fixtures reject every malformed/boundary case and preserve valid explicit/omitted selection, including clone/escalation snapshots and drift rejection.
+  - id: A2
+    given: Ordinary attempts,retries,resumes,summary and server-operation stages
+    when: They are admitted or recovered with injected time
+    then: Exact admission-relative deadlines use the Workflow selection and own continuation cap; a real PostgreSQL Scheduler stores/reloads authority and dispatches the correct deadline. Full touched packages pass.
+  - id: A3
+    given: Existing demo with preserved configured model,admission8 and old outcomes
+    when: A new research identity is prepared
+    then: Its snapshot selects3600seconds; Server default remains30minutes, old pins remain exact, debug trace delivery is verified and final changes are pushed.
+tests:
+  - command: go test -tags=integration -race -count=1 ./internal/config ./internal/config/resolved ./internal/scheduler ./internal/planner/streamline ./internal/planner/router
+    covers: [A1, A2]
+  - command: make verify-public-api
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]
+  - command: /Users/ruslan/src/contractor/.local/demo/runtime-current/.venv/bin/python /Users/ruslan/src/contractor/.local/eval-context-demo-r7-20261128/workflow_timeout_smoke.py
+    covers: [A3]
+
+progress:
+  implementation: >-
+    Strict Workflow selection and exact derived Stage snapshots implemented;
+    Scheduler admission deadline and shared Streamline/Router allowance consume
+    it, including explicit summary cap. Global Server ceiling/default unchanged.
+    Public read projections/OpenAPI/both generated clients and operator docs
+    updated; no new Runtime wire field. New opt-in eval-stage-timeout@1 is ready
+    for existing-demo publication and natural debug smoke after deployment.
+  verification: >-
+    Full config,resolved,Scheduler,Streamline and public HTTP packages passed
+    with real PostgreSQL,integration tags,race and count1; Router's shared owner
+    is covered (router wrapper has no test files). Public API gate and final lint
+    passed. Initial lint detected stale generated dependency graph; regenerated
+    through make docs-dependencies and passed. Full UI234files/2642passed plus
+    one expected-fail and17Node server tests passed, including generation/build.
+    Live A3 remains pending; this task is not completed.
+  source_baseline: >-
+    main3fdc is integrated and verified. A read-only later freshness check saw
+    debd29ea9 after this slice began; it adds V497-005 source-check work whose
+    acceptance is still assigned/in_progress. It is not silently included in
+    this tested slice; exact delivery/demo component pins will be recorded.
+
+  live_verification: >-
+    Existing demo now serves Server3ac45fb51455/UI0.11.53 and unchanged Runtime9d,
+    schema4, globalPlannerTimeout30m, physicalWorker900s, admission8. New immutable
+    eval-stage-timeout@1 snapshot and its derived persisted Stage both select3600.
+    Natural Runbaad0bfb succeeded/released with required output; first transport
+    observed3599450ms invocation allowance and900000ms physical request timeout.
+    All11spans delivered with same-trace correlation,299safe metadata events,
+    complete source window and successful trace flush;8068tokens/4modelcalls,
+    USD0.0012651275 complete. Four ordinary debug Runtime owners/16slots idle.
+    Initial unpublished smoke draft used invalid author strategy none; strict
+    config lock rejected it before publication/startup. Correct template@1 with
+    no template summarizer was then locked/validated; no existing identity was
+    rewritten. This is configuration preparation history, not a model rerun.
+  live_evidence: tasks/evidence/v500-020-workflow-timeout-demo-20261129.json
+
+implementation_commit: 6438f6bdce71f6a5f82507ac73591ab904b9149d
+acceptance:
+  accepted_at: '2026-11-29'
+  result: >-
+    A1-A3 complete: strict shared authoring/snapshot/public contracts, exact
+    Workflow/Stage authority, realPG/race ordinary+resume proof, injected-clock
+    summary/recovery bounds and both modeled Planner paths passed. API,fullUI,
+    generated dependency graph and final full lint pass. Same-demo natural
+    debug proof observes3600s selection and published required output,complete
+    8068tokens/4priced modelcalls; global30m/physical15m/model/schema4 unchanged.
+    All old catalog identities preserved; only new opt-in identity published.
+    Evidence records exact per-component source pins and newer-main limitation.
+    Delivery push is verified separately in the operative continuation record.

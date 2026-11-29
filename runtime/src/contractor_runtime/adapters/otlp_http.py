@@ -270,6 +270,11 @@ class OTLPInstrumentation(RuntimeInstrumentation):
             started_monotonic_ns=self.monotonic_ns(),
         )
 
+    @property
+    def diagnostic_trace_id(self) -> str | None:
+        """The existing allocation trace identity; contains no exporter settings."""
+        return self._trace_id.hex() if self._trace_id else None
+
     def enqueue(
         self,
         name: str,

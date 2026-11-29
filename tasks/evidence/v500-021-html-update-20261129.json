@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-28T23:37:23.471724+00:00",
+  "path": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "beforeSHA256": "sha256:265c12e8014772620ad568b75dda4acec7f0b2cfa5989a1e5edc3889a7137e33",
+  "afterSHA256": "sha256:5cd0124654906097256461f69b125128cfe242d72d8a047b18281b7fe52dd075",
+  "sources": [
+    {
+      "source": "docs/research/hypothesis-materials-evaluation.md",
+      "copy": "evidence/hypothesis-materials-evaluation.md",
+      "sha256": "8285e2d22f313716cc2c2ccdc0830be8c067f29891c09cb45a943b9293003151",
+      "bytes": 15968
+    },
+    {
+      "source": "tasks/evidence/v500-021-results-demo-20261129.json",
+      "copy": "evidence/v500-021-results-demo-20261129.json",
+      "sha256": "7f4a88c5861d8a2ffe48eb2aeea566c9276dd1633ab82007df868a889d704454",
+      "bytes": 490851
+    }
+  ],
+  "priorSectionsPreserved": true,
+  "renderQA": {
+    "passed": true,
+    "widths": [
+      1440,
+      760,
+      390
+    ],
+    "r8TableRows": [
+      7,
+      6
+    ],
+    "documentOverflow": false,
+    "externalRequests": 0,
+    "browserErrors": 0,
+    "localLinksVerified": 20,
+    "screenshots": [
+      "preview-r8-1440.png",
+      "preview-r8-390.png"
+    ]
+  }
+}

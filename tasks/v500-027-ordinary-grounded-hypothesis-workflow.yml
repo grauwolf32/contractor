@@ -1,0 +1,114 @@
+schema_version: "1.0"
+id: V500-027
+title: "Offer a grounded hypothesis Workflow that preserves ordinary Audit capabilities"
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P2
+status: pending
+depends_on: [V500-024, V500-025, V500-026]
+languages: [yaml, markdown, python, go]
+goal: >-
+  An ordinary Audit can select a new hypothesis Workflow with concise grounded
+  reasoning and efficient tool use while retaining selected Findings, prior
+  results, exact materials and allowed next checking work.
+demonstration: >-
+  A task-owned ordinary Audit selects the new Workflow, supplies exact source
+  or source-free OpenAPI/LikeC4 material and relevant prior evidence, publishes
+  a scoped hypothesis and permitted checking work through existing intake.
+  An empty justified decision and unsuccessful Run retain ordinary semantics.
+context:
+  authority: >-
+    User decision 2026-11-29 requests tasks for transferring the successful R9
+    instruction approach into the ordinary Workflow, correcting semantics and
+    improving tool guidance before the requested merge/demo update.
+    Preserve configured models, repair off, demo-only live work with debug
+    and OpenRouter concurrency 8. This task defines an opt-in version, not an
+    automatic production default switch.
+  specification:
+    - docs/spec/audits/hypotheses.md
+    - docs/spec/audits/common-contract.md
+    - docs/spec/configuration/workflows.md
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/tools/skills.md
+  review: docs/research/hypothesis-harness-evaluation.md
+  boundary: >-
+    Workflow/template/instructions compose existing tools and the new Skill.
+    Runtime still assembles proposals and manages selected versions; Server
+    validates allowed work and publishes only after successful Run completion.
+    No additional model round trip, generator backend, receipt or finalizer.
+  decision: >-
+    Transfer evidence/assumptions/check discipline, concise completion and
+    purposeful discovery. Do not copy the R9 experiment's four-proposal cap,
+    hypotheses-only role, forced empty work or fixture-specific passive wording
+    into the general Workflow. Bounds and capabilities come from the caller's
+    actual task and frozen Program.
+scope:
+  in:
+    - "New immutable ordinary Workflow, AgentTemplate and instruction path, plus an explicit opt-in Program/profile caller; preserve existing identities and defaults."
+    - "Use the V500-026 Skill and V500-025 read contract; explain actual proposal argument types and safe correction using V500-023 feedback."
+    - "Retain source and source-free materials, relevant Findings discovery/read/selection, ordinary prior results, explicit empty decisions and allowed nonempty checking work."
+    - "Use short terminal text after save; preserve finalizer, required output and successful-Run intake. Load references/discover Findings when relevant rather than as mandatory empty rituals."
+    - "Real-component regression for exact inputs, permitted work and publication; fresh bounded comparison on the existing demo with results in repository evidence and the requested HTML."
+  out:
+    - "Changing configured model/sampling, enabling repair, introducing a model review Stage, bypassing finalization, applying R9 caps globally or redesigning Audit state."
+    - "Rewriting R6/R7/R8/R9 selections or scorers, claiming a confirmed vulnerability from a hypothesis, or silently switching existing Audit Programs."
+requirements:
+  - id: R1
+    text: "The candidate accepts ordinary selected Findings/results/materials and allowed next work under the same Server authority and existing material limits."
+  - id: R2
+    text: "Grounds separate observed evidence, necessary assumptions and a falsifiable observation; source-free inputs do not become implementation proof."
+  - id: R3
+    text: "New exact versions are additive identities, not changed bytes under published names. Final output remains Runtime-assembled and ordinarily finalized."
+failure_outcomes:
+  - operation: "Save and intake a proposal decision"
+    permanent: "Existing invalid-input/unauthorized-work rejection has no intake; model may correct through the ordinary bounded tool path."
+    retryable: "Preserve current classified transport behavior and configured Stage policy; add no retry/repair policy."
+    ambiguous: "Existing Artifact CAS/publication receipts reconcile saves; never blindly duplicate intake."
+    cancelled: "Existing cancellation joins work; failed or cancelled producer Runs publish no hypotheses."
+    timeout: "Keep Workflow per-attempt semantics; pilot explicitly selects 3600 seconds while omitted remains 30 minutes."
+cardinality:
+  - collection: "Pilot members"
+    expected: "Agent proposal: two fresh applications, two arms, four repetitions per arm/application."
+    maximum: "16 predeclared members, concurrency 8 within admission capacity."
+    bound: "Freeze the exact denominator, task bounds, model/tool budgets and pins before dispatch; no ad hoc replacements or extra sweeps."
+  - collection: "Ordinary selected materials and proposal output"
+    expected: "Caller-selected exact context, relevant prior evidence and a small useful decision."
+    maximum: "Existing 32-material cumulative limit and common proposal/output limits."
+    bound: "Retain ordinary limits; no hard-coded experiment cap in general instructions."
+lifecycle:
+  - entity: "New config versions and task-owned demo Audit/Eval records"
+    delete: "Existing catalog-use, Project deletion and Artifact owners apply."
+    cascade: "No new entity lifecycle or side storage."
+    retention: "Retain exact pins, failures, outputs, assessments and known/unknown costs; preserve historical research."
+acceptance_criteria:
+  - id: A1
+    given: "An ordinary Audit with relevant prior Finding/result, exact materials and an allowed checking Workflow."
+    when: "The candidate saves and completes successfully."
+    then: "Ordinary intake accepts the scoped hypothesis and permitted nonempty work with exact provenance."
+  - id: A2
+    given: "Source-free materials, an explicit empty decision, invalid work, failed completion or cancellation."
+    when: "The ordinary paths execute."
+    then: "Evidence level stays explicit; empty success is valid and unauthorized/failed/cancelled paths create no accepted hypotheses."
+  - id: A3
+    given: "A frozen fresh control/candidate study using the configured model."
+    when: "The existing demo executes with verified debug delivery and concurrency 8."
+    then: "Every planned member is accounted for, with separate publication, grounded/testable/useful judgments, tool failures, full native usage/cost and actual trace coverage; any regression remains visible."
+  - id: A4
+    given: "Completed checks and attributed observations."
+    when: "The report and HTML are updated."
+    then: "Limits of the small sample and rater independence are explicit; permissive native pass is not general quality proof, old outcomes stay exact and default promotion remains separate."
+tests:
+  - command: make test-e2e
+    covers: [A1, A2]
+  - command: "runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_harness -p 'test_harness_*.py'"
+    covers: [A3, A4]
+  - command: "contractor server config validate --root ./configs"
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+verification_requirements:
+  - "Extend real Server/Runtime/PostgreSQL coverage with nonempty allowed work and selected prior evidence; run deterministic processes on a disposable test database, never an extra live-model stand."
+  - "Record fresh application/material selection, reviewer provenance and actual semantic-case coverage. Existing permissive scoring is insufficient alone; add attributed item review without rewriting a historical scorer."
+  - "Validate actual selected immutable operator configs and Skill snapshots; verify debug delivery before the series, retain full failure denominator and report unavailable counters as unavailable."
+  - "Use the existing demo for live checks, preserve business data, and verify release readiness; no deployment or model change occurs merely by creating this pending task."

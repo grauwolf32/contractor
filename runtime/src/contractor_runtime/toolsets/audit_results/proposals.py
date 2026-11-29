@@ -1,5 +1,6 @@
 """Typed local producer output; persisted identities belong to the Audit owner."""
 
+from itertools import islice
 from types import MappingProxyType
 
 import jcs
@@ -11,8 +12,10 @@ from contractor_runtime.contracts import ArtifactRef
 from contractor_runtime.contracts.artifacts import AUDIT_CONTEXT_NAMESPACE
 from contractor_runtime.contracts.audit_documents import decode_audit_document
 from contractor_runtime.core.input_errors import ToolInputError
+from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.redaction import runtime_secrets
 from contractor_runtime.strict_json import strict_json_loads
+from contractor_runtime.toolsets.common.argument_diagnostics import argument_details, json_type
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
 from contractor_runtime.toolsets.common.artifact_write import (
     definite_write_rejection,
@@ -23,18 +26,91 @@ from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import SelectedVersions
 
 
+class _ProposalArgumentError(ToolInputError, ToolResultDiagnostic):
+    def __init__(self, field, expected, actual):
+        super().__init__(
+            "Provide the declared JSON shape: hypotheses_json is an encoded object; "
+            "each hypothesis requires statement/grounds strings and a scope object "
+            "with string values; work_json is an encoded array. Correct the indicated field."
+        )
+        self.model_details = argument_details(field, expected_type=expected, actual_type=actual)
+
+
+def _proposal_schema_error(error):
+    """Project one owning-validator failure; never copy supplied keys or native text.
+
+    The schema union may report failures from other document branches. Only the
+    selected proposals branch participates. Inspect at most128 direct failures;
+    unrecognized/deeper/domain failures keep the ordinary generic rejection.
+    This explains a rejection already made by the shared validator, not a second
+    validator or an alternative accepting path.
+    """
+    branches = error.schema.get("oneOf", []) if isinstance(error.schema, dict) else []
+    branch = next(
+        (index for index, value in enumerate(branches) if value.get("$ref") == "#/$defs/proposals"),
+        None,
+    )
+    if branch is None:
+        return ToolInputError("Invalid proposal content or selected binding.")
+    for issue in islice(error.context, 128):
+        if tuple(issue.absolute_schema_path)[:2] != ("oneOf", branch):
+            continue
+        path = tuple(issue.absolute_path)
+        field = expected = None
+        if path == ("hypotheses",):
+            field, expected = "hypotheses_json", "object"
+        elif path == ("work",):
+            field, expected = "work_json", "array"
+        elif len(path) >= 2 and path[0] == "hypotheses":
+            field, expected = "hypotheses_json[<name>]", "object"
+            if len(path) >= 3:
+                expected = {
+                    "statement": "string",
+                    "scope": "object",
+                    "grounds": "string",
+                    "sources": "array",
+                }.get(path[2])
+                if expected is None:
+                    continue
+                field += "." + path[2]
+                if len(path) > 3:
+                    if path[2] != "scope":
+                        continue
+                    field += "[<field>]"
+                    expected = "string"
+            elif issue.validator == "required" and isinstance(issue.instance, dict):
+                missing = next(
+                    (key for key in ("statement", "scope", "grounds") if key not in issue.instance),
+                    None,
+                )
+                if missing is not None:
+                    field += "." + missing
+                    expected = "object" if missing == "scope" else "string"
+                    return _ProposalArgumentError(field, expected, None)
+        elif len(path) == 2 and path[0] == "work" and type(path[1]) is int:
+            field, expected = "work_json[<item>]", "object"
+        if field is not None and issue.validator == "type":
+            return _ProposalArgumentError(field, expected, json_type(issue.instance))
+    return ToolInputError("Invalid proposal content or selected binding.")
+
+
 class SubmitHypothesisProposalsTool(ArtifactTool):
     name = "submit_hypothesis_proposals"
     description = """Save proposed hypotheses and optional checks as an ordinary Run output.
 
     Read the configured proposal context and relevant exact materials first.
-    hypotheses_json maps local names to statement/scope/grounds, with optional
-    sources listing material handles. work_json lists key/workflow/objective,
+    hypotheses_json is a JSON-encoded object mapping local names to hypotheses.
+    Every hypothesis requires statement and grounds strings and a scope object
+    whose values are strings (for example actor, operation and conditions).
+    Optional sources list exact opaque context material handles, not Artifact paths.
+    work_json is a JSON-encoded array (use [] when no checks are proposed),
+    whose entries contain key/workflow/objective,
     optional hypothesis alias and inputs mapping checking slots to handles.
-    selected_materials_json maps optional new handles to selected own-Run
-    namespace/name materials,
-    such as snapshots selected with the Project Findings reader. Scope and
-    persisted IDs/revisions/origin are assigned by the Server. Repeated calls
+    selected_materials_json is a JSON-encoded object mapping optional new handles
+    to selected own-Run namespace/name materials,
+    such as snapshots selected with the Project Findings reader. Existing context
+    materials need no additional selection. Authored assertion scope is required;
+    persisted Artifact scope, IDs/revisions/origin are assigned by the Server. Repeated calls
     keep prior selected materials; Runtime manages correction preconditions.
     Empty hypotheses and work express a successful decision to stop.
     Returns saved proposal metadata; hypotheses are published after Run success.
@@ -140,6 +216,8 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
                     ),
                     name="audit-proposal-assembly",
                 )
+            except ToolInputError:
+                raise
             except (ValueError, TypeError, KeyError, UnicodeError, ValidationError):
                 raise ToolInputError("Invalid proposal content or selected binding.") from None
             if prior is not None and prior.data == data:
@@ -191,7 +269,10 @@ def assemble_proposals(
     if selected:
         value["selected_materials"] = selected
     data = jcs.canonicalize(value)
-    proposed = decode_audit_document(data, schema="contractor.audit.proposals.v1")
+    try:
+        proposed = decode_audit_document(data, schema="contractor.audit.proposals.v1")
+    except ValidationError as error:
+        raise _proposal_schema_error(error) from None
     materials = dict(trusted["materials"])
     original_by_local = {
         jcs.canonicalize(m["ref"]): trusted["input_sources"][key] for key, m in materials.items()

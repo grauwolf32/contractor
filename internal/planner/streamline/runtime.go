@@ -102,7 +102,7 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 		if h.planner.finishRecovery {
 			h.planner.finishRecoveryCallStarted = true
 		}
-		if failure := h.state.beforeModel(); failure != nil {
+		if failure := h.state.beforeModel("main"); failure != nil {
 			return reply, failure
 		}
 		h.modelPhase = "main"

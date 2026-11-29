@@ -212,12 +212,13 @@ type StageTransitions struct {
 }
 
 type ResolvedStage struct {
-	Operation     *ServerOperationConfig                   `json:"operation,omitempty"`
-	ModelDefaults map[string]contracts.ResolvedModelPolicy `json:"modelDefaults,omitempty"`
-	MaxSubtasks   contracts.PlannerSubtaskLimit            `json:"maxSubtasks,omitempty"`
-	Objective     string                                   `json:"objective"`
-	Instructions  contracts.ResolvedInstructions           `json:"instructions,omitzero"`
-	Planner       PlannerRef                               `json:"planner,omitzero"`
+	StageTimeoutSeconds StageTimeoutSeconds                      `json:"stageTimeoutSeconds,omitempty"`
+	Operation           *ServerOperationConfig                   `json:"operation,omitempty"`
+	ModelDefaults       map[string]contracts.ResolvedModelPolicy `json:"modelDefaults,omitempty"`
+	MaxSubtasks         contracts.PlannerSubtaskLimit            `json:"maxSubtasks,omitempty"`
+	Objective           string                                   `json:"objective"`
+	Instructions        contracts.ResolvedInstructions           `json:"instructions,omitzero"`
+	Planner             PlannerRef                               `json:"planner,omitzero"`
 	// PlannerContextManagement is nil for none and the complete compact@1
 	// branch otherwise (PLN-R125).
 	PlannerContextManagement *PlannerContextManagement       `json:"plannerContextManagement,omitempty"`
@@ -236,13 +237,14 @@ type ResolvedStage struct {
 // Workflow digests are intentionally not part of v1alpha1; Runs persist this
 // complete value as their execution authority.
 type ResolvedWorkflow struct {
-	MaxSubtasks  contracts.PlannerSubtaskLimit `json:"maxSubtasks,omitempty"`
-	Ref          WorkflowRef                   `json:"ref"`
-	AuditTask    *AuditTaskExecution           `json:"auditTask,omitempty"`
-	Presentation *WorkflowPresentation         `json:"presentation,omitempty"`
-	Parameters   map[string]ParameterSlot      `json:"parameters"`
-	Inputs       map[string]ArtifactSlot       `json:"inputs"`
-	Outputs      map[string]ArtifactSlot       `json:"outputs"`
-	EntryStage   string                        `json:"entryStage"`
-	Stages       map[string]ResolvedStage      `json:"stages"`
+	StageTimeoutSeconds StageTimeoutSeconds           `json:"stageTimeoutSeconds,omitempty"`
+	MaxSubtasks         contracts.PlannerSubtaskLimit `json:"maxSubtasks,omitempty"`
+	Ref                 WorkflowRef                   `json:"ref"`
+	AuditTask           *AuditTaskExecution           `json:"auditTask,omitempty"`
+	Presentation        *WorkflowPresentation         `json:"presentation,omitempty"`
+	Parameters          map[string]ParameterSlot      `json:"parameters"`
+	Inputs              map[string]ArtifactSlot       `json:"inputs"`
+	Outputs             map[string]ArtifactSlot       `json:"outputs"`
+	EntryStage          string                        `json:"entryStage"`
+	Stages              map[string]ResolvedStage      `json:"stages"`
 }

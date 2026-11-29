@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-66 open tasks: 11 in progress, 41 pending, 1 partial, 13 deferred. 1798 finished: 1779 completed, 19 archived.
+68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1824 finished: 1805 completed, 19 archived.
 
 ## In progress
 
@@ -17,10 +17,10 @@ the epics are in [epics.yml](epics.yml).
 | [V401-007](v401-007-runtime-suite-on-macos.yml) | quality | chore | P3 | Make the Runtime suite pass on macOS: declare the Linux-only Podman tests, make the other tests portable and file the macOS defects |
 | [V407-039](v407-039-close-server-runtime-review.yml) | quality | chore | P3 | Close the validated Server and Runtime review with explicit dispositions and verification |
 | [V417-004](v417-004-shared-session-context-compaction.yml) | planner-worker | feature | P1 | Preserve compacted context across shared-session invocations |
-| [V417-010](v417-010-context-compaction-live-evaluation.yml) | evals | chore | P2 | Measure compaction and reasoning choices with repeated frozen live experiments |
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
+| [V500-025](v500-025-artifact-cursor-matching-selectors.yml) | projects-artifacts | feature | P1 | Accept matching artifact selectors alongside an exact read cursor |
 | [V500-029](v500-029-integrate-eval-runtime-main.yml) | execution-core | chore | P1 | Reconcile the evaluated Runtime and current main before demo delivery |
 
 ## Pending
@@ -65,6 +65,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V425-043](v425-043-resolve-historical-run-model-policy-snapshots.yml) | defect | P2 | — | Resolve historical Run snapshots after Workflow-owned model selection |
+| [V500-027](v500-027-ordinary-grounded-hypothesis-workflow.yml) | feature | P2 | V500-025 | Offer a grounded hypothesis Workflow that preserves ordinary Audit capabilities |
 
 ### Audits (`audits`)
 
@@ -86,6 +87,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
+| [V500-028](v500-028-fact-guidance-demo-verification.yml) | chore | P2 | V500-025 | Verify delivered Fact source guidance on the existing demo |
 
 ### Podman sandbox (`sandbox`)
 
@@ -165,22 +167,22 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 4 | 54 | 80 | 50 | 116 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 54 | 107 |
+| Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
-| Agent Skills (`agent-skills`) | 0 | 14 | 4 | 2 | 6 |
+| Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 16 | 7 | 17 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
-| Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 79 |
-| Audits (`audits`) | 10 | 78 | 107 | 46 | 186 |
-| Evaluations (`evals`) | 4 | 24 | 50 | 26 | 57 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 24 | 18 | 17 | 30 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 43 | 42 | 23 | 80 |
+| Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
+| Evaluations (`evals`) | 4 | 26 | 55 | 33 | 62 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 58 | 86 | 44 | 86 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 55 | 17 | 35 |
+| Web UI (`ui`) | 1 | 58 | 86 | 48 | 89 |
+| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 59 | 17 | 36 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
-| PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |
+| PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 22 |
 | Quality, CI and process (`quality`) | 11 | 2 | 38 | 160 | 32 |

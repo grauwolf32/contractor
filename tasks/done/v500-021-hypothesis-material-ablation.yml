@@ -1,0 +1,193 @@
+schema_version: '1.0'
+id: V500-021
+title: Measure OpenAPI and LikeC4 effects on hypothesis quality with and without source
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V500-020, V500-022]
+languages: [python, json, yaml, markdown]
+goal: Determine whether selected API and architecture materials improve useful, grounded and testable hypotheses, including when the generator has no source access.
+context:
+  authority: >-
+    User2026-11-29 requests Research8 on OpenAPI/LikeC4 threat-model effects on
+    hypothesis quality, explicitly adds no-source conditions and asks to run at
+    concurrency8. Existing demo only, debug traces, configured model unchanged,
+    results/observations retained and final push remain required. The user also
+    selects Workflow per-Stage3600seconds with omitted default30minutes.
+  specification:
+    - docs/spec/audits/hypotheses.md
+    - docs/spec/audits/common-contract.md
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/evals/format.md
+    - docs/spec/configuration/workflows.md#WFL-R98
+  boundary: >-
+    Reuse ordinary Audit Program generation, trusted proposal-role binding,
+    submit_hypothesis_proposals, Artifact/material-set selection, successful-Run
+    intake and Managed Eval external results/assessments/selections. No new
+    production backend, model-generated transport package, live target or stand.
+    A single generation Task publishes hypotheses only; no automatic checks or
+    continuation. Hypotheses are not verified Findings. Native usage owns counters.
+  protocol_proposal: >-
+    First prove a narrow generation path on a distinct development fixture.
+    Then freeze Invoice Lab application-only source and neutral source-derived
+    OpenAPI/LikeC4 documents, without private oracle/tests/truth or explicit bug
+    annotations. Documents are curated static inputs in this study, not a claim
+    about model-generated documentation quality; preparation cost is separate.
+    Seven conditions: source, source+OpenAPI, source+LikeC4, source+both,
+    OpenAPI-only, LikeC4-only, both-documents-only. Six paired experiments compare
+    each alternative with a fresh source baseline, five repeats per arm =60Runs.
+    Existing native comparisons require two variants; do not build a multi-arm
+    backend or count shared/reused baseline executions as fresh samples.
+  isolation: >-
+    Each member gets a clean Project/Audit with no prior Findings and the common
+    corpus. Its immutable profile selects one exact text/plain bundle through
+    the existing material input. Only that selected source/OpenAPI/LikeC4 bundle
+    becomes readable Run inputs and proposal-context handles;
+    no-source members receive no code/workspace/source-bearing analysis, hidden
+    expectations or other arm outputs. The common Program source slot can exist
+    among Audit inputs without being selected into a no-source generation Run.
+    Same Workflow/instructions/Skill/tools/model/budgets across all conditions.
+    A task-owned policy may clone the configured model/sampling verbatim and
+    bound generation to32model calls,64tool calls and2000000total tokens; freeze
+    the changed budget fields explicitly, without changing project selection.
+  assessment_proposal: >-
+    Freeze a bounded rubric before held-out execution: actor/conditions/scope,
+    falsifiability, grounding in selected materials, uncertainty versus claimed
+    proof, duplicate rate, useful unique hypotheses per Run and coverage of the
+    private known-risk denominator. Review generated items without arm labels,execution/cost outcomes; material
+    modality remains visible for grounding, so this is partial masking rather
+    than a fully blinded review. Attribute agent review explicitly and retain
+    per-item reasons/source refs.
+    Do not call this authenticated human review, use keyword overlap as semantic
+    truth, or classify every hypothesis outside known positives as false.
+    Structural checks and accepted publication are separate from semantic quality.
+    External evaluator overhead unavailable in Contractor cost is stated explicitly.
+scope:
+  in:
+    - Immutable opt-in generation-only Workflow/Program with Stage3600s and current configured model/Stride Skill.
+    - Explicit source/document pins, selected-material isolation and independent document validity/consistency checks.
+    - One development mechanism proof followed by frozen60-member debug research at concurrency8, member75minutes and wall24hours.
+    - Existing native external Eval registration/submission/collection/selection, complete denominator and safe aggregate report.
+    - Offline regressions for source isolation, pin drift, assessment boundaries and failed/partial accounting; final push and owned-resource cleanup.
+  out:
+    - Active target checks, oracle execution, vulnerability verification, production default promotion or documentation-generation quality claims.
+acceptance_criteria:
+  - id: A1
+    text: A real development Audit publishes a typed proposal decision through existing Runtime tooling and successful-Run intake (including a valid empty decision); source-free selection has no source-bearing readable input and debug traces are delivered.
+  - id: A2
+    text: All60 expected held-out members retain immutable material/config/model/Skill/scorer/SDK pins and selected outcomes; failures,timeouts,missing measures and all observed overhead stay in the denominator. Seven conditions are explicit and no hidden truth reaches a Worker.
+  - id: A3
+    text: A frozen rubric with explicit review-masking limits yields attributed per-item grounded/testable/unsupported/duplicate observations and paired exploratory summaries, including actual docs-only capability and limits. Native conclusions are copied rather than rewritten.
+  - id: A4
+    text: Offline recipe/isolation/scorer regressions and lint pass; a safe report/evidence/CONTINUE record and verified origin push retain results, limitations and cleanup status.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_materials -p 'test_*.py'
+    covers: [A1, A2, A3]
+  - command: runtime/.venv/bin/python tests/eval/hypothesis_materials/live.py --manifest /Users/ruslan/src/contractor/.local/eval-hypothesis-materials-demo-20261129/manifest.json
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A4]
+
+progress:
+  started: '2026-11-29'
+  settled_choices: >-
+    V500-020 accepted/pushed atb51609c4b; demo Server3ac45fb51455,Runtime9d,
+    global30m and new Workflow3600s,debug/admission8 verified. Use single exact
+    condition bundles rather than recursive cross-Project material sets. Native
+    execution Projects retain the common corpus; only the selected bundle is
+    materialized into the generator Run. Common public
+    scope declares the selected Invoice Lab vulnerable profile; source contains
+    both branches and cannot otherwise identify the selected deployment. No
+    service/target is started. Twelve public operations and intended architectural
+    boundaries will be curated/validated before held-out calls; oracle/private
+    case payload remains evaluator-only. Native Audit output roles cover machine
+    reports, not proposal output: use no fabricated global report; collect the
+    actual child-Run proposal and accepted registry as attributed external evidence.
+  review_limits: >-
+    Arm labels and execution/cost outcomes are masked for agent review; material
+    modality remains visible for grounding. This is not a fully blinded or human
+    review. The known two oracle-backed risk families are secondary coverage;
+    other source-supported risks are not false positives by definition.
+
+  native_selection_decision: >-
+    Agent replan before held-out dispatch: a portable/native paired case shares
+    one exact corpus. Seven immutable AuditProfile bindings select only one
+    condition bundle into the same generation Workflow. Native execution Projects
+    retain the common corpus, while the Worker receives only its selected
+    inputs/material and trusted contexts; run-artifacts has no Project reader,
+    no workspace/filesystem tool exists, and clean Projects have no Findings.
+    This replaces the earlier stronger proposal that execution Projects contain
+    no other corpus bytes. User's required guarantee is no source readable by
+    the no-source generator; prove actual Run inputs/proposal handles and an
+    unselected-source canary through the same path before freezing. Native
+    source equality denotes the shared corpus, not equal model-visible material;
+    selected material hashes and profile bindings describe the intentional ablation.
+    Existing input-selection and Eval owners suffice; no backend extension.
+  development: >-
+    First Widget/OpenAPI-only probe completed Audit but its child Run failed:
+    known496697tokens,18modelcalls,28toolcalls,20toolfailures. Saved18 observed
+    proposal tool rejections show scope strings/omissions and work object/list
+    shape mistakes.18observed submit failures plus1observed read failure account
+    for19of20native tool failures; remaining1is unattributed.26observed tools
+    versus28native calls remain separate.
+    Terminal model failure is InvalidGatewayToolArguments, not proof of Runtime
+    hang. General argument/cursor guidance belongs to new immutable template2,
+    Workflow2 and instruction path; published version1 remains exact. Second
+    independent Widget probe succeeded and published8hypotheses with6modelcalls,
+    18unique spans. Actual inputs/material, trusted proposal handles and task
+    evidence contain only selected OpenAPI, although Audit retains unselected
+    source canary. Five model-input spans retained; complete SDK capture is not
+    claimed. Held-out Invoice Lab submissions remain0 before frozen commit.
+  pre_dispatch: >-
+    V500-022 accepted atdf8edf05a with external SDKf6f290a pushed/verified,
+    320tests and full SDK lint passed. Full Contractor make tasks-backlog lint
+    passed after regenerated index, and26offline recipe/real assembler/input
+    authority/publication/partial-accounting regressions passed. Real Dataset
+    imported, six portable/native comparisons retain60unique expected members,
+    30pairs and0pins-unverified, with0held-out execution refs before freeze.
+    Catalog242entries preserves all prior identities, Stage3600/default1800,
+    configured sampling/model unchanged, Runtime debug and global admission8.
+    Owned deterministic database OID8788314 removed after0sessions; demo business
+    data and all other databases preserved. Research remains in_progress until
+    the full denominator, attributed semantic review, selections and report settle.
+
+  measured_results: >-
+    All60 submitted/settled/attributed-reviewed/selected/released; six native
+    experiments finished/current with exact selected receipts.56typed publications,
+    448proposals,407agent-reviewed useful unique items,53E2Epasses. Source30 has26
+    passes; alternatives source-openapi5,source-likec4 5,source-both4,openapi-only5,
+    likec4-only4,documents-only4 of5. Native verdicts pass/pass/regressions/
+    inconclusive/inconclusive/inconclusive remain exact; pass is the frozen
+    binary gate rather than proof of improved useful-item count.
+    Root cumulative usage7682125tokens/444model/658tool/17failures and reported
+    USD0.9381386027 are complete for all60; cache counters and external judging/
+    document-preparation cost remain unavailable.1286unique spans across all60;
+    observed worker tool spans538/13failures have a different coverage from
+    native counters and complete SDK capture is not claimed. Four child failures
+    are2outputlimits,1InvalidGatewayToolArguments and1post-Save finalizer mismatch.
+    The original120R6selected result/assessment/execution projections remain exact.
+  report_update: >-
+    Requested external HTML appended with R8 tables, native conclusions,
+    limitations and prompt/Skill/tool observations; rendered at1440/760/390px,
+    no external network/browser errors or body overflow,20local links verified.
+    Prior sections and repair decision preserved. Restart readiness incident is
+    recorded: stale old-incarnation heartbeat guard was corrected; all four new
+    Runtime IDs are idle/16slots after the post-series planned restoration.
+  results_evidence: tasks/evidence/v500-021-results-demo-20261129.json
+  html_evidence: tasks/evidence/v500-021-html-update-20261129.json
+
+implementation_commit: 4d0419f6684c509441ea506f05ac3a30626c2046
+verification:
+  result: passed
+  commands:
+    - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_materials -p 'test_*.py'
+      result: All26offline recipe/isolation/review/publication tests passed.
+    - command: runtime/.venv/bin/python tests/eval/hypothesis_materials/live.py --manifest /Users/ruslan/src/contractor/.local/eval-hypothesis-materials-demo-20261129/manifest.json
+      result: All60frozen members and attributed reviews verified; remote selected receipts independently matched, six native views finished/current.
+    - command: make lint
+      result: Passed with pinned Go1.26.10/Node24.20 paths. First invocation lacked go on PATH and failed before checks; corrected complete rerun passed. Heavy IO not enabled and no new database tests claimed.
+    - command: node qa-report.cjs plus R8 section render checks
+      result: Existing requested HTML passed1440/760/390px,20local links,no external requests/browser errors/body overflow; R8 tables7+6rows and desktop/mobile screenshots inspected.
+  delivery: Research branch remains unmerged; result and acceptance commits are pushed separately from primary main. All demo data and historic selections retained; owned test DB dropped.

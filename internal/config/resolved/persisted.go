@@ -60,6 +60,9 @@ func DecodeResolvedStageSnapshot(data []byte) (ResolvedStage, error) {
 	if err := strictjson.Decode(data, &stage); err != nil {
 		return ResolvedStage{}, err
 	}
+	if err := stage.StageTimeoutSeconds.Validate(); err != nil {
+		return ResolvedStage{}, err
+	}
 	if err := stage.MaxSubtasks.Validate(); err != nil {
 		return ResolvedStage{}, err
 	}

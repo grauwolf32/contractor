@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import logging
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
@@ -14,6 +16,7 @@ from test_otlp_adapter import allocation_service, configured_allocation
 
 from contractor_runtime.adapters.otlp_http import OTLPHTTPAdapterFactory
 from contractor_runtime.contracts import API_VERSION, FinalizeAllocationRequest
+from contractor_runtime.log import JsonFormatter
 from contractor_runtime.state import ProcessState
 
 
@@ -156,6 +159,8 @@ def test_repeated_caller_cancellation_cannot_skip_emergency_flush(tmp_path):
 
 @pytest.mark.parametrize("status", [400, 503])
 def test_export_rejection_does_not_replace_cleanup_failure(tmp_path, caplog, status):
+    caplog.set_level(logging.DEBUG, logger="contractor_runtime.core.diagnostics")
+
     async def scenario():
         calls = []
 
@@ -195,8 +200,37 @@ def test_export_rejection_does_not_replace_cleanup_failure(tmp_path, caplog, sta
         assert (await state.snapshot("allocation-1")).process_state is ProcessState.FENCED
         metrics = context.adapter_host.report_metrics()["otlp-http@1"]
         assert metrics.flush_attempted and not metrics.flush_succeeded
-        assert "phase=http exception=RuntimeError" in caplog.text
+        events = [
+            json.loads(JsonFormatter().format(record))
+            for record in caplog.records
+            if record.name == "contractor_runtime.core.diagnostics"
+        ]
+        failures = [
+            event
+            for event in events
+            if event.get("phase") == "allocation_fence" and event.get("outcome") == "failed"
+        ]
+        assert len(failures) == 1
+        assert failures[0]["ownerPhase"] == "http"
+        assert failures[0]["exceptionType"] == "RuntimeError"
+        assert failures[0]["instanceId"] == state.instance_id
+        assert failures[0]["allocationId"] == spec.allocation_id
+        assert failures[0]["runId"] == spec.run_id
+        assert failures[0]["stageExecutionId"] == spec.stage_execution_id
+        assert failures[0]["logicalAgentName"] == spec.logical_agent_name
+        assert failures[0]["traceId"] == (
+            context.adapter_host.handles.instrumentation.diagnostic_trace_id
+        )
+        flushes = [
+            event
+            for event in events
+            if event.get("phase") == "trace_flush" and "flushSucceeded" in event
+        ]
+        assert len(flushes) == 1
+        assert flushes[0]["flushSettled"] is True
+        assert flushes[0]["flushSucceeded"] is False
         assert "secret-canary" not in caplog.text
+        assert "secret-canary" not in json.dumps(events)
         context.http_transport = None
         await context.worker.abort(deadline)
         await context.adapter_host.rollback(deadline=deadline, now=lambda: datetime.now(UTC))

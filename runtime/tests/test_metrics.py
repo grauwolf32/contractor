@@ -36,6 +36,105 @@ from contractor_runtime.toolsets.audit_results.arguments import AuditArgumentErr
 from contractor_runtime.toolsets.audit_results.collector import AuditCollectionError
 
 SECRET = "metrics-secret-that-must-not-survive"
+
+
+@pytest.mark.parametrize("tool_only", [False, True])
+@pytest.mark.parametrize("complete", [False, True])
+def test_shared_zero_direct_model_calls_report_explicit_token_zeros(tool_only, complete) -> None:
+    expected = json.loads(
+        (
+            Path(__file__).parents[2] / "api/testdata/v1alpha1/zero-direct-model-usage.json"
+        ).read_text()
+    )
+    state = MetricsState()
+    if tool_only:
+        state.record_tool_call("read_artifact", arguments={}, result={"ok": True})
+    metrics = state.build_report(report_id="zero-model", duration_ms=1, complete=complete).metrics
+    actual = metrics.model_dump(by_alias=True, exclude_none=True)
+    for name in ["modelCalls", "inputTokens", "outputTokens", "totalTokens"]:
+        assert actual.get(name) == expected[name]
+
+
+def test_shared_started_model_call_keeps_unknown_usage_including_provider_zero() -> None:
+    state = MetricsState()
+    state.record_model_call()
+    unknown = state.build_report(report_id="unknown-model", duration_ms=1).metrics
+    assert unknown.model_calls == 1
+    assert unknown.input_tokens is None
+    assert unknown.output_tokens is None
+    assert unknown.total_tokens is None
+    state.record_model_usage(
+        SimpleNamespace(prompt_token_count=0, candidates_token_count=0, total_token_count=0)
+    )
+    known = state.build_report(report_id="known-model-zero", duration_ms=1).metrics
+    # A provider zero total is the canonical missing-usage placeholder.
+    assert (known.input_tokens, known.output_tokens, known.total_tokens) == (0, 0, None)
+    state.record_model_usage(
+        SimpleNamespace(prompt_token_count=1, candidates_token_count=0, total_token_count=1)
+    )
+    positive = state.build_report(report_id="known-model-positive", duration_ms=1).metrics
+    assert (positive.input_tokens, positive.output_tokens, positive.total_tokens) == (1, 0, 1)
+
+
+@pytest.mark.parametrize("phase", ["main", "compaction", "finalization"])
+@pytest.mark.parametrize("unknown_first", [False, True])
+def test_shared_mixed_model_usage_preserves_subtotal_and_gap(phase, unknown_first) -> None:
+    state = MetricsState()
+    usage = SimpleNamespace(prompt_token_count=8, candidates_token_count=5, total_token_count=13)
+    if unknown_first:
+        state.record_model_call(phase=phase)
+    state.record_model_call(phase=phase)
+    state.record_model_usage(usage, phase=phase)
+    if not unknown_first:
+        state.record_model_call(phase=phase)
+    metrics = state.build_report(report_id="mixed-usage", duration_ms=1).metrics
+    assert metrics.model_calls == 2
+    assert (metrics.input_tokens, metrics.output_tokens, metrics.total_tokens) == (8, 5, 13)
+    assert state.model_phase_usage(phase).total_tokens == 13
+    assert state.model_phase_usage(phase).token_usage_unavailable == 1
+    if phase == "main":
+        expected = json.loads(
+            (
+                Path(__file__).parents[2] / "api/testdata/v1alpha1/mixed-direct-model-usage.json"
+            ).read_text()
+        )
+        actual = metrics.model_dump(by_alias=True, exclude_none=True)
+        assert {
+            k: v
+            for k, v in actual.items()
+            if k
+            in {"modelCalls", "inputTokens", "outputTokens", "totalTokens", "tools", "modelPhases"}
+        } == expected
+    # A later known response in another phase cannot erase the old gap.
+    later = "finalization" if phase != "finalization" else "main"
+    state.record_model_call(phase=later)
+    state.record_model_usage(usage, phase=later)
+    report = state.build_report(report_id="mixed-usage-later", duration_ms=1)
+    assert report.metrics.model_calls == 3
+    assert report.metrics.total_tokens == 26
+    assert state.model_phase_usage(phase).token_usage_unavailable == 1
+    assert (
+        sum(state.model_phase_usage(p).total_tokens for p in ["main", "compaction", "finalization"])
+        == 26
+    )
+
+
+def test_shared_model_token_bundle_is_incomplete_when_one_counter_is_missing() -> None:
+    state = MetricsState()
+    state.record_model_call()
+    state.record_model_usage(
+        SimpleNamespace(prompt_token_count=8, candidates_token_count=5, total_token_count=13)
+    )
+    state.record_model_call()
+    state.record_model_usage(
+        SimpleNamespace(prompt_token_count=None, candidates_token_count=2, total_token_count=7)
+    )
+    metrics = state.build_report(report_id="partial-input", duration_ms=1).metrics
+    assert metrics.input_tokens == 8
+    assert state.model_phase_usage("main").token_usage_unavailable == 1
+    assert (metrics.output_tokens, metrics.total_tokens) == (7, 20)
+
+
 TELEMETRY_SIZE_CASES = json.loads(
     (Path(__file__).parents[2] / "api/testdata/v1alpha1/telemetry-json-size-cases.json").read_text()
 )

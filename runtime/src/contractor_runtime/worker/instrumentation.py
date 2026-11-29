@@ -17,6 +17,7 @@ from contractor_runtime.adapters.content import capture_span_content
 from contractor_runtime.adapters.genai import usage_attributes
 from contractor_runtime.adapters.instrumentation import end_isolated_span, start_isolated_span
 from contractor_runtime.contracts.llm_cost import CostPhase
+from contractor_runtime.core.diagnostics import phase as diagnostic_phase
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_errors import ToolExecutionError, ToolResultDiagnostic
 from contractor_runtime.llm.image_parts import image_result_metadata
@@ -361,8 +362,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
             response_generation = self._finish_main_observation()
             usage = llm_response.usage_metadata
             capture_span_content(span, output=lambda: llm_response.content)
-            self._metrics.record_model_usage(usage)
-            self._require_reducer().record_model_usage(usage)
+            with diagnostic_phase("usage_recording"):
+                self._metrics.record_model_usage(usage)
+                self._require_reducer().record_model_usage(usage)
             attributes = usage_attributes(usage)
             limited = output_limit_reached(llm_response)
             empty = self._response_recovery and empty_stop_response(llm_response)
@@ -529,8 +531,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 raise RuntimeError("Worker auxiliary model completion is stale")
             span = self._pending_auxiliary_models.pop(phase)
             self._finish_auxiliary_observation(phase)
-            self._metrics.record_model_usage(usage, phase=phase)
-            self._require_reducer().record_model_usage(usage)
+            with diagnostic_phase("usage_recording"):
+                self._metrics.record_model_usage(usage, phase=phase)
+                self._require_reducer().record_model_usage(usage)
             end_isolated_span(
                 span,
                 outcome="succeeded",
@@ -803,8 +806,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
         The provider already spent these tokens, exactly as for an accepted
         response; the budget may therefore report exhaustion.
         """
-        self._metrics.record_model_usage(usage, phase=phase)
-        self._require_reducer().record_model_usage(usage)
+        with diagnostic_phase("usage_recording"):
+            self._metrics.record_model_usage(usage, phase=phase)
+            self._require_reducer().record_model_usage(usage)
         budget = self._budget()
         if budget is not None:
             budget.after_model_response(usage, record_prompt=phase == "main")

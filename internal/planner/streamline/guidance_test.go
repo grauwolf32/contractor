@@ -35,7 +35,7 @@ func TestSharedRequestGuidanceMaximumAndReplacement(t *testing.T) {
 		}
 	}
 	state := newExecutionState(p.limits)
-	if err := state.beforeModel(); err != nil {
+	if err := state.beforeModel("main"); err != nil {
 		t.Fatal(err)
 	}
 	text, err := p.prepareGuidance(state)

@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Protocol
 
+from contractor_runtime.log import safe_diagnostic_extra
+
 type ScalarAttribute = str | int | bool
 type TelemetryAttribute = ScalarAttribute | Sequence[ScalarAttribute]
 
@@ -60,3 +62,17 @@ def end_isolated_span(
         span.end(outcome=outcome, attributes=attributes)
     except Exception:
         return
+
+
+def diagnostic_trace_id(instrumentation: RuntimeInstrumentation | None) -> str | None:
+    """Read an optional content-free trace identity from its existing owner.
+
+    Other instrumentation implementations need not expose a trace identity.
+    A failing property cannot affect execution, and no object is stringified.
+    """
+    try:
+        value = getattr(instrumentation, "diagnostic_trace_id", None)
+    except Exception:
+        return None
+    selected = safe_diagnostic_extra({"traceId": value}).get("traceId")
+    return selected if isinstance(selected, str) else None

@@ -1,0 +1,271 @@
+{
+  "schemaVersion": "context-compaction-freeze-r7/v1",
+  "expected": 30,
+  "submittedAtFreeze": 0,
+  "manifest": {
+    "schemaVersion": "context-compaction-live/v3",
+    "id": "demo-r7-20261128",
+    "concurrency": 4,
+    "comparisons": [
+      [
+        "controlled-compact",
+        "masking"
+      ]
+    ],
+    "repetitions": 5,
+    "seed": 417,
+    "thresholds": {
+      "maxQualityDrop": 0,
+      "maxTokenRatio": 1.0,
+      "minEndToEndPass": 1
+    },
+    "runtime": {
+      "adk": "2.15.0",
+      "lockSha256": "sha256:a688be7b9bc178dd3603243050ba91260b64e8483a71d739cc25e4810b38c06f",
+      "build": "sha256:5d11b7e0df5f61bf995d67df4a35c059851cbc629dfcef1c4283ac19e510ac66"
+    },
+    "fixtureSha256": "sha256:22d43cacc32ceaed1d0ee770e0c1b435f54e8e9f84f3ddf619d6d586f5198c49",
+    "observerSha256": "sha256:b45ed826a74b2afd6e9bfb6da4a165bafeb37aafee9f8591e13500dbcd2210cd",
+    "budgets": {
+      "wallMs": 86400000,
+      "memberMs": 2400000,
+      "maxCalls": 6600000,
+      "maxTokens": 900000000000,
+      "maxToolCalls": 6000000,
+      "memberCalls": 220000,
+      "memberTokens": 30000000000,
+      "memberToolCalls": 200000
+    },
+    "variants": {
+      "controlled-compact": {
+        "workflow": "context-eval-controlled-compact@1",
+        "closureSha256": "sha256:d760214a7e4836c67b5bbd3f4bdeb0ca152ac2aee4fb9c52adfc2925b55fd24d",
+        "models": [
+          {
+            "policyRef": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:ac02f08fb8989540fb05bb1d763eabdcb54297a54821930f6d7f30fad0458379",
+            "weightsRevision": null
+          },
+          {
+            "policyRef": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:c6faf574160c2663e17b2149d8ba2340e4e4c91be70aa945c16e48dfd236a6ca",
+            "weightsRevision": null
+          },
+          {
+            "policyRef": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:0c2fb16710f1b723586b4f12a98ebcf8cac5700248a53bcbd732e7daa14e6135",
+            "weightsRevision": null
+          },
+          {
+            "policyRef": "worker@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:adff280c1a10f90f5868af7e5c7a5068493072b71c599c7ffae28230387c75d0",
+            "weightsRevision": null
+          },
+          {
+            "policyRef": "worker_compactor@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:d4436b70dd32093f437d582c7742dcac3952818d165fd3d21c92ce3a1a6fbb43",
+            "weightsRevision": null
+          },
+          {
+            "policyRef": "worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:7025f43e7d7aa3fa179b09be118b2d04c26248a0cb8b1a9cc77e7360c4e03c27",
+            "weightsRevision": null
+          }
+        ],
+        "capabilitiesSha256": "sha256:c6fc8bba670471932b90569318f86eae3b7862262da88bca485d214299e38dc3",
+        "instructionsSha256": "sha256:d70edc7d79af084aeb126eb2660ab4bcb630d218fadc17460049481934a3e152",
+        "skillsSha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "reasoningAvailable": true,
+        "runtime": {
+          "adk": "2.15.0",
+          "lockSha256": "sha256:a688be7b9bc178dd3603243050ba91260b64e8483a71d739cc25e4810b38c06f",
+          "build": "sha256:5d11b7e0df5f61bf995d67df4a35c059851cbc629dfcef1c4283ac19e510ac66"
+        }
+      },
+      "masking": {
+        "workflow": "context-eval-masking@1",
+        "closureSha256": "sha256:b7214f1cecdb2be4a5a537fa1819666d6ae3b5eadb0fb2c59c6308a94dca1908",
+        "models": [
+          {
+            "policyRef": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:ac02f08fb8989540fb05bb1d763eabdcb54297a54821930f6d7f30fad0458379",
+            "weightsRevision": null
+          },
+          {
+            "policyRef": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:c6faf574160c2663e17b2149d8ba2340e4e4c91be70aa945c16e48dfd236a6ca",
+            "weightsRevision": null
+          },
+          {
+            "policyRef": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:0c2fb16710f1b723586b4f12a98ebcf8cac5700248a53bcbd732e7daa14e6135",
+            "weightsRevision": null
+          },
+          {
+            "policyRef": "worker@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:adff280c1a10f90f5868af7e5c7a5068493072b71c599c7ffae28230387c75d0",
+            "weightsRevision": null
+          },
+          {
+            "policyRef": "worker_compactor@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:d4436b70dd32093f437d582c7742dcac3952818d165fd3d21c92ce3a1a6fbb43",
+            "weightsRevision": null
+          },
+          {
+            "policyRef": "worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+            "policySha256": "sha256:7025f43e7d7aa3fa179b09be118b2d04c26248a0cb8b1a9cc77e7360c4e03c27",
+            "weightsRevision": null
+          }
+        ],
+        "capabilitiesSha256": "sha256:c6fc8bba670471932b90569318f86eae3b7862262da88bca485d214299e38dc3",
+        "instructionsSha256": "sha256:d70edc7d79af084aeb126eb2660ab4bcb630d218fadc17460049481934a3e152",
+        "skillsSha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "reasoningAvailable": true,
+        "runtime": {
+          "adk": "2.15.0",
+          "lockSha256": "sha256:a688be7b9bc178dd3603243050ba91260b64e8483a71d739cc25e4810b38c06f",
+          "build": "sha256:5d11b7e0df5f61bf995d67df4a35c059851cbc629dfcef1c4283ac19e510ac66"
+        }
+      }
+    },
+    "experiments": [
+      {
+        "id": "experiment-263a26337fd3a28e28264fac352a414b",
+        "portableId": "context-r7-20261128-1",
+        "planSha256": "sha256:ec401cccfa9cde24d2b5e46c9414ebcd077efa6818a5bed8eb29478282138a32",
+        "setupSha256": "sha256:749321b048707ea5e89c410bf8a0e0fe27b3ba842dc6bf1a67ef35f38e1ea813",
+        "variants": [
+          "controlled-compact",
+          "masking"
+        ],
+        "memberOrder": [
+          "8ad989a5ed045e7b6e3cd723194e997c759f560aed28c8fa38c18bcdf85c6ca7",
+          "1e73a0367fb1dbf89b3d67cbe73be84f4b8cf9f075cba516ec8a62abcd283485",
+          "f5caa164d33dabd0e0827ff9de27daea2fcadeb9ac16626a171dc7c9e525b3fd",
+          "c24a03dec462126e32dbc8d9c2a10637f4d20da425db806798d18aa1b1a2264d",
+          "e2a988fdd330a54c5c32a108bc8bec74d46ebad9c3ad12bb1359ad4076601ef5",
+          "d8af09024e7725757603b8ad995aed07b4e85f30ff51210ec38c2385f63feff6",
+          "448aa694bdd5595e08a16dbb5ff8df635d1152716d13c2c69e22b4543b4a4da8",
+          "4911ef11551652ac5dab49d195acf35fe208339dba8f0e0ae6b664ddd8cd56b9",
+          "0dd1536a2d680ffa025905b2352348b7d060226af83e185d3c24c29f8ff01269",
+          "b154663efb311c141fd188a384d764fe7e66610161cb12fe89237939a40c4f22",
+          "782a3045a7930407c60d2ea8697ea9fbabdce89a75045f1a7bb5fb21c209f796",
+          "86ada20d32a36b049332254409d5d5a45d8d8be8a57351c1a619888d4ac9a5d0",
+          "a545577ec37f5baab6ab7924614c8724cb657d0133a704723d4dc0f6be4a6150",
+          "e2d691afdf8140f90d5e55beee4abc08a6a67c2810c4a28e214c09f616d9b366",
+          "6e4134c592ec13c14ec1bbf7b6b1e4675971d0d7e16d85d569867491a9196dd1",
+          "8d324be603393f5ea287919bc419c17b86d084259a1de163a09fa33f4ac143aa",
+          "55d9b8720491309147ad30780279ce83049e8cccc4e185d00d63fc8d5108c62c",
+          "730c02b6c8ee20f3e2db44741f1b2c74ae769f2f02a0aa26b7e99becf0962ed9",
+          "0cbbb311324d74dfdc208ec560f7b84a8a704c939255b70dfcfec7f3f30abf9e",
+          "40fe4f2a22c243d5842a4de3d6bebebaa1684049e2fe842f7143f29fd8a5535f",
+          "c6d5f8faf95b99cd70a56a14111c6bfb7ffe758e83876f6726645829b96633ef",
+          "5f9cc813447e6ec8f0133789f07a8fd4a28d2a67acffafb5182f3ed0c5918090",
+          "7c80fbffcbd42cce317277cb17869989a4db0091e4de530050365866f153667b",
+          "4c261cb9758e2c69935ad20d99f3814e64e6883e974e6d1c33eeb537c1468fbd",
+          "d4c38da114185c3d3524ef4d2241b55ea69f567bc61ce2a95d4e5aecf066b660",
+          "864dffdc0fdec3af75f4ad96b289c0cb8a51f4e95ce338c744608f9a388c07c4",
+          "43b09d28c4883a7f715ea92d2fa61b149cf42a84473a168dc3cbb7e15f6fad9a",
+          "da941cf7fe96c72d18b10a80824672c77659323881a41694ce51a271abbca31f",
+          "2fef8eeabaf4f89030124e80f77e0de2053a174320f4a4a6d14263612930ec8e",
+          "89e7180d7c45d274dfa0d41558be08812768a0ae0b408f891feb193627480051"
+        ],
+        "casePins": {
+          "api-dependency": "sha256:8a1c8913eaf2b67657df96d978be457ddf96e89c7d117e09b9b6b06158050352",
+          "negative-memory": "sha256:cc618f10fb965cdbb46a6125e982e6dc47d69b7fb490f6faecd3cff00e7891aa",
+          "source-review": "sha256:bdcfcea3009b6755b5407d983b2412c491ed20a5b8244c95c0ef8c6a2806d516"
+        }
+      }
+    ],
+    "resources": [
+      {
+        "path": "/v1/configurations/agent-templates/context-eval-controlled-compact/versions/4",
+        "sha256": "sha256:983c675580c24ef783f698587350517ad4c2309a8bd6de452a571326536ce94d"
+      },
+      {
+        "path": "/v1/configurations/agent-templates/context-eval-masking/versions/4",
+        "sha256": "sha256:2acb1a85b7d0f676b7be8802d16da75b412a8a7b4e7a90fc8d94fccc7a423597"
+      },
+      {
+        "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+        "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+      },
+      {
+        "path": "/v1/configurations/model-policies/audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7/versions/1",
+        "sha256": "sha256:aeba88d4e87aace327cb962556392dfff36e349ed366221d937c1dd388aafa08"
+      },
+      {
+        "path": "/v1/configurations/model-policies/planner_glm_5_3_flash_cc78cc13596ab7d7/versions/1",
+        "sha256": "sha256:7d41f7352b3b78a06e34e7490664037e58b7eac5bc9e4b813945c6abb41c79e5"
+      },
+      {
+        "path": "/v1/configurations/model-policies/summarizer_glm_5_3_flash_cc78cc13596ab7d7/versions/1",
+        "sha256": "sha256:fbd13ecaa95042201e9adae377213444d503f627f256728d756f4452b5ccdf19"
+      },
+      {
+        "path": "/v1/configurations/model-policies/worker/versions/1",
+        "sha256": "sha256:81d9c524886a167001185b57dc4e7bb13b553c4435af42c55b5091aeeff85682"
+      },
+      {
+        "path": "/v1/configurations/model-policies/worker_compactor/versions/1",
+        "sha256": "sha256:2634032b256ba77568edc16f66a866bbc5b1bc47855dfd2bf00f975b00b0a203"
+      },
+      {
+        "path": "/v1/configurations/model-policies/worker_glm_5_3_flash_cc78cc13596ab7d7/versions/1",
+        "sha256": "sha256:929ca69e005ce335bf5c4c4bfc33355910ea9c1877bd88d45798c22bc8158908"
+      },
+      {
+        "path": "/v1/workflows/context-eval-controlled-compact/versions/1",
+        "sha256": "sha256:89f0a56550ce19dc2006913c254845a315a6de7e614c38ede4308327f2529c07"
+      },
+      {
+        "path": "/v1/workflows/context-eval-masking/versions/1",
+        "sha256": "sha256:faa943a0224367be64749ee2789ff3f4fef0896785146e01c8dde34959f2a663"
+      }
+    ]
+  },
+  "manifestSha256": "sha256:e843f271e8b99fb0ab7ee20f1c543741ab6f698994ce417e7772400ca834085d",
+  "serverSourceCommit": "eb44977dc86181f135fffbb11243e6cc57e0b25d",
+  "serverBinarySha256": "sha256:a9135234aa6e6020f130d03909868b1d682bf303dedb9119f5aafc92b5ca8b04",
+  "integratedMain": "92e15b91649b8bdbff9eea52ffae6ea596000e23",
+  "runtimeSourceCommit": "9d1d3443a922b4309fecc7f3b58ad9245298a17c",
+  "runtimeAttestationSha256": "sha256:3860e6cd8b5b9ae2078b11024cf24ed694c183402d5e30bfdc4ede82440e6005",
+  "commonSourceLockControlBuild": "sha256:5d11b7e0df5f61bf995d67df4a35c059851cbc629dfcef1c4283ac19e510ac66",
+  "privateQuestionsSha256": "sha256:0b89214ca1e343391a88e487fe609a3fc566d892da38bc5d7de5dbe61d3f64f5",
+  "questionExporterSha256": "sha256:86443d896eeb03ac11c269f11fba5e21c791a3f1bc8546beac181ac1308f5e16",
+  "normalizer": {
+    "id": "contractor-output@5",
+    "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308"
+  },
+  "debugDeliveryProofSha256": "sha256:b38c1112abcc3cd6e885ae12667d77ace01ff59a662339c18af2b0379910e3a4",
+  "limits": [
+    "Fresh corrected-control pair only:3 fixed fixtures,5 repetitions/arm,full denominator30. R6 data/selected outcomes unchanged.",
+    "Explicit late JSON schema, independent format/content/activation checks; private factual expectations unchanged.",
+    "Member40m covers current Stage30m plus cleanup. Configured model/defaults unchanged; same existing demo and four Runtime.",
+    "Portable workflow/reference identity is not proof of provider weights or exact binary/checkpoint equivalence."
+  ]
+}

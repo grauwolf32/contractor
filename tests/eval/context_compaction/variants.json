@@ -1,8 +1,8 @@
 {
   "cases": {
-    "api-dependency": "sha256:a2ef123f7c369667e2f877b2583f4c12950bf7001cf55b9cdda4c84488425bf5",
-    "negative-memory": "sha256:60ea8a9c18280167ca66798269d9cb6cfbb7a7dba210e37b066911126f457963",
-    "source-review": "sha256:fd34e2cfe7b920874b8bbf64fd770ee0cda19d2ad0b202895d985380e0f1ae1e"
+    "api-dependency": "sha256:36a928d870f3cf7b2f1ad6c42bd5be80ab5935488a8b7e6ff00faaf324b7fe1e",
+    "negative-memory": "sha256:02eea6ec659a2b4a33d4c0d033e1453d42ac6213e0db0af8c3a021637c696f02",
+    "source-review": "sha256:d8a9b96f4468557c9dc447eb77551041f90542cb8b6954f2f54f37f9dd1f5807"
   },
   "catalogFiles": {
     "catalog/agent-templates/context-eval-controlled-compact.yaml": "sha256:bab8b85ea6d014d11b097670dce91a22aeda0d31abee172c30f41a8d6f989959",
@@ -44,13 +44,13 @@
   },
   "repetitions": 5,
   "schemaVersion": "context-compaction-variants/v1",
-  "scorerSha256": "sha256:7b2223041c0f9f943c0d3867947e044c2abd3505d42ced6301ae9728ab8bba5c",
+  "scorerSha256": "sha256:aa0c5726501a55144afeaad80e6dd735a37c3005c391f632392713d09ce3920c",
   "thresholds": {
     "maxQualityDrop": 0,
     "maxTokenRatio": 1.0,
     "minEndToEndPass": 1
   },
-  "truthSha256": "sha256:53aab70193ae78604263e52ac96ac289137237410a95fa42e3e0a2dbd26a17a0",
+  "truthSha256": "sha256:c78d68cf341c76ca10e869b7d5c402612cbe1f9ddf69fc0d8f47b812c4c97966",
   "variants": [
     {
       "id": "terminal-off",
