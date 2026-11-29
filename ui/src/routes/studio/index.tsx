@@ -263,7 +263,7 @@ export function StudioRoute() {
               }
               setTab("Problems");
               setNotice(
-                `${errors} errors, ${warnings} warnings in local checks. Bundle references require CLI validation.`,
+                `${errors} errors, ${warnings} warnings in local checks. ${draft.kind === "Workflow" ? "Publish validates installed references on the Server." : "Bundle references require CLI validation."}`,
               );
             }}
           >
@@ -511,9 +511,10 @@ export function StudioRoute() {
               {tab === "Problems" ? (
                 <div className="studio-console-body">
                   <p>
-                    Local structural and graph checks. Resolve installed
-                    selectors, media compatibility, instruction files and
-                    runtime capabilities with the configuration CLI before use.
+                    Local structural and graph checks.{" "}
+                    {draft.kind === "Workflow"
+                      ? "Publish validates installed references, media compatibility and runtime capabilities on the Server."
+                      : "Resolve installed selectors, media compatibility, instruction files and runtime capabilities with the configuration CLI before use."}
                   </p>
                   {problems.length ? (
                     <ul>

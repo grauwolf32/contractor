@@ -692,7 +692,7 @@ existing exact selector order.
 - `GET /v1/workflows` and `GET /v1/configurations/{kind}`: catalog discovery
   parameters `q` and `name` and cursor binding (CAT-R63 to
   CAT-R69).
-- Managed publication of ModelPolicy and LLMGatewayConfig versions, with a
+- Managed publication of Workflow, ModelPolicy and LLMGatewayConfig versions, with a
   required `Idempotency-Key` (CAT-R45,
   CAT-R59).
 - The public `ConfigurationName`, `ConfigVersion` and `Selector` schemas in

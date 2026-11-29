@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 priority: P1
 status: in_progress
-depends_on: [V513-001, V513-002]
+depends_on: [V513-001, V513-002, V513-004, V513-005]
 languages: [go, typescript, markdown]
 goal: >-
   Establish release readiness of the small API/Studio publication slice with
@@ -83,3 +83,14 @@ tests:
     covers: [A2, A4]
   - command: make lint
     covers: [A3, A4]
+
+progress:
+  date: 2026-11-30
+  accepted_checks: >-
+    Expanded real project process scenario passed; full real UI stack passed
+    34 Go checks and 181 browser cases with no mandatory skips. Native managed
+    Eval selects Studio-published variants, retains its prepared plan after a
+    later publication and executes through Server restart. API gates, UI verify
+    and final offline lint passed. Local YAML-presence and stale-selector
+    prerequisites are completed as V513-004/005.
+  remaining: The already-running full make test-e2e command must finish successfully before completion; then record exact report/skip summary and drop the owned database.

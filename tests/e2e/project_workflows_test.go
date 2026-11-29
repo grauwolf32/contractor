@@ -166,6 +166,7 @@ func TestProjectWorkspaceLifecycleAcrossProductionProcesses(t *testing.T) {
 	serverEnvironment := map[string]string{
 		"CONTRACTOR_DATABASE_URL":            isolateURL,
 		"CONTRACTOR_OPERATOR_CONFIG_ROOT":    configRoot,
+		"CONTRACTOR_MANAGED_CONFIG_ROOT":     filepath.Join(temporaryRoot, "managed-configs"),
 		"CONTRACTOR_PUBLIC_LISTEN":           publicAddress,
 		"CONTRACTOR_PRIVATE_LISTEN":          privateAddress,
 		"CONTRACTOR_PRIVATE_URL":             privateBaseURL,
@@ -275,6 +276,15 @@ func TestProjectWorkspaceLifecycleAcrossProductionProcesses(t *testing.T) {
 	case <-time.After(30 * time.Second):
 		t.Fatalf("OpenAPI Run did not reach the deterministic model gateway\nserver:\n%s", server.logs.redacted())
 	}
+	pinnedStore := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
+	beforePublication, err := pinnedStore.GetRun(ctx, openAPIRunID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	publishedSource := publishProcessWorkflow(t, ctx, publicClient, publicBaseURL, configRoot, "hot-likec4", false, nil)
+	if server != initialServer {
+		t.Fatal("publication restarted Server")
+	}
 	assertProjectQueueMembership(t, publicClient, publicBaseURL, project, openAPIRunID)
 	replayedOpenAPIRunID := postProjectRun(
 		t, publicClient, publicBaseURL, project.ProjectID,
@@ -344,6 +354,10 @@ func TestProjectWorkspaceLifecycleAcrossProductionProcesses(t *testing.T) {
 		artifactRef{Namespace: "outputs", Name: "openapi"}, openAPIBytes, "application/yaml",
 	)
 
+	afterPublication, err := pinnedStore.GetRun(ctx, openAPIRunID)
+	if err != nil || !bytes.Equal(beforePublication.WorkflowSnapshot, afterPublication.WorkflowSnapshot) {
+		t.Fatal("publication changed an in-flight Run snapshot")
+	}
 	openAPIRuntime.stop(t)
 	server.stop(t)
 	server = startServer("Go Server after durable restart")
@@ -356,7 +370,15 @@ func TestProjectWorkspaceLifecycleAcrossProductionProcesses(t *testing.T) {
 		},
 	)
 
-	likeC4RunRequest := projectRunRequest("likec4-from-workspace@1", map[string]artifactRef{
+	// Restart replay proves the same persistent managed root retains the exact version.
+	publishProcessWorkflow(t, ctx, publicClient, publicBaseURL, configRoot, "hot-likec4", true, publishedSource)
+	// Execute a second freshly published version in this same running process.
+	publishedServer := server
+	publishProcessWorkflow(t, ctx, publicClient, publicBaseURL, configRoot, "hot-likec4-next", false, nil)
+	if server != publishedServer {
+		t.Fatal("publication restarted Server")
+	}
+	likeC4RunRequest := projectRunRequest("hot-likec4-next@1", map[string]artifactRef{
 		"source": source, "existing_likec4": likeC4SeedRef,
 	})
 	likeC4RunID := postProjectRun(

@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { parse, stringify } from "yaml";
 import { expect, test, type Page } from "@playwright/test";
 import type { EvalExperiment } from "../src/api/evals";
 
@@ -45,6 +46,104 @@ async function authenticate(page: Page) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByLabel("Username", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("main")).toBeVisible();
+}
+
+async function publishNativeWorkflowVariants(
+  page: Page,
+  info: import("@playwright/test").TestInfo,
+) {
+  for (const arm of ["a", "b"]) {
+    const original = await readFile(
+      path.join(directory, "configs", "workflows", `eval-copy-${arm}.yaml`),
+      "utf8",
+    );
+    await page.goto("/catalog/studio");
+    await page
+      .getByRole("button", { name: "Import YAML", exact: true })
+      .click();
+    await page.getByLabel("Paste YAML").fill(original);
+    await page.getByRole("button", { name: "Load draft", exact: true }).click();
+    if (arm === "a") {
+      await page.getByRole("button", { name: "Publish", exact: true }).click();
+      await expect(page.getByRole("alert")).toBeVisible();
+      await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+        "eval-copy-a",
+      );
+    }
+    await page
+      .getByLabel("Name", { exact: true })
+      .fill(`eval-published-${arm}`);
+    await page.getByLabel("Name", { exact: true }).press("Tab");
+    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await expect(
+      page.getByRole("link", { name: "Open published version" }),
+    ).toBeVisible();
+    const resource = await get<{ ref: { name: string; version: string } }>(
+      page,
+      `/v1/workflows/eval-published-${arm}/versions/1`,
+    );
+    expect(resource.ref).toEqual({
+      name: `eval-published-${arm}`,
+      version: "1",
+    });
+    if (arm === "a")
+      for (const width of [390, 1440])
+        for (const theme of ["light", "dark", "black"]) {
+          await page.setViewportSize({ width, height: 1000 });
+          await page.evaluate(
+            (theme) => (document.documentElement.dataset.theme = theme),
+            theme,
+          );
+          await expect(
+            page.getByRole("link", { name: "Open published version" }),
+          ).toBeVisible();
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          ).toBe(true);
+          await page.screenshot({
+            path: info.outputPath(`publication-${width}-${theme}.png`),
+            fullPage: true,
+          });
+        }
+  }
+  await page.goto("/evals");
+}
+
+// Publish another version after preparation; the existing immutable plan must
+// remain exact rather than following the catalog's newest family member.
+async function publishLaterVersion(page: Page) {
+  const document = parse(
+    await readFile(
+      path.join(directory, "configs", "workflows", "eval-copy-a.yaml"),
+      "utf8",
+    ),
+  );
+  document.metadata.name = "eval-published-a";
+  document.metadata.version = "2";
+  const manifestYaml = stringify(document);
+  const status = await page.evaluate(
+    async ({ apiURL, manifestYaml }) => {
+      const session = await (
+        await fetch(apiURL + "/v1/auth/session", { credentials: "include" })
+      ).json();
+      return (
+        await fetch(apiURL + "/v1/workflows", {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": session.csrfToken,
+            "Idempotency-Key": "publish-later-eval-version",
+          },
+          body: JSON.stringify({ manifestYaml }),
+        })
+      ).status;
+    },
+    { apiURL, manifestYaml },
+  );
+  expect(status).toBe(201);
 }
 
 async function authorWorkflowCases(page: Page) {
@@ -137,6 +236,7 @@ test("real native setup, restart, exact evidence and review; independent externa
     }
     return;
   }
+  await publishNativeWorkflowVariants(page, info);
   const fixture = JSON.parse(
     await readFile(path.join(directory, "fixture.json"), "utf8"),
   ) as {
@@ -190,7 +290,7 @@ test("real native setup, restart, exact evidence and review; independent externa
           { exact: true },
         )
         .selectOption(
-          `eval-${kind === "workflow" ? "copy" : "audit"}-${arm.toLowerCase()}`,
+          `eval-${kind === "workflow" ? "published" : "audit"}-${arm.toLowerCase()}`,
         );
       if (kind === "workflow") {
         const variant = page.locator(`.eval-arm-${arm.toLowerCase()}`);
@@ -267,6 +367,12 @@ test("real native setup, restart, exact evidence and review; independent externa
     const prepared = await get<EvalExperiment>(page, experimentPath);
     expect(prepared.expectedMembers).toBe(8);
     expect(prepared.state).toBe("ready");
+    if (kind === "workflow") {
+      await publishLaterVersion(page);
+      const afterPublication = await get<EvalExperiment>(page, experimentPath);
+      expect(afterPublication.planSha256).toBe(prepared.planSha256);
+      expect(afterPublication.state).toBe("ready");
+    }
     let dropped = false;
     await page.route(`**${experimentPath}/commands`, async (route) => {
       if (!dropped && route.request().postDataJSON()?.kind === "start") {
