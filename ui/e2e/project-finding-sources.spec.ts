@@ -197,7 +197,7 @@ for (const width of [390, 1440]) {
       );
       const previousReads = historyReads;
       await page.getByRole("tab", { name: "History", exact: true }).click();
-      await expect(history.locator(".issues-check-record")).toHaveCount(1);
+      await expect(sources.locator(".issues-check-record")).toHaveCount(1);
       expect(historyReads).toBe(previousReads + 1);
 
       expect(
