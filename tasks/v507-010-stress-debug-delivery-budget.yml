@@ -7,68 +7,63 @@ kind: defect
 introduced_by: V507-007
 priority: P1
 status: in_progress
-depends_on: [V507-008]
-languages: [python, json, yaml]
+depends_on:
+- V507-008
+languages:
+- python
+- json
+- yaml
 goal: Eight concurrent debug exporters can persist complete bounded stress traces before their lifecycle deadline, preserving all historical evidence and configured models on the existing demo.
 context:
-  authority: >-
-    Userrequires existing-demo research with debug and verified delivered traces,
-    concurrency8andretainedobservations. User2026-11-29 nowselectsearlyfeedback
-    beforeupdated40; debuggingdeliveryisindependentofthatproductchange. No new
-    liveServer/Runtime/Postgres/catalogcopyororiginpushisauthorized.
-  finding: >-
-    R2workerswerebothlocal-2butpinnedfacts-ab-demo-debug-20261128@1routesOTLP
-    throughremote.11relaybackto.10spool. Hostflushusesmin(config10s,remaining
-    lifecycle/2),atmost5soffinalization/abort10s. Workerreportsdrop44/54spans
-    ascancelledandflush_timeout; collector-globalDecodeErrorpreserved. Direct.10
-    7MiBprobe91msdoesnotcoverthatroute. Exact.11HTTPXprobe7MiB17333ms;
-    absolute5sreproducescancellationand8parallel1MiBrequestsalltimeout.
-    HistoricalR2payloadsizeisunobserved;donotclaimrecoveredlosttracecontent.
+  authority: Userrequires existing-demo research with debug and verified delivered traces, concurrency8andretainedobservations. User2026-11-29 nowselectsearlyfeedback beforeupdated40; debuggingdeliveryisindependentofthatproductchange. No new liveServer/Runtime/Postgres/catalogcopyororiginpushisauthorized.
+  finding: R2workerswerebothlocal-2butpinnedfacts-ab-demo-debug-20261128@1routesOTLP throughremote.11relaybackto.10spool. Hostflushusesmin(config10s,remaining lifecycle/2),atmost5soffinalization/abort10s. Workerreportsdrop44/54spans ascancelledandflush_timeout; collector-globalDecodeErrorpreserved. Direct.10 7MiBprobe91msdoesnotcoverthatroute. Exact.11HTTPXprobe7MiB17333ms; absolute5sreproducescancellationand8parallel1MiBrequestsalltimeout. HistoricalR2payloadsizeisunobserved;donotclaimrecoveredlosttracecontent. Initial25second RuntimeConfig publication was rejected400 because the public/wire range is1..10; that rejected intent is retained and was never published. Direct-routing and existing-range configuration replace that proposal.
   specification:
-    - docs/spec/platform/observability.md
-    - docs/spec/configuration/runtime-config.md
-    - docs/spec/execution/runtime-agent.md
-  decision: >-
-    Useexistingexportandlifecycleowners: task-owneddebugconfigwith1MiBbatching
-    tostreamwhileworkisactive,25sflushandmatched60sfinalization/abortallowance
-    inthenextcombineddemorelease. Verify8parallelactual-routeexportswithin25s
-    beforeacceptance;donotblindlychangeinference,StageorModelPolicytimeouts.
-    Retainjoins/fencing. Maintaintheexistingreceiverinstanceandforwardingsink,
-    withtask-ownedevidenceepoch,128MiBperRun/6GiBtotalboundedspoolandcontent-free
-    request-phase/lengthdiagnostics;preserveoldreceiverfilesandgapmarkerexactly.
+  - docs/spec/platform/observability.md
+  - docs/spec/configuration/runtime-config.md
+  - docs/spec/execution/runtime-agent.md
+  decision: Use existing export and lifecycle owners. A task-owned debug config uses1MiB batches and the existing10second flush limit; the next combined demo release uses30second finalization/abort so the host half-budget can cover it. Remove the local→cloud→local detour for this profile using the existing reverse-SSH transport owner and loopback16006 on every Runtime. The same existing receiver process listens on its mesh and loopback addresses, keeping the old route available. Preserve joins/fencing and Stage/model timeouts. Verify the actual local/remote paths at8exporters before acceptance. Keep old evidence and gap markers; new private epoch is bounded128MiB/Run and6GiBtotal. No public flush-limit expansion.
   siblings: PlannerandWorkerexports,finalizeandabort,effectivehosthalf-budget,receiverread/spool/forward,readerboundsandrestartinventoryallsharethecontract.
 scope:
   in:
-    - Reproducible tracked source for the existing bounded OTLP receiver, with explicit task-owned evidence path and safe diagnostics; replace its existing process only, no second live receiver or stand.
-    - New immutable task-owned RuntimeConfig and label publication inputs with small batches and matched budgets; model/Gateway/Stage choices unchanged.
-    - Non-model actual-route probes at8concurrency, durable spool acknowledgements, explicit native drop/flush coverage and operational release pins.
-    - Tests for limits, duplicate payload replay, incomplete/decode errors, safe logs and evidence preservation; new evidence epoch never clears or reinterprets old gap markers.
+  - Reproducible tracked source for the existing bounded OTLP receiver, with explicit task-owned evidence path and safe diagnostics; replace its existing process only, no second live receiver or stand.
+  - New immutable task-owned RuntimeConfig and label publication inputs with small batches and matched budgets; model/Gateway/Stage choices unchanged.
+  - Non-model actual-route probes at8concurrency, durable spool acknowledgements, explicit native drop/flush coverage and operational release pins.
+  - Tests for limits, duplicate payload replay, incomplete/decode errors, safe logs and evidence preservation; new evidence epoch never clears or reinterprets old gap markers.
   out:
-    - Live model Runs under this task, payload/header/environment logging, dropped-span suppression, deleting business data, or changing historical assessments.
+  - Live model Runs under this task, payload/header/environment logging, dropped-span suppression, deleting business data, or changing historical assessments.
 failure_outcomes:
-  - operation: Bounded OTLP receive and delivery
-    success: Acknowledge only after the complete decoded request has been durably spooled; record forwarding separately.
-    permanent: Malformed/oversize/unattributed input fails with a bounded classified response and a truthful gap; no partial-success claim.
-    retryable: Temporary storage/admission failure is retryable within exporter budgets; exact request replay deduplicates existing content.
-    ambiguous: A lost acknowledgement replays the same content hashes without duplicate files or totals.
-    cancelled: Record declared versus received byte counts without payload; join owned probe/process work before restart or cleanup.
-    timeout: Separate receiver I/O, forwarding, batch/export flush and allocation lifecycle bounds; keep Stage3600seconds and inference settings unchanged.
+- operation: Bounded OTLP receive and delivery
+  success: Acknowledge only after the complete decoded request has been durably spooled; record forwarding separately.
+  permanent: Malformed/oversize/unattributed input fails with a bounded classified response and a truthful gap; no partial-success claim.
+  retryable: Temporary storage/admission failure is retryable within exporter budgets; exact request replay deduplicates existing content.
+  ambiguous: A lost acknowledgement replays the same content hashes without duplicate files or totals.
+  cancelled: Record declared versus received byte counts without payload; join owned probe/process work before restart or cleanup.
+  timeout: Separate receiver I/O, forwarding, batch/export flush and allocation lifecycle bounds; keep Stage3600seconds and inference settings unchanged.
 cardinality:
-  - collection: Receiver and probes
-    expected: Eight concurrent exporters,1MiBperbatchandapproximately16MiBperlongRun.
-    maximum: 32in-flightreceives,16MiBperrequest,128MiBperRun,6GiBtotal,4096spansperRun;boundedrestartinventoryandatmost16nonmodelprobesaftertheinitialforensicset.
-    bound: Explicit receiver limits and existing native export limits; private task-owned files only.
+- collection: Receiver and probes
+  expected: Eight concurrent exporters,1MiBperbatchandapproximately16MiBperlongRun.
+  maximum: 32in-flightreceives,16MiBperrequest,128MiBperRun,6GiBtotal,4096spansperRun;boundedrestartinventoryandatmost16nonmodelprobesaftertheinitialforensicset.
+  bound: Explicit receiver limits and existing native export limits; private task-owned files only.
 acceptance_criteria:
-  - id: A1
-    text: Original5secondroutefailureisretainedand8concurrentrepresentativeexporterssucceedwiththedocumentedmatchedbudgetanddurablefiles,withoutmodelcalls.
-  - id: A2
-    text: Receiverpreservesfullack/replay/boundsandrecordsphase/declared/receivedbytesandcorrelationonly;oldspool,gapmarkersandnativeoutcomesremainunchanged.
-  - id: A3
-    text: Config/source/testsandoperationalmanifestarereadyforthecombinedV507-009demooperation;newdebugpinsmodeltheactualrouteandhalf-budget;noextraServer/Runtime/PG/catalogstandororiginpush.
+- id: A1
+  text: Original5secondroutefailureisretainedand8concurrentrepresentativeexporterssucceedwiththedocumentedmatchedbudgetanddurablefiles,withoutmodelcalls.
+- id: A2
+  text: Receiverpreservesfullack/replay/boundsandrecordsphase/declared/receivedbytesandcorrelationonly;oldspool,gapmarkersandnativeoutcomesremainunchanged.
+- id: A3
+  text: Config/source/testsandoperationalmanifestarereadyforthecombinedV507-009demooperation;newdebugpinsmodeltheactualrouteandhalf-budget;noextraServer/Runtime/PG/catalogstandororiginpush.
 tests:
-  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
-    covers: [A1, A2, A3]
-  - command: make lint
-    covers: [A1, A2, A3]
-  - command: Existing demo receiver and exact worker-route nonmodel OTLP probes at concurrency8
-    covers: [A1, A2, A3]
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+- command: Existing demo receiver and exact worker-route nonmodel OTLP probes at concurrency8
+  covers:
+  - A1
+  - A2
+  - A3
