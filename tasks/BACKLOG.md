@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 13 in progress, 44 pending, 1 partial, 13 deferred. 1859 finished: 1839 completed, 20 archived.
+71 open tasks: 14 in progress, 43 pending, 1 partial, 13 deferred. 1859 finished: 1839 completed, 20 archived.
 
 ## In progress
 
@@ -24,6 +24,7 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 | [V513-003](v513-003-workflow-publication-release.yml) | workflows | chore | P1 | Verify Workflow publication without Server restart through the real stack |
+| [V513-007](v513-007-compose-local-process-shards.yml) | quality | chore | P1 | Compose the full local process gate from the existing bounded CI shards |
 
 ## Pending
 
@@ -134,7 +135,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-014](v425-014-runtime-tests-fail-on-macos.yml) | chore | P3 | — | Make the Runtime process-liveness assertions able to fail on macOS |
 | [V433-005](v433-005-runtime-resource-bounds-gate.yml) | chore | P3 | — | Verify the Runtime resource-bound fixes and reconcile the review dispositions |
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
-| [V513-007](v513-007-compose-local-process-shards.yml) | chore | P1 | — | Compose the full local process gate from the existing bounded CI shards |
 
 ## Partial (non-blocking)
 
