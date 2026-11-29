@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 13 in progress, 43 pending, 1 partial, 13 deferred. 1846 finished: 1826 completed, 20 archived.
+69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1847 finished: 1827 completed, 20 archived.
 
 ## In progress
 
@@ -22,7 +22,6 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V507-008](v507-008-accept-structured-progress-ledger.yml) | evals | defect | P1 | Accept supported progress ledger formats in both comparison Workflows |
 | [V507-009](v507-009-early-result-contract-feedback.yml) | planner-worker | feature | P1 | Return bounded result-contract feedback before ordinary Worker completion |
-| [V507-012](v507-012-private-artifact-probe-output.yml) | execution-core | chore | P2 | Decode the private Artifact test probe from its stdout |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 
 ## Pending
@@ -168,7 +167,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 4 | 54 | 81 | 53 | 118 |
+| Run execution core (`execution-core`) | 3 | 54 | 81 | 53 | 118 |
 | Planners and the Worker model boundary (`planner-worker`) | 6 | 52 | 67 | 55 | 109 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |

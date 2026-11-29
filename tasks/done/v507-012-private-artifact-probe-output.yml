@@ -6,7 +6,11 @@ epic: execution-core
 kind: chore
 introduced_by: MVP-011
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 739bc9cb730987e5d782c97b5f5df678ea395c8e
+verification:
+  result: passed
+  evidence: tasks/evidence/v507-012-private-artifact-probe-20261129.json
 depends_on: []
 languages: [go]
 goal: The cross-language private Artifact integration harness can verify a JSON result while the Python process logs a lifecycle diagnostic.

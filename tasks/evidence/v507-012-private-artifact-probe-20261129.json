@@ -1,0 +1,58 @@
+{
+  "task": "V507-012",
+  "date": "2026-11-29",
+  "status": "completed",
+  "implementationCommit": "739bc9cb730987e5d782c97b5f5df678ea395c8e",
+  "introducedBy": {
+    "task": "MVP-011",
+    "commit": "c520b4010011ebbeccb2ad14ed91504216073fa6"
+  },
+  "scope": "Integration test harness. Decode stdout as JSON and read bounded stderr text on subprocess failure.",
+  "verification": {
+    "command": "TMPDIR=/private/tmp GOFLAGS=-p=1 go test -tags=integration -json -count=1 ./internal/httpapi/privateartifacts",
+    "red": {
+      "passedRootTests": 62,
+      "failedRootTests": [
+        "TestPostgresHTTPCookieContinuation"
+      ],
+      "affectedSubcases": [
+        "postgresql/direct",
+        "postgresql/proxy",
+        "filesystem/direct",
+        "filesystem/proxy"
+      ],
+      "cause": "The subprocess wrote a lifecycle warning to stderr. The harness decoded the combined output as JSON."
+    },
+    "green": {
+      "passedRootTests": 63,
+      "failedRootTests": 0,
+      "skippedRootTests": 0,
+      "allFourAffectedSubcasesPassed": true
+    },
+    "lint": {
+      "command": "make lint",
+      "exitCode": 0,
+      "importContractsKept": 4,
+      "importContractsBroken": 0,
+      "priorAttempt": "Interrupted. The completed verification is a fresh invocation."
+    },
+    "heavyIOEnabled": false,
+    "liveModelCalls": 0
+  },
+  "logSHA256": {
+    "privateartifacts-canonical-tmp.jsonl": "676720b5d8c483f65f03b9b48cd047b643b5aeec05e312474616d7fc5c91924d",
+    "v507-012-package.jsonl": "9765c9cb28de06220e847d6feeaaebf7c78446ab644743a6131e9175b11b8990",
+    "v507-012-lint-final.log": "6a949e2e56cf15d6e339c2286c26c0fbb3737a5424c4af5f9309d621df35d882"
+  },
+  "databaseCleanup": {
+    "database": "contractor_v507_feedback_20261129",
+    "timestampUTC": "2026-11-29T19:30:13Z",
+    "ownedDatabasesBefore": 1,
+    "openSessions": 0,
+    "operation": "DROP DATABASE",
+    "force": false,
+    "databasesAfter": 0,
+    "log": "database-cleanup",
+    "logSHA256": "bec9422af3896546b92451eb9c1c8e98b3425530c538d386b945dccd91bc5f8a"
+  }
+}
