@@ -60,6 +60,8 @@ class _ZlibStage:
         return self._count(output, limit)
 
     def flush(self, limit: int) -> bytes:
+        if not self._decompressor.eof:
+            raise httpx.DecodingError("response content could not be decoded")
         try:
             output = self._decompressor.flush()
         except zlib.error:
