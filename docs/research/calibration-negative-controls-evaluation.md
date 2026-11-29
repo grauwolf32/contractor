@@ -93,7 +93,7 @@ remain native unscored. The frozen @1 publisher incorrectly projected private
 `unavailable` to public check status;the correct Server contract rejected 422.
 Rejected intents are retained. Publishing the 92 unchanged valid assessments and
 selecting the 4 Results without an assessment preserved every pin, review and
-outcome. [V512-002](../../tasks/v512-002-calibration-assessment-status.yml)
+outcome. [V512-002](../../tasks/done/v512-002-calibration-assessment-status.yml)
 repairs future serialization under targeted-source-control@2, without rewriting
 this campaign or spending new model calls. Contract regression failed on the old
 publisher and all 15 harness tests pass after the fix. The new implementation

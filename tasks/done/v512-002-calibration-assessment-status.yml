@@ -6,7 +6,8 @@ epic: evals
 kind: defect
 introduced_by: V512-001
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 9f4856251802ff2522a2c00d3cbada36e840cffd
 depends_on: [V512-001]
 languages: [python, yaml, markdown, json]
 goal: A missing source-review report remains unknown and publishes an incomplete assessment using the existing public contract instead of being rejected with422.
