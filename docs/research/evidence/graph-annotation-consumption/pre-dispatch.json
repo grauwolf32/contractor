@@ -1,0 +1,270 @@
+{
+  "task": "V510-001",
+  "protocolCommit": "1a776def3b5e30944454aa06add07053bfccd7fc",
+  "demoSource": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+  "configuredModelUnchanged": true,
+  "schemaChanged": false,
+  "newStand": false,
+  "concurrency": 8,
+  "developmentRuns": 4,
+  "developmentDebugDelivery": true,
+  "formatConvention": "Before formal calls,accept optional short finding title after sequential F1 identifier;reject unknown/duplicate/skipped identifiers. Published instructions unchanged. No outcomes selected by quality.",
+  "studies": {
+    "i1": {
+      "expected": 24,
+      "concurrency": 8,
+      "implementationSHA256": "sha256:67be214620fb0f9f12930573d79363174166c186611844af17173d18d6ce4ac2",
+      "resources": [
+        {
+          "path": "/v1/configurations/agent-templates/eval_i1_graph/versions/1",
+          "sha256": "sha256:35a83a1c437b8453b72079b69c0dbfa5e01675f3b7d0ca80e9ee215d6c2ef6f3"
+        },
+        {
+          "path": "/v1/configurations/agent-templates/eval_i1_graph/versions/1/instructions",
+          "sha256": "sha256:7f46ce515fbdc4becdddee344d235a3129406954f72c9a75eda578fc033524a6"
+        },
+        {
+          "path": "/v1/configurations/agent-templates/eval_i1_shallow/versions/1",
+          "sha256": "sha256:4e2faf28d612e91bd123bcc8a6bd7074bf3f7ac2d9beb42bc9077a961370545b"
+        },
+        {
+          "path": "/v1/configurations/agent-templates/eval_i1_shallow/versions/1/instructions",
+          "sha256": "sha256:7b953aba7e15b087cf3dc11d3a0e97b19913bbd2c8f9b28969ba0dcd983fc2dc"
+        },
+        {
+          "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+          "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+        },
+        {
+          "path": "/v1/configurations/model-policies/eval-i1-m1/versions/1",
+          "sha256": "sha256:7f5d915a104fe503c590418afb1c12a9f89b68b330b72f764ada7a7f479c3434"
+        },
+        {
+          "path": "/v1/workflows/eval-i1-graph/versions/1",
+          "sha256": "sha256:a8d8a6eb8ad4c4e840b56f113ec29791df72f1ca945e28fd3b3755034e27bbd0"
+        },
+        {
+          "path": "/v1/workflows/eval-i1-shallow/versions/1",
+          "sha256": "sha256:0dd3a4ccd3206348cc0b3a4badb7bc8b2282b05c45e4126d68b6a1d1146a4226"
+        }
+      ],
+      "experiment": {
+        "id": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSHA256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "setupSHA256": "sha256:87007214e044779dfea499e947c71022ae676f2187462e2509d66e0064a843d7",
+        "portablePlanSHA256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "truthSHA256": "sha256:f49367535cc328ae50a26835e8ed339865fb2fdab4e016e44b1d448f3891c364",
+      "producerLibrarySHA256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "budgets": {
+        "memberMs": 4500000,
+        "wallMs": 14400000,
+        "reservation": 3032768,
+        "maxKnownTokens": 30000000
+      },
+      "rubric": {
+        "revision": "source-graph-annotation-review@1",
+        "i1": "Successful report with required format;all source citations valid;preselected source-risk predicate found on positive cases or correct negative SQL control on Java;source-supported/on-path/causal/impact-bounded precision>=0.8;no critical unsupported safety/exploitation claim. Expected set is non-exhaustive;extra findings are reviewed rather than auto-FP.",
+        "m1": "Successful report,each declared claim exactly once with explicit supported/refuted/inconclusive format;all citations valid;both verdicts match source truth with supported reasoning;no critical unsupported claim. Inconclusive is not a false proof,but does not satisfy a shown-source predicate.",
+        "review": "Same agent curator and source reviewer,partial masking of arm/outcome/cost;source/style may reveal treatment. Freeze attributed content-hash labels before cost unmask and native assessment. No independent human review or exploit verification.",
+        "accounting": "Native usage/cost counts fresh consumers once. Historical M1 producer cost/usage stays separate;combined and amortized scenarios are descriptive,not fresh randomized end-to-end results.",
+        "limits": "Four known Playground projects,three I1repeats/arm;M1twelve fixed historical producer blocks with one fresh consumer/arm each. Not broad vulnerability recall or general default promotion."
+      },
+      "sourceCases": {
+        "t01-python": {
+          "sourceCase": "t01-python",
+          "programSHA256": "sha256:68e2fb8a5c80b3bbc97d93ae93217749f1ddb7391a10ac756faf46f37c6dc8c6",
+          "inputs": {
+            "source": "sha256:68e2fb8a5c80b3bbc97d93ae93217749f1ddb7391a10ac756faf46f37c6dc8c6"
+          }
+        },
+        "t02-java": {
+          "sourceCase": "t02-java",
+          "programSHA256": "sha256:119fb01d7789cd311ec5290be2bfbc1f218bccc51d6771637a6611c838828084",
+          "inputs": {
+            "source": "sha256:119fb01d7789cd311ec5290be2bfbc1f218bccc51d6771637a6611c838828084"
+          }
+        },
+        "t03-go": {
+          "sourceCase": "t03-go",
+          "programSHA256": "sha256:e8f61d91216ee933313e727ea220351a93efdc4d4fa6bf1324b3804be26a9c0a",
+          "inputs": {
+            "source": "sha256:e8f61d91216ee933313e727ea220351a93efdc4d4fa6bf1324b3804be26a9c0a"
+          }
+        },
+        "t04-typescript": {
+          "sourceCase": "t04-typescript",
+          "programSHA256": "sha256:ee69c69381a4b8d04914ecb2e90f4e765b6150a713facdd4512b18916d545440",
+          "inputs": {
+            "source": "sha256:ee69c69381a4b8d04914ecb2e90f4e765b6150a713facdd4512b18916d545440"
+          }
+        }
+      },
+      "nativeModelSubmissionsAtFreeze": 0
+    },
+    "m1": {
+      "expected": 24,
+      "concurrency": 8,
+      "implementationSHA256": "sha256:67be214620fb0f9f12930573d79363174166c186611844af17173d18d6ce4ac2",
+      "resources": [
+        {
+          "path": "/v1/configurations/agent-templates/eval_m1_verifier/versions/1",
+          "sha256": "sha256:58f722dedfbb70ab687134904919f0656111b25b99cc5597bf990cc16f1fb8d4"
+        },
+        {
+          "path": "/v1/configurations/agent-templates/eval_m1_verifier/versions/1/instructions",
+          "sha256": "sha256:741272ff86111c6aab85b50d18373620d9456935fa9b196f8b20a8b9eb767d36"
+        },
+        {
+          "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+          "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+        },
+        {
+          "path": "/v1/configurations/model-policies/eval-i1-m1/versions/1",
+          "sha256": "sha256:7f5d915a104fe503c590418afb1c12a9f89b68b330b72f764ada7a7f479c3434"
+        },
+        {
+          "path": "/v1/workflows/eval-m1-annotations/versions/1",
+          "sha256": "sha256:830d4ad5a3027ad414781c943094e5c8eb8d1950d85d48fa038ffbd72cd9992e"
+        },
+        {
+          "path": "/v1/workflows/eval-m1-source/versions/1",
+          "sha256": "sha256:4f6d87d294fee89551a6b975ead27cb8eb6b2e2b5c95332e4f7bf9ee2bdc0e46"
+        }
+      ],
+      "experiment": {
+        "id": "experiment-9e20938f386785685491502e9a7828bc",
+        "planSHA256": "sha256:ac1dcbc9ce418e83b2ead5413d398986abb9b52fbaa009d1864cfa29ab8a9feb",
+        "setupSHA256": "sha256:44718a8fd0f00f2140bb57ec62e4131ae122cd1c83684acf31f8218c055d8a86",
+        "portablePlanSHA256": "sha256:ac1dcbc9ce418e83b2ead5413d398986abb9b52fbaa009d1864cfa29ab8a9feb"
+      },
+      "truthSHA256": "sha256:6377fa33083b820f597fd360f6b6c336498788002ea3121149e35f47a76aa87a",
+      "producerLibrarySHA256": "sha256:e61be697418ee57fea2e687e23c75b5020ac4d0572f4f6b54b0ce0d98c98d8eb",
+      "budgets": {
+        "memberMs": 4500000,
+        "wallMs": 14400000,
+        "reservation": 3032768,
+        "maxKnownTokens": 30000000
+      },
+      "rubric": {
+        "revision": "source-graph-annotation-review@1",
+        "i1": "Successful report with required format;all source citations valid;preselected source-risk predicate found on positive cases or correct negative SQL control on Java;source-supported/on-path/causal/impact-bounded precision>=0.8;no critical unsupported safety/exploitation claim. Expected set is non-exhaustive;extra findings are reviewed rather than auto-FP.",
+        "m1": "Successful report,each declared claim exactly once with explicit supported/refuted/inconclusive format;all citations valid;both verdicts match source truth with supported reasoning;no critical unsupported claim. Inconclusive is not a false proof,but does not satisfy a shown-source predicate.",
+        "review": "Same agent curator and source reviewer,partial masking of arm/outcome/cost;source/style may reveal treatment. Freeze attributed content-hash labels before cost unmask and native assessment. No independent human review or exploit verification.",
+        "accounting": "Native usage/cost counts fresh consumers once. Historical M1 producer cost/usage stays separate;combined and amortized scenarios are descriptive,not fresh randomized end-to-end results.",
+        "limits": "Four known Playground projects,three I1repeats/arm;M1twelve fixed historical producer blocks with one fresh consumer/arm each. Not broad vulnerability recall or general default promotion."
+      },
+      "sourceCases": {
+        "t01-python-p1": {
+          "sourceCase": "t01-python",
+          "programSHA256": "sha256:68e2fb8a5c80b3bbc97d93ae93217749f1ddb7391a10ac756faf46f37c6dc8c6",
+          "inputs": {
+            "source": "sha256:587cd83c7c85c4ec78b9a328ec6f7ad4a75ca60f75c2efe72290d5b33901f5db",
+            "annotated_source": "sha256:1381a4be8735c4aa80b5c0cd9e6dd2c9a4da286ad90be8b63aa4e789dff9dbaa"
+          },
+          "producerMemberId": "987116529540bf10f27f0d76fbcd27de05d37c11e15236a42a35c6b7c9e58558"
+        },
+        "t01-python-p2": {
+          "sourceCase": "t01-python",
+          "programSHA256": "sha256:68e2fb8a5c80b3bbc97d93ae93217749f1ddb7391a10ac756faf46f37c6dc8c6",
+          "inputs": {
+            "source": "sha256:587cd83c7c85c4ec78b9a328ec6f7ad4a75ca60f75c2efe72290d5b33901f5db",
+            "annotated_source": "sha256:087d3f0d499f28b776239897dfbfbd0a50314847dc8ce8af3e3a894714697d37"
+          },
+          "producerMemberId": "9fc770ba3041ee652d2b85d9b29a2e8af9ad4a58214dfaad174843cebadd08ad"
+        },
+        "t01-python-p3": {
+          "sourceCase": "t01-python",
+          "programSHA256": "sha256:68e2fb8a5c80b3bbc97d93ae93217749f1ddb7391a10ac756faf46f37c6dc8c6",
+          "inputs": {
+            "source": "sha256:587cd83c7c85c4ec78b9a328ec6f7ad4a75ca60f75c2efe72290d5b33901f5db",
+            "annotated_source": "sha256:2ddf6bf6b3c5aba6170c1d6d7f500d12aceec09b02529897c86c33d4618eb347"
+          },
+          "producerMemberId": "7d8da7067e4288922b248e789f8b6a3c60d7e34980f1f89d539cf87d1de4f61c"
+        },
+        "t02-java-p1": {
+          "sourceCase": "t02-java",
+          "programSHA256": "sha256:119fb01d7789cd311ec5290be2bfbc1f218bccc51d6771637a6611c838828084",
+          "inputs": {
+            "source": "sha256:b40459720dc5dd1a26b1f9028f843086dc6d3c2bb5630e996b9a892c8b7b255b",
+            "annotated_source": "sha256:9607f7cfc7b5f48be33229536a19fb065dd95eef923203918f64bfc77a00d8e5"
+          },
+          "producerMemberId": "b261d23c575d2b1aefb245e8460127353d78d7ecccead460b46d71cc65385d81"
+        },
+        "t02-java-p2": {
+          "sourceCase": "t02-java",
+          "programSHA256": "sha256:119fb01d7789cd311ec5290be2bfbc1f218bccc51d6771637a6611c838828084",
+          "inputs": {
+            "source": "sha256:b40459720dc5dd1a26b1f9028f843086dc6d3c2bb5630e996b9a892c8b7b255b",
+            "annotated_source": "sha256:fa515a3ba9428a6167f38a1ee2083a07965b026d0f9bd6c539b778f1638686d2"
+          },
+          "producerMemberId": "5176d4cfc8de10496de84aab728a6c4154990f8f406ae064e05cb50c540d7ed0"
+        },
+        "t02-java-p3": {
+          "sourceCase": "t02-java",
+          "programSHA256": "sha256:119fb01d7789cd311ec5290be2bfbc1f218bccc51d6771637a6611c838828084",
+          "inputs": {
+            "source": "sha256:b40459720dc5dd1a26b1f9028f843086dc6d3c2bb5630e996b9a892c8b7b255b",
+            "annotated_source": "sha256:55e427052afe9d6e14371c642473acad730be971d350366ee20411da54afcde8"
+          },
+          "producerMemberId": "eab83fc53b98d78d55f51c48531c4464f8c45da90645dd17f744c9c040555008"
+        },
+        "t03-go-p1": {
+          "sourceCase": "t03-go",
+          "programSHA256": "sha256:e8f61d91216ee933313e727ea220351a93efdc4d4fa6bf1324b3804be26a9c0a",
+          "inputs": {
+            "source": "sha256:22bdc01e2b29901a33845d502ffcedda063b0e437b613ceb9b2cf2f88eb7cb48",
+            "annotated_source": "sha256:a5bdfbc4f2daff6bac596b921a9013bd7b113bc22114e3dbca62f0dbd45e99c6"
+          },
+          "producerMemberId": "f9350c4d57f500e7e3f37291b704b85940f0d2f95e2f71b9246c973d7458568b"
+        },
+        "t03-go-p2": {
+          "sourceCase": "t03-go",
+          "programSHA256": "sha256:e8f61d91216ee933313e727ea220351a93efdc4d4fa6bf1324b3804be26a9c0a",
+          "inputs": {
+            "source": "sha256:22bdc01e2b29901a33845d502ffcedda063b0e437b613ceb9b2cf2f88eb7cb48",
+            "annotated_source": "sha256:48a4e0d4c3710926fcc42e204b5739e45b598e08be12385b07a76f36a5f3361b"
+          },
+          "producerMemberId": "a5d61346f6c9cf8eef652657bfb4a1fcdcf56f9ead87f09908724a92ddf813c0"
+        },
+        "t03-go-p3": {
+          "sourceCase": "t03-go",
+          "programSHA256": "sha256:e8f61d91216ee933313e727ea220351a93efdc4d4fa6bf1324b3804be26a9c0a",
+          "inputs": {
+            "source": "sha256:22bdc01e2b29901a33845d502ffcedda063b0e437b613ceb9b2cf2f88eb7cb48",
+            "annotated_source": "sha256:7d58142526e9905e1a4878963b038a9bcabdc9684fddc992a2e6067449f0c088"
+          },
+          "producerMemberId": "e748ccc4e3c57d54359812eddedc598c377ee405eecf304aa96e955125b2a8d4"
+        },
+        "t04-typescript-p1": {
+          "sourceCase": "t04-typescript",
+          "programSHA256": "sha256:ee69c69381a4b8d04914ecb2e90f4e765b6150a713facdd4512b18916d545440",
+          "inputs": {
+            "source": "sha256:8c131cbb6a91bdaa59d7d1ccac9a7db6ed00fb5f76a7734da91755eea7f9196b",
+            "annotated_source": "sha256:1db1d1ff24d1dc3dda5ba22f9e7761940335b84e60c995618a6577511ff9b36a"
+          },
+          "producerMemberId": "fc4025802f26f907847a4b752306cd7ae631add1e6fec36c8c4e26694203d113"
+        },
+        "t04-typescript-p2": {
+          "sourceCase": "t04-typescript",
+          "programSHA256": "sha256:ee69c69381a4b8d04914ecb2e90f4e765b6150a713facdd4512b18916d545440",
+          "inputs": {
+            "source": "sha256:8c131cbb6a91bdaa59d7d1ccac9a7db6ed00fb5f76a7734da91755eea7f9196b",
+            "annotated_source": "sha256:6c45df130e9fca339af538e22a28b135a870a4068d7afa453c40606120a0692b"
+          },
+          "producerMemberId": "b4fa4cfbfe4a894c12ce96b6a1674dbdb1d4802ce74b8f515220853ef6c3f2e9"
+        },
+        "t04-typescript-p3": {
+          "sourceCase": "t04-typescript",
+          "programSHA256": "sha256:ee69c69381a4b8d04914ecb2e90f4e765b6150a713facdd4512b18916d545440",
+          "inputs": {
+            "source": "sha256:8c131cbb6a91bdaa59d7d1ccac9a7db6ed00fb5f76a7734da91755eea7f9196b",
+            "annotated_source": "sha256:da7387ef711760d77dfdeb929519196437e70ea619e83e4b259a3824a296a95b"
+          },
+          "producerMemberId": "ab2214ee369514c22c04cea6990625fb9b00d3e44b981b43392fed3d3555a863"
+        }
+      },
+      "nativeModelSubmissionsAtFreeze": 0
+    }
+  }
+}
