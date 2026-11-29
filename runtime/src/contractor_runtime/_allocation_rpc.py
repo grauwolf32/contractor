@@ -6,6 +6,7 @@ import grpc
 
 from contractor_runtime._allocation_errors import ArtifactAPIError
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2, runtime_pb2_grpc
+from contractor_runtime.contracts.result_feedback import MAX_CHECK_BYTES, MAX_FEEDBACK_BYTES
 from contractor_runtime.threads import to_thread_until_done
 
 ENVELOPE_BYTES = 1024
@@ -88,6 +89,17 @@ class AllocationRPC:
                 ) from None
 
         return await self._owner.execute(self._origin, operation, limit + ENVELOPE_BYTES, timeout)
+
+    async def check_result_artifacts(self, allocation_id, value):
+        return await self._call(
+            allocation_id,
+            "CheckResultArtifacts",
+            value,
+            runtime_pb2.ResultArtifactCheck,
+            MAX_CHECK_BYTES,
+            min(5, self._timeout),
+            MAX_FEEDBACK_BYTES,
+        )
 
     async def planner_operation(self, allocation_id, value, *, timeout_seconds):
         return await self._call(

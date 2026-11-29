@@ -2173,3 +2173,31 @@ admission decodes cursor-selected exact windows without I/O and uses their
 actual ref/window and image generation. Fresh namespace/name reads remain
 unguarded and interrupt an exact-read series. Revision metadata stays visible
 but is not a model input precondition or a source of recovered authority.
+
+**WRK-R206.** Before the ordinary result finalizer, a Worker executing a full
+terminal Passthrough publication selected by WFL-R99 checks the projected exact
+result references through CTL-R178. Projection uses the same invocation-owned
+observations and reserved-binding exclusions as the final result. A stored
+revision proves a successful write. The check determines whether the selected
+revisions satisfy the pinned artifact requirements. Only the final Planner and
+Scheduler can accept and publish the result.
+
+**WRK-R207.** One deterministic missing-required or incompatible-media response
+may continue the same logical invocation and session before its sole finalizer.
+The next ordinary terminal candidate gets one recheck. Another mismatch proceeds
+to normal final validation. A valid first candidate or an unavailable metadata
+read adds no model turn. Cancellation, allocation loss and the original absolute
+deadline retain precedence. The ordinary call, tool and cumulative token budgets
+apply to all work including the finalizer. A context checkpoint can renew only
+the windows already defined by the compaction contract.
+
+**WRK-R208.** The corrective turn can use only the prepared artifact readers
+and publishers already granted to this Worker and its own context-history tool
+when configured. Tool preparation declares this capability. The model sees this
+subset and callback admission checks the identity of the prepared adapter. A
+stale SDK callback or other adapter cannot execute. The single reminder contains
+one canonical result role and, for a media mismatch, the observed and one
+accepted media type. Runtime places the reminder after effective context
+projection on the next admitted main request. A checkpoint preserves the
+pending reminder and the consumed repair allowance. A summary, deadline or
+budget stop before delivery keeps its ordinary outcome.

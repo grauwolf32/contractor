@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import uuid
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
 from types import MappingProxyType
@@ -19,7 +19,9 @@ from google.adk.models.base_llm import BaseLlm
 from google.adk.runners import Runner
 from google.adk.sessions import BaseSessionService
 from google.adk.sessions.base_session_service import GetSessionConfig
+from google.genai import types
 
+from contractor_runtime._allocation_errors import ArtifactAPIError, ArtifactClientError
 from contractor_runtime.a2a_server import (
     agent_card_dict,
     build_agent_card,
@@ -36,14 +38,21 @@ from contractor_runtime.agent_skills.runtime import (
     EXACT_SKILL_TOOL_NAMES,
     PreparedAgentSkills,
 )
+from contractor_runtime.artifacts import ArtifactClient
 from contractor_runtime.contracts import (
     API_VERSION,
     AgentStateSnapshot,
+    ArtifactRef,
     StageContentRequest,
     WorkerCompletion,
     WorkerFailure,
     WorkerResult,
     WorkerSessionMode,
+)
+from contractor_runtime.contracts.result_feedback import (
+    NamedResultArtifact,
+    ResultArtifactCheck,
+    ResultArtifactFeedback,
 )
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.diagnostics import (
@@ -139,6 +148,7 @@ class AdkWorkerRuntime:
         *,
         model_factory: ModelFactory = gateway_model,
         workspace_exporter: WorkspaceAutoExporter | None = None,
+        feedback_client_factory: Callable[[str, Any], ArtifactClient] | None = None,
         session_service: BaseSessionService | None = None,
     ) -> None:
         require_supported_adk_features()
@@ -180,6 +190,8 @@ class AdkWorkerRuntime:
         )
         self._runner: Runner | None = None
         self._agent: LlmAgent | None = None
+        self._feedback_client_factory = feedback_client_factory
+        self._pending_feedback: str | None = None
         self._tool_history = ToolHistory(self._app_name, self._user_id)
         self._agent_skills: PreparedAgentSkills | None = context.agent_skills
         self._workspace_exporter = workspace_exporter
@@ -194,6 +206,11 @@ class AdkWorkerRuntime:
         adk_tools = [
             ContractorFunctionTool(tool, logical_invocation_id=self._logical_tool_invocation)
             for tool in context.tools.values()
+        ]
+        self._correction_tools = [
+            tool
+            for tool in adk_tools
+            if getattr(tool.func, "result_correction_tool", False) is True
         ]
         self._compaction: CompactionCoordinator | None = None
         if context.compaction is not None:
@@ -212,6 +229,7 @@ class AdkWorkerRuntime:
                     self._history_tool(), logical_invocation_id=self._logical_tool_invocation
                 )
             )
+            self._correction_tools.append(adk_tools[-1])
         allowed_tool_names = frozenset(tool.name for tool in adk_tools)
         if self._agent_skills is not None:
             allowed_tool_names |= frozenset(EXACT_SKILL_TOOL_NAMES)
@@ -220,6 +238,7 @@ class AdkWorkerRuntime:
                     metrics=self._metrics,
                 )
             )
+        self._initial_tools = list(adk_tools)
         self._repeats = ToolRepeatPlugin()
         self._plugin = WorkerInstrumentationPlugin(
             tool_rejected=self._repeats.interrupt,
@@ -650,6 +669,13 @@ class AdkWorkerRuntime:
             ),
         )
         sdk_invocation_id = invocation_id
+        can_check = (
+            request.check_result_artifacts
+            and completion is None
+            and self._workspace_exporter is None
+            and self._feedback_client_factory is not None
+        )
+        correction_used = False
         response_recovered = False
         model = self._model
         try:
@@ -850,12 +876,43 @@ class AdkWorkerRuntime:
                     if completion is None:
                         # No finalizer call starts once the deadline has passed.
                         deadline.check()
-                    outcome, exportable = await self._pipeline.finish(
-                        request=request,
-                        candidate=candidate,
-                        invocation_id=invocation_id,
-                        deadline=deadline.when,
-                    )
+                    outcome = None
+                    if can_check and candidate is not None:
+                        failure = self._pipeline.terminal_text_failure(candidate)
+                        if failure is not None:
+                            return failure, False
+                        refs = self._pipeline.project_artifacts(request, tuple(self._pipeline.refs))
+                        if isinstance(refs, WorkerFailure):
+                            return refs, False
+                        feedback = await self._check_result_artifacts(refs)
+                        self._admit_semantic_work()
+                        if isinstance(feedback, WorkerFailure):
+                            return feedback, False
+                        if (
+                            feedback is not None
+                            and feedback.kind != "eligible"
+                            and not correction_used
+                        ):
+                            correction_used = True
+                            self._pending_feedback = feedback.reminder()
+                            self._plugin.correction_tool_ids = frozenset(
+                                id(tool) for tool in self._correction_tools
+                            )
+                            if self._agent is None:
+                                raise RuntimeError(
+                                    "result correction requires the active Worker agent"
+                                )
+                            self._agent.tools = self._correction_tools
+                            outcome = ContinueCompletion(
+                                "Continue the same task to correct its deliverable."
+                            )
+                    if outcome is None:
+                        outcome, exportable = await self._pipeline.finish(
+                            request=request,
+                            candidate=candidate,
+                            invocation_id=invocation_id,
+                            deadline=deadline.when,
+                        )
                     if not isinstance(outcome, ContinueCompletion):
                         return outcome, exportable
                     self._check_active()
@@ -881,6 +938,10 @@ class AdkWorkerRuntime:
                 raise
             return completion.failure(error), False
         finally:
+            self._pending_feedback = None
+            self._plugin.correction_tool_ids = None
+            if correction_used and self._agent is not None:
+                self._agent.tools = self._initial_tools
             self._invocation.deadline = None
             if self._compaction is not None:
                 self._compaction.end()
@@ -889,6 +950,38 @@ class AdkWorkerRuntime:
                 await completion.end()
             self._pipeline.refs.clear()
             _clear_artifact_observation_logs(self._context.tools)
+
+    async def _check_result_artifacts(
+        self, refs: dict[str, ArtifactRef]
+    ) -> ResultArtifactFeedback | WorkerFailure | None:
+        factory = self._feedback_client_factory
+        if factory is None:
+            raise RuntimeError("Worker result metadata client is unavailable")
+        check = ResultArtifactCheck(
+            artifacts=[
+                NamedResultArtifact(slot=slot, artifact=ref) for slot, ref in sorted(refs.items())
+            ]
+        )
+        try:
+            client = factory(self._context.allocation_id, self._context.runtime_settings)
+            document = await client.transport.check_result_artifacts(
+                client.allocation_id, check.model_dump(mode="json", by_alias=True)
+            )
+            return ResultArtifactFeedback.model_validate(document)
+        except ArtifactAPIError as error:
+            if error.code in {
+                "allocation_unavailable",
+                "allocation_write_fenced",
+                "allocation_not_found",
+                "permission_denied",
+                "artifact_access_denied",
+            }:
+                return _failure("worker_draining", "Result check allocation is unavailable", True)
+        except (ArtifactClientError, ValueError, TimeoutError):
+            pass
+        # A failed advisory read cannot justify a model rewrite. Final
+        # validation still runs against the exact references.
+        return None
 
     async def _prepare_model_request(self, callback_context: Any, llm_request: Any) -> None:
         self._resources.selected_versions.begin_response()
@@ -918,6 +1011,11 @@ class AdkWorkerRuntime:
         contents = [
             content for content in llm_request.contents or [] if content is not self._guidance
         ]
+        if self._pending_feedback is not None:
+            contents.append(
+                types.Content(role="user", parts=[types.Part(text=self._pending_feedback)])
+            )
+            self._pending_feedback = None
         self._guidance = capacity_content(budget, mode)
         llm_request.contents = [*contents, self._guidance]
         return None
@@ -1206,6 +1304,10 @@ class AdkWorkerRuntime:
                 except Exception as error:
                     failures.append(error)
             self._agent = None
+            self._feedback_client_factory = None
+            self._initial_tools.clear()
+            self._correction_tools.clear()
+            self._pending_feedback = None
             self._pipeline.release()
             self._turns = None
             self._instrumentation = None

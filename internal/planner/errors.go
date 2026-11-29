@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/grauwolf32/contractor/internal/contracts"
 	"strings"
 )
 
@@ -18,6 +19,7 @@ type Failure struct {
 }
 
 type Error struct {
+	Feedback *contracts.ResultArtifactFeedback
 	Failure
 	cause error
 }

@@ -154,6 +154,8 @@ func allocationRPCLimit(method string) int {
 		return auditcontract.MaximumDocumentBytes
 	case pb.Allocation_MutateSitemap_FullMethodName, pb.Allocation_SnapshotSitemap_FullMethodName, pb.Allocation_CollectSitemap_FullMethodName:
 		return projectsitemap.MaxBatchBytes
+	case pb.Allocation_CheckResultArtifacts_FullMethodName:
+		return contracts.MaxResultArtifactCheckBytes
 	case pb.Allocation_ListArtifacts_FullMethodName, pb.Allocation_ReadArtifactMetadata_FullMethodName, pb.Allocation_CheckArtifactAccess_FullMethodName, pb.Allocation_ListFindings_FullMethodName, pb.Allocation_ReadFinding_FullMethodName, pb.Allocation_SelectFindings_FullMethodName:
 		return 1 << 20
 	default:

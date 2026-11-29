@@ -21,6 +21,7 @@ type ArtifactWritePolicy string
 const WriteInputsAndIntermediates ArtifactWritePolicy = "inputs_and_intermediates"
 
 type BindingRequirement struct {
+	ResultFeedback     *resolved.WorkerResultRequirements `json:"resultFeedback,omitempty"`
 	CompletionContract *contracts.WorkerCompletionContract
 	LogicalAgentName   string
 	Namespace          string
@@ -82,6 +83,7 @@ type PinnedReservationConfig struct {
 }
 
 type AllocationGrant struct {
+	ResultFeedback       *resolved.WorkerResultRequirements
 	AllocationID         string
 	RuntimeAgentID       string
 	RuntimeInstanceID    string

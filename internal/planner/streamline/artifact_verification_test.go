@@ -136,10 +136,12 @@ func TestStreamlineClassifiesWorkerArtifactVerificationAndContinues(t *testing.T
 func TestStreamlineFinishRejectionKeepsVerificationClass(t *testing.T) {
 	report := exactRef("review", "report", "report-r1")
 	for _, test := range []struct {
-		name      string
-		answers   []error
-		retryable bool
-		retry     map[string]any
+		name       string
+		answers    []error
+		retryable  bool
+		media      string
+		diagnostic string
+		retry      map[string]any
 	}{
 		{
 			name: "unverifiable artifact",
@@ -148,6 +150,7 @@ func TestStreamlineFinishRejectionKeepsVerificationClass(t *testing.T) {
 			retryable: true,
 			retry:     map[string]any{"report": materialArgs("review", "report")},
 		},
+		{name: "wrong media", answers: []error{nil}, media: "text/plain", retry: map[string]any{}, diagnostic: `Result "report" has media type text/plain. An accepted media type is application/json.`},
 		{
 			name:    "missing artifact",
 			answers: []error{artifacts.ErrArtifactNotFound},
@@ -167,7 +170,11 @@ func TestStreamlineFinishRejectionKeepsVerificationClass(t *testing.T) {
 					if answer != nil {
 						return artifacts.Metadata{}, answer
 					}
-					return artifacts.Metadata{Ref: ref.Clone(), MediaType: "application/json"}, nil
+					media := test.media
+					if media == "" {
+						media = "application/json"
+					}
+					return artifacts.Metadata{Ref: ref.Clone(), MediaType: media}, nil
 				},
 			))
 			if err != nil {
@@ -211,7 +218,7 @@ func TestStreamlineFinishRejectionKeepsVerificationClass(t *testing.T) {
 			}
 			if len(finishes) != 2 || finishes[0].Error == nil || finishes[0].Error.Code != "finish_rejected" ||
 				finishes[0].Error.Retryable == nil || *finishes[0].Error.Retryable != test.retryable ||
-				finishes[1].Outcome != reporting.ToolCallSucceeded {
+				finishes[1].Outcome != reporting.ToolCallSucceeded || (test.diagnostic != "" && finishes[0].Error.Message != test.diagnostic) {
 				t.Fatalf("finish calls = %+v, want one rejection retryable=%t then acceptance", finishes, test.retryable)
 			}
 		})

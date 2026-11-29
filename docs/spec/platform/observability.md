@@ -1528,3 +1528,9 @@ transport or malformed-State failure fails the read through the existing safe
 retryable internal error boundary. Retained reports take precedence. Compaction is not duplicated in the generic
 attempt-error list. Ongoing
 State disappears on release; final safe report metadata follows Run retention.
+
+**OBS-R132.** Worker result correction contributes to the invocation's existing
+main, tool and finalization metrics. A correction with multiple calls records
+each admitted call once. Modeled Planner finish rejection records can identify
+a canonical result role and accepted and actual media types. They omit private
+source bindings, payloads, provider error text and credentials.

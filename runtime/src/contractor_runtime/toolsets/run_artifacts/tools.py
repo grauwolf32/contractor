@@ -131,6 +131,7 @@ class RunArtifactsToolsetFactory:
 
 
 class ListArtifactsTool(ArtifactTool):
+    result_correction_tool = True
     name = "list_artifacts"
     description = f"""List current artifacts visible in this Workflow Run, one page at a time.
 
@@ -183,6 +184,7 @@ class _ImageUnavailable(Exception):
 
 
 class ReadArtifactTool(ArtifactTool):
+    result_correction_tool = True
     name = "read_artifact"
     description = f"""Read text or a supported image from an artifact in this Workflow Run.
 
@@ -494,6 +496,7 @@ def _refuse_binary_media_type(media_type: str) -> None:
 
 
 class WriteArtifactTool(ArtifactTool):
+    result_correction_tool = True
     name = "write_artifact"
     description = """Publish an existing workspace file as an artifact in this Workflow Run.
 

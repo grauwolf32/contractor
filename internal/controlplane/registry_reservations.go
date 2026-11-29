@@ -200,7 +200,8 @@ func (r *InMemoryRegistry) reserveAll(
 		entry := selected[index]
 		allocationID := allocationIDs[index]
 		grant := AllocationGrant{
-			AllocationID: allocationID, RuntimeAgentID: entry.principal.RuntimeAgentID,
+			ResultFeedback: binding.ResultFeedback,
+			AllocationID:   allocationID, RuntimeAgentID: entry.principal.RuntimeAgentID,
 			RuntimeInstanceID: entry.registration.InstanceID,
 			RunID:             request.RunID, StageExecutionID: request.StageExecutionID,
 			LogicalAgentName: binding.LogicalAgentName, Namespace: binding.Namespace,

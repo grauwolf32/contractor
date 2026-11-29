@@ -212,6 +212,22 @@ class WorkerCompletionPipeline:
                 True,
             ), False
 
+    def terminal_text_failure(self, candidate: str) -> WorkerFailure | None:
+        candidate_bytes = len(candidate.encode("utf-8"))
+        if candidate_bytes > get_shared_config().worker_result_max_bytes:
+            return _failure(
+                "worker_result_too_large", "Worker terminal result exceeds its limit", False
+            )
+        if is_blank(candidate):
+            return _failure(
+                "worker_result_invalid", "Worker returned an invalid terminal result", True
+            )
+        if _exposes_private_value(candidate, self._context):
+            return _failure(
+                "unsafe_worker_result", "Worker returned content blocked by Runtime policy", False
+            )
+        return None
+
     async def _run_result_finalizer(
         self,
         *,
@@ -220,19 +236,9 @@ class WorkerCompletionPipeline:
         invocation_id: str,
         observed_refs: tuple[ArtifactRef, ...],
     ) -> tuple[WorkerResult | WorkerFailure, bool]:
-        candidate_bytes = len(candidate.encode("utf-8"))
-        if candidate_bytes > get_shared_config().worker_result_max_bytes:
-            return _failure(
-                "worker_result_too_large", "Worker terminal result exceeds its limit", False
-            ), False
-        if is_blank(candidate):
-            return _failure(
-                "worker_result_invalid", "Worker returned an invalid terminal result", True
-            ), False
-        if _exposes_private_value(candidate, self._context):
-            return _failure(
-                "unsafe_worker_result", "Worker returned content blocked by Runtime policy", False
-            ), False
+        failure = self.terminal_text_failure(candidate)
+        if failure is not None:
+            return failure, False
         finalizer = self.finalizer
         if finalizer is None:
             return _failure(
@@ -437,25 +443,10 @@ class WorkerCompletionPipeline:
             return _failure(
                 "unsafe_worker_result", "Worker returned content blocked by Runtime policy", False
             ), False
-        observed = {
-            (ref.namespace, ref.name): ref
-            for ref in _latest_observed_exact_refs((*observed_refs, *verified_finalizer_refs))
-        }
-        artifacts: dict[str, ArtifactRef] = {}
-        reserved_slots = self._reserved_slots
-        for slot, binding in request.result_artifacts.items():
-            if slot in reserved_slots:
-                continue
-            if is_reserved_result_binding(binding.namespace, binding.name):
-                return _failure(
-                    "invalid_worker_result_binding",
-                    "Worker result binding is reserved by Runtime policy",
-                    False,
-                ), False
-            exact = observed.get((binding.namespace, binding.name))
-            if exact is not None:
-                artifacts[slot] = exact
-        if len(artifacts) > MAX_RESULT_ARTIFACTS - len(reserved_slots):
+        artifacts = self.project_artifacts(request, (*observed_refs, *verified_finalizer_refs))
+        if isinstance(artifacts, WorkerFailure):
+            return artifacts, False
+        if len(artifacts) > MAX_RESULT_ARTIFACTS - len(self._reserved_slots):
             return _failure(
                 "worker_result_too_large", "Worker result exceeds its limit", False
             ), False
@@ -471,6 +462,27 @@ class WorkerCompletionPipeline:
                 "worker_result_too_large", "Worker result exceeds its limit", False
             ), False
         return result, True
+
+    def project_artifacts(
+        self, request: StageContentRequest, observed_refs: tuple[ArtifactRef, ...]
+    ) -> dict[str, ArtifactRef] | WorkerFailure:
+        observed = {
+            (ref.namespace, ref.name): ref for ref in _latest_observed_exact_refs(observed_refs)
+        }
+        artifacts = {}
+        for slot, binding in request.result_artifacts.items():
+            if slot in self._reserved_slots:
+                continue
+            if is_reserved_result_binding(binding.namespace, binding.name):
+                return _failure(
+                    "invalid_worker_result_binding",
+                    "Worker result binding is reserved by Runtime policy",
+                    False,
+                )
+            exact = observed.get((binding.namespace, binding.name))
+            if exact is not None:
+                artifacts[slot] = exact
+        return artifacts
 
     def observe_artifacts(self, tool: Any, cursor: int) -> None:
         observations = getattr(tool, "observed_exact_refs_since", None)
