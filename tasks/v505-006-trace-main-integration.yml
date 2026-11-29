@@ -12,6 +12,7 @@ languages: [go, python, yaml, markdown, json]
 goal: Local main contains the measured trace study and write_report(text), while preserving its independently accepted changes and the exact historical Eval evidence.
 context:
   authority: User2026-11-29 explicitly requests merging the delivered trace branch into main, then explicitly prohibits sending it to origin for now. Local integration only; demo binary deployment remains with the other lane.
+  delivery_order: User2026-11-29 subsequently repeats the instruction to merge into local main now while the remaining checks continue. Local main was fast-forwarded with a clean primary checkout to7d37d2f2bdb913b35df886cf5d2183ccbec2e6d2, preserving the intervening metadata-only main head e29e5a75ef247f6fb16b28ad7bbcaf9b9b423f18. No push or demo deployment.
   boundary: Merge branch6767f1c5aab6cb6061d42533bfb07eec413f1ad4 into local main305608373c1e2f51d94fbc89581d50c8d28929e5 through an isolated integration worktree. Retain both histories and immutably published configurations. Resolve generated API clients through their generators, never manual edits. Record additional conflicts before widening behavior.
   main_refresh: During verification, the other lane advanced main to fc9d626dd46e0890231cdd79c53689b65c4148b2. Join that head in a second isolated worktree without changing the checkout used by healthy running tests. Preserve its cursor selector behavior, ordinary hypothesis Workflow, Fact probe preparation, process database cleanup and additional finalization checks. Re-run applicable focused Runtime/publication, wire, API, offline, configuration and lint gates against the refreshed source; record which revision each result covers. Do not repeat live inference or claim the other lane's unfinished tasks accepted.
 scope:
@@ -19,7 +20,7 @@ scope:
     - Non-fast-forward integration of the completed trace branch and its previously accepted prerequisite history.
     - Preserve current main behavior, task delivery metadata, user instructions and historical source selections; regenerate shared indexes and API products where necessary.
     - Verify merged Runtime, report publication, shared wire/API contracts, native trace collection and configuration; retain exact logs and an integration evidence record.
-    - Advance clean local main only after checks pass, with compare-before-update protection; explicitly record no push and no demo deployment.
+    - Advance clean local main at the user's repeated instruction while remaining checks continue, with compare-before-update protection; retain actual pending/final check outcomes and explicitly record no push and no demo deployment.
   out:
     - New model calls, re-scoring historical outcomes, production default changes, demo updates or remote writes.
 acceptance_criteria:
@@ -41,6 +42,8 @@ tests:
   - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/context_compaction -p 'test_*.py'
     covers: [A1, A2]
   - command: go test ./internal/config/... ./internal/contracts/...
+    covers: [A2]
+  - command: go test ./internal/persistence/postgrestest
     covers: [A2]
   - command: make verify-public-api
     covers: [A2]
