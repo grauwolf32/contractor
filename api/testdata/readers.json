@@ -23,6 +23,7 @@
     "exact-integer-cases.json": {"readers": ["go", "python"]},
     "v1alpha1/valid/shared-config.json": {"readers": ["go", "python", "ui"]},
     "v1alpha1/engagement-cases.json": {"readers": ["go", "python", "ui"], "reason": "UI reads valid saved document examples and structural errors using the shared schema; canonical network and cross-field execution authority remain with Server/Runtime validators."},
+    "workflow-stage-timeouts.json": {"readers": ["go"], "reason": "Server config and public API validate authored Stage timeouts; Runtime receives only the derived absolute deadline, and UI consumes the generated public schema."},
     "workflow-context-management-cases.json": {"readers": ["go", "ui"]},
     "compaction-boundary-cases.json": {"readers": ["python"], "reason": "After P3 only Runtime selects and projects conversation groups. Server validates compact replies and exact results but no longer implements the removed Go conversation ledger."},
     "server-operation-openapi-work.json": {"readers": ["go", "ui"], "reason": "Server configuration and Studio share the registered passive preparation Stage; Runtime receives no operation stages."},
