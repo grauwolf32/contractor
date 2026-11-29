@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-67 open tasks: 11 in progress, 42 pending, 1 partial, 13 deferred. 1838 finished: 1818 completed, 20 archived.
+68 open tasks: 12 in progress, 42 pending, 1 partial, 13 deferred. 1838 finished: 1818 completed, 20 archived.
 
 ## In progress
 
@@ -22,6 +22,7 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V507-004](v507-004-planner-finish-nullable-error.yml) | planner-worker | defect | P1 | Accept schema-declared nullable errors in Runtime Planner finish |
 | [V507-005](v507-005-planner-owned-wait-diagnostics.yml) | operations | defect | P1 | Correlate Planner operations and identify owned child waits |
+| [V507-006](v507-006-join-tls-forwarder-client-retirement.yml) | execution-core | defect | P1 | Close all TLS forwarder clients before joined retirement |
 
 ## Pending
 
@@ -165,7 +166,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 54 | 80 | 51 | 116 |
+| Run execution core (`execution-core`) | 4 | 54 | 81 | 51 | 117 |
 | Planners and the Worker model boundary (`planner-worker`) | 6 | 51 | 65 | 55 | 109 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
