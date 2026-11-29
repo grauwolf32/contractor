@@ -1,7 +1,7 @@
 {
   "at": "2026-11-29T17:39:44.036502+00:00",
   "task": "V507-007",
-  "phase": "development_revision2_running",
+  "phase": "original_four_pilots_retained;feedback_release_and_V507-011_followup_pending",
   "offline": {
     "checks": [
       {
@@ -121,10 +121,10 @@
   },
   "formal": {
     "expected": 40,
-    "registered": false,
+    "registered": 0,
     "submitted": 0,
     "concurrency": 8,
-    "seed": 503001
+    "frozenNativePlan": false
   },
   "git": {
     "nativeCodeSource": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
@@ -136,5 +136,32 @@
     "No stress activation or quality result yet; both disjoint Runs must settle before closing this prerequisite.",
     "Model content previews retain native256KiB limits; observation coverage is independently checked.",
     "All historical@1configs, R6/R7/current selections and development outcomes retained."
-  ]
+  ],
+  "updatedAt": "2026-11-29T19:21:57.569429+00:00",
+  "latestUserDecision": "Early feedback BEFORE updated40, superseding prior repair-off for future plans; original outcomes unchanged",
+  "originalPilotDenominator": {
+    "runs": 4,
+    "released": 4,
+    "remainingOriginalAllowance": 0,
+    "revision1": "invalid_oracle_cancelled_quality_not_applicable",
+    "revision2": "A published with content checks passed but trace coverage incomplete; B native failed on optional JSON progress, correct report remained unpublished",
+    "knownReportedUSD": "0.3830320475",
+    "coverage": "lower_bound_R1_partial",
+    "revision2ReportedUSD": "0.2312580060",
+    "revision2PriceCoverage": "complete",
+    "oldSnapshotsRewritten": false
+  },
+  "revision2RetainedSummary": {
+    "sha256": "sha256:3760ec491e05f9dd83b06e72cf8b59d1dd03c281dd16ebc0b647aff6d345549a",
+    "path": "private stress-r2-summary.json",
+    "exactRejectionForensicsSHA256": "sha256:1e3e1c85eee758cdced78ec868ddf719fae1b8dec5ea013b66a10dea8791a91b",
+    "allRawOutcomesRemainExact": true
+  },
+  "prerequisites": {
+    "V507-008": "completed; new@3identities not yet published",
+    "V507-009": "integrated plus6bffe2e26modeled-feedback correction, full delegate gates pending",
+    "V507-010": "completed,8backgroundnativeexporters/256spans/no drops; overload4MiB failures retained; native lifecycle30 deployment pending",
+    "V507-011": "pending bounded2Runfollowup after combined deployment"
+  },
+  "report": "docs/research/planner-worker-stress-development-20261129.md"
 }
