@@ -1,0 +1,280 @@
+{
+  "at": "2026-11-29T12:58:20.309756+00:00",
+  "task": "V500-027",
+  "study": "R11 current-main fresh cohort",
+  "authority": "User2026-11-29 explicitly permits starting after newmain update; latest: Можешь запускать. Origin push prohibited.",
+  "expected": 16,
+  "concurrency": 8,
+  "sourceRevision": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+  "sourcePins": {
+    "asset_registry.c4": {
+      "sha256": "sha256:045aa7e1f745c2a9e9788b5dc4d61fc4a696599f8f657438de476f367b0ad8c5",
+      "bytes": 1146
+    },
+    "asset_registry.openapi.json": {
+      "sha256": "sha256:fd9f7b7193b8d777263a7798f7d4b0c33974e062ab4260ce654e20f9eec278bb",
+      "bytes": 3834
+    },
+    "dispatch_queue.openapi.json": {
+      "sha256": "sha256:d4d3dab6afdeea3b394caa11a415a649b5789e7d9db5eb740250485b6d6e45de",
+      "bytes": 4361
+    },
+    "dispatch_queue.py": {
+      "sha256": "sha256:c63a0ead8032be7d5dd4ad959c09623ea8aa152e8e63f895e0f8e3473ce7bc8c",
+      "bytes": 1724
+    }
+  },
+  "implementationSha256": "sha256:0ed65551b3ebd927bf7abac57c64064870d73c7ddad45a2d2b7a579fa7c592d3",
+  "evaluator": "hypothesis-workflow@2",
+  "reviewSemantics": "Same R9 attributed item rubric; new digest/version records current-main consumer byte closure, not a tuned quality threshold",
+  "experiment": {
+    "id": "experiment-7c547ae66c45f5587ceef0ae7d338742",
+    "planSha256": "sha256:a7d67308f331188a2171961bd0118556bd5f282406d17e9878b7a7f25b267efb",
+    "setupSha256": "sha256:0a67caf925444372af59b0c6da2bff6baeada0678994dee161ace4d779b46cd0",
+    "portablePlanSha256": "sha256:a7d67308f331188a2171961bd0118556bd5f282406d17e9878b7a7f25b267efb"
+  },
+  "manifestSHA256": "sha256:8c4e46284cc24c11445d1d57b6732de8cc499b60a69661f82924b4c3998212ba",
+  "skills": {
+    "stride": {
+      "ref": {
+        "namespace": "skills",
+        "name": "stride",
+        "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+      },
+      "digest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+      "size": 25823,
+      "snapshot": {
+        "name": "stride",
+        "source": {
+          "namespace": "skills",
+          "name": "stride",
+          "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+        },
+        "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+        "sourceSize": 25823
+      }
+    },
+    "stride-grounded-v2": {
+      "ref": {
+        "namespace": "skills",
+        "name": "stride-grounded-v2",
+        "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+      },
+      "digest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+      "size": 24764,
+      "snapshot": {
+        "name": "stride-grounded-v2",
+        "source": {
+          "namespace": "skills",
+          "name": "stride-grounded-v2",
+          "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+        },
+        "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+        "sourceSize": 24764
+      }
+    }
+  },
+  "publishedResources": [
+    {
+      "path": "/v1/audit-profiles/eval-hypothesis-workflow-candidate/versions/1",
+      "sha256": "sha256:682c20fec9f817eb7b469e2b1dce19056cc56c18de35ebd7d42e382e651b4150"
+    },
+    {
+      "path": "/v1/audit-profiles/eval-hypothesis-workflow-control/versions/1",
+      "sha256": "sha256:684e00cc1c2010ce99156110b65fb8e3569a9c4867a6517bfbfa3b92f13597f8"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/audit_hypothesis_generator/versions/1",
+      "sha256": "sha256:76fd8b93469b68b7afc3a5ea201801b9f23fe5abcd39526b8d94dc867ae810d9"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/audit_hypothesis_generator/versions/1/instructions",
+      "sha256": "sha256:6d643b567ab6f7a52e86f6bc6ed5e782c1f3a5773bc47fcf43420b4c17d78fe0"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/audit_hypothesis_generator/versions/2",
+      "sha256": "sha256:74207a34c6a414e524c9cc31f891d8860c16ac8989cdf59f6371bc1daf0a4a47"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/audit_hypothesis_generator/versions/2/instructions",
+      "sha256": "sha256:f289859876c2d9c90751ba8670667e377cf18362610b5b0dca6020a4ba88d136"
+    },
+    {
+      "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+      "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+    },
+    {
+      "path": "/v1/configurations/model-policies/eval-hypothesis-materials/versions/1",
+      "sha256": "sha256:8711c8f62a04963991f22e42104acd6a817d4cd334efe42a4ba91cc65e8e22a7"
+    },
+    {
+      "path": "/v1/operations/settings/models",
+      "sha256": "sha256:ac7d9759e2f44a6c1faae9bc349d40a29c32a818fbf33404c0fd45f1a28a146f"
+    },
+    {
+      "path": "/v1/workflows/eval-hypothesis-workflow-candidate/versions/1",
+      "sha256": "sha256:865ca7c7282bf6582466bbf61e5780d7c1ba0f046b8cfbdeb83e54f4968b194b"
+    },
+    {
+      "path": "/v1/workflows/eval-hypothesis-workflow-control/versions/1",
+      "sha256": "sha256:17a65c65de1c082e8074ac3560bb8fb8ea8feb50a429167d3caa4680b5514fdb"
+    }
+  ],
+  "release": {
+    "serverSource": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+    "runtimeSource": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+    "integratedMain": "7d37d2f2bdb913b35df886cf5d2183ccbec2e6d2",
+    "schemaVersion": 5,
+    "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-f82dbdffc2a9",
+    "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-f82dbdffc2a9/runtime",
+    "runtimeClosureSHA256": "sha256:fe5195022e1fa328091df1253dcc66ba7997531e2a1822fb15a1e90e44a81308",
+    "runtimeHosts": {
+      "cloudru1": {
+        "release": "/opt/contractor-runtime/releases/f82dbdffc2a921690642a3e8c1b51c3084236a63",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16"
+      },
+      "cloudru2": {
+        "release": "/opt/contractor-runtime/releases/f82dbdffc2a921690642a3e8c1b51c3084236a63",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16"
+      }
+    },
+    "runtimeLocal": {
+      "adk": "2.15.0",
+      "sourceClosureVerified": true
+    },
+    "operatorLockSHA256": "sha256:302af311b4b93ffc5f50dfaea8e0ea6b02e4a37493fd57b38722e728989e4f5f"
+  },
+  "newMainVerification": {
+    "at": "2026-11-29T12:56:31.152213+00:00",
+    "mainCommit": "977400472f65cee83e5dbdfa48d894d7628fb33a",
+    "deployedSourceCommit": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
+    "productionCodeEquivalent": true,
+    "allFourRuntimeAdvertiseWriteReport": true,
+    "schemaVersion": 5,
+    "schemaChanged": false,
+    "modelsUnchanged": true,
+    "originPush": false
+  },
+  "smoke": {
+    "auditId": "audit_131022845aafdb0a8af803db69c7ca01",
+    "runId": "run_913a293933b12e24dd13450c93e57cb9",
+    "debug": {
+      "status": "observed",
+      "uniqueSpans": 16,
+      "names": {
+        "contractor.planner.session": 2,
+        "contractor.planner.worker": 1,
+        "contractor.planner.invocation": 1,
+        "contractor.worker.model": 5,
+        "contractor.worker.tool": 6,
+        "contractor.worker.a2a_task": 1
+      },
+      "rawRetained": true,
+      "scope": "collector delivery, not complete SDK input capture"
+    },
+    "cost": {
+      "scope": "audit",
+      "scopeId": "audit_131022845aafdb0a8af803db69c7ca01",
+      "currency": "USD",
+      "amount": "0.00760035",
+      "calls": "5",
+      "pricedCalls": "5",
+      "reports": "2",
+      "unknownReports": "0",
+      "basis": "reported",
+      "coverage": "complete",
+      "pending": false,
+      "historicalGap": false,
+      "asOf": "2026-11-29T12:57:33.162144Z",
+      "updatedAt": "2026-11-29T12:57:29.708636Z",
+      "checksAmount": "0.00760035",
+      "standaloneAmount": "0",
+      "activity": [
+        {
+          "key": "finalization",
+          "label": "Finalization",
+          "calls": "1",
+          "amount": "0.00005136",
+          "basis": "reported"
+        },
+        {
+          "key": "worker",
+          "label": "Worker analysis",
+          "calls": "4",
+          "amount": "0.00754899",
+          "basis": "reported"
+        }
+      ],
+      "models": [
+        {
+          "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "calls": "5",
+          "amount": "0.00760035",
+          "basis": "reported"
+        }
+      ],
+      "executions": []
+    },
+    "excludedFrom16": true
+  },
+  "budgets": {
+    "memberMs": 4500000,
+    "wallMs": 14400000,
+    "maxObservedTotalTokens": 30000000,
+    "memberTokenReservation": 3032768
+  },
+  "runtimeIncarnations": [
+    {
+      "instanceId": "runtime-0760580f-b3ef-4346-854a-f121bab44928",
+      "state": "idle",
+      "availableSlots": 4
+    },
+    {
+      "instanceId": "runtime-aa68304f-53c4-46fe-b5e5-7736fd1a4356",
+      "state": "idle",
+      "availableSlots": 4
+    },
+    {
+      "instanceId": "runtime-ea22cd6b-f184-4b2b-90de-1915eee7ce18",
+      "state": "idle",
+      "availableSlots": 4
+    },
+    {
+      "instanceId": "runtime-f2e81a62-43d5-46ca-b053-035fad105dc0",
+      "state": "idle",
+      "availableSlots": 4
+    }
+  ],
+  "priorUserInterruption": {
+    "firstExperiment": "experiment-3fd5a6fba0c743d96eca1faf3299f6c7",
+    "firstStates": {
+      "cancelled": 8,
+      "not_submitted": 8
+    },
+    "knownTokens": 141678,
+    "knownTokenCoverage": "8partial",
+    "secondPreparation": "experiment-81308e515811871677d98d8ad1346a3f",
+    "secondStates": {
+      "not_submitted": 16
+    },
+    "selectedOutcomesRewritten": false,
+    "reason": "User first held the dispatch, then a newer main arrived. Both original cohorts retained; no outcome-based sample selection."
+  },
+  "limits": [
+    "Two authored toy applications, four repeats/arm/case",
+    "Same agent authored candidate/material and rates; partial style-visible masking, no independent rater or exploit verification",
+    "No oracle-backed population recall; ordinary nonempty work verified deterministically, study caller itself remains capped4/emptywork",
+    "All broad process gates must pass before task completion; C stillrunning inparallel"
+  ],
+  "checks": {
+    "newMainRuntime": "6866passed136declaredskips;623compactionselectedpassed",
+    "newMainAffected": "54focused;Go config/contracts withcanonicalTMPDIR;context/traceoffline;wire;real report process64.729s passed",
+    "oldBroadAB": "full shards andvalidators passed",
+    "oldBroadC": "running; changesource scope and newcurrentRuntime/wire/report coverage will be recorded honestly"
+  }
+}
