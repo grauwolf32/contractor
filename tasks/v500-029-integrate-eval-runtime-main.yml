@@ -18,6 +18,10 @@ context:
     During implementation local main advanced to e0ee5b35 with accepted task
     tooling and former user WIP. This is the necessary integration prerequisite;
     it does not declare the pending feature or live research accepted.
+    New user decision2026-11-29: merge into local main immediately while checks
+    continue in parallel; do not push origin. This supersedes earlier push
+    authorization. Local main was fast-forwarded from305608373c1e2f51d94fbc89581d50c8d28929e5
+    to a75e325f1daffd1b8ae147aeb87a64c948a9d994 with a clean primary checkout.
   specification:
     - docs/spec/configuration/catalog.md
     - docs/spec/evals/managed-evals.md
@@ -37,7 +41,7 @@ scope:
     - "Merge current main and the research branch in an isolated checkout; retain new partial task policy and all accepted source validation changes."
     - "Resolve actual source conflicts, regenerate owned outputs and update newly computed offline scorer pins while preserving historical frozen records and commit pins."
     - "Verify the combined wire/API, affected offline harness, UI and real source/cursor process paths; preserve primary user work and document exact source/lock/config pins."
-    - "After assigned follow-ups finish, publish the final verified branch to origin/main and record the actual demo release separately with recoverable DB/blob backup verification and migrations."
+    - "Merge locally into main while checks continue, retain their actual outcomes and do not push origin; record the actual demo release separately with recoverable DB/blob backup verification and migrations."
   out:
     - "Claiming acceptance of unfinished V500-025/027/028, rewriting R6-R9 outcomes, changing models/defaults or silently activating repair."
 acceptance_criteria:
@@ -60,4 +64,4 @@ tests:
     covers: [A1, A2]
 verification_requirements:
   - "Run combined source and cursor process regressions on one owned integration test database; do not change the checkout used by an already running healthy test."
-  - "Do not mark this task complete before final branch delivery and recorded backup/migration/release verification; V500-027/028 retain their independent acceptance and immutable live plans."
+  - "Do not mark this task complete before local main delivery and recorded backup/migration/release verification; V500-027/028 retain their independent acceptance and immutable live plans. Origin push is explicitly prohibited by the latest user decision."
