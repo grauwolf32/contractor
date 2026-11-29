@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 12 in progress, 43 pending, 13 deferred. 1797 finished: 1778 completed, 19 archived.
+69 open tasks: 13 in progress, 43 pending, 13 deferred. 1797 finished: 1778 completed, 19 archived.
 
 ## In progress
 
@@ -23,6 +23,7 @@ the epics are in [epics.yml](epics.yml).
 | [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
 | [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
 | [V505-001](v505-001-trace-annotation-playground-study.yml) | evals | chore | P2 | Evaluate source-bound trace annotation quality across Playground languages |
+| [V505-002](v505-002-fixed-report-authoring-tool.yml) | projects-artifacts | feature | P2 | Publish Markdown reports through one fixed-destination model argument |
 
 ## Pending
 
@@ -175,7 +176,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 3 | 27 | 18 | 15 | 31 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 23 | 18 | 17 | 30 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 80 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 43 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 79 | 106 | 46 | 184 |
 | Evaluations (`evals`) | 4 | 26 | 54 | 31 | 60 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
