@@ -16,7 +16,7 @@ languages:
 goal: Eight concurrent debug exporters can persist complete bounded stress traces before their lifecycle deadline, preserving all historical evidence and configured models on the existing demo.
 context:
   authority: Userrequires existing-demo research with debug and verified delivered traces, concurrency8andretainedobservations. User2026-11-29 nowselectsearlyfeedback beforeupdated40; debuggingdeliveryisindependentofthatproductchange. No new liveServer/Runtime/Postgres/catalogcopyororiginpushisauthorized.
-  finding: R2workerswerebothlocal-2butpinnedfacts-ab-demo-debug-20261128@1routesOTLP throughremote.11relaybackto.10spool. Hostflushusesmin(config10s,remaining lifecycle/2),atmost5soffinalization/abort10s. Workerreportsdrop44/54spans ascancelledandflush_timeout; collector-globalDecodeErrorpreserved. Direct.10 7MiBprobe91msdoesnotcoverthatroute. Exact.11HTTPXprobe7MiB17333ms; absolute5sreproducescancellationand8parallel1MiBrequestsalltimeout. HistoricalR2payloadsizeisunobserved;donotclaimrecoveredlosttracecontent. Initial25second RuntimeConfig publication was rejected400 because the public/wire range is1..10; that rejected intent is retained and was never published. Direct-routing and existing-range configuration replace that proposal.
+  finding: R2workerswerebothlocal-2butpinnedfacts-ab-demo-debug-20261128@1routesOTLP throughremote.11relaybackto.10spool. Hostflushusesmin(config10s,remaining lifecycle/2),atmost5soffinalization/abort10s. Workerreportsdrop44/54spans ascancelledandflush_timeout; collector-globalDecodeErrorpreserved. Direct.10 7MiBprobe91msdoesnotcoverthatroute. Exact.11HTTPXprobe7MiB17333ms; absolute5sreproducescancellationand8parallel1MiBrequestsalltimeout. HistoricalR2payloadsizeisunobserved;donotclaimrecoveredlosttracecontent. Initial RuntimeConfig publication was rejected400 with both out-of-range25second flush and forbidden Planner export settings; the public/wire range is1..10 and RCF-R100 makes export Worker-only; that rejected intent is retained and was never published. Direct-routing and existing-range configuration replace that proposal.
   specification:
   - docs/spec/platform/observability.md
   - docs/spec/configuration/runtime-config.md
@@ -52,6 +52,11 @@ acceptance_criteria:
 - id: A3
   text: Config/source/testsandoperationalmanifestarereadyforthecombinedV507-009demooperation;newdebugpinsmodeltheactualrouteandhalf-budget;noextraServer/Runtime/PG/catalogstandororiginpush.
 tests:
+- command: go test -count=1 ./tests/eval/planner_worker_comparison
+  covers:
+  - A1
+  - A2
+  - A3
 - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
   covers:
   - A1

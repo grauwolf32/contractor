@@ -262,3 +262,29 @@ RunScope and media validation. WorkerModelPolicy@2 and all175k/model/budget pins
 stay unchanged. No same-Worker repair is enabled. Both R2content reports passed;
 B's optional-JSON ledger prevented Stage acceptance and remains failed. The
 product's proposed early feedback is a separate pending decision.
+
+## Stress debug delivery profile
+
+`debug-profile.json` and `debug-runtime-config.json` describe a task-owned
+Runtime label for the next development gate and held-out matrix. Worker
+export uses1MiB batches and the existing10second flush range; Planner uses
+its native exporter settings (RCF-R100 makes `export` Worker-only). The
+combined demo release selects30second finalization/abort, preserving the
+Runtime host's half-budget rule. Inference and Stage timeouts are unchanged.
+
+The existing receiver process runs the tracked `receiver.py` on the mesh
+and loopback16006 listeners with one shared spool/admission owner. Existing
+reverse SSH return transports expose loopback16006 on remote Runtime hosts;
+local exporters use loopback directly. This avoids sending local debug data
+through the cloud relay and back over the same constrained uplink. The old
+Runtime label and old trace epoch/gap markers remain unchanged. A new private
+epoch admits at most128MiB and4096spans per Run,6GiB total and32concurrent
+receives. Acknowledgement follows durable spool; optional Phoenix forwarding
+has a separate outcome. Receiver diagnostics contain only safe request IDs,
+phases, byte counts and status. Verify eight real native exporters on actual
+local/remote paths, without model calls, before accepting this prerequisite.
+
+User decision2026-11-29 supersedes the earlier repair-off condition: complete
+V507-009 early result-contract feedback and deploy it before the updated40.
+The final freeze records that product behavior and its complete correction
+cost. Historical R1/R2 outcomes, costs and configuration pins stay exact.
