@@ -94,7 +94,7 @@ def prepare(args):
     source = {
         "system": "security-playground",
         "id": "trace-annotations-20261129",
-        "revision": "2",
+        "revision": "3",
         "sourceSha256": r.digest(
             r.encoded({case: value["sourceSHA256"] for case, value in pins.items()})
         ),
@@ -125,7 +125,7 @@ def prepare(args):
                 "Static source-bound annotations;no target;"
                 "attributed review,not exploit verification"
             ),
-            idempotency_key="v505001-project-v2",
+            idempotency_key="v505001-project-v3",
         )
         pid = project["projectId"]
         for case_id in r.CASES:
@@ -195,13 +195,13 @@ def prepare(args):
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "trace-annotations-r10b",
+                "datasetId": "trace-annotations-r10c",
                 "name": "Four-language exact source targets",
                 "source": source,
                 "privateChecks": [],
                 "cases": list(native.values()),
             },
-            key="v505001-dataset-v2",
+            key="v505001-dataset-v3",
         )
         live.save(folder / "dataset.json", dataset)
         suite = doc(
@@ -265,7 +265,7 @@ def prepare(args):
             "experiment.json",
             {
                 "schema_version": "playground.experiment/v1",
-                "id": "trace-annotations-20261129-v2",
+                "id": "trace-annotations-20261129-v3",
                 "suites": [suite],
                 "variants": [{"id": arm, "binding": value} for arm, value in bindings.items()],
                 "repetitions": 3,
@@ -325,11 +325,7 @@ def prepare(args):
                     "kind": "workflow",
                     "selector": "eval-trace-annotations@" + version,
                     "runtimeLabels": ["facts-ab-debug"],
-                    "parameters": {
-                        "target": "$task.parameters.target",
-                        "objective": "$task.objective",
-                        "context": "$task.parameters.context",
-                    },
+                    "parameters": r.native_parameters(),
                     "inputMapping": {"source": "source"},
                     "outputMapping": {},
                 }
@@ -361,6 +357,7 @@ def prepare(args):
                 "maxObservedTotalTokens": 30000000,
             },
         }
+        r.validate_native_tasks(registration["variants"], native, frozen_cases)
         create = {
             "name": "Trace annotations R10 control versus candidate",
             "controlMode": "external",
@@ -368,7 +365,7 @@ def prepare(args):
         }
         live.save(folder / "create.json", create)
         receipt = live.h.keyed_post(
-            client, "/v1/projects/" + pid + "/eval-experiments", create, key="v505001-register-v2"
+            client, "/v1/projects/" + pid + "/eval-experiments", create, key="v505001-register-v3"
         )
         live.save(folder / "registration.json", receipt)
         deadline = time.monotonic() + 60

@@ -51,6 +51,31 @@ class ControlledProtocolTests(unittest.TestCase):
         self.assertEqual(r.EXPECTED, len(r.CASES) * 2 * r.REPETITIONS)
         self.assertEqual(r.CONCURRENCY, 8)
 
+    def test_native_tasks_inherit_target_context_and_reject_nested_placeholders(self):
+        intended = {"target": "GET:/example", "context": "neutral selector", "objective": "trace"}
+        cases = {
+            "c": {
+                "task": {
+                    "objective": "trace",
+                    "parameters": {"target": intended["target"], "context": intended["context"]},
+                }
+            }
+        }
+        frozen = {"c": {"parameters": intended}}
+        variants = [{"parameters": r.native_parameters()}]
+        r.validate_native_tasks(variants, cases, frozen)
+        for wrong in [
+            {"target": "$task.parameters.target"},
+            {"context": "$task.parameters.context"},
+        ]:
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "inherit"):
+                r.validate_native_tasks(
+                    [{"parameters": {**r.native_parameters(), **wrong}}], cases, frozen
+                )
+        cases["c"]["task"]["parameters"]["target"] = "GET:/wrong"
+        with self.assertRaisesRegex(ValueError, "intention"):
+            r.validate_native_tasks(variants, cases, frozen)
+
     def test_candidate_instruction_does_not_require_adk_state_substitution(self):
         text = (
             r.REPO / "configs/evals/trace-annotations/instructions/eval-trace-evidence-v3.md"

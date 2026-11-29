@@ -60,6 +60,8 @@ def verify(client, manifest):
         or r.digest(r.encoded(current["setup"])) != exp["setupSHA256"]
     ):
         raise ValueError("native plan/setup drift")
+    if any(v["parameters"] != r.native_parameters() for v in current["setup"]["variants"]):
+        raise ValueError("native variants override intended case target/context")
     pairs = client.pages(prefix + "/pairs")
     if len(pairs) != 12 or any("pins-unverified" in p["exclusions"] for p in pairs):
         raise ValueError("native pair pins incomplete")

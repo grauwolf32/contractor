@@ -115,3 +115,20 @@ def implementation_digest():
         ]
     ]
     return digest(encoded({str(p.relative_to(REPO)): digest(p.read_bytes()) for p in files}))
+
+
+def native_parameters():
+    """EVM-R132 inherits case parameters; only objective has substitution syntax."""
+    return {"objective": "$task.objective"}
+
+
+def validate_native_tasks(variants, cases, frozen):
+    """Prove intended tasks, not merely equality of two incorrectly mapped arms."""
+    if any(v["parameters"] != native_parameters() for v in variants):
+        raise ValueError("native trace variants must inherit exact case target/context")
+    if set(cases) != set(frozen):
+        raise ValueError("native task denominator drift")
+    for key, case in cases.items():
+        actual = {**case["task"]["parameters"], "objective": case["task"]["objective"]}
+        if actual != frozen[key]["parameters"]:
+            raise ValueError("native visible task differs from frozen intention")
