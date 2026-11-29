@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-67 open tasks: 11 in progress, 42 pending, 1 partial, 13 deferred. 1794 finished: 1775 completed, 19 archived.
+67 open tasks: 12 in progress, 41 pending, 1 partial, 13 deferred. 1796 finished: 1777 completed, 19 archived.
 
 ## In progress
 
@@ -21,7 +21,8 @@ the epics are in [epics.yml](epics.yml).
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
-| [V503-002](v503-002-source-evidence-fixture-readers.yml) | quality | chore | P1 | Declare the shared source-evidence fixture readers |
+| [V497-021](v497-021-history-navigation-refresh.yml) | ui | defect | P2 | Refresh Finding history when its view is reopened |
+| [V497-022](v497-022-historical-source-versions.yml) | ui | defect | P2 | Keep historical ZIP sources selectable after a media type change |
 
 ## Pending
 
@@ -55,12 +56,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V55-009](v55-009-scan-candidate-ranking.yml) | feature | P2 | — | Optionally rank existing scan candidates with an LLM |
 | [V410-026](v410-026-sitemap-source-comparison.yml) | chore | P2 | — | Compare transport observations and scanner report projections for sitemap |
-
-### Findings tools and collections (`findings`)
-
-| Task | Kind | Priority | Waiting for | Title |
-| --- | --- | --- | --- | --- |
-| [V503-003](v503-003-source-judgment-fork-identity.yml) | defect | P1 | — | Accept selected-source evidence across ordinary Artifact forks |
 
 ### Workflow catalog and document workflows (`workflows`)
 
@@ -179,14 +174,14 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
-| Findings tools and collections (`findings`) | 1 | 27 | 22 | 18 | 41 |
+| Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 79 |
 | Audits (`audits`) | 10 | 78 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 4 | 24 | 50 | 26 | 57 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 58 | 84 | 44 | 85 |
+| Web UI (`ui`) | 3 | 58 | 86 | 44 | 86 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 55 | 17 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |
-| Quality, CI and process (`quality`) | 12 | 2 | 38 | 160 | 32 |
+| Quality, CI and process (`quality`) | 11 | 2 | 38 | 160 | 32 |

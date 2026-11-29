@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 introduced_by: V497-005
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [json, python]
 goal: "Full lint recognizes the shared source-evidence fixture without weakening its reader gate."
@@ -16,6 +16,8 @@ context:
     codex/eval-finalize-20261129 into main with --no-ff. The final combined
     gate exposed this new blocker after adopting concurrent main commit
     97e0ae8a24ca35f1c003711a7d7ae5f297791bf8.
+    User request later on 2026-11-29 authorizes reconciling the task with merged
+    V497 acceptance without rerunning tests.
   finding: >-
     Commit 21687294f for V497-005 added
     api/testdata/finding-source-evidence.json and its Runtime and UI
@@ -26,13 +28,14 @@ context:
     the concrete readers and give the existing Runtime reader its required
     test_shared_ prefix; do not modify the fixture, assertions, gate,
     production contracts or the separate V497-005 acceptance status.
-  validation_blockers: >-
+  validation_history: >-
     The manifest/source checks, all 40 Runtime source-module tests and full
     lint pass. The required wire gate was run: all 1643 selected Runtime cases
     pass, with 493 passing Go shared tests and one explicitly disabled heavy-I/O
-    fixture. Its separate existing Go source-judgment failure reproduces on its
-    own and is tracked in V503-003. Keep this task in progress until that listed
-    command passes; do not accept V497-005 or suppress its source regression.
+    fixture. At that point the separate Go source-judgment failure, tracked in
+    V503-003, blocked completion. V497-008 subsequently repaired it, and
+    V497-009/V497-004 recorded passing wire and lint gates on the integrated tree.
+    The manifest and shared Runtime reader remain present on current main.
 scope:
   in:
     - "Declare the existing source-evidence readers and select its Runtime reader through the established shared-test prefix."
@@ -56,3 +59,16 @@ tests:
   - command: make lint
     covers: [A1, A2]
 implementation_commit: 86eed80decb0da4bd5105cf7678ca720130fccf7
+verification:
+  date: "2026-11-29"
+  result: >-
+    A1-A2 are covered by the original manifest/source guard, Runtime module and
+    lint evidence, plus the subsequent successful V497 shared wire gate after
+    the source-identity correction. V497-009 independently records the matching
+    registration and consumer checks; V497-004 records aggregate acceptance.
+    Preserve the original implementation commit. Status reconciliation only;
+    tests were not rerun at the user's request.
+  evidence:
+    - tasks/evidence/v503-002-fixture-readers-20261129.json
+    - tasks/done/v497-009-source-shared-fixture-registration.yml
+    - tasks/evidence/v497-004-acceptance-20261129.json

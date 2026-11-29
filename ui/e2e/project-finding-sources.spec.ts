@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  artifactMetadata,
   finding,
   findingSource,
   findingSourcePreview,
@@ -72,6 +73,8 @@ for (const width of [390, 1440]) {
         findings: [current],
       };
       const reads: string[] = [];
+      const records: ReturnType<typeof artifactMetadata>[] = [];
+      let historyReads = 0;
       await mockAPI(page, async (route, request, url) => {
         expect(request.method()).toBe("GET");
         if (url.pathname === "/v1/workflows/finding-http-validation/versions/1")
@@ -118,12 +121,14 @@ for (const width of [390, 1440]) {
             `/v1/projects/${current.projectId}/finding-sources/${source.receiptId}`,
         );
         if (source !== undefined) return fulfillJSON(route, source);
-        if (url.pathname.endsWith("/history"))
+        if (url.pathname.endsWith("/history")) {
+          historyReads++;
           return fulfillJSON(route, {
-            items: [],
+            items: records,
             projectRevision: 1,
             page: { hasMore: false },
           });
+        }
         return fulfillEmptyPageOrNotFound(route);
       });
       await page.goto(`/issues/${current.projectId}/${current.findingId}`);
@@ -180,6 +185,20 @@ for (const width of [390, 1440]) {
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
       await expect(launch).toBeFocused();
+
+      // A check may finish while another page/tab is open. Keep the QueryClient
+      // alive so the return exercises cached history rather than a cold reload.
+      await page.getByRole("tab", { name: "Summary", exact: true }).click();
+      records.push(
+        artifactMetadata("finding-history", "completed-check", {
+          frozen: true,
+          mediaType: "application/json",
+        }),
+      );
+      const previousReads = historyReads;
+      await page.getByRole("tab", { name: "History", exact: true }).click();
+      await expect(history.locator(".issues-check-record")).toHaveCount(1);
+      expect(historyReads).toBe(previousReads + 1);
 
       expect(
         await page.evaluate(
