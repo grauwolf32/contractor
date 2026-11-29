@@ -1,4 +1,4 @@
-# Calibration and paired source controls (V511)
+# Calibration and paired source controls (V512)
 
 Use the existing demo and unchanged `eval-i1-graph@1`; this is a diagnostic
 baseline, not a prompt/tool/model experiment. No source application is started.

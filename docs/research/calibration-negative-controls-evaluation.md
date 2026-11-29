@@ -1,7 +1,7 @@
 # Source calibration and paired negative controls
 
 Status: protocol prepared on 2026-11-29; no measured results claimed.
-Task: [V511-001](../../tasks/v511-001-calibration-negative-control-evals.yml).
+Task: [V512-001](../../tasks/v512-001-calibration-negative-control-evals.yml).
 
 User requested additional meaningful eval data while another agent owns product
 fixes. This campaign uses the already published `eval-i1-graph@1` on the existing

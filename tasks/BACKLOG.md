@@ -21,7 +21,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V511-001](v511-001-calibration-negative-control-evals.yml) | evals | chore | P2 | Measure current source review calibration with paired negative controls |
+| [V512-001](v512-001-calibration-negative-control-evals.yml) | evals | chore | P2 | Measure current source review calibration with paired negative controls |
 
 ## Pending
 
