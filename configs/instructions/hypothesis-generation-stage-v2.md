@@ -1,0 +1,1 @@
+Produce the assigned scoped hypothesis decision and any useful permitted next checks from the exact selected context. Follow the Worker instructions and the frozen Program authority; save the required proposals output and finish normally.

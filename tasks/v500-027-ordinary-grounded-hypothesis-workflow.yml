@@ -99,6 +99,8 @@ acceptance_criteria:
     when: "The report and HTML are updated."
     then: "Limits of the small sample and rater independence are explicit; permissive native pass is not general quality proof, old outcomes stay exact and default promotion remains separate."
 tests:
+  - command: "runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_workflow -p 'test_*.py'"
+    covers: [A3, A4]
   - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestAuditHypothesisContinuationAcrossProductionProcesses$'"
     covers: [A1, A2]
   - command: "runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_harness -p 'test_harness_*.py'"

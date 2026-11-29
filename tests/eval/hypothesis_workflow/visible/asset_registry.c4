@@ -1,0 +1,31 @@
+specification {
+  element actor
+  element service
+  element store
+}
+model {
+  caller = actor 'Authenticated tenant member'
+  registry = service 'Asset Registry API' {
+    description 'Documents owner-bound payload access and public catalog metadata. Authorization implementation is not supplied.'
+  }
+  catalog = store 'Public catalog' {
+    description 'File identifier, label and owner display name are intentionally public; restricted file bytes are not catalog contents.'
+  }
+  payloads = store 'Restricted payloads' {
+    description 'Payload reads are intended to require owner or administrator authority.'
+  }
+  preview = service 'Preview worker' {
+    description 'Fetches a caller-supplied external image URL for preview jobs. Network destination policy is not supplied.'
+  }
+  outside = service 'External image origin'
+  caller -> registry 'Lists catalog; reads payload; submits preview job'
+  registry -> catalog 'Reads public metadata'
+  registry -> payloads 'Reads restricted bytes'
+  registry -> preview 'Submits image URL and tenant job context'
+  preview -> outside 'Fetches image'
+}
+views {
+  view overview {
+    include *
+  }
+}
