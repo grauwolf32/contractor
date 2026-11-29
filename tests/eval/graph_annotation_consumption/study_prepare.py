@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 import study_live as live
+import study_protocol as protocol
 import study_recipe as r
 import study_scoring as scoring
 
@@ -29,6 +30,7 @@ def prepare(args):
     )
     from playground_evals.managed import ManagedClient
 
+    campaign = protocol.identity(args.campaign, args.study)
     folder = args.folder
     folder.mkdir(parents=True, exist_ok=True)
     if (folder / "manifest.json").exists():
@@ -48,6 +50,9 @@ def prepare(args):
     source_cases, truth, producers = r.materials(args.study, args.playground, args.producers)
     if len(source_cases) * (3 if args.study == "i1" else 1) * 2 != 24:
         raise ValueError("fixed matrix")
+    original = protocol.verify_original_corpus(
+        args.baseline, args.study, source_cases, truth, producers, scoring.RUBRIC
+    )
     implementation = r.implementation_digest()
     resources = {}
 
@@ -55,10 +60,7 @@ def prepare(args):
         resources[path] = client.request("GET", path)
         return resources[path]
 
-    selectors = {
-        "control": "eval-i1-graph@1" if args.study == "i1" else "eval-m1-source@1",
-        "candidate": "eval-i1-shallow@1" if args.study == "i1" else "eval-m1-annotations@1",
-    }
+    selectors = protocol.selectors(args.study)
     for selector in selectors.values():
         name, version = selector.split("@")
         wf = get("/v1/workflows/" + name + "/versions/" + version)
@@ -75,8 +77,12 @@ def prepare(args):
                 get(base + "/instructions")
     get("/v1/configurations/model-policies/eval-i1-m1/versions/1")
     get("/v1/configurations/llm-gateways/local-litellm/versions/1")
+    label = get("/v1/operations/runtime-labels/" + args.debug_label)
+    debug = label["config"]
+    get("/v1/operations/runtime-configs/" + debug["name"] + "/versions/" + debug["version"])
     intent_path = folder / "prepare-intent.json"
     new_intent = {
+        "campaign": campaign,
         "createdAt": datetime.datetime.now(datetime.UTC).isoformat(),
         "implementationSHA256": implementation,
         "visibleSHA256": r.digest(
@@ -91,7 +97,8 @@ def prepare(args):
     }
     intent = json.loads(intent_path.read_text()) if intent_path.exists() else new_intent
     if any(
-        intent[k] != new_intent[k] for k in ["implementationSHA256", "visibleSHA256", "truthSHA256"]
+        intent[k] != new_intent[k]
+        for k in ["campaign", "implementationSHA256", "visibleSHA256", "truthSHA256"]
     ):
         raise ValueError("preparation intent drift")
     live.save(intent_path, intent)
@@ -109,7 +116,7 @@ def prepare(args):
 
     source = {
         "system": "security-playground",
-        "id": "i1-m1-" + args.study + "-20261129",
+        "id": campaign,
         "revision": "1",
         "sourceSha256": intent["visibleSHA256"],
     }
@@ -129,7 +136,7 @@ def prepare(args):
             if args.study == "i1"
             else "M1 fixed annotation consumption",
             description="Passive source judgments;debug;attributed review;no active target",
-            idempotency_key="v510-" + args.study + "-project-v1",
+            idempotency_key=campaign + "-project",
         )
         pid = project["projectId"]
         for case, value in source_cases.items():
@@ -220,13 +227,13 @@ def prepare(args):
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "i1-m1-" + args.study + "-20261129-v1",
+                "datasetId": campaign,
                 "name": args.study + " exact source cases",
                 "source": source,
                 "privateChecks": [],
                 "cases": list(native.values()),
             },
-            key="v510-" + args.study + "-dataset-v1",
+            key=campaign + "-dataset",
         )
         live.save(folder / "dataset.json", dataset)
         suite = doc(
@@ -265,7 +272,7 @@ def prepare(args):
                     "settings": {
                         "mode": "workflow",
                         "workflow": selector,
-                        "runtime_labels": ["facts-ab-debug"],
+                        "runtime_labels": [args.debug_label],
                         "parameter_mapping": {
                             "target": "parameters.target",
                             "objective": "objective",
@@ -288,13 +295,13 @@ def prepare(args):
             "experiment.json",
             {
                 "schema_version": "playground.experiment/v1",
-                "id": "i1-m1-" + args.study + "-20261129-v1",
+                "id": campaign,
                 "suites": [suite],
                 "variants": [{"id": arm, "binding": binding} for arm, binding in bindings.items()],
                 "repetitions": 3 if args.study == "i1" else 1,
                 "order": {
                     "kind": "seeded_shuffle",
-                    "seed": 510001 if args.study == "i1" else 510002,
+                    "seed": 511301 if args.study == "i1" else 511302,
                 },
                 "budgets": {
                     "max_members": 24,
@@ -350,7 +357,7 @@ def prepare(args):
                     "id": arm,
                     "kind": "workflow",
                     "selector": selector,
-                    "runtimeLabels": ["facts-ab-debug"],
+                    "runtimeLabels": [args.debug_label],
                     "parameters": {"objective": "$task.objective"},
                     "inputMapping": {key: key for key in roles},
                     "outputMapping": {},
@@ -394,7 +401,7 @@ def prepare(args):
             client,
             "/v1/projects/" + pid + "/eval-experiments",
             create,
-            key="v510-" + args.study + "-register-v1",
+            key=campaign + "-register",
         )
         live.save(folder / "registration.json", receipt)
         until = time.monotonic() + 90
@@ -405,6 +412,7 @@ def prepare(args):
             if current["state"] != "preparing" or time.monotonic() >= until:
                 raise ValueError("native preparation did not settle;reconcile exact receipt")
             time.sleep(0.5)
+    protocol.await_comparison_views(client, receipt["experimentId"])
     sdk_root = Path(playground_evals.__file__).resolve().parents[2]
     sdk_files = sorted(
         p
@@ -415,7 +423,12 @@ def prepare(args):
     if len(sdk_files) > 1000 or sum(p.stat().st_size for p in sdk_files) > 16 << 20:
         raise ValueError("SDK closure bound")
     manifest = {
-        "schemaVersion": "source-graph-annotations-live/v1",
+        "schemaVersion": "source-graph-annotations-live/v2",
+        "campaign": campaign,
+        "debugLabel": args.debug_label,
+        "debugLabelSelection": label,
+        "originalExperiment": original["experiment"],
+        "qualitySHA256": r.digest(Path(scoring.__file__).read_bytes()),
         "study": args.study,
         "api": args.api,
         "tokenFile": str(args.token_file),
@@ -465,6 +478,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--api", default="http://127.0.0.1:8080")
     parser.add_argument("--study", choices=["i1", "m1"], required=True)
+    parser.add_argument("--campaign", required=True)
+    parser.add_argument("--debug-label", required=True)
     for name in [
         "folder",
         "token-file",
@@ -472,6 +487,7 @@ if __name__ == "__main__":
         "producers",
         "demo",
         "trace-directory",
+        "baseline",
     ]:
         parser.add_argument("--" + name, type=Path, required=True)
     os.umask(0o077)

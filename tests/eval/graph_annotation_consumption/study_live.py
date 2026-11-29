@@ -19,6 +19,11 @@ read_artifact = owner.read_artifact
 
 def check_current(client, manifest):
     owner.check_current(client, manifest)
+    if (
+        client.request("GET", "/v1/operations/runtime-labels/" + manifest["debugLabel"])
+        != manifest["debugLabelSelection"]
+    ):
+        raise ValueError("selected debug profile drift")
     if str((Path(manifest["demo"]) / "current").resolve()) != manifest["serverRelease"]:
         raise ValueError("demo release changed")
     if str((Path(manifest["demo"]) / "runtime-current").resolve()) != manifest["runtimeRelease"]:
@@ -29,6 +34,10 @@ def check_current(client, manifest):
 
 
 def verify(client, manifest):
+    if manifest["schemaVersion"] != "source-graph-annotations-live/v2":
+        raise ValueError("explicit current campaign schema required;historical plans are read-only")
+    if manifest["qualitySHA256"] != r.digest(Path(scoring.__file__).read_bytes()):
+        raise ValueError("frozen quality logic drift")
     if manifest["implementationSHA256"] != r.implementation_digest():
         raise ValueError("frozen implementation drift")
     if manifest["expected"] != 24 or manifest["concurrency"] != 8:
@@ -173,7 +182,7 @@ def collect(client, member, row, manifest, folder):
         client,
         member_path(member) + "/results",
         result,
-        key="v510-result-" + member["memberId"],
+        key=manifest["campaign"] + "-result-" + member["memberId"],
     )
     return {
         "member": member,
@@ -259,7 +268,7 @@ def publish(client, manifest, folder):
             client,
             member_path(member) + "/assessments",
             assessment,
-            key="v510-assess-" + mid,
+            key=manifest["campaign"] + "-assess-" + mid,
         )
         h.select_records(
             client,

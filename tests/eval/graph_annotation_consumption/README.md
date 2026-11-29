@@ -39,3 +39,42 @@ and debug coverage. Source review is by the same agent with partial arm/outcome/
 cost masking,not independent human review or exploitation. Freeze labels before
 unmasking cost and native assessment publication. Original R6–R10 selections
 remain exact. Configs/results/HTML may be committed locally;origin push is barred.
+
+## Corrected search and instructions (R2)
+
+V511 retains the original corpus, private truth, report parser/rubric and all
+twelve R10 annotation blocks. The opt-in
+`configs/evals/graph-annotation-consumption-r2/` adds nine files: two instruction
+paths, three AgentTemplates and four Workflows at version2. It reuses the exact
+existing model policy and Stage instruction. No v1 identity is rewritten.
+Generate these files with `prompt_candidates.py --policy <original-policy-json>`;
+the input is the retained public policy projection with its `body` member.
+
+The instructions teach explicit literal/regex choice, coverage-aware absence
+claims, exact source citations, unique findings and interpretation of the actual
+property asserted by an annotation. Case routes, vulnerable files and private
+answers are excluded. The Runtime search descriptor now requires `regex` and
+successful results report the effective matching mode. Both arms receive the
+same new instructions; graph availability (I1) and annotated hydration (M1)
+remain their original within-round contrasts.
+
+Use the existing `study_prepare.py` with explicit `--campaign`, `--debug-label`
+and `--baseline` (the original study folder). Preparation rejects source,
+visible-task, private-truth and producer-library drift before mutable API work.
+New campaign-scoped request keys cannot replay the original mutations. The v2
+manifest pins the unchanged quality implementation separately from the complete
+consumer implementation. `study_live.py` refuses historical v1 manifests; use
+their retained implementation for read-only historical inspection.
+
+Live admission waits for the neighboring lane's coordinated demo deployment,
+including the checked search source and published v2 instructions. Verify the
+actual four Runtime owners, unchanged models, exact debug selection and delivered
+evidence before freezing and dispatching the two sequential24-member studies at8.
+Reuse the existing bounded debug receiver and its gap markers; do not clear a
+historical failure or run a competing Server/Runtime/catalog deployment.
+
+Main's early result feedback and corrected delivery budgets also change the
+execution environment relative to R1. A historical R2−R1 difference therefore
+measures the combined release/instruction changes, not the causal effect of one
+search or prompt fix. Count every corrective model/tool call in native usage.
+Neither candidates nor offline checks establish live quality improvement.
