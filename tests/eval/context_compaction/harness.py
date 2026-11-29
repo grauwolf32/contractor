@@ -1187,10 +1187,10 @@ def live(
     observed, active = {}, {}
     budget = manifest["budgets"]
     spent = {"calls": 0, "tokens": 0, "toolCalls": 0}
+    cleanup_joined = True
     next_index, peak_active = 0, 0
     admission_open = True
     stop_reason = None
-    cleanup_joined = True
     dimensions = [
         ("calls", "memberCalls", "maxCalls"),
         ("tokens", "memberTokens", "maxTokens"),

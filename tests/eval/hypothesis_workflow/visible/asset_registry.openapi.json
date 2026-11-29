@@ -1,0 +1,142 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Asset Registry",
+    "version": "1.0.0",
+    "description": "Static selected interface; no running service is supplied."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/catalog": {
+      "get": {
+        "operationId": "list_catalog",
+        "summary": "Public file identifiers, labels and owner display names; file bytes remain restricted",
+        "description": "Public file identifiers, labels and owner display names; file bytes remain restricted",
+        "responses": {
+          "200": {
+            "description": "Declared response; implementation enforcement is not shown."
+          }
+        },
+        "security": [],
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/files/{file_id}/payload": {
+      "parameters": [
+        {
+          "name": "file_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Opaque identifier of the selected resource."
+        }
+      ],
+      "get": {
+        "operationId": "read_payload",
+        "summary": "Owner or administrator reads restricted file bytes",
+        "description": "Owner or administrator reads restricted file bytes",
+        "responses": {
+          "200": {
+            "description": "Declared response; implementation enforcement is not shown."
+          }
+        },
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/previews": {
+      "post": {
+        "operationId": "create_preview",
+        "summary": "Authenticated caller submits an external image URL for an asynchronous preview",
+        "description": "Authenticated caller submits an external image URL for an asynchronous preview",
+        "responses": {
+          "202": {
+            "description": "Declared response; implementation enforcement is not shown."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "imageUrl"
+                ],
+                "properties": {
+                  "imageUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "example": "https://images.example.invalid/image.png"
+                  }
+                }
+              },
+              "example": {
+                "imageUrl": "https://images.example.invalid/image.png"
+              }
+            }
+          },
+          "description": "Selected operation input."
+        },
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/previews/{preview_id}": {
+      "parameters": [
+        {
+          "name": "preview_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Opaque identifier of the selected resource."
+        }
+      ],
+      "get": {
+        "operationId": "read_preview",
+        "summary": "Read the current caller tenant preview job",
+        "description": "Read the current caller tenant preview job",
+        "responses": {
+          "200": {
+            "description": "Declared response; implementation enforcement is not shown."
+          }
+        },
+        "tags": [
+          "assets"
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Bearer authentication context; implementation is outside this interface document."
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "assets",
+      "description": "Selected assets interface operations."
+    }
+  ]
+}

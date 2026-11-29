@@ -1,0 +1,67 @@
+schema_version: "1.0"
+id: V500-029
+title: "Reconcile the evaluated Runtime and current main before demo delivery"
+milestone: server-maintenance-2026-10
+epic: execution-core
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V497-005, V500-030]
+languages: [go, python, yaml, markdown]
+goal: >-
+  The four assigned follow-up tasks can be delivered on a combined current main
+  revision without losing accepted source-validation work or frozen research.
+context:
+  authority: >-
+    User2026-11-29 requested merge into main and demo update, then held the update
+    for improvements and assigned V500-025 through V500-028 in one pass.
+    During implementation local main advanced to e0ee5b35 with accepted task
+    tooling and former user WIP. This is the necessary integration prerequisite;
+    it does not declare the pending feature or live research accepted.
+    New user decision2026-11-29: merge into local main immediately while checks
+    continue in parallel; do not push origin. This supersedes earlier push
+    authorization. Local main was fast-forwarded from305608373c1e2f51d94fbc89581d50c8d28929e5
+    to a75e325f1daffd1b8ae147aeb87a64c948a9d994 with a clean primary checkout.
+  specification:
+    - docs/spec/configuration/catalog.md
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/platform/persistence.md
+  finding: >-
+    A read-only merge preview finds conflicts in the generated dependency graph,
+    BACKLOG, context-compaction consumer/variant digest and UI package version.
+    Current main also has schema migration5 and source-evidence contract updates.
+  boundary: >-
+    Reuse existing catalog locks, generators, native Eval collection and release
+    mechanisms. Runtime owns exact source interpretation; preserve main's source
+    checks and research usage/finalization behavior together. No new product
+    mechanism or compatibility branch. Deployment operations and their verified
+    backup/restore remain operational records, not new backend capabilities.
+scope:
+  in:
+    - "Merge current main and the research branch in an isolated checkout; retain new partial task policy and all accepted source validation changes."
+    - "Resolve actual source conflicts, regenerate owned outputs and update newly computed offline scorer pins while preserving historical frozen records and commit pins."
+    - "Verify the combined wire/API, affected offline harness, UI and real source/cursor process paths; preserve primary user work and document exact source/lock/config pins."
+    - "Merge locally into main while checks continue, retain their actual outcomes and do not push origin; record the actual demo release separately with recoverable DB/blob backup verification and migrations."
+  out:
+    - "Claiming acceptance of unfinished V500-025/027/028, rewriting R6-R9 outcomes, changing models/defaults or silently activating repair."
+acceptance_criteria:
+  - id: A1
+    text: "Both parent histories and accepted behaviors are retained; generated outputs and exact new scorer pins match the combined source, without changing historical results."
+  - id: A2
+    text: "Applicable combined wire/API, UI, offline consumer and real Server/Runtime/PostgreSQL regressions pass; skip and gate limitations are explicit."
+  - id: A3
+    text: "Delivery identifies current main/research/final commits and source/config/lock pins; primary user content is preserved, and deployment uses a verified recoverable backup before migration."
+tests:
+  - command: make lint
+    covers: [A1, A2]
+  - command: make test-wire-cross-language
+    covers: [A1, A2]
+  - command: make verify-public-api
+    covers: [A1, A2]
+  - command: make ui-verify
+    covers: [A2]
+  - command: "runtime/.venv/bin/python -m unittest discover -s tests/eval/context_compaction -p 'test_*.py'"
+    covers: [A1, A2]
+verification_requirements:
+  - "Run combined source and cursor process regressions on one owned integration test database; do not change the checkout used by an already running healthy test."
+  - "Do not mark this task complete before local main delivery and recorded backup/migration/release verification; V500-027/028 retain their independent acceptance and immutable live plans. Origin push is explicitly prohibited by the latest user decision."

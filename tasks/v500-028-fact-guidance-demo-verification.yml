@@ -1,0 +1,98 @@
+schema_version: "1.0"
+id: V500-028
+title: "Verify delivered Fact source guidance on the existing demo"
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V501-001, V501-003]
+languages: [python, go, markdown, json, yaml]
+goal: >-
+  Establish whether the existing deployed fact tool actually exposes the
+  implemented memory_name/sources guidance and produces exactly attributed
+  facts, without duplicating an already completed fix.
+context:
+  authority: >-
+    User decision 2026-11-29 requests tasks for planned item 3, tool usage and
+    source guidance. Read-only reconciliation finds that V501-001 already
+    implements source alternatives and bounded corrective errors, and
+    V501-003 supplies extraction candidate v2. The remaining task is delivery
+    and behavior verification, alongside the separately changed reader.
+  specification:
+    - docs/spec/findings/findings.md
+    - docs/spec/tools/toolsets.md
+    - docs/spec/artifacts/artifact-store.md#ART-R148
+    - docs/spec/evals/managed-evals.md
+  review: tasks/evidence/v500-002-project-facts-results-20261128.json
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/security_findings/facades.py:116
+    and publisher.py:129 already explain exact source alternatives and reject
+    source-free fact calls. Historical Facts errors alone do not prove this
+    fix is absent from the current Runtime or that it eliminates live errors.
+  boundary: >-
+    Reuse the source owner, native Eval harness, existing debug delivery and
+    ordinary Project Finding path. Do not add a second fact validator or
+    repair loop; newly established implementation defects need their own task.
+scope:
+  in:
+    - "Attest effective Runtime source, model-facing declaration, selected instruction/Skill versions and source contract on the existing demo; reuse V501-001 implementation and tests."
+    - "Retain deterministic proof that missing/empty sources have no Finding effect, corrected memory/artifact calls use exact sources and rejected calls still consume the existing quota."
+    - "Run a small fresh source-guidance study with the configured model, debug and concurrency 8; compare actual source receipts with expected selected versions and inspect any failures."
+    - "Record facts, processing-only output, no-source outcomes, tool errors, native usage/cost and trace coverage in repository evidence and the existing HTML."
+  out:
+    - "Reimplementing V501-001, relaxing the source requirement or eight-call quota, auto-attaching guessed evidence, changing old Facts labels or promoting a default."
+    - "Changing model/sampling, new telemetry infrastructure, a separate live stand, a generic repeated-error stop rule or an unbounded live campaign."
+study:
+  proposal: >-
+    Eight ordinary members: four fresh scenarios repeated twice, covering
+    supplied memory, selected artifact evidence, no admissible evidence, and
+    processing-only notes. Freeze exact inputs, expected permitted sources,
+    selected configs and denominator before dispatch. Zero useful facts is
+    acceptable in the last two scenarios. Do not deliberately induce malformed
+    live tool calls to measure a mechanism already proven deterministically.
+  limits: >-
+    Existing demo only; verify debug delivery before repeated execution,
+    concurrency 8 within admission capacity, same configured model and finite
+    budgets. Every failed, cancelled or unrun member stays in the denominator.
+    This is a delivery/behavior probe, not a causal A/B or general recall claim.
+acceptance_criteria:
+  - id: A1
+    text: "Evidence identifies the actual Runtime/declaration/config pins and shows the existing exact source alternatives are available to the model; historical errors are not attributed to current code without proof."
+  - id: A2
+    text: "Actual tool and real Server/Runtime/PostgreSQL checks retain source rejection without effects, exact selected evidence, idempotent publication and quota accounting; existing source/facade tests pass."
+  - id: A3
+    text: "All eight planned members have an honest recorded outcome and source-receipt review, with scoped relevance observations and native counters/cost/trace coverage. A model failure is a measured result, not a removed sample."
+  - id: A4
+    text: "Repository and HTML records distinguish already implemented V501-001 behavior from new observations, preserve prior results, and identify any newly demonstrated defect separately without silently expanding this task."
+tests:
+  - command: "runtime/.venv/bin/python -m unittest discover -s tests/eval/fact_guidance -p 'test_*.py'"
+    covers: [A3, A4]
+  - command: "cd runtime && uv run pytest -W error tests/test_memory_fact_sources.py tests/test_finding_facades.py tests/test_project_facts.py tests/test_security_findings_toolset.py tests/test_finding_tool_contracts.py"
+    covers: [A1, A2]
+  - command: "go test -count=1 ./tests/eval/project_facts"
+    covers: [A3, A4]
+  - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^(TestProjectFactsAcrossProcesses|TestFactExtractionAcrossProcesses|TestFactExtractionAuditEvalAcrossProcesses)$'"
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+verification_requirements:
+  - "Use one owned disposable database for deterministic process verification and drop it after its owners stop; live research uses only the demo."
+  - "Record the exact commands, delivery pins, source receipts and skipped coverage. Offline tests and successful trace export alone do not establish model behavior."
+  - "No production implementation changes are assigned by this chore. If a real gap is found, record evidence and shape a separate defect before changing its owner."
+execution_order_review: >-
+  User2026-11-29 assigns the batch in one pass. Config/fixture preparation is
+  independent of accepting the broad process gate: V500-025 already passes
+  full Runtime (6854; combined6855), real cursor processes and wire/API checks.
+  Remove it as an authoring dependency, retaining it as a mandatory live
+  precondition. Its original monolithic process failure is not hidden; all
+  existing CI shards must pass before demo model dispatch. No acceptance or
+  functional coverage is removed by this ordering change.
+live_preconditions:
+  - "V500-025 completed with full process-shard coverage and V500-031 cleanup correction verified."
+  - "Existing demo upgraded to the verified combined source; configured model unchanged, debug delivery verified, concurrency frozen at8."
+verification_scope_review: >-
+  This chore adds no production behavior. Reuse the full combined process
+  family verification from V500-025/031; execute all three existing Fact process
+  roots and the complete affected Runtime source/facade suites, rather than
+  repeating unrelated process families after adding only fresh study inputs.

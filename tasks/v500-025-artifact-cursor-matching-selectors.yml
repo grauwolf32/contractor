@@ -1,0 +1,115 @@
+schema_version: "1.0"
+id: V500-025
+title: "Accept matching artifact selectors alongside an exact read cursor"
+milestone: runtime-owned-tool-versions-2026-11
+epic: projects-artifacts
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V501-002]
+languages: [python, go, markdown]
+goal: >-
+  A model can continue reading an artifact with its returned cursor while
+  repeating the same namespace and name, without losing the selected revision
+  or spending calls repairing a harmless redundant address.
+demonstration: >-
+  Read the first page, update the current binding, and continue through the
+  real ADK tool with cursor plus matching address. The next page comes from
+  the original revision; a conflicting address fails before Artifact I/O.
+context:
+  authority: >-
+    User decision 2026-11-29 approves one read_artifact tool, matching optional
+    selectors, distinguishable omitted window arguments and concrete conflict
+    feedback. User2026-11-29 assigns implementation of all four tasks in one pass.
+    This changes the earlier cursor-only contract; it is not legacy fallback.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R148
+    - docs/spec/artifacts/artifact-store.md#ART-R117
+    - docs/spec/tools/toolsets.md#TLS-R40
+    - docs/spec/execution/worker.md#WRK-R202
+    - docs/spec/execution/worker.md#WRK-R205
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/run_artifacts/tools.py:248 rejects
+    even matching namespace/name before decoding the cursor; numeric defaults
+    in __call__ obscure omission. test_artifact_cursors.py:27 currently asserts
+    that rejection. ListArtifactsTool already combines namespace and cursor.
+  boundary: >-
+    The Runtime Artifact reader owns argument interpretation and one canonical
+    effective selection shared with its repeat rule. The signed cursor owns
+    revision and window; supplied selectors are equality assertions.
+    Artifact authorization, exact storage reads and Worker accounting retain
+    their existing owners. No new tool, codec, store, grant or wire field.
+  decision: >-
+    Retain one tool rather than introducing continue_read. Do not silently
+    ignore contradictory arguments or resolve current after a cursor failure.
+    Revisit a separate tool only if a new frozen evaluation shows continuing
+    confusion after the clarified single-tool contract.
+scope:
+  in:
+    - "Decode and validate cursor, then accept each supplied namespace/name only when it exactly matches its decoded field; either, both or neither may be supplied."
+    - "Represent omitted or null window arguments as unspecified. Resolve fresh defaults to start_line=1, max_lines=200 and line_offset=0; with cursor inherit its window and require any explicit non-null window value to match."
+    - "Reject wrong types including booleans, actual selector/window conflicts and invalid cursors before Artifact I/O, with bounded value-free field-specific correction guidance."
+    - "Put fresh-read and continuation examples first in the provider declaration; retain text, long-line and image requirements without obscuring the primary operation."
+    - "Update the owning contract and all active consumers of the old exclusivity rule; changed published instructions require new immutable paths/identities. Preserve frozen research inputs and results."
+    - "Prove effective-selection equivalence through the real ADK/Worker path and a real Server/Runtime/PostgreSQL process regression."
+  out:
+    - "Changing page size or position through a contradictory cursor argument, adding a revision argument, normalizing different names, falling forward to current or granting access through a cursor."
+    - "A three-error stop rule, generic loop detector, automatic retry, new cancellation owner, production default promotion or a separate live stand."
+requirements:
+  - id: R1
+    text: "Cursor alone and cursor with matching selectors resolve to the same revision/window and repeat-rule key. Omitted values must not overwrite a non-default cursor window."
+  - id: R2
+    text: "Fresh reads retain current selection and existing defaults; explicit malformed values remain errors. Null is absence, not a coercion of other invalid values."
+  - id: R3
+    text: "Current alias updates cannot change a cursor-selected page. Foreign, tampered, expired or unavailable exact selections never become fresh reads."
+failure_outcomes:
+  - operation: "Resolve arguments and read an exact artifact window"
+    permanent: "tool_input_invalid for malformed or conflicting input before I/O; preserve existing authorization and unavailable-version errors."
+    retryable: "Keep existing classified Artifact transport behavior; no new retry loop."
+    ambiguous: "Read-only operation adds no receipt or mutation; existing exact-read cache owns reuse."
+    cancelled: "Existing Worker and Artifact owners join in-flight reads and release reservations."
+    timeout: "Existing invocation and transport deadlines apply without renewal."
+cardinality:
+  - collection: "Read arguments and output window"
+    expected: "One cursor and at most five redundant selector/window assertions."
+    maximum: "Existing 2 KiB cursor, 400 lines and 128 KiB text response bounds; existing image bounds."
+    bound: "Constant-field validation before I/O; no unbounded argument history or extra Artifact lookup."
+lifecycle:
+  - entity: "Existing invocation-owned cursor"
+    delete: "Invocation exit rotates the existing key."
+    cascade: "No new persistent entity."
+    retention: "Compaction preserves cursor validity; invocation exit revokes it, as before."
+acceptance_criteria:
+  - id: A1
+    given: "A non-default first page followed by a current-binding update."
+    when: "ADK calls with cursor alone, either matching address field, both fields, or matching explicit window values."
+    then: "Every form reads the same original page/revision, including partial UTF-8 lines."
+  - id: A2
+    given: "Conflicting selectors/windows, malformed types, foreign/tampered/expired cursors or unavailable exact bytes."
+    when: "The actual tool is called."
+    then: "It never reads current as recovery; input conflicts fail before I/O with safe actionable feedback."
+  - id: A3
+    given: "Alternating equivalent argument forms, images and committed compaction."
+    when: "The Worker instruments and settles reads."
+    then: "Existing repeat limits, failed-call release, checkpoint behavior and usage accounting remain consistent."
+  - id: A4
+    given: "The revised declaration and active instruction consumers."
+    when: "Contracts, immutable catalog updates and regression suites are checked."
+    then: "No active consumer demands cursor-only exclusivity; historical pins remain exact. The positive matching-selector regression fails on the old implementation."
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3, A4]
+  - command: make test-release-process-e2e-a
+    covers: [A1, A2, A3]
+  - command: make test-release-process-e2e-b
+    covers: [A1, A2, A3]
+  - command: make test-release-process-e2e-c
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A4]
+verification_plan_adjustment: >-
+  The original full make test-e2e is retained as failed:72roots passed, one
+  test-database cleanup exceeded10seconds and the final summarizer root met
+  the75minute aggregate limit. Reuse all three existing CI shards and the
+  same root set/validators with independent databases; no functional coverage
+  or failure case is removed. V500-031 owns the cleanup budget correction.

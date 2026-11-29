@@ -1,0 +1,9 @@
+{
+  "service": "Build Relay",
+  "observations": [
+    {
+      "kind": "technology",
+      "reported": "Redis 7.2 is listed in the selected service inventory. This is not an independent service probe."
+    }
+  ]
+}

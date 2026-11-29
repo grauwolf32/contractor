@@ -20,28 +20,63 @@ import (
 )
 
 func TestAuditHypothesisContinuationAcrossProductionProcesses(t *testing.T) {
+	t.Run("ordinary-grounded-v2", testGroundedOrdinaryHypothesisWorkflow)
 	for _, initial := range []bool{false, true} {
 		t.Run(fmt.Sprint("initial=", initial), func(t *testing.T) {
-			exerciseAuditHypothesisContinuation(t, initial, false)
+			exerciseAuditHypothesisContinuation(t, initial, false, false)
 		})
 	}
 }
 
+func testGroundedOrdinaryHypothesisWorkflow(t *testing.T) {
+	exerciseAuditHypothesisContinuation(t, false, false, true)
+}
+
 // The production browser resumes the same retained scenario through session/CSRF APIs.
 func TestAuditResearchUIAcrossProductionProcesses(t *testing.T) {
-	t.Run("continuation", func(t *testing.T) { exerciseAuditHypothesisContinuation(t, false, true) })
+	t.Run("continuation", func(t *testing.T) { exerciseAuditHypothesisContinuation(t, false, true, false) })
 	t.Run("interrupted", func(t *testing.T) { testAuditInterruptedRetention(t, true, true) })
 }
 
-func exerciseAuditHypothesisContinuation(t *testing.T, initial, browser bool) {
+func exerciseAuditHypothesisContinuation(t *testing.T, initial, browser, grounded bool) {
 	t.Helper()
 	stages := []domainGatewayStage{}
 	if !initial {
 		stages = append(stages, hypothesisFindingSeedStage(), generationCheckStage("refuted"))
 	}
-	stages = append(stages, generationProposalStage(!initial, false, !initial), generationCheckStage("inconclusive"), generationProposalStage(true, true, !initial))
+	stages = append(stages, generationProposalStage(!initial, false, !initial && !grounded), generationCheckStage("inconclusive"), generationProposalStage(true, true, !initial && !grounded))
+	if grounded {
+		for i := range stages {
+			if strings.HasPrefix(stages[i].name, "generation/") {
+				stages[i].steps = append([]domainGatewayStep{toolGatewayStep("load_skill", fixedArguments(map[string]any{"skill_name": "stride-grounded-v2"}))}, stages[i].steps...)
+			}
+		}
+	}
 	h := startFindingsHarnessForBrowser(t, stages, browser, func(root string) {
 		installGenerationAuditProgram(t, root, initial)
+		if grounded {
+			path := filepath.Join(root, "audit-profiles/basic_process.yaml")
+			raw, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var profile struct {
+				Spec auditcontract.Program `json:"spec"`
+			}
+			if err = json.Unmarshal(raw, &profile); err != nil {
+				t.Fatal(err)
+			}
+			binding := profile.Spec.Workflows["explore"]
+			binding.Ref = "audit-hypothesis-generation@2"
+			binding.Inputs["analysis"] = binding.Inputs["research"]
+			delete(binding.Inputs, "research")
+			binding.Outputs["proposals"] = "proposals"
+			profile.Spec.Workflows["explore"] = binding
+			document := map[string]any{"apiVersion": "contractor/v1alpha1", "kind": "AuditProfile", "metadata": map[string]string{"name": "generation-process", "version": "1"}, "spec": profile.Spec}
+			if err = os.WriteFile(path, mustBasicJSON(t, document), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
 		installHypothesisFindingSeed(t, root)
 	})
 	project := createProjectResource(t, h.client, h.baseURL)

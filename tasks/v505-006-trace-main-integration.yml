@@ -13,6 +13,7 @@ goal: Local main contains the measured trace study and write_report(text), while
 context:
   authority: User2026-11-29 explicitly requests merging the delivered trace branch into main, then explicitly prohibits sending it to origin for now. Local integration only; demo binary deployment remains with the other lane.
   boundary: Merge branch6767f1c5aab6cb6061d42533bfb07eec413f1ad4 into local main305608373c1e2f51d94fbc89581d50c8d28929e5 through an isolated integration worktree. Retain both histories and immutably published configurations. Resolve generated API clients through their generators, never manual edits. Record additional conflicts before widening behavior.
+  main_refresh: During verification, the other lane advanced main to fc9d626dd46e0890231cdd79c53689b65c4148b2. Join that head in a second isolated worktree without changing the checkout used by healthy running tests. Preserve its cursor selector behavior, ordinary hypothesis Workflow, Fact probe preparation, process database cleanup and additional finalization checks. Re-run applicable focused Runtime/publication, wire, API, offline, configuration and lint gates against the refreshed source; record which revision each result covers. Do not repeat live inference or claim the other lane's unfinished tasks accepted.
 scope:
   in:
     - Non-fast-forward integration of the completed trace branch and its previously accepted prerequisite history.
@@ -33,6 +34,8 @@ tests:
     covers: [A1, A2]
   - command: make test-runtime
     covers: [A2]
+  - command: cd runtime && uv run pytest -W error tests/test_artifacts.py tests/test_artifact_cursors.py tests/test_artifact_images.py tests/test_artifact_names.py tests/test_run_artifacts_toolset.py tests/test_text_artifacts_toolset.py tests/test_report_authoring.py tests/test_tool_repeats.py tests/test_unconfigured_artifact_clients.py tests/test_shared_artifact_history.py tests/test_worker_artifact_bindings.py
+    covers: [A1, A2]
   - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
     covers: [A2]
   - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/context_compaction -p 'test_*.py'

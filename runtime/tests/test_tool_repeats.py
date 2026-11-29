@@ -25,7 +25,7 @@ def test_exact_reads_are_refused_and_work_continues(tmp_path):
         }
         sequence = [
             args,
-            {**args, "max_lines": 200},
+            {**args, "namespace": "inputs", "name": "source", "max_lines": 200},
             args,
             args,
             {

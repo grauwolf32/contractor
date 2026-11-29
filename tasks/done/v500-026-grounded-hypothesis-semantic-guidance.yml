@@ -1,0 +1,88 @@
+schema_version: "1.0"
+id: V500-026
+title: "Teach hypothesis checks to distinguish authorization effects from incidental responses"
+milestone: skills-vuln-finding-2026-11
+epic: agent-skills
+kind: defect
+introduced_by: V500-024
+priority: P2
+status: completed
+depends_on: [V500-024]
+languages: [markdown, yaml, python]
+goal: >-
+  The next grounded Skill gives testable causal checks without treating HTTP
+  status, CSV quoting, private payloads or pending requests as proof of a
+  security property they do not establish.
+context:
+  authority: >-
+    User decision 2026-11-29 requests tasks for planned improvements 1-3,
+    including semantic prompt/Skill corrections grounded in the recorded
+    evaluations. User2026-11-29 subsequently assigns implementation of all four tasks in one pass.
+  specification:
+    - docs/spec/tools/skills.md
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/audits/hypotheses.md#HG-R6
+    - docs/spec/audits/hypotheses.md#HG-R12
+  review: docs/research/hypothesis-harness-evaluation.md
+  finding: >-
+    docs/research/hypothesis-harness-evaluation.md:135 records one candidate
+    contact-update check that mistakes HTTP response status for preserved
+    identity, and two CSV checks that mistake quoting for neutralization.
+    Related controls conflate private payload and metadata, pending request
+    and grant, or a declared trusted actor with an untrusted caller.
+    configs/skills/stride-grounded/SKILL.md:39 gives general causal guidance
+    but does not resolve these observed distinctions.
+  siblings: >-
+    Check stock stride, stride-grounded, their LikeC4 resources and caller
+    instructions for the same statements. Preserve already published packages
+    and frozen R8/R9 candidates; the new package and its explicit caller carry
+    the correction. This does not silently switch unrelated Skill consumers.
+  boundary: >-
+    The Skill owns general security reasoning; caller instructions own output
+    form and allowed actions. Runtime validates structure and Server owns
+    authority/intake. Neither a prose rule nor a reviewer label becomes a
+    deterministic security-truth validator.
+scope:
+  in:
+    - "Publish a new immutable grounded Skill identity and a concrete opt-in candidate caller using the existing Skill packaging/selection mechanism."
+    - "Require identity/tenant/role or authorized-effect observations for authorization claims; HTTP 200 alone proves no preserved privilege, and 401 may represent safe session invalidation."
+    - "Distinguish CSV syntax quoting from formula neutralization; require an actual consumer and recipient before extending formula emission to cross-principal impact, exfiltration or code execution."
+    - "Establish metadata confidentiality independently from file-payload confidentiality, and distinguish storing a pending request from granting authority or another demonstrated unauthorized effect."
+    - "Carry declared trust premises and actor capabilities through the check; label a changed threat assumption explicitly instead of silently contradicting the supplied model."
+    - "Review each rule with a generic control/counterexample pair, preserve useful positive controls and scoped uncertainty, and record the resulting reasoning examples."
+  out:
+    - "Benchmark answers, application-specific bug names or oracle data in the Skill; changed R9 labels, scorer thresholds or historical packages."
+    - "New model review stages, semantic filters in Server, model/sampling changes, active target testing or automatic promotion."
+acceptance_criteria:
+  - id: A1
+    text: "Each of the five observed distinction classes has an explicit observation and a contrasting control/counterexample; supported violations remain investigable and missing prerequisites stay unknown."
+  - id: A2
+    text: "The new package and its real candidate caller resolve with exact immutable digests; all existing Skill/config identities and frozen evaluation bytes remain unchanged."
+  - id: A3
+    text: "Actual Skill disclosure and caller composition preserve declared tools, materials, authority and ordinary publication. No test claims semantic model quality from matching instruction keywords."
+  - id: A4
+    text: "The review records generality and limitations. V500-027 owns the subsequent fresh live comparison; this task claims reviewed guidance and packaging correctness only."
+tests:
+  - command: "runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_harness -p 'test_harness_*.py'"
+    covers: [A2, A3]
+  - command: "contractor server config validate --root ./configs"
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+verification_requirements:
+  - "Use real Skill packaging and selected-caller validation. Root config validation alone does not cover opt-in configs/evals identities; validate their actual locked operator root too."
+  - "Keep reviewed generic control pairs in evidence; fixture/schema tests are not a substitute for reviewing the reasoning."
+implementation_commit: 6c7766d8f87550f301df6897a52cd0298d8bb7db
+verification:
+  evidence: tasks/evidence/v500-026-guidance-validation-20261129.json
+  review: docs/research/hypothesis-guidance-control-review.md
+  checks: >-
+    Nine existing hypothesis harness offline tests, root config validation and
+    full make lint pass. Explicit new opt-in caller catalog lock/validation
+    preserves all 255 prior demo identities. The owning Runtime package validator
+    accepts the new two-member Skill package. General control/counterexample
+    pairs are reviewed without a claim of independent semantic quality evidence.
+  limits: >-
+    No historical Skill/config content or R9 labels were rewritten. Live model
+    assessment is V500-027 and remains pending; this completion proves the
+    guidance, real package validation and selected-caller configuration only.

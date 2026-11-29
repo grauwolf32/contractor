@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-65 open tasks: 10 in progress, 41 pending, 1 partial, 13 deferred. 1828 finished: 1809 completed, 19 archived.
+70 open tasks: 15 in progress, 41 pending, 1 partial, 13 deferred. 1830 finished: 1811 completed, 19 archived.
 
 ## In progress
 
@@ -20,6 +20,11 @@ the epics are in [epics.yml](epics.yml).
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
+| [V500-025](v500-025-artifact-cursor-matching-selectors.yml) | projects-artifacts | feature | P1 | Accept matching artifact selectors alongside an exact read cursor |
+| [V500-027](v500-027-ordinary-grounded-hypothesis-workflow.yml) | workflows | feature | P2 | Offer a grounded hypothesis Workflow that preserves ordinary Audit capabilities |
+| [V500-028](v500-028-fact-guidance-demo-verification.yml) | evals | chore | P2 | Verify delivered Fact source guidance on the existing demo |
+| [V500-029](v500-029-integrate-eval-runtime-main.yml) | execution-core | chore | P1 | Reconcile the evaluated Runtime and current main before demo delivery |
+| [V500-031](v500-031-process-gate-cleanup-budget.yml) | execution-core | chore | P1 | Give owned process-database cleanup a bounded settlement budget |
 | [V505-006](v505-006-trace-main-integration.yml) | evals | chore | P2 | Integrate measured trace annotations and fixed report authoring into main |
 
 ## Pending
@@ -163,20 +168,20 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 54 | 80 | 49 | 116 |
+| Run execution core (`execution-core`) | 5 | 54 | 80 | 51 | 116 |
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
-| Agent Skills (`agent-skills`) | 0 | 14 | 4 | 2 | 6 |
+| Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 16 | 7 | 17 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
-| Workflow catalog and document workflows (`workflows`) | 6 | 23 | 18 | 17 | 31 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 43 | 42 | 23 | 80 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 24 | 18 | 18 | 32 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
-| Evaluations (`evals`) | 4 | 26 | 57 | 35 | 64 |
+| Evaluations (`evals`) | 5 | 26 | 57 | 36 | 65 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 89 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 59 | 17 | 36 |

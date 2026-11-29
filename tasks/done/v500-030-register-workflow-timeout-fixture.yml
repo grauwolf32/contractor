@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V500-030
+title: "Declare the Workflow timeout fixture readers after integration"
+milestone: configuration-maintenance-2026-10
+epic: workflows
+kind: chore
+introduced_by: V500-020
+priority: P1
+status: completed
+depends_on: [V500-020]
+languages: [json, markdown]
+goal: "The combined shared-fixture gate recognizes the actual Server readers of the Workflow Stage timeout cases."
+context:
+  authority: "User2026-11-29 assigns all four follow-ups and final current-main delivery; this is a discovered deterministic integration prerequisite."
+  finding: "api/testdata/workflow-stage-timeouts.json added by V500-020 is read by TestSharedWorkflowStageTimeouts and TestSharedPublicWorkflowStageTimeoutContract, but the merged api/testdata/readers.json lacks its explicit declaration. make test-wire-cross-language rejects it."
+  boundary: "Server validates authored Stage timeout; Runtime receives its derived absolute deadline and UI consumes generated public schema. No new Runtime or UI timeout grammar is added."
+scope:
+  in:
+    - "Declare the existing Go readers and explain why no separate Runtime/UI reader owns this authored timeout fixture."
+    - "Repeat the shared-fixture gate without adding fake readers, suppressions or changing cases."
+  out:
+    - "Changing timeout semantics, model settings, fixture cases or live execution."
+acceptance_criteria:
+  - id: A1
+    text: "The manifest names actual Go readers and a boundary reason for the single-language fixture."
+  - id: A2
+    text: "Full wire/shared-fixture gate passes and existing timeout contract tests still execute."
+tests:
+  - command: make test-wire-cross-language
+    covers: [A1, A2]
+  - command: "python3 scripts/shared_fixture_gate.py --sources-only"
+    covers: [A1]
+implementation_commit: 6e86934410d396a5912ad10351e8c2b854579e4f
+verification: >-
+  make test-wire-cross-language passes, including actual Go timeout readers,
+  Runtime contract tests and all shared fixture readers; optional heavy I/O
+  remains a declared skip. Source-only fixture validation and the combined
+  public API gate pass. The prior gate rejected only the missing manifest entry;
+  no fixture case, bound or language implementation was relaxed.

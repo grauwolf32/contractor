@@ -1,0 +1,1 @@
+{"namespace":"probe","notes":[{"content":"The selected inventory reports Caddy at the edge. Its version and the location of TLS termination have not been independently checked.","description":"Selected reported observation","name":"edge_banner","tags":[]}],"schemaVersion":"contractor.memory-snapshot/v1"}

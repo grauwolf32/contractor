@@ -873,6 +873,19 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual((result["expected"], len(api.submissions)), (120, 1))
         self.assertEqual(sum(row["state"] == "not_submitted" for row in result["members"]), 119)
 
+        self.assertFalse(h.measurement_complete(result))
+        self.assertEqual(result["comparisons"][0]["summary"]["counts"]["fixture"]["expected"], 30)
+        self.assertTrue(all(c["state"] == "finished" for c in result["comparisons"]))
+        self.assertEqual(
+            sum(
+                c[2] == {"kind": "finalize", "planSha256": e["planSha256"]}
+                for c in api.calls
+                for e in manifest["experiments"]
+                if c[0] == "POST"
+            ),
+            4,
+        )
+
     def selected_manifest(self):
         manifest = complete_manifest()
         pair = ["controlled-compact", "masking"]
