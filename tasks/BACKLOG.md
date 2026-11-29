@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-66 open tasks: 11 in progress, 41 pending, 1 partial, 13 deferred. 1836 finished: 1817 completed, 19 archived.
+65 open tasks: 10 in progress, 41 pending, 1 partial, 13 deferred. 1837 finished: 1818 completed, 19 archived.
 
 ## In progress
 
@@ -20,7 +20,6 @@ the epics are in [epics.yml](epics.yml).
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
-| [V500-029](v500-029-integrate-eval-runtime-main.yml) | execution-core | chore | P1 | Reconcile the evaluated Runtime and current main before demo delivery |
 | [V507-002](v507-002-planner-worker-demo-evaluation.yml) | evals | chore | P2 | Evaluate Streamline summaries versus Passthrough compaction after current research |
 
 ## Pending
@@ -164,7 +163,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 4 | 54 | 80 | 51 | 116 |
+| Run execution core (`execution-core`) | 3 | 54 | 80 | 51 | 116 |
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 51 | 64 | 55 | 108 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |

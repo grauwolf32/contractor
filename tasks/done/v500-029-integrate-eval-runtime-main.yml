@@ -5,7 +5,7 @@ milestone: server-maintenance-2026-10
 epic: execution-core
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V497-005, V500-030]
 languages: [go, python, yaml, markdown]
 goal: >-
@@ -65,3 +65,14 @@ tests:
 verification_requirements:
   - "Run combined source and cursor process regressions on one owned integration test database; do not change the checkout used by an already running healthy test."
   - "Do not mark this task complete before local main delivery and recorded backup/migration/release verification; V500-027/028 retain their independent acceptance and immutable live plans. Origin push is explicitly prohibited by the latest user decision."
+
+implementation_commit: f899061cb888eb847cb60a9df8a9a0799ddcbe84
+completion: >-
+  Local main fast-forwarded through f899061cb in a separate main worktree
+  because the primary checkout is actively owned by another review lane.
+  Primary branch and files were untouched. Demo Server/Runtime source f82dbdff
+  remains the verified functional delivery; schema5 upgrade followed restored
+  DB/blob backup, all prior business data and250 selected outcomes preserved.
+  All applicable gates passed with retained failure/source-scope/skip caveats;
+  three owned disposable test databases dropped after pools stopped.
+  R11/Facts results and HTML are complete. No origin push was performed.
