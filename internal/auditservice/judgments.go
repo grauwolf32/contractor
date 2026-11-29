@@ -311,14 +311,14 @@ func normalizeJudgments(ctx context.Context, o *resultOwner, updates []auditcont
 	if err != nil {
 		return auditcontract.ResultDocument{}, err
 	}
-	context := map[string]any{"schema": "contractor.audit.context.v1", "run_id": o.run.RunID, "workflow_ref": o.run.WorkflowName + "@" + o.run.WorkflowVersion, "workflow_digest": auditdomain.DigestBytes(digest), "items": contextItems}
+	trustedContext := map[string]any{"schema": "contractor.audit.context.v1", "run_id": o.run.RunID, "workflow_ref": o.run.WorkflowName + "@" + o.run.WorkflowVersion, "workflow_digest": auditdomain.DigestBytes(digest), "items": contextItems}
 	if o.audit != nil {
-		context["audit_id"] = o.audit.AuditID
+		trustedContext["audit_id"] = o.audit.AuditID
 	} else {
-		context["project_id"] = o.scope.ID()
-		context["finding"] = o.run.AuditCompletion.Finding
+		trustedContext["project_id"] = o.scope.ID()
+		trustedContext["finding"] = o.run.AuditCompletion.Finding
 	}
-	trusted, _ := strictjson.Canonical(context)
+	trusted, _ := strictjson.Canonical(trustedContext)
 	raw, _ := strictjson.Canonical(map[string]any{"schema": "contractor.audit.conclusions.v1", "items": items})
 	data, err := auditcontract.Decode(raw, trusted)
 	var result auditcontract.ResultDocument
