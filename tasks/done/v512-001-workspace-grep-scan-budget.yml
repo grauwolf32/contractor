@@ -1,0 +1,79 @@
+schema_version: "1.0"
+id: V512-001
+title: Extend workspace grep to a progressing 120-second scan budget
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-007
+priority: P2
+status: completed
+implementation_commit: 39bf371e3bb7b12bfd627d2aa50fab6b81776d47
+depends_on: []
+languages: [python, markdown]
+goal: Workspace grep can inspect dense source files without spending its entire page budget before reaching the first line.
+context:
+  authority: >-
+    User decision 2026-11-29, relayed from the side chat during the Server/Runtime
+    review: increase MAX_GREP_SECONDS from one second to approximately 120 seconds.
+    The no-progress regression and minimum progress guard are the agent's
+    implementation choice for the reproduced failure, not a separate user requirement.
+  specification:
+    - docs/spec/tools/workspace.md#WSP-R132
+    - docs/spec/platform/limits.md
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/filesystem/tools.py:650 splits the
+    complete file before checking the line-loop deadline. A valid 16 MiB file
+    consisting of short lines consumed the one-second budget in preprocessing,
+    returned no matches and a cursor at file 0, line 0, and repeated that page.
+  siblings: >-
+    Direct, overlay and local readers share _FilesystemSession.grep and
+    _scan_grep. Literal and regex modes share its deadline and cursor. Go,
+    public API, wire and UI do not interpret this tool-local budget.
+    search_source is a separate non-paginated archive search with its own
+    truncation policy; this user decision changes workspace grep only.
+  boundary: >-
+    Keep the existing filesystem scanner, cursor identity, immutable snapshot,
+    joined worker-thread ownership and per-line regex timeout. Increase the
+    page scan budget and permit one bounded unit of progress before yielding
+    on an expired clock. Check caller cancellation between paths and lines
+    so the increased budget does not prolong allocation stop to 120 seconds.
+    Avoid a second search engine or cache.
+  alternatives: >-
+    Merely increasing the timeout fixes ordinary dense files but can still
+    return the same cursor after a scheduling pause. Streaming/indexed line
+    access would reduce preprocessing allocations but is a separate optimization.
+scope:
+  in:
+    - Set the workspace grep scan budget to 120 seconds and register it in the owning specification and limits registry.
+    - Ensure a deadline-limited page advances its position before returning a continuation.
+    - Signal cancellation to the scanner and join it before propagating cancellation; never return an interrupted partial page.
+    - Exercise the public tool with injected clocks for both matching modes and direct/overlay readers; retain existing cancellation and observation regressions.
+  out:
+    - Source archive search, new cursor formats, streaming line indexes, other review findings, live evals and deployment.
+failure_outcomes:
+  - operation: Workspace grep page
+    success: Return bounded matches and the existing continuation metadata.
+    permanent: Existing invalid input, stale cursor and regex errors remain classified.
+    retryable: Existing reader failures apply; no new retry path.
+    ambiguous: Read-only scan creates no mutations or receipts.
+    cancelled: Signal the joined scan to stop between paths and lines; discard its result and propagate cancellation after the owner settles.
+    timeout: Yield after 120 seconds once at least one path or bounded line has advanced; byte, path, result and regex limits remain active.
+acceptance_criteria:
+  - id: A1
+    text: A page continues scanning after one second and yields when its injected scan clock reaches 120 seconds, retaining an advancing continuation.
+  - id: A2
+    text: If preprocessing or scheduling consumes the entire budget, subsequent pages still advance and eventually return a late match without repeating a cursor.
+  - id: A3
+    text: Literal and regex searches over direct and overlay readers preserve result order, coverage, limits, observations and joined cancellation; the new tests fail on the original scanner.
+tests:
+  - command: runtime/.venv/bin/python -m pytest runtime/tests/test_filesystem_toolset.py runtime/tests/test_filesystem_observations.py runtime/tests/test_projectfs_local_direct.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression_before: All eight injected-clock cases failed on the original scanner, covering both modes and both managed reader variants.
+  runtime: Final filesystem, observation and real local-direct suites passed all 94 tests, including repeated cancellation while a scan thread holds its current line.
+  lint: make lint passed on the final implementation with the installed Go 1.26.10 and Node 24.20.0 toolchains on PATH; all four Runtime import contracts passed.
+  review_probe: The original dense 16 MiB file returned file 0/line 0 with no matches; the 120-second scanner found the last-line match and completed in about 4.2 seconds locally. This measurement is not a wall-clock acceptance assertion.
+  remaining_review: Newline bytes are still omitted from the pre-existing scannedBytes accounting and split_lines still materializes all lines. These are separate review findings, not fixed or accepted as harmless by this timeout change.
+landing: Committed locally on the existing codex/plan-workflow-publication branch. No main merge, origin push, demo deployment or live eval was performed; parallel Workflow publication edits remain outside these commits.

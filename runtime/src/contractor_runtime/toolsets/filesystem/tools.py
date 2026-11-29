@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import secrets
+import threading
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -14,7 +16,8 @@ import regex as bounded_regex
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.contracts import RuntimeSettings
-from contractor_runtime.core.lines import split_lines
+from contractor_runtime.core.async_tasks import join_owned_task
+from contractor_runtime.core.lines import line_spans
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,
     ToolMetrics,
@@ -37,7 +40,7 @@ from contractor_runtime.projectfs.storage import (
     WorkspaceStorageError,
     WorkspaceTextFile,
 )
-from contractor_runtime.threads import to_thread_until_done
+from contractor_runtime.threads import consume_task_exception, to_thread_until_done
 from contractor_runtime.toolsets.common.cursors import (
     decode_cursor,
     encode_cursor,
@@ -53,7 +56,7 @@ from contractor_runtime.workspace import AllocationWorkspace
 MAX_PAGE_ITEMS = 100
 MAX_SCAN_PATHS = 20_000
 MAX_GREP_BYTES = 16 * 1024 * 1024
-MAX_GREP_SECONDS = 1.0
+MAX_GREP_SECONDS = 120.0
 MAX_GREP_PATTERN_CHARS = 512
 MAX_GREP_LINE_CHARS = 65_536
 MAX_EXCERPT_CHARS = 500
@@ -257,17 +260,29 @@ class _FilesystemSession:
             if cursor
             else _Cursor(snapshot="", query="", offset=0)
         )
-        scan = await to_thread_until_done(
-            _scan_grep,
-            snapshot.files,
-            root,
-            glob_matcher,
-            matcher,
-            position.offset,
-            position.line,
-            limit,
-            name="filesystem-grep-cpu",
+        cancelled = threading.Event()
+        scan_task = asyncio.create_task(
+            to_thread_until_done(
+                _scan_grep,
+                snapshot.files,
+                root,
+                glob_matcher,
+                matcher,
+                position.offset,
+                position.line,
+                limit,
+                cancelled,
+                name="filesystem-grep-cpu",
+            ),
+            name="filesystem-grep-owner",
         )
+        try:
+            scan = await asyncio.shield(scan_task)
+        except asyncio.CancelledError:
+            cancelled.set()
+            await join_owned_task(scan_task)
+            consume_task_exception(scan_task)
+            raise
         next_cursor = (
             self._encode_cursor(snapshot, query, scan.file_index, scan.line_index)
             if scan.stopped and scan.file_index < len(snapshot.files)
@@ -624,15 +639,21 @@ def _scan_grep(
     file_index: int,
     line_index: int,
     limit: int,
+    cancelled: threading.Event,
 ) -> _GrepScanResult:
     results: list[dict[str, Any]] = []
     scanned_paths = 0
     scanned_bytes = 0
     incomplete = False
     deadline = time.monotonic() + MAX_GREP_SECONDS
+    start_position = (file_index, line_index)
     stopped = False
     while file_index < len(files):
-        if time.monotonic() >= deadline or scanned_paths >= MAX_SCAN_PATHS:
+        if cancelled.is_set():
+            break
+        if (
+            time.monotonic() >= deadline and (file_index, line_index) != start_position
+        ) or scanned_paths >= MAX_SCAN_PATHS:
             stopped = True
             break
         file = files[file_index]
@@ -641,49 +662,77 @@ def _scan_grep(
             file_index += 1
             line_index = 0
             continue
-        visible_text = file.text
-        if file.size > MAX_GREP_BYTES:
-            visible_text = _utf8_prefix(
-                file.text[: MAX_GREP_BYTES // 4].encode("utf-8"), MAX_GREP_BYTES
-            )
-            incomplete = True
-        lines = split_lines(visible_text)
-        while line_index < len(lines):
-            if time.monotonic() >= deadline or scanned_bytes >= MAX_GREP_BYTES:
+        text = file.text
+        ascii_text = text.isascii()
+        for number, (start, end) in enumerate(line_spans(text)):
+            if cancelled.is_set():
+                # The owner discards the page after joining the thread.
+                return _GrepScanResult(
+                    results, file_index, line_index, scanned_paths, scanned_bytes, incomplete, False
+                )
+            if number < line_index:
+                continue
+            # Always make progress after a scheduling pause, but never exceed
+            # the byte budget to admit another complete line on this page.
+            if (
+                time.monotonic() >= deadline and (file_index, line_index) != start_position
+            ) or scanned_bytes >= MAX_GREP_BYTES:
                 stopped = True
                 break
-            raw_line = lines[line_index]
-            encoded = raw_line.encode("utf-8")
-            scanned_bytes += min(len(encoded), MAX_GREP_BYTES)
-            candidate = raw_line
-            if len(candidate) > MAX_GREP_LINE_CHARS:
-                candidate = candidate[:MAX_GREP_LINE_CHARS]
+            line_bytes = end - start if ascii_text else _grep_line_bytes(text, start, end)
+            if scanned_bytes and line_bytes > MAX_GREP_BYTES - scanned_bytes:
+                stopped = True
+                break
+            scanned_bytes += min(line_bytes, MAX_GREP_BYTES)
+            content_end = end
+            if text[content_end - 1] == "\n":
+                content_end -= 1
+            if content_end > start and text[content_end - 1] == "\r":
+                content_end -= 1
+            candidate = text[start : min(content_end, start + MAX_GREP_LINE_CHARS)]
+            if content_end - start > MAX_GREP_LINE_CHARS or line_bytes > MAX_GREP_BYTES:
                 incomplete = True
-            matched = matcher(candidate)
-            if matched:
+            if matcher(candidate):
                 excerpt = candidate[:MAX_EXCERPT_CHARS]
                 results.append(
                     {
                         "path": file.path,
-                        "line": line_index + 1,
+                        "line": number + 1,
                         "excerpt": excerpt,
                         "excerptTruncated": len(candidate) > len(excerpt),
                     }
                 )
-            line_index += 1
+            line_index = number + 1
             if len(results) >= limit:
                 stopped = True
+                # Canonicalize EOF without consuming another line from the iterator.
+                if end == len(text):
+                    file_index += 1
+                    line_index = 0
                 break
         if stopped:
-            if line_index >= len(lines):
-                file_index += 1
-                line_index = 0
             break
         file_index += 1
         line_index = 0
     return _GrepScanResult(
         results, file_index, line_index, scanned_paths, scanned_bytes, incomplete, stopped
     )
+
+
+def _grep_line_bytes(text: str, start: int, end: int) -> int:
+    """Count source UTF-8 bytes, including separators, with bounded temporary storage.
+
+    Only distinguish exact in-budget sizes from an oversized line. The latter
+    uses the bounded candidate once and explicitly reports incomplete coverage.
+    """
+    if end - start <= MAX_GREP_LINE_CHARS:
+        return len(text[start:end].encode("utf-8"))
+    size = 0
+    for offset in range(start, end, MAX_GREP_LINE_CHARS):
+        size += len(text[offset : min(end, offset + MAX_GREP_LINE_CHARS)].encode("utf-8"))
+        if size > MAX_GREP_BYTES:
+            break
+    return size
 
 
 def _read_line_window(

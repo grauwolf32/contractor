@@ -429,6 +429,14 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: dynamic-workflow-publication-2026-11
+    title: Publish immutable Workflows without restarting Server
+    exit_task: V513-003
+    outcome: >-
+      An Operations user publishes one Workflow referencing installed dependencies
+      through API and the existing Node Studio, then selects it for Run/Eval in
+      the same Server process. Existing snapshots/pins remain exact; managed-root
+      restart/replay and the real process/browser gate establish readiness.
   - id: finding-validation-retest-2026-11
     exit_task: V497-004
     outcome: >-
