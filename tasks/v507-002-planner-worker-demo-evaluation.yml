@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on:
 - V507-001
 - V500-021
@@ -21,7 +21,7 @@ languages:
 - markdown
 goal: Measure which ordinary composition more reliably publishes a correct result and its full observed cost on a fixed40-member denominator.
 context:
-  authority: User2026-11-29 requests this comparison on existing demo/debug after current Evals finish. This pending task is the execution contract, not authorization to interrupt, reconfigure or share capacity with the current60-member study. Keep configured models, original histories and the decision not to enable repair. No automatic production promotion follows a favorable result.
+  authority: User2026-11-29 requests this comparison on existing demo/debug after current Evals finish. This pending task is the execution contract, not authorization to interrupt, reconfigure or share capacity with the current60-member study. User later selects native early result feedback before the updated40; that policy is now implemented and deployed. Keep configured models and all original histories. No automatic production promotion follows a favorable result.
   specification:
   - docs/spec/execution/planners.md
   - docs/spec/execution/worker.md
@@ -38,7 +38,7 @@ scope:
   - Report all40outcomes, independent quality/activation, known tokens/calls/tools/USD by scope, completeness and paired uncertainty conditional on fixtures.
   - Restore only owned temporary debug settings after all owned Runs release; retain business data and evidence and publish a reviewable report.
   out:
-  - Reusing previous executions as fresh baseline samples, favorable replacements, rescoring immutable R6/R7 history, model/default promotion or new repair behavior.
+  - Reusing previous executions as fresh baseline samples, favorable replacements, rescoring immutable R6/R7 history, model/default promotion or additional domain-quality repair beyond the agreed native metadata feedback.
 acceptance_criteria:
 - id: A1
   text: Current Evals are completed/released before config publication or model calls; a safe actual freeze records Server/Runtime/ADK/model/Gateway/config/scorer/debug/capacity pins and all40expected members.
@@ -51,7 +51,7 @@ acceptance_criteria:
 - id: A5
   text: Debug evidence covers every executed member and joined cleanup; any gap is retained. Results/limitations, configured-model preservation, release state and final branch/push status are recorded.
 tests:
-- command: python3 -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
   covers:
   - A1
   - A3
@@ -83,3 +83,4 @@ verification: Preparation offline/catalog/lint checks passed. Ordinary Streamlin
 authority_update_20261129: 'User: compaction was simply not needed at this volume; investigate why Streamline did not complete because that is a problem. Archive the proposed forced-activation prerequisite V507-003 and keep the existing model/configs, fixture matrix and honest historical observations. Real Planner defects and debug coverage, not forced compaction activation, block fresh matrix dispatch.'
 user_stress_update_20261129: User explicitly chooses updating the unstarted40 with short controls and complex long tasks at an equal175kcontext-token boundary. V507-007 owns the new immutable@2configuration/corpus and disjoint live demonstration; no old selected outcome or@1bytes change. This task waits for that prerequisite, then freezes a new v2native plan and performs all40. Native consumer checkpoint is partial only; no actual native experiment, dataset registration or formal model submission has occurred.
 user_early_feedback_20261129: Userexplicitlychooses implementingearlyfeedbackbeforeupdated40. Re-freeze source/config/scorer/membershipandstudyprotocolafterfeatureanddebugproof; previousrepair-offconditionisobsoleteforfutureplans, everyoldoutcome/pinremains.
+execution_start_20261129: V507-007/008/009/010/011/012completed; localmain8c7b43e0, demo643074ef267f/ADK2.15.0, immutable study@3/workerPolicy@2, equal175k, current debug label and lifecycle30. Native protocol/scorer@4; heldout40notregisteredorsubmittedyet. Two new development Runs preserved with A content pass/B extra-entity fail; both contract/activation/debug/publication/release passed. Implement actual consumer and durable result+assessment intents before metadata registration/freeze, then commit freeze locally and dispatch8. No origin push.
