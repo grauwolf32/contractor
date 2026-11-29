@@ -36,6 +36,7 @@ function SourceHistory({
   const api = usePublicAPI();
   const client = useQueryClient();
   const key = checkHistoryKey(projectId, receiptId);
+  const [opened, setOpened] = useState(() => new Set<string>());
   const refresh = () => client.resetQueries({ queryKey: key, exact: true });
   const records = useInfiniteQuery({
     queryKey: key,
@@ -79,19 +80,29 @@ function SourceHistory({
         {!stale &&
           records.data?.pages
             .flatMap((page) => page.items)
-            .map((record) => (
-              <li
-                key={`${record.artifact.namespace}/${record.artifact.name}@${record.artifact.revision}`}
-              >
-                <FindingCheckHistoryRecord
-                  record={record}
-                  projectId={projectId}
-                  findingId={findingId}
-                  receiptId={receiptId}
-                  onCheck={onCheck}
-                />
-              </li>
-            ))}
+            .map((record) => {
+              const identity = `${record.artifact.namespace}/${record.artifact.name}@${record.artifact.revision}`;
+              return (
+                <li key={identity}>
+                  <FindingCheckHistoryRecord
+                    record={record}
+                    open={opened.has(identity)}
+                    onOpenChange={(open) =>
+                      setOpened((before) => {
+                        const after = new Set(before);
+                        if (open) after.add(identity);
+                        else after.delete(identity);
+                        return after;
+                      })
+                    }
+                    projectId={projectId}
+                    findingId={findingId}
+                    receiptId={receiptId}
+                    onCheck={onCheck}
+                  />
+                </li>
+              );
+            })}
       </ul>
       {!stale && records.hasNextPage ? (
         <Button

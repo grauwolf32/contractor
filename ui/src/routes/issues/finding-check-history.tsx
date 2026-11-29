@@ -39,13 +39,19 @@ interface Context {
 /** Metadata pages remain cheap; opening one record reads only its exact body. */
 export function FindingCheckHistoryRecord({
   record,
+  open,
+  onOpenChange,
   ...context
-}: Context & { record: ArtifactMetadata }) {
-  const [open, setOpen] = useState(false);
+}: Context & {
+  record: ArtifactMetadata;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   return (
     <details
       className="issues-check-record"
-      onToggle={(e) => setOpen(e.currentTarget.open)}
+      open={open}
+      onToggle={(e) => onOpenChange(e.currentTarget.open)}
     >
       <summary>
         Saved record · <RecordedTime value={record.createdAt} />

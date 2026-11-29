@@ -101,7 +101,7 @@ func testSharedFindingCheck(t *testing.T, source bool) {
 	historicalSource := observation.Ref
 	if source {
 		project, _ := artifacts.ProjectScope(f.audit.ProjectID)
-		fork, err := art.Fork(ctx, artifacts.Fork{Source: project, SourceRef: *selection.Source, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: agent.Namespace, Name: "current-source"}, Kind: artifacts.LineageInputFork, Frozen: true})
+		fork, err := art.Fork(ctx, artifacts.Fork{Source: project, SourceRef: *selection.Source, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: "source"}, Kind: artifacts.LineageInputFork, Frozen: true})
 		if err != nil {
 			t.Fatal(err)
 		}

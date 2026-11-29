@@ -1,0 +1,52 @@
+schema_version: "1.0"
+id: V497-012
+title: Admit retests of retained original source discovery
+milestone: finding-source-validation-2026-11
+epic: findings
+kind: defect
+introduced_by: V497-005
+priority: P1
+status: completed
+implementation_commit: 02ef8f5d7daf1bd7958d8a7a8401869b6c503425
+depends_on: []
+languages: [go]
+goal: Launch the supported original source discovery retest after producer purge through the existing admission path.
+context:
+  authority: User request 2026-11-29 authorizes V497 acceptance and compact repairs before task closure.
+  finding: >-
+    TestFindingSourceDiscoveryRetestAcrossProcesses/refuted receives HTTP 400
+    instead of 202 after producer purge. The retained source-discovery JSON,
+    exact proposal/evidence, original executor and configured retest closure
+    independently validate and match; actual public admission still rejects.
+    PrepareCheck uses scanReceiptRow without hydrating Receipt.Document, so
+    selectDiscoveryBaseline compares every assertion against an empty title.
+  decision: Reuse readExactFindingProposal on the retained exact Project proposal; keep immutable-title equality and all provenance checks. No second hydration or latest/deleted Run lookup.
+  siblings: Accepted source baseline retest and HTTP retest must keep their strict provenance and bounded shared preparation. Missing original provenance remains an explicit unsupported rejection.
+scope:
+  in: [Repair the concrete original-discovery admission failure and cover the real process path.]
+  out: [New provenance mechanisms, relaxed configuration matching, deleted-Run fallback or additional source families.]
+acceptance_criteria:
+  - id: A1
+    text: Original discovery retest launches after producer purge, retains proof and analyst state, and repeated accepted source retest works.
+  - id: A2
+    text: Missing provenance remains rejected; source and HTTP siblings, full touched packages and shared gates pass.
+tests:
+  - command: go test -tags=integration -count=1 ./internal/findingintake/... ./internal/runservice/...
+    covers: [A1, A2]
+  - command: make test-findings-e2e test-audit-completion-e2e lint
+    covers: [A1, A2]
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A2 pass: original-discovery retest after purge, immutable-title mismatch and missing-provenance rejection, accepted repeated source retest and HTTP siblings pass real processes; full touched packages, findings/completion and lint pass.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/go-v497-packages.jsonl
+    - logs/go-source-owners-final.jsonl
+    - logs/runtime-wire-api.log
+    - logs/findings-full-r3.log
+    - logs/audit-completion-programs-r2.log
+    - logs/lint-stack-final.log
+  optional_skips: Only declared heavy-I/O cases are skipped in Go/wire; complete Runtime declares140 platform/live/optional capability skips. None counts as passing coverage.
+  landing: Original source regressions are in main; accepted repairs and task closure are committed on codex/v497-acceptance for final integration.

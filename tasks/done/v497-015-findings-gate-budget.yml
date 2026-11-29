@@ -1,0 +1,51 @@
+schema_version: "1.0"
+id: V497-015
+title: Bound the expanded findings process gate with a sufficient aggregate budget
+milestone: finding-validation-retest-2026-11
+epic: quality
+kind: chore
+introduced_by: V497-005
+priority: P1
+status: completed
+implementation_commit: f82260061c968cb5d48ece3e7fcb4e6c05573d66
+depends_on: []
+languages: [python]
+goal: Execute every mandatory findings process root after adding two complete source-check lifecycles to the existing gate.
+context:
+  authority: User request 2026-11-29 authorizes V497 acceptance and necessary compact gate repairs.
+  finding: >-
+    scripts/test-findings-e2e.py retains its 15-minute aggregate Go timeout
+    after V497-005 adds two multi-Run source roots. The full actual run reaches
+    900 seconds during TestFindingsCollectionsRetainOrdinaryAndAuditReceipts
+    after both source roots and all preceding cases pass. No assertion fails
+    before the aggregate alarm interrupts remaining mandatory roots.
+  decision: Give the existing 21-root process selection a 25-minute aggregate ceiling. Each findings harness retains its independent four-minute deadline, and all required-case and skip validation remains in force. No new runner or retries.
+  siblings: Consolidated release process shards already have their own bounded aggregate budgets and unchanged mandatory root selection.
+scope:
+  in: [Raise the existing direct findings runner aggregate budget and execute the entire required selection.]
+  out: [Per-case deadlines, assertions, mandatory case selection, skipped coverage or production behavior.]
+acceptance_criteria:
+  - id: A1
+    text: The full findings gate completes every mandatory Python and Go case, including both source lifecycles, without selected skips or failing attempts.
+  - id: A2
+    text: Lint passes; the gate remains bounded and rejects absent or skipped required cases.
+tests:
+  - command: make test-findings-e2e
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A2 pass: the complete findings gate passes 47 mandatory process cases and Runtime contracts without selected skips, in1190.514s under its 25-minute aggregate ceiling. Per-harness four-minute deadlines and strict required-case validation remain; lint passes.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/go-v497-packages.jsonl
+    - logs/go-source-owners-final.jsonl
+    - logs/runtime-wire-api.log
+    - logs/findings-full-r3.log
+    - logs/audit-completion-programs-r2.log
+    - logs/lint-stack-final.log
+  optional_skips: Only declared heavy-I/O cases are skipped in Go/wire; complete Runtime declares140 platform/live/optional capability skips. None counts as passing coverage.
+  landing: Original source regressions are in main; accepted repairs and task closure are committed on codex/v497-acceptance for final integration.

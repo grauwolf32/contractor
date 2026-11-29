@@ -22,6 +22,7 @@ WITH target AS MATERIALIZED (
 ), changed AS (
     UPDATE audits AS audit
        SET state = $5,
+           report_progress = CASE WHEN $5 = 'finalizing' THEN audit.report_progress ELSE NULL END,
            paused_at = CASE WHEN $5 = 'paused' THEN clock_timestamp() ELSE NULL END,
            dispatch_state = CASE WHEN $5 = 'cancelling' THEN 'closed' ELSE dispatch_state END,
            stop_reason_code = $6,
@@ -62,6 +63,7 @@ var transitionClaimedSQL = `
 	), changed AS (
     UPDATE audits AS audit
        SET state = $6,
+           report_progress = CASE WHEN $6 = 'finalizing' THEN audit.report_progress ELSE NULL END,
            paused_at = CASE WHEN $6 = 'paused' THEN clock_timestamp() ELSE NULL END,
            dispatch_state = CASE
                WHEN $6 IN ('finalizing', 'cancelling', 'completed', 'cancelled', 'failed', 'deleting')

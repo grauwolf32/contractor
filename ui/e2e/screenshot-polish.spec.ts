@@ -125,7 +125,8 @@ for (const theme of ["light", "dark", "black"]) {
       expect(after!.width).toBe(geometry!.width);
       await expect(
         workspace.getByRole("link", {
-          name: "Preview outputs/template_manifest",
+          name: "outputs/template_manifest",
+          exact: true,
         }),
       ).toHaveAttribute("href", /\?revision=/);
       await expect(

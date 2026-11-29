@@ -15,8 +15,8 @@ type projectSourcePageResponse struct {
 }
 
 type projectSourceHistoryPageResponse struct {
-	findingintake.ProjectSourceHistoryPage
-	Page pageInfoResponse `json:"page"`
+	artifactPageResponse
+	ProjectRevision uint64 `json:"projectRevision"`
 }
 
 func (h *findingHandlers) getProjectFindingSource(w http.ResponseWriter, r *http.Request) error {
@@ -113,7 +113,10 @@ func (h *findingHandlers) listProjectFindingSourceHistory(w http.ResponseWriter,
 	if err != nil {
 		return err
 	}
-	result.Items = items
-	writeJSON(w, http.StatusOK, projectSourceHistoryPageResponse{ProjectSourceHistoryPage: result, Page: page})
+	// Protected history is read-only; upload availability needs no store lookup.
+	writeJSON(w, http.StatusOK, projectSourceHistoryPageResponse{
+		artifactPageResponse: artifactPageResponse{Items: ownerArtifactPage(artifacts.ScopedStore{}, items, false), Page: page},
+		ProjectRevision:      result.ProjectRevision,
+	})
 	return nil
 }

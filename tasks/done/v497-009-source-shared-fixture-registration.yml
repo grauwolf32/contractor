@@ -1,0 +1,51 @@
+schema_version: "1.0"
+id: V497-009
+title: Register the source proof in the existing shared fixture gate
+milestone: finding-source-validation-2026-11
+epic: findings
+kind: chore
+introduced_by: V497-005
+priority: P2
+status: completed
+implementation_commit: f4944c4065ea4661c0cd4dcba0d0ec3d446ce7e8
+depends_on: []
+languages: [python, json]
+goal: Run the Runtime-produced source proof and UI consumers through the existing cross-language fixture gate.
+context:
+  authority: User request 2026-11-29 authorizes integrated V497 acceptance and necessary compact repairs.
+  finding: >-
+    runtime/tests/test_source_analysis_toolset.py:test_source_check_capture_matches_shared_preview_proof
+    reads api/testdata/finding-source-evidence.json without the required
+    test_shared_ prefix, and api/testdata/readers.json has no reader declaration.
+    Actual execution raises SharedFixtureNamingError before the capture assertion.
+  siblings: Runtime test name and the findings runner's required-case name must change together; Python/UI consumers share the existing fixture without a new Go code-proof parser.
+scope:
+  in:
+    - Shared test naming, fixture readers declaration and existing required-case selection.
+  out:
+    - Production behavior, new fixture runners or relaxed fixture admission.
+acceptance_criteria:
+  - id: A1
+    text: The source-analysis and preparation suites pass with the new proof executed as a shared fixture case.
+  - id: A2
+    text: Existing wire/findings gates require the actual Python/UI readers and pass; lint remains strict.
+tests:
+  - command: cd runtime && uv run pytest tests/test_source_analysis_toolset.py tests/test_source_preparation_admission.py
+    covers: [A1]
+  - command: make test-wire-cross-language test-findings-e2e lint
+    covers: [A1, A2]
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A2 pass: 47 source/preparation Runtime cases, full wire fixture validation (443 fixtures; 494 Go/310 Python readers), complete findings gate and lint. One explicitly disabled disk-heavy wire case is a skip, not coverage.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/go-v497-packages.jsonl
+    - logs/go-source-owners-final.jsonl
+    - logs/runtime-wire-api.log
+    - logs/findings-full-r3.log
+    - logs/audit-completion-programs-r2.log
+    - logs/lint-stack-final.log
+  optional_skips: Only declared heavy-I/O cases are skipped in Go/wire; complete Runtime declares140 platform/live/optional capability skips. None counts as passing coverage.
+  landing: Original source regressions are in main; accepted repairs and task closure are committed on codex/v497-acceptance for final integration.

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 14 in progress, 43 pending, 13 deferred. 1776 finished: 1757 completed, 19 archived.
+66 open tasks: 11 in progress, 42 pending, 13 deferred. 1793 finished: 1774 completed, 19 archived.
 
 ## In progress
 
@@ -21,9 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V417-010](v417-010-context-compaction-live-evaluation.yml) | evals | chore | P2 | Measure compaction and reasoning choices with repeated frozen live experiments |
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
-| [V497-002](v497-002-finding-http-retest.yml) | findings | feature | P1 | Retest an accepted HTTP validation after an application fix |
-| [V497-003](v497-003-finding-check-ui.yml) | ui | feature | P1 | Launch validation and retest from the Finding and show independent check history |
-| [V497-005](v497-005-finding-source-validation.yml) | findings | feature | P2 | Validate a target Finding in exact sources and retest a supported source check |
 | [V503-002](v503-002-source-evidence-fixture-readers.yml) | quality | chore | P1 | Declare the shared source-evidence fixture readers |
 
 ## Pending
@@ -63,7 +60,6 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V497-004](v497-004-finding-check-release.yml) | chore | P1 | V497-002, V497-003 | Accept the source-to-target validation and post-fix retest release |
 | [V503-003](v503-003-source-judgment-fork-identity.yml) | defect | P1 | — | Accept selected-source evidence across ordinary Artifact forks |
 
 ### Workflow catalog and document workflows (`workflows`)
@@ -175,14 +171,14 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
-| Findings tools and collections (`findings`) | 4 | 27 | 19 | 15 | 35 |
+| Findings tools and collections (`findings`) | 1 | 27 | 22 | 18 | 41 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 79 |
-| Audits (`audits`) | 10 | 78 | 106 | 46 | 184 |
-| Evaluations (`evals`) | 4 | 24 | 50 | 25 | 57 |
+| Audits (`audits`) | 10 | 78 | 107 | 46 | 186 |
+| Evaluations (`evals`) | 4 | 24 | 50 | 26 | 57 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 2 | 58 | 83 | 41 | 82 |
+| Web UI (`ui`) | 1 | 58 | 84 | 44 | 85 |
 | Operations, authentication, CLI and deployment (`operations`) | 1 | 23 | 55 | 16 | 35 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 21 |
-| Quality, CI and process (`quality`) | 12 | 1 | 38 | 159 | 32 |
+| Quality, CI and process (`quality`) | 12 | 1 | 38 | 160 | 32 |

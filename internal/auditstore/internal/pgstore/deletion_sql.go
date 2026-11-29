@@ -51,6 +51,7 @@ func deletionRequestCTEs(source auditDeletionSource) string {
                WHEN candidate.state IN ('draft', 'completed', 'cancelled', 'failed') THEN 'deleting'
                ELSE 'cancelling'
            END,
+           report_progress = NULL,
            dispatch_state = 'closed',
            deletion_requested_at = COALESCE(candidate.deletion_requested_at, clock_timestamp()),
            ` + stopReason + `,

@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V497-011
+title: Register the existing Materials browser scenarios in the release gate
+milestone: finding-validation-retest-2026-11
+epic: ui
+kind: chore
+priority: P2
+status: completed
+implementation_commit: b28e4c81c2905333f6574787900091f9ce2a4c2d
+depends_on: []
+languages: [javascript]
+goal: Run the existing complete mocked browser inventory instead of failing before any V497 browser scenario executes.
+context:
+  authority: User request 2026-11-29 authorizes merged V497 acceptance and necessary compact gate repairs.
+  finding: >-
+    ui/server/mocked-browser-gate.mjs omits e2e/materials-workspace.spec.ts.
+    make ui-browser-mocked fails the strict inventory check before starting tests.
+    After registration, all six screenshot-polish theme/width cases reach an
+    obsolete Preview outputs/template_manifest accessible name. The current
+    Materials row is outputs/template_manifest with the same exact revision.
+  origin: >-
+    The spec was introduced by 13fd0f8bc71f3c04843e47058a95cac6bfbe9995,
+    which names no task; the same absence is recorded by V498-011.
+    No known task can be named by introduced_by.
+  siblings: All other existing specs are already classified as mocked or real-process scenarios. Keep the inventory and nonzero/pass-only validation strict.
+scope:
+  in: [Register the existing self-contained mocked Materials spec, align its sibling screenshot selector with the current exact material link, and execute the full gate.]
+  out: [New UI behavior, additional runners, relaxed assertions or test selection.]
+acceptance_criteria:
+  - id: A1
+    text: The full mocked browser gate executes every listed file, including Materials and Finding scenarios, without skips or failing attempts.
+  - id: A2
+    text: Existing browser gate helper tests and lint pass without weakening inventory validation.
+tests:
+  - command: make ui-browser-mocked
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm test:server
+    covers: [A2]
+  - command: make lint
+    covers: [A2]
+verification:
+  result: All acceptance criteria pass. The full mocked browser inventory executes 296 cases across 38 specs without skips, unexpected results or retries; exact material revision assertions remain intact.
+  commands:
+    - command: make ui-browser-mocked
+      result: Passed; logs/browser-mocked-r3.log.
+    - command: cd ui && corepack pnpm test:server
+      result: Passed as the identical subcommand of make ui-verify; logs/ui-verify-r2.log.
+    - command: make lint
+      result: Passed; logs/lint-final.log.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x

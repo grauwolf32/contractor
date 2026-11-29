@@ -9,11 +9,12 @@ import (
 	"strings"
 )
 
-// The same disposable HTTP server owns a controlled deployment, independent of
+// A separate disposable HTTP server owns a controlled deployment, independent of
 // the scripted model. Both checks must observe actual control/probe responses.
-func (g *modelGateway) findingTarget(w http.ResponseWriter, r *http.Request) bool {
+func (g *modelGateway) findingTarget(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet || (r.URL.Path != "/finding-target/control" && r.URL.Path != "/finding-target/probe") {
-		return false
+		http.NotFound(w, r)
+		return
 	}
 	g.mu.Lock()
 	fixed := g.findingTargetFixed
@@ -24,7 +25,6 @@ func (g *modelGateway) findingTarget(w http.ResponseWriter, r *http.Request) boo
 		value = map[string]any{"private_key_exposed": !fixed}
 	}
 	_ = json.NewEncoder(w).Encode(value)
-	return true
 }
 
 const findingSourceCode = "PRIVATE_KEY = 'fixture-only-key'\ndef probe(): return PRIVATE_KEY\n"
@@ -87,20 +87,25 @@ func findingCheckStage(target string, retest, source bool) gatewayStage {
 		toolGatewayStep("http_request", fixedArguments(map[string]any{"url": target + "/finding-target/control", "follow_redirects": false})),
 		toolGatewayStep("http_request", fixedArguments(map[string]any{"url": target + "/finding-target/probe", "follow_redirects": false})),
 		toolGatewayStep("evidence", func(request map[string]any) (map[string]any, error) {
-			captures := map[string]bool{}
+			captures := map[json.Number]bool{}
 			control, probe := false, false
 			walkJSON(request, func(object map[string]any) {
-				id, ok := object["request_id"].(string)
+				id, ok := object["request_id"].(json.Number)
 				text, textOK := object["body_preview"].(string)
 				if !ok || !textOK || fmt.Sprint(object["status"]) != "200" {
 					return
 				}
 				captures[id] = true
-				control = control || strings.Contains(text, `"fixture":"up"`)
-				probe = probe || strings.Contains(text, fmt.Sprintf(`"private_key_exposed":%t`, !retest))
+				var body map[string]any
+				if json.Unmarshal([]byte(text), &body) != nil {
+					return
+				}
+				control = control || body["fixture"] == "up"
+				exposed, ok := body["private_key_exposed"].(bool)
+				probe = probe || ok && exposed == !retest
 			})
 			if len(captures) != 2 || !control || !probe {
-				return nil, fmt.Errorf("missing actual control/probe for %s", deployment)
+				return nil, fmt.Errorf("missing actual control/probe for %s: captures=%d control=%t probe=%t", deployment, len(captures), control, probe)
 			}
 			sources := []any{}
 			for id := range captures {

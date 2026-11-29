@@ -117,10 +117,24 @@ export async function exerciseFindingChecks(
       .click();
     const row = history.locator(".issues-check-record").filter({
       has: page.locator(
-        `a[href="${artifactDetailPath({ kind: "project", id: projectId }, ref)}"]`,
+        `:scope > a[href="${artifactDetailPath({ kind: "project", id: projectId }, ref)}"]`,
       ),
     });
-    await row.locator(":scope > summary").click();
+    try {
+      if ((await row.getAttribute("open")) === null)
+        await row.locator(":scope > summary").click();
+    } catch (error) {
+      const records = await history
+        .locator(".issues-check-record a")
+        .evaluateAll((links) =>
+          links.slice(0, 64).map((link) => link.getAttribute("href")),
+        );
+      const alerts = await history.getByRole("alert").allTextContents();
+      throw new Error(
+        `Exact history row unavailable: ${JSON.stringify({ ref, records, alerts })}`,
+        { cause: error },
+      );
+    }
     await expect(
       row.getByRole("heading", {
         name: "Accepted check conclusion",
@@ -263,11 +277,11 @@ export async function exerciseFindingChecks(
     .getByText("Read evidence and captures", { exact: true })
     .first()
     .click();
-  await expect(sourceResult.locator(".issues-evidence-file")).toHaveCount(2);
-  for (const button of await sourceResult
-    .getByRole("button", { name: "Preview", exact: true })
-    .all())
-    await button.click();
+  // The shared publication retains the ZIP, captured code proof and EvidenceRecord.
+  const sourceFiles = sourceResult.locator(".issues-evidence-file");
+  await expect(sourceFiles).toHaveCount(3);
+  for (const file of await sourceFiles.all())
+    await file.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(
     sourceResult.getByRole("region", { name: "Code evidence", exact: true }),
   ).toContainText("fixture-only-key");

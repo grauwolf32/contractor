@@ -17,6 +17,8 @@ import (
 
 	pb "github.com/grauwolf32/contractor/api/v1alpha1/runtimepb"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
+	"github.com/grauwolf32/contractor/internal/findingintake"
 )
 
 func TestFindingHTTPRetestAfterFixAcrossProcesses(t *testing.T) {
@@ -218,23 +220,28 @@ func findingRetestStage(target, mode string, retest bool) domainGatewayStage {
 
 func findingRetestResult(t *testing.T, h *findingsHarness, project, receipt, run, verdict string) contracts.ArtifactRef {
 	t.Helper()
+	ref, link := findingCheckRecord(t, h, project, receipt, run, "judgment")
+	result, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, link.Link.Artifact.Ref.Namespace, link.Link.Artifact.Ref.Name, url.QueryEscape(*link.Link.Artifact.Ref.Revision)))
+	var document auditcontract.ResultDocument
+	if json.Unmarshal(result, &document) != nil || len(document.Items) != 1 || document.Items[0].Verdict == nil || *document.Items[0].Verdict != verdict {
+		t.Fatalf("incorrect comparison result: %s", result)
+	}
+	return ref
+}
+
+func findingCheckRecord(t *testing.T, h *findingsHarness, project, receipt, run, kind string) (contracts.ArtifactRef, findingintake.CheckResultLink) {
+	t.Helper()
 	history, _ := basicAuditRequest(t, h, http.MethodGet, fmt.Sprintf("/v1/projects/%s/finding-sources/%s/history?limit=64", project, receipt), nil, "", 0, http.StatusOK)
 	for _, raw := range history["items"].([]any) {
 		meta := raw.(map[string]any)["artifact"].(map[string]any)
 		data, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, meta["namespace"], meta["name"], url.QueryEscape(meta["revision"].(string))))
-		var fact map[string]any
-		if json.Unmarshal(data, &fact) != nil || fact["kind"] != "judgment" || fact["runId"] != run {
+		var link findingintake.CheckResultLink
+		if json.Unmarshal(data, &link) != nil || link.Kind != kind || link.RunID != run {
 			continue
 		}
-		artifact := fact["link"].(map[string]any)["artifact"].(map[string]any)["ref"].(map[string]any)
-		result, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, artifact["namespace"], artifact["name"], url.QueryEscape(artifact["revision"].(string))))
-		var document map[string]any
-		if json.Unmarshal(result, &document) != nil || document["items"].([]any)[0].(map[string]any)["verdict"] != verdict {
-			t.Fatalf("incorrect comparison result: %s", result)
-		}
 		revision := meta["revision"].(string)
-		return contracts.ArtifactRef{Namespace: meta["namespace"].(string), Name: meta["name"].(string), Revision: &revision}
+		return contracts.ArtifactRef{Namespace: meta["namespace"].(string), Name: meta["name"].(string), Revision: &revision}, link
 	}
-	t.Fatalf("no accepted %s result for %s", verdict, run)
-	return contracts.ArtifactRef{}
+	t.Fatalf("no accepted %s record for %s", kind, run)
+	return contracts.ArtifactRef{}, findingintake.CheckResultLink{}
 }

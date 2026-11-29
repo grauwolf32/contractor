@@ -1,0 +1,62 @@
+schema_version: "1.0"
+id: V497-019
+title: Keep report checkpoints within the shared persistence invariants
+milestone: server-runtime-review-2026-10
+epic: audits
+kind: defect
+introduced_by: V498-009
+priority: P1
+status: completed
+implementation_commit: 04316f26584568afc2ebba8a3bef7e4676d9ec35
+depends_on: []
+languages: [go, sql, markdown]
+goal: Preserve resumable Audit reports and atomic cursor cleanup using the existing lifecycle writers and persistence guards.
+context:
+  authority: User request 2026-11-29 authorizes integrated V497 acceptance and compact necessary prerequisite repairs.
+  finding: >-
+    Full release verification rejects migration000004's BEFORE UPDATE assignment
+    to NEW.report_progress under PER-R22, its unregistered stored-size CHECK,
+    report.go:19's copied page ceiling and an HTTP migration fixture that applies
+    unrelated later migrations while expecting only version3 and unchanged triggers.
+  specification:
+    - docs/spec/platform/persistence.md#PER-R22
+    - docs/spec/platform/persistence.md#PER-R44
+    - docs/spec/audits/review-and-reports.md#REV-R196
+    - docs/spec/audits/review-and-reports.md#REV-R197
+  decision: >-
+    Remove the cursor-mutating trigger through the next migration and clear the
+    cursor in existing owner/controller/deletion SQL in the same transaction.
+    Reuse the common page ceiling and register the internal cursor CHECK. Keep
+    the historical HTTP transformation test scoped to its own migration.
+    No new lifecycle owner, table, receipt or weakened trigger exception.
+  siblings: Owner pause/cancel, controller fail/complete, owner/Project deletion and resume/start invariants; real report races already cover shared lifecycle paths. Unchanged paused/draft rows cannot retain a cursor under the existing CHECK.
+scope:
+  in: [Existing lifecycle SQL, trigger removal, stored-size disposition, shared page constant, exact HTTP migration fixture and generated ERD.]
+  out: [Report semantics, public API changes, new report storage, changed published migrations or generalized trigger exceptions.]
+acceptance_criteria:
+  - id: A1
+    text: Existing PostgreSQL column-scope, trigger inventory, stored-size and HTTP migration regressions pass without weakening their guards.
+  - id: A2
+    text: Real report tests retain checkpoint recovery and clear progress on owner/controller/deletion exits, including both transaction race orders and rollback.
+  - id: A3
+    text: Full affected Go packages, the shared page guard, ERD validation and lint pass; report page/byte bounds and immutable publication remain unchanged.
+tests:
+  - command: make require-database
+    covers: [A1, A2, A3]
+  - command: go test -race -tags=integration -count=1 ./internal/persistence/... ./internal/auditstore/... ./internal/auditcontroller/... ./internal/auditservice/... ./internal/helpers/pagelimit/...
+    covers: [A1, A2, A3]
+  - command: make docs-erd lint
+    covers: [A1, A2, A3]
+
+verification:
+  date: "2026-11-29"
+  result: >-
+    All repaired persistence/page guards pass. Removing the trigger alone fails both real cancel/delete cases with CHECK23514; existing lifecycle SQL then passes both and the full report race/recovery suite. Full affected PostgreSQL/race packages pass934 test events with4declared optional heavy-I/O skips. ERD and dependency pages are regenerated; lint and Eval fixtures pass. Migration5 removes only the mutating trigger/function; cursor/report behavior remains unchanged.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/final-prerequisite-packages.jsonl
+    - logs/final-prerequisite-lint-r2.log
+    - logs/report-owner-before-fix.log
+    - logs/report-owner-after-fix.log
+    - logs/report-erd.log
+    - logs/report-dependencies.log

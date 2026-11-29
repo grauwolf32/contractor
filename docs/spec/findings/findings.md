@@ -2437,6 +2437,9 @@ actual protection/root cause. Existing code-source capture retains the exact
 archive and inspected file/range/text; common evidence/results retain conditions
 and limitations. Supported/refuted source conclusions must select admitted
 evidence containing the current exact archive, not only historical grounds.
+Fork bindings have independent revision IDs. Admission identifies the frozen
+`inputs/source` through the common evidence publication receipt; it never
+equates a fork binding's revision with the original Project selection.
 Missing paths, unsupported interpretation or unestablished mapping produce
 scoped uncertainty or a technical error. Server does not parse provider-specific
 code proof. A source conclusion never invalidates historical HTTP evidence,

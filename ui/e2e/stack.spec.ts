@@ -631,6 +631,7 @@ test("operates the real single-VM stack without crossing secret boundaries", asy
   await expect(page.getByText(/Operations events: reconnecting/)).toBeVisible({
     timeout: 15_000,
   });
+  await invokeControl(request, controlURL, controlToken, "resume-events");
   await expect
     .poll(() => evidence.websocketURLs.length, { timeout: 20_000 })
     .toBeGreaterThan(socketsBeforeReconnect);

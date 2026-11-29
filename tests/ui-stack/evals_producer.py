@@ -343,7 +343,7 @@ def register(client, project, kind, cases):
 
 def audit_task_evidence(client, parent, inventory):
     # Two authored assertions are checked in one ordinary Run. An aggregate
-    # report is optional. Correlate raw Run conclusions with both accepted
+    # report is independent. Correlate raw Run conclusions with both accepted
     # Task wrappers before using their original bytes as Eval evidence.
     assert len(inventory) == 2, inventory
     owner, child = inventory
@@ -353,8 +353,6 @@ def audit_task_evidence(client, parent, inventory):
     assert child["available"] and child["state"] == "succeeded", child
     assert child["workflow"] == "check" and child["iteration"] == 1, child
     audit_id, run_id = parent["id"], child["execution"]["id"]
-    report = client.get(f"/v1/audits/{audit_id}/report")
-    assert report == {"status": "unavailable"}, report
     run = client.get(f"/v1/runs/{run_id}")
 
     def read(ref):

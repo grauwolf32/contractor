@@ -516,8 +516,15 @@ func startProjectRuntime(
 	)
 }
 
-func createProjectResource(t *testing.T, client *http.Client, baseURL string) projectResourceResponse {
+func createProjectResource(t *testing.T, client *http.Client, baseURL string, selectedKey ...string) projectResourceResponse {
 	t.Helper()
+	key := "project-workspace-e2e"
+	if len(selectedKey) > 1 {
+		t.Fatal("Project fixture accepts at most one explicit creation key")
+	}
+	if len(selectedKey) == 1 {
+		key = selectedKey[0]
+	}
 	body := []byte(`{"kind":"project","name":"Widget service","description":"OpenAPI and LikeC4 workspace"}`)
 	request, err := http.NewRequest(http.MethodPost, baseURL+"/v1/projects", bytes.NewReader(body))
 	if err != nil {
@@ -525,7 +532,7 @@ func createProjectResource(t *testing.T, client *http.Client, baseURL string) pr
 	}
 	request.Header.Set("Authorization", "Bearer "+publicToken)
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("Idempotency-Key", "project-workspace-e2e")
+	request.Header.Set("Idempotency-Key", key)
 	response := do(t, client, request, http.StatusCreated)
 	defer response.Body.Close()
 	var project projectResourceResponse

@@ -5,7 +5,8 @@ milestone: finding-validation-retest-2026-11
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: da92c6c2b896387444aac23700166ce39da14a73
 depends_on: [V497-002]
 languages: [typescript, css, markdown, go]
 goal: >-
@@ -31,6 +32,8 @@ context:
     before acceptance tests, and explicitly keeps test execution deferred.
     Later user instruction on the same date requires maximally compact changes,
     existing mechanisms or small generalizations, and only necessary new code.
+    User request2026-11-29 authorizes merged regression tests and closure
+    after successful acceptance, superseding earlier test deferral.
   reassessment:
     baseline: d4b8c5112fef383a47ce3aae9abc1094e346c2e5
     verdict: Still needed; Finding actions do not yet exist, but history and evidence UI already do.
@@ -178,17 +181,11 @@ test_prerequisites:
   - The complete user journey uses the real Server/Runtime/PostgreSQL/controlled-target stack; focused UI error/large-page cases may use contract-faithful fixtures.
   - Use one disposable database for the real-stack lane, remove owned processes/database after use, save logs and consume final summaries only. Report optional heavy-I/O/platform skips separately.
 
-progress:
-  branch: codex/v497-finding-ui
-  implementation: Written; acceptance remains unverified at the user's request.
-  implementation_commit_candidate: da92c6c2b896387444aac23700166ce39da14a73
-  completed_code:
-    - Existing Finding source/history views launch ordinary Project Runs for validation and exact acknowledged-result retest; no backend endpoint, entity or Audit/Task adapter was added.
-    - Existing Run query/status and idempotency keyring own reconciliation, polling/backoff and cancellation truth; explicit refresh handles stale revisions.
-    - Shared-schema result decoding is reused by Audit and Finding; exact Project reads, EvidenceFile and ArtifactPreviewPanel render retained results and HTTP captures on demand.
-    - Existing bounded source/history pages remain reachable, including empty pages; stale traversal hides old rows and requires restart. Comparison reads one exact parent, without recursive ancestry.
-    - AbortSignal support is extended through existing status/source/preview transport; unrelated Run viewers retain their prior polling mode.
-    - Added component recovery/baseline cases, existing mocked browser launch/dialog coverage at 390/1440 pixels in all three themes, and the mandatory UI-stack source-to-validation-to-retest journey through real Server/Runtime/PostgreSQL and controlled HTTP responses, including baseline Run purge.
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A4 pass: the real browser journey validates/retests HTTP and sources, previews exact evidence, compares the selected baseline, purges validations and preserves assessment. Full UI2656passes+1declaredexpectedfailure, mocked browser296cases/38specs and full UI-stack34Go test events across13roots pass; findings and lint pass.
   boundary_decision: >-
     History metadata has no semantic kind or direct launch reference. Full bodies
     stay behind individual disclosures; the saved launch record exposes original
@@ -197,18 +194,12 @@ progress:
     deployment/role mapping. Do not hash private Artifact names in the UI or scan
     lifetime bodies to join records. Reopen inline launch presentation if the
     ordinary history contract later supplies a direct launch reference.
-  static_checks:
-    - pnpm run typecheck passed (application and browser scenario compilation).
-    - ESLint passed on all changed TypeScript/TSX files.
-    - pnpm run build passed; Vite reported its greater-than-500-kB chunk warning.
-    - Changed UI files formatted with Prettier; Go fixtures formatted with gofmt; git diff --check passed.
-  verification: >-
-    No unit, browser, process, database or acceptance tests were executed. The
-    commands listed in tests remain outstanding under the explicit no-tests
-    instruction. Scenario additions are not evidence that those scenarios pass.
-    Keep this task in_progress until their acceptance succeeds.
-  landing: >-
-    Integrated into main at the explicit user request 2026-11-28 through a
-    no-fast-forward merge of codex/v497-finding-ui
-    (aecbf5b5f4a1f15ef04af3390cb3703cf1ef8809). Tests remain deferred;
-    this integration does not complete the task or deploy the change.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/ui-stack-r9.log
+    - logs/disclosure-ui-final-r2.log
+    - logs/disclosure-lint-final.log
+    - logs/findings-full-r3.log
+    - logs/public-history-final.jsonl
+    - logs/history-public-api-final.log
+  landing: Original feature code is merged; verified repairs and task closure are committed on codex/v497-acceptance for final integration.

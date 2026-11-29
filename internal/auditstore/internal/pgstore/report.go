@@ -10,13 +10,14 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
 )
 
 const (
-	reportPageEntries  = 200
+	reportPageEntries  = pagelimit.MaxRows
 	reportPageBytes    = 8 << 20
 	reportMachineBytes = auditstore.MaxReportMachineBytes
 	reportFindings     = 100000

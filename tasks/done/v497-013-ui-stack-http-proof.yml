@@ -1,0 +1,54 @@
+schema_version: "1.0"
+id: V497-013
+title: Give the UI check fixture its own controlled HTTP target
+milestone: finding-validation-retest-2026-11
+epic: ui
+kind: chore
+introduced_by: V497-003
+priority: P1
+status: completed
+implementation_commit: 8680a17991baa9c181bb1b57f0558a628946d3fd
+depends_on: []
+languages: [go]
+goal: Check actual control/probe values through the existing browser stack without depending on JSON whitespace in model-facing previews.
+context:
+  authority: User request 2026-11-29 authorizes merged V497 acceptance and compact repairs of its real-component gates.
+  finding: >-
+    tests/ui-stack/finding_checks_test.go:99 uses compact-JSON substring
+    comparisons for HTTP body_preview. TestBrowserOperationsStack reaches
+    finding-check-before fix step 4 with zero captures. Actual root cause:
+    the target shares the Gateway server port, which TargetPolicy correctly
+    protects as a Runtime service destination. Comparing decoded JSON alone
+    did not repair the failure. Use a separate httptest server and the same
+    fixture handler/state; close both through their existing resource owner.
+    A second defect casts integer HTTP request_id to string, discarding every
+    successful capture. Preserve JSON numbers in the existing walkJSON reader
+    and require numeric request IDs when selecting evidence.
+  siblings: Source reading remains byte-exact. HTTP fixtures still require two distinct admitted request IDs, HTTP 200, the actual control value and the expected vulnerable/fixed probe value.
+scope:
+  in: [Give the existing controlled target a distinct server/port, retaining decoded JSON value checks and bounded failure diagnostics.]
+  out: [Production HTTP behavior, model changes, synthetic proof, timeout increases or relaxed outcome checks.]
+acceptance_criteria:
+  - id: A1
+    text: The real browser journey validates and retests HTTP and sources with actual evidence and unchanged assessment.
+  - id: A2
+    text: Full UI-stack and lint pass; missing, non-200 or incorrect control/probe values still fail before judgment.
+tests:
+  - command: make test-ui-stack
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A2 pass: the target has a distinct protected-service-safe origin, numeric HTTP IDs retain their exact JSON type, and actual200control/probe values are required before judgment. Full real stack passes HTTP/source lifecycles and evidence, all13roots/34events without skips; lint passes.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/ui-stack-r9.log
+    - logs/disclosure-ui-final-r2.log
+    - logs/disclosure-lint-final.log
+    - logs/findings-full-r3.log
+    - logs/public-history-final.jsonl
+    - logs/history-public-api-final.log
+  landing: Original feature code is merged; verified repairs and task closure are committed on codex/v497-acceptance for final integration.

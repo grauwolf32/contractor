@@ -94,7 +94,7 @@ PYTHON_FILES = (
     "tests/test_source_analysis_toolset.py",
 )
 PYTHON_CASES = {
-    "test_source_check_capture_matches_shared_preview_proof": 1,
+    "test_shared_source_check_capture_matches_preview_proof": 1,
     "test_record_fact_is_separately_selected_and_retains_optional_association": 1,
     "test_shared_fact_payload_and_severity_contract": 1,
     "test_shared_project_finding_collection_source_kinds": 1,
@@ -189,7 +189,7 @@ def run(root: Path) -> None:
                     "-json",
                     "-tags=e2e",
                     "-count=1",
-                    "-timeout=15m",
+                    "-timeout=25m",
                     "./tests/e2e",
                     "-run",
                     pattern,

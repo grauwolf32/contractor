@@ -3,6 +3,7 @@
 package e2e
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -91,7 +92,10 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 	missing := upload("missing-path", "application/zip", auditProgramZip(t, map[string][]byte{"other.py": []byte("pass\n")}))
 	malformed := upload("malformed", "application/zip", []byte("invalid ZIP"))
 	wrongMedia := upload("text", "text/plain", []byte(findingsSource))
-	foreignProject := createProjectResource(t, h.client, h.baseURL)
+	foreignProject := createProjectResource(t, h.client, h.baseURL, "foreign-source-project")
+	if foreignProject.ProjectID == project.ProjectID {
+		t.Fatal("foreign source fixture replayed the primary Project")
+	}
 	foreignRef := uploadProjectScopeArtifact(t, h.client, h.baseURL, foreignProject.ProjectID, "sources", "foreign", "application/zip", auditProgramZip(t, map[string][]byte{"app.py": []byte(findingsSource)}))
 	foreign := contracts.ArtifactRef{Namespace: foreignRef.Namespace, Name: foreignRef.Name, Revision: foreignRef.Revision}
 	body, _ := json.Marshal(map[string]any{"workflow": "source-findings-review@1", "artifacts": map[string]contracts.ArtifactRef{"source": original}})
@@ -129,15 +133,20 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 			{"stale-finding", func(v *contracts.FindingCheck) { v.Revision++ }, 409},
 			{"foreign-baseline", func(v *contracts.FindingCheck) { v.Baseline = &fixed }, 404},
 		} {
-			selection := check.Clone()
-			test.edit(&selection)
-			launch(t, selection, selection.Baseline != nil, test.name, test.status)
+			t.Run(test.name, func(t *testing.T) {
+				selection := check.Clone()
+				test.edit(&selection)
+				launch(t, selection, selection.Baseline != nil, test.name, test.status)
+			})
 		}
 		basicAuditRequest(t, h, http.MethodPost, route, map[string]any{"workflow": "finding-source-validation@1", "findingCheck": check, "parameters": map[string]string{"target": "http://other.invalid"}}, "source-target-override", 0, http.StatusBadRequest)
 	})
 	var httpRun, httpBaseline, baselineRun string
 	if discovery {
 		check.Baseline = &receipt.ProjectProposal.Ref
+		changed := check.Clone()
+		changed.Assertion += " changed"
+		launch(t, changed, true, "changed-discovery-assertion", http.StatusBadRequest)
 	} else {
 		project = updateProjectTarget(t, h.client, h.baseURL, project.ProjectID, project.Revision, map[string]any{"url": target}, http.StatusOK)
 		httpCheck := check.Clone()
@@ -207,8 +216,9 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 				if replay != run {
 					t.Fatal("replay re-executed the source check")
 				}
-				selection.Source = &fixed
-				launch(t, selection, true, "source-"+outcome, http.StatusConflict)
+				conflict := selection.Clone()
+				conflict.Source = &fixed
+				launch(t, conflict, true, "source-"+outcome, http.StatusConflict)
 			}
 			deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, run)
 			if outcome == "refuted" || outcome == "supported" || outcome == "inconclusive" {
@@ -307,12 +317,21 @@ func assertFindingSourceProof(t *testing.T, h *findingsHarness, project string, 
 	if len(result.Items) != 1 || result.Items[0].Origin.Finding == nil || result.Items[0].Origin.Finding.Source == nil || !result.Items[0].Origin.Finding.Source.SameExact(source) {
 		t.Fatalf("wrong current source association: %+v", result)
 	}
+	original, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, source.Namespace, source.Name, url.QueryEscape(*source.Revision)))
+	digest := auditdomain.DigestBytes(original)
 	archive, proof := false, false
-	for _, material := range result.Items[0].Evidence {
+	{
+		_, evidence := findingCheckRecord(t, h, project, result.Items[0].Origin.Finding.ReceiptID, result.Items[0].Origin.RunID, "evidence")
 		var record auditcontract.EvidenceRecord
-		read(material.Ref, &record)
+		read(evidence.Link.Artifact.Ref, &record)
+		if record.Validate() != nil {
+			t.Fatal("invalid retained source evidence")
+		}
 		for _, retained := range record.Sources {
-			archive = archive || retained.MediaType == "application/zip" && *retained.Ref.Revision == *source.Revision
+			if retained.MediaType == "application/zip" && retained.Digest == digest {
+				data, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, retained.Ref.Namespace, retained.Ref.Name, url.QueryEscape(*retained.Ref.Revision)))
+				archive = archive || bytes.Equal(original, data)
+			}
 			if retained.MediaType == "application/json" {
 				var document struct {
 					Schema string `json:"schema"`
@@ -325,7 +344,12 @@ func assertFindingSourceProof(t *testing.T, h *findingsHarness, project string, 
 					} `json:"source"`
 				}
 				read(retained.Ref, &document)
-				proof = proof || document.Schema == "contractor.code-evidence.v1" && document.Source.File == "app.py" && document.Source.StartLine == 4 && document.Source.EndLine == 6 && *document.Source.Artifact.Revision == *source.Revision && document.Text == strings.Join(strings.Split(code, "\n")[3:6], "\n")+"\n"
+				selected, err := auditcontract.EvidenceSnapshotRef(document.Source.Artifact)
+				linked := false
+				for i, saved := range record.Sources {
+					linked = linked || saved.MediaType == "application/zip" && saved.Digest == digest && record.SelectedSources[i].Ref.Namespace == selected.Namespace && record.SelectedSources[i].Ref.Name == selected.Name
+				}
+				proof = proof || err == nil && linked && document.Schema == "contractor.code-evidence.v1" && document.Source.File == "app.py" && document.Source.StartLine == 4 && document.Source.EndLine == 6 && document.Text == strings.Join(strings.Split(code, "\n")[3:6], "\n")+"\n"
 			}
 		}
 	}

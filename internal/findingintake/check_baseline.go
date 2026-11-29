@@ -72,7 +72,8 @@ func selectCheckBaseline(ctx context.Context, repository *artifactpostgres.Repos
 		return nil, ErrInvalid
 	}
 	if check.Source != nil {
-		if prior.Source == nil || prior.Source.Validate() != nil || prior.Source.Ref.Revision == nil || *prior.Source.Ref.Revision != *prior.Finding.Source.Revision {
+		// The protected launch retained this exact copy; forks have their own binding revisions.
+		if prior.Source == nil || prior.Source.Validate() != nil || prior.Source.MediaType != "application/zip" {
 			return nil, ErrInvalid
 		}
 		inputs["baseline-source"] = *prior.Source

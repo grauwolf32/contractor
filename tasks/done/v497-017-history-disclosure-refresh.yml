@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V497-017
+title: Preserve an opened exact check record across history refresh
+milestone: finding-validation-retest-2026-11
+epic: ui
+kind: defect
+introduced_by: V497-003
+priority: P1
+status: completed
+implementation_commit: bbab801d02fbd5641b7cdc552fca996950c9ab2f
+depends_on: []
+languages: [typescript]
+goal: Keep the selected exact check result open when terminal Run observation refreshes its history.
+context:
+  authority: User request 2026-11-29 authorizes V497 acceptance and compact repairs in existing components.
+  finding: >-
+    FindingCheckHistoryRecord owns local open state while SourceHistory resets
+    its query after terminal observation or explicit refresh. Rows unmount and
+    lose that state. The real journey opens the accepted HTTP retest row, then
+    loses its conclusion during refresh and times out at finding-checks.ts:142.
+  specification:
+    - docs/spec/ui/ui.md#UI-R250
+    - docs/spec/findings/findings.md#FND-R213
+  decision: Keep transient disclosure state in the existing SourceHistory owner, keyed by the same exact row identity as rendering. Retain the existing first-page reset, strict stale-page handling, query cache and polling owners.
+  cardinality: State contains only user-opened exact records in the current source view, follows its already loaded manual history, and is released on source/navigation unmount. No background traversal or additional reads.
+scope:
+  in: [Existing history disclosure state and HTTP/source refresh regression in the existing Finding component matrix and real stack.]
+  out: [New caches, pollers, history APIs, automatic page traversal or changed verdict/assessment semantics.]
+acceptance_criteria:
+  - id: A1
+    text: Both HTTP and source exact results stay open after a history reset and reloading their page, including an initial empty continuation page.
+  - id: A2
+    text: Full UI, mocked browser, real UI-stack and lint pass; terminal refresh still resets to the bounded first page and stale traversals remain explicit.
+tests:
+  - command: make ui-verify ui-browser-mocked test-ui-stack lint
+    covers: [A1, A2]
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A2 pass: both HTTP/source matrix rows fail before repair after history reset+empty-page continuation, then the whole Finding component file passes all8cases. Full UI/mock and real stack pass with UI0.11.54. Exact-row disclosure survives reset and idempotent reopening, with existing bounded pagination/poll/query owners; lint passes.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/ui-stack-r9.log
+    - logs/disclosure-ui-final-r2.log
+    - logs/disclosure-lint-final.log
+    - logs/findings-full-r3.log
+    - logs/public-history-final.jsonl
+    - logs/history-public-api-final.log
+  landing: Original feature code is merged; verified repairs and task closure are committed on codex/v497-acceptance for final integration.

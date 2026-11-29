@@ -216,7 +216,6 @@ def check(producer, root):
     class API:
         def __init__(self):
             self.reads = []
-            self.report = {"status": "unavailable"}
             self.paths = paths.copy()
             self.entries = copy.deepcopy(entries)
             self.tasks = copy.deepcopy(tasks)
@@ -234,7 +233,6 @@ def check(producer, root):
                 return self.tasks[path.rsplit("/", 1)[1]]
             return {
                 "/v1/audits/audit-1": {"projectId": "eval-project"},
-                "/v1/audits/audit-1/report": self.report,
                 "/v1/runs/run-1": self.run,
             }[path]
 
@@ -262,6 +260,7 @@ def check(producer, root):
     }
     assert result["usage"] == row["usage"]
     assert len(api.reads) <= 20 and set(paths) <= set(api.reads)
+    assert not any(path.endswith("/report") for path in api.reads)
 
     class Response:
         def __init__(self):
@@ -325,8 +324,6 @@ def check(producer, root):
         "foreign-context",
         "foreign-inventory",
         "extra-inventory",
-        "pending-report",
-        "unexpected-ready",
         "raw-result-wrapper",
         "forged-raw-origin",
         "missing-wrapper-item",
@@ -366,10 +363,6 @@ def check(producer, root):
             broken_inventory[1]["parent"]["id"] = "foreign-audit"
         elif change == "extra-inventory":
             broken_inventory.append(copy.deepcopy(inventory[1]))
-        elif change == "pending-report":
-            broken.report = {"status": "pending"}
-        elif change == "unexpected-ready":
-            broken.report = {"status": "ready", "machineArtifact": {}}
         elif change == "raw-result-wrapper":
             value = copy.deepcopy(wrapper)
         elif change == "forged-raw-origin":
@@ -408,7 +401,7 @@ def check(producer, root):
             rejected += 1
         else:
             raise AssertionError(("producer accepted invalid evidence", change))
-    assert rejected == 24
+    assert rejected == 22
     invalid_conclusions = []
     for kind in (
         "old-result-wrapper",

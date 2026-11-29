@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V497-018
+title: Avoid shadowing the context package in common result assembly
+milestone: finding-validation-retest-2026-11
+epic: findings
+kind: chore
+introduced_by: V497-006
+priority: P2
+status: completed
+implementation_commit: 4997dcd58344e38864601a9c3b80df99717a09ad
+depends_on: []
+languages: [go]
+goal: Keep common result assembly compliant with the existing import-shadowing guard.
+context:
+  authority: User request 2026-11-29 authorizes V497 acceptance and compact necessary repairs.
+  finding: internal/auditservice/judgments.go:314 names its local trusted document context, shadowing the imported package; the complete unit and race gates reject it.
+  siblings: Rename only this local document and its references; the existing architecture scan checks every production Go file.
+scope:
+  in: [Local identifier and existing architecture/common-result verification.]
+  out: [Result semantics, new abstractions or additional execution mechanisms.]
+acceptance_criteria:
+  - id: A1
+    text: The existing repository-wide import-shadowing regression passes without an exception.
+  - id: A2
+    text: Full common-result and architecture packages and lint pass without changing result bytes.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/auditservice/... ./internal/archtest/...
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+
+verification:
+  date: "2026-11-29"
+  result: >-
+    Existing repository-wide import-shadowing regression and all common-result/architecture tests pass. Full affected PostgreSQL/race packages pass934 test events with4declared optional heavy-I/O skips; make lint and Eval fixtures pass. Result bytes and execution behavior are unchanged.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/final-prerequisite-packages.jsonl
+    - logs/final-prerequisite-lint-r2.log

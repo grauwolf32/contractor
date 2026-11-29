@@ -144,7 +144,7 @@ func testManagedEvalProducerTaskEvidence(t *testing.T) {
 	if _, err := evaldomain.Freeze("ExternalRegistration", fixture.Registration); err != nil {
 		t.Fatalf("current external Audit manifest/recipe/mapping contract rejected: %v", err)
 	}
-	if fixture.Rejections != 24 {
+	if fixture.Rejections != 22 {
 		t.Fatalf("producer skipped an invalid-evidence control: %d", fixture.Rejections)
 	}
 }

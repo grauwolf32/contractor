@@ -5,7 +5,8 @@ milestone: finding-source-validation-2026-11
 epic: findings
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: a6fd5a14cc839fc15d3ec7b9391a23e9b16cdcc5
 depends_on: [V497-004]
 languages: [go, python, typescript, yaml, json, markdown]
 goal: >-
@@ -73,7 +74,7 @@ context:
     summarization. Missing or
     oversized provenance explicitly makes original-discovery retest unsupported,
     without rejecting the original Finding. These are implementation choices under
-    the assigned compactness/reuse direction; tests remain deferred by the user.
+    the assigned compactness/reuse direction; acceptance follows the user's 2026-11-29 test authorization.
   boundary: >-
     Add one explicit supported source-analysis profile and its paired retest to
     the V497 shared launch/result/history path. Runtime source tools own archive
@@ -203,55 +204,27 @@ test_prerequisites:
   - Run all touched packages with one disposable database, use testdata catalogs/pseudo-Skills and keep configured models. Scripted Gateway acceptance is not live-model quality evidence.
   - Verify 390px/light/dark/black UI, keep optional heavy I/O opt-in, save logs and report actual final coverage/skips. Drop owned database and remove owned test resources after pools/processes stop.
 
+
 progress:
   regression_branch: codex/v497-source-regressions
-  regression_baseline: debd29ea915059948c86abaa9da6708c81f2fac9
-  regression_status: Source scenarios written; execution and acceptance remain deferred.
-  regression_commit_candidate: bf24ba4b59eabefe68e4dd2bb9f49bddcba4d1f9
-  regression_coverage:
-    - Existing shared PostgreSQL lifecycle now covers HTTP and source checks, current archive versus identical bytes under another revision, both direct-source and evidence-record selection, correction/replay, write fences, 10000-row history and failed Run purge.
-    - Existing findings process harness/gate gains source validation after retained HTTP reproduction and original-discovery retest. Real source reading/capture/publication covers supported/refuted/inconclusive, missing paths, malformed ZIP, foreign/inexact/wrong-media/stale inputs, incompatible HTTP baseline, no target/target traffic, lost judgment acknowledgement, exact launch replay, cancellation and repeated retest after producer/baseline Run purge.
-    - Original discovery requires retained protected provenance; fault injection removes that test-owned binding after Run purge and requires an explicit unsupported rejection. The first source judgment also races an analyst edit while preserving its original launch pin and the newer assessment.
-    - A single source-proof fixture is produced by actual Runtime source extraction/capture and consumed by the existing code parser, exact Project evidence preview and browser preview matrix at 390/1440 pixels in light/dark/black themes.
-    - Existing Finding component cases also cover source lost-reply reconciliation, paged exact version selection after empty progress pages, accepted source baselines and original discovery comparison/action without inventing a prior accepted verdict.
-    - The existing mandatory UI-stack journey continues from HTTP checks to source validation and fixed-archive retest, using public archive uploads, real source tools, code preview and baseline Run purge. Existing stage/retained-Run assertions require both added executions; no new runner, store, fake persistence or production behavior was added.
-  regression_static_checks:
-    - 'Compilation only: go test -c ./internal/auditservice, go test -c -tags=e2e ./tests/e2e and go test -c -tags=e2e ./tests/ui-stack passed; binaries were never executed.'
-    - pnpm run typecheck passed for application/component tests and browser scenarios; ESLint passed on changed UI fixtures/scenarios.
-    - Runtime source-analysis test file passed Ruff; changed Python files parsed without imports/test execution. Go/Python/UI formatting and git diff --check passed.
-  regression_landing: Merged into current main at the user's request before test execution; acceptance is now authorized, deployment is not requested.
-  branch: codex/v497-source-validation
-  implementation: Product code is merged; source regression scenarios are written on the follow-up branch. Acceptance remains unverified at the user's request.
-  implementation_commit_candidate: 1fb2be685e9f7e288e452c4d3dc89a61c2ce9d92
-  completed_code:
-    - One optional exact findingCheck.source extends the shared Go/public/Runtime/UI contract and shared wire fixtures; no independent method registry, endpoint, entity, migration or receipt store.
-    - Source validation and retest use new immutable source_findings_reviewer v2/v3 profiles with the existing source-analysis tools, common result assembly and current-archive evidence admission; HTTP target credentials are not selected.
-    - Existing frozen Artifact forks retain current/baseline archives and common launch/result/evidence history; normal Run idempotency, revision fencing and purge remain the owners.
-    - Supported original source discovery retains its full resolved executor during ordinary intake in the protected history Artifact. Retest requires that exact provenance and retained original archive; missing or oversized provenance is explicitly unsupported, without rejecting the original Finding or reconstructing its Run.
-    - Finding actions, exact source-version selection, method-specific conclusions and one-parent comparisons reuse MaterialChooser, the shared check inventory, existing version cursor pages, Run status and lazy exact history reads.
-    - The existing code-evidence parser and preview also render pinned archive file/range/text proof using the existing source renderer; no additional source engine or Server code-proof interpretation was introduced.
-  static_checks:
-    - go build -o /tmp/contractor-v497-005 ./cmd/contractor passed with Go 1.26.
-    - pnpm run typecheck passed for application and browser scenario compilation; ESLint passed on all changed TypeScript/TSX files.
-    - pnpm run build passed; Vite reported its greater-than-500-kB chunk warning.
-    - contractor server config validate --root ./configs --require-catalog-lock passed; immutable catalog identities and lock were extended without rewriting existing entries.
-    - Shared schema and both public clients were regenerated through their owning generators. Changed files were formatted; git diff --check passed.
-    - 'python3 scripts/check_spec.py fails on the pre-existing duplicate UI-R248 in docs/spec/ui/ui.md, confirmed in base main 92e15b91649b8bdbff9eea52ffae6ea596000e23; this task introduces UI-R250 and does not renumber existing requirements.'
+  regression_merged_into_main: 97e0ae8a24ca35f1c003711a7d7ae5f297791bf8
+  verified_revision: ac6d03f5de1e641fd806f38b1c91dd2035151a0f
+  result: Source scenarios implemented, executed through real components and accepted after V497-004.
+  completed:
+    - One optional exact source selector extends the common FindingCheck/Run path; immutable source reviewer v2/v3 profiles reuse source-analysis tools, common evidence/results and ordinary Run admission/idempotency.
+    - Protected ordinary Artifact bindings retain exact current/baseline archives, launch/executor closure, code proof and independent results through producer/verification Run purge. Unsupported original discovery provenance remains explicit.
+    - Shared PostgreSQL/process scenarios cover current archive identity across forks, wrong same-byte revision, both direct/evidence-record selection, replay/correction, write fences, malformed ZIP, missing paths, no target traffic, cancellation, lost acknowledgement and concurrent analyst edits.
+    - Original discovery and repeated source retest work after Run purge; removing the retained original executor explicitly rejects retest. The 10000-row history and populated Project/Audit purge use existing bounded readers and cleanup.
+    - Existing Finding/material/version/history/code-preview components show exact file/range/archive proof, independent HTTP/source results and one-parent comparison. Cursor traversal, empty continuation pages, lost replies and terminal refresh are exercised at 390/1440px in light/dark/black themes.
+    - The real browser journey validates an HTTP Finding in vulnerable sources, retests a fixed archive, preserves historical HTTP reproduction and analyst assessment, and verifies final ten-stage/six-retained-Run and ownership/secret boundaries.
   verification: >-
-    No unit, wire, browser, process, database, live-model or acceptance tests were
-    executed. Shared source contract fixtures and the existing disclosure selector
-    were updated, and source-specific regression/real-component scenarios are
-    now written on regression_branch. Every command in tests remains outstanding
-    under the no-tests instruction; static compilation is not test evidence.
-    Keep this task in_progress until acceptance succeeds. No owned database,
-    target service or live Run was created.
-  landing: >-
-    User request 2026-11-28 integrates codex/v497-source-validation
-    (67e2ce2731ce8e67524c782a046a563698bc7439) into current main through a
-    two-parent merge, with tests explicitly deferred. The shared backlog is
-    regenerated; source UI requirements receive the next free UI-R251 because
-    main already assigned UI-R250 to Finding HTTP checks, and the integrated
-    UI version is 0.11.53. Main's requirement-identity repair also removes the
-    old UI-R248 duplicate reported above. V497-005 stays in_progress; this
-    integration is not acceptance or deployment. The primary checkout's
-    unrelated working files and staged changes are preserved.
+    A1-A5 and all listed boundaries pass. Complete affected Go/PostgreSQL/race
+    packages, full Runtime, wire/config/public API, Findings and Audit process
+    gates, UI verification, mocked/real browser and full make -k release-verify
+    pass. Final canonical counts, command/log hashes, named optional skips,
+    reuse/production-size inventory and owned resource cleanup are recorded in
+    the evidence. Heavy I/O remained disabled; skipped cases are not passes.
+    Original code-only/static checks are superseded by executed acceptance.
+  evidence: tasks/evidence/v497-004-acceptance-20261129.json
+  limitations: Source proof concerns the exact selected archive and does not establish deployed identity or automatically change analyst assessment; scripted Gateway acceptance is not live-model quality.
+  landing: Original source feature and regression branches are merged into main; accepted repairs and task closure are committed for final integration.

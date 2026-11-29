@@ -405,6 +405,18 @@ it.each(["http", "source"] as const)(
         "Execution unavailable; retained evidence and conclusions remain independent.",
       ),
     ).toBeVisible();
+    // A terminal refresh must keep the user's exact disclosure when its page returns.
+    await view.user.click(
+      screen.getByRole("button", { name: "Refresh history" }),
+    );
+    await view.user.click(
+      await screen.findByRole("button", { name: "More history" }),
+    );
+    expect(
+      await screen.findByRole("heading", {
+        name: "Accepted check conclusion",
+      }),
+    ).toBeVisible();
     if (method === "source") {
       await view.user.click(
         screen.getByText("Compare with selected baseline", { exact: true }),

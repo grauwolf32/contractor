@@ -1,0 +1,67 @@
+schema_version: "1.0"
+id: V497-008
+title: Validate source checks through Artifact fork identities
+milestone: finding-source-validation-2026-11
+epic: findings
+kind: defect
+introduced_by: V497-005
+priority: P1
+status: completed
+implementation_commit: 685d74f0be5256ff18654d8ec892be8280616bed
+depends_on: []
+languages: [go, markdown]
+goal: Accept evidence from the selected current source input and retained source baselines across ordinary Artifact forks while rejecting a different exact revision.
+context:
+  authority: User request 2026-11-29 merges source regressions first, then runs acceptance and closes eligible V497 tasks.
+  finding: >-
+    internal/auditservice/judgments.go compares a retained evidence binding revision
+    with the original Project selection. internal/findingintake/check_baseline.go
+    makes the same invalid comparison for the frozen archive copy. Every ordinary
+    fork creates a new binding revision, so the real PostgreSQL source judgment
+    fails and source retest cannot be admitted. The new process proof assertions
+    repeat this assumption. Reproduced by TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge/source.
+  siblings: >-
+    Repair both source comparisons and process assertions. HTTP and Audit methods
+    retain their current behavior. Artifact forks, common evidence publication
+    and original source-discovery closure retention already own the identities;
+    do not change their contracts or parse provider-specific code on Server.
+  decision: >-
+    Resolve the one frozen inputs/source revision and use the existing common
+    evidence publication natural key to identify its admitted archive without
+    per-record metadata queries. The protected launch's exact archive descriptor
+    remains authoritative for retest after producer purge; its binding revision
+    is not the original caller ref. Evidence identity still distinguishes a
+    separately written same-byte revision. No new identity store or parser.
+scope:
+  in:
+    - Current source evidence admission, retained source baseline validation and exact proof regression assertions.
+    - Existing real PostgreSQL and process/HTTP/Audit sibling checks.
+  out:
+    - New Artifact identity APIs, provider parsing, migrations, model changes or live target traffic.
+acceptance_criteria:
+  - id: A1
+    text: Real PostgreSQL accepts the current input's direct/evidence-record materials, rejects another exact same-byte revision, and retains correction/replay/purge behavior for source and HTTP.
+  - id: A2
+    text: Real processes validate and retest selected sources after producer/baseline purge, preserve HTTP reproduction and analyst edits, and keep original discovery provenance strict.
+  - id: A3
+    text: Full touched packages, findings and shared completion gates, public API/wire and lint pass without duplicate identity mechanisms.
+tests:
+  - command: go test -tags=integration -count=1 ./internal/auditservice/... ./internal/findingintake/...
+    covers: [A1, A2, A3]
+  - command: make test-findings-e2e test-audit-completion-e2e verify-public-api test-wire-cross-language lint
+    covers: [A1, A2, A3]
+
+verification:
+  date: '2026-11-29'
+  result: >-
+    A1-A3 pass: full auditservice/findingintake packages and real source/HTTP process roots verify exact fork identity, same-byte rejection, both reference forms, retained baselines, receipts, fences and purge; all listed shared gates pass.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/go-v497-packages.jsonl
+    - logs/go-source-owners-final.jsonl
+    - logs/runtime-wire-api.log
+    - logs/findings-full-r3.log
+    - logs/audit-completion-programs-r2.log
+    - logs/lint-stack-final.log
+  optional_skips: Only declared heavy-I/O cases are skipped in Go/wire; complete Runtime declares140 platform/live/optional capability skips. None counts as passing coverage.
+  landing: Original source regressions are in main; accepted repairs and task closure are committed on codex/v497-acceptance for final integration.

@@ -59,10 +59,18 @@ func sourceDiscoveryExecutor(w resolved.ResolvedWorkflow) bool {
 }
 
 func selectDiscoveryBaseline(ctx context.Context, repository *artifactpostgres.Repository, check contracts.FindingCheck, projectID string, current resolved.ResolvedWorkflow, receipt Receipt, inputs map[string]contracts.ExactArtifact) (*contracts.ExactArtifact, error) {
-	if check.Source == nil || check.Baseline == nil || receipt.ProjectProposal == nil || !check.Baseline.SameExact(receipt.ProjectProposal.Ref) || check.Assertion != receipt.Document.Title {
+	if check.Source == nil || check.Baseline == nil || receipt.ProjectProposal == nil || !check.Baseline.SameExact(receipt.ProjectProposal.Ref) {
 		return nil, ErrInvalid
 	}
 	store, _ := artifacts.NewService(repository).Project(projectID)
+	// Transactional receipt rows do not hydrate Document; read its retained exact proposal.
+	proposal, err := readExactFindingProposal(ctx, store, *receipt.ProjectProposal)
+	if err != nil {
+		return nil, err
+	}
+	if check.Assertion != proposal.Title {
+		return nil, ErrInvalid
+	}
 	launch, err := readCheckJSON(ctx, store, contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingSourceHistoryName(check.ReceiptID, "source-discovery", receipt.Origin.RunID)}, auditdomain.MaximumCollectionJSONBytes)
 	if errors.Is(err, ErrNotFound) {
 		return nil, fmt.Errorf("%w: retained source-discovery executor is unavailable", ErrInvalid)
