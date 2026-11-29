@@ -288,3 +288,13 @@ User decision2026-11-29 supersedes the earlier repair-off condition: complete
 V507-009 early result-contract feedback and deploy it before the updated40.
 The final freeze records that product behavior and its complete correction
 cost. Historical R1/R2 outcomes, costs and configuration pins stay exact.
+
+The zero-model capacity proof delivered256/256spans from eight native
+exporters:32 ×128KiB spans each at one span/second, then the ordinary tail
+flush and adapter close. All counters stayed loss-free. Both4MiB burst
+experiments exceeded the10second tail on cloudru2 and remain failed overload
+observations. Direct public SSH was slower; the existing cloudru1 jump was
+restored with native SSH compression. This profile does not guarantee full
+flush of an arbitrary large backlog. The next live development pair must
+prove actual matching delivery before formal dispatch; native loss or any
+collector gap remains visible and invalidates complete coverage.
