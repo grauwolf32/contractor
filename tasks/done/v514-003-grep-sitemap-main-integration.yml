@@ -5,7 +5,8 @@ milestone: run-workspaces-hardening
 epic: workspaces
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 79f5ff1664d44b9daef71bbf0332c3d7d1dfb003
 depends_on: [V514-001, V514-002]
 languages: [python, go, markdown]
 goal: Local main contains the checked grep and sitemap improvements through a two-parent merge with parallel work preserved.
@@ -47,3 +48,10 @@ tests:
     covers: [A1, A2]
   - command: Verify pinned parent/source Git objects and protected primary snapshot, then drop owned test database and stop its PostgreSQL cluster
     covers: [A1, A3, A4]
+verification_results:
+  merge: Local main contains two-parent merge 79f5ff1664d44b9daef71bbf0332c3d7d1dfb003 with the pinned former main first and source second. All 16 non-generated source paths retain their exact Git blobs; only task/backlog/evidence metadata is added.
+  runtime: All 103 filesystem, observations and local-direct tests passed without skips.
+  postgres: All 100 projectsitemap tests/subtests passed with real PostgreSQL 17. Only TestPostgresSitemapSingleRunExceedsRemovedPublicationCaps skipped under the optional heavy-I/O policy; no database checks skipped. The owned database was dropped, its absence verified, its cluster stopped and data directory removed.
+  lint: make lint passed on the prepared merged tree; task/backlog and specification checks passed again after closing this task. The full release gate was not run.
+  preservation: The primary checkout retained its original HEAD, branch, logical index hash, staged diff, worktree diff and clean status after main advanced; the parallel V513 implementation remains on its independent branch.
+landing: Merged into local main through --no-ff on 2026-11-30. No origin push, demo deployment or live eval was performed.

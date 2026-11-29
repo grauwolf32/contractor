@@ -4,7 +4,7 @@
   "date": "2026-11-30",
   "source_head": "91b733923ef8ef4f384b46a2cdd36b8f8984d38c",
   "main_before": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
-  "merge_commit": null,
+  "merge_commit": "79f5ff1664d44b9daef71bbf0332c3d7d1dfb003",
   "source_non_generated_blobs": {
     "docs/proposals/0051-dynamic-workflow-publication.md": "65e1039db671d3aecaaf14193a82b3907c20a965",
     "docs/spec/artifacts/project-sitemap.md": "aae06d5f7fa9d5d61a56b62665a724d2538739a6",
@@ -66,5 +66,10 @@
     "remote_push": false,
     "demo_deployment": false,
     "live_evals": false
-  }
+  },
+  "protected_primary_matches_before": true,
+  "merge_parents": [
+    "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "91b733923ef8ef4f384b46a2cdd36b8f8984d38c"
+  ]
 }
