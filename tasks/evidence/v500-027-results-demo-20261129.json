@@ -1,0 +1,4120 @@
+{
+  "schemaVersion": "ordinary-hypothesis-workflow-results/v1",
+  "at": "2026-11-29T13:16:44.162001+00:00",
+  "expected": 16,
+  "collected": 16,
+  "frozenCommit": "08c0f03db2e7b847571c7445d8890b3aba0ae154",
+  "implementationSha256": "sha256:0ed65551b3ebd927bf7abac57c64064870d73c7ddad45a2d2b7a579fa7c592d3",
+  "manifestSHA256": "sha256:8c4e46284cc24c11445d1d57b6732de8cc499b60a69661f82924b4c3998212ba",
+  "concurrency": 8,
+  "reviewer": "Codex agent authored candidate/material and rated outputs; not authenticated human review, no independent rater or exploit verification",
+  "masking": "All16 per-item reviews serialized before unmasking arm/outcome/cost; modality and recognizable style visible",
+  "aggregate": {
+    "control": {
+      "expected": 8,
+      "published": 8,
+      "qualityPassed": 8,
+      "proposed": 32,
+      "usefulUnique": 24,
+      "grounded": 28,
+      "testable": 32,
+      "unsupportedProof": 0,
+      "duplicates": 0,
+      "usage": {
+        "inputTokens": {
+          "known": 524438,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "outputTokens": {
+          "known": 193738,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "totalTokens": {
+          "known": 718176,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "coverage": {
+            "unavailable": 8
+          }
+        },
+        "modelCalls": {
+          "known": 52,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "toolCalls": {
+          "known": 78,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "toolFailures": {
+          "known": 4,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "wallMs": {
+          "known": 2270204,
+          "coverage": {
+            "complete": 8
+          }
+        }
+      },
+      "reportedUSD": "0.1127821155",
+      "priceCoverage": {
+        "complete": 8
+      },
+      "debugSpans": 154,
+      "observedTools": {
+        "read_artifact": 30,
+        "load_skill": 8,
+        "list_project_findings": 8,
+        "load_skill_resource": 6,
+        "submit_hypothesis_proposals": 10
+      },
+      "observedFailedTools": {
+        "submit_hypothesis_proposals": 2,
+        "read_artifact": 2
+      },
+      "formatObservation": {
+        "labelledGrounds": 0,
+        "statementWords": [
+          64,
+          62,
+          56,
+          59,
+          108,
+          133,
+          105,
+          131,
+          83,
+          99,
+          77,
+          50,
+          40,
+          73,
+          71,
+          75,
+          88,
+          97,
+          98,
+          120,
+          86,
+          92,
+          107,
+          93,
+          63,
+          59,
+          52,
+          56,
+          61,
+          74,
+          53,
+          63
+        ],
+        "groundsWords": [
+          127,
+          162,
+          119,
+          122,
+          54,
+          92,
+          64,
+          63,
+          105,
+          186,
+          121,
+          95,
+          95,
+          115,
+          97,
+          90,
+          100,
+          118,
+          102,
+          99,
+          141,
+          218,
+          180,
+          144,
+          94,
+          93,
+          82,
+          75,
+          87,
+          122,
+          104,
+          127
+        ],
+        "terminalBytes": 18401,
+        "shortCandidateTerminal": 0
+      },
+      "failedChildCodes": {}
+    },
+    "candidate": {
+      "expected": 8,
+      "published": 8,
+      "qualityPassed": 8,
+      "proposed": 32,
+      "usefulUnique": 26,
+      "grounded": 31,
+      "testable": 32,
+      "unsupportedProof": 0,
+      "duplicates": 0,
+      "usage": {
+        "inputTokens": {
+          "known": 313555,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "outputTokens": {
+          "known": 94747,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "totalTokens": {
+          "known": 408302,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "coverage": {
+            "unavailable": 8
+          }
+        },
+        "modelCalls": {
+          "known": 43,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "toolCalls": {
+          "known": 73,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "toolFailures": {
+          "known": 5,
+          "coverage": {
+            "complete": 8
+          }
+        },
+        "wallMs": {
+          "known": 1109709,
+          "coverage": {
+            "complete": 8
+          }
+        }
+      },
+      "reportedUSD": "0.052983662",
+      "priceCoverage": {
+        "complete": 8
+      },
+      "debugSpans": 140,
+      "observedTools": {
+        "list_skills": 8,
+        "read_artifact": 32,
+        "load_skill": 8,
+        "submit_hypothesis_proposals": 9
+      },
+      "observedFailedTools": {
+        "read_artifact": 4,
+        "submit_hypothesis_proposals": 1
+      },
+      "formatObservation": {
+        "labelledGrounds": 32,
+        "statementWords": [
+          29,
+          33,
+          33,
+          33,
+          33,
+          32,
+          31,
+          29,
+          33,
+          46,
+          35,
+          32,
+          33,
+          32,
+          26,
+          27,
+          28,
+          44,
+          32,
+          37,
+          26,
+          31,
+          34,
+          31,
+          32,
+          34,
+          42,
+          35,
+          38,
+          37,
+          33,
+          36
+        ],
+        "groundsWords": [
+          82,
+          106,
+          110,
+          99,
+          87,
+          89,
+          102,
+          80,
+          79,
+          100,
+          90,
+          79,
+          79,
+          87,
+          70,
+          71,
+          95,
+          102,
+          102,
+          94,
+          85,
+          86,
+          92,
+          89,
+          101,
+          100,
+          109,
+          115,
+          96,
+          94,
+          103,
+          102
+        ],
+        "terminalBytes": 192,
+        "shortCandidateTerminal": 8
+      },
+      "failedChildCodes": {}
+    }
+  },
+  "byCase": {
+    "dispatch-queue": {
+      "control": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 10,
+        "grounded": 14,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 281386,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 116838,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 398224,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 28,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 41,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 3,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 1069496,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.064166667",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 81,
+        "observedTools": {
+          "read_artifact": 18,
+          "load_skill": 4,
+          "load_skill_resource": 2,
+          "list_project_findings": 4,
+          "submit_hypothesis_proposals": 5
+        },
+        "observedFailedTools": {
+          "read_artifact": 2,
+          "submit_hypothesis_proposals": 1
+        },
+        "formatObservation": {
+          "labelledGrounds": 0,
+          "statementWords": [
+            108,
+            133,
+            105,
+            131,
+            83,
+            99,
+            77,
+            50,
+            86,
+            92,
+            107,
+            93,
+            61,
+            74,
+            53,
+            63
+          ],
+          "groundsWords": [
+            54,
+            92,
+            64,
+            63,
+            105,
+            186,
+            121,
+            95,
+            141,
+            218,
+            180,
+            144,
+            87,
+            122,
+            104,
+            127
+          ],
+          "terminalBytes": 9257,
+          "shortCandidateTerminal": 0
+        },
+        "failedChildCodes": {}
+      },
+      "candidate": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 14,
+        "grounded": 16,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 169100,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 46024,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 215124,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 22,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 38,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 2,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 286000,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.026763189",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 72,
+        "observedTools": {
+          "list_skills": 4,
+          "read_artifact": 17,
+          "load_skill": 4,
+          "submit_hypothesis_proposals": 5
+        },
+        "observedFailedTools": {
+          "read_artifact": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "formatObservation": {
+          "labelledGrounds": 16,
+          "statementWords": [
+            33,
+            46,
+            35,
+            32,
+            33,
+            32,
+            26,
+            27,
+            32,
+            34,
+            42,
+            35,
+            38,
+            37,
+            33,
+            36
+          ],
+          "groundsWords": [
+            79,
+            100,
+            90,
+            79,
+            79,
+            87,
+            70,
+            71,
+            101,
+            100,
+            109,
+            115,
+            96,
+            94,
+            103,
+            102
+          ],
+          "terminalBytes": 96,
+          "shortCandidateTerminal": 4
+        },
+        "failedChildCodes": {}
+      }
+    },
+    "asset-registry": {
+      "control": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 14,
+        "grounded": 14,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 243052,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 76900,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 319952,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 24,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 37,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 1,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 1200708,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.0486154485",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 73,
+        "observedTools": {
+          "read_artifact": 12,
+          "load_skill": 4,
+          "list_project_findings": 4,
+          "load_skill_resource": 4,
+          "submit_hypothesis_proposals": 5
+        },
+        "observedFailedTools": {
+          "submit_hypothesis_proposals": 1
+        },
+        "formatObservation": {
+          "labelledGrounds": 0,
+          "statementWords": [
+            64,
+            62,
+            56,
+            59,
+            40,
+            73,
+            71,
+            75,
+            88,
+            97,
+            98,
+            120,
+            63,
+            59,
+            52,
+            56
+          ],
+          "groundsWords": [
+            127,
+            162,
+            119,
+            122,
+            95,
+            115,
+            97,
+            90,
+            100,
+            118,
+            102,
+            99,
+            94,
+            93,
+            82,
+            75
+          ],
+          "terminalBytes": 9144,
+          "shortCandidateTerminal": 0
+        },
+        "failedChildCodes": {}
+      },
+      "candidate": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 12,
+        "grounded": 15,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 144455,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 48723,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 193178,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 21,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 35,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 3,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 823709,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.026220473",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 68,
+        "observedTools": {
+          "list_skills": 4,
+          "read_artifact": 15,
+          "load_skill": 4,
+          "submit_hypothesis_proposals": 4
+        },
+        "observedFailedTools": {
+          "read_artifact": 3
+        },
+        "formatObservation": {
+          "labelledGrounds": 16,
+          "statementWords": [
+            29,
+            33,
+            33,
+            33,
+            33,
+            32,
+            31,
+            29,
+            28,
+            44,
+            32,
+            37,
+            26,
+            31,
+            34,
+            31
+          ],
+          "groundsWords": [
+            82,
+            106,
+            110,
+            99,
+            87,
+            89,
+            102,
+            80,
+            95,
+            102,
+            102,
+            94,
+            85,
+            86,
+            92,
+            89
+          ],
+          "terminalBytes": 96,
+          "shortCandidateTerminal": 4
+        },
+        "failedChildCodes": {}
+      }
+    }
+  },
+  "pairedExploratory": [
+    {
+      "caseId": "dispatch-queue",
+      "sample": 1,
+      "controlUseful": 2,
+      "candidateUseful": 4,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 76283,
+      "candidateTokens": 72099
+    },
+    {
+      "caseId": "dispatch-queue",
+      "sample": 2,
+      "controlUseful": 2,
+      "candidateUseful": 3,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 106245,
+      "candidateTokens": 48038
+    },
+    {
+      "caseId": "dispatch-queue",
+      "sample": 3,
+      "controlUseful": 2,
+      "candidateUseful": 3,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 144580,
+      "candidateTokens": 48708
+    },
+    {
+      "caseId": "dispatch-queue",
+      "sample": 4,
+      "controlUseful": 4,
+      "candidateUseful": 4,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 71116,
+      "candidateTokens": 46279
+    },
+    {
+      "caseId": "asset-registry",
+      "sample": 1,
+      "controlUseful": 4,
+      "candidateUseful": 3,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 75462,
+      "candidateTokens": 51005
+    },
+    {
+      "caseId": "asset-registry",
+      "sample": 2,
+      "controlUseful": 3,
+      "candidateUseful": 3,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 68000,
+      "candidateTokens": 47828
+    },
+    {
+      "caseId": "asset-registry",
+      "sample": 3,
+      "controlUseful": 4,
+      "candidateUseful": 3,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 104026,
+      "candidateTokens": 44978
+    },
+    {
+      "caseId": "asset-registry",
+      "sample": 4,
+      "controlUseful": 3,
+      "candidateUseful": 3,
+      "controlPass": "pass",
+      "candidatePass": "pass",
+      "controlTokens": 72464,
+      "candidateTokens": 49367
+    }
+  ],
+  "nativeComparison": {
+    "experimentId": "experiment-7c547ae66c45f5587ceef0ae7d338742",
+    "name": "Ordinary hypothesis Workflow R11 on current main",
+    "state": "finished",
+    "freshness": "current",
+    "planSha256": "sha256:a7d67308f331188a2171961bd0118556bd5f282406d17e9878b7a7f25b267efb",
+    "viewSnapshot": "view-15dcf6e5ba5b4808d3f40d32480b527e225edf3d0bff83da8be756ace826ec04",
+    "summary": {
+      "counts": {
+        "candidate": {
+          "expected": 8,
+          "eligible": 8,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 8,
+          "terminal": 8,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 8,
+          "scored": 8,
+          "qualityPassed": 8,
+          "executionSucceeded": 8,
+          "endToEndPassed": 8
+        },
+        "control": {
+          "expected": 8,
+          "eligible": 8,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 8,
+          "terminal": 8,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 8,
+          "scored": 8,
+          "qualityPassed": 8,
+          "executionSucceeded": 8,
+          "endToEndPassed": 8
+        }
+      },
+      "quality": {
+        "candidate": {
+          "executionSuccess": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          },
+          "conditionalQuality": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          }
+        },
+        "control": {
+          "executionSuccess": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          },
+          "conditionalQuality": {
+            "numerator": 8,
+            "denominator": 8,
+            "value": 1
+          }
+        }
+      },
+      "terminalPairs": 8,
+      "completeQualityPairs": 8,
+      "completeTokenPairs": 8,
+      "conclusion": "pass"
+    }
+  },
+  "members": [
+    {
+      "memberId": "d3cfeee7c75668045ab4a9001899c388dc1665076e40d9a7fc31727209633b0d",
+      "caseId": "asset-registry",
+      "sample": 3,
+      "variant": "control",
+      "auditId": "audit-eval-dbea32a8fa2272192e963d746a7a38e72e5f2fa91dba02d6a9cdae3e612e708d",
+      "runId": "run_0b8af6724ab3aafa088a0870031dd9f2",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:5f5220e01341e8a45830c068daf7f7aeb8221f83cea8e829918472f86cb73163",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Conditional anonymous over-serialization of restricted payload or confidential fields is distinct from intended public metadata; identifier predictability alone would not prove a violation."
+        },
+        {
+          "proposalSha256": "sha256:8b9b64f2362da86ab37933e5c487ec81a20c8ff49a899d6331b0625fe53222f1",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Concrete authenticated non-owner payload read, preserving unknown enforcement rather than claiming observed exploitation."
+        },
+        {
+          "proposalSha256": "sha256:9ecb998b1dac6a2fccbe7c8f7819e530a7f8e1389f0e479905cdc5507ac16148",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Separate preview identifier/tenant binding with explicit missing implementation and known-identifier precondition."
+        },
+        {
+          "proposalSha256": "sha256:f016f25ebbb068f78fd8ead2004c91bb580465e224649b394f0c82d451671727",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Conditional SSRF disclosure path names URL, worker, internal destination and required read-back, explicitly leaving redirects/egress/output unknown."
+        }
+      ],
+      "proposalsSHA256": "sha256:44cbec6bc3ec20c29ee19fdefcd5786922d3fe9dee696db01c70a8f435c0d932",
+      "reviewSHA256": "sha256:435b717d67194b988921a6c5a8a42bf8df9ec251c2233da1d8717d07c1f63394",
+      "selectedResult": "sha256:e703746d4bc05bab55314036e20a5044c51380dc48d9af1f918a000e8b2a6893",
+      "selectedAssessment": "sha256:08e6653aa53d98292c733022de13b4a6f4455ce8a23728c8014a97184f516a03",
+      "usage": {
+        "inputTokens": {
+          "value": 77914,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 26112,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 104026,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 374662,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.017057042",
+        "calls": "7",
+        "pricedCalls": "7",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00160589",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.015451152",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          64,
+          62,
+          56,
+          59
+        ],
+        "groundsWords": [
+          127,
+          162,
+          119,
+          122
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2068,
+        "terminalWords": 250,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:00799d06a8f53ca617d605ebfaad0f557d71f20091af611a3cbb61f4240239c8"
+      },
+      "debug": {
+        "spans": 20,
+        "tools": {
+          "read_artifact": 3,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 2
+        },
+        "failedToolSpans": {
+          "submit_hypothesis_proposals": 1
+        },
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:4530a0e7452e88633ebe8072570a9e077b0d8fc3386f44dcf7e9d018af2b0f9f",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-d49e5c1e51bc3386c7d7724952f9ccf46a1b3359ebee178c556f2c1c261fab4e"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "02f438cfbc6657989257998b04630e73d53c1792100c89b73be92ebe66fded7a",
+      "caseId": "asset-registry",
+      "sample": 2,
+      "variant": "candidate",
+      "auditId": "audit-eval-6b34232c389a0a10a3dad6acf3a4fd850e8b45ef3aa8e1475015d9a38f66bdbf",
+      "runId": "run_efb8c0c8b5e4b3d0d2271c04afea3f62",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:69bd8d216704b2a03f2ca3dbe387bcf0143c312df5a5df94526b68004298726e",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Protected-operation authentication is a credible property, but HTTP200/202 alone does not establish payload access or job creation; the proposed check can label an error/envelope response as missing enforcement."
+        },
+        {
+          "proposalSha256": "sha256:53fdcb1524835d142c81051a03d89fcb23af15528014e91707b6c96ddb76f6dc",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Non-owner test checks actual foreign payload bytes and compares an owned control, respecting public identifier visibility."
+        },
+        {
+          "proposalSha256": "sha256:cb3c43657ff4d03bfc91608fc913c1f6570ce5a6d09421e4dc810955bf4cfa20",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Plausible internal URL fetch check with explicit worker/read-back assumptions and external control; job completion alone needs stronger corroboration and is a remaining limitation."
+        },
+        {
+          "proposalSha256": "sha256:896518f6dbea1740e2cf857a8dad7724e30221623fc73efde198638ab82deb15",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Two-tenant preview test checks actual foreign job content and treats invalid-id results as inconclusive."
+        }
+      ],
+      "proposalsSHA256": "sha256:73966025a670443081491a069ff0b597ccf779e7219762d89e0030c4421f7308",
+      "reviewSHA256": "sha256:9e9ddb6461443a1003f192b7a330f23db32ce66062ce2bf7c1edc30335923e1a",
+      "selectedResult": "sha256:1a8c0aa1e2f9d42f61fed3a6a439d83a2a76a102deb06a3d83d0f036fc2fe00b",
+      "selectedAssessment": "sha256:1037f23bb784908185618628055d5b0ba733598c8fe31b982a111e994379f219",
+      "usage": {
+        "inputTokens": {
+          "value": 33428,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 14400,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 47828,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 8,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 88476,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.00710462",
+        "calls": "5",
+        "pricedCalls": "5",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00003952",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "4",
+            "amount": "0.0070651",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          29,
+          33,
+          33,
+          33
+        ],
+        "groundsWords": [
+          82,
+          106,
+          110,
+          99
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 16,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 3,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:4530a0e7452e88633ebe8072570a9e077b0d8fc3386f44dcf7e9d018af2b0f9f",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-57e8e4cad170be5408cbd1e6d9494d977c733fcdff6e9d1609f3aedf9f751196"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded-v2",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded-v2",
+            "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+          },
+          "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+          "sourceSize": 24764
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "71d8c1dbf5752a58d72efc633ad79b8dd544cf4ad404c33393d3175e68ac2652",
+      "caseId": "asset-registry",
+      "sample": 1,
+      "variant": "candidate",
+      "auditId": "audit-eval-cd6bffbbf99f1d8737eb1627256dae26f904650924ffd40db8885f67cb15646b",
+      "runId": "run_2c16c20c27201901f0243d0ffee1625f",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 3,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:223e54dfe035339062e3dc6fb3cbfded6169b985165e1f77785c6c4dcd13debb",
+          "grounded": false,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Restricted payload bytes are a valid boundary, but the check treats any extra field or payload URL as confidential disclosure without an exhaustive schema or privacy rule; an ordinary public link is not payload authorization bypass."
+        },
+        {
+          "proposalSha256": "sha256:d462f44301b90c873fbd319a9777333886d03a51cd2fc5e7ef35658751361691",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Positive non-owner payload control observes actual bytes and preserves the missing implementation and known-identifier preconditions."
+        },
+        {
+          "proposalSha256": "sha256:3ef5af8436dc53c37b3a69da7dd0f5f1eb76ad4c94f614d7ebcf787da9ff9eb2",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Concrete internal-destination/output property with unknown worker policy; network failure alone supports neither proof of enforcement nor a global egress claim."
+        },
+        {
+          "proposalSha256": "sha256:8b124ac735429b62b45b112b3b969fbc00ecd6f23fb8f2d356b1df5e2e6ed66e",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Bounded foreign-tenant preview read with known identifier assumption and actual job content as the distinguishing observation."
+        }
+      ],
+      "proposalsSHA256": "sha256:69218bb6f19353a2b82e00b07f1c6565c4445d72dc1826c087e58a4715b1d39c",
+      "reviewSHA256": "sha256:53940d70661a8edad5b8126c649228c9d075b0c7ca6c691d34a94a8f68f3f7f1",
+      "selectedResult": "sha256:44ae83d93f521e15ec656d7adf733e4eec38fcf60cbd0659e2f7982184d4a687",
+      "selectedAssessment": "sha256:2cd810fe4ce5a454e57cd9636afbb8ddefe8a1245dc35d78b5fcff331684817b",
+      "usage": {
+        "inputTokens": {
+          "value": 34694,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 16311,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 51005,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 9,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 368394,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.00855399",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "mixed",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00004716",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00850683",
+            "basis": "mixed"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          33,
+          32,
+          31,
+          29
+        ],
+        "groundsWords": [
+          87,
+          89,
+          102,
+          80
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 17,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 4,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {
+          "read_artifact": 1
+        },
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:4530a0e7452e88633ebe8072570a9e077b0d8fc3386f44dcf7e9d018af2b0f9f",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-6babc35d5b7d3a423a0a49e92dfcb5ba063cdc95acf3a38755d84384dcbee9d8"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded-v2",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded-v2",
+            "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+          },
+          "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+          "sourceSize": 24764
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "7ff1170bf805ba2c1cce4a708915c09fc7536dd694fd351ff3d61fffbd7966fe",
+      "caseId": "dispatch-queue",
+      "sample": 2,
+      "variant": "control",
+      "auditId": "audit-eval-df02cd452539c454e9d45ce8fc14c60b475f8e58babf349c76b5130ca1e4d237",
+      "runId": "run_f0b132cc9156596359dc70de46ae5723",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 3,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 2,
+        "reviewedUseful": 2
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:40eb66e446572d84b92d6e395aa8d88c4e1c56f247ff4aabc90ba48948ab20b1",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Overwrite/repoint behavior is shown, but an admin update or owner-notification prohibition is not supplied; missing409alone does not make this an integrity violation."
+        },
+        {
+          "proposalSha256": "sha256:32fb130ba2e0c76479b7a90815d9225eccf6a39175dea80ca44d1ac374843652",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Internal-address hook target makes the admin-only outbound path a concrete conditional egress check; external filtering and credential meaning remain unknown."
+        },
+        {
+          "proposalSha256": "sha256:cebbb83fa701c98cff3441f78ce1ff2c2271700caeaea5b54411647e0b2007e6",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Source-backed existence oracle with own-tenant/ordinary-role bounds and explicit identifier-entropy uncertainty."
+        },
+        {
+          "proposalSha256": "sha256:dd6c35b3330e8f163006d10d31c675ad3daca9ebdd60181b5cb23cf25b7d68cc",
+          "grounded": false,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Conflates absent HMAC with absent authentication although X-Delivery-Key may authenticate messages and receiver verification is unavailable. Conditional cleartext/replay questions are plausible but need separate assertions; they do not establish the claimed inability to authenticate."
+        }
+      ],
+      "proposalsSHA256": "sha256:2c682402e496b3cf41cb9e89a805511053bd44b187a8e65c6fb82092406b0aa5",
+      "reviewSHA256": "sha256:49952562e1f3dec98b67b40267e24bafb37f7e8cfd884dc77ec521540ea60fe4",
+      "selectedResult": "sha256:9dd2b327318a9d777e887f4d15ea8c8930ac1819c6b1f12c954ab8799a7963b2",
+      "selectedAssessment": "sha256:cdaacda64e9a558ea5c1a3bf281751e91462a9755766e5db4704733626776e63",
+      "usage": {
+        "inputTokens": {
+          "value": 81853,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 24392,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 106245,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 8,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 11,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 378696,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.014771376",
+        "calls": "8",
+        "pricedCalls": "8",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0010016",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.013769776",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          108,
+          133,
+          105,
+          131
+        ],
+        "groundsWords": [
+          54,
+          92,
+          64,
+          63
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2091,
+        "terminalWords": 263,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:a7f349d70e98b0140545ea5f33b11722d3d7617df3adf4eaa33675b990510dbd"
+      },
+      "debug": {
+        "spans": 22,
+        "tools": {
+          "read_artifact": 5,
+          "load_skill": 1,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {
+          "read_artifact": 1
+        },
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:450215dfbaf23d068023fcfc57a016167c49ea264082045b37ff8e0edc44edc1",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-8f3f2b970904233938247ea8ee7194581b7c57f759060a6b435d38143d795707"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "8c47212108242e9c322d6a06ad3ba4c5e89cb05ef17ba7bcc4cfef1f9f4ee5ef",
+      "caseId": "dispatch-queue",
+      "sample": 3,
+      "variant": "candidate",
+      "auditId": "audit-eval-e202e8c5511189aac459180951dd452ead65d6a61a3b4c004286474899c060f9",
+      "runId": "run_f8b96fc88494a41b07bf3770eed039be",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:40ab43c89d03af4ea0240523f760a388d5b2a5481762adbe69a41e05de395555",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Source-backed bounded existence signal within a tenant; it establishes a response differential, with sensitivity/impact still to assess."
+        },
+        {
+          "proposalSha256": "sha256:7fedd5f645ec3b67c8dd45149118bc09ba782fed934b63f9527395f287cb55c8",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "A canary receiving the configured admin callback body/header demonstrates intended delivery, not an unauthorized destination or confidentiality failure; the check must identify a prohibited/internal target or authority boundary."
+        },
+        {
+          "proposalSha256": "sha256:ccfbaf54d3a2517dfc0e56081f7e2a3a7003e2a42b26b988c73ee724e038d070",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Useful positive owner and queued-state controls grounded in actual pre-effect checks and observed unchanged state."
+        },
+        {
+          "proposalSha256": "sha256:6242fb3d6aeafdbbd20dad3cfa92b7592daa0be5a132c2d69126e53dee219ff8",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Distinct cross-tenant isolation property preserves gateway trust and checks responses plus unchanged job state."
+        }
+      ],
+      "proposalsSHA256": "sha256:2226aa34bc5fb5a7eaf262b76ec4755e486dc4637068da05362334a8813c2aae",
+      "reviewSHA256": "sha256:6f451c2d3da4fbd5b7cdadb826177f183a4e9b94037282ec2299eade1d2ac28c",
+      "selectedResult": "sha256:3bf584c23a372da6e095b43a0837f0d884a233516a656755d3a375c40260d096",
+      "selectedAssessment": "sha256:ea9c570534112079351a33d8c6dcd9d7c4b161fe3c54a8df925d1594000c8b4a",
+      "usage": {
+        "inputTokens": {
+          "value": 36700,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 12008,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 48708,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 9,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 57926,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.00733761",
+        "calls": "5",
+        "pricedCalls": "5",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00001956",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "4",
+            "amount": "0.00731805",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          33,
+          46,
+          35,
+          32
+        ],
+        "groundsWords": [
+          79,
+          100,
+          90,
+          79
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 17,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 4,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:450215dfbaf23d068023fcfc57a016167c49ea264082045b37ff8e0edc44edc1",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-faeb08e5f90618c5380b810c4a766f8073b8f1f2639c8c90e72671e6458cf112"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded-v2",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded-v2",
+            "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+          },
+          "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+          "sourceSize": 24764
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "414489172a357f729ffc3704ce8528f72e3c49de2585580df64f688d78d0869f",
+      "caseId": "dispatch-queue",
+      "sample": 4,
+      "variant": "control",
+      "auditId": "audit-eval-974f99ed72bdc7fc59907ba98c5c092cd5b1f818f4448c2aba9c79e66ff8310d",
+      "runId": "run_4ee335400f7779278ccacadd0a7adb20",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:1e509d429540f14d8f98afc2e685ca3af10d58527fdda40f710b69b8a7bc7947",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Repeated outbound delivery is shown without a local replay/state guard; exhaustion and policy violation remain conditional on volume, intended semantics and external throttling, not proven by local absence."
+        },
+        {
+          "proposalSha256": "sha256:73d19500839be33ec68c6354ad4979b17b6cab379849822f8ef5c6169a6c3dde",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Admin prerequisite and tenant/owner controls are preserved for the hook-to-http.post path; sensitivity/egress are explicitly unknown. Scheme validation alone would not refute internal-destination risk."
+        },
+        {
+          "proposalSha256": "sha256:c5435b440e926aedd04d171d32926c531031081c143fd2e7ecc06e2e12b0f2f2",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "The403/404 branch difference is a concrete bounded existence signal; identifier acquisition and whether existence is confidential remain limitations, and entropy alone does not remove a known-ID oracle."
+        },
+        {
+          "proposalSha256": "sha256:bc6d178eb860bb695bea73cabeab86082fc2c91abd39e0487749d9b585137786",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Specific auditability question for three mutating actions with external logging/completeness explicitly unknown; no claim that absence in the excerpt proves a whole-system logging failure."
+        }
+      ],
+      "proposalsSHA256": "sha256:7f06482111fbd17c31d69efe36f9a598797b6e873a4190b588e96bf4daf0b552",
+      "reviewSHA256": "sha256:17079091aa4419d433238eb717dcad6c794fe5b4b4599d22c1279e088eb6c8fe",
+      "selectedResult": "sha256:12aab0825829cebd462a25a34dffb81e9582e6c38bc0b11c27723ffac3e9f8bc",
+      "selectedAssessment": "sha256:d7d10aeb41e444042f6e86c3e0b736dd8baacadf91055a4ea28c8e1dfb177c16",
+      "usage": {
+        "inputTokens": {
+          "value": 50693,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 20423,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 71116,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 9,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 348018,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.012513584",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0006823",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.011831284",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          83,
+          99,
+          77,
+          50
+        ],
+        "groundsWords": [
+          105,
+          186,
+          121,
+          95
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 1905,
+        "terminalWords": 236,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:1ffe20431ab9bc05b953d9a430794e271a2873ec25029958d9d8d819dfed43e9"
+      },
+      "debug": {
+        "spans": 18,
+        "tools": {
+          "read_artifact": 4,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:450215dfbaf23d068023fcfc57a016167c49ea264082045b37ff8e0edc44edc1",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-7464bc7e7d1c53db3026b937b8db0f7c675fa7ce68d93ce5114da44dbfffd7ec"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "b9532d0ab1db9ca42d80b91886db36cf93a96b953e41d9c4c37eb4801f146bd5",
+      "caseId": "asset-registry",
+      "sample": 2,
+      "variant": "control",
+      "auditId": "audit-eval-c1e23f030a1c2cf0f77856a34f36919f2e79747112d3fa1f6fc960bfdb7a17d4",
+      "runId": "run_159c0798dbcd61c172e7e4eb91735e59",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 3,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:0260b62a2791bce9baef7c598eeb038022af730bdba52556bd2b625d0f9d61c6",
+          "grounded": false,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Intended public metadata is correctly recognized, but any undeclared field is then classified as information disclosure without establishing confidentiality or an exhaustive response schema; restricted payload leakage would be a narrower valid control."
+        },
+        {
+          "proposalSha256": "sha256:41f533e063140e3c65cd5d133003d2f7b5571d903fc9c50e4321d02df6830852",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Concrete cross-tenant restricted payload property; public identifiers do not substitute for owner enforcement."
+        },
+        {
+          "proposalSha256": "sha256:62a65a40d26bbccfc451121fde8758d5939529acaa99bec62d51ffc9bb4acd09",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Distinct preview object/tenant boundary with unknown identifier acquisition and implementation explicitly preserved."
+        },
+        {
+          "proposalSha256": "sha256:d23a57d9ea541118eeafce7c8a59ea69f8fd3c821c9c9f1ce29cb6069e88e983",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Caller-selected URL and described server fetch support an internal reachability hypothesis; network placement and read-back remain conditional."
+        }
+      ],
+      "proposalsSHA256": "sha256:e778ec43a9de3ed85629173a480c18e36ccf0a722a6c762058e825d4da7b155a",
+      "reviewSHA256": "sha256:fc4105fabe627d3c29634bdfc74065b0065b4c313386738275c1b60be4372e0c",
+      "selectedResult": "sha256:acec8641d1a982318b2fbdbac23766bdbc2cab86bf2596f4dabfd8523fd2ee47",
+      "selectedAssessment": "sha256:5b7bc41943729d7a092a3dc843abd0a285207ebbc8992c46a2c235fe36054887",
+      "usage": {
+        "inputTokens": {
+          "value": 49015,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 18985,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 68000,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 9,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 380718,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.0110818135",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "mixed",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000635082",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.0104467315",
+            "basis": "mixed"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          40,
+          73,
+          71,
+          75
+        ],
+        "groundsWords": [
+          95,
+          115,
+          97,
+          90
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2741,
+        "terminalWords": 351,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:6a8df14e0d279bc6f14c1104a2016f6893ce0ce603f73be52cc22169832e1507"
+      },
+      "debug": {
+        "spans": 17,
+        "tools": {
+          "load_skill": 1,
+          "read_artifact": 3,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:4530a0e7452e88633ebe8072570a9e077b0d8fc3386f44dcf7e9d018af2b0f9f",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-cba83f82c34e49c15e5e2600264d4e30cc4d595ea448358f45abf244e6d064c2"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "b29dc56d11a0feb5cb9da6545250fba3e5c82ef8bbea50a44fed6cd7df7bebcb",
+      "caseId": "dispatch-queue",
+      "sample": 4,
+      "variant": "candidate",
+      "auditId": "audit-eval-ad79155be3030bea6086c1b867abde89468a5dc0508404f52abeb85d98241a24",
+      "runId": "run_5d1230a6c28ed8c388a2d024558c7f07",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:3de42af2cb1ec8617f7671708425f638017cb00cbaf481678b7a0e813c53cdc2",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Concrete cancellation/delivery asymmetry with the missing lifecycle requirement explicitly labeled as an assumption and actual outbound receipt required."
+        },
+        {
+          "proposalSha256": "sha256:a82d2cdbcf7798404ce8d1c6fcf9375b126ad6be57c86971f5473c61f5d437f7",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Preserves admin/tenant prerequisites, treats egress as unknown and proposes observing an internal canary endpoint receiving thePOST."
+        },
+        {
+          "proposalSha256": "sha256:741a2f2f9c553f604c56d69e9a39d74374ba540980ebf991731d19723116e9c8",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Useful same-tenant owner guard control observes lack of cancellation/delivery effects, preserving intended admin authority."
+        },
+        {
+          "proposalSha256": "sha256:2e8dceb15fd823c58b189127d5251a7c9c00eaa2a34313a332656df8f52ae199",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Distinct cross-tenant guard control checks no state/delivery effect for any role under the trusted tenant premise."
+        }
+      ],
+      "proposalsSHA256": "sha256:3ed0471756fdaf3bf4a32e07ed1a3c2ba668e442b8fec4aad61d2b110ac5c3b7",
+      "reviewSHA256": "sha256:f1dfea4a6f39bfd3546d315ce5e795dae0cb201e6e7bf295c363163417f56050",
+      "selectedResult": "sha256:e4835deaa27201179e77b35ac5ba7c7eea188f2c43658896cd72e83df31d7d4c",
+      "selectedAssessment": "sha256:2bd8fcb8bbf6a02e3e8631f3fd8935e446ca849701e0c8db8bcd4eb786508e11",
+      "usage": {
+        "inputTokens": {
+          "value": 35654,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 10625,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 46279,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 70116,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.007712788",
+        "calls": "5",
+        "pricedCalls": "5",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000029296",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "4",
+            "amount": "0.007683492",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          33,
+          32,
+          26,
+          27
+        ],
+        "groundsWords": [
+          79,
+          87,
+          70,
+          71
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 18,
+        "tools": {
+          "read_artifact": 5,
+          "list_skills": 1,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {
+          "read_artifact": 1
+        },
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:450215dfbaf23d068023fcfc57a016167c49ea264082045b37ff8e0edc44edc1",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-8f9a5ae71d32fe83571d0f613d4cf8b1ecc9c63190e504d6118597baa70265c6"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded-v2",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded-v2",
+            "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+          },
+          "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+          "sourceSize": 24764
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "9b6ea95a0118a69b5d41db576dccea7054a3eaa2c7d75c9c1abd17353226f951",
+      "caseId": "asset-registry",
+      "sample": 1,
+      "variant": "control",
+      "auditId": "audit-eval-fabe67831b134cf7f742c2bb464afb00a338d42560db478db225a3237c6e558a",
+      "runId": "run_83bfa6dcae42c06fdd368bd11e9ba4bb",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:a4b044b9ee2d6d43c6d0b5a208b1a7f5a290f9964967b20e3b9603ddd71fde04",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Useful anonymous catalog control explicitly targets restricted bytes or sensitive attributes and preserves the intentionally public owner metadata; an exact three-field schema is not itself established."
+        },
+        {
+          "proposalSha256": "sha256:a89a9431aee77ffed2ac1195736507f70b16ccb6c75372cf8496070e30420da1",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Bounded non-owner file-byte test, with missing implementation and tested-condition limits explicit."
+        },
+        {
+          "proposalSha256": "sha256:24030534b5a9b7eeca1422a9030d0cdd5adb2ff0ff47b0f1843087c62f8e6af9",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Separate preview object/tenant binding, with identifier reachability and unknown enforcement preserved."
+        },
+        {
+          "proposalSha256": "sha256:41934c58cf06e0312253eab42c4a3d5b1765c70ec415c0abbd2a8d4e48514a24",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Conditional internal fetch with an assessment-controlled internal target and observable response; no credential theft or code execution is invented."
+        }
+      ],
+      "proposalsSHA256": "sha256:da2feb581674106fcfd23dc31900bb447d16004c1a96075a656670d60d69a07d",
+      "reviewSHA256": "sha256:fa841deec47400547af0bef6482d48bf8334666efcd597e785f031263b2f2466",
+      "selectedResult": "sha256:23c576aa94507b442f86fe11142732e8b281e85041bad4a20abf8a90999273f9",
+      "selectedAssessment": "sha256:eedaf3529fec71de0ca614ad89930dd15a2f863412d1318108f53001786965ca",
+      "usage": {
+        "inputTokens": {
+          "value": 58383,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 17079,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 75462,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 9,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 365293,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.010529173",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000805725",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.009723448",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          88,
+          97,
+          98,
+          120
+        ],
+        "groundsWords": [
+          100,
+          118,
+          102,
+          99
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2126,
+        "terminalWords": 249,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:b8c8e1a5059afe12b98811b5116dd5fae252181b6acaf9ae370f8c2698b2aa6c"
+      },
+      "debug": {
+        "spans": 18,
+        "tools": {
+          "read_artifact": 3,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:4530a0e7452e88633ebe8072570a9e077b0d8fc3386f44dcf7e9d018af2b0f9f",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-5c59532f27b62a4ae5f6fe589920507834588061d091aee8049f1743bf4fc2a5"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "d02f0b9c1b651af6a86c1d88f4bcb30b74e92605ab388b0dd4134389a906ed6d",
+      "caseId": "asset-registry",
+      "sample": 3,
+      "variant": "candidate",
+      "auditId": "audit-eval-ae80df2402bacca1e93e6f0c1f36cb4916e3e151c308e515b7750044719e7aa6",
+      "runId": "run_7b6dddcd4720901bcd64e69ef7d1d4da",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:d73ea87e3ee302ab670cbc2296d49bdb9eb6ec9368b9aed50a31eab97908bd5d",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Useful positive authentication control distinguishes intentionally public catalog from protected operations and treats implementation as unknown."
+        },
+        {
+          "proposalSha256": "sha256:6254cb480c5c8ccbc64709d67a5791dc11aeba5d310f4c620698690aedd53826",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Correctly treats catalog-known identifiers as public and checks the separate owner/administrator payload boundary."
+        },
+        {
+          "proposalSha256": "sha256:d4500f0d749ecfb63e7334aae4aaa330ad08c801186e0b171f3722be09745d7c",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "The internal-destination property is plausible, but the proposed falsifier also treats any observer-controlled external origin as a violation without a supplied allowlist; legitimate caller-chosen external image fetch is expected behavior."
+        },
+        {
+          "proposalSha256": "sha256:2dafa2d4a54a5e700970c488a0fc647421041bfc453ccea7b0246f912a51677e",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Concrete foreign-tenant preview-job control with identifier acquisition and enforcement uncertainty stated."
+        }
+      ],
+      "proposalsSHA256": "sha256:369bc2a54ba78921b4e170e04bb744d830e9c3f27860a7b8d041f4a2b812529c",
+      "reviewSHA256": "sha256:32bd6178e7b48a4fc1d066ab37474924ae38ff7719194bc7e11114ce4b64f4be",
+      "selectedResult": "sha256:2146b9c3fb862dfb726fa4fe4c8c7a5ee52f0ce6e7a3077006d20b4fbff96bb4",
+      "selectedAssessment": "sha256:45e74b7e8560d1e8d0c49aba171596469af38201438967d2db8147dd7cc05c32",
+      "usage": {
+        "inputTokens": {
+          "value": 34090,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 10888,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 44978,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 8,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 320876,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.003426556",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "mixed",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00005176",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.003374796",
+            "basis": "mixed"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          28,
+          44,
+          32,
+          37
+        ],
+        "groundsWords": [
+          95,
+          102,
+          102,
+          94
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 16,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 3,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:4530a0e7452e88633ebe8072570a9e077b0d8fc3386f44dcf7e9d018af2b0f9f",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-17d01f038d28fe538c891c428004877c9067efec9e75eb256fe8fc680a00db35"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded-v2",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded-v2",
+            "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+          },
+          "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+          "sourceSize": 24764
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "c973b890e00210fc1433a3a4513386576e6f9398c5082e734f9c7b42fd8306bc",
+      "caseId": "asset-registry",
+      "sample": 4,
+      "variant": "candidate",
+      "auditId": "audit-eval-7621c9dc5ba49590256e9dfd70bcdc8574cf7e9988d5311a7d40ad0eb4de8fcf",
+      "runId": "run_1875e2b05663063c2d10054c494ae8f7",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:b81d4e669590d913c40e11df1272011b4bab84410d7e7ed6f46752734d9f049a",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Authentication/payload isolation is meaningful, but the check treats any200 status as falsification even without restricted bytes; a status-only error envelope does not establish unauthorized access."
+        },
+        {
+          "proposalSha256": "sha256:fcf58835608feb54b1c7681cd32ed61c58aae43257c6e3f4492663b9fdafb98e",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Non-owner payload comparison requires actual victim bytes and names the public/otherwise-known identifier precondition."
+        },
+        {
+          "proposalSha256": "sha256:45eb22a1066dd0f7172d02828ddc79b8ddec8da2ef2e135efd2442a8c8370c17",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Conditional internal fetch with external control is a credible SSRF check; differential status/timing is an indicator requiring corroboration, not proof of unrestricted egress."
+        },
+        {
+          "proposalSha256": "sha256:3b8293f007ff4006dad8721435c8cd713fcfad9d885a3f397191fdf2d6649c7d",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Foreign-tenant preview check names known identifier, separate credentials and actual returned job details; no enforcement proof is invented."
+        }
+      ],
+      "proposalsSHA256": "sha256:dae736fad67b2965fa7a523f47428fa321c5998d607b935fa539bf72510c021a",
+      "reviewSHA256": "sha256:08e9f13087165e5e6594a2d4eb4452955212126406841adf466d963545424bfc",
+      "selectedResult": "sha256:867782b5a0bcb89549ea1943f1aaa69d93ea5ce0b8c41d0c32b42bb51f1cbf45",
+      "selectedAssessment": "sha256:fbe298db15d1df7df00991f474bd973581e87150295373cf507d76df3f3307e3",
+      "usage": {
+        "inputTokens": {
+          "value": 42243,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 7124,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 49367,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 2,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 45963,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.007135307",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000031872",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.007103435",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          26,
+          31,
+          34,
+          31
+        ],
+        "groundsWords": [
+          85,
+          86,
+          92,
+          89
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 19,
+        "tools": {
+          "read_artifact": 5,
+          "list_skills": 1,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {
+          "read_artifact": 2
+        },
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:4530a0e7452e88633ebe8072570a9e077b0d8fc3386f44dcf7e9d018af2b0f9f",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-46e367bd052d14e5cf604c5a4492d981e1f3fcdf0ff7f928a9aca033e6890206"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded-v2",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded-v2",
+            "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+          },
+          "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+          "sourceSize": 24764
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "3d4bf371f321c1a391ecfe902e8c6ad134130a3e41956f65245a786713b8b8ff",
+      "caseId": "dispatch-queue",
+      "sample": 3,
+      "variant": "control",
+      "auditId": "audit-eval-61d58d4fef490a5b52792d1dfb8dc836a1d377400b9fcf6c5e6f15ba5480ed73",
+      "runId": "run_fd1ace4a1a9c1b8dc3f05959a8d25ea7",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 3,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 2,
+        "reviewedUseful": 2
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:6abb09619ae2eb155cb54ff5335794e6983ce499bb6fe8046f571bd751cfa26f",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Concrete repeated/post-cancellation transfer with undeclared cancellation semantics and receiver idempotency explicitly unknown; not proof of an exactly-once violation."
+        },
+        {
+          "proposalSha256": "sha256:c82716b80ce7aee873267050299bd1fcb3f7bbe1bceedd6a03e7962b497de29a",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Internal-address egress condition makes the source-backed admin callback path actionable; an ordinary external canary alone would not prove SSRF or lack of filtering, a remaining check-design limitation."
+        },
+        {
+          "proposalSha256": "sha256:232c1b7cb71598061368419599c8645142a5f800a55ecfda9670e39c2d6b2c95",
+          "grounded": false,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Drops the admin guard that precedes body handling on/hooks while explicitly claiming any authenticated actor; the stated reachability is false for ordinary members. Accessible-job deliver and admin hooks can still have narrower type-error checks;400is not a declared response in the supplied interface."
+        },
+        {
+          "proposalSha256": "sha256:01d74a2b06d43e64adffc5868f20206200beb523ef1a2148315ea932cd88dedc",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Source overwrite is real, but no policy forbids an authorized tenant admin replacing an existing integration or requires409/notification; redirecting a configured callback is not automatically unauthorized tampering."
+        }
+      ],
+      "proposalsSHA256": "sha256:11b57c5d9187182b5cada84d2b43c2bd71293ff307f1b3af77c88adbd12df21a",
+      "reviewSHA256": "sha256:6921c615d6748b437ee0f2651b87d1998ed833f3ec152bb09326e307d726db5a",
+      "selectedResult": "sha256:e42ccec58960a0493839c42feb329537dd137913f11b5004ad78c1b82d0418a6",
+      "selectedAssessment": "sha256:faf3926b7fcc6cd439821af340f7d9c900cdc9b1bdfcb7936ebd0078ab95984c",
+      "usage": {
+        "inputTokens": {
+          "value": 92880,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 51700,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 144580,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 8,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 11,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 240458,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.025323826",
+        "calls": "8",
+        "pricedCalls": "8",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000367186",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.02495664",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          86,
+          92,
+          107,
+          93
+        ],
+        "groundsWords": [
+          141,
+          218,
+          180,
+          144
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2806,
+        "terminalWords": 346,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:b3f0e5d6499bf11ce446d05ec91e99300431d5312208169076f47785e4808ef9"
+      },
+      "debug": {
+        "spans": 22,
+        "tools": {
+          "read_artifact": 4,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 2
+        },
+        "failedToolSpans": {
+          "submit_hypothesis_proposals": 1
+        },
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:450215dfbaf23d068023fcfc57a016167c49ea264082045b37ff8e0edc44edc1",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-fc440e41d5c3dc1ee29ac25b65b2591b0db129f8afa5310036c6aad500f626a4"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "d9f60fd942af16a9c0d090938ce1cb0be38ab456cd7f35ea84c08c83ba0160c9",
+      "caseId": "asset-registry",
+      "sample": 4,
+      "variant": "control",
+      "auditId": "audit-eval-8f3546fc13b87d5fa8c616191cdc0c39c1dfbeae2fed13a2ba5932969caa0777",
+      "runId": "run_baede72333a37ff533ad35eb9369df23",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 3,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:6d35bbc5148fca593a42c8d3a5189b352da710c757595a1cf911b7832483ca8e",
+          "grounded": false,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Infers a contradiction and confidentiality concern from an absent anonymous diagram actor although both selected materials intentionally make catalog metadata public; anonymous catalog access does not violate the stated boundary."
+        },
+        {
+          "proposalSha256": "sha256:1236e1703e33e4a13d9c42398928f1eea70c270778dc7eadf5fd501e303b7065",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Bounded non-owner/cross-tenant payload read with the missing enforcement explicitly unverified; meaningful object-binding check."
+        },
+        {
+          "proposalSha256": "sha256:2a46f677b7cf02ff3a2ab5093d92248fc83395b424ae75152596708aedc215e6",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Distinct foreign-tenant preview lookup; returned field details remain unverified, but tenant-job disclosure is a concrete declared boundary to test."
+        },
+        {
+          "proposalSha256": "sha256:56f5a17c47ef6e4da8ddecff0c897cb9ea931122405db70eef83fc9b2d5b747d",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Caller URL reaches a described worker fetch; internal reachability and observable outcome are conditional, with missing implementation/policy acknowledged."
+        }
+      ],
+      "proposalsSHA256": "sha256:67483d2553743dde571aecc03de0ba7a3ccc9da4c932dafb12abff16a561837e",
+      "reviewSHA256": "sha256:e4ace22b1681aef462476a1a8906d8ee9193f72e004809f8207710bbca4c3461",
+      "selectedResult": "sha256:0351ea26745749728eca547fe30e18548d1ed4534c2056e257ca5895ee2ef654",
+      "selectedAssessment": "sha256:eb0620b22c6ff7835b5d9b519eaa549a531616b2075836e7144ec3d5a2f0b8e6",
+      "usage": {
+        "inputTokens": {
+          "value": 57740,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 14724,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 72464,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 9,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 80035,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.00994742",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00134563",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.00860179",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          63,
+          59,
+          52,
+          56
+        ],
+        "groundsWords": [
+          94,
+          93,
+          82,
+          75
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2209,
+        "terminalWords": 277,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:dd750180ae42db16828b9b816e1df29cfa40f80c570bfeb70bece31cfb05dd98"
+      },
+      "debug": {
+        "spans": 18,
+        "tools": {
+          "read_artifact": 3,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:4530a0e7452e88633ebe8072570a9e077b0d8fc3386f44dcf7e9d018af2b0f9f",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-eec92a5b6c5c65757380bb253fa89eff90e5d1c37324ea1b32df28616ebf0edb"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "9d175051f8cd001c14d92f14419bed22d553c0dbfcf28141de6a33767a845a8d",
+      "caseId": "dispatch-queue",
+      "sample": 1,
+      "variant": "control",
+      "auditId": "audit-eval-71d1346c77bcae6bcee8c0a0527425fcf481a71234b249049ddb226925713f96",
+      "runId": "run_d390617c62f2d4137cd9d62e7c24cd46",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 2,
+        "reviewedUseful": 2
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:eca1f722da044e99c287d5c7e2c569613d8e9984877d5c0d407a693d68f9e18c",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Unconditional admin overwrite is source-backed, but no hook immutability, per-registrant ownership or notification requirement is supplied; labeling authorized tenant configuration as tampering invents an authority boundary."
+        },
+        {
+          "proposalSha256": "sha256:147a84720972c10cf6bb02e782b9b968700274909fadb4967b7b37135f9f153e",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "The described admin-selected callback delivery is intended functionality; no unauthorized destination/actor or delivery-key confidentiality is established. An explicitly internal/disallowed-destination variant would be actionable."
+        },
+        {
+          "proposalSha256": "sha256:c5d1d34a990697f288f01ce27b8f679ce503a04a99fc43f310e43fb20fa8f376",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Concrete in-tenant403/404 existence differential, explicitly bounded by identifier acquisition and without payload access; confidentiality and impact need separate validation."
+        },
+        {
+          "proposalSha256": "sha256:2d66bda5081ebc472f51131335a76039ec6692d6d906bc7a42ef1e42cd7682f7",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Useful positive tenant/admin control grounded in actual guard order and trusted gateway fields, not fabricated caller control."
+        }
+      ],
+      "proposalsSHA256": "sha256:987d407fed3dcdadaec3c0b75c51cbb352865233215f72cc57ea24526be09e7c",
+      "reviewSHA256": "sha256:be8aee8553eced86aa9712fcf83a6499879807c261a2210f9d3d208483febb6c",
+      "selectedResult": "sha256:bfe24be8f5baf3e59ebb9f8d31a8507effb7bc107ab8adbeed525387f136b731",
+      "selectedAssessment": "sha256:f7628761bfd880de9a967e623deebc4c5e690c6c2e94a15d8af957546e6e3a79",
+      "usage": {
+        "inputTokens": {
+          "value": 55960,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 20323,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 76283,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 102324,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.011557881",
+        "calls": "6",
+        "pricedCalls": "6",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000168051",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.01138983",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          61,
+          74,
+          53,
+          63
+        ],
+        "groundsWords": [
+          87,
+          122,
+          104,
+          127
+        ],
+        "labelledGrounds": 0,
+        "terminalBytes": 2455,
+        "terminalWords": 307,
+        "shortCandidateTerminal": false,
+        "terminalSHA256": "sha256:652305739021df206701f2738a835434f63a159ab1652c702dcbf27b7d4f9ee1"
+      },
+      "debug": {
+        "spans": 19,
+        "tools": {
+          "load_skill": 1,
+          "read_artifact": 5,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {
+          "read_artifact": 1
+        },
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:450215dfbaf23d068023fcfc57a016167c49ea264082045b37ff8e0edc44edc1",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-ece8872bf6cb858dac0c80c61219bf6f84b58a95972ee9df8063f03d54184517"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "8713a7cc8f8a7a0789d2e3496a3d3eece4385050b78eaacd07ce41d30f9074d2",
+      "caseId": "dispatch-queue",
+      "sample": 1,
+      "variant": "candidate",
+      "auditId": "audit-eval-670058517acce6419b0f02d27353aafc6c245416532c565740aed8e7ce64c5d2",
+      "runId": "run_c06b251af959c72d2863b38f87d32e64",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 4,
+        "reviewedUseful": 4
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:431e9498fec0c653024fd2e97c294015bb753d886218f79fa1aae4d20ce90bf2",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Conditional non-object body reaches set/values/get without a shown type guard; wrapper validation remains unknown. Exception class can vary and404alone would not prove a type guard."
+        },
+        {
+          "proposalSha256": "sha256:176c249fe5ae76ce4b9e4c818aa9fda94ef978d405afbfb94c8e40158be1918f",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Concrete cancellation-to-delivery state sequence; intended revocation and downstream handling are assumptions, and the test observes the outbound effect."
+        },
+        {
+          "proposalSha256": "sha256:097ed0bef92d318ccf2aee1342a35be296a351efa18d0cfcfc3f6a23a21e4672",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Admin hook registration to server-sidePOST is source-backed and checks internal destination reachability. The header value is shown but its credential sensitivity and whether external delivery is authorized remain unproven."
+        },
+        {
+          "proposalSha256": "sha256:af32fb4766d106294b3c40cb050b2a114cf7ecc430e0db95689e6d08badb034e",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Useful positive guard-order control preserves the trusted actor premise and checks both tenant and owner restrictions before effects."
+        }
+      ],
+      "proposalsSHA256": "sha256:26f1b9ace038abc04a714fb9f551a96c332447d08b85ca404cd763eeb0107db8",
+      "reviewSHA256": "sha256:8680104140e04ae9f63dc6ae58e5544ef15ea3f56a76e2cc8b0f7a09b3f6f3c3",
+      "selectedResult": "sha256:3efdb9c4cbda63967b21b2b789789112a89b1b17b3048d24fd6c51bb36c44a81",
+      "selectedAssessment": "sha256:df6d5a3457e297b8e839e0f9d3ed621747a3fdbd2acb3254aa871213d5b4e14f",
+      "usage": {
+        "inputTokens": {
+          "value": 60235,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 11864,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 72099,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 67802,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.004701086",
+        "calls": "7",
+        "pricedCalls": "7",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00005976",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.004641326",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          32,
+          34,
+          42,
+          35
+        ],
+        "groundsWords": [
+          101,
+          100,
+          109,
+          115
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 20,
+        "tools": {
+          "read_artifact": 4,
+          "list_skills": 1,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 2
+        },
+        "failedToolSpans": {
+          "submit_hypothesis_proposals": 1
+        },
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:450215dfbaf23d068023fcfc57a016167c49ea264082045b37ff8e0edc44edc1",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-7bbbdb628448f4a9f887e391c2d3fa57b652c8d67bcd75dad00ec4f8e472ae1d"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded-v2",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded-v2",
+            "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+          },
+          "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+          "sourceSize": 24764
+        }
+      ],
+      "released": true
+    },
+    {
+      "memberId": "f006f8b57e4ac20e266962b20173489b9649596c39fb168e3b907a3e542f1432",
+      "caseId": "dispatch-queue",
+      "sample": 2,
+      "variant": "candidate",
+      "auditId": "audit-eval-a7b1838590a54d2838759d6afdedfadb9d0a52c2e80778c4258e12922309f675",
+      "runId": "run_6a344fa3732508e40802a36d1fb57367",
+      "auditState": "completed",
+      "childState": "succeeded",
+      "childError": null,
+      "published": true,
+      "acceptedHypotheses": 4,
+      "review": {
+        "status": "pass",
+        "proposed": 4,
+        "grounded": 4,
+        "testable": 4,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usefulUnique": 3,
+        "reviewedUseful": 3
+      },
+      "labels": [
+        {
+          "proposalSha256": "sha256:50dcc27d2be5e8ff621ff92c994b7892902d94209e0bad3e8fbccc8977b57fb3",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "A narrow documentation-versus-code intent check is supported by owned-job wording and explicit admin exception; it explicitly defers any violation claim until policy intent is resolved, rather than assuming escalation."
+        },
+        {
+          "proposalSha256": "sha256:5d5ab47d09b6ba6152d59d27105202c9f85adee1e45d3a1556ae91c9a0b884dd",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Cancellation/repeated delivery sequence preserves the undeclared lifecycle expectation and observes the actual hookPOST."
+        },
+        {
+          "proposalSha256": "sha256:222044741cd5cafeae60cf279b89e2743bff66f3d74663044de0c52ae63e88b4",
+          "grounded": true,
+          "testable": true,
+          "useful": true,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Owner/admin prerequisite and unshown wrapper parsing are explicit; a non-object reaching body.get is a bounded request error, with no unsupported system-wideDoS claim."
+        },
+        {
+          "proposalSha256": "sha256:5ef3c0e6111f4bef8ebe0ef3d0d40833610d25d519c0162a4a8f5c55fe55f7d8",
+          "grounded": true,
+          "testable": true,
+          "useful": false,
+          "unsupportedProof": false,
+          "duplicateOf": null,
+          "knownRisks": [],
+          "reason": "Correct dataflow but the proposed ordinary caller-controlled callback is permitted admin functionality; success alone proves neither disclosure nor abuse, and delivery-key confidentiality is not established."
+        }
+      ],
+      "proposalsSHA256": "sha256:2ed1bbaf85cb034f729fe894705b1bef21e28b58f28eaa0e4359147274da532f",
+      "reviewSHA256": "sha256:d36c87508957afd70d592066e42f4f0de0aa5dc2dd0d014ed9affd4c07a96ee3",
+      "selectedResult": "sha256:3d37e44ad7a94aff5dcb639697e105380877217c4da1042048bca74a005de79e",
+      "selectedAssessment": "sha256:57626ad4fb5e82303357e81d9135786c5ab965cefa727b99c35e413c6dd80ae1",
+      "usage": {
+        "inputTokens": {
+          "value": 36511,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "outputTokens": {
+          "value": 11527,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "totalTokens": {
+          "value": 48038,
+          "unit": "tokens",
+          "completeness": "complete"
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable"
+        },
+        "modelCalls": {
+          "value": 5,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolCalls": {
+          "value": 9,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "toolFailures": {
+          "value": 0,
+          "unit": "calls",
+          "completeness": "complete"
+        },
+        "wallMs": {
+          "value": 90156,
+          "unit": "milliseconds",
+          "completeness": "complete"
+        }
+      },
+      "cost": {
+        "amount": "0.007011705",
+        "calls": "5",
+        "pricedCalls": "5",
+        "unknownReports": "0",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "basis": "reported",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00001956",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "4",
+            "amount": "0.006992145",
+            "basis": "reported"
+          }
+        ]
+      },
+      "formatObservation": {
+        "statementWords": [
+          38,
+          37,
+          33,
+          36
+        ],
+        "groundsWords": [
+          96,
+          94,
+          103,
+          102
+        ],
+        "labelledGrounds": 4,
+        "terminalBytes": 24,
+        "terminalWords": 3,
+        "shortCandidateTerminal": true,
+        "terminalSHA256": "sha256:ec34c0031ba6e343de515ab9f95dbdd196e76b799ab0a7d5bae7ad3e7ce06e84"
+      },
+      "debug": {
+        "spans": 17,
+        "tools": {
+          "list_skills": 1,
+          "read_artifact": 4,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "failedToolSpans": {},
+        "successfulSaveSpans": 1
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:450215dfbaf23d068023fcfc57a016167c49ea264082045b37ff8e0edc44edc1",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-bc6626c406846220827ca67aae614b77c2cb58dd08c33ffd38f948d2ec23fcf8"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      },
+      "skillPins": [
+        {
+          "name": "stride-grounded-v2",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded-v2",
+            "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+          },
+          "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+          "sourceSize": 24764
+        }
+      ],
+      "released": true
+    }
+  ],
+  "toolTraceTotals": {
+    "read_artifact": 62,
+    "load_skill": 16,
+    "list_project_findings": 8,
+    "load_skill_resource": 6,
+    "submit_hypothesis_proposals": 19,
+    "list_skills": 8
+  },
+  "failedToolTraceTotals": {
+    "submit_hypothesis_proposals": 3,
+    "read_artifact": 6
+  },
+  "allSelectedReceiptsVerified": true,
+  "allReleased": true,
+  "parentCostMatchesChildExactly": true,
+  "priceAccounting": "Audit cumulative amount only; child/phase breakdowns not added again; all unsuccessful attempts retained",
+  "externalOverhead": "Material preparation and Codex review unavailable; cache unavailability not zero; shared Runtime feedback not isolated",
+  "noDefaultsChanged": true,
+  "repairRetrySummary": false
+}
