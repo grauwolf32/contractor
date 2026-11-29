@@ -6,6 +6,9 @@ epic: planner-worker
 kind: feature
 priority: P1
 status: in_progress
+verification:
+  evidence: tasks/evidence/v507-009-early-result-feedback-20261129.json
+  result: Delegated gates passed. The integration owner verified the model-facing A4 finish response separately and owns final task acceptance.
 depends_on:
 - V507-004
 - V507-005
