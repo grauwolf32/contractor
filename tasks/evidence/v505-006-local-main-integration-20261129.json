@@ -1,0 +1,521 @@
+{
+  "task": "V505-006",
+  "at": "2026-11-29T12:43:13.399142+00:00",
+  "authority": "User2026-11-29 requests local main merge immediately while remaining checks continue;explicitly no origin push",
+  "initialMain": "305608373c1e2f51d94fbc89581d50c8d28929e5",
+  "featureHead": "6767f1c5aab6cb6061d42533bfb07eec413f1ad4",
+  "firstIntegration": "e0b565235a4ca53873c00704963ef1ebf45244c6",
+  "refreshedMain": "fc9d626dd46e0890231cdd79c53689b65c4148b2",
+  "combinedSource": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+  "metadataMainRefresh": "e29e5a75ef247f6fb16b28ad7bbcaf9b9b423f18",
+  "localMainDelivery": "7d37d2f2bdb913b35df886cf5d2183ccbec2e6d2",
+  "localMainContainsFeatureAndBothRefreshedHeads": true,
+  "primaryWorktreeClean": true,
+  "firstMergeParents": [
+    "4648f5d97328ac1cc6e32b3241b352c29e819c6c",
+    "6767f1c5aab6cb6061d42533bfb07eec413f1ad4"
+  ],
+  "refreshMergeParents": [
+    "e0b565235a4ca53873c00704963ef1ebf45244c6",
+    "fc9d626dd46e0890231cdd79c53689b65c4148b2"
+  ],
+  "conflictsResolved": [
+    "Context consumer combines bounded parallel reservations with main finalization;any unjoined cleanup fences finalization",
+    "Cancelled experiment stays cancelled;only three other experiments finalize in timeout regression",
+    "Unresolved cleanup tested at concurrency1and4 with matching aggregate reservations",
+    "Keep main UI0.11.54",
+    "Keep current timeout fixture reader declaration",
+    "Regenerate API clients,dependency graph and backlog using owners;retain new offline scorer digest,never rewrite frozen history"
+  ],
+  "preservation": {
+    "main": "fc9d626dd46e0890231cdd79c53689b65c4148b2",
+    "feature": "6767f1c5aab6cb6061d42533bfb07eec413f1ad4",
+    "merged": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+    "changedVsRefreshedMain": [
+      "api/testdata/document-response-policy.json",
+      "api/testdata/toolset-descriptors.json",
+      "configs/evals/trace-annotations/README.md",
+      "configs/evals/trace-annotations/agent-templates/eval_trace_analyst_v1.yaml",
+      "configs/evals/trace-annotations/agent-templates/eval_trace_analyst_v2.yaml",
+      "configs/evals/trace-annotations/agent-templates/eval_trace_analyst_v3.yaml",
+      "configs/evals/trace-annotations/agent-templates/eval_trace_analyst_v4.yaml",
+      "configs/evals/trace-annotations/instructions/eval-trace-evidence-v2.md",
+      "configs/evals/trace-annotations/instructions/eval-trace-evidence-v3.md",
+      "configs/evals/trace-annotations/instructions/eval-trace-report-v4.md",
+      "configs/evals/trace-annotations/model-policies/eval_trace_annotations.yaml",
+      "configs/evals/trace-annotations/workflows/eval_trace_annotations_v1.yaml",
+      "configs/evals/trace-annotations/workflows/eval_trace_annotations_v2.yaml",
+      "configs/evals/trace-annotations/workflows/eval_trace_annotations_v3.yaml",
+      "configs/evals/trace-annotations/workflows/eval_trace_annotations_v4.yaml",
+      "configs/skills/trace-evidence/SKILL.md",
+      "configs/skills/trace-evidence/references/annotations.md",
+      "configs/skills/trace-evidence/references/controls.md",
+      "configs/skills/trace-evidence/references/cwe-mapping.md",
+      "configs/skills/trace-evidence/references/finding-shapes.md",
+      "configs/skills/trace-evidence/references/frameworks.md",
+      "configs/skills/trace-evidence/references/sinks.md",
+      "configs/skills/trace-evidence/references/sources.md",
+      "docs/research/trace-annotations-evaluation.md",
+      "docs/research/write-report-tool-verification.md",
+      "docs/spec/artifacts/artifact-store.md",
+      "docs/spec/audit-workflow-dependencies.html",
+      "docs/spec/configuration/agent-templates.md",
+      "internal/config/resolved/descriptors.go",
+      "internal/contracts/response_recovery.go",
+      "runtime/src/contractor_runtime/contracts/settings.py",
+      "runtime/src/contractor_runtime/toolsets/text_artifacts/tools.py",
+      "runtime/tests/test_report_authoring.py",
+      "runtime/tests/test_text_artifacts_toolset.py",
+      "tasks/BACKLOG.md",
+      "tasks/done/v505-001-trace-annotation-playground-study.yml",
+      "tasks/done/v505-002-fixed-report-authoring-tool.yml",
+      "tasks/done/v505-003-trace-native-parameter-mapping.yml",
+      "tasks/done/v505-004-trace-result-evidence-projection.yml",
+      "tasks/done/v505-005-stage-timeout-fixture-reader.yml",
+      "tasks/evidence/v505-001-finding-context-boundary.json",
+      "tasks/evidence/v505-001-freeze-demo-20261129.json",
+      "tasks/evidence/v505-001-history-preservation.json",
+      "tasks/evidence/v505-001-report-delivery.json",
+      "tasks/evidence/v505-001-results-demo-20261129.json",
+      "tasks/evidence/v505-001-trace-annotation-preflight.json",
+      "tasks/evidence/v505-002-report-tool-verification.json",
+      "tasks/evidence/v505-003-native-parameter-proof.json",
+      "tasks/evidence/v505-004-collection-amendment-source.txt",
+      "tasks/evidence/v505-004-collection-transport-amendment.json",
+      "tasks/evidence/v505-004-native-result-evidence-proof.json",
+      "tasks/evidence/v505-005-stage-timeout-fixture-reader.json",
+      "tasks/index.yml",
+      "tasks/v505-006-trace-main-integration.yml",
+      "tests/e2e/taint_annotations_gateway_test.go",
+      "tests/e2e/taint_annotations_test.go",
+      "tests/eval/context_compaction/harness.py",
+      "tests/eval/context_compaction/test_harness.py",
+      "tests/eval/context_compaction/variants.json",
+      "tests/eval/trace_annotations/README.md",
+      "tests/eval/trace_annotations/live.py",
+      "tests/eval/trace_annotations/prepare.py",
+      "tests/eval/trace_annotations/review.py",
+      "tests/eval/trace_annotations/scorer.py",
+      "tests/eval/trace_annotations/test_collection.py",
+      "tests/eval/trace_annotations/test_live.py",
+      "tests/eval/trace_annotations/test_protocol.py",
+      "tests/eval/trace_annotations/test_review.py",
+      "tests/eval/trace_annotations/test_scorer.py",
+      "tests/eval/trace_annotations/trace_recipe.py"
+    ],
+    "unexpectedChangesOutsideOwnedScope": [],
+    "allRefreshedMainCodeOutsideOwnedScopePreserved": true,
+    "traceResearchExactFiles": [
+      {
+        "path": "configs/evals/trace-annotations/README.md",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/agent-templates/eval_trace_analyst_v1.yaml",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/agent-templates/eval_trace_analyst_v2.yaml",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/agent-templates/eval_trace_analyst_v3.yaml",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/agent-templates/eval_trace_analyst_v4.yaml",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/instructions/eval-trace-evidence-v2.md",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/instructions/eval-trace-evidence-v3.md",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/instructions/eval-trace-report-v4.md",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/model-policies/eval_trace_annotations.yaml",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/workflows/eval_trace_annotations_v1.yaml",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/workflows/eval_trace_annotations_v2.yaml",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/workflows/eval_trace_annotations_v3.yaml",
+        "exact": true
+      },
+      {
+        "path": "configs/evals/trace-annotations/workflows/eval_trace_annotations_v4.yaml",
+        "exact": true
+      },
+      {
+        "path": "configs/skills/trace-evidence/SKILL.md",
+        "exact": true
+      },
+      {
+        "path": "configs/skills/trace-evidence/references/annotations.md",
+        "exact": true
+      },
+      {
+        "path": "configs/skills/trace-evidence/references/controls.md",
+        "exact": true
+      },
+      {
+        "path": "configs/skills/trace-evidence/references/cwe-mapping.md",
+        "exact": true
+      },
+      {
+        "path": "configs/skills/trace-evidence/references/finding-shapes.md",
+        "exact": true
+      },
+      {
+        "path": "configs/skills/trace-evidence/references/frameworks.md",
+        "exact": true
+      },
+      {
+        "path": "configs/skills/trace-evidence/references/sinks.md",
+        "exact": true
+      },
+      {
+        "path": "configs/skills/trace-evidence/references/sources.md",
+        "exact": true
+      },
+      {
+        "path": "docs/research/trace-annotations-evaluation.md",
+        "exact": true
+      },
+      {
+        "path": "docs/research/write-report-tool-verification.md",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-001-finding-context-boundary.json",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-001-freeze-demo-20261129.json",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-001-history-preservation.json",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-001-report-delivery.json",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-001-results-demo-20261129.json",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-001-trace-annotation-preflight.json",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-002-report-tool-verification.json",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-003-native-parameter-proof.json",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-004-collection-amendment-source.txt",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-004-collection-transport-amendment.json",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-004-native-result-evidence-proof.json",
+        "exact": true
+      },
+      {
+        "path": "tasks/evidence/v505-005-stage-timeout-fixture-reader.json",
+        "exact": true
+      }
+    ],
+    "allTraceResearchExact": true,
+    "cursorReaderExactFromMain": true
+  },
+  "initialMainExclusivePathsPreserved": 139,
+  "checks": [
+    {
+      "name": "runtime",
+      "args": [
+        "make",
+        "test-runtime"
+      ],
+      "start": "2026-11-29T10:52:12.386024+00:00",
+      "finish": "2026-11-29T11:08:14.501680+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/runtime.log",
+      "sourceRevision": "e0b565235a4ca53873c00704963ef1ebf45244c6",
+      "logSHA256": "sha256:98f92997db363e3eaafab6a66a54a1f76014522a44abf36fb312b30655fb4e6d"
+    },
+    {
+      "name": "go",
+      "args": [
+        "go",
+        "test",
+        "./internal/config/...",
+        "./internal/contracts/..."
+      ],
+      "start": "2026-11-29T11:01:16.735641+00:00",
+      "finish": "2026-11-29T11:01:26.937941+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/go.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:3d1b4f36a0f919d99d70caf32073a867b7b205aeafad48ebb22f7f4fa9cf6f88"
+    },
+    {
+      "name": "api",
+      "args": [
+        "make",
+        "verify-public-api"
+      ],
+      "start": "2026-11-29T11:01:26.938225+00:00",
+      "finish": "2026-11-29T11:01:35.114354+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/api.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:6bd416d18b54a5fabef9eaf9e8c29a8d6155cf89eef3b357511bf30cd3c66e18"
+    },
+    {
+      "name": "config",
+      "args": [
+        "go",
+        "run",
+        "./cmd/contractor-server",
+        "config",
+        "validate",
+        "--root",
+        "./configs",
+        "--require-catalog-lock"
+      ],
+      "start": "2026-11-29T11:01:35.114657+00:00",
+      "finish": "2026-11-29T11:01:37.413049+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/config.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:495734f6e76defefa2eb1df538751484d01a3791d26a68318ee8c5b1b098ae69"
+    },
+    {
+      "name": "trace-offline",
+      "args": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/trace_annotations",
+        "-p",
+        "test_*.py"
+      ],
+      "start": "2026-11-29T11:01:16.735580+00:00",
+      "finish": "2026-11-29T11:01:22.580272+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/trace-offline.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:8165b0d3d37c6a3e82a71b7c90652fc8c9a7f5da334589ba6860fd104c96c33b"
+    },
+    {
+      "name": "context-offline",
+      "args": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/context_compaction",
+        "-p",
+        "test_*.py"
+      ],
+      "start": "2026-11-29T11:01:22.580605+00:00",
+      "finish": "2026-11-29T11:01:37.527990+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/context-offline.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:cabcd2a7f20c639d42bcf52c8eca664cf0d1c32da09ec152e7e9ed10bd1161b7"
+    },
+    {
+      "name": "artifact-runtime",
+      "args": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-W",
+        "error",
+        "runtime/tests/test_artifacts.py",
+        "runtime/tests/test_artifact_cursors.py",
+        "runtime/tests/test_artifact_images.py",
+        "runtime/tests/test_artifact_names.py",
+        "runtime/tests/test_run_artifacts_toolset.py",
+        "runtime/tests/test_text_artifacts_toolset.py",
+        "runtime/tests/test_report_authoring.py",
+        "runtime/tests/test_tool_repeats.py",
+        "runtime/tests/test_unconfigured_artifact_clients.py",
+        "runtime/tests/test_shared_artifact_history.py",
+        "runtime/tests/test_worker_artifact_bindings.py"
+      ],
+      "start": "2026-11-29T11:01:28.306557+00:00",
+      "finish": "2026-11-29T11:01:35.653578+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/artifact-runtime.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:4a8735f86cba3d8ba2ce0e8b696ad09e6746b27912ed233a30d631306fd19182"
+    },
+    {
+      "name": "ui-typecheck",
+      "args": [
+        "make",
+        "ui-typecheck"
+      ],
+      "start": "2026-11-29T11:01:35.654145+00:00",
+      "finish": "2026-11-29T11:01:48.257483+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/ui-typecheck.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:bee3d5d3ee3ca2442429e9a14bda5ed4269f95645574eee4ae31cb46b77f7dce"
+    },
+    {
+      "name": "postgres-helper",
+      "args": [
+        "go",
+        "test",
+        "./internal/persistence/postgrestest"
+      ],
+      "start": "2026-11-29T12:38:25.131498+00:00",
+      "finish": "2026-11-29T12:38:26.398714+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/postgres-helper.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:3dd4245638a74b09b48b1350a74c0d46a736fe5a7a0ddcbd811a4c20ef19bb41"
+    },
+    {
+      "name": "process",
+      "args": [
+        "make",
+        "test-taint-annotations-e2e"
+      ],
+      "start": "2026-11-29T11:02:10.447526+00:00",
+      "finish": "2026-11-29T12:20:22.616374+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/process.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:a5a7f90ab148a32e082cef2a3a5af29b96132cdd5b4b84656692c18552d4dff1"
+    },
+    {
+      "name": "wire",
+      "args": [
+        "make",
+        "test-wire-cross-language"
+      ],
+      "start": "2026-11-29T12:20:22.616806+00:00",
+      "finish": "2026-11-29T12:34:35.295533+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/wire.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:05a8d4d27f543f2bdd94186bc72204b52f7f481e30626039379165fec8c98946"
+    },
+    {
+      "name": "lint",
+      "args": [
+        "make",
+        "lint"
+      ],
+      "start": "2026-11-29T12:37:52.223508+00:00",
+      "finish": "2026-11-29T12:41:58.778921+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/lint.log",
+      "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
+      "logSHA256": "sha256:779fdb0cd0e633c16e32dd37c543a43066e2dc3d15165c757f49a47a0219a47f",
+      "environmentAdjustment": "UV_OFFLINE=1 uses the existing cached Ansible tools;no production code change"
+    }
+  ],
+  "coverage": {
+    "fullRuntimeBeforeConcurrentRefresh": {
+      "passed": 6858,
+      "declaredSkipped": 136,
+      "compactionSelectedPassed": 623,
+      "source": "e0b565235a4ca53873c00704963ef1ebf45244c6"
+    },
+    "focusedArtifactRuntimeOnCombinedSource": {
+      "passed": 191,
+      "source": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44"
+    },
+    "traceOfflinePassed": 16,
+    "contextOfflinePassed": 72,
+    "process": "Real Server+Runtime/PostgreSQL,ordinary report output with write_report and generic writer;68sclass process test passed",
+    "wire": {
+      "fixtures": 446,
+      "GoSharedTests": 497,
+      "PythonSharedTests": 314,
+      "PythonSelectedPassed": 1655,
+      "optionalDiskHeavySkipped": 1
+    },
+    "ui": "typecheck passed;no hand-edited generated files",
+    "catalog": "42 Workflows,42templates,10model policies,1gateway,17Audit profiles,53instructions with required lock"
+  },
+  "limits": [
+    "Full Runtime gate ran before concurrent cursor refresh;all affected Artifact/reader/writer tests,real process,wire,API and lint then reran on combined source",
+    "No full release-verify claim",
+    "Declared platform/optional skips are not passing coverage",
+    "Other lane tasks V500-025/027/028/029/031 retain their own acceptance;this merge does not complete them",
+    "No live inference,no re-scoring,no model/default changes,no demo binary deployment"
+  ],
+  "retainedFailures": [
+    {
+      "kind": "initial merged context fixture assertions",
+      "failures": 2,
+      "disposition": "Correct cancelled-versus-finished lifecycle expectation and allocate four reservations for concurrency4;72tests pass;no timeout/fencing semantics relaxed"
+    },
+    {
+      "kind": "final lint external dependency resolution",
+      "detail": "Ansible check attempted PyPI ansible-core index;three retries ended in network connect timeout",
+      "record": {
+        "name": "lint",
+        "args": [
+          "make",
+          "lint"
+        ],
+        "start": "2026-11-29T11:01:16.735655+00:00",
+        "finish": "2026-11-29T12:31:51.781291+00:00",
+        "exitCode": 2,
+        "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/lint.log"
+      },
+      "disposition": "Full make lint passed with UV_OFFLINE=1 using cached tools;no code change"
+    }
+  ],
+  "resources": {
+    "database": "contractor_v505_006_20261129",
+    "createdAt": "2026-11-29T10:50:56.000971+00:00",
+    "owner": "V505-006",
+    "existingEngineReused": true,
+    "disposable": true,
+    "dropped": true,
+    "activeConnectionsBeforeDrop": 0,
+    "droppedAt": "2026-11-29T12:41:28.468929+00:00"
+  },
+  "temporaryCredentialCopyRemoved": true,
+  "noSecondLiveStand": true,
+  "origin": {
+    "observedBefore": "373ab97cc6ba81362874e9aa87f48ce0a2cf6b35",
+    "trackingHeadAfter": "373ab97cc6ba81362874e9aa87f48ce0a2cf6b35",
+    "noPushExecuted": true,
+    "integrationBranchesLocalOnly": true
+  },
+  "demoDeployment": false
+}
