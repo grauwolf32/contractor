@@ -1,0 +1,61 @@
+schema_version: '1.0'
+id: V507-005
+title: Correlate Planner operations and identify owned child waits
+milestone: runtime-telemetry-2026-10
+epic: operations
+kind: defect
+introduced_by: V500-012
+priority: P1
+status: completed
+depends_on: []
+languages:
+- python
+- markdown
+goal: The first unfinished ordinary Planner operation and the child coroutine it joins are visible by Run ID before cancellation is needed.
+context:
+  authority: 'User2026-11-29 asks to locate Streamline noncompletion; prior explicit user logging request requires useful diagnostic boundaries. Reproduced the same mixed placement on the existing demo: local Worker remains prepared while cloudru2 Planner has only request_recorded and three uncorrelated slow joins. Retain current configured model, deadlines, joins and fencing.'
+  specification:
+  - docs/spec/platform/observability.md#OBS-R130
+  - docs/spec/platform/observability.md#OBS-R131
+  - docs/spec/execution/planners.md#PLN-R1
+  finding: runtime/src/contractor_runtime/planner/runtime.py:87 does not bind the allocation/Run/Stage context for A2A invocation, unlike worker/runtime.py:326. planner/server_host.py:26 exposes no boundary around ordered host operations. core/async_tasks.py:19 records an owned join but not the joined child's safe coroutine frames. Current snapshots therefore show only abort/finalize waiting, without establishing the original task it could not join.
+  siblings: Streamline and Router use the same PlannerRuntime/ServerPlannerHost. Worker already binds trusted identities. The shared join diagnostic applies to transport/cleanup too; it must remain observational and bounded. Tool-only execution has no Planner/model-host operations and is outside this boundary.
+  boundary: Reuse correlation ContextVars, the existing single scoped slow timer, scalar formatter and safe coroutine-frame projection. No watchdog, polling service, task registry, stack locals, model payload or new execution owner. A pending frame is diagnostic evidence, not permission to abandon a joined child.
+scope:
+  in:
+  - Bind trusted existing Planner allocation identities and the actual invocation deadline for lifecycle phases.
+  - Separate ordered Planner host operations with reviewed phase and bounded operation classification.
+  - Include current safe joined-child coroutine frames in the existing one-shot slow warning, without arbitrary task names or locals.
+  - Injected-clock/redaction/cancellation regressions and full Runtime/lint verification; actual demo diagnostic on the same release workflow.
+  out:
+  - Changing request timeouts, retries, cancellation ownership, cleanup joins or code70 behavior to pass a test.
+acceptance_criteria:
+- id: A1
+  text: A blocked before_model host operation carries Run/Stage/allocation/invocation and effective bounds; future requests do not inherit another allocation's context.
+- id: A2
+  text: A slow owned join exposes the bounded safe child's current coroutine frames once; arbitrary names, arguments, environment, paths and credentials are absent, and cancellation still joins until the owner settles.
+- id: A3
+  text: Full Runtime and lint pass; actual same-demo debug evidence locates the unfinished operation/child rather than claiming an inference cause from missing spans.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+- command: Bounded same-demo Streamline diagnostic with facts-ab-debug and Runtime lifecycle DEBUG
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: f2928708fa6624e77f5be8186c8a3c76847445f8
+verification:
+  result: passed
+  evidence: tasks/evidence/v507-005-streamline-fix-20261129.json
+  runtime: 6907 passed,136 declared skips;623 selected compaction cases and report verifiers passed
+  process: Real Server/Runtime/PostgreSQL expected root passed; no empty selection
+  delivery: Merged into local main31686ddc; no origin push. Live historical failure/cancellation/cost retained separately.
