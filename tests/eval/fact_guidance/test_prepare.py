@@ -15,6 +15,16 @@ spec.loader.exec_module(p)
 
 
 class NativePreparationTests(unittest.TestCase):
+    def test_memory_inputs_use_the_actual_canonical_snapshot_contract(self):
+        from contractor_runtime.toolsets.security_findings.memories import select_memory
+
+        for case, note in [
+            ("named-memory", "edge_banner"),
+            ("processing-only", "scratch"),
+        ]:
+            raw = (p.ROOT / "cases" / (case + ".json")).read_bytes()
+            self.assertEqual(select_memory(raw, note), raw)
+
     def test_freezes_eight_identical_configuration_members_without_dispatch(self):
         calls = []
 

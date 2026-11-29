@@ -1,5 +1,1 @@
-{
-  "schemaVersion": "contractor.memory-snapshot/v1",
-  "namespace": "probe",
-  "notes": []
-}
+{"namespace":"probe","notes":[],"schemaVersion":"contractor.memory-snapshot/v1"}
