@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1824 finished: 1805 completed, 19 archived.
+68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1825 finished: 1806 completed, 19 archived.
 
 ## In progress
 
@@ -22,7 +22,6 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V500-025](v500-025-artifact-cursor-matching-selectors.yml) | projects-artifacts | feature | P1 | Accept matching artifact selectors alongside an exact read cursor |
 | [V500-029](v500-029-integrate-eval-runtime-main.yml) | execution-core | chore | P1 | Reconcile the evaluated Runtime and current main before demo delivery |
-| [V500-030](v500-030-register-workflow-timeout-fixture.yml) | workflows | chore | P1 | Declare the Workflow timeout fixture readers after integration |
 
 ## Pending
 
@@ -177,7 +176,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 24 | 18 | 18 | 31 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 24 | 18 | 18 | 31 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 43 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 4 | 26 | 55 | 33 | 62 |

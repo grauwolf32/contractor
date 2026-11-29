@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 introduced_by: V500-020
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V500-020]
 languages: [json, markdown]
 goal: "The combined shared-fixture gate recognizes the actual Server readers of the Workflow Stage timeout cases."
@@ -30,3 +30,10 @@ tests:
     covers: [A1, A2]
   - command: "python3 scripts/shared_fixture_gate.py --sources-only"
     covers: [A1]
+implementation_commit: 6e86934410d396a5912ad10351e8c2b854579e4f
+verification: >-
+  make test-wire-cross-language passes, including actual Go timeout readers,
+  Runtime contract tests and all shared fixture readers; optional heavy I/O
+  remains a declared skip. Source-only fixture validation and the combined
+  public API gate pass. The prior gate rejected only the missing manifest entry;
+  no fixture case, bound or language implementation was relaxed.

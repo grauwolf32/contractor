@@ -1,0 +1,12 @@
+{
+  "task": "V500-030",
+  "implementationCommit": "6e86934410d396a5912ad10351e8c2b854579e4f",
+  "initialFailure": "api/testdata/workflow-stage-timeouts.json: no entry in api/testdata/readers.json",
+  "correction": "Declare actual Go readers with Server/Runtime/UI ownership reason; no fixture or production behavior change.",
+  "checks": [
+    "make test-wire-cross-language passed",
+    "make verify-public-api passed",
+    "python3 scripts/shared_fixture_gate.py --sources-only passed"
+  ],
+  "logSHA256": "sha256:d322758ade34d24507cc10a576b8e00744ca952a0de5dda1924a9d4eb4188b62"
+}
