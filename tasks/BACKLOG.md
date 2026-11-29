@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 10 in progress, 44 pending, 1 partial, 13 deferred. 1850 finished: 1830 completed, 20 archived.
+68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1850 finished: 1830 completed, 20 archived.
 
 ## In progress
 
@@ -20,6 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
+| [V507-011](v507-011-feedback-stress-demo-followup.yml) | evals | chore | P1 | Prove feedback-enabled context stress on the existing demo |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 
 ## Pending
@@ -87,7 +88,6 @@ the epics are in [epics.yml](epics.yml).
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
 | [V507-002](v507-002-planner-worker-demo-evaluation.yml) | chore | P2 | V507-007 | Evaluate Streamline summaries versus Passthrough compaction after current research |
 | [V507-007](v507-007-equal-context-stress-preparation.yml) | chore | P1 | V507-011 | Prepare equal175k native context stress with complex source evidence |
-| [V507-011](v507-011-feedback-stress-demo-followup.yml) | chore | P1 | — | Prove feedback-enabled context stress on the existing demo |
 
 ### Podman sandbox (`sandbox`)
 
