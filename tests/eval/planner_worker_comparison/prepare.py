@@ -110,7 +110,7 @@ def authoring(output, formats):
                     + arm
                     + "@"
                     + protocol["studyConfigVersion"],
-                    "runtime_labels": ["facts-ab-debug"],
+                    "runtime_labels": [protocol["debugRuntimeLabel"]],
                 },
                 "input_mapping": {
                     "source": {

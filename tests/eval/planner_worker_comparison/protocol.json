@@ -1,6 +1,6 @@
 {
   "schemaVersion": "planner-worker-eval-protocol/v2",
-  "id": "planner-worker-comparison-20261129-v3",
+  "id": "planner-worker-comparison-20261129-v4",
   "arms": [
     "streamline-summary",
     "passthrough-compaction"
@@ -24,7 +24,7 @@
   "maxCompactions": 8,
   "maxWorkerDispatches": 8,
   "controlSource": "ordinary Runtime; no controlled callback",
-  "state": "progress_contract_corrected_main_unfrozen",
+  "state": "execution_activation_debug_development_proven_native_consumer_pending",
   "startAfter": "V500-021 finished/current/scored/released; readiness gate and separate development proof required",
   "costOwner": "native member.usage and ordinary Run llm-cost; phases are views, not addends",
   "quality": "actual required artifact and source-supported content; activation separate",
@@ -34,10 +34,19 @@
   "studyConfigVersion": "3",
   "workerMaxTotalTokens": 5000000,
   "developmentSeed": 507007,
-  "developmentMaxRuns": 4,
   "maxInputBytes": 2097152,
   "maxOutputBytes": 131072,
   "maxTraceBytes": 134217728,
   "workerPolicyVersion": "2",
-  "scorerId": "planner-worker-domain@3"
+  "scorerId": "planner-worker-domain@4",
+  "debugRuntimeLabel": "planner-worker-stress-debug",
+  "completionPolicy": {
+    "terminalPassthroughMetadataCorrectionCycles": 1,
+    "modeledFinishSpecificDiagnostics": true,
+    "originalDeadlinesAndBudgets": true,
+    "domainQualityRepair": false
+  },
+  "developmentGate": "V507-011 execution/activation/schema/publication/debug/release proven; independent content outcomes preserved",
+  "developmentOriginalMaxRuns": 4,
+  "developmentFollowupMaxRuns": 2
 }

@@ -385,6 +385,7 @@ class PreparationTests(unittest.TestCase):
             self.assertFalse(manifest["executablePlan"])
             self.assertFalse(manifest["nativeExperimentRegistered"])
             self.assertEqual(manifest["modelCalls"], 0)
+            protocol = json.loads((ROOT / "protocol.json").read_text())
             for path in (target / "public").rglob("*.json"):
                 value = json.loads(path.read_text())
                 if "schema_version" in value:
@@ -392,6 +393,11 @@ class PreparationTests(unittest.TestCase):
                 if value.get("schema_version") == "playground.case/v2":
                     self.assertEqual(
                         value["evaluation"], {"ground_truth": {}, "assertions": {}}
+                    )
+                if value.get("schema_version") == "playground.binding/v1":
+                    self.assertEqual(
+                        value["settings"]["runtime_labels"],
+                        [protocol["debugRuntimeLabel"]],
                     )
             self.assertFalse(
                 any("private" in path for path in manifest["resourceDigests"])

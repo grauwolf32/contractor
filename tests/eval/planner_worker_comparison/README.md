@@ -298,3 +298,39 @@ restored with native SSH compression. This profile does not guarantee full
 flush of an arbitrary large backlog. The next live development pair must
 prove actual matching delivery before formal dispatch; native loss or any
 collector gap remains visible and invalidates complete coverage.
+
+## Accepted feedback development gate
+
+V507-011completed on the same demo source643074ef267f, integrated main
+8c7b43e0, with new@3study identities and the task-owned debug profile. Both
+Runs succeeded, published exact schema-valid JSON and released. Actual
+summary→remaining dispatch and checkpoint→useful continuation are proven,
+with matching delivered Planner/Worker traces and complete tool observations.
+Streamline passed content checks; Passthrough covered all32actual flows but
+added one nonexistent33rd flow, failing coverage/provenance. That quality
+failure remains exact and is not replaced. A quality comparison must not be
+conditioned on the development candidate answering every private predicate
+correctly. The operational gate requires valid execution/output contract and
+observable continuation; content remains the measured dependent variable.
+
+The pair used3,880,692known tokens and USD0.370683314reported, complete.
+The separate summarizer contribution is added once to direct Stage metrics;
+other phase views are not added again. Ordinary cache aggregates are
+unavailable, not zero. The original four stress pilots and all earlier
+diagnostics remain separately retained. No further development Run is allowed
+under the exhausted original/followup allowances.
+
+The current native OTLP allowlist names its successful compaction operation
+`contractor.worker.error`; the retained `operation.kind=context_compaction`
+and post-commit success status identify it. Analysis uses that canonical
+operation attribute directly. It does not treat a missing trace as zero or
+introduce a legacy reader. Runtime OTLP adapter owns the naming defect; revisit
+before name-based dashboards or measurements. Publication materializes a
+separate `outputs/result` revision: a bounded exact read verifies bytes match
+the post-boundary `builder/result`, rather than equating their identities.
+
+The formal source is now protocol-v4/scorer@4, still40members, seed503001,
+five repetitions, concurrency8, equal175kboundaries, same models and@3study
+configs. V507-002must finish/test the actual native consumer, register/freeze
+new immutable identities and commit the safe freeze locally before dispatch.
+No formal member has been submitted and no origin push is allowed.
