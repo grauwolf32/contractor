@@ -1,0 +1,32 @@
+schema_version: '1.0'
+id: V507-012
+title: Decode the private Artifact test probe from its stdout
+milestone: server-runtime-grpc-2026-11
+epic: execution-core
+kind: chore
+introduced_by: MVP-011
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go]
+goal: The cross-language private Artifact integration harness can verify a JSON result while the Python process logs a lifecycle diagnostic.
+context:
+  authority: User requested verified code changes on 2026-11-29. The coordinator approved this separate test-harness correction after the full owner package reproduced the failure.
+  finding: internal/httpapi/privateartifacts/cross_language_integration_test.go:168 decodes CombinedOutput as one JSON document. MVP-011 introduced this assumption in c520b4010011ebbeccb2ad14ed91504216073fa6. The cancellation warning introduced in V500-012 now appears during the real cookie fault probe.
+  review: All four PostgreSQL/filesystem and direct/proxy variants of TestPostgresHTTPCookieContinuation failed after their cancellation check returned valid JSON. The other 62 root tests in the tagged package passed.
+scope:
+  in:
+  - Decode the existing Python probe protocol from stdout. Keep bounded stderr available when the subprocess exits unsuccessfully.
+  - Rerun the complete privateartifacts integration package on the owned disposable PostgreSQL database with a canonical filesystem temp directory.
+  out:
+  - Changes to production logging, cookie behavior, result feedback or probe output.
+acceptance_criteria:
+- id: A1
+  text: All four native HTTP cookie continuation subtests pass with their normal warning and exact CAS and isolation checks intact.
+- id: A2
+  text: A subprocess error still reports its bounded diagnostic and malformed stdout still fails JSON decoding. The full owning package and lint pass.
+tests:
+- command: TMPDIR=/private/tmp GOFLAGS=-p=1 go test -tags=integration -json -count=1 ./internal/httpapi/privateartifacts
+  covers: [A1, A2]
+- command: make lint
+  covers: [A2]
