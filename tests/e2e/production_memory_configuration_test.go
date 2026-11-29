@@ -187,9 +187,10 @@ func assertProductionPlannerCompactionCatalog(t *testing.T) {
 			}
 		}
 	}
-	// Only the current definition of each Workflow contributes a continuation.
-	if direct != 8 || continuations != 21 {
-		t.Fatalf("modelled Planner coverage = %d direct/%d continuations, want 8/21", direct, continuations)
+	// Every published Workflow version retains explicit Planner compaction.
+	// Fact-guidance successors add eight direct and fifteen continuation paths.
+	if direct != 16 || continuations != 36 {
+		t.Fatalf("modelled Planner coverage = %d direct/%d continuations, want 16/36", direct, continuations)
 	}
 	loaded := filepath.Join(t.TempDir(), "catalog")
 	if err := os.CopyFS(loaded, os.DirFS(root)); err != nil {

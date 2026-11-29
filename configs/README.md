@@ -1,9 +1,9 @@
 # Contractor configuration
 
-The pre-production catalog was reset on 2026-11-23. Each supplied object has
-one current definition; exact selectors and content locks still apply. Source Audit
-checkers and their dependent profiles use `@3` to prepare their workspace before
-model invocation. Other objects retain their current versions.
+The pre-production catalog was reset on 2026-11-23. Versioned definitions can
+coexist; exact selectors and content locks still apply, and discovery never implicitly chooses the latest version. Source Audit
+checkers and their dependent profiles use `@4`; investigation fact-guidance
+successors use new exact versions listed below.
 
 This directory contains the executable default configuration for Contractor's
 Application Security orchestration platform. Versioned Workflows define checks
@@ -31,20 +31,20 @@ The current user-facing Workflow set is:
 
 - `audit-web-nuclei-scan@1` for the `web-scan@1` AuditProfile: one explicit
   target with installed or exact custom rules; see [scanner setup](../runtime/README.md#cli-scanners);
-- `openapi-from-workspace@1` and `likec4-from-workspace@1` for four-Stage local
+- `openapi-from-workspace@2` and `likec4-from-workspace@2` for four-Stage local
   graph-backed analysis and document generation;
-- `openapi-from-workspace-streamline@1` and `likec4-from-workspace-streamline@1`
+- `openapi-from-workspace-streamline@2` and `likec4-from-workspace-streamline@2`
   for the same document contracts with a modeled single-Worker Planner;
 - `openapi-from-analysis@1` and `likec4-from-analysis@1` when the caller already
   has exact dependency and project reports;
-- `security-analysis@1` and `taint-trace-from-workspace@1` for their explicit
-  focused analysis contracts, and `taint-trace-from-workspace-compact@1`, the
+- `security-analysis@2` and `taint-trace-from-workspace@2` for their explicit
+  focused analysis contracts, and `taint-trace-from-workspace-compact@2`, the
   same trace with opt-in Worker context compaction;
-- `audit-openapi-operation-observe@1` for graph-backed operation analysis in
-  the limited `openapi-operation-observe@1` comparison variant;
-- `audit-openapi-operation-trace@1` for graph-backed analysis and finding proposals
-  in `openapi-operation-trace@1`, plus `findings-review@1` for a supplied collection
-  and `source-findings-review@1` for exact source-backed proposal review;
+- `audit-openapi-operation-observe@2` for graph-backed operation analysis in
+  the limited `openapi-operation-observe@2` comparison variant;
+- `audit-openapi-operation-trace@2` for graph-backed analysis and finding proposals
+  in `openapi-operation-trace@2`, plus `findings-review@1` for a supplied collection
+  and `source-findings-review@2` for exact source-backed proposal review;
   `project-findings-review@1` discovers current Project findings and retains an explicit exact selection;
 - `audit-openapi-nuclei-scan@1` and `audit-openapi-sqlmap-scan@1` for the
   `openapi-nuclei-scan@1` and `openapi-sqlmap-scan@1` AuditProfiles;
@@ -94,8 +94,8 @@ to 64 records per invocation. Omission selects 32; explicit values must be
 integers from 1 to 1000. Model-call, Worker-call, token, byte and time budgets
 remain independent. Existing Runs retain their pinned selection.
 
-Historical source-analysis and earlier workspace/Skill versions are deleted,
-not archived or republished. Existing Runs retain their complete resolved
+Pre-reset source-analysis and workspace/Skill definitions remain deleted.
+Post-reset published predecessors retained for exact selection are unchanged. Existing Runs retain their complete resolved
 Workflow snapshots; the Audit catalog now starts at `@1` with current completion semantics.
 This deliberate demo-era reset does not preserve pre-reset selector meanings. Process-only
 Router/Streamline Memory fixtures live under `configs/e2e` and do not enter the
@@ -106,9 +106,9 @@ remove copies published into a separate managed or operator catalog. Frozen
 instruction-evaluation inputs retain their own exact catalog under `tests/eval`.
 
 The shipped Audit catalog contains six common programs:
-`openapi-operation-observe@1`, `openapi-operation-trace@1`,
+`openapi-operation-observe@2`, `openapi-operation-trace@2`,
 `openapi-sqlmap-scan@1`, `openapi-nuclei-scan@1`,
-`source-openapi-sqlmap-scan@1` and `web-scan@1`.
+`source-openapi-sqlmap-scan@2` and `web-scan@1`.
 Eight checklist/standard profiles execute fixed assertions through the common
 Task/Run/result path: `source-checklist`, Top 10 2025 source risk, ASVS 5.0 L1
 pilot/source review, and full/fast WSTG 4.2 source/active HTTP checks. Checklist
@@ -206,7 +206,7 @@ budgets are independent of model context; a larger context can exhaust the
 spending budget before the call budget. Model changes never raise these budgets.
 
 The passthrough workspace Workflows pin `worker@1`.
-`openapi-from-workspace-streamline@1` and `likec4-from-workspace-streamline@1`
+`openapi-from-workspace-streamline@2` and `likec4-from-workspace-streamline@2`
 retain the exact graph-backed workspace, artifact handoffs, cumulative state/diff
 and output contracts of their respective `*-from-workspace@1` variants, with
 `streamline@1` in every Stage. Their modeled Planners use `planner@1`;
@@ -319,7 +319,7 @@ candidates and boundary crossings, and to load the package's
 when materials include a LikeC4 model. STRIDE report shapes remain analysis
 aids; the generator publishes hypothesis proposals only.
 
-`security-analysis@1` is an opt-in single-Stage workflow for authorized HTTP
+`security-analysis@2` is an opt-in single-Stage workflow for authorized HTTP
 and Caido analysis. It requires the caller to provide `objective`, `target` and
 `authorization_scope` string parameters, accepts one optional text context
 artifact, and freezes one Markdown report. Its `caido_analyst@1` template pins
@@ -477,3 +477,55 @@ See [Runtime provisioning and invocation](../runtime/README.md#semgrep-static-ch
 `publish-findings@1`, with selected code windows and tool/rule/source/package
 provenance. Source windows remain in evidence after the scanner Run is purged;
 LLM validation and dedicated tool-origin filters are separate future work.
+
+## Investigation Fact guidance successors
+
+The following versions use exact primary sources, distinguish a selected frozen
+`memories` snapshot from writable Memory, and explain correction after named input
+errors. The eight-call quota applies only when `memories` is selected. Fact
+publication requires an active ordinary Project (`kind=project`); known projectless
+or evaluation-Project work skips it. Optional facts and publication failures retain
+each Workflow's normal required reports and Audit evidence/conclusions. Tools,
+model policies, budgets, result contracts and continuation remain unchanged.
+
+| Existing exact selector | Fact-guidance successor |
+| --- | --- |
+| `audit-asvs-source-verification@3` | `audit-asvs-source-verification@4` |
+| `audit-openapi-operation-observe@1` | `audit-openapi-operation-observe@2` |
+| `audit-openapi-operation-trace@1` | `audit-openapi-operation-trace@2` |
+| `audit-source-check@3` | `audit-source-check@4` |
+| `audit-standard-source-review@3` | `audit-standard-source-review@4` |
+| `audit-top10-source-risk@3` | `audit-top10-source-risk@4` |
+| `audit-wstg-active-http@1` | `audit-wstg-active-http@2` |
+| `likec4-from-workspace@1` | `likec4-from-workspace@2` |
+| `likec4-from-workspace-streamline@1` | `likec4-from-workspace-streamline@2` |
+| `openapi-from-workspace@1` | `openapi-from-workspace@2` |
+| `openapi-from-workspace-streamline@1` | `openapi-from-workspace-streamline@2` |
+| `security-analysis@1` | `security-analysis@2` |
+| `source-findings-review@1` | `source-findings-review@2` |
+| `source-openapi-prepare-work@1` | `source-openapi-prepare-work@2` |
+| `taint-trace-from-workspace@1` | `taint-trace-from-workspace@2` |
+| `taint-trace-from-workspace-compact@1` | `taint-trace-from-workspace-compact@2` |
+
+The thirteen AuditProfile callers also have new exact versions:
+
+| Existing exact selector | Caller successor |
+| --- | --- |
+| `hypothesis-research@3` | `hypothesis-research@4` |
+| `hypothesis-research-grounded@1` | `hypothesis-research-grounded@2` |
+| `openapi-operation-observe@1` | `openapi-operation-observe@2` |
+| `openapi-operation-trace@1` | `openapi-operation-trace@2` |
+| `owasp-asvs-5-0-l1-source-pilot@3` | `owasp-asvs-5-0-l1-source-pilot@4` |
+| `owasp-asvs-5-0-l1-source-review@3` | `owasp-asvs-5-0-l1-source-review@4` |
+| `owasp-top10-2025-source-risk@3` | `owasp-top10-2025-source-risk@4` |
+| `owasp-wstg-4-2-active-http@1` | `owasp-wstg-4-2-active-http@2` |
+| `owasp-wstg-4-2-fast-active-http@1` | `owasp-wstg-4-2-fast-active-http@2` |
+| `owasp-wstg-4-2-fast-source-review@3` | `owasp-wstg-4-2-fast-source-review@4` |
+| `owasp-wstg-4-2-source-review@3` | `owasp-wstg-4-2-source-review@4` |
+| `source-checklist@3` | `source-checklist@4` |
+| `source-openapi-sqlmap-scan@1` | `source-openapi-sqlmap-scan@2` |
+
+Select the successor explicitly for new work. Previous configuration bodies
+and catalog lock digests remain unchanged; frozen Run/Audit/Eval selections retain
+exact identities. These authoring changes do not deploy a demo release or establish
+a measured live-model quality improvement.
