@@ -10,10 +10,12 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/configload"
 )
 
-func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
+func comparisonCatalog(t *testing.T) *config.Snapshot {
+	t.Helper()
 	_, source, _, _ := runtime.Caller(0)
 	root := filepath.Clean(filepath.Join(filepath.Dir(source), "../../.."))
 	catalog := t.TempDir()
@@ -31,11 +33,17 @@ func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a, err := snapshot.Workflow("planner-worker-eval-streamline-summary@2")
+	return snapshot
+}
+
+func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
+	_, source, _, _ := runtime.Caller(0)
+	snapshot := comparisonCatalog(t)
+	a, err := snapshot.Workflow("planner-worker-eval-streamline-summary@3")
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := snapshot.Workflow("planner-worker-eval-passthrough-compaction@2")
+	b, err := snapshot.Workflow("planner-worker-eval-passthrough-compaction@3")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,6 +72,9 @@ func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	if rw.ContextManagement.ContextWindowRatio != 0.175 {
 		t.Fatal("Native compaction must use the same175kcontext boundary")
 	}
+	if !reflect.DeepEqual(left.Result.Artifacts["progress"].MediaTypes, []string{"application/json", "text/plain"}) && !reflect.DeepEqual(left.Result.Artifacts["progress"].MediaTypes, []string{"text/plain", "application/json"}) {
+		t.Fatal("Both supported ledger representations must be accepted")
+	}
 	lc, rc := left.ExecutionConfig.Agents["builder"], right.ExecutionConfig.Agents["builder"]
 	if !reflect.DeepEqual(lc.ModelPolicy, rc.ModelPolicy) || lc.SummarizerModelPolicy == nil || lc.CompactorModelPolicy != nil || rc.SummarizerModelPolicy != nil || rc.CompactorModelPolicy == nil {
 		t.Fatal("Model/policy role closure is not the intended treatment")
@@ -75,23 +86,25 @@ func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	if policy.ContextWindowTokens != 1000000 || policy.MaxOutputTokens != 32768 || policy.MaxTotalTokens != 5000000 || policy.MaxModelCalls != 64 || policy.MaxToolCalls != 128 {
 		t.Fatal("Only the bounded test-owned cumulative budget may change")
 	}
-	oldLock, err := os.ReadFile(filepath.Join(filepath.Dir(source), "history/preparation.lock-v1.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var historical struct {
-		Files map[string]string `json:"files"`
-	}
-	if err := json.Unmarshal(oldLock, &historical); err != nil {
-		t.Fatal(err)
-	}
-	for name, expected := range historical.Files {
-		if !filepath.IsLocal(name) || len(name) < 8 || name[:8] != "catalog/" {
-			continue
+	for _, history := range []string{"history/preparation.lock-v1.json", "history/preparation.lock-v2.json"} {
+		oldLock, err := os.ReadFile(filepath.Join(filepath.Dir(source), history))
+		if err != nil {
+			t.Fatal(err)
 		}
-		raw, err := os.ReadFile(filepath.Join(filepath.Dir(source), name))
-		if err != nil || fmt.Sprintf("sha256:%x", sha256.Sum256(raw)) != expected {
-			t.Fatalf("Historical published identity changed: %s", name)
+		var historical struct {
+			Files map[string]string `json:"files"`
+		}
+		if err := json.Unmarshal(oldLock, &historical); err != nil {
+			t.Fatal(err)
+		}
+		for name, expected := range historical.Files {
+			if !filepath.IsLocal(name) || len(name) < 8 || name[:8] != "catalog/" {
+				continue
+			}
+			raw, err := os.ReadFile(filepath.Join(filepath.Dir(source), name))
+			if err != nil || fmt.Sprintf("sha256:%x", sha256.Sum256(raw)) != expected {
+				t.Fatalf("Historical published identity changed: %s", name)
+			}
 		}
 	}
 }

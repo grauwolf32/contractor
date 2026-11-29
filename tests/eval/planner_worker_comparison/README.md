@@ -252,3 +252,13 @@ independent AST truth also recognizes a real repository tenant guard, including
 when policy source is absent. A regression injects that defense and rejects the
 old false-positive oracle. Published@2config bytes and models are unchanged.
 The second disjoint development revision is the final permitted pilot pair.
+
+### Supported ledger formats
+
+V507-008 introduces symmetric@3Workflows/Templates and a shared instruction.
+Only the progress contract is widened to text/plain or application/json. The
+required result remains JSON-only, and every selected ref still receives exact
+RunScope and media validation. WorkerModelPolicy@2 and all175k/model/budget pins
+stay unchanged. No same-Worker repair is enabled. Both R2content reports passed;
+B's optional-JSON ledger prevented Stage acceptance and remains failed. The
+product's proposed early feedback is a separate pending decision.

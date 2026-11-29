@@ -1,6 +1,6 @@
 {
   "schemaVersion": "planner-worker-eval-protocol/v2",
-  "id": "planner-worker-comparison-20261129-v2",
+  "id": "planner-worker-comparison-20261129-v3",
   "arms": [
     "streamline-summary",
     "passthrough-compaction"
@@ -24,18 +24,20 @@
   "maxCompactions": 8,
   "maxWorkerDispatches": 8,
   "controlSource": "ordinary Runtime; no controlled callback",
-  "state": "stress_preparation_main_unfrozen",
+  "state": "progress_contract_corrected_main_unfrozen",
   "startAfter": "V500-021 finished/current/scored/released; readiness gate and separate development proof required",
   "costOwner": "native member.usage and ordinary Run llm-cost; phases are views, not addends",
   "quality": "actual required artifact and source-supported content; activation separate",
   "privateTruthUploaded": false,
   "defaultsChanged": false,
   "contextThresholdTokens": 175000,
-  "studyConfigVersion": "2",
+  "studyConfigVersion": "3",
   "workerMaxTotalTokens": 5000000,
   "developmentSeed": 507007,
   "developmentMaxRuns": 4,
   "maxInputBytes": 2097152,
   "maxOutputBytes": 131072,
-  "maxTraceBytes": 134217728
+  "maxTraceBytes": 134217728,
+  "workerPolicyVersion": "2",
+  "scorerId": "planner-worker-domain@3"
 }

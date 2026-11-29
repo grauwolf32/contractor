@@ -83,7 +83,7 @@ def authoring(output, formats):
                 "checks": [
                     {
                         "id": "artifact-quality",
-                        "scorer": "planner-worker-domain@2",
+                        "scorer": protocol["scorerId"],
                         "implementation_sha256": scorer_pin,
                         "parameters": {},
                         "ground_truth_role": None,
