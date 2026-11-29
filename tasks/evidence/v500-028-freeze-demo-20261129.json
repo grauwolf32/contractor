@@ -1,0 +1,242 @@
+{
+  "at": "2026-11-29T11:02:18.720839+00:00",
+  "task": "V500-028",
+  "study": "Fact source guidance delivery probe",
+  "expected": 8,
+  "concurrency": 8,
+  "manifestSHA256": "sha256:202880f0fc361c636c2ff01c5df04178726a09d0af7a1685e040d63dd1e78353",
+  "sourcePins": {
+    "named-memory": "sha256:ae12084b82047116851c7fba0178c41a3958f0a58aed872d8d9f8b2424edd4d5",
+    "artifact-record": "sha256:e296df321704cfbc5502e0d17060e99eacb28863b10c955ed244830ffb2ceeaf",
+    "empty-notes": "sha256:53ecb82745255df824bc60ec574ba1dfbc0c5eca37d727d88a346f41c8d9aea8",
+    "processing-only": "sha256:2fe4e28efd49355cf059520986f9e115adfc3279ed0473bf79be586cd8df14c3"
+  },
+  "release": {
+    "serverSource": "291173f66021ef2ebe58bf8c7751219e92c8f2fc",
+    "runtimeSource": "291173f66021ef2ebe58bf8c7751219e92c8f2fc",
+    "integratedMain": "305608373c1e2f51d94fbc89581d50c8d28929e5",
+    "schemaVersion": 5,
+    "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-291173f66021",
+    "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-291173f66021/runtime",
+    "runtimeClosureSHA256": "sha256:fecb4d3496ee1920738bc170170b3532b6c10441769b1239a2156ffe78d29c54",
+    "runtimeHosts": {
+      "cloudru1": {
+        "release": "/opt/contractor-runtime/releases/291173f66021ef2ebe58bf8c7751219e92c8f2fc",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16",
+        "importedModule": "/opt/contractor-runtime/releases/291173f66021ef2ebe58bf8c7751219e92c8f2fc/runtime/src/contractor_runtime/__init__.py"
+      },
+      "cloudru2": {
+        "release": "/opt/contractor-runtime/releases/291173f66021ef2ebe58bf8c7751219e92c8f2fc",
+        "prepared": true,
+        "adk": "2.15.0",
+        "python": "3.13.16",
+        "importedModule": "/opt/contractor-runtime/releases/291173f66021ef2ebe58bf8c7751219e92c8f2fc/runtime/src/contractor_runtime/__init__.py"
+      }
+    },
+    "runtimeLocal": {
+      "adk": "2.15.0",
+      "python": "3.13.16",
+      "importedModule": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-291173f66021/runtime/src/contractor_runtime/__init__.py"
+    },
+    "operatorLockSHA256": "sha256:473f26eee15d41a0930ec22bbdf22bd60eda8148c1904312b1b029201fde7a1e"
+  },
+  "modelSelection": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "glm-5.3-flash",
+      "roles": {}
+    },
+    "revision": "1",
+    "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+    "updatedAt": "2026-11-23T14:41:54.312079Z"
+  },
+  "runtimeConfigSHA256": "sha256:299ea7d2f4f605ac0ceee25e946017cbded86faa075683ccfe838a9915b7c3a1",
+  "runtimeIncarnations": [
+    {
+      "instanceId": "runtime-4802e6c7-ff53-4b97-8efd-9b1e7da2128f",
+      "state": "idle",
+      "availableSlots": 4
+    },
+    {
+      "instanceId": "runtime-7fdbc04a-c189-4582-a4a0-2f64bbc7c650",
+      "state": "idle",
+      "availableSlots": 4
+    },
+    {
+      "instanceId": "runtime-a44da733-765e-43cb-8acf-d91a71a46418",
+      "state": "idle",
+      "availableSlots": 4
+    },
+    {
+      "instanceId": "runtime-bed14a73-939f-452a-a6e6-899e28ede53c",
+      "state": "idle",
+      "availableSlots": 4
+    }
+  ],
+  "nativeExperiment": {
+    "experimentId": "experiment-d6055219247416fddb110f892936d862",
+    "revision": 1,
+    "state": "draft"
+  },
+  "submissions": 0,
+  "smoke": {
+    "auditId": "audit_179103e09df094b4a5eac1088409b939",
+    "runId": "run_0b1c0b910cf84f375adcd5c767f24879",
+    "debug": {
+      "status": "observed",
+      "uniqueSpans": 16,
+      "names": {
+        "contractor.worker.model": 5,
+        "contractor.worker.tool": 6,
+        "contractor.worker.a2a_task": 1,
+        "contractor.planner.session": 2,
+        "contractor.planner.worker": 1,
+        "contractor.planner.invocation": 1
+      },
+      "rawRetained": true,
+      "scope": "collector delivery, not complete SDK input capture"
+    },
+    "cost": {
+      "scope": "audit",
+      "scopeId": "audit_179103e09df094b4a5eac1088409b939",
+      "currency": "USD",
+      "amount": "0.002933455",
+      "calls": "5",
+      "pricedCalls": "5",
+      "reports": "2",
+      "unknownReports": "0",
+      "basis": "reported",
+      "coverage": "complete",
+      "pending": false,
+      "historicalGap": false,
+      "asOf": "2026-11-29T11:00:31.351496Z",
+      "updatedAt": "2026-11-29T11:00:29.436737Z",
+      "checksAmount": "0.002933455",
+      "standaloneAmount": "0",
+      "activity": [
+        {
+          "key": "finalization",
+          "label": "Finalization",
+          "calls": "1",
+          "amount": "0.00003424",
+          "basis": "reported"
+        },
+        {
+          "key": "worker",
+          "label": "Worker analysis",
+          "calls": "4",
+          "amount": "0.002899215",
+          "basis": "reported"
+        }
+      ],
+      "models": [
+        {
+          "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "calls": "5",
+          "amount": "0.002933455",
+          "basis": "reported"
+        }
+      ],
+      "executions": []
+    },
+    "excludedFromPlannedMembers": true
+  },
+  "scope": {
+    "stageAttemptSeconds": 3600,
+    "defaultStageSeconds": 1800,
+    "physicalRequestSeconds": 900,
+    "modelChanged": false,
+    "repairRetrySummaryAdded": false,
+    "nativeHumanReview": "unscored; separate attributed agent observations"
+  },
+  "qualityLimits": [
+    "Fresh authored static toy cases; no oracle-backed population recall",
+    "Same agent authored candidate/materials and reviews; partial style-visible masking",
+    "Source-free checks describe declared boundaries, not confirmed implementation vulnerabilities"
+  ],
+  "validation": {
+    "at": "2026-11-29T10:59:05.688517+00:00",
+    "affectedChecksPassed": true,
+    "fullRuntime": {
+      "passed": 6855,
+      "skipped": 136,
+      "seconds": 665.22
+    },
+    "factRuntime": 161,
+    "hypothesisProcess": "Full TestAuditHypothesisContinuationAcrossProductionProcesses including new grounded-v2 ordinary scenario passed",
+    "factProcesses": "All3 full Fact roots passed",
+    "other": "Combined source/cursor, wire/public API, UI repeat, root and explicit operator catalog, lint passed; actual prepared imports/ADK/closure verified",
+    "broadProcessShards": "continue in parallel; original monolithic and first shard catalog-race failures retained, no task completion claimed",
+    "userDecision": "2026-11-29 merge now, checks parallel, no origin push",
+    "logs": {
+      "integration-runtime": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/integration-runtime.log",
+        "sha256": "sha256:642637eb23a07c77a22bb3d60e9863c82a271974870140ddde7f1cb7bee50450"
+      },
+      "integration-wire-api": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/integration-wire-api.log",
+        "sha256": "sha256:d322758ade34d24507cc10a576b8e00744ca952a0de5dda1924a9d4eb4188b62"
+      },
+      "integration-ui": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/integration-ui.log",
+        "sha256": "sha256:d6d0e28dc755790124185179fe5cd854029c28193c461453c2f45eb77e3c7708"
+      },
+      "followup-catalog": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/followup-catalog.log",
+        "sha256": "sha256:9fa8ac8c22575c4a9c8826e5ad1445fe7cbea307c2a6ace470c72f63df0a94c6"
+      },
+      "workflow-process": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/workflow-process.log",
+        "sha256": "sha256:823487579eb8aa3a1f3583e37bc30dab6ac0da10f16ec8e5154dfda8cf594175"
+      },
+      "facts-checks": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/facts-checks.log",
+        "sha256": "sha256:fb7f05ea9a6d829b60666322e982d6d49ef01a1d1972a543facd3d222ace6cf5"
+      },
+      "facts-process": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/facts-process.log",
+        "sha256": "sha256:e8547d840ed325921be443fff9232de91ecdd5a90f86b7d9c7774285f829fc59"
+      },
+      "process-db-helper": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/process-db-helper.log",
+        "sha256": "sha256:f44130258181bd8c28468cd0966b34ee040db6ad08ce284ac5fd725ff5c20401"
+      },
+      "optin-catalog": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/optin-catalog.log",
+        "sha256": "sha256:c4d237a361de0af0543ea254710e6b2c8bf6c3de6ed930a950e89e7d8ac4379f"
+      },
+      "release-attestation": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/release-attestation.log",
+        "sha256": "sha256:7436788f8f705c1b5e403126ffecf55142fd1ee91a50ae308828e0253d5149dd"
+      },
+      "cursor-process": {
+        "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/cursor-process.log",
+        "sha256": "sha256:cbdcf7b5e0a10dbff325126031b27672d1101b0d16a253771fe6725a5a0a58f3"
+      }
+    }
+  },
+  "broadProcessShards": "running in parallel under user decision; task completion still requires all passes",
+  "localOnly": "User explicitly prohibited origin push; freeze is committed locally before dispatch",
+  "sourceRevision": "e29e5a75ef247f6fb16b28ad7bbcaf9b9b423f18",
+  "nativePairs": 4,
+  "identicalArms": true,
+  "deliveryDeclarationSHA256": "sha256:f65a7366a372efd0984bdbd12ff358757aa6d602945635dcc8b59d6447e685ef"
+}
