@@ -35,13 +35,13 @@ context:
     published artifacts and retains exact projections. It does not infer aggregate usage by adding phase views or treat external evaluator work as free native usage. No parallel stand
     or Runtime masking.
   start_gate: V500-021 completed; every recorded prerequisite experiment finished/current, all60expected outcomes retained/scored, all its Runs released; no other live Eval owns allocations
-    or maintenance. Recheck current release/source/lock, model/credential availability, admission8,16slot capacity and actual debug delivery before freezing new identities. Source changes
+    or maintenance. Recheck current release/source/lock, model/credential availability, admission at least12,16-slot capacity and actual debug delivery before freezing new identities. Source changes
     require new pins.
 scope:
   in:
   - Retain original two development members and separate defect diagnostics; verify ordinary completion/output and actual traces, recording context-reduction activation independently
     without a forced cohort.
-  - Freeze four inputs, two ordinary compositions, five repeats, seed503001, expected40 and concurrency8 using observed capacity.
+  - Freeze four inputs, two ordinary compositions, five repeats, seed503001, expected40 and concurrency12 using observed capacity.
   - Existing external Managed Eval registration, bounded submission/collection and exact selected results; use current native output normalizer.
   - Report all40outcomes, independent quality/activation, known tokens/calls/tools/USD by scope, completeness and paired uncertainty conditional on fixtures.
   - Restore only owned temporary debug settings after all owned Runs release; retain business data and evidence and publish a reviewable report.
@@ -132,3 +132,27 @@ user_concurrency_override_20261130: Directuserinstruction "подними до12
 native_registration_capability_20261130: Firstactualv5metadata request rejected409eval_not_ready in resolveExternal beforeexperimentpersist;zeroRun/modelcalls. Nativecapabilities areoutput.artifact@1,whileportablecaseusesoutput.report@1. Correcttranslationonlyin native recipe;reportrole/outputmapping unchanged. Preserveinitial datasetrevisionandrequest,importnewimmutable revisionwithnewkey,anduseseparateregistrationkeybefore first acceptedexperiment. Portableprotocol/scorer@5hasnotbeenpublishedbythatrejection;allsource/model/40data unchanged. Offline regression exercisesallfour actualrecipecases throughnativeDatasetbuilder;successful correctedregistration suppliesreal-store proof.
 
 external_scorer_pin_boundary_20261130: Existingexternalregistrationc7ff0540accepted40eligible/20pairs/0submissions;Nativecomparisonstoresnoobservedscorerspin,soall20retainpins-unverifiedandnativeverdictwillbeinconclusive. Overstrictoperatorfreezeassertionwasanagentproposal,notuserrequirement. Preservepublishedplanandallflags;donotclaimNativepinsverified. Operationalfreezeverifiesacceptedsources/tasks/mappingsidenticalandonesharedregisteredscoreridentity/digestforall40;consumerguardssetup/sourceclosureandAssessmentpolicy. Cost/tokensnativeownersunchanged;externalpairedanalysisdescriptiveandseparatelylabelled. Evalsownerreopensmissingnativepinbeforeverdict/default-promotiongates;no backendgrowthorpromotion inthisstudy.
+
+formal_result_20261130:
+  experiment: experiment-c7ff054071fb5a88214b1c674202085d
+  state: finished/current
+  submitted_selected_released: 40
+  unique_runs: 40
+  peak_active: 12
+  source: 676a42db2bc46a0cff1cfeb4b375caace5f11955
+  executed_protocol: planner-worker-comparison-20261129-v5
+  executed_scorer: planner-worker-domain@5
+  freeze_commit: 45e2a25c598fafb921d1ab0d4a0807057f699e72
+  end_to_end_pass: {streamline-summary: 5, passthrough-compaction: 13}
+  reported_usd: '2.5456508118'
+  priced_calls: 531
+  cost_coverage: complete
+  cached_input: unavailable for all40; never zero-filled
+  native_verdict: inconclusive; all20pairs retain pins-unverified for missing external scorer observation
+  causal_verdict: unavailable; cloudru1 reverse-route outage confounds arm comparison
+  route_incident: Fourteen Streamline Planner attempts failed before inference on cloudru1. Its original reverse SSH had exited and callback/Gateway/OTLP loopback ports refused connections. Restored the original route once after all40admitted/34collected; no sample replaced or model/config changed. Exact reason the SSH process exited remains unknown.
+  debug: Required model/tool projection complete for all26inference-bearing Runs;14premodel failures retain server trace evidence. Full untruncated SDK payload capture is not claimed.
+  operations: Two consumer resumes after HTTP503 reuse exact durable mutation intents and keys;40unique Run identities verified. No additional model-based pilot or stand.
+  limitations_and_followups: docs/research/planner-worker-comparison-20261130/README.md
+  evidence: tasks/evidence/v507-002-formal-results-20261130.json
+  origin_push: false
