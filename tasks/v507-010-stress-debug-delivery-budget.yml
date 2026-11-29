@@ -42,7 +42,7 @@ failure_outcomes:
 cardinality:
 - collection: Receiver and probes
   expected: Eight concurrent exporters,1MiBperbatchandapproximately16MiBperlongRun.
-  maximum: 32in-flightreceives,16MiBperrequest,128MiBperRun,6GiBtotal,4096spansperRun;boundedrestartinventoryandatmost16nonmodelprobesaftertheinitialforensicset.
+  maximum: 32in-flightreceives,16MiBperrequest,128MiBperRun,6GiBtotal,4096spansperRun;boundedrestartinventoryandatmost32nonmodelbootstrap/exportattemptsaftertheinitialforensicset. Two earlier8-way setups are retained; missing process shared configuration before export, then wrong remote shared-config path; only4exporters actually ran. The first real8-way export retained cloudru2 flush loss at10s over the nested jump. A final8-way proof uses direct pinned-host SSH with native compression, conservative low-compressibility synthetic content, validated nonsecret live shared configuration and distinct diagnostic IDs. Setup failures and all native counters stay retained; no model calls.
   bound: Explicit receiver limits and existing native export limits; private task-owned files only.
 acceptance_criteria:
 - id: A1
