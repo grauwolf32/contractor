@@ -6,7 +6,8 @@ epic: audits
 kind: defect
 introduced_by: V498-009
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 04316f26584568afc2ebba8a3bef7e4676d9ec35
 depends_on: []
 languages: [go, sql, markdown]
 goal: Preserve resumable Audit reports and atomic cursor cleanup using the existing lifecycle writers and persistence guards.
@@ -46,3 +47,16 @@ tests:
     covers: [A1, A2, A3]
   - command: make docs-erd lint
     covers: [A1, A2, A3]
+
+verification:
+  date: "2026-11-29"
+  result: >-
+    All repaired persistence/page guards pass. Removing the trigger alone fails both real cancel/delete cases with CHECK23514; existing lifecycle SQL then passes both and the full report race/recovery suite. Full affected PostgreSQL/race packages pass934 test events with4declared optional heavy-I/O skips. ERD and dependency pages are regenerated; lint and Eval fixtures pass. Migration5 removes only the mutating trigger/function; cursor/report behavior remains unchanged.
+  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  reports:
+    - logs/final-prerequisite-packages.jsonl
+    - logs/final-prerequisite-lint-r2.log
+    - logs/report-owner-before-fix.log
+    - logs/report-owner-after-fix.log
+    - logs/report-erd.log
+    - logs/report-dependencies.log
