@@ -31,7 +31,8 @@ func newHTTPCaidoGateway(token, targetURL string) *domainGateway {
 }
 
 func httpCaidoHTTPGatewayStage(name, targetURL string) domainGatewayStage {
-	tools := append(gatewayToolsetTools("http-tools@1"), gatewayToolsetTools("text-artifacts@1")...)
+	// http_explorer selects this writer explicitly, not the full text-artifacts export.
+	tools := append(gatewayToolsetTools("http-tools@1"), "write_text_artifact")
 	tools = append(tools, "read_artifact", "fact", "list_skills", "load_skill", "load_skill_resource")
 	tools = withMemoryTools(tools)
 	sort.Strings(tools)

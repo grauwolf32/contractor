@@ -1,0 +1,984 @@
+{
+  "task": "V508-001",
+  "at": "2026-11-29T17:10:58.071876+00:00",
+  "authority": "User2026-11-29 requests corrections across all16investigationWorkflows,newinstruction/templateversions,andlocalmainmerge",
+  "baseMain": "b0dd6537c260c95a54942f4f3769961d4efc1a0f",
+  "currentMainRetained": "08f71474c6901b6b734a3ef8c6c2a79172e643f3",
+  "implementationCommit": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
+  "mergeCommit": "64d8e755ec94bbcadedd8e548c2388a849b5d7a0",
+  "successorProcessFixtureCommit": "18ceeffd86577869f4189a444011a3f16c9f96bc",
+  "localMainCodeDelivery": "18ceeffd86577869f4189a444011a3f16c9f96bc",
+  "concurrentMainRetainedAtAcceptance": "1893aa11cda638a2c6b0046b58849546c7b29739",
+  "evidenceCollectedAtRevision": "fbc51e2df3d7eace71d3444c0a238f9393046943",
+  "newIdentities": {
+    "workflows": [
+      {
+        "old": "audit-asvs-source-verification@3",
+        "new": "audit-asvs-source-verification@4",
+        "old_file": "configs/workflows/audit_asvs_source_verification.yaml",
+        "new_file": "configs/workflows/audit_asvs_source_verification_v4.yaml"
+      },
+      {
+        "old": "audit-openapi-operation-observe@1",
+        "new": "audit-openapi-operation-observe@2",
+        "old_file": "configs/workflows/audit_openapi_operation_observe.yaml",
+        "new_file": "configs/workflows/audit_openapi_operation_observe_v2.yaml"
+      },
+      {
+        "old": "audit-openapi-operation-trace@1",
+        "new": "audit-openapi-operation-trace@2",
+        "old_file": "configs/workflows/audit_openapi_operation_trace.yaml",
+        "new_file": "configs/workflows/audit_openapi_operation_trace_v2.yaml"
+      },
+      {
+        "old": "audit-source-check@3",
+        "new": "audit-source-check@4",
+        "old_file": "configs/workflows/audit_source_check.yaml",
+        "new_file": "configs/workflows/audit_source_check_v4.yaml"
+      },
+      {
+        "old": "audit-standard-source-review@3",
+        "new": "audit-standard-source-review@4",
+        "old_file": "configs/workflows/audit_standard_source_review.yaml",
+        "new_file": "configs/workflows/audit_standard_source_review_v4.yaml"
+      },
+      {
+        "old": "audit-top10-source-risk@3",
+        "new": "audit-top10-source-risk@4",
+        "old_file": "configs/workflows/audit_top10_source_risk.yaml",
+        "new_file": "configs/workflows/audit_top10_source_risk_v4.yaml"
+      },
+      {
+        "old": "audit-wstg-active-http@1",
+        "new": "audit-wstg-active-http@2",
+        "old_file": "configs/workflows/audit_wstg_active_http.yaml",
+        "new_file": "configs/workflows/audit_wstg_active_http_v2.yaml"
+      },
+      {
+        "old": "likec4-from-workspace@1",
+        "new": "likec4-from-workspace@2",
+        "old_file": "configs/workflows/likec4_from_workspace.yaml",
+        "new_file": "configs/workflows/likec4_from_workspace_v2.yaml"
+      },
+      {
+        "old": "likec4-from-workspace-streamline@1",
+        "new": "likec4-from-workspace-streamline@2",
+        "old_file": "configs/workflows/likec4_from_workspace_streamline.yaml",
+        "new_file": "configs/workflows/likec4_from_workspace_streamline_v2.yaml"
+      },
+      {
+        "old": "openapi-from-workspace@1",
+        "new": "openapi-from-workspace@2",
+        "old_file": "configs/workflows/openapi_from_workspace.yaml",
+        "new_file": "configs/workflows/openapi_from_workspace_v2.yaml"
+      },
+      {
+        "old": "openapi-from-workspace-streamline@1",
+        "new": "openapi-from-workspace-streamline@2",
+        "old_file": "configs/workflows/openapi_from_workspace_streamline.yaml",
+        "new_file": "configs/workflows/openapi_from_workspace_streamline_v2.yaml"
+      },
+      {
+        "old": "security-analysis@1",
+        "new": "security-analysis@2",
+        "old_file": "configs/workflows/security_analysis.yaml",
+        "new_file": "configs/workflows/security_analysis_v2.yaml"
+      },
+      {
+        "old": "source-findings-review@1",
+        "new": "source-findings-review@2",
+        "old_file": "configs/workflows/source_findings_review.yaml",
+        "new_file": "configs/workflows/source_findings_review_v2.yaml"
+      },
+      {
+        "old": "source-openapi-prepare-work@1",
+        "new": "source-openapi-prepare-work@2",
+        "old_file": "configs/workflows/source_openapi_prepare_work.yaml",
+        "new_file": "configs/workflows/source_openapi_prepare_work_v2.yaml"
+      },
+      {
+        "old": "taint-trace-from-workspace@1",
+        "new": "taint-trace-from-workspace@2",
+        "old_file": "configs/workflows/taint_trace_from_workspace.yaml",
+        "new_file": "configs/workflows/taint_trace_from_workspace_v2.yaml"
+      },
+      {
+        "old": "taint-trace-from-workspace-compact@1",
+        "new": "taint-trace-from-workspace-compact@2",
+        "old_file": "configs/workflows/taint_trace_from_workspace_compact.yaml",
+        "new_file": "configs/workflows/taint_trace_from_workspace_compact_v2.yaml"
+      }
+    ],
+    "templates": [
+      {
+        "old": "audit_asvs_source_verifier@3",
+        "new": "audit_asvs_source_verifier@4",
+        "old_file": "configs/agent-templates/audit_asvs_source_verifier.yaml",
+        "new_file": "configs/agent-templates/audit_asvs_source_verifier_v4.yaml",
+        "old_instruction": "configs/instructions/audit-asvs-source-verifier-worker-v3.md",
+        "new_instruction": "configs/instructions/audit-asvs-source-verifier-worker-v4.md"
+      },
+      {
+        "old": "audit_openapi_operation_observer@1",
+        "new": "audit_openapi_operation_observer@2",
+        "old_file": "configs/agent-templates/audit_openapi_operation_observer.yaml",
+        "new_file": "configs/agent-templates/audit_openapi_operation_observer_v2.yaml",
+        "old_instruction": "configs/instructions/audit-openapi-operation-observer-worker.md",
+        "new_instruction": "configs/instructions/audit-openapi-operation-observer-worker-v2.md"
+      },
+      {
+        "old": "audit_openapi_operation_tracer@1",
+        "new": "audit_openapi_operation_tracer@2",
+        "old_file": "configs/agent-templates/audit_openapi_operation_tracer.yaml",
+        "new_file": "configs/agent-templates/audit_openapi_operation_tracer_v2.yaml",
+        "old_instruction": "configs/instructions/audit-openapi-operation-tracer-worker.md",
+        "new_instruction": "configs/instructions/audit-openapi-operation-tracer-worker-v2.md"
+      },
+      {
+        "old": "audit_risk_source_checker@3",
+        "new": "audit_risk_source_checker@4",
+        "old_file": "configs/agent-templates/audit_risk_source_checker.yaml",
+        "new_file": "configs/agent-templates/audit_risk_source_checker_v4.yaml",
+        "old_instruction": "configs/instructions/audit-risk-source-checker-worker-v3.md",
+        "new_instruction": "configs/instructions/audit-risk-source-checker-worker-v4.md"
+      },
+      {
+        "old": "audit_source_checker@3",
+        "new": "audit_source_checker@4",
+        "old_file": "configs/agent-templates/audit_source_checker.yaml",
+        "new_file": "configs/agent-templates/audit_source_checker_v4.yaml",
+        "old_instruction": "configs/instructions/audit-source-checker-worker-v3.md",
+        "new_instruction": "configs/instructions/audit-source-checker-worker-v4.md"
+      },
+      {
+        "old": "audit_standard_source_verifier@3",
+        "new": "audit_standard_source_verifier@4",
+        "old_file": "configs/agent-templates/audit_standard_source_verifier.yaml",
+        "new_file": "configs/agent-templates/audit_standard_source_verifier_v4.yaml",
+        "old_instruction": "configs/instructions/audit-standard-source-verifier-worker-v3.md",
+        "new_instruction": "configs/instructions/audit-standard-source-verifier-worker-v4.md"
+      },
+      {
+        "old": "audit_wstg_http_verifier@1",
+        "new": "audit_wstg_http_verifier@2",
+        "old_file": "configs/agent-templates/audit_wstg_http_verifier.yaml",
+        "new_file": "configs/agent-templates/audit_wstg_http_verifier_v2.yaml",
+        "old_instruction": "configs/instructions/audit-wstg-http-verifier-worker.md",
+        "new_instruction": "configs/instructions/audit-wstg-http-verifier-worker-v2.md"
+      },
+      {
+        "old": "caido_analyst@1",
+        "new": "caido_analyst@2",
+        "old_file": "configs/agent-templates/caido_analyst.yaml",
+        "new_file": "configs/agent-templates/caido_analyst_v2.yaml",
+        "old_instruction": "configs/instructions/caido-analyst-worker.md",
+        "new_instruction": "configs/instructions/caido-analyst-worker-v2.md"
+      },
+      {
+        "old": "source_findings_reviewer@1",
+        "new": "source_findings_reviewer@4",
+        "old_file": "configs/agent-templates/source_findings_reviewer.yaml",
+        "new_file": "configs/agent-templates/source_findings_reviewer_v4.yaml",
+        "old_instruction": "configs/instructions/source-findings-reviewer.md",
+        "new_instruction": "configs/instructions/source-findings-reviewer-v4.md"
+      },
+      {
+        "old": "workspace_source_graph_analyst@1",
+        "new": "workspace_source_graph_analyst@2",
+        "old_file": "configs/agent-templates/workspace_source_graph_analyst.yaml",
+        "new_file": "configs/agent-templates/workspace_source_graph_analyst_v2.yaml",
+        "old_instruction": "configs/instructions/workspace-source-graph-analyst-worker-memory.md",
+        "new_instruction": "configs/instructions/workspace-source-graph-analyst-worker-memory-v2.md"
+      },
+      {
+        "old": "workspace_taint_analyst@1",
+        "new": "workspace_taint_analyst@2",
+        "old_file": "configs/agent-templates/workspace_taint_analyst.yaml",
+        "new_file": "configs/agent-templates/workspace_taint_analyst_v2.yaml",
+        "old_instruction": "configs/instructions/workspace-taint-analyst-worker-memory.md",
+        "new_instruction": "configs/instructions/workspace-taint-analyst-worker-memory-v2.md"
+      }
+    ],
+    "auditProfiles": [
+      {
+        "old": "hypothesis-research@3",
+        "new": "hypothesis-research@4",
+        "old_file": "configs/audit-profiles/hypothesis_research.yaml",
+        "new_file": "configs/audit-profiles/hypothesis_research_v4.yaml"
+      },
+      {
+        "old": "hypothesis-research-grounded@1",
+        "new": "hypothesis-research-grounded@2",
+        "old_file": "configs/audit-profiles/hypothesis_research_grounded.yaml",
+        "new_file": "configs/audit-profiles/hypothesis_research_grounded_v2.yaml"
+      },
+      {
+        "old": "openapi-operation-observe@1",
+        "new": "openapi-operation-observe@2",
+        "old_file": "configs/audit-profiles/openapi_operation_observe.yaml",
+        "new_file": "configs/audit-profiles/openapi_operation_observe_v2.yaml"
+      },
+      {
+        "old": "openapi-operation-trace@1",
+        "new": "openapi-operation-trace@2",
+        "old_file": "configs/audit-profiles/openapi_operation_trace.yaml",
+        "new_file": "configs/audit-profiles/openapi_operation_trace_v2.yaml"
+      },
+      {
+        "old": "owasp-asvs-5-0-l1-source-pilot@3",
+        "new": "owasp-asvs-5-0-l1-source-pilot@4",
+        "old_file": "configs/audit-profiles/owasp_asvs_5_0_l1_source_pilot.yaml",
+        "new_file": "configs/audit-profiles/owasp_asvs_5_0_l1_source_pilot_v4.yaml"
+      },
+      {
+        "old": "owasp-asvs-5-0-l1-source-review@3",
+        "new": "owasp-asvs-5-0-l1-source-review@4",
+        "old_file": "configs/audit-profiles/owasp_asvs_5_0_l1_source_review.yaml",
+        "new_file": "configs/audit-profiles/owasp_asvs_5_0_l1_source_review_v4.yaml"
+      },
+      {
+        "old": "owasp-top10-2025-source-risk@3",
+        "new": "owasp-top10-2025-source-risk@4",
+        "old_file": "configs/audit-profiles/owasp_top10_2025_source_risk.yaml",
+        "new_file": "configs/audit-profiles/owasp_top10_2025_source_risk_v4.yaml"
+      },
+      {
+        "old": "owasp-wstg-4-2-active-http@1",
+        "new": "owasp-wstg-4-2-active-http@2",
+        "old_file": "configs/audit-profiles/owasp_wstg_4_2_active_http.yaml",
+        "new_file": "configs/audit-profiles/owasp_wstg_4_2_active_http_v2.yaml"
+      },
+      {
+        "old": "owasp-wstg-4-2-fast-active-http@1",
+        "new": "owasp-wstg-4-2-fast-active-http@2",
+        "old_file": "configs/audit-profiles/owasp_wstg_4_2_fast_active_http.yaml",
+        "new_file": "configs/audit-profiles/owasp_wstg_4_2_fast_active_http_v2.yaml"
+      },
+      {
+        "old": "owasp-wstg-4-2-fast-source-review@3",
+        "new": "owasp-wstg-4-2-fast-source-review@4",
+        "old_file": "configs/audit-profiles/owasp_wstg_4_2_fast_source_review.yaml",
+        "new_file": "configs/audit-profiles/owasp_wstg_4_2_fast_source_review_v4.yaml"
+      },
+      {
+        "old": "owasp-wstg-4-2-source-review@3",
+        "new": "owasp-wstg-4-2-source-review@4",
+        "old_file": "configs/audit-profiles/owasp_wstg_4_2_source_review.yaml",
+        "new_file": "configs/audit-profiles/owasp_wstg_4_2_source_review_v4.yaml"
+      },
+      {
+        "old": "source-checklist@3",
+        "new": "source-checklist@4",
+        "old_file": "configs/audit-profiles/source_checklist.yaml",
+        "new_file": "configs/audit-profiles/source_checklist_v4.yaml"
+      },
+      {
+        "old": "source-openapi-sqlmap-scan@1",
+        "new": "source-openapi-sqlmap-scan@2",
+        "old_file": "configs/audit-profiles/source_openapi_sqlmap_scan.yaml",
+        "new_file": "configs/audit-profiles/source_openapi_sqlmap_scan_v2.yaml"
+      }
+    ],
+    "counts": {
+      "workflows": 16,
+      "templates": 11,
+      "instructions": 11,
+      "auditProfiles": 13,
+      "lockEntriesAdded": 51
+    }
+  },
+  "preservation": {
+    "publishedFiles": {
+      "configs/agent-templates/audit_asvs_source_verifier.yaml": "sha256:479e4b158c5caf6ddf2032524f0829a83ecd09c41aea3c0eaaeeeb99c8f5ffba",
+      "configs/instructions/audit-asvs-source-verifier-worker-v3.md": "sha256:585ce9b687b61abb02a7ec7d7ab237c0f31b041b10c61a228a2bc02f54158e4a",
+      "configs/agent-templates/audit_openapi_operation_observer.yaml": "sha256:cc3b00b586cac2ce884073703acf87c781482535dfd8d6ffb7d9ecc1b57732bb",
+      "configs/instructions/audit-openapi-operation-observer-worker.md": "sha256:730b1d8354c7f2259887a90d65a4023c1d26317efbc068d20dc7a6709650857b",
+      "configs/agent-templates/audit_openapi_operation_tracer.yaml": "sha256:258ffe58b42721d8ae7517a5667abf23a6ed14609233e36ddf4c5a12f2c0be15",
+      "configs/instructions/audit-openapi-operation-tracer-worker.md": "sha256:6587a4b19136be04e58b5318ebfd98338dfcedb67925ff6f625dee779a42cda9",
+      "configs/agent-templates/audit_risk_source_checker.yaml": "sha256:22bdbca964d51e3fb28d1a6d916483a1300e5c9ab20423b1a541c3f884bd14cf",
+      "configs/instructions/audit-risk-source-checker-worker-v3.md": "sha256:585ce9b687b61abb02a7ec7d7ab237c0f31b041b10c61a228a2bc02f54158e4a",
+      "configs/agent-templates/audit_source_checker.yaml": "sha256:c431926f3c03ba9ab432c89d1e965b6072d3da16727091957cc46a9b07dfbbcd",
+      "configs/instructions/audit-source-checker-worker-v3.md": "sha256:de379c73c16cdbff222820bfb74d647f03bc36c808c81d5684787a241631549f",
+      "configs/agent-templates/audit_standard_source_verifier.yaml": "sha256:8dd37a1d04dc226daae4ed3bc415272bf06c6f07a03bcdf77f3bf77f603305bd",
+      "configs/instructions/audit-standard-source-verifier-worker-v3.md": "sha256:9ba0c5a32d8e9b2a439b1adcfcac4125d71b01c3270b305d5a813097fd1a8fb1",
+      "configs/agent-templates/audit_wstg_http_verifier.yaml": "sha256:604484ab8cfe5e25dcb3be7e26862afc29eac7fc3effb9619ae836d5e4a68068",
+      "configs/instructions/audit-wstg-http-verifier-worker.md": "sha256:eceb0c84665808a4d218653d35d4f71d0365f5eb4e056e5143612c29c5680d6f",
+      "configs/agent-templates/caido_analyst.yaml": "sha256:200eaa25caea608b68a8fd8ae966314315fb26fb9dc02c9a72b9ab4d7d46c32e",
+      "configs/instructions/caido-analyst-worker.md": "sha256:4543f1804d9657a54c1d66b4ba0ef591e7f61d2a90b1b8fad72425e7ec16ab69",
+      "configs/agent-templates/source_findings_reviewer.yaml": "sha256:557a423767202989eba061ecb0de98c7fdee2c8d5a3eac42cde669e7459dcb6d",
+      "configs/instructions/source-findings-reviewer.md": "sha256:7c78e947b6c7f2cdaf70b671390c0761d3638c3db64224239e98a711f26dc54a",
+      "configs/agent-templates/workspace_source_graph_analyst.yaml": "sha256:d277827677bde46eec476781fe7bccecb8039bc569e59626d6b2339058885d97",
+      "configs/instructions/workspace-source-graph-analyst-worker-memory.md": "sha256:4cc1c21c40c22aa9ef6ab62920713a4831e6a6251c4bfbd59434063b4f841186",
+      "configs/agent-templates/workspace_taint_analyst.yaml": "sha256:336c51d846a51650fc15a0009c01997661ffb85fa806d39faa54b8a2d8d6739e",
+      "configs/instructions/workspace-taint-analyst-worker-memory.md": "sha256:2b1c5921f2189a4cf4b6a3113a423e659d651bd34b3a382b0033e123f870e1a8",
+      "configs/workflows/audit_asvs_source_verification.yaml": "sha256:989a10b8834e4cace201e30c0871a439597ea0961db0a66a4f7f3f9075af09a0",
+      "configs/workflows/audit_openapi_operation_observe.yaml": "sha256:ceecbc24403d2858c988053ef8e95f4349f104301b549d83668c87ac1e6c59ee",
+      "configs/workflows/audit_openapi_operation_trace.yaml": "sha256:8e9f9dd097ddffc2e24c4655d78a4c80dfc3af6da45fa4102dc582e6d9bf1906",
+      "configs/workflows/audit_source_check.yaml": "sha256:942225aeed9c0aa59022a1ce98f5c4beb572367e16737f244111e78997ac4b6d",
+      "configs/workflows/audit_standard_source_review.yaml": "sha256:85c1794faa23f6d1000819e6a2dc79c56cc67e10a38fdc23d2a5b1e2dda8e962",
+      "configs/workflows/audit_top10_source_risk.yaml": "sha256:03bdaaae6e3e130d683fd3754558de76da4a39c9c478d39de44d799572dd571f",
+      "configs/workflows/audit_wstg_active_http.yaml": "sha256:f320589f1c67c28c6b3ded5e45cc8f7b3811cf02be99764a5ee3f12ce4b93d08",
+      "configs/workflows/likec4_from_workspace.yaml": "sha256:ca9c40790141d0d6ea1d2ea87a8d3f1e33de86a17321daeb3af952f174235bef",
+      "configs/workflows/likec4_from_workspace_streamline.yaml": "sha256:6927de29ab23810272c69fdcff15c4857f0351e5fb8139fd5cfa987895acf36a",
+      "configs/workflows/openapi_from_workspace.yaml": "sha256:ae2fd358fe8be22317bcd1d0221fd55b6f79a0ccb7d6908bd3fb305d568f156f",
+      "configs/workflows/openapi_from_workspace_streamline.yaml": "sha256:7c6d362ec26eca827db1df3daa2239404a3e13d34f977a66eb44f17e4f98f3a2",
+      "configs/workflows/security_analysis.yaml": "sha256:2c6ba25da9c641ddd2db23f70ac3399c18e976a01d598169b03f2001b3278b45",
+      "configs/workflows/source_findings_review.yaml": "sha256:3890c9c5376bb7c127509ba47df1e7dbf0625395fdd934499addf065590cb9c7",
+      "configs/workflows/source_openapi_prepare_work.yaml": "sha256:427f6a27b348c4118289a5840a89a3ffb09f51483768f1e840302f1795f03032",
+      "configs/workflows/taint_trace_from_workspace.yaml": "sha256:e9e5eb0a22b99a97acbd00551bf91908da10fc59bc8160676690ee3383c9541f",
+      "configs/workflows/taint_trace_from_workspace_compact.yaml": "sha256:63be988017a80e57697928785fcb5995e3c2195f12005cf462ebcd474301542a",
+      "configs/audit-profiles/hypothesis_research.yaml": "sha256:015206b8eae7944f96a0e04c905ef97fdd88468ee612d933e2478d9b52072941",
+      "configs/audit-profiles/hypothesis_research_grounded.yaml": "sha256:d416fa43859dd2bacb0a92d882378f080410979596fa81226a48e2a278107635",
+      "configs/audit-profiles/openapi_operation_observe.yaml": "sha256:2c4f797c633b9266e299509c971446d7d82e80e02acace9129c0a5503d3d2e66",
+      "configs/audit-profiles/openapi_operation_trace.yaml": "sha256:d6045182dc37fe7a279e622df283d0c2e971b64949f78cc0b08a5bcfd83f100a",
+      "configs/audit-profiles/owasp_asvs_5_0_l1_source_pilot.yaml": "sha256:19ce2f6389066f9b267e99133979842fc2219004fd4cbece15f916186ae98022",
+      "configs/audit-profiles/owasp_asvs_5_0_l1_source_review.yaml": "sha256:e4640b36e94c78ee83077bbf0cc0b555fbcfd99ac4a9a095411f79817e195ec2",
+      "configs/audit-profiles/owasp_top10_2025_source_risk.yaml": "sha256:758ddcdac29e781a39c3f44a458ac5ddc42271a1b28b2dad7d1d7f075fdfd790",
+      "configs/audit-profiles/owasp_wstg_4_2_active_http.yaml": "sha256:68d6cd47837e635e9923f282bbf09713b1952b575274626f9852e9c3f8b23ec8",
+      "configs/audit-profiles/owasp_wstg_4_2_fast_active_http.yaml": "sha256:b902758e6e31a7888909df3ac5973e0df8e8a700e239ecb6274e1455d9086428",
+      "configs/audit-profiles/owasp_wstg_4_2_fast_source_review.yaml": "sha256:e785a8251ee0398075dcf76863f10f15b6aa1f36bde21c2607f55bcb565bb232",
+      "configs/audit-profiles/owasp_wstg_4_2_source_review.yaml": "sha256:9ae8b94454578643985c79a9622c1e604822d2c77c00be1a6270d3675d3067f6",
+      "configs/audit-profiles/source_checklist.yaml": "sha256:91455fa6b5e0aefb658c3eec086e2b4927dc954addf3bd62bce1b1708d9e0189",
+      "configs/audit-profiles/source_openapi_sqlmap_scan.yaml": "sha256:35b35728b2cf11250426ab3616ae2d880f6f1b83fe37bfacc8b4289b4bd1f445"
+    },
+    "previousLockEntries": 203,
+    "allPreviousPinsExact": true,
+    "modelsToolsSkillsBudgetsResultsContinuation": "Resolved old/new Workflows and Programs compare equal after replacing only versioned template/Stage-instruction references",
+    "productionTreesIdenticalBetweenFullAndSuccessorTestRevisions": {
+      "api": "e444f85c80da0d05c2efb61404338f0466c2d5cd",
+      "cmd": "63773268ec7503f874d1abd979ac831dfd11df96",
+      "configs": "71f1cb3411496d695d12c23fe1e493a00a9229be",
+      "internal": "48a355fd09c0117d54ac5a22415119b02867d046",
+      "runtime": "0f6ccc0981d611d3550ee2ad1abfaf81e6c655d4",
+      "ui": "c66ff9c59c6c37608136f20e9e7d3ef15c433425",
+      "make": "071de82453dc9109c8d91899d7513dc03cb3b0af",
+      "scripts": "1630e6e9433e37a9f4a9de2a71f734d04ed42eac",
+      "go.mod": "ee916f13dcca10473e43b825bca4bba2df93f9b9",
+      "go.sum": "e1ef5b50cfb7ba054b11d4c51eafcbad35bb665e",
+      "tests/eval/fact_workflows": "c06e77334e11b85bc0d441e641e0bfe8a8eaf8b6"
+    },
+    "allPostFreezeChanges": [
+      "tasks/BACKLOG.md",
+      "tasks/done/v506-001-eval-member-timeout-isolation.yml",
+      "tasks/done/v506-002-reject-truncated-http-compression.yml",
+      "tasks/done/v506-003-deflate-chunk-independent-detection.yml",
+      "tasks/done/v506-004-merge-review-fixes-main.yml",
+      "tasks/v508-001-investigation-fact-guidance.yml",
+      "tests/e2e/testdata/discovery-facts/workflows/discovery.yaml"
+    ]
+  },
+  "instructionGuarantees": [
+    "Only selected immutable memories input enables memory_name;mutable Memory is not searched",
+    "One to four exact sources total;no model-authored revision or scope IDs",
+    "Named input correction,not repeated identical invalid calls;retain normal report on absent/denied facts",
+    "Eight distinct-call quota only when memories selected;other investigations retain ordinary budgets",
+    "Active ordinary Project required;known incompatible context skips facts;unknown kind follows ordinary tool path without guessed metadata",
+    "Useful optional zero-to-five selection;no bookkeeping spam;retain conditions,uncertainty and original Audit item/result rules",
+    "Existing Runtime/Server owners retain authority,source validation,receipt reconciliation and retention"
+  ],
+  "catalogScaleReview": {
+    "workflows": 58,
+    "agentTemplates": 53,
+    "method": "Read-only source inspection, not a new UI test run",
+    "workflowInventory": "ui/src/routes/workflows/inventory.ts calls loadCompletePages",
+    "agentCatalog": "ui/src/routes/catalog/agents.tsx exposes CursorControls",
+    "catalogPicker": "ui/src/routes/studio/catalog-picker.tsx follows nextCursor with Load more versions, bounded to20pages",
+    "conclusion": "The inspected paths do not silently stop at the first50 published versions"
+  },
+  "checks": [
+    {
+      "name": "catalog",
+      "args": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/fact_workflows"
+      ],
+      "startedAt": "2026-11-29T15:36:02.759886+00:00",
+      "finishedAt": "2026-11-29T15:36:03.899052+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/catalog.log",
+      "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
+      "logSHA256": "sha256:988bc48c483341488a9eea542c5688a20d5dea66f51980a98bd8749e3dcb5491"
+    },
+    {
+      "name": "config",
+      "args": [
+        "make",
+        "test-config"
+      ],
+      "startedAt": "2026-11-29T15:36:03.899286+00:00",
+      "finishedAt": "2026-11-29T15:36:06.106344+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/config.log",
+      "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
+      "logSHA256": "sha256:3a44487434595354dcd3402263dded2543c11cbfbaf9f05ca7ef690131b956bd"
+    },
+    {
+      "name": "catalog-fixtures",
+      "args": [
+        "make",
+        "test-release-config-fixtures"
+      ],
+      "startedAt": "2026-11-29T15:36:06.106560+00:00",
+      "finishedAt": "2026-11-29T15:36:11.430028+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/catalog-fixtures.log",
+      "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
+      "logSHA256": "sha256:aefd8aeea4d0166dc5082cad0cd291f4ce9a8959657e52af47759b8b3a072f26"
+    },
+    {
+      "name": "e2e-unit",
+      "args": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "startedAt": "2026-11-29T15:37:46.927212+00:00",
+      "finishedAt": "2026-11-29T15:37:49.807169+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/e2e-unit.log",
+      "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
+      "logSHA256": "sha256:c143219f039196a88a5cd2fd30a07847c1fc07e4d8e084298a01bd0d8a8fc339"
+    },
+    {
+      "name": "full-process",
+      "args": [
+        "make",
+        "test-e2e"
+      ],
+      "startedAt": "2026-11-29T15:37:49.807411+00:00",
+      "finishedAt": "2026-11-29T16:52:51.760660+00:00",
+      "exitCode": 2,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/full-process.log",
+      "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
+      "logSHA256": "sha256:5c8e12b5dbcb4ea5e80443d498f0c1cb25123abbf47d88b68e57ffac797ba19e"
+    },
+    {
+      "name": "lint",
+      "args": [
+        "make",
+        "lint"
+      ],
+      "startedAt": "2026-11-29T15:37:46.927430+00:00",
+      "finishedAt": "2026-11-29T15:41:26.000428+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/lint.log",
+      "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
+      "logSHA256": "sha256:1bc19a91f8857bca30eb0f89c4ad471aff712ffaad782432900c85e766e3f8f3"
+    },
+    {
+      "name": "catalog",
+      "args": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/fact_workflows"
+      ],
+      "startedAt": "2026-11-29T15:44:26.682355+00:00",
+      "finishedAt": "2026-11-29T15:44:28.370803+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/catalog.log",
+      "sourceRevision": "64d8e755ec94bbcadedd8e548c2388a849b5d7a0",
+      "logSHA256": "sha256:6c33f25bb43905273b1ab0c8b1054850dc373656d2f32eb6cd46ecbee9bdd849"
+    },
+    {
+      "name": "locked-config",
+      "args": [
+        "go",
+        "run",
+        "./cmd/contractor-server",
+        "config",
+        "validate",
+        "--root",
+        "./configs",
+        "--require-catalog-lock"
+      ],
+      "startedAt": "2026-11-29T15:44:28.371094+00:00",
+      "finishedAt": "2026-11-29T15:44:31.755717+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/locked-config.log",
+      "sourceRevision": "64d8e755ec94bbcadedd8e548c2388a849b5d7a0",
+      "logSHA256": "sha256:d709fc72c1d22efde03f3858bfb15d4013808c8658593754994048c0380049e6"
+    },
+    {
+      "name": "successor-process",
+      "args": [
+        "go",
+        "test",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=10m",
+        "./tests/e2e",
+        "-run",
+        "^TestDiscoveryFactsAcrossProcesses$"
+      ],
+      "startedAt": "2026-11-29T15:47:32.873920+00:00",
+      "finishedAt": "2026-11-29T15:48:44.510825+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/successor-process.log",
+      "sourceRevision": "18ceeffd86577869f4189a444011a3f16c9f96bc",
+      "logSHA256": "sha256:92c3307ca7da3121a6b7ef2a023609d92d5f3d39ec8834c6ac70461d3ee9eb9b"
+    },
+    {
+      "name": "http-writer-process",
+      "args": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=15m",
+        "./tests/e2e",
+        "-run",
+        "^(TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses|TestProjectSitemapHTTPCollectionAcrossProductionProcesses)$"
+      ],
+      "startedAt": "2026-11-29T16:56:10.207676+00:00",
+      "finishedAt": "2026-11-29T16:58:42.526666+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/http-writer-process.log",
+      "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
+      "logSHA256": "sha256:722fcf3223675d1677644c556fdfdcd5b53f5a9e5a4af1ccdaf79155bb96d1cb"
+    },
+    {
+      "name": "e2e-unit-after-http-fixture",
+      "args": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "startedAt": "2026-11-29T16:58:42.526939+00:00",
+      "finishedAt": "2026-11-29T16:58:45.921213+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/e2e-unit-after-http-fixture.log",
+      "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
+      "logSHA256": "sha256:81839e8f3bf256678c4c535315125f51533f6c909ffa51182ca99d734b6deb44"
+    },
+    {
+      "name": "lint-after-http-fixture",
+      "args": [
+        "make",
+        "lint"
+      ],
+      "startedAt": "2026-11-29T16:58:45.921456+00:00",
+      "finishedAt": "2026-11-29T17:03:00.118795+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/lint-after-http-fixture.log",
+      "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
+      "logSHA256": "sha256:9fb6625549ad35351f9bdc2ce1eea0298e1a08ee5ef01c097b86f31b505675e5"
+    },
+    {
+      "name": "session-tail-process",
+      "args": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=15m",
+        "./tests/e2e",
+        "-run",
+        "^(TestWorkerSessionModesAcrossProductionProcesses|TestWorkerSummarizerProductionBoundaries)$"
+      ],
+      "startedAt": "2026-11-29T17:03:00.119086+00:00",
+      "finishedAt": "2026-11-29T17:09:59.713685+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/session-tail-process.log",
+      "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
+      "logSHA256": "sha256:5b54c2c160abb9f99b0acbe3e3931ed85a496a361d98c5f513195d5e4e97932d"
+    }
+  ],
+  "processCoverage": {
+    "rootPasses": [
+      "TestAgentSkillsMVPProcesses",
+      "TestArtifactFilePublicationAcrossProcesses",
+      "TestArtifactHistoryAcrossProductionProcesses",
+      "TestArtifactImagesAcrossProcesses",
+      "TestAuditBasicExactHandoffAcrossProductionProcesses",
+      "TestAuditCommonObservationProfilesAcrossProductionProcesses",
+      "TestAuditCommonPrepared256PauseRestartAndCancelAcrossProcesses",
+      "TestAuditCompactionLeaseLossAcrossProcesses",
+      "TestAuditCompactionPreservesTrustedCompletionAcrossProcesses",
+      "TestAuditFixedHypothesesAcrossProductionProcesses",
+      "TestAuditHypothesisContinuationAcrossProductionProcesses",
+      "TestAuditIncrementalEvidenceAcrossProcesses",
+      "TestAuditPartialJudgmentsAcrossProcesses",
+      "TestAuditProgramCatalogReplacementRestartsServer",
+      "TestAuditWorkspaceAcrossProductionProcesses",
+      "TestCodeAnalysisAcrossHeterogeneousRuntimeProcesses",
+      "TestDiscoveryFactsAcrossProcesses",
+      "TestEngagementHTTPBoundsAcrossProcesses",
+      "TestEngagementHTTPFindingReusesSelectedEvidenceAcrossProcesses",
+      "TestEngagementHTTPLifecycleAcrossProcesses",
+      "TestEngagementHTTPRouteMatrixAcrossProcesses",
+      "TestEngagementHTTPSelectedEvidenceAcrossProcesses",
+      "TestEngagementIdentityLifecycleAcrossProcesses",
+      "TestEngagementIdentitySessionsAcrossProcesses",
+      "TestEngagementOrdinaryRunAcrossProcesses",
+      "TestEvalFindingProjectNavigationAcrossProcesses",
+      "TestFactExtractionAcrossProcesses",
+      "TestFactExtractionAuditEvalAcrossProcesses",
+      "TestFindingHTTPRetestAfterFixAcrossProcesses",
+      "TestFindingLocationsAcrossProcesses",
+      "TestFindingSourceDiscoveryRetestAcrossProcesses",
+      "TestFindingSourceValidationAndRetestAcrossProcesses",
+      "TestFindingTargetValidationAcrossProcesses",
+      "TestFindingValidationUncertainAndCancelledAcrossProcesses",
+      "TestFindingsCollectionsRetainOrdinaryAndAuditReceipts",
+      "TestFindingsProducerAndReaderAcrossProcesses",
+      "TestFindingsReaderBoundariesAcrossProcesses",
+      "TestGatewayRecoveryCancellationAndPermanentErrorAcrossProcesses",
+      "TestGatewayRecoveryKeepsThreeQueuedRunsAcrossProcesses",
+      "TestHeterogeneousRuntimeCapabilityPlacement",
+      "TestIndependentFindingsServersAcrossProcesses",
+      "TestLabelDrivenRuntimeConfigurationAcrossProcesses",
+      "TestLocalGoToPythonArtifactCopy",
+      "TestMemoryMVPProcesses",
+      "TestMemorySnapshotAcrossProcesses",
+      "TestNucleiWebWithDeterministicScannerAcrossProcesses",
+      "TestOpenAPIPreparedWorkServerOperation",
+      "TestProcessDatabaseIsolation",
+      "TestProductionMemoryTemplatesAcrossProcesses",
+      "TestProjectDocumentOutputLimitRecoveryAcrossProcesses",
+      "TestProjectDocumentResponseRecoveryAcrossProcesses",
+      "TestProjectFactsAcrossProcesses",
+      "TestProjectFindingsReaderAcrossProcesses",
+      "TestProjectSitemapReportImportsAcrossProductionProcesses",
+      "TestProjectSitemapServerOperationsAcrossProductionProcesses",
+      "TestProjectSitemapToolsAcrossProductionProcesses",
+      "TestProjectWorkspaceLifecycleAcrossProductionProcesses",
+      "TestRoutingAndEscalationProductionBoundaries",
+      "TestRunMetadataLabelsAcrossProcesses",
+      "TestRuntimeAdapterSelectionAllowsAdditionalCapabilities",
+      "TestRuntimeAllocationSlotsAcrossProductionProcesses",
+      "TestRuntimeGuidanceAcrossProductionProcesses",
+      "TestRuntimeManagedArtifactWritesAcrossProcesses",
+      "TestRuntimeManagedMaterialVersionsAcrossProcesses",
+      "TestRuntimeManagedSitemapEditsAcrossProcesses",
+      "TestRuntimePlacementAcrossProductionProcesses",
+      "TestRuntimePlacementScannerFixture",
+      "TestSchedulerConcurrencyAcrossProductionProcesses",
+      "TestTaintAnnotationsAcrossRealRuntimeProcess",
+      "TestTraceFindingCoordinatesAcrossProcesses",
+      "TestWorkerCompactionContinuesIsolatedWorker",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses"
+    ],
+    "rootPassCount": 72,
+    "coverageAcrossPinnedExecutions": {
+      "passedRootCount": 76,
+      "passedRoots": [
+        "TestAgentSkillsMVPProcesses",
+        "TestArtifactFilePublicationAcrossProcesses",
+        "TestArtifactHistoryAcrossProductionProcesses",
+        "TestArtifactImagesAcrossProcesses",
+        "TestAuditBasicExactHandoffAcrossProductionProcesses",
+        "TestAuditCommonObservationProfilesAcrossProductionProcesses",
+        "TestAuditCommonPrepared256PauseRestartAndCancelAcrossProcesses",
+        "TestAuditCompactionLeaseLossAcrossProcesses",
+        "TestAuditCompactionPreservesTrustedCompletionAcrossProcesses",
+        "TestAuditFixedHypothesesAcrossProductionProcesses",
+        "TestAuditHypothesisContinuationAcrossProductionProcesses",
+        "TestAuditIncrementalEvidenceAcrossProcesses",
+        "TestAuditPartialJudgmentsAcrossProcesses",
+        "TestAuditProgramCatalogReplacementRestartsServer",
+        "TestAuditWorkspaceAcrossProductionProcesses",
+        "TestCodeAnalysisAcrossHeterogeneousRuntimeProcesses",
+        "TestDiscoveryFactsAcrossProcesses",
+        "TestEngagementHTTPBoundsAcrossProcesses",
+        "TestEngagementHTTPFindingReusesSelectedEvidenceAcrossProcesses",
+        "TestEngagementHTTPLifecycleAcrossProcesses",
+        "TestEngagementHTTPRouteMatrixAcrossProcesses",
+        "TestEngagementHTTPSelectedEvidenceAcrossProcesses",
+        "TestEngagementIdentityLifecycleAcrossProcesses",
+        "TestEngagementIdentitySessionsAcrossProcesses",
+        "TestEngagementOrdinaryRunAcrossProcesses",
+        "TestEvalFindingProjectNavigationAcrossProcesses",
+        "TestFactExtractionAcrossProcesses",
+        "TestFactExtractionAuditEvalAcrossProcesses",
+        "TestFindingHTTPRetestAfterFixAcrossProcesses",
+        "TestFindingLocationsAcrossProcesses",
+        "TestFindingSourceDiscoveryRetestAcrossProcesses",
+        "TestFindingSourceValidationAndRetestAcrossProcesses",
+        "TestFindingTargetValidationAcrossProcesses",
+        "TestFindingValidationUncertainAndCancelledAcrossProcesses",
+        "TestFindingsCollectionsRetainOrdinaryAndAuditReceipts",
+        "TestFindingsProducerAndReaderAcrossProcesses",
+        "TestFindingsReaderBoundariesAcrossProcesses",
+        "TestGatewayRecoveryCancellationAndPermanentErrorAcrossProcesses",
+        "TestGatewayRecoveryKeepsThreeQueuedRunsAcrossProcesses",
+        "TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses",
+        "TestHeterogeneousRuntimeCapabilityPlacement",
+        "TestIndependentFindingsServersAcrossProcesses",
+        "TestLabelDrivenRuntimeConfigurationAcrossProcesses",
+        "TestLocalGoToPythonArtifactCopy",
+        "TestMemoryMVPProcesses",
+        "TestMemorySnapshotAcrossProcesses",
+        "TestNucleiWebWithDeterministicScannerAcrossProcesses",
+        "TestOpenAPIPreparedWorkServerOperation",
+        "TestProcessDatabaseIsolation",
+        "TestProductionMemoryTemplatesAcrossProcesses",
+        "TestProjectDocumentOutputLimitRecoveryAcrossProcesses",
+        "TestProjectDocumentResponseRecoveryAcrossProcesses",
+        "TestProjectFactsAcrossProcesses",
+        "TestProjectFindingsReaderAcrossProcesses",
+        "TestProjectSitemapHTTPCollectionAcrossProductionProcesses",
+        "TestProjectSitemapReportImportsAcrossProductionProcesses",
+        "TestProjectSitemapServerOperationsAcrossProductionProcesses",
+        "TestProjectSitemapToolsAcrossProductionProcesses",
+        "TestProjectWorkspaceLifecycleAcrossProductionProcesses",
+        "TestRoutingAndEscalationProductionBoundaries",
+        "TestRunMetadataLabelsAcrossProcesses",
+        "TestRuntimeAdapterSelectionAllowsAdditionalCapabilities",
+        "TestRuntimeAllocationSlotsAcrossProductionProcesses",
+        "TestRuntimeGuidanceAcrossProductionProcesses",
+        "TestRuntimeManagedArtifactWritesAcrossProcesses",
+        "TestRuntimeManagedMaterialVersionsAcrossProcesses",
+        "TestRuntimeManagedSitemapEditsAcrossProcesses",
+        "TestRuntimePlacementAcrossProductionProcesses",
+        "TestRuntimePlacementScannerFixture",
+        "TestSchedulerConcurrencyAcrossProductionProcesses",
+        "TestTaintAnnotationsAcrossRealRuntimeProcess",
+        "TestTraceFindingCoordinatesAcrossProcesses",
+        "TestWorkerCompactionContinuesIsolatedWorker",
+        "TestWorkerSessionModesAcrossProductionProcesses",
+        "TestWorkerSummarizerProductionBoundaries",
+        "TestWorkflowMaterialSetsAcrossProductionProcesses"
+      ],
+      "focusedReplayRoots": [
+        "TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses",
+        "TestProjectSitemapHTTPCollectionAcrossProductionProcesses",
+        "TestWorkerSessionModesAcrossProductionProcesses",
+        "TestWorkerSummarizerProductionBoundaries"
+      ],
+      "sameSourceRevision": false,
+      "originalAggregateGatePassed": false
+    },
+    "skippedTests": [],
+    "failedTests": [
+      "TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses",
+      "TestProjectSitemapHTTPCollectionAcrossProductionProcesses"
+    ],
+    "officialDenominator": {
+      "requiredRoots": [
+        "TestAgentSkillsMVPProcesses",
+        "TestArtifactFilePublicationAcrossProcesses",
+        "TestArtifactHistoryAcrossProductionProcesses",
+        "TestArtifactImagesAcrossProcesses",
+        "TestAuditBasicExactHandoffAcrossProductionProcesses",
+        "TestAuditCommonObservationProfilesAcrossProductionProcesses",
+        "TestAuditCommonPrepared256PauseRestartAndCancelAcrossProcesses",
+        "TestAuditCompactionLeaseLossAcrossProcesses",
+        "TestAuditCompactionPreservesTrustedCompletionAcrossProcesses",
+        "TestAuditFixedHypothesesAcrossProductionProcesses",
+        "TestAuditHypothesisContinuationAcrossProductionProcesses",
+        "TestAuditIncrementalEvidenceAcrossProcesses",
+        "TestAuditPartialJudgmentsAcrossProcesses",
+        "TestAuditProgramCatalogReplacementRestartsServer",
+        "TestAuditWorkspaceAcrossProductionProcesses",
+        "TestCodeAnalysisAcrossHeterogeneousRuntimeProcesses",
+        "TestDiscoveryFactsAcrossProcesses",
+        "TestEngagementHTTPBoundsAcrossProcesses",
+        "TestEngagementHTTPFindingReusesSelectedEvidenceAcrossProcesses",
+        "TestEngagementHTTPLifecycleAcrossProcesses",
+        "TestEngagementHTTPRouteMatrixAcrossProcesses",
+        "TestEngagementHTTPSelectedEvidenceAcrossProcesses",
+        "TestEngagementIdentityLifecycleAcrossProcesses",
+        "TestEngagementIdentitySessionsAcrossProcesses",
+        "TestEngagementOrdinaryRunAcrossProcesses",
+        "TestEvalFindingProjectNavigationAcrossProcesses",
+        "TestFactExtractionAcrossProcesses",
+        "TestFactExtractionAuditEvalAcrossProcesses",
+        "TestFindingHTTPRetestAfterFixAcrossProcesses",
+        "TestFindingLocationsAcrossProcesses",
+        "TestFindingSourceDiscoveryRetestAcrossProcesses",
+        "TestFindingSourceValidationAndRetestAcrossProcesses",
+        "TestFindingTargetValidationAcrossProcesses",
+        "TestFindingValidationUncertainAndCancelledAcrossProcesses",
+        "TestFindingsCollectionsRetainOrdinaryAndAuditReceipts",
+        "TestFindingsProducerAndReaderAcrossProcesses",
+        "TestFindingsReaderBoundariesAcrossProcesses",
+        "TestGatewayRecoveryCancellationAndPermanentErrorAcrossProcesses",
+        "TestGatewayRecoveryKeepsThreeQueuedRunsAcrossProcesses",
+        "TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses",
+        "TestHeterogeneousRuntimeCapabilityPlacement",
+        "TestIndependentFindingsServersAcrossProcesses",
+        "TestLabelDrivenRuntimeConfigurationAcrossProcesses",
+        "TestLocalGoToPythonArtifactCopy",
+        "TestMemoryMVPProcesses",
+        "TestMemorySnapshotAcrossProcesses",
+        "TestNucleiWebWithDeterministicScannerAcrossProcesses",
+        "TestOpenAPIPreparedWorkServerOperation",
+        "TestProcessDatabaseIsolation",
+        "TestProductionMemoryTemplatesAcrossProcesses",
+        "TestProjectDocumentOutputLimitRecoveryAcrossProcesses",
+        "TestProjectDocumentResponseRecoveryAcrossProcesses",
+        "TestProjectFactsAcrossProcesses",
+        "TestProjectFindingsReaderAcrossProcesses",
+        "TestProjectSitemapHTTPCollectionAcrossProductionProcesses",
+        "TestProjectSitemapReportImportsAcrossProductionProcesses",
+        "TestProjectSitemapServerOperationsAcrossProductionProcesses",
+        "TestProjectSitemapToolsAcrossProductionProcesses",
+        "TestProjectWorkspaceLifecycleAcrossProductionProcesses",
+        "TestRoutingAndEscalationProductionBoundaries",
+        "TestRunMetadataLabelsAcrossProcesses",
+        "TestRuntimeAdapterSelectionAllowsAdditionalCapabilities",
+        "TestRuntimeAllocationSlotsAcrossProductionProcesses",
+        "TestRuntimeGuidanceAcrossProductionProcesses",
+        "TestRuntimeManagedArtifactWritesAcrossProcesses",
+        "TestRuntimeManagedMaterialVersionsAcrossProcesses",
+        "TestRuntimeManagedSitemapEditsAcrossProcesses",
+        "TestRuntimePlacementAcrossProductionProcesses",
+        "TestRuntimePlacementScannerFixture",
+        "TestSchedulerConcurrencyAcrossProductionProcesses",
+        "TestTaintAnnotationsAcrossRealRuntimeProcess",
+        "TestTraceFindingCoordinatesAcrossProcesses",
+        "TestWorkerCompactionContinuesIsolatedWorker",
+        "TestWorkerSessionModesAcrossProductionProcesses",
+        "TestWorkerSummarizerProductionBoundaries",
+        "TestWorkflowMaterialSetsAcrossProductionProcesses"
+      ],
+      "passedRoots": [
+        "TestAgentSkillsMVPProcesses",
+        "TestArtifactFilePublicationAcrossProcesses",
+        "TestArtifactHistoryAcrossProductionProcesses",
+        "TestArtifactImagesAcrossProcesses",
+        "TestAuditBasicExactHandoffAcrossProductionProcesses",
+        "TestAuditCommonObservationProfilesAcrossProductionProcesses",
+        "TestAuditCommonPrepared256PauseRestartAndCancelAcrossProcesses",
+        "TestAuditCompactionLeaseLossAcrossProcesses",
+        "TestAuditCompactionPreservesTrustedCompletionAcrossProcesses",
+        "TestAuditFixedHypothesesAcrossProductionProcesses",
+        "TestAuditHypothesisContinuationAcrossProductionProcesses",
+        "TestAuditIncrementalEvidenceAcrossProcesses",
+        "TestAuditPartialJudgmentsAcrossProcesses",
+        "TestAuditProgramCatalogReplacementRestartsServer",
+        "TestAuditWorkspaceAcrossProductionProcesses",
+        "TestCodeAnalysisAcrossHeterogeneousRuntimeProcesses",
+        "TestDiscoveryFactsAcrossProcesses",
+        "TestEngagementHTTPBoundsAcrossProcesses",
+        "TestEngagementHTTPFindingReusesSelectedEvidenceAcrossProcesses",
+        "TestEngagementHTTPLifecycleAcrossProcesses",
+        "TestEngagementHTTPRouteMatrixAcrossProcesses",
+        "TestEngagementHTTPSelectedEvidenceAcrossProcesses",
+        "TestEngagementIdentityLifecycleAcrossProcesses",
+        "TestEngagementIdentitySessionsAcrossProcesses",
+        "TestEngagementOrdinaryRunAcrossProcesses",
+        "TestEvalFindingProjectNavigationAcrossProcesses",
+        "TestFactExtractionAcrossProcesses",
+        "TestFactExtractionAuditEvalAcrossProcesses",
+        "TestFindingHTTPRetestAfterFixAcrossProcesses",
+        "TestFindingLocationsAcrossProcesses",
+        "TestFindingSourceDiscoveryRetestAcrossProcesses",
+        "TestFindingSourceValidationAndRetestAcrossProcesses",
+        "TestFindingTargetValidationAcrossProcesses",
+        "TestFindingValidationUncertainAndCancelledAcrossProcesses",
+        "TestFindingsCollectionsRetainOrdinaryAndAuditReceipts",
+        "TestFindingsProducerAndReaderAcrossProcesses",
+        "TestFindingsReaderBoundariesAcrossProcesses",
+        "TestGatewayRecoveryCancellationAndPermanentErrorAcrossProcesses",
+        "TestGatewayRecoveryKeepsThreeQueuedRunsAcrossProcesses",
+        "TestHeterogeneousRuntimeCapabilityPlacement",
+        "TestIndependentFindingsServersAcrossProcesses",
+        "TestLabelDrivenRuntimeConfigurationAcrossProcesses",
+        "TestLocalGoToPythonArtifactCopy",
+        "TestMemoryMVPProcesses",
+        "TestMemorySnapshotAcrossProcesses",
+        "TestNucleiWebWithDeterministicScannerAcrossProcesses",
+        "TestOpenAPIPreparedWorkServerOperation",
+        "TestProcessDatabaseIsolation",
+        "TestProductionMemoryTemplatesAcrossProcesses",
+        "TestProjectDocumentOutputLimitRecoveryAcrossProcesses",
+        "TestProjectDocumentResponseRecoveryAcrossProcesses",
+        "TestProjectFactsAcrossProcesses",
+        "TestProjectFindingsReaderAcrossProcesses",
+        "TestProjectSitemapReportImportsAcrossProductionProcesses",
+        "TestProjectSitemapServerOperationsAcrossProductionProcesses",
+        "TestProjectSitemapToolsAcrossProductionProcesses",
+        "TestProjectWorkspaceLifecycleAcrossProductionProcesses",
+        "TestRoutingAndEscalationProductionBoundaries",
+        "TestRunMetadataLabelsAcrossProcesses",
+        "TestRuntimeAdapterSelectionAllowsAdditionalCapabilities",
+        "TestRuntimeAllocationSlotsAcrossProductionProcesses",
+        "TestRuntimeGuidanceAcrossProductionProcesses",
+        "TestRuntimeManagedArtifactWritesAcrossProcesses",
+        "TestRuntimeManagedMaterialVersionsAcrossProcesses",
+        "TestRuntimeManagedSitemapEditsAcrossProcesses",
+        "TestRuntimePlacementAcrossProductionProcesses",
+        "TestRuntimePlacementScannerFixture",
+        "TestSchedulerConcurrencyAcrossProductionProcesses",
+        "TestTaintAnnotationsAcrossRealRuntimeProcess",
+        "TestTraceFindingCoordinatesAcrossProcesses",
+        "TestWorkerCompactionContinuesIsolatedWorker",
+        "TestWorkflowMaterialSetsAcrossProductionProcesses"
+      ],
+      "failedRoots": [
+        "TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses",
+        "TestProjectSitemapHTTPCollectionAcrossProductionProcesses"
+      ],
+      "notCompletedRoots": [
+        "TestWorkerSessionModesAcrossProductionProcesses",
+        "TestWorkerSummarizerProductionBoundaries"
+      ]
+    },
+    "aggregateOutcome": "Failed:two HTTP exact-tool fixture failures;75minute global deadline interrupted last two roots;downstream verifiers were not reached",
+    "rerunBoundary": "New focused HTTP writer fixture and both unfinished session/summarizer roots rerun separately;original failed aggregate remains exact;these do not turn the original make command into a pass",
+    "reportSHA256": "sha256:9acf148b546f0324ea7e05a23275c71146b666b2f03797fc9648e4aed7dd2834",
+    "verifiers": "Six official downstream verifiers were not reached after the aggregate failure",
+    "newTemplatePath": "Existing TestDiscoveryFactsAcrossProcesses reran completely with workspace_source_graph_analyst@2:accepted exact-source fact,projectless denial with required report,and zero-fact success"
+  },
+  "verificationScope": "The full suite is on frozen419f. Integration retains identical production/config/source trees. A later test-fixture-only selector1→2 reruns its entire affected discovery process root on18cee;no claim that the earlier aggregate ran with the later fixture. Other concurrent changes were tracker metadata only.",
+  "retainedAuthoringFailures": [
+    {
+      "phase": "initial catalog fixture gate",
+      "issues": [
+        "New Workflow Stage instruction refs still pointed at old instruction files",
+        "Planner staging counts8/21did not include new versions16/36"
+      ],
+      "resolution": "Updated new Stage refs and preserved all per-stage policy assertions",
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/catalog-fixtures-initial.log"
+    },
+    {
+      "phase": "after Stage ref correction",
+      "issues": [
+        "Temporary catalog-removal fixture retained new profile versions after deleting their standard packages"
+      ],
+      "resolution": "Remove both versions of the four intentionally removed families8profiles;assert old/new unrelated callers remain",
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/catalog-fixtures-stage-ref-pass.log"
+    }
+  ],
+  "limits": [
+    "No live-model quality or tool-error-rate improvement measured",
+    "Pinned full-suite and successor-focused checks do not claim aggregate verification of unrelated concurrent Runtime/Planner changes integrated later on main",
+    "No Runtime/API/wire/schema/model/Skill changes",
+    "No live eval or demo deployment",
+    "Three Fact-extractor versions,two unbound reusable templates,frozen eval catalogs and historical outcomes unchanged"
+  ],
+  "resources": {
+    "owner": "V508-001",
+    "database": "contractor_v508_001_20261129",
+    "createdAt": "2026-11-29T15:24:19.201484+00:00",
+    "existingEngineReused": true,
+    "dropped": true,
+    "droppedAt": "2026-11-29T17:10:42.115620+00:00",
+    "connectionsBeforeDrop": 0
+  },
+  "ownedTimedOutChildDatabases": [
+    {
+      "database": "contractor_process_42c4d69742d4e9b6",
+      "source": "/private/tmp/contractor-v508-tests/TestWorkerSessionModesAcrossProductionProcesses4037602302/001/local-auth-worker-session-e2e-user-ad286ae0a4313bfe.yaml",
+      "matchedRunOwner": "worker-session-e2e-user-ad286ae0a4313bfe",
+      "ownershipProven": true,
+      "dropped": true,
+      "droppedAt": "2026-11-29T17:02:21.216135+00:00",
+      "connectionsBeforeDrop": 0,
+      "temporaryProcessRootRemoved": true
+    }
+  ],
+  "temporaryCredentialCopyRemoved": true,
+  "acceptanceStatus": "V508-001 remains in_progress:source/config delivery merged,focused verification passes,clean official aggregate/sharded process gate still outstanding",
+  "httpFixtureFollowup": "V508-002,b0fe73712231e040c311a15c2ab7d0cb62add52d",
+  "originPush": false,
+  "demoDeployment": false
+}

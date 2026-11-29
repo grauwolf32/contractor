@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-67 open tasks: 11 in progress, 42 pending, 1 partial, 13 deferred. 1845 finished: 1825 completed, 20 archived.
+67 open tasks: 11 in progress, 42 pending, 1 partial, 13 deferred. 1846 finished: 1826 completed, 20 archived.
 
 ## In progress
 
@@ -172,11 +172,11 @@ tasks in `introduced_by`.
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 16 | 7 | 17 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
-| HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 18 | 39 |
+| HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 24 | 18 | 19 | 33 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 23 | 80 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 23 | 81 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 5 | 26 | 59 | 39 | 67 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |

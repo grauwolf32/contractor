@@ -7,7 +7,7 @@ kind: chore
 introduced_by: V481-001
 priority: P2
 status: in_progress
-depends_on: [V481-001, V501-001]
+depends_on: [V481-001, V501-001, V508-002]
 languages: [yaml, markdown, go, json]
 goal: All sixteen shipped investigation Workflows explain exact-source fact publication consistently, while their existing investigation, evidence and required-result contracts remain intact.
 context:
@@ -23,6 +23,9 @@ context:
   finding: configs/instructions/workspace-taint-analyst-worker-memory.md:66 and its ten shipped instruction siblings explain general sources but do not distinguish the selected immutable memories snapshot from writable Memory, the conditional eight-call quota, or an evaluation Project from an ordinary Project. The fact-extractor successors already clarify some of these cases, but investigation Workers do not share those instructions.
   verification_review: The new versioned catalog adds eight direct Planner paths and fifteen summary continuations. Update the existing staging fixture expectations while retaining every per-stage policy assertion, and run the full process gate plus all untagged e2e tests. New Workflows also replace shared Stage instruction refs so old and new Fact guidance cannot mix. The catalog-removal fixture removes both versions of its four deliberately removed profile families (eight exact selectors) before removing their standard packages, and proves old/new unrelated callers remain.
   process_demonstration: The existing discovery-facts process fixture selects workspace_source_graph_analyst@2, exercising the new instruction/template through real Server and Runtime with successful exact-source publication, projectless rejection with retained report, and zero-fact completion. This fixture-only successor is checked in the integration checkout while the original full suite remains on frozen source; rerun its complete affected process root after that fixture change and retain both exact test revisions.
+  delivery: Source/config changes merged into local main at18ceeffd86577869f4189a444011a3f16c9f96bc. V508-002 subsequently fixes the independent selected-writer test fixture,without changing production selections. Concurrent Streamline commits and their acceptance metadata through1893aa11cda638a2c6b0046b58849546c7b29739 are retained.
+  verification_gap: The original make test-e2e on419f2ffc72fc1d9a798752be86fc034cbc3bc8d5 failed after72passed roots,two HTTP writer fixture failures,and the75minute global deadline. Its last root had run85seconds and the active subcase3seconds;this is not evidence of an ADK hang. Both failed roots and both unfinished roots passed a separate bounded replay onb0fe73712231e040c311a15c2ab7d0cb62add52d;all76official roots therefore have a successful pinned execution across revisions. The original command remains failed and its downstream verifiers were not reached. Formal A4 remains open until a clean official process gate;use the existing three official shards with the same76root denominator instead of repeating the single75minute deadline. No live-model quality improvement is claimed.
+  evidence: tasks/evidence/v508-001-fact-workflow-guidance-20261129.json
   boundary: Existing Runtime source selectors and Finding intake retain evidence interpretation, authority, quotas, receipts and publication. Change only versioned composition/instructions; do not add a writer, recovery loop, context field or source fallback. Use direct narrow source guidance in each role's new instruction file; eleven fixed copies are a bounded shipped authoring surface, not a new include/preprocessor mechanism.
 scope:
   in:
@@ -52,8 +55,8 @@ tests:
     covers: [A1, A2, A3]
   - command: go test -count=1 ./tests/e2e
     covers: [A1, A3]
-  - command: make test-e2e
-    covers: [A1, A3]
+  - command: make test-release-process-e2e-a test-release-process-e2e-b test-release-process-e2e-c
+    covers: [A1, A3, A4]
   - command: go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestDiscoveryFactsAcrossProcesses$'
     covers: [A3]
   - command: make lint

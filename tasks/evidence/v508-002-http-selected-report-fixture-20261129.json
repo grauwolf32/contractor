@@ -1,0 +1,65 @@
+{
+  "task": "V508-002",
+  "implementationCommit": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
+  "scope": "Test-only shared HTTP gateway stage expects the explicitly selected write_text_artifact;no production selection or behavior change",
+  "classReview": "Only one gatewayToolsetTools(text-artifacts@1) use existed in tests/e2e;both ordinary and sitemap HTTP roots reuse it;Caido already selects the writer explicitly",
+  "failedBefore": [
+    "TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses",
+    "TestProjectSitemapHTTPCollectionAcrossProductionProcesses"
+  ],
+  "originalUnfixedRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
+  "originalUnfixedReportSHA256": "sha256:9acf148b546f0324ea7e05a23275c71146b666b2f03797fc9648e4aed7dd2834",
+  "checks": [
+    {
+      "name": "http-writer-process",
+      "args": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=15m",
+        "./tests/e2e",
+        "-run",
+        "^(TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses|TestProjectSitemapHTTPCollectionAcrossProductionProcesses)$"
+      ],
+      "startedAt": "2026-11-29T16:56:10.207676+00:00",
+      "finishedAt": "2026-11-29T16:58:42.526666+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/http-writer-process.log",
+      "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
+      "logSHA256": "sha256:722fcf3223675d1677644c556fdfdcd5b53f5a9e5a4af1ccdaf79155bb96d1cb"
+    },
+    {
+      "name": "e2e-unit-after-http-fixture",
+      "args": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "startedAt": "2026-11-29T16:58:42.526939+00:00",
+      "finishedAt": "2026-11-29T16:58:45.921213+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/e2e-unit-after-http-fixture.log",
+      "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
+      "logSHA256": "sha256:81839e8f3bf256678c4c535315125f51533f6c909ffa51182ca99d734b6deb44"
+    },
+    {
+      "name": "lint-after-http-fixture",
+      "args": [
+        "make",
+        "lint"
+      ],
+      "startedAt": "2026-11-29T16:58:45.921456+00:00",
+      "finishedAt": "2026-11-29T17:03:00.118795+00:00",
+      "exitCode": 0,
+      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/lint-after-http-fixture.log",
+      "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
+      "logSHA256": "sha256:9fb6625549ad35351f9bdc2ce1eea0298e1a08ee5ef01c097b86f31b505675e5"
+    }
+  ],
+  "originalBroadAggregate": "Retained as failed with75minute global timeout;this focused repair does not claim a successful broad aggregate",
+  "originPush": false,
+  "demoDeployment": false
+}
