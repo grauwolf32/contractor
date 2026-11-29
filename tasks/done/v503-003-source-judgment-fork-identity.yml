@@ -6,17 +6,23 @@ epic: findings
 kind: defect
 introduced_by: V497-005
 priority: P1
-status: pending
+status: completed
+implementation_commit: 685d74f0be5256ff18654d8ec892be8280616bed
 depends_on: []
 languages: [go]
 goal: "A source Finding judgment accepts admitted evidence of the selected current archive after ordinary retention forks, while rejecting evidence of an unselected revision."
 context:
   authority: >-
     Agent-proposed follow-up discovered during the user-authorized 2026-11-29
-    lint repair and Eval branch integration. The user did not assign additional
-    Finding production changes. V497-005 remains in progress with its separate
-    acceptance; this task must pass before source-feature acceptance or a claim
-    that the shared wire gate is green.
+    lint repair and Eval branch integration; additional Finding production work
+    was not assigned in that lane. User request later on 2026-11-29 authorizes
+    reconciling this status with merged V497 acceptance, without rerunning tests.
+  reconciliation: >-
+    V497-008 delivered this exact correction and its sibling baseline repair;
+    V497-004/005 recorded integrated acceptance. Their implementation and passing
+    verification are already ancestors of main e0ee5b35ac991beafc42a140f03dfa3ae0a0086d.
+    Close this duplicate tracking record against that implementation, with no
+    new source-identity code and no claim of a new test run.
   specification:
     - docs/spec/findings/findings.md#FND-R253
   finding: >-
@@ -60,3 +66,14 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A3]
+verification:
+  date: "2026-11-29"
+  result: >-
+    Existing V497-008 verification covers A1-A3: full auditservice/findingintake
+    PostgreSQL suites accept current-source direct and evidence-record references,
+    reject a different same-byte revision, and preserve HTTP, replay, fences and
+    purge. The subsequent shared wire and lint gates passed. Status reconciliation
+    only; tests were not rerun at the user's request.
+  evidence:
+    - tasks/done/v497-008-source-fork-identity.yml
+    - tasks/evidence/v497-004-acceptance-20261129.json
