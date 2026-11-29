@@ -12,6 +12,7 @@ depends_on:
 - V507-006
 - V507-008
 - V507-009
+- V507-010
 languages:
 - python
 - go
