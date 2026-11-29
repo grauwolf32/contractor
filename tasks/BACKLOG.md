@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1853 finished: 1833 completed, 20 archived.
+73 open tasks: 13 in progress, 46 pending, 1 partial, 13 deferred. 1856 finished: 1836 completed, 20 archived.
 
 ## In progress
 
@@ -23,6 +23,7 @@ the epics are in [epics.yml](epics.yml).
 | [V507-011](v507-011-feedback-stress-demo-followup.yml) | evals | chore | P1 | Prove feedback-enabled context stress on the existing demo |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
+| [V514-003](v514-003-grep-sitemap-main-integration.yml) | workspaces | chore | P2 | Merge verified grep and sitemap improvements into main |
 
 ## Pending
 
@@ -66,6 +67,9 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V425-043](v425-043-resolve-historical-run-model-policy-snapshots.yml) | defect | P2 | — | Resolve historical Run snapshots after Workflow-owned model selection |
+| [V513-001](v513-001-workflow-publication-api.yml) | feature | P1 | — | Publish one immutable Workflow through the running Server |
+| [V513-002](v513-002-studio-workflow-publication.yml) | feature | P1 | V513-001 | Publish a Workflow draft from the existing Node Studio |
+| [V513-003](v513-003-workflow-publication-release.yml) | chore | P1 | V513-001, V513-002 | Verify Workflow publication without Server restart through the real stack |
 
 ### Audits (`audits`)
 
@@ -172,13 +176,13 @@ tasks in `introduced_by`.
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
-| Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 17 | 7 | 18 |
+| Run workspaces and project filesystem (`workspaces`) | 2 | 16 | 19 | 8 | 20 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
-| Workflow catalog and document workflows (`workflows`) | 7 | 24 | 18 | 19 | 33 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 23 | 81 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 26 | 18 | 20 | 33 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 24 | 82 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 7 | 26 | 61 | 43 | 71 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |

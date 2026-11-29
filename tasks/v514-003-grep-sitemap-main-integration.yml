@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V514-003
+title: Merge verified grep and sitemap improvements into main
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V514-001, V514-002]
+languages: [python, go, markdown]
+goal: Local main contains the checked grep and sitemap improvements through a two-parent merge with parallel work preserved.
+context:
+  authority: User2026-11-30 explicitly requests merging codex/grep-sitemap-isolated into main through --no-ff, preserving parallel changes and verifying the result.
+  main_before: 676a42db2bc46a0cff1cfeb4b375caace5f11955
+  source_head: 91b733923ef8ef4f384b46a2cdd36b8f8984d38c
+  primary_before: fad9fab98f61463d81b0f2e6f878878c6ab75d09
+  verification: tasks/evidence/v514-003-main-integration-20261130.json
+  boundary: >-
+    Prepare the pinned no-fast-forward merge in a dedicated main worktree.
+    Preserve source runtime/server files exactly and regenerate task metadata.
+    The primary checkout's Workflow publication branch, working files and
+    logical index remain untouched. The source also includes already committed
+    V512 scan-budget work and V513 planning, but not the parallel V513 implementation.
+  design: docs/testing/README.md
+scope:
+  in:
+    - Merge the pinned source as second parent with current main as first parent.
+    - Re-run complete affected Runtime modules and the full projectsitemap package with real disposable PostgreSQL, plus lint.
+    - Record merge lineage, independent-work preservation, exact source-content checks and database cleanup.
+  out:
+    - Parallel Workflow publication implementation, origin push, deployment, live evals and new product behavior.
+acceptance_criteria:
+  - id: A1
+    text: Main contains a two-parent --no-ff merge of the pinned commits, retaining source server/runtime bytes and independent main content.
+  - id: A2
+    text: All listed checks pass on the merged tree, with PostgreSQL enabled and optional heavy-I/O skips explicitly reported.
+  - id: A3
+    text: The protected primary checkout's HEAD, branch, logical index and working delta match the initial snapshot, or independently arriving changes are explicitly accounted for without overwriting them.
+  - id: A4
+    text: Evidence records the actual merge and verification; the owned test database is explicitly dropped after all clients stop.
+tests:
+  - command: runtime/.venv/bin/python -m pytest runtime/tests/test_filesystem_toolset.py runtime/tests/test_filesystem_observations.py runtime/tests/test_projectfs_local_direct.py
+    covers: [A1, A2]
+  - command: CONTRACTOR_TEST_DATABASE_URL=<owned-disposable-db> go test -json -count=1 ./internal/projectsitemap
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+  - command: Verify pinned parent/source Git objects and protected primary snapshot, then drop owned test database and stop its PostgreSQL cluster
+    covers: [A1, A3, A4]
