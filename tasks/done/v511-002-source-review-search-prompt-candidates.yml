@@ -6,7 +6,7 @@ epic: evals
 kind: chore
 introduced_by: V510-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, yaml, markdown, json]
 goal: Two new immutable prompt candidates teach explicit search mode and bounded source reasoning without embedding benchmark answers,and are ready for separately frozen I1/M1 reruns.
@@ -42,3 +42,5 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 988a759e531ebd72adbbff7b8bbb75a410046094
+completion_evidence: tasks/evidence/v511-002-prompt-candidates-20261129.json
