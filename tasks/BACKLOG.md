@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-67 open tasks: 10 in progress, 43 pending, 1 partial, 13 deferred. 1837 finished: 1818 completed, 19 archived.
+67 open tasks: 11 in progress, 42 pending, 1 partial, 13 deferred. 1838 finished: 1818 completed, 20 archived.
 
 ## In progress
 
@@ -21,6 +21,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V507-004](v507-004-planner-finish-nullable-error.yml) | planner-worker | defect | P1 | Accept schema-declared nullable errors in Runtime Planner finish |
+| [V507-005](v507-005-planner-owned-wait-diagnostics.yml) | operations | defect | P1 | Correlate Planner operations and identify owned child waits |
 
 ## Pending
 
@@ -85,8 +86,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
-| [V507-002](v507-002-planner-worker-demo-evaluation.yml) | chore | P2 | V507-003 | Evaluate Streamline summaries versus Passthrough compaction after current research |
-| [V507-003](v507-003-demonstrate-planner-worker-continuation.yml) | defect | P2 | — | Demonstrate useful context continuation before the Planner Worker comparison |
+| [V507-002](v507-002-planner-worker-demo-evaluation.yml) | chore | P2 | V507-004, V507-005 | Evaluate Streamline summaries versus Passthrough compaction after current research |
 
 ### Podman sandbox (`sandbox`)
 
@@ -178,10 +178,10 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 6 | 24 | 18 | 18 | 32 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 23 | 80 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
-| Evaluations (`evals`) | 5 | 26 | 58 | 38 | 66 |
+| Evaluations (`evals`) | 4 | 26 | 58 | 38 | 66 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 89 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 59 | 17 | 36 |
+| Operations, authentication, CLI and deployment (`operations`) | 3 | 23 | 60 | 17 | 37 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 22 |
 | Quality, CI and process (`quality`) | 11 | 2 | 38 | 160 | 32 |

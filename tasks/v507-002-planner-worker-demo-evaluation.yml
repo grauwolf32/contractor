@@ -6,7 +6,7 @@ epic: evals
 kind: chore
 priority: P2
 status: pending
-depends_on: [V507-001, V500-021, V507-003]
+depends_on: [V507-001, V500-021, V507-004, V507-005]
 languages: [python, json, yaml, markdown]
 goal: Measure which ordinary composition more reliably publishes a correct result and its full observed cost on a fixed40-member denominator.
 context:
@@ -47,7 +47,7 @@ acceptance_criteria:
   - id: A1
     text: Current Evals are completed/released before config publication or model calls; a safe actual freeze records Server/Runtime/ADK/model/Gateway/config/scorer/debug/capacity pins and all40expected members.
   - id: A2
-    text: Development on a separate fixture proves Streamline from admission receives a summarized Worker result and continues to required output, and Passthrough performs compaction then useful continuation; a mere summary or successful technical state is not sufficient.
+    text: Development verifies ordinary Streamline completes and publishes domain-correct required output, with actual Planner/Worker trace delivery. Record summary/compaction activation independently; absence of needed context reduction on this input volume is not a defect or a reason to force a separate cohort.
   - id: A3
     text: All40expected outcomes, including failures/unsubmitted/partial measurements, retain the full denominator. Quality requires exact declared final artifacts and source-supported content. Activation and short-control overhead are separate dimensions.
   - id: A4
@@ -99,3 +99,10 @@ verification: >-
   First lint failure was missing corepack in runner PATH and is retained.
   Actual GET-only gate confirms prior60 current/scored/released; new-model
   debug proof remains incomplete and therefore blocks main dispatch.
+
+authority_update_20261129: >-
+  User: compaction was simply not needed at this volume; investigate why
+  Streamline did not complete because that is a problem. Archive the proposed
+  forced-activation prerequisite V507-003 and keep the existing model/configs,
+  fixture matrix and honest historical observations. Real Planner defects and
+  debug coverage, not forced compaction activation, block fresh matrix dispatch.

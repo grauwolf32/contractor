@@ -6,7 +6,7 @@ epic: evals
 kind: defect
 introduced_by: V507-001
 priority: P2
-status: pending
+status: archived
 depends_on: [V507-001]
 languages: [python, yaml, markdown]
 goal: A disjoint development pair proves useful work after context reduction and publishes the required result before the held-out forty-member series starts.
@@ -71,3 +71,13 @@ tests:
     covers: [A1, A3]
   - command: Follow the separate development proof and joined release procedure on the existing demo with debug
     covers: [A2, A3]
+
+archive:
+  date: '2026-11-29'
+  previous_status: pending
+  reason: >-
+    User explicitly clarifies that compaction simply was not needed at this
+    volume and identifies Streamline noncompletion as the actual problem.
+    Do not treat short-input nonactivation as a defect or force extra live
+    activation cohorts. Preserve the original proposal/evidence; investigate
+    ordinary Planner execution in V507-004/V507-005 instead.
