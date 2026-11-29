@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 14 in progress, 42 pending, 13 deferred. 1788 finished: 1769 completed, 19 archived.
+70 open tasks: 15 in progress, 42 pending, 13 deferred. 1788 finished: 1769 completed, 19 archived.
 
 ## In progress
 
@@ -24,6 +24,7 @@ the epics are in [epics.yml](epics.yml).
 | [V497-004](v497-004-finding-check-release.yml) | findings | chore | P1 | Accept the source-to-target validation and post-fix retest release |
 | [V497-005](v497-005-finding-source-validation.yml) | findings | feature | P2 | Validate a target Finding in exact sources and retest a supported source check |
 | [V497-018](v497-018-result-context-name.yml) | findings | chore | P2 | Avoid shadowing the context package in common result assembly |
+| [V497-019](v497-019-report-persistence-invariants.yml) | audits | defect | P1 | Keep report checkpoints within the shared persistence invariants |
 | [V503-002](v503-002-source-evidence-fixture-readers.yml) | quality | chore | P1 | Declare the shared source-evidence fixture readers |
 
 ## Pending
@@ -177,7 +178,7 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 4 | 27 | 22 | 18 | 41 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 22 | 18 | 17 | 30 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 42 | 42 | 23 | 79 |
-| Audits (`audits`) | 10 | 78 | 106 | 46 | 185 |
+| Audits (`audits`) | 11 | 78 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 4 | 24 | 50 | 26 | 57 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 84 | 43 | 85 |
