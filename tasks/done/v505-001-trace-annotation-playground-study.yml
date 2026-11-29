@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V500-024]
 languages: [python, yaml, markdown, json]
 goal: Measure whether ordinary tracing publishes correctly placed and evidence-supported annotations on several Playground projects, identify failure classes and compare a bounded general improvement.
@@ -43,3 +43,4 @@ tests:
     covers: [A1, A4]
   - command: contractor server config validate --root ./configs
     covers: [A1, A4]
+implementation_commit: f8838cca445832851ca1a16f9a7febe5c7e6dfca
