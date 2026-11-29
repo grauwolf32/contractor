@@ -26,7 +26,7 @@ def verify(client, manifest):
     a, b = setup["variants"]
     if {k: v for k, v in a.items() if k != "id"} != {k: v for k, v in b.items() if k != "id"}:
         raise ValueError("A/A variants not identical")
-    if a["selector"] != "eval-i1-graph@1" or setup["comparison"]["allowedDifferences"] != []:
+    if a["selector"] != "eval-i1-graph@2" or setup["comparison"]["allowedDifferences"] != []:
         raise ValueError("unmodified Workflow/no intended contrast required")
     return rows
 
@@ -116,7 +116,7 @@ def collect(client, member, row, manifest, folder):
         raise ValueError("result intent drift")
     save(intent, result)
     receipt = h.keyed_post(
-        client, member_path(member) + "/results", result, key="v511-result-" + member["memberId"]
+        client, member_path(member) + "/results", result, key="v512-result-" + member["memberId"]
     )
     return {
         "member": member,
@@ -192,7 +192,7 @@ def publish(client, manifest, folder):
             raise ValueError("assessment intent drift")
         save(intent, assessment)
         receipt = h.keyed_post(
-            client, member_path(member) + "/assessments", assessment, key="v511-assess-" + mid
+            client, member_path(member) + "/assessments", assessment, key="v512-assess-" + mid
         )
         h.select_records(
             client, member, record["resultReceipt"]["recordSha256"], receipt["recordSha256"]

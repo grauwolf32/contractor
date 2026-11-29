@@ -1,6 +1,6 @@
 # Calibration and paired source controls (V512)
 
-Use the existing demo and unchanged `eval-i1-graph@1`; this is a diagnostic
+Use the existing demo and unchanged `eval-i1-graph@2`; this is a diagnostic
 baseline, not a prompt/tool/model experiment. No source application is started.
 
 The frozen matrix has 24 targeted mechanisms in 12 source families, each with an

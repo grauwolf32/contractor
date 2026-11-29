@@ -88,5 +88,8 @@
     "limits": "These are bounded source predicates with stated dependency/configuration premises,not measured exploitability or global safety of fixed apps. Public toy/benchmark code and its original comments can be familiar to the model;benchmark labels/comments are not private oracle additions.",
     "accounting": "Keep every expected member;root observed usage/cost once. Missing/partial totals retain known subtotal and unknown. Conditional published-only rates are secondary. No provider cache isolation."
   },
-  "harnessCommit": "101ce1f932f7b068c39c8bf662dac537094930a0"
+  "harnessCommit": "101ce1f932f7b068c39c8bf662dac537094930a0",
+  "status": "cancelled_unstarted_before_coordinated_demo_refresh",
+  "formalSubmitted": 0,
+  "modelCalls": 0
 }
