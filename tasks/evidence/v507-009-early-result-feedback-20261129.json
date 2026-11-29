@@ -2,11 +2,12 @@
   "task": "V507-009",
   "date": "2026-11-29",
   "branch": "codex/worker-result-feedback-20261129",
-  "taskStatus": "in_progress",
+  "taskStatus": "completed_integration_acceptance",
   "source": {
     "implementation": "932624c675903b1aa29f1484f21dc154f729940d",
     "generatedFixtureAndGraphCommit": "4ab45f54f1799fe5d741c080bc47b22ac55cd9bf",
-    "authorityMetadata": "ee88d35dcbc155d497b5c9df56e094a178d62334"
+    "authorityMetadata": "ee88d35dcbc155d497b5c9df56e094a178d62334",
+    "coordinatorModelFacingFeedback": "6bffe2e269fcc62f3d8c879de44535cc50e46587"
   },
   "authority": "User selected early result feedback before the forty-member comparison. The delegated lane implements terminal Passthrough correction with original artifact grants, an existing history tool and one bounded same-session correction. Root owns integration and any live execution.",
   "verificationScope": {
@@ -24,7 +25,7 @@
     "eligibility": "Ordinary full single-Worker Passthrough terminal publication, mapped Workflow output, current Worker namespace and all transitions terminate. Audit completion, tool-only workers, post-loop workspace exports and partial modeled subtasks have separate owners.",
     "preflight": "Exact Runtime-observed revisions, at most 128 distinct slots. Server applies the granted Stage and mapped output media/required constraints. Each private metadata read has at most 5 seconds, 1 MiB request and 4 KiB response. Ordinary final acceptance and publication independently verify exact references.",
     "correction": "At most one ContinueCompletion and one recheck. Only originally prepared artifact read/list/publication and own-history adapters are exposed and admitted during correction. The original budgets, deadline, cancellation, context management and single finalizer retain authority.",
-    "modeledFinish": "The existing failed finish tool-call record gives the canonical role and one accepted/actual media pair or a missing required role. The modeled Planner receives its existing finish_rejected response."
+    "modeledFinish": "Specific validated canonical role and accepted/actual MIME or missing-required role reach both the model-visible finish_rejected tool response and its operator record. Existing retry class and dispatch authority remain unchanged; provider/unverified metadata stays generic."
   },
   "processProof": {
     "test": "TestWorkerResultFeedbackProductionBoundary",
@@ -73,7 +74,7 @@
   "checks": {
     "realStore": "Old exact revision stays wrong-media if a concurrent CAS advances the binding. Fresh revision is eligible. Unknown role or foreign namespace is denied. Revocation during the metadata read suppresses its advisory reply.",
     "runtime": "Real compact@1 checkpoint before reminder, exactly one effective main-request delivery, no duplicate correction when declined, and rejection of a stale SDK turn or forged adapter with matching name. Classified grant loss, transient/malformed reply, absolute deadline, budget, terminal summary and joined cancellation.",
-    "remaining": "This branch covers terminal Passthrough correction and operator diagnostics. The coordinator verified the model-facing A4 finish response separately in 6bffe2e269fcc62f3d8c879de44535cc50e46587. Final acceptance belongs to the integration branch."
+    "remaining": "No deterministic acceptance gap. Actual demo delivery/continuation and measured comparison remain separate V507-011/V507-002."
   },
   "recoveredAttempts": [
     {
@@ -211,5 +212,73 @@
     "databasesAfter": 0,
     "log": "database-cleanup",
     "logSHA256": "bec9422af3896546b92451eb9c1c8e98b3425530c538d386b945dccd91bc5f8a"
+  },
+  "integrationAcceptance": {
+    "at": "2026-11-29T19:33:24.750855+00:00",
+    "modelFacingFeedbackCommit": "6bffe2e269fcc62f3d8c879de44535cc50e46587",
+    "modelFacingCases": [
+      "missing_required",
+      "wrong_media",
+      "unavailable_metadata",
+      "unavailable_exact_revision"
+    ],
+    "plannerProfiles": [
+      "streamline@1",
+      "router@1"
+    ],
+    "regressionRedGreen": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./internal/planner/streamline",
+        "-run",
+        "^TestStreamlineFinishRejectionKeepsVerificationClass$"
+      ],
+      "results": [
+        {
+          "mode": "red-original-generic-message",
+          "exitCode": 1,
+          "logSHA256": "sha256:052ea347c8d4063eb46932996dee690df4e7bc9422647900e91330d343b6f775"
+        },
+        {
+          "mode": "green-specific-safe-message",
+          "exitCode": 0,
+          "logSHA256": "sha256:ced1844fb7b64d4dad7420b1eaab4b79a6ad9a237cf6aab882cfe2e3492ac824"
+        }
+      ]
+    },
+    "fullOwningPackageWithRealPostgres": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-parallel=2",
+        "./internal/planner/streamline"
+      ],
+      "exitCode": 0,
+      "log": "feedback-root-streamline.log",
+      "sha256": "sha256:034b5c48d9d0923f32f20dc720046190f6133593fde2462a6b969945c67dec96"
+    },
+    "finalCombinedLint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "log": "feedback-root-final-lint.log",
+      "sha256": "sha256:253394bcb523faada4fd6a1efe84871a83c21173ab46fcd0d5e4984fd3595170"
+    },
+    "rootDatabaseCleanup": {
+      "at": "2026-11-29T19:14:22.428949+00:00",
+      "name": "contractor_v507_feedback_root_20261129",
+      "connections": 0,
+      "dropped": true,
+      "force": false
+    },
+    "taggedOwnerFollowup": "tasks/evidence/v507-012-private-artifact-probe-20261129.json",
+    "liveGate": "V507-011 separate, not claimed by deterministic acceptance"
   }
 }
