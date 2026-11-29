@@ -6,7 +6,7 @@ epic: workspaces
 kind: defect
 introduced_by: V11-007
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown]
 goal: A source-review Worker explicitly chooses literal or regex search and can verify which mode produced an empty result.
@@ -18,6 +18,7 @@ context:
   review: docs/research/graph-annotation-consumption-evaluation.md
   finding: runtime/src/contractor_runtime/toolsets/filesystem/tools.py:443-473 silently supplies regex=false when omitted;15observed alternation patterns were evaluated literally and returned no matches. Engine semantics were correct,but the model boundary allowed an unobserved default that contradicted the intended query.
   siblings: Python ADK declaration and direct tool call share one callable;memory,overlay and local-direct readers share _FilesystemSession.grep. Observation extraction consumes matches and ignores query metadata. Go only advertises operation names,not this argument schema;public API/wire/UI do not interpret grep arguments.
+  excluded_sibling: search_source is a distinct archive-inspection operation with its own documented default and is absent from both frozen I1/M1 callers. This task changes workspace grep only;archive-search API policy is not inferred from this corpus. Reopen in that owner if archive-mode misuse is observed or the user requests a common policy.
   boundary: Existing filesystem owner retains matching,cursors,scan/regex deadlines,metrics,observation and cancellation;change only the model-facing mode requirement,description and scalar result metadata. No new search engine,alias,pattern heuristic or automatic mode switching.
   alternatives: Agent choice within the requested fix is required regex:boolean plus echoed effective mode. Keeping the default with prose alone leaves omission ambiguous;making regex implicit by default would silently change literal queries. Existing explicit false remains genuinely literal,including vertical bars.
 scope:
@@ -48,3 +49,5 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: d7c145c296bdb7b2cf93cb4a1525b80bebee53e7
+completion_evidence: tasks/evidence/v511-001-explicit-search-20261129.json

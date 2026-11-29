@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 12 in progress, 44 pending, 1 partial, 13 deferred. 1852 finished: 1832 completed, 20 archived.
+69 open tasks: 11 in progress, 44 pending, 1 partial, 13 deferred. 1853 finished: 1833 completed, 20 archived.
 
 ## In progress
 
@@ -22,7 +22,6 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V507-011](v507-011-feedback-stress-demo-followup.yml) | evals | chore | P1 | Prove feedback-enabled context stress on the existing demo |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V511-001](v511-001-explicit-workspace-search-mode.yml) | workspaces | defect | P2 | Make workspace search mode explicit and observable to the model |
 
 ## Pending
 
@@ -89,7 +88,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
 | [V507-002](v507-002-planner-worker-demo-evaluation.yml) | chore | P2 | V507-007 | Evaluate Streamline summaries versus Passthrough compaction after current research |
 | [V507-007](v507-007-equal-context-stress-preparation.yml) | chore | P1 | V507-011 | Prepare equal175k native context stress with complex source evidence |
-| [V511-003](v511-003-repeat-graph-annotation-evals.yml) | chore | P2 | V511-001 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
+| [V511-003](v511-003-repeat-graph-annotation-evals.yml) | chore | P2 | — | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 
 ### Podman sandbox (`sandbox`)
 
@@ -173,7 +172,7 @@ tasks in `introduced_by`.
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
-| Run workspaces and project filesystem (`workspaces`) | 2 | 16 | 17 | 7 | 18 |
+| Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 17 | 7 | 18 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
