@@ -78,7 +78,7 @@ func TestSharedPostgresMemberTimeoutPreservesSiblingProgressAndBudgetStop(t *tes
 				parentDeadline, _ := ctx.Deadline()
 				childDeadline, bounded := child.Deadline()
 				if !bounded || !childDeadline.Before(parentDeadline) {
-					t.Fatal("member budget does not reserve tick time")
+					t.Error("member budget does not reserve tick time")
 				}
 				runs.expire = cancel
 				return child, cancel
