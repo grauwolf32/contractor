@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, yaml, markdown, json]
 goal: Measure the useful quality and full observed cost of graph tools and pre-existing trace annotations through two separately frozen live comparisons, retaining every outcome and observations in the user's HTML.
@@ -47,3 +47,4 @@ tests:
     covers: [A1, A4]
   - command: make lint
     covers: [A1, A4]
+implementation_commit: f777a05688b33c7a22530e12a69173a78b53a9ae
