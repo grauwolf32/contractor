@@ -6,7 +6,7 @@ epic: evals
 kind: chore
 introduced_by: V500-020
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V500-020]
 languages: [json]
 goal: The full shared-fixture gate recognizes the existing Stage timeout fixture and its actual Server readers.
@@ -24,3 +24,4 @@ acceptance_criteria:
 tests:
   - command: make test-wire-cross-language
     covers: [A1]
+implementation_commit: 1e97790eed6762eeef127c75de04b2f42d11e794
