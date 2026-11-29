@@ -193,8 +193,20 @@ def collect(client, member, row, manifest, folder):
     }
 
 
-def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
-    members = verify(client, manifest)
+def run(
+    client,
+    manifest,
+    folder,
+    *,
+    clock=time.time,
+    pause=time.sleep,
+    verify_members=None,
+    collect_record=None,
+    check_environment=None,
+):
+    members = (verify_members or verify)(client, manifest)
+    collector = collect_record or collect
+    check_stand = check_environment or check_current
     state_path = folder / "dispatch-state.json"
     state = (
         json.loads(state_path.read_text())
@@ -215,7 +227,7 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
         }
         pending = [m for m in members if m["memberId"] not in state["admitted"]]
         spent = sum(v["knownTokens"] for v in state["settled"].values())
-        while pending and not state["stopReason"] and len(active) < 8:
+        while pending and not state["stopReason"] and len(active) < manifest["concurrency"]:
             if clock() + budget["memberMs"] / 1000 > state["startedAt"] + budget["wallMs"] / 1000:
                 state["stopReason"] = "aggregate_deadline"
                 break
@@ -224,7 +236,7 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
                     state["stopReason"] = "aggregate_token_reservation"
                 break
             try:
-                check_current(client, manifest)
+                check_stand(client, manifest)
             except ValueError:
                 state["stopReason"] = "stand_selection_drift"
                 save(state_path, state)
@@ -251,7 +263,7 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
         for mid, admission in active.items():
             member = admission["member"]
             if "receipt" not in admission:
-                check_current(client, manifest)
+                check_stand(client, manifest)
                 admission["receipt"] = h.submit_member(client, member)
                 save(state_path, state)
             if clock() - admission["admittedAt"] > budget["memberMs"] / 1000:
@@ -277,7 +289,7 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
                 or row["usage"] is None
             ):
                 continue
-            record = collect(client, member, row, manifest, folder)
+            record = collector(client, member, row, manifest, folder)
             if record is None:
                 continue
             save(folder / "members" / (mid + ".json"), record)
@@ -289,13 +301,16 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
             if usage["completeness"] != "complete":
                 state["stopReason"] = "usage_incomplete"
             save(state_path, state)
-            print(json.dumps({"settled": len(state["settled"]), "expected": 24}), flush=True)
+            print(
+                json.dumps({"settled": len(state["settled"]), "expected": manifest["expected"]}),
+                flush=True,
+            )
         pause(5)
     save(
         folder / "dispatch-final.json",
         {
             **state,
-            "expected": 24,
+            "expected": manifest["expected"],
             "unsubmitted": [
                 m["memberId"] for m in members if m["memberId"] not in state["admitted"]
             ],

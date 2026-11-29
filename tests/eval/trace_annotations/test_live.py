@@ -54,6 +54,8 @@ class AdmissionTests(unittest.TestCase):
                     live.run(
                         Client(),
                         {
+                            "expected": 24,
+                            "concurrency": 8,
                             "experiment": {"id": "e"},
                             "budgets": {
                                 "memberMs": 4500000,
