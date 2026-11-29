@@ -1,7 +1,7 @@
 {
   "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
   "htmlSHA256": "sha256:bf537ef3bbdc4dd3b9647bf71d6400445a060b95e7565e4f628ce3a886130226",
-  "sourceIndexSHA256": "sha256:0d6e2da379666b11fadd49ac4c79191b5eebaeaeae0b4730e90264eba4d94abf",
+  "sourceIndexSHA256": "sha256:7faaf255729accfde565c3666410c7c1343fc592a508a5bcace818c34802c096",
   "priorSnapshotsPreserved": true,
   "renderQA": {
     "status": "passed",
@@ -38,5 +38,6 @@
     ]
   },
   "visualInspection": "Desktop1440 and phone390 readable; table remains inside its horizontal scroll container",
-  "state": "Development gate unproven; both2released, main40notregistered/submitted; no A/B conclusion"
+  "state": "Development gate unproven; both2released, main40notregistered/submitted; no A/B conclusion",
+  "additionalPinAttestation": "evidence/v507-002-config-pin-attestation-20261129.json"
 }

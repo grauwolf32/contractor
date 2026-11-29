@@ -1,0 +1,66 @@
+{
+  "task": "V507-002",
+  "at": "2026-11-29T14:42:26.646973+00:00",
+  "baseReleaseOperatorLockBeforeStudyAppendSHA256": "sha256:302af311b4b93ffc5f50dfaea8e0ea6b02e4a37493fd57b38722e728989e4f5f",
+  "observedOperatorLockAfterReleaseSHA256": "sha256:af8d7e3ab46cc75ddb85cadea377a340cd4730ca33951e67c5ef3de295d43b05",
+  "entries": 294,
+  "guardedInstallPreviousEntries": 285,
+  "addedIdentities": [
+    "agent-templates/planner-worker-eval-passthrough-compaction@1",
+    "agent-templates/planner-worker-eval-streamline-summary@1",
+    "instructions/planner-worker-eval-planner-v1.md",
+    "instructions/planner-worker-eval-task-v1.md",
+    "instructions/planner-worker-eval-worker-v1.md",
+    "model-policies/planner-worker-eval-planner@1",
+    "model-policies/planner-worker-eval-worker@1",
+    "workflows/planner-worker-eval-passthrough-compaction@1",
+    "workflows/planner-worker-eval-streamline-summary@1"
+  ],
+  "exactNativeRunRefs": {
+    "streamline-summary": [
+      {
+        "path": "run.attempts.0.runtimeConfiguration.allocations.0.origins.workerTelemetry.configs.0",
+        "ref": {
+          "name": "facts-ab-demo-debug-20261128",
+          "version": "1",
+          "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+        }
+      },
+      {
+        "path": "run.attempts.0.runtimeConfiguration.allocations.0.origins.plannerTelemetry.configs.0",
+        "ref": {
+          "name": "facts-ab-demo-debug-20261128",
+          "version": "1",
+          "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+        }
+      },
+      {
+        "path": "run.attempts.0.runtimeConfiguration.allocations.1.origins.plannerTelemetry.configs.0",
+        "ref": {
+          "name": "facts-ab-demo-debug-20261128",
+          "version": "1",
+          "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+        }
+      }
+    ],
+    "passthrough-compaction": [
+      {
+        "path": "run.attempts.0.runtimeConfiguration.allocations.0.origins.workerTelemetry.configs.0",
+        "ref": {
+          "name": "facts-ab-demo-debug-20261128",
+          "version": "1",
+          "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+        }
+      },
+      {
+        "path": "run.attempts.0.runtimeConfiguration.allocations.0.origins.plannerTelemetry.configs.0",
+        "ref": {
+          "name": "facts-ab-demo-debug-20261128",
+          "version": "1",
+          "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+        }
+      }
+    ]
+  },
+  "scope": "Base release pin and after-study operator catalog pin are distinct. Configs are immutable; original development intent/lock is retained. No held-out native plan was frozen or submitted."
+}
