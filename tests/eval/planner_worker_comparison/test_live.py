@@ -143,7 +143,7 @@ class LiveTests(unittest.TestCase):
         class PreparationReached(Exception):
             pass
 
-        for admission in [7, 8, 12]:
+        for admission in [11, 12, 16]:
             with (
                 self.subTest(admission=admission),
                 tempfile.TemporaryDirectory() as directory,
@@ -179,14 +179,14 @@ class LiveTests(unittest.TestCase):
                         "live.save_immutable", side_effect=PreparationReached
                     ) as save,
                 ):
-                    expected = ValueError if admission < 8 else PreparationReached
+                    expected = ValueError if admission < 12 else PreparationReached
                     with self.assertRaises(expected):
                         freeze_native.prepare(
                             "http://127.0.0.1:8080", token, folder, folder, folder
                         )
-                    self.assertEqual(save.call_count, 0 if admission < 8 else 1)
+                    self.assertEqual(save.call_count, 0 if admission < 12 else 1)
                 self.assertEqual(
-                    json.loads((ROOT / "protocol.json").read_text())["concurrency"], 8
+                    json.loads((ROOT / "protocol.json").read_text())["concurrency"], 12
                 )
 
     def test_cli_prepares_real_domain_validator_before_dispatch_and_closes_it(self):
@@ -235,8 +235,8 @@ class LiveTests(unittest.TestCase):
             }
             path.write_text(json.dumps({**expected, "source_commit": "changed"}))
             manifest = {
-                "schemaVersion": "planner-worker-live/v4",
-                "concurrency": 8,
+                "schemaVersion": "planner-worker-live/v5",
+                "concurrency": 12,
                 "expected": 40,
                 "releaseManifestPath": str(path),
                 "release": expected,
@@ -252,13 +252,13 @@ class LiveTests(unittest.TestCase):
             manifest = {
                 "source": {
                     "system": "security-playground",
-                    "id": "comparison-v4",
-                    "revision": "4",
+                    "id": "comparison-v5",
+                    "revision": "5",
                     "sourceSha256": DIGEST,
                 },
                 "check": {
                     "id": "artifact-quality",
-                    "evaluator": "planner-worker-domain@4",
+                    "evaluator": "planner-worker-domain@5",
                     "implementationSha256": DIGEST,
                 },
             }
@@ -294,13 +294,13 @@ class LiveTests(unittest.TestCase):
             manifest = {
                 "source": {
                     "system": "security-playground",
-                    "id": "comparison-v4",
-                    "revision": "4",
+                    "id": "comparison-v5",
+                    "revision": "5",
                     "sourceSha256": DIGEST,
                 },
                 "check": {
                     "id": "artifact-quality",
-                    "evaluator": "planner-worker-domain@4",
+                    "evaluator": "planner-worker-domain@5",
                     "implementationSha256": DIGEST,
                 },
             }
@@ -340,6 +340,7 @@ class LiveTests(unittest.TestCase):
                 "experimentId": "experiment",
                 "planSha256": DIGEST,
                 "memberOrder": order,
+                "concurrency": 12,
                 "memberMs": 4500000,
                 "wallMs": 1000,
             }
@@ -355,7 +356,7 @@ class LiveTests(unittest.TestCase):
             self.assertEqual(final["stopReason"], "wall_deadline")
             self.assertEqual(final["unsubmitted"], order)
 
-    def test_eight_admissions_and_resume_after_lost_submit_response(self):
+    def test_twelve_admissions_and_resume_after_lost_submit_response(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
             order = [f"{i:064x}" for i in range(40)]
@@ -379,6 +380,7 @@ class LiveTests(unittest.TestCase):
                 "experimentId": "experiment",
                 "planSha256": DIGEST,
                 "memberOrder": order,
+                "concurrency": 12,
                 "memberMs": 4500000,
                 "wallMs": 86400000,
             }
@@ -443,7 +445,7 @@ class LiveTests(unittest.TestCase):
                 live.run(Client(), manifest, folder, clock=lambda: now[0], pause=pause)
                 self.assertEqual(len(settled), 40)
                 self.assertEqual(len(admitted), 40)
-                self.assertLessEqual(peak[0], 8)
+                self.assertEqual(peak[0], 12)
                 self.assertEqual(
                     json.loads((folder / "dispatch-final.json").read_text())[
                         "unsubmitted"
@@ -471,6 +473,7 @@ class LiveTests(unittest.TestCase):
                 "experimentId": "experiment",
                 "planSha256": DIGEST,
                 "memberOrder": order,
+                "concurrency": 12,
                 "memberMs": 1000 if mode == "deadline" else 4500000,
                 "wallMs": 86400000,
             }
@@ -548,9 +551,9 @@ class LiveTests(unittest.TestCase):
             final = json.loads((folder / "dispatch-final.json").read_text())
             if mode == "deadline":
                 self.assertEqual(final["stopReason"], "member_deadline")
-                self.assertEqual(len(cancelled), 8)
-                self.assertEqual(len(settled), 8)
-                self.assertEqual(len(final["unsubmitted"]), 32)
+                self.assertEqual(len(cancelled), 12)
+                self.assertEqual(len(settled), 12)
+                self.assertEqual(len(final["unsubmitted"]), 28)
             elif mode == "rejected":
                 self.assertEqual(final["stopReason"], "submission_rejected")
                 self.assertEqual(len(admitted), 1)

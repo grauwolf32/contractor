@@ -1,6 +1,6 @@
 {
   "schemaVersion": "planner-worker-eval-protocol/v2",
-  "id": "planner-worker-comparison-20261129-v4",
+  "id": "planner-worker-comparison-20261129-v5",
   "arms": [
     "streamline-summary",
     "passthrough-compaction"
@@ -14,7 +14,7 @@
   "repetitions": 5,
   "seed": 503001,
   "expected": 40,
-  "concurrency": 8,
+  "concurrency": 12,
   "minimumAllocationSlots": 16,
   "stageSeconds": 3600,
   "memberMs": 4500000,
@@ -38,7 +38,7 @@
   "maxOutputBytes": 131072,
   "maxTraceBytes": 134217728,
   "workerPolicyVersion": "2",
-  "scorerId": "planner-worker-domain@4",
+  "scorerId": "planner-worker-domain@5",
   "debugRuntimeLabel": "planner-worker-stress-debug",
   "completionPolicy": {
     "terminalPassthroughMetadataCorrectionCycles": 1,
@@ -48,5 +48,8 @@
   },
   "developmentGate": "V507-011 execution/activation/schema/publication/debug/release proven; independent content outcomes preserved",
   "developmentOriginalMaxRuns": 4,
-  "developmentFollowupMaxRuns": 2
+  "developmentFollowupMaxRuns": 2,
+  "concurrencyAuthority": "Direct user2026-11-30:raise this not-yet-started matrix to12",
+  "maximumAllocationDemand": 24,
+  "capacityPolicy": "Existing16slots;native Scheduler queues excess allocation demand;no new Runtime/stand"
 }

@@ -1,13 +1,13 @@
 {
   "at": "2026-11-29T20:30:41.056578+00:00",
   "task": "V507-002",
-  "phase": "consumer_verified_waiting_shared_demo_queue",
+  "phase": "v5consumer_all_checks_passed_ready_actual_native_freeze",
   "nativeFormalRegistrations": 0,
   "formalSubmitted": 0,
   "expected": 40,
-  "concurrency": 8,
-  "protocol": "planner-worker-comparison-20261129-v4",
-  "scorer": "planner-worker-domain@4",
+  "concurrency": 12,
+  "protocol": "planner-worker-comparison-20261129-v5",
+  "scorer": "planner-worker-domain@5",
   "checks": {
     "python": {
       "command": [
@@ -21,7 +21,7 @@
         "test_*.py"
       ],
       "exitCode": 0,
-      "logSHA256": "sha256:8903229f7652ca1e4d004883bd4474cc87e2e0f8f19d40363b28a46c0f9a7317"
+      "logSHA256": "sha256:2cdddd27476293b4ed7ae87004e479404823e5d11806463222b800e00ce303c5"
     },
     "pythonTests": 35,
     "gates": [
@@ -34,7 +34,7 @@
         ],
         "exitCode": 0,
         "log": "formal-consumer-go.log",
-        "sha256": "sha256:9fdc6573123e3176369f444a81c99efafce185a444496d9147b869679c332f88"
+        "sha256": "sha256:ea8e629122debd151789bcf296c724dd906c1ca93ade1da676385db29db703a9"
       },
       {
         "command": [
@@ -43,7 +43,7 @@
         ],
         "exitCode": 0,
         "log": "formal-consumer-lint.log",
-        "sha256": "sha256:d13662e3a8f1a07463c27387701b2d1b490bb9ff6aa12576420fc21c384fd9a0"
+        "sha256": "sha256:35903f59409d387e7e2eadf38f503e498eee20f84f04059d00de8124d2e8fc4a"
       }
     ]
   },
@@ -60,7 +60,8 @@
     "release drift before transport",
     "canonical compaction activation and exact builder-output bytes",
     "real CLI prepares existing OpenAPI validator before any paid admission and closes temporary binary",
-    "Stand admission7 rejects;8 and12 preserve settings and allowchosenEvalparallelism8;GET-only before preparationintent"
+    "Stand admission7 rejects;8 and12 preserve settings and allowchosenEvalparallelism8;GET-only before preparationintent",
+    "Currentv5protocol12 matches portable and native budgets;capacity11rejects/12and16accept;restart retains exactly40/no duplicate execution;peakadmissions12;deadline12cancelled/28unsubmitted"
   ],
   "sharedDemo": {
     "actualSource": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
@@ -74,8 +75,11 @@
     "noConcurrentDispatch": true,
     "doNotRollbackDeployment": true,
     "admissionObserved": 12,
-    "chosenEvalConcurrency": 8,
-    "fenceRecovery": "One ordinary cloudru1restart afterexplicitownertransfer;4idle16slots confirmed;source/model/debug/catalog/queue preserved"
+    "chosenEvalConcurrency": 12,
+    "fenceRecovery": "One ordinary cloudru1restart afterexplicitownertransfer;4idle16slots confirmed;source/model/debug/catalog/queue preserved",
+    "availableSlots": 16,
+    "maximumAllocationDemand": 24,
+    "queuePolicy": "Existing native Scheduler queues excess;no additional Runtime or stand"
   },
   "limitations": [
     "33offline tests are not40live outcomes",
@@ -83,12 +87,12 @@
     "debug capacity proof is background-delivery, not arbitrary backlog guarantee"
   ],
   "originPush": false,
-  "lastVerifiedAt": "2026-11-29T21:10:57.893605+00:00",
+  "lastVerifiedAt": "2026-11-29T21:29:58.936359+00:00",
   "integratedMain": "ed33a209c",
   "mergeCommit": "74dbb84cd",
   "offlineAuthoring": {
     "expected": 40,
-    "sourceLockSha256": "sha256:82cf9ff626a707669911830854681f7285757e586ddaa945f00e51a5018abd0e",
+    "sourceLockSha256": "sha256:f9becd5173e7ecfd82df870704900404dd12edd0cd3f6fbb7329e6a5c654ee8b",
     "executable": false,
     "providerWrites": 0,
     "modelCalls": 0
@@ -111,5 +115,64 @@
     "fullPackage": true,
     "apiCalls": 0,
     "modelCalls": 0
+  },
+  "concurrencyAuthority": "Direct user2026-11-30:подними до12",
+  "startGate": {
+    "schemaVersion": "planner-worker-readiness/v1",
+    "ready": true,
+    "reasons": [],
+    "mutationsIssued": 0,
+    "priorExpected": 60,
+    "priorRunsObserved": 60,
+    "next": "Development and actual freeze only after all gates pass",
+    "at": "2026-11-29T21:24:32.657618+00:00",
+    "nativeSource": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "chosenConcurrency": 12,
+    "standAdmission": 12,
+    "availableSlots": 16,
+    "originalPrerequisiteExperiments": [
+      {
+        "id": "experiment-8092057f1eab6612e66636afe74bc37b",
+        "state": "finished",
+        "freshness": "current"
+      },
+      {
+        "id": "experiment-bf295745769e3b8be2701eeba06292a1",
+        "state": "finished",
+        "freshness": "current"
+      },
+      {
+        "id": "experiment-655b97a50be884b026f6e560573f67ae",
+        "state": "finished",
+        "freshness": "current"
+      },
+      {
+        "id": "experiment-13947c24c24341306d16e89f3ed76a1e",
+        "state": "finished",
+        "freshness": "current"
+      },
+      {
+        "id": "experiment-337e21e21bb5ce74f310ff764c617b03",
+        "state": "finished",
+        "freshness": "current"
+      },
+      {
+        "id": "experiment-5044423000abb3ad22c9c78e434bd340",
+        "state": "finished",
+        "freshness": "current"
+      }
+    ],
+    "debugMeaning": "Actual native flush/drop/tool-span delivery verified;not complete SDK message capture. Current Planner code identical to successful Streamline development643074;current676 productiondiffonlyfilesystemgrep.",
+    "priorAnalysisMayContinue": true,
+    "modelsUnchanged": true,
+    "modelCalls": 0
+  },
+  "firstV5CheckFailure": {
+    "cause": "One old readiness test still selected admission8;updated to current12 while preserving its lifecycle checks",
+    "testsRun": 35,
+    "failures": 1,
+    "logSHA256": "sha256:9e0800081070b44a9e96068ba128a9efaa54d5d4a688c109d59eaa75500f9bb0",
+    "laterFullPythonExit": 0,
+    "nativeCalls": 0
   }
 }

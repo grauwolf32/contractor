@@ -34,8 +34,8 @@ def save_immutable(path, value):
 
 def verify_remote(client, manifest, *, initial=False):
     if (
-        manifest["schemaVersion"] != "planner-worker-live/v4"
-        or manifest["concurrency"] != 8
+        manifest["schemaVersion"] != "planner-worker-live/v5"
+        or manifest["concurrency"] != h.load(ROOT / "protocol.json")["concurrency"]
         or manifest["expected"] != 40
     ):
         raise ValueError("current forty-member protocol required")
@@ -420,7 +420,7 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
         pending = [
             mid for mid in manifest["memberOrder"] if mid not in state["admitted"]
         ]
-        while pending and not state["stopReason"] and len(active) < 8:
+        while pending and not state["stopReason"] and len(active) < manifest["concurrency"]:
             if (
                 clock() + manifest["memberMs"] / 1000
                 > state["startedAt"] + manifest["wallMs"] / 1000

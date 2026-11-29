@@ -31,10 +31,12 @@ prove it.
 
 Four cases × five repetitions × two arms = **40 expected members**, 20 per arm.
 One paired native experiment, seed **503001**, randomized frozen order.
-Proposed concurrency is **8**, frozen only when demo admission allows8 and
-at least16 eligible allocation slots are available. Streamline can require a
-Planner and a Worker allocation per active member. Queue time is not inference
-time and is reported separately when observable.
+User decision2026-11-30 raises this unstarted matrix to **12** concurrent Eval
+members, with demo admission at least12. The existing stand has16allocation
+slots. Streamline can require a Planner and a Worker allocation per member, so
+maximum demand is24slots; ordinary Scheduler queues excess demand. No extra
+Runtime or stand is created. Queue time is not inference time and is reported
+separately when observable. The previous8-member protocol remains archived.
 
 | Case | Purpose |
 | --- | --- |
@@ -149,7 +151,7 @@ Preparation is local/read-only. Do not install the catalog or run development
 until V500-021 and its six experiments are finished, current, fully retained
 and released. `prior-studies.json` records their exact IDs/plans. An operational
 gate additionally requires no allocations, all Runtime agents ready, queue not
-paused by another owner and capacity/admission for8. A quiet moment while the
+paused by another owner and capacity/admission for12. A quiet moment while the
 current experiment is still running is not permission to start.
 
 1. Run offline verification, catalog resolution/lock validation and lint.
@@ -175,7 +177,7 @@ current experiment is still running is not permission to start.
    normalizer/scorer, release/source/lock/model/Gateway/debug/runtime pins and
    capacity. Commit the safe actual freeze locally before first held-out dispatch. The
    latest direct user instruction forbids an origin push.
-6. Run the existing bounded external consumer pattern: at most8active members,
+6. Run the existing bounded external consumer pattern: at most12active members,
    native submit/receipt reconciliation, wait terminal+released+native usage,
    fetch exact output/diagnostics, score, ingest Result/Assessment, explicitly
    select hashes, finalize and wait current comparison. No native Result is
@@ -189,7 +191,7 @@ The execution consumer and actual native registration/freeze belong to
 V507-002 after the prerequisite campaign. Preparation does not start a watcher,
 automation, publish a campaign or consume model tokens.
 
-The current consumer uses protocol/scorer v4, study configurations@3 and Worker
+The current consumer uses protocol/scorer v5, study configurations@3 and Worker
 policy@2. `freeze_native.py --folder <new-private-directory> --token-file
 <demo-token-file> --trace-directory <existing-receiver-epoch> --release-file
 <demo/current/manifest.json>` performs metadata writes only. It refuses a busy
@@ -357,8 +359,8 @@ before name-based dashboards or measurements. Publication materializes a
 separate `outputs/result` revision: a bounded exact read verifies bytes match
 the post-boundary `builder/result`, rather than equating their identities.
 
-The formal source is now protocol-v4/scorer@4, still40members, seed503001,
-five repetitions, concurrency8, equal175kboundaries, same models and@3study
+The formal source is now protocol-v5/scorer@5, still40members, seed503001,
+five repetitions, concurrency12, equal175kboundaries, same models and@3study
 configs. V507-002must finish/test the actual native consumer, register/freeze
 new immutable identities and commit the safe freeze locally before dispatch.
 No formal member has been submitted and no origin push is allowed.

@@ -23,7 +23,8 @@ goal: Measure which ordinary composition more reliably publishes a correct resul
 context:
   authority: User2026-11-29 requests this comparison on existing demo/debug after current Evals finish. This pending task is the execution contract, not authorization to interrupt, reconfigure
     or share capacity with the current60-member study. User later selects native early result feedback before the updated40; that policy is now implemented and deployed. Keep configured
-    models and all original histories. No automatic production promotion follows a favorable result.
+    models and all original histories. No automatic production promotion follows a favorable result. User2026-11-30directly instructs raising this unstarted40 to12;thisstudy overrides
+    its earlier8/generalrepository4-8recommendation. Keepexisting16slots and ordinarynativeScheduler queuing;no new Runtime/stand,models or175k changes.
   specification:
   - docs/spec/execution/planners.md
   - docs/spec/execution/worker.md
@@ -114,9 +115,16 @@ execution_start_20261129: V507-007/008/009/010/011/012completed; localmain8c7b43
 execution_queue_20261129: Shared demo refreshed by another authorized lane to676a42db2; calibration controls active, followed by queued I1/M1. Preserve those owners and finish/release
   before registering this formal40. Current consumer checks dynamic demo/current manifest and refuses changed release; no old643 pin may be represented as the current40 source. No further
   model-based pilot allowance.
-
-consumer_checkpoint_20261129: Consumer4f1b7f346 and main merge74dbb84cd retain durable native owner requests; full33Python tests and post-main Go+lint passed. Offline actual-source authoring ready with40expected/0provider writes/0modelcalls. Runtime source,lock,binary,config and ADK2.15.0 on current676a release attested; queue awaits calibration→I1/M1→this40. No competing deployment or origin push.
-
-validator_entrypoint_fix_20261129: Before first formal registration,read-only CLI review found missing OpenAPI validator lifetime in live.main; existing unit scorer tests supplied it explicitly and masked the integration gap. Original CLI regression fails with RuntimeError before any API/model call; current CLI prepares the existing deterministic Go validator before admission,shares it through collection,and closes it on exit. Full Python package now34passed; original unpublished authoring draft retained and successor regenerated under updated source closure.
-
-shared_stand_gate_20261130: Calibration96finished/released;cloudru1hadfreshheartbeatsbutprocessfence4slots after11heartbeatTimeoutError. Preservedboundedmetadata,receivedexplicitsoleownertransfer,andperformedoneordinaryidleRuntime restart;4idle/16slots confirmed,same676a source/models/debug/catalog/queue. Independentglobaladmission12/revision5wasupdated20:36:05UTCbeforerecoveryandispreserved. Fixconsumerpreparationgatetoacceptadmissionatleastchosen8,notexactglobal8;testsreject7andaccept8/12whileprotocolremains8. Operationalrecoveryisnotproofthattheleaserecoverycandidateisfixed;fence/joinsunchanged.
+consumer_checkpoint_20261129: Consumer4f1b7f346 and main merge74dbb84cd retain durable native owner requests; full33Python tests and post-main Go+lint passed. Offline actual-source authoring
+  ready with40expected/0provider writes/0modelcalls. Runtime source,lock,binary,config and ADK2.15.0 on current676a release attested; queue awaits calibration→I1/M1→this40. No competing
+  deployment or origin push.
+validator_entrypoint_fix_20261129: Before first formal registration,read-only CLI review found missing OpenAPI validator lifetime in live.main; existing unit scorer tests supplied it
+  explicitly and masked the integration gap. Original CLI regression fails with RuntimeError before any API/model call; current CLI prepares the existing deterministic Go validator before
+  admission,shares it through collection,and closes it on exit. Full Python package now34passed; original unpublished authoring draft retained and successor regenerated under updated
+  source closure.
+shared_stand_gate_20261130: Calibration96finished/released;cloudru1hadfreshheartbeatsbutprocessfence4slots after11heartbeatTimeoutError. Preservedboundedmetadata,receivedexplicitsoleownertransfer,andperformedoneordinaryidleRuntime
+  restart;4idle/16slots confirmed,same676a source/models/debug/catalog/queue. Independentglobaladmission12/revision5wasupdated20:36:05UTCbeforerecoveryandispreserved. Fixconsumerpreparationgatetoacceptadmissionatleastchosen8,notexactglobal8;testsreject7andaccept8/12whileprotocolremains8.
+  Operationalrecoveryisnotproofthattheleaserecoverycandidateisfixed;fence/joinsunchanged.
+user_concurrency_override_20261130: Directuserinstruction "подними до12" supersedes this studys earlier8-member choice and the repositorys general4-8recommendation. Set40unstartedformal
+  members maxInFlight12;keep deployed configured models,175k,40denominator,@3Workflow/Template,workerPolicy@2andstage3600. Existing demo16allocation slots remain;ordinary Scheduler may
+  queue demand above capacity(max24slots for12Streamline members). Do not add a stand or change completed/live studies pins. New unregistered protocol/scorer@5;preserve all@4drafts.

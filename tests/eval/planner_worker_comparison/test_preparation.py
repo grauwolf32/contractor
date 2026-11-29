@@ -390,6 +390,8 @@ class PreparationTests(unittest.TestCase):
                 value = json.loads(path.read_text())
                 if "schema_version" in value:
                     formats.freeze_record(value)
+                if value.get("schema_version") == "playground.experiment/v1":
+                    self.assertEqual(value["budgets"]["max_in_flight"], 12)
                 if value.get("schema_version") == "playground.case/v2":
                     self.assertEqual(
                         value["evaluation"], {"ground_truth": {}, "assertions": {}}
@@ -457,7 +459,7 @@ class PreparationTests(unittest.TestCase):
         args = {
             "model_pin_verified": True,
             "debug_delivery_verified": True,
-            "admission": 8,
+            "admission": 12,
         }
         self.assertTrue(
             evaluate(prior, current, runs, snapshot, {"paused": False}, **args)["ready"]

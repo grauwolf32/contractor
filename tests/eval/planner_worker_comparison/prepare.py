@@ -135,7 +135,7 @@ def authoring(output, formats):
             "order": {"kind": "seeded_shuffle", "seed": protocol["seed"]},
             "budgets": {
                 "max_members": 40,
-                "max_in_flight": 8,
+                "max_in_flight": protocol["concurrency"],
                 "wall_ms": protocol["wallMs"],
                 "max_observed_total_tokens": None,
             },

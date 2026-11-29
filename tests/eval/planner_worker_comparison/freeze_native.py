@@ -48,7 +48,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         or snapshot["allocations"]
         or scheduler["maxConcurrentRuns"] < protocol["concurrency"]
     ):
-        raise ValueError("idle demo/open queue/admission at least8 required")
+        raise ValueError("idle demo/open queue/admission at least12 required")
     if (
         len(snapshot["runtimeAgents"]) != 4
         or sum(a["availableSlots"] for a in snapshot["runtimeAgents"]) != 16
@@ -130,7 +130,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     public_source = {
         "system": "security-playground",
         "id": protocol["id"],
-        "revision": "4",
+        "revision": "5",
         "sourceSha256": digest(encoded(lock["cases"])),
     }
     fixtures = cases()
@@ -138,7 +138,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         project = managed.create_evaluation_project(
             name="Planner Worker comparison 20261129",
             description="Forty frozen ordinary Workflow members; debug; unchanged models; native early metadata feedback",
-            idempotency_key="v507002-main-project-v4",
+            idempotency_key="v507002-main-project-v5",
         )
         pid = project["projectId"]
         native_cases = {}
@@ -182,13 +182,13 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "planner-worker-comparison-v4",
+                "datasetId": "planner-worker-comparison-v5",
                 "name": "Planner Worker four fixed cases",
                 "source": public_source,
                 "privateChecks": [],
                 "cases": list(native_cases.values()),
             },
-            key="v507002-main-dataset-v4",
+            key="v507002-main-dataset-v5",
         )
         live.save(folder / "dataset.json", dataset)
         frozen = freeze_plan(
@@ -266,7 +266,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             },
             "budgets": {
                 "maxMembers": 40,
-                "maxInFlight": 8,
+                "maxInFlight": protocol["concurrency"],
                 "wallMs": protocol["wallMs"],
                 "maxObservedTotalTokens": None,
             },
@@ -281,7 +281,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             client,
             "/v1/projects/" + pid + "/eval-experiments",
             create,
-            key="v507002-main-registration-v4",
+            key="v507002-main-registration-v5",
         )
         live.save(folder / "registration.json", receipt)
     current = client.request("GET", "/v1/eval-experiments/" + receipt["experimentId"])
@@ -295,7 +295,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     if len(sdk_files) > 1000 or sum(p.stat().st_size for p in sdk_files) > 16 << 20:
         raise ValueError("SDK closure bound")
     manifest = {
-        "schemaVersion": "planner-worker-live/v4",
+        "schemaVersion": "planner-worker-live/v5",
         "concurrency": protocol["concurrency"],
         "expected": protocol["expected"],
         "debugLabel": debug_label,
@@ -358,7 +358,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     }
     safe.update(
         expected=40,
-        concurrency=8,
+        concurrency=protocol["concurrency"],
         eligible=len(rows),
         modelSelectionSHA256=digest(encoded(models)),
         debugBindingSHA256=digest(encoded(manifest["debugBinding"])),
@@ -382,7 +382,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     )
     live.save(folder / "safe-freeze.json", safe)
     print(
-        "One external Managed Eval frozen:40eligible members,20verified pairs,concurrency8,zero submissions",
+        "One external Managed Eval frozen:40eligible members,20verified pairs,concurrency12,zero submissions",
         flush=True,
     )
 
