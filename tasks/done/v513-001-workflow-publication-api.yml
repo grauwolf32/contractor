@@ -5,7 +5,7 @@ milestone: dynamic-workflow-publication-2026-11
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, yaml, markdown]
 goal: >-
@@ -195,3 +195,4 @@ verification:
     - /tmp/v513-001-api-final.log
     - /tmp/v513-001-lint.log
     - /tmp/v513-scale.log
+implementation_commit: fad9fab98f61463d81b0f2e6f878878c6ab75d09

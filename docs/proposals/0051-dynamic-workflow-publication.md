@@ -200,7 +200,7 @@ Workflow нужно разрешать по одному согласованн�
 
 | Задача | Готовый результат |
 | --- | --- |
-| [V513-001](../../tasks/v513-001-workflow-publication-api.yml) | Один Workflow публикуется через реальный HTTP → Manager → filesystem, сразу разрешается для Run/Eval, сохраняется после restart |
+| [V513-001](../../tasks/done/v513-001-workflow-publication-api.yml) | Один Workflow публикуется через реальный HTTP → Manager → filesystem, сразу разрешается для Run/Eval, сохраняется после restart |
 | [V513-002](../../tasks/v513-002-studio-workflow-publication.yml) | Тот же путь доступен из существующего Studio, с честными состояниями и обновлением каталогов |
 | [V513-003](../../tasks/v513-003-workflow-publication-release.yml) | Составной real-process/browser gate подтверждает работу без restart, точность старых snapshots, replay/restart и заявленный масштаб |
 
