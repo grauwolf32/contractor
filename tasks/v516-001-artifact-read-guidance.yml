@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V515-001
+id: V516-001
 title: Make multi-namespace artifact reads and correction guidance unambiguous
 milestone: runtime-maintenance-2026-10
 epic: projects-artifacts

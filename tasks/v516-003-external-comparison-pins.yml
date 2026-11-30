@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V515-003
+id: V516-003
 title: Freeze supported native pin dimensions and verify the shared external scorer
 milestone: eval-maintenance-2026-10
 epic: evals
@@ -7,7 +7,7 @@ kind: defect
 priority: P1
 status: pending
 depends_on:
-- V515-002
+- V516-002
 languages:
 - python
 - yaml

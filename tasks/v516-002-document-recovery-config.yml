@@ -1,47 +1,43 @@
 schema_version: '1.0'
-id: V515-004
-title: Supervise existing demo return routes and gate new eval admissions on readiness
-milestone: runtime-host-provisioning-2026-10
-epic: execution-core
+id: V516-002
+title: Enable bounded document recovery and concise continuation in new study configurations
+milestone: eval-maintenance-2026-10
+epic: evals
 kind: feature
 priority: P1
-status: pending
-depends_on:
-- V515-003
+status: in_progress
+depends_on: []
 languages:
 - python
 - yaml
 - markdown
-goal: Supervise existing demo return routes and gate new eval admissions on readiness.
+goal: Enable bounded document recovery and concise continuation in new study configurations.
 context:
   authority: 'User2026-11-30 requests task shaping and minimal implementation of R17 proposals. User clarifies read_artifact:
     omit namespace only for genuinely single-readable-namespace tools; retain explicit namespace and improve prompts for multiple
     namespaces. Preserve configured models, historical eval identities and no origin push.'
   review: docs/research/planner-worker-comparison-20261130/README.md
-  boundary: Add bounded route readiness to existing external eval admission path; missing route stops new paid submissions
-    while in-flight collection/cleanup stays owned.
+  boundary: One bounded evidence unit per step; compact progress, exact refs/next line, no invented namespaces; public coverage
+    and negative-evidence scope retained.
 scope:
   in:
-  - Reuse host service manager for existing exact SSH route commands, bounded restart delay and retained stderr; private concrete
-    values stay .local.
-  - Add bounded route readiness to existing external eval admission path; missing route stops new paid submissions while in-flight
-    collection/cleanup stays owned.
-  - Apply only to existing idle demo routes, record operational state and rollback; no new Server/Runtime/database/copy, no
-    heartbeat/Scheduler state machine.
+  - New unpublished immutable Workflow/Template/instruction successors use existing document@1 recovery for both arms.
+  - One bounded evidence unit per step; compact progress, exact refs/next line, no invented namespaces; public coverage and
+    negative-evidence scope retained.
+  - Preserve executed protocol/scorer@5 and all old config bytes; new protocol/scorer@6 and source lock for future authoring;
+    no new model/default/retry backend.
   out:
   - Generic JSON/append infrastructure, new model or retry backend, rewriting selected histories, origin push.
 acceptance_criteria:
 - id: A1
-  text: A dead owned SSH route is restarted by host service manager; readiness detects dependency failure rather than relying
-    on Runtime heartbeat alone.
+  text: Both catalog arms resolve document@1 with permitted tools and unchanged configured model aliases/budgets/175k/40 matrix.
 - id: A2
-  text: Deterministic unavailable-route admission test proves zero new submissions and existing members drain; every network/process
-    wait bounded.
+  text: Existing Runtime path demonstrates length then valid tool call and bounded exhaustion/usage; summary/compaction does
+    not replenish logical invocation recovery allowance.
 - id: A3
-  text: Existing demo has original endpoint/model/source settings and joined routes; reusable deployment tests, full eval
-    package and lint pass.
+  text: Full offline eval package/catalog checks and Runtime tests pass; no existing live results changed.
 tests:
-- command: python3 -m unittest discover -s deploy/hybrid/tests
+- command: make test-runtime
   covers:
   - A1
   - A2
@@ -51,13 +47,18 @@ tests:
   - A1
   - A2
   - A3
+- command: go test -count=1 ./tests/eval/planner_worker_comparison
+  covers:
+  - A1
+  - A2
+  - A3
 - command: make lint
   covers:
   - A1
   - A2
   - A3
-demonstration: A dead owned SSH route is restarted by host service manager; readiness detects dependency failure rather than
-  relying on Runtime heartbeat alone.
+demonstration: Both catalog arms resolve document@1 with permitted tools and unchanged configured model aliases/budgets/175k/40
+  matrix.
 failure_outcomes:
 - operation: Existing configuration/tool/process owners
   permanent: Reject invalid input and do not admit paid work.
