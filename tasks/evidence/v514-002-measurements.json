@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-30",
+  "workload": "4 independent preparation calls with a 5ms diagnostic timer each; timing is never a test assertion",
+  "samples": {
+    "before": [
+      {
+        "ns": 22491242,
+        "bytes": 9833,
+        "allocs": 37
+      },
+      {
+        "ns": 22189092,
+        "bytes": 9836,
+        "allocs": 36
+      },
+      {
+        "ns": 22115625,
+        "bytes": 9824,
+        "allocs": 36
+      },
+      {
+        "ns": 22051758,
+        "bytes": 9769,
+        "allocs": 35
+      },
+      {
+        "ns": 22312567,
+        "bytes": 9769,
+        "allocs": 35
+      }
+    ],
+    "after": [
+      {
+        "ns": 5657525,
+        "bytes": 12368,
+        "allocs": 55
+      },
+      {
+        "ns": 5597842,
+        "bytes": 11606,
+        "allocs": 49
+      },
+      {
+        "ns": 5621708,
+        "bytes": 11353,
+        "allocs": 48
+      },
+      {
+        "ns": 5706333,
+        "bytes": 11507,
+        "allocs": 49
+      },
+      {
+        "ns": 5618692,
+        "bytes": 11532,
+        "allocs": 49
+      }
+    ]
+  },
+  "limitations": "Batch microbenchmark; no claim that arbitrary real Stage startup is four times faster. Native process tests validate lifecycle/isolation separately.",
+  "checks": {
+    "race_controlplane_scheduler": "passed",
+    "native_lifecycle": "passed (19.829s suite)",
+    "native_multislot_process": "passed (126.807s suite)",
+    "runtime_prepare_stop": "80 passed",
+    "lint": "passed after regenerating dependency graph"
+  }
+}
