@@ -4,21 +4,25 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import hashlib
+import io
 import json
 import math
 import os
 import re
 import runpy
+import selectors
 import signal
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 import xml.etree.ElementTree as ET
 from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
+from typing import BinaryIO
 from urllib.parse import unquote, urlsplit
 
 import disk_heavy_policy
@@ -252,6 +256,42 @@ def _cleanup_group(process: subprocess.Popen) -> None:
     process.wait()
 
 
+def _remaining_timeout(deadline: float | None) -> float | None:
+    if deadline is None:
+        return None
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("test command deadline expired")
+    return remaining
+
+
+def _capture_lines(stream: BinaryIO, deadline: float | None) -> Iterator[str]:
+    """Read bounded text without waiting indefinitely for a line or pipe EOF."""
+    decoder = io.IncrementalNewlineDecoder(codecs.getincrementaldecoder("utf-8")(), True)
+    pending = ""
+    with selectors.DefaultSelector() as selector:
+        selector.register(stream, selectors.EVENT_READ)
+        while True:
+            if not selector.select(_remaining_timeout(deadline)):
+                # select may return early after a signal; the deadline, rather
+                # than an empty readiness result, decides whether time is up.
+                continue
+            _remaining_timeout(deadline)
+            chunk = os.read(stream.fileno(), 8192)
+            pending += decoder.decode(chunk, final=not chunk)
+            while "\n" in pending:
+                line, pending = pending.split("\n", 1)
+                if len(line) + 1 > 65536:
+                    raise ValueError("test command output line exceeds its bound")
+                yield line + "\n"
+            if len(pending) > 65536:
+                raise ValueError("test command output line exceeds its bound")
+            if not chunk:
+                if pending:
+                    yield pending
+                return
+
+
 def capture(
     report: Path, command: list[str], *, timeout_seconds: float | None = None,
     max_report_bytes: int | None = None, retain_output: bool = True, cwd: Path | None = None,
@@ -268,32 +308,14 @@ def capture(
     with report.open("w", encoding="utf-8") as output:
         with subprocess.Popen(
             command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            text=True, start_new_session=True, cwd=cwd,
+            start_new_session=True, cwd=cwd,
         ) as process:
-            finished, expired = threading.Event(), threading.Event()
-            def watchdog() -> None:
-                if finished.wait(timeout_seconds):
-                    return
-                expired.set()
-                _signal_group(process, signal.SIGTERM)
-                if not finished.wait(CLEANUP_GRACE_SECONDS):
-                    _signal_group(process, signal.SIGKILL)
-            watcher = None
-            if timeout_seconds is not None:
-                watcher = threading.Thread(target=watchdog, name="test-command-deadline")
-                watcher.start()
+            deadline = time.monotonic() + timeout_seconds if timeout_seconds is not None else None
             try:
                 if process.stdout is None:
                     raise RuntimeError("test command has no output stream")
                 size = 0
-                while True:
-                    # Go splits output into small events. Bound malformed child
-                    # output too, even when it never writes a newline.
-                    line = process.stdout.readline(65537)
-                    if not line:
-                        break
-                    if len(line) > 65536:
-                        raise ValueError("test command output line exceeds its bound")
+                for line in _capture_lines(process.stdout, deadline):
                     displayed = None
                     try:
                         event = parse_go_event(line)
@@ -317,19 +339,16 @@ def capture(
                     output.write(line)
                     output.flush()
                     print(line if displayed is None else displayed, end="", flush=True)
-                status = process.wait()
-                if expired.is_set():
-                    raise TimeoutError("test command deadline expired")
+                try:
+                    status = process.wait(timeout=_remaining_timeout(deadline))
+                except subprocess.TimeoutExpired as error:
+                    raise TimeoutError("test command deadline expired") from error
                 if _group_alive(process):
                     raise RuntimeError("test command left its owned process group running")
                 return status
             except BaseException:
                 _cleanup_group(process)
                 raise
-            finally:
-                finished.set()
-                if watcher is not None:
-                    watcher.join()
 
 
 def verify_python_report(
