@@ -5,7 +5,7 @@ milestone: runtime-allocation-slots-2026-11
 epic: execution-core
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, python]
 goal: >-
@@ -134,24 +134,18 @@ tests:
   - command: make lint
     covers: [A1, A2, A3]
 
-implementation_commit: 70cfb9089bfe8101748a4b35977884ed9672ec24
+implementation_commit: 0c1b3da290ee223149e039cf947482602ccdcba7
 verification:
   date: '2026-11-30'
   evidence: tasks/evidence/v514-002-measurements.json
   result: >-
-    Full controlplane/scheduler integration-tagged race suites, native
-    cross-language lifecycle, real multi-slot Server/Runtime process scenario,
-    80 Runtime preparation/stop cases and make lint passed. Channel-controlled
-    tests prove four-call admission, complete readiness barrier and a late
-    successful reply joined before whole-batch cleanup. Five diagnostic samples
-    with four independent 5-ms preparations reduce median batch time from
-    22.19 to 5.62 ms, with slightly higher small-batch allocation overhead.
-    This is not a measured end-to-end production Stage speedup. Existing process
-    admission and original prepare/cleanup deadline owners remain unchanged.
-
-acceptance_followup:
-  date: '2026-11-30'
-  finding: >-
-    Final review found that sibling cancellation joined with a permanent Prepare
-    error can make errors.Is(context.Canceled) true for the batch. Reopen the same
-    assigned task before final delivery to preserve R2/R3 error classification.
+    Complete controlplane/scheduler integration-tagged race suites, native
+    cross-language lifecycle, real multi-slot Server/Runtime process test,
+    80 Runtime preparation/stop cases and make lint pass. Channel tests prove
+    four-call admission, all-ready barrier, late-success joining, preservation
+    of permanent failures across internal sibling cancellation and actual caller
+    cancellation. The classification regression fails on the initial patch and
+    passes after context-cause propagation; the successful-batch benchmark was
+    repeated in five alternating baseline/final series after this correction.
+    Exact samples and medians are in the evidence. Timing uses four independent
+    5-ms diagnostic preparations and is not a production Stage latency claim.
