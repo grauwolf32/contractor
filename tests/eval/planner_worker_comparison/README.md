@@ -191,10 +191,11 @@ The execution consumer and actual native registration/freeze belong to
 V507-002 after the prerequisite campaign. Preparation does not start a watcher,
 automation, publish a campaign or consume model tokens.
 
-The current consumer uses protocol/scorer v5, study configurations@3 and Worker
+The unpublished consumer uses protocol/scorer v6, study configurations@4 and Worker
 policy@2. `freeze_native.py --folder <new-private-directory> --token-file
 <demo-token-file> --trace-directory <existing-receiver-epoch> --release-file
-<demo/current/manifest.json>` performs metadata writes only. It refuses a busy
+<demo/current/manifest.json> --routes-file <demo/run/network-routes.json>` performs
+metadata writes only, after fresh candidate development/debug proof. It refuses a busy
 stand and retains preparation intent before registration; the release path must
 follow `current`, so a subsequent deployment cannot silently retain old pins.
 Commit its `safe-freeze.json` locally before `live.py --manifest

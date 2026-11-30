@@ -340,3 +340,8 @@ The pin covers host/SSH/probe argv, not mutable PIDs. Eval admission checks this
 pin and health before each new batch; route loss stops further submissions while
 already admitted members continue ordinary collection/release. Unsubmitted members
 remain in the fixed denominator. No Scheduler heartbeat or Runtime lifecycle changes.
+
+The private plists are bootstrapped into the controller's current GUI session.
+After logout/reboot the operator bootstraps them again; the admission health gate
+refuses an absent service. Automatic login installation is outside this narrow
+campaign fix; revisit it with the stand's broader startup contract.
