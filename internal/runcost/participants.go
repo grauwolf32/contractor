@@ -27,10 +27,12 @@ func NewParticipants(pool *pgxpool.Pool, storage *artifactpostgres.Storage) *Par
 func (s *Participants) StartPlanner(ctx context.Context, p runstore.StartPlannerParams) error {
 	expected := reporting.CostContribution{ReceivedAt: time.Now().UTC()}
 	return persistencepostgres.Within(ctx, s.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
-		if err := runstore.NewPostgresStore(tx, nil).StartPlanner(ctx, p); err != nil {
+		// Project cost must precede the Stage transition's Eval queue lock.
+		// Both writes roll back if the ordinary start rejects its state/CAS.
+		if err := ApplyReport(ctx, tx, runstore.LLMCostReport{StageExecutionID: p.StageExecutionID, Contribution: expected}); err != nil {
 			return err
 		}
-		return ApplyReport(ctx, tx, runstore.LLMCostReport{StageExecutionID: p.StageExecutionID, Contribution: expected})
+		return runstore.NewPostgresStore(tx, nil).StartPlanner(ctx, p)
 	})
 }
 

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1887 finished: 1866 completed, 21 archived.
+68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1888 finished: 1867 completed, 21 archived.
 
 ## In progress
 
@@ -179,10 +179,10 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 37 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 25 | 84 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
-| Evaluations (`evals`) | 5 | 28 | 62 | 46 | 74 |
+| Evaluations (`evals`) | 5 | 28 | 63 | 46 | 74 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 90 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |
+| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 38 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |
 | Quality, CI and process (`quality`) | 11 | 2 | 38 | 163 | 32 |

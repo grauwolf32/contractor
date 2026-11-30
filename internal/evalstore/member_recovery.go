@@ -16,7 +16,7 @@ import (
 // submission (EVM-R110, PER-R25).
 //
 // The first step of the transaction takes the authority: the evaluation
-// Project row FOR SHARE, the experiment row FOR UPDATE and the live claim row
+// Project row FOR SHARE, the experiment row FOR NO KEY UPDATE and the live claim row
 // FOR UPDATE, in that order; LockMember and RegisterExecutionProject lock the
 // execution workspace's Project between the first and the second. A later
 // RegisterExecutionProject step locks a workspace Project that its own
