@@ -99,7 +99,7 @@ def check(rows):
                     row["probeCommand"],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
-                    timeout=10,
+                    timeout=30,
                     check=False,
                 ).returncode
                 == 0

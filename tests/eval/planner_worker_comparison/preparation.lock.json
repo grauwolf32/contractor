@@ -3,7 +3,7 @@
   "files": {
     "../../../api/openapi/contractor-public-v1.yaml": "sha256:31384dc828c47d74c71af9ec142fffa14bf8f5eab944d54eeadffb7ea81ba11d",
     "../../../deploy/hybrid/common.py": "sha256:f9e9e3bbdea9d41da33b90416b47b6e24a4c1ffbe385de5bc110a94b160b467f",
-    "../../../deploy/hybrid/routes.py": "sha256:578ffdce86e9db25f46175e3ada5b8ca2572657c8b436bef606e77f5f5187072",
+    "../../../deploy/hybrid/routes.py": "sha256:f977522865bcf692d1e488e88c543340d4c8fbd66a3c7926d37c16dddf3f4ae5",
     "../../../go.mod": "sha256:32be81f0d8250abbc61fe4662675ace2e7e42606904fc4620ddb318b485b1770",
     "../../../go.sum": "sha256:20c28beba85c5b8cbabb1edc6d901a91e52fa9662fb8712b19a189378e21b8d1",
     "../../../runtime/pyproject.toml": "sha256:71340042b6a18d6c58a9d82876f986efdb610b4751555ab71ad4de46a8ac846c",

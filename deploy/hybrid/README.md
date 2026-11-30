@@ -335,7 +335,9 @@ Each operator probe must exercise remote callback TLS with the Runtime identity,
 Gateway liveness and OTLP HTTP reachability through the actual route, without inference.
 Trace delivery remains a separate debug preflight; a liveness probe cannot prove it.
 `routes.py check --file <routes.json> --sha256 <pin>` requires the launchd owner
-and all probes. Up to4routes run concurrently; each probe has a10s joined timeout.
+and all probes. Up to4routes run concurrently; each probe has a30s joined timeout,
+including SSH/jump-host connection setup. The launchd lookup has its own2s bound;
+operator probe argv must also bound individual endpoint requests. No retry masks a failure.
 The pin covers host/SSH/probe argv, not mutable PIDs. Eval admission checks this
 pin and health before each new batch; route loss stops further submissions while
 already admitted members continue ordinary collection/release. Unsubmitted members

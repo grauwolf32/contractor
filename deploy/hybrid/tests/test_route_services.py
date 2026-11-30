@@ -60,7 +60,7 @@ class RouteTests(unittest.TestCase):
             ([0, 0], True, 2),
             ([1], False, 1),
             ([0, 1], False, 2),
-            ([0, subprocess.TimeoutExpired("fixture", 10)], False, 2),
+            ([0, subprocess.TimeoutExpired("fixture", 30)], False, 2),
         ]:
             with self.subTest(outcomes=outcomes):
                 values = [
@@ -69,6 +69,36 @@ class RouteTests(unittest.TestCase):
                 with patch("routes.subprocess.run", side_effect=values) as run:
                     self.assertEqual(routes.check([self.row()]), expected)
                     self.assertEqual(run.call_count, count)
+                    self.assertEqual(run.call_args_list[0].kwargs["timeout"], 2)
+                    if count == 2:
+                        self.assertEqual(run.call_args_list[1].kwargs["timeout"], 30)
                     for call in run.call_args_list:
-                        self.assertLessEqual(call.kwargs["timeout"], 10)
                         self.assertEqual(call.kwargs["stderr"], subprocess.DEVNULL)
+
+    def test_ssh_setup_and_endpoint_latency_share_bounded_probe_budget(self):
+        def run(argv, **kwargs):
+            if argv[0] == "fixture-probe" and kwargs["timeout"] < 11:
+                raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
+            return SimpleNamespace(returncode=0)
+
+        with patch("routes.subprocess.run", side_effect=run):
+            self.assertTrue(routes.check([self.row()]))
+
+    def test_real_probe_exit_controls_health(self):
+        original = subprocess.run
+
+        def run(argv, **kwargs):
+            if argv[0] == "launchctl":
+                return SimpleNamespace(returncode=0)
+            return original(argv, **kwargs)
+
+        for code in (0, 1):
+            row = {
+                **self.row(),
+                "probeCommand": [sys.executable, "-c", f"raise SystemExit({code})"],
+            }
+            with (
+                self.subTest(code=code),
+                patch("routes.subprocess.run", side_effect=run),
+            ):
+                self.assertEqual(routes.check([row]), code == 0)

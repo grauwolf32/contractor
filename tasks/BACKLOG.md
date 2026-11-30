@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-67 open tasks: 10 in progress, 43 pending, 1 partial, 13 deferred. 1886 finished: 1865 completed, 21 archived.
+68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1886 finished: 1865 completed, 21 archived.
 
 ## In progress
 
@@ -21,6 +21,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
+| [V521-001](v521-001-route-health-probe-budget.yml) | execution-core | defect | P1 | Allow bounded SSH setup time in demo route health probes |
 
 ## Pending
 
@@ -165,7 +166,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 81 | 55 | 119 |
+| Run execution core (`execution-core`) | 4 | 55 | 82 | 55 | 120 |
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 68 | 57 | 113 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
