@@ -1,5 +1,32 @@
 # R21: comparison after finish, cursor and JSON feedback corrections
 
+Finalized 2026-11-30 before the user-requested fixed-demo restart: **37 collected
+and selected, three unsubmitted, all 40 expected outcomes retained**. Native
+state is finished/current and conclusion remains inconclusive. All executed
+Runs released. The last accepted Streamline Run was cancelled through the
+ordinary API for the requested deployment; it is retained as cancelled, with
+known partial costs. No replacement was made in this experiment.
+
+| Final measure | Streamline + summary | Passthrough + compaction |
+| --- | --- | --- |
+| End-to-end quality / 20 | 9 | 10 |
+| Execution | 12 succeeded, 6 failed, 1 cancelled, 1 unsubmitted | 15 succeeded, 3 failed, 2 unsubmitted |
+| Known tokens | 28,640,237 | 23,209,893 |
+| Known USD, lower bound | 2.0646869754 | 2.0642254338 |
+| Debug complete / 20 | 17 | 17 |
+| Useful context-reduction continuation observed | 6 | 9 |
+
+Total known formal cost is **USD 4.1289124092** and **51,850,130 tokens**;
+both full-arm totals are partial. Development USD 0.6664832792 stays separate.
+Cache remains unavailable; phase views are not additional usage. The native
+paired conclusion is inconclusive; a five-per-case descriptive bootstrap for
+Passthrough minus Streamline quality is +5 percentage points, interval
+[-20, +30] points. Infrastructure failures and incomplete execution prevent a
+claim of a quality improvement. Exact frozen outcomes are in
+[final evidence](../../tasks/evidence/v521-002-final-20261130.json).
+
+The following observations describe earlier snapshots and the original launch.
+
 Follow-up during V522-001: the immutable route gate stopped admission at37/40;
 35outcomes were collected and two accepted members still draining in the
 [retained snapshot](../../tasks/evidence/v521-002-deadlock-followup-20261130.json).

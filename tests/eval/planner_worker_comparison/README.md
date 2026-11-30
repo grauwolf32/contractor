@@ -1,3 +1,8 @@
+Current execution successor: protocol v9 after the V522 PostgreSQL lock-order fix.
+Workflow/Template @6, model policies, fixtures, scorer logic and budgets are unchanged.
+Executed v8 protocol/lock are retained under history. Fresh native identities and
+a separate debug development pair precede the new 40-member series. No origin push.
+
 Current authoring candidate: protocol v8, Workflow/Template @6. These unpublished
 instructions remove persisted cursor guidance and add explicit public inventory
 reconciliation and whole-document replacement. V520 adds early JSON syntax and
