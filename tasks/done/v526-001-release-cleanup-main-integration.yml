@@ -5,7 +5,8 @@ milestone: release-gate-test-dedup-2026-10
 epic: quality
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 0c6f428d877cbeb4e5d565a31b18de02f03a4b3b
 depends_on: [V526-002, V526-003, V526-004, V526-005]
 languages: [python, typescript, yaml, markdown]
 goal: "Local main contains the four verified release-review fixes and preserves independent changes."
@@ -45,3 +46,20 @@ tests:
     covers: [A2, A3]
   - command: "cd runtime && uv run pytest -W error tests/test_grpc_tls.py"
     covers: [A3]
+resolution:
+  evidence: tasks/evidence/v526-001-release-cleanup-main-integration-20261201.json
+  checks: >-
+    make lint and make ui-verify passed on the reconciled source. The full script
+    suite ran through make lint: 238 tests, 4 skipped. UI: 236 files, 2689 passed,
+    1 expected failure. The complete gRPC/TLS module passed all 10 tests.
+  preservation: >-
+    Original cleanup commits and the previous main tip are ancestors of the
+    no-fast-forward integration merge. All eight imported code, test, release
+    documentation and historical evidence files retain exact source bytes.
+    The independent Audit receipt task V518-001 remains intact; imported tasks
+    retain their implementation hashes and historical IDs under V526-002/003/004/005.
+  delivery: >-
+    The verified source is merged into local main. Only acceptance metadata is
+    added afterward. No remote push, deployment, live model call, fresh complete
+    release gate or database suite is claimed by this integration; the original
+    review report records its earlier Go, PostgreSQL and full Runtime checks.
