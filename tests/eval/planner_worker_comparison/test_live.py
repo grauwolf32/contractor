@@ -235,7 +235,12 @@ class LiveTests(unittest.TestCase):
                 },
             )
 
-            def dataset(_project, body, **_kwargs):
+            protocol_id = json.loads((ROOT / "protocol.json").read_text())["id"]
+
+            def dataset(_project, body, **kwargs):
+                self.assertEqual(body["datasetId"], protocol_id)
+                self.assertEqual(body["source"]["revision"], protocol_id)
+                self.assertEqual(kwargs["key"], protocol_id + "-dataset")
                 self.assertEqual(len(body["cases"]), 4)
                 for case in body["cases"]:
                     self.assertEqual(case["requires"], ["output.artifact@1"])
@@ -270,6 +275,10 @@ class LiveTests(unittest.TestCase):
                         "http://127.0.0.1:8080", token, folder, folder, folder, folder
                     )
                 self.assertEqual(native.put_exact_project_artifact.call_count, 4)
+                self.assertEqual(
+                    native.create_evaluation_project.call_args.kwargs["idempotency_key"],
+                    protocol_id + "-project",
+                )
 
     def test_cli_prepares_real_domain_validator_before_dispatch_and_closes_it(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -220,7 +220,7 @@ The execution consumer and actual native registration/freeze belong to
 V507-002 after the prerequisite campaign. Preparation does not start a watcher,
 automation, publish a campaign or consume model tokens.
 
-The unpublished consumer uses protocol/scorer v7, study configurations@5 and Worker
+The current consumer uses protocol/scorer v8, study configurations@6 and Worker
 policy@2. `freeze_native.py --folder <new-private-directory> --token-file
 <demo-token-file> --trace-directory <existing-receiver-epoch> --release-file
 <demo/current/manifest.json> --routes-file <demo/run/network-routes.json>` performs
@@ -428,3 +428,13 @@ SSH route/probe configuration. Its exact semantic pin is retained in the manifes
 The consumer checks bounded route readiness before each admission batch. Failure
 sets route_unavailable, stops new submissions and still collects/releases admitted
 work; all not-submitted members remain visible. It never restarts the stand itself.
+
+## New execution after V520 (user2026-11-30)
+
+V521-002 uses fresh protocol-derived Project, dataset and registration keys,
+retaining them for retries. The two development Runs precede40formal members
+with debug and concurrency12. Role budgets, case bytes and scoring rules stay
+exactly as in R20; production feedback/instructions change in both arms. The
+operator-only route probe has a30s joined budget; individual requests stay
+bounded. Server/Runtime source remains the deployed ab9adb3459e8 revision.
+Do not change or reuse R20 results or keys; no origin push.

@@ -134,7 +134,7 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
     public_source = {
         "system": "security-playground",
         "id": protocol["id"],
-        "revision": "7",
+        "revision": protocol["id"],
         "sourceSha256": digest(encoded(lock["cases"])),
     }
     fixtures = cases()
@@ -142,7 +142,7 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
         project = managed.create_evaluation_project(
             name="Planner Worker comparison 20261130",
             description="Forty frozen ordinary Workflow members; debug; unchanged models; native early metadata feedback",
-            idempotency_key="v519-output24k-project-v7",
+            idempotency_key=protocol["id"] + "-project",
         )
         pid = project["projectId"]
         native_cases = {}
@@ -188,13 +188,13 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "planner-worker-comparison-v7",
+                "datasetId": protocol["id"],
                 "name": "Planner Worker four fixed cases",
                 "source": public_source,
                 "privateChecks": [],
                 "cases": list(native_cases.values()),
             },
-            key="v519-output24k-dataset-v7",
+            key=protocol["id"] + "-dataset",
         )
         live.save(folder / "dataset.json", dataset)
         frozen = freeze_plan(
@@ -287,7 +287,7 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
             client,
             "/v1/projects/" + pid + "/eval-experiments",
             create,
-            key="v519-output24k-registration-v7",
+            key=protocol["id"] + "-registration",
         )
         live.save(folder / "registration.json", receipt)
     current = client.request("GET", "/v1/eval-experiments/" + receipt["experimentId"])
