@@ -72,3 +72,6 @@ including subtests, no skips), the full offline Go eval package on PostgreSQL
 The Runtime skips are Linux/Podman/live-provider opt-ins and are not claimed
 as passed coverage. The owned disposable PostgreSQL database was dropped after
 all pools stopped. No demo business data was changed.
+
+All three implementation commits and completed tasks were merged into local main
+at 7b7d426d730d6b37d10237cfa6fd356afd2bdf10. No origin push. A later metadata-only commit records this observed landing.

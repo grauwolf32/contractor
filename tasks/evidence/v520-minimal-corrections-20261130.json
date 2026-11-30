@@ -64,6 +64,18 @@
       ],
       "exitCode": 0,
       "logSHA256": "sha256:ec962290a8a868ede1228db7f4484e890204367dbe7ee9bbdf49e72a3afa8fe8"
+    },
+    {
+      "command": [
+        "uv",
+        "run",
+        "--project",
+        "runtime",
+        "python",
+        "scripts/check_tasks.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:8c0df400c404e71d6e80835ec50d70d65059562f9b6d08be932db8390b0c660a"
     }
   ],
   "coverage": {
@@ -112,5 +124,9 @@
     "configuredModelsAndBudgetsPreserved": true,
     "liveQualityGain": "unproven; development/debug proof before a later formal series"
   },
-  "localMainIntegration": "pending final local integration"
+  "localMainIntegration": {
+    "status": "merged locally",
+    "commit": "7b7d426d730d6b37d10237cfa6fd356afd2bdf10",
+    "originPush": false
+  }
 }
