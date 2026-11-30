@@ -1,0 +1,699 @@
+{
+  "tree": "9f74668343b19bc653d1131fabebeaf4ef72354f",
+  "main_code_base": "f4883a7f0c08d00c6ba969907dee1842e11e5599",
+  "source": "53c930c723c28d31feab1d59d9e567041841a024",
+  "resolution_paths": [
+    "internal/projectsitemap/reducer.go",
+    "internal/projectsitemap/mutation_index_test.go",
+    "internal/projectsitemap/service_scale_postgres_test.go",
+    "docs/spec/artifacts/project-sitemap.md",
+    "tasks/v517-006-server-runtime-main-integration.yml"
+  ],
+  "main_before": "dd372df6d014ac202d97de8d70c61a753bb62433",
+  "independent_main_paths_verified": 247,
+  "independent_main_paths": [
+    "api/openapi/contractor-public-v1.yaml",
+    "deploy/hybrid/README.md",
+    "deploy/hybrid/routes.py",
+    "deploy/hybrid/tests/test_route_services.py",
+    "docs/design/ui/editor-studio.md",
+    "docs/proposals/0051-dynamic-workflow-publication.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/README.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/actual-tool-schema-proof.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/catalog-qa.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/checksums.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/delivery-final.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/deployment.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/development-proof.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/history-after.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/history-before.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/history-verification.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/html-preservation.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/html-qa.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/dispatch-final.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/manual-judgments.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/native-current.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/native-pairs.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/review-packet-index.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews-frozen.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/02cc8852ff94ec3da0b515d5206bc78ca42930ce5988868b908d9b1e37c6c72f.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/03fa7a4c1c4820c050cf94390272aa4dc8c50ffdfee989e76e97fe549ae025e5.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/054a70ecd6d5895df415bd2e73bea5dc65668eeebf1eee348da82f4314fe43d2.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/0ce8b4cdb7ba54f1ec239a1f484318c914dffd26da8921dc33991cb2deb3915c.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/0d362c2a058df68ac77b03efdfbaa7493fde83a5851a6fe95eb5e071811e83a7.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/1686de47b73f178cc17eaba9eca0ab4711a2fb92c0ad4b62a7d0125776005718.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/22a9d1d4ae5bcc4d59f7fad9120b5238c93a4c5ee4d5cbf4d8aad60068bba613.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/2be72863049f371afa5a9e6941863b0a88e31403f69e1c9e2c53a470791e4b30.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/39145675549a39438ec67dca15f9ecdb2ccc75fa709663432bbf957a842293d6.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/42b430937e82361811698334974e898a004ed385ee87c7ad62a2e4fe2855420b.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/567b92bfbf890dd7250b738f914183ceda5f823333636c92424a11902e416969.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/6c25a23ef907fbdb6e4ea6309c394ceb10e29857f4ad4b5a00b4cb26efc6d9dc.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/6c40555a3a2f43fdc50616aaa95c742470c6722d4f86765413121aef594b44e1.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/6d1bea6d4da91f0f36430937d01158ec51ab1561990d05c5fdb3e388d0e4190a.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/89b7f12f38ec923302131f8475ef1689acf28383cf5305d1722ea8fbedd07f19.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/8b356fcadcfb891809cf312a826b55e93d0ad1f60fc78d7e23e55d452ed01530.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/90f08d9653ce5fb6b067554430dbc0fd815204d56762e504ff9c5400758fbcc1.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/ad6cf31645e75fb5276efccf396f9c6b391d934c58394ce1dc8af43e2e314539.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/c0706b532cd607c195b1db63cde4980e1d04f7ba55c447b83e7d34910eacd193.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/c74088d9676c2b3f49e3cc963b15ceee309d9c63d674a72bed201cff7c6c9a99.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/d574c892e259d3826b990f45583d36124322024ece3976cd8b266d74aebd8f5b.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/d9e24747e2d5976d87a887b0e511be88914d178f753c9d02196e5bd4baed6479.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/dde84f59a6255f84e0f853a9bbda2ac919102c4832178ed522e8f2330153a59c.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/i1/reviews/f4134738830d456276822f51dea49401f35b02142f15e7f0f9374be19cb80d7f.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/dispatch-final.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/manual-judgments.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/native-current.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/native-pairs.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/review-packet-index.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews-frozen.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/0ce6a48212d9e1398ac4d0d72f4cf2e13e1bc84e2e9c26a0bae8f97a50d9d3e0.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/1d935875fe64d552fdc4bb8aa261703c6a7a77007dd470c7ac349660eed9218e.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/1ff7bc3266ac92b9cbbaad26e991b52e6de676dee8a36801b058baba324ba9bc.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/2c80a25b91080504b1adfa56941a0ce6c4e64cc84bd94db0af524dc2b269689d.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/37289009c4393e1d6d1902b20145e9baf2e51b7dddaec1b463ed4c986b845193.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/3b7ded3edef5a04fa379cdc188c6dfd6bde128e790d317c5959e71abf0b696ad.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/3ecb0343a5dc69e7fb3a6f1c16a7d1c6e7410ef1d86303c2d813a86d5fc69a03.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/40a350a5aab545d541cb09dd0e2cdfa43cef48458d8329f5058374972bd65f11.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/58fe5f9a3040f44ed7c210835fa82b28183b26a922e959ea43a30aaac63e4249.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/5ee2dff26b1875fb652b9d15cbcaa4d836f1dc9c213cc343f35b162db9b623da.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/66adb8acdee18d647cadbed1ce2ed497ba78cda5079946d419decd5217b311ac.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/788a013e78ad66eac21c3a63458cc85eb815b33ea61c4c66497df1740142ade8.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/7b02de38e6c5692ea142f5d1da50292192c254a6a23c71c346f0f561404a2d05.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/81c222e94bfcd6e60075160f3431779305f1a6b931bf2766500297134769635e.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/8cfe5aa3b908c515c02d86538ed254067bcf45af09723bc3c3a510c00175b4fb.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/a00500ee5ac30efac06006b8e8719ed5ff590e6b0dddfbc37b503c72cd1e158b.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/a322bb2563539f487938cef5b1dbbe339caea8dbec16d0c09406febeef68c933.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/ad4cc324bdc676e93495815b86244e17a105ec80eae6f982f4b2494826512bbb.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/bc20d5ff25e9637b345457f688998f1cd0af2959879e9b242e888f73e4d23728.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/ca6aa6df8fbb4405c7395bb6b2aa89e30f4a366320e2126006ad8d86fc3a7617.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/d2532a912684d7d2bbb18387b38cf279620036cb29ae67f350d943c8bf66c184.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/f1011398e7fdc9429550e21a17fa131d94da9c337954948be821c2efda637ea3.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/f2ed505c74545b57feed2a58722b25f8e3bf2acd662f9847f36f240b5cbc2a00.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/m1/reviews/f4cd299a509ad8e4fd162fe189be337ac913fa075ba4ba2ad6435925bd9b5f12.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/observations.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/operational-readiness.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/pins.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/pre-dispatch.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/release-attestation.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/release-ready.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-02cc8852ff94.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-03fa7a4c1c48.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-054a70ecd6d5.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-0ce8b4cdb7ba.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-0d362c2a058d.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-1686de47b73f.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-22a9d1d4ae5b.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-2be72863049f.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-39145675549a.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-42b430937e82.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-567b92bfbf89.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-6c25a23ef907.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-6c40555a3a2f.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-89b7f12f38ec.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-8b356fcadcfb.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-90f08d9653ce.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-ad6cf31645e7.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-c0706b532cd6.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-c74088d9676c.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-d574c892e259.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-d9e24747e2d5.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-dde84f59a625.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/i1-f4134738830d.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-0ce6a48212d9.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-1d935875fe64.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-1ff7bc3266ac.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-2c80a25b9108.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-37289009c439.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-3b7ded3edef5.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-3ecb0343a5dc.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-40a350a5aab5.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-58fe5f9a3040.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-5ee2dff26b18.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-66adb8acdee1.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-788a013e78ad.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-7b02de38e6c5.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-81c222e94bfc.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-8cfe5aa3b908.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-a00500ee5ac3.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-a322bb256353.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-ad4cc324bdc6.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-bc20d5ff25e9.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-ca6aa6df8fbb.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-d2532a912684.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-f1011398e7fd.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-f2ed505c7454.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/reports/m1-f4cd299a509a.md",
+    "docs/research/evidence/graph-annotation-consumption-r2/summary.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/tool-failures.json",
+    "docs/research/evidence/graph-annotation-consumption-r2/tool-observations.json",
+    "docs/research/graph-annotation-consumption-evaluation.md",
+    "docs/research/graph-annotation-consumption-r2-evaluation.md",
+    "docs/research/planner-worker-comparison-20261130/README.md",
+    "docs/research/planner-worker-comparison-20261130/members.json",
+    "docs/research/planner-worker-comparison-20261130/native-current.json",
+    "docs/research/planner-worker-comparison-20261130/native-pairs.json",
+    "docs/research/planner-worker-comparison-20261130/observations.json",
+    "docs/research/planner-worker-comparison-20261130/summary.json",
+    "docs/research/planner-worker-minimal-fixes-20261130.md",
+    "docs/spec/artifacts/artifact-store.md",
+    "docs/spec/configuration/agent-templates.md",
+    "docs/spec/configuration/catalog.md",
+    "docs/spec/glossary.md",
+    "docs/spec/tools/workspace.md",
+    "docs/spec/ui/ui.md",
+    "internal/config/manager.go",
+    "internal/config/publication_path_test.go",
+    "internal/config/workflow_publication.go",
+    "internal/config/workflow_publication_test.go",
+    "internal/httpapi/public/workflow_validation_messages_test.go",
+    "internal/projectsitemap/reducer_index_test.go",
+    "internal/publicclient/generated/public.gen.go",
+    "make/dev.mk",
+    "make/release.mk",
+    "runtime/src/contractor_runtime/toolsets/filesystem/tools.py",
+    "runtime/src/contractor_runtime/toolsets/run_artifacts/tools.py",
+    "runtime/tests/test_document_response_recovery.py",
+    "runtime/tests/test_filesystem_toolset.py",
+    "runtime/tests/test_run_artifacts_toolset.py",
+    "tasks/done/v507-002-planner-worker-demo-evaluation.yml",
+    "tasks/done/v507-007-equal-context-stress-preparation.yml",
+    "tasks/done/v507-011-feedback-stress-demo-followup.yml",
+    "tasks/done/v511-003-repeat-graph-annotation-evals.yml",
+    "tasks/done/v513-001-workflow-publication-api.yml",
+    "tasks/done/v513-002-studio-workflow-publication.yml",
+    "tasks/done/v513-003-workflow-publication-release.yml",
+    "tasks/done/v513-004-preserve-workflow-yaml-presence.yml",
+    "tasks/done/v513-005-select-exact-browser-workflow.yml",
+    "tasks/done/v513-006-file-publication-feedback-fixture.yml",
+    "tasks/done/v513-007-compose-local-process-shards.yml",
+    "tasks/done/v513-008-reject-publication-path-collisions.yml",
+    "tasks/done/v513-009-workflow-publication-validation-messages.yml",
+    "tasks/done/v513-010-workflow-publication-main-integration.yml",
+    "tasks/done/v514-001-stream-workspace-grep.yml",
+    "tasks/done/v514-002-index-sitemap-reduction.yml",
+    "tasks/done/v514-003-grep-sitemap-main-integration.yml",
+    "tasks/done/v516-001-artifact-read-guidance.yml",
+    "tasks/done/v516-002-document-recovery-config.yml",
+    "tasks/done/v516-003-external-comparison-pins.yml",
+    "tasks/done/v516-004-demo-route-supervision.yml",
+    "tasks/evidence/v507-002-consumer-verification-20261129.json",
+    "tasks/evidence/v507-002-formal-results-20261130.json",
+    "tasks/evidence/v507-002-html-r15-20261129.json",
+    "tasks/evidence/v507-002-native-freeze-20261130.json",
+    "tasks/evidence/v507-002-pre-dispatch-v5-20261130.json",
+    "tasks/evidence/v507-002-pre-formal-runtime-20261129.json",
+    "tasks/evidence/v507-002-report-delivery-20261130.json",
+    "tasks/evidence/v507-002-shared-queue-fence-20261129.json",
+    "tasks/evidence/v507-007-equal-context-stress-20261129.json",
+    "tasks/evidence/v507-011-feedback-stress-demo-20261129.json",
+    "tasks/evidence/v511-003-r2-delivery-20261130.json",
+    "tasks/evidence/v513-003-publication-release-20261130.json",
+    "tasks/evidence/v513-010-main-integration-20261130.json",
+    "tasks/evidence/v514-003-main-integration-20261130.json",
+    "tasks/evidence/v516-delivery-20261130.json",
+    "tasks/evidence/v516-minimal-fixes-20261130.json",
+    "tasks/v507-002-planner-worker-demo-evaluation.yml",
+    "tasks/v515-001-mechanical-flow-id-eval.yml",
+    "tasks/v518-001-fold-audit-request-receipts.yml",
+    "tests/e2e/file_publication_process_test.go",
+    "tests/e2e/project_workflows_test.go",
+    "tests/e2e/workflow_publication_process_test.go",
+    "tests/eval/graph_annotation_consumption/study_live.py",
+    "tests/eval/graph_annotation_consumption/test_rerun.py",
+    "tests/eval/graph_annotation_consumption/test_study.py",
+    "tests/eval/planner_worker_comparison/README.md",
+    "tests/eval/planner_worker_comparison/catalog/agent-templates/planner-worker-eval-passthrough-compaction-v4.yaml",
+    "tests/eval/planner_worker_comparison/catalog/agent-templates/planner-worker-eval-streamline-summary-v4.yaml",
+    "tests/eval/planner_worker_comparison/catalog/instructions/planner-worker-eval-planner-v3.md",
+    "tests/eval/planner_worker_comparison/catalog/instructions/planner-worker-eval-worker-v4.md",
+    "tests/eval/planner_worker_comparison/catalog/workflows/planner-worker-eval-passthrough-compaction-v4.yaml",
+    "tests/eval/planner_worker_comparison/catalog/workflows/planner-worker-eval-streamline-summary-v4.yaml",
+    "tests/eval/planner_worker_comparison/catalog_test.go",
+    "tests/eval/planner_worker_comparison/debug-profile.json",
+    "tests/eval/planner_worker_comparison/freeze_native.py",
+    "tests/eval/planner_worker_comparison/history/preparation.lock-v3.json",
+    "tests/eval/planner_worker_comparison/history/preparation.lock-v4.json",
+    "tests/eval/planner_worker_comparison/history/preparation.lock-v5-rejected-native-capability.json",
+    "tests/eval/planner_worker_comparison/history/preparation.lock-v5.json",
+    "tests/eval/planner_worker_comparison/history/protocol-v3.json",
+    "tests/eval/planner_worker_comparison/history/protocol-v4.json",
+    "tests/eval/planner_worker_comparison/history/protocol-v5.json",
+    "tests/eval/planner_worker_comparison/live.py",
+    "tests/eval/planner_worker_comparison/observations.py",
+    "tests/eval/planner_worker_comparison/preparation.lock.json",
+    "tests/eval/planner_worker_comparison/prepare.py",
+    "tests/eval/planner_worker_comparison/protocol.json",
+    "tests/eval/planner_worker_comparison/readiness.py",
+    "tests/eval/planner_worker_comparison/test_live.py",
+    "tests/eval/planner_worker_comparison/test_observations.py",
+    "tests/eval/planner_worker_comparison/test_preparation.py",
+    "ui/e2e/evals-stack.spec.ts",
+    "ui/e2e/stack.spec.ts",
+    "ui/e2e/studio.spec.ts",
+    "ui/package.json",
+    "ui/src/api/generated/public-schemas.json",
+    "ui/src/api/generated/public.ts",
+    "ui/src/api/generated/response-schemas.ts",
+    "ui/src/api/workflows.ts",
+    "ui/src/routes/studio/index.test.tsx",
+    "ui/src/routes/studio/index.tsx",
+    "ui/src/routes/studio/publication.test.tsx",
+    "ui/src/routes/studio/publication.tsx"
+  ],
+  "refreshed_tree": "a6ad2e79a79c28d9cad61b4de42903f7bca0f760",
+  "merge_commit": "ee02ee87eeffdb365baf89fb17383b50b59368a0",
+  "parents": [
+    "dd372df6d014ac202d97de8d70c61a753bb62433",
+    "53c930c723c28d31feab1d59d9e567041841a024"
+  ],
+  "database_dropped": true,
+  "installed_merge": true,
+  "date": "2026-11-30",
+  "task_id_mapping": {
+    "original_review": "V514-001 through V514-005",
+    "current_review": "V517-001 through V517-005",
+    "main_history": "V514-001 through V514-003 grep/sitemap tasks preserved"
+  },
+  "runtime": {
+    "passed": 7105,
+    "skipped": 140,
+    "compaction_cases_passed": 627
+  },
+  "checks": {
+    "go_race_postgres": "passed complete targeted packages",
+    "sitemap_postgres": "passed full ordinary package, including both branches maximum-size regressions",
+    "lint": "passed",
+    "wire": "447 fixtures; 499 Go and 316 Python shared tests; one optional heavy-I/O skip",
+    "native_lifecycle": "passed",
+    "process": "both routing/escalation and Runtime allocation slots passed in one package run (363.304s)"
+  },
+  "benchmarks": {
+    "before": {
+      "BenchmarkSitemapDocumentMutation/10000/annotate-18": [
+        {
+          "ns": 134423181,
+          "allocated_bytes": 118280453
+        },
+        {
+          "ns": 134072486,
+          "allocated_bytes": 118278984
+        },
+        {
+          "ns": 130835236,
+          "allocated_bytes": 118274826
+        },
+        {
+          "ns": 133900569,
+          "allocated_bytes": 118278114
+        },
+        {
+          "ns": 132529528,
+          "allocated_bytes": 118281090
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/10000/observe-18": [
+        {
+          "ns": 133187320,
+          "allocated_bytes": 119749325
+        },
+        {
+          "ns": 134995292,
+          "allocated_bytes": 119750736
+        },
+        {
+          "ns": 135137958,
+          "allocated_bytes": 119755653
+        },
+        {
+          "ns": 136974139,
+          "allocated_bytes": 114137773
+        },
+        {
+          "ns": 137932764,
+          "allocated_bytes": 119752205
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/10000/regroup-conflict-18": [
+        {
+          "ns": 168838333,
+          "allocated_bytes": 154041546
+        },
+        {
+          "ns": 173606306,
+          "allocated_bytes": 154034314
+        },
+        {
+          "ns": 175029958,
+          "allocated_bytes": 154040976
+        },
+        {
+          "ns": 173414472,
+          "allocated_bytes": 154041896
+        },
+        {
+          "ns": 174615861,
+          "allocated_bytes": 154043528
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/annotate-18": [
+        {
+          "ns": 453568278,
+          "allocated_bytes": 418801466
+        },
+        {
+          "ns": 456613736,
+          "allocated_bytes": 418803304
+        },
+        {
+          "ns": 467855597,
+          "allocated_bytes": 418804480
+        },
+        {
+          "ns": 457927694,
+          "allocated_bytes": 418793656
+        },
+        {
+          "ns": 463353250,
+          "allocated_bytes": 418795981
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/observe-18": [
+        {
+          "ns": 473588236,
+          "allocated_bytes": 422891552
+        },
+        {
+          "ns": 460995333,
+          "allocated_bytes": 422889504
+        },
+        {
+          "ns": 463174833,
+          "allocated_bytes": 422892461
+        },
+        {
+          "ns": 469167542,
+          "allocated_bytes": 422894453
+        },
+        {
+          "ns": 467573208,
+          "allocated_bytes": 422890770
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/regroup-conflict-18": [
+        {
+          "ns": 350252972,
+          "allocated_bytes": 254697709
+        },
+        {
+          "ns": 350365403,
+          "allocated_bytes": 254696821
+        },
+        {
+          "ns": 344099333,
+          "allocated_bytes": 254715680
+        },
+        {
+          "ns": 348481319,
+          "allocated_bytes": 254696674
+        },
+        {
+          "ns": 342403333,
+          "allocated_bytes": 254698250
+        }
+      ],
+      "BenchmarkSitemapRegroup/1000-18": [
+        {
+          "ns": 2401639,
+          "allocated_bytes": 2772173
+        },
+        {
+          "ns": 2174500,
+          "allocated_bytes": 2772032
+        },
+        {
+          "ns": 2213069,
+          "allocated_bytes": 2772114
+        },
+        {
+          "ns": 2243528,
+          "allocated_bytes": 2772101
+        },
+        {
+          "ns": 2190055,
+          "allocated_bytes": 2772077
+        }
+      ],
+      "BenchmarkSitemapRegroup/5000-18": [
+        {
+          "ns": 11364319,
+          "allocated_bytes": 15252632
+        },
+        {
+          "ns": 11778986,
+          "allocated_bytes": 15253389
+        },
+        {
+          "ns": 11544819,
+          "allocated_bytes": 15255818
+        },
+        {
+          "ns": 11489167,
+          "allocated_bytes": 15255880
+        },
+        {
+          "ns": 11813319,
+          "allocated_bytes": 15256298
+        }
+      ],
+      "BenchmarkSitemapRegroup/10000-18": [
+        {
+          "ns": 23450417,
+          "allocated_bytes": 29759874
+        },
+        {
+          "ns": 23319403,
+          "allocated_bytes": 29759048
+        },
+        {
+          "ns": 24110014,
+          "allocated_bytes": 29759018
+        },
+        {
+          "ns": 23923722,
+          "allocated_bytes": 29759109
+        },
+        {
+          "ns": 24217222,
+          "allocated_bytes": 29759256
+        }
+      ]
+    },
+    "after": {
+      "BenchmarkSitemapDocumentMutation/10000/annotate-18": [
+        {
+          "ns": 98344056,
+          "allocated_bytes": 86774402
+        },
+        {
+          "ns": 100507694,
+          "allocated_bytes": 81176320
+        },
+        {
+          "ns": 98839292,
+          "allocated_bytes": 86769333
+        },
+        {
+          "ns": 97935083,
+          "allocated_bytes": 86772237
+        },
+        {
+          "ns": 100465431,
+          "allocated_bytes": 86769146
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/10000/observe-18": [
+        {
+          "ns": 99834972,
+          "allocated_bytes": 88243602
+        },
+        {
+          "ns": 102897639,
+          "allocated_bytes": 88243890
+        },
+        {
+          "ns": 107400028,
+          "allocated_bytes": 88245552
+        },
+        {
+          "ns": 107150514,
+          "allocated_bytes": 82630288
+        },
+        {
+          "ns": 99425333,
+          "allocated_bytes": 88229205
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/10000/regroup-conflict-18": [
+        {
+          "ns": 137757472,
+          "allocated_bytes": 119969018
+        },
+        {
+          "ns": 130377986,
+          "allocated_bytes": 119971626
+        },
+        {
+          "ns": 136569083,
+          "allocated_bytes": 119968752
+        },
+        {
+          "ns": 141602153,
+          "allocated_bytes": 119970114
+        },
+        {
+          "ns": 139058792,
+          "allocated_bytes": 114371514
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/annotate-18": [
+        {
+          "ns": 339764903,
+          "allocated_bytes": 303137970
+        },
+        {
+          "ns": 334221042,
+          "allocated_bytes": 303125674
+        },
+        {
+          "ns": 331462653,
+          "allocated_bytes": 303132562
+        },
+        {
+          "ns": 319206180,
+          "allocated_bytes": 303132672
+        },
+        {
+          "ns": 331899930,
+          "allocated_bytes": 303132853
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/observe-18": [
+        {
+          "ns": 341225653,
+          "allocated_bytes": 307222037
+        },
+        {
+          "ns": 348488639,
+          "allocated_bytes": 307200786
+        },
+        {
+          "ns": 339404639,
+          "allocated_bytes": 307203549
+        },
+        {
+          "ns": 325958347,
+          "allocated_bytes": 284836365
+        },
+        {
+          "ns": 329175708,
+          "allocated_bytes": 307210584
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/regroup-conflict-18": [
+        {
+          "ns": 221337569,
+          "allocated_bytes": 151832498
+        },
+        {
+          "ns": 225741180,
+          "allocated_bytes": 151830616
+        },
+        {
+          "ns": 229724486,
+          "allocated_bytes": 151828736
+        },
+        {
+          "ns": 229025514,
+          "allocated_bytes": 151828986
+        },
+        {
+          "ns": 227360611,
+          "allocated_bytes": 151827920
+        }
+      ],
+      "BenchmarkSitemapRegroup/1000-18": [
+        {
+          "ns": 2093222,
+          "allocated_bytes": 2771808
+        },
+        {
+          "ns": 1985611,
+          "allocated_bytes": 2771858
+        },
+        {
+          "ns": 2042570,
+          "allocated_bytes": 2772090
+        },
+        {
+          "ns": 2114958,
+          "allocated_bytes": 2773717
+        },
+        {
+          "ns": 2064083,
+          "allocated_bytes": 2771917
+        }
+      ],
+      "BenchmarkSitemapRegroup/5000-18": [
+        {
+          "ns": 10771792,
+          "allocated_bytes": 15256434
+        },
+        {
+          "ns": 11430069,
+          "allocated_bytes": 15252781
+        },
+        {
+          "ns": 10871014,
+          "allocated_bytes": 15255752
+        },
+        {
+          "ns": 11120306,
+          "allocated_bytes": 15255888
+        },
+        {
+          "ns": 10884570,
+          "allocated_bytes": 15256048
+        }
+      ],
+      "BenchmarkSitemapRegroup/10000-18": [
+        {
+          "ns": 21882597,
+          "allocated_bytes": 29759453
+        },
+        {
+          "ns": 21222667,
+          "allocated_bytes": 29761373
+        },
+        {
+          "ns": 21073736,
+          "allocated_bytes": 29759304
+        },
+        {
+          "ns": 20625042,
+          "allocated_bytes": 29760229
+        },
+        {
+          "ns": 21476417,
+          "allocated_bytes": 29758973
+        }
+      ]
+    }
+  },
+  "initial_attempts": {
+    "ui_dependencies": "pnpm rejected cross-checkout node_modules symlink; replaced with an owned frozen offline install before successful lint",
+    "test_temp_directory": "shared basetemp collided between concurrent full/shared pytest; interrupted affected full run, assigned distinct directories, both clean reruns passed"
+  },
+  "verification_reuse": "main advanced by Task V518-001 and generated backlog only during checks. Refreshed no-ff merge onto dd372df6d and proved the complete non-task tree exactly equals the tested tree 9f74668343b19bc653d1131fabebeaf4ef72354f. Rechecked task/spec metadata after refresh.",
+  "production_resolution": "One main placementIndex, bounded member search, imported validated reduction and cached canonical keys; both branches regression suites retained.",
+  "delivery": "Installed into clean local main with guarded fast-forward to the verified two-parent merge. No push or deployment."
+}

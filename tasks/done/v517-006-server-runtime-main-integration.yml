@@ -5,7 +5,7 @@ milestone: server-runtime-review-2026-10
 epic: execution-core
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V517-001, V517-002, V517-003, V517-004, V517-005]
 languages: [go, python, markdown, yaml]
 goal: >-
@@ -78,3 +78,23 @@ tests:
     covers: [A2, A3]
   - command: Verify merge parents, independent-path Git blobs, source ancestry, clean installation and explicit owned database cleanup
     covers: [A1, A4]
+
+implementation_commit: ee02ee87eeffdb365baf89fb17383b50b59368a0
+verification:
+  date: '2026-11-30'
+  evidence: tasks/evidence/v517-006-main-integration.json
+  result: >-
+    Local main contains the exact two-parent --no-ff merge. All targeted
+    Go integration/race suites and ordinary sitemap/PostgreSQL tests pass;
+    full Runtime passes 7105 tests with 140 declared skips and 627 selected
+    compaction cases. Shared wire passes 447 fixtures, native lifecycle and
+    both real Server/Runtime process scenarios pass, and make lint passes.
+    Source-only Runtime/control code stays exact; main-only paths and its new
+    V518-001 plan are preserved. Review task IDs are unique under V517.
+    Reconciliation keeps one placement index and both branches' regressions.
+    Five baseline/combined benchmark samples retain annotation improvement
+    (50000 members: median 457.93 to 331.90 ms; 399.40 to 289.09 MiB allocated).
+    Main advanced only in tasks during checks; the refreshed merge's complete
+    non-task tree is proven identical to the tested tree. Main installation
+    checks passed and the owned database was dropped and its cluster stopped.
+    Optional heavy-I/O skips are not passing coverage. No push or deployment.
