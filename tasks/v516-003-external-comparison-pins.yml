@@ -5,15 +5,15 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: defect
 priority: P1
-status: pending
-depends_on:
-- V516-002
+status: in_progress
+depends_on: []
 languages:
 - python
 - yaml
 - markdown
 goal: Freeze supported native pin dimensions and verify the shared external scorer.
 context:
+  dependency_review: These fixes have independent deployment and external-consumer owners; prior config/pin tasks are not code prerequisites. Verify the combined unpublished closure before any live dispatch.
   authority: 'User2026-11-30 requests task shaping and minimal implementation of R17 proposals. User clarifies read_artifact:
     omit namespace only for genuinely single-readable-namespace tools; retain explicit namespace and improve prompts for multiple
     namespaces. Preserve configured models, historical eval identities and no origin push.'

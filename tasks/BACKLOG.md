@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 12 in progress, 47 pending, 1 partial, 13 deferred. 1861 finished: 1841 completed, 20 archived.
+73 open tasks: 14 in progress, 45 pending, 1 partial, 13 deferred. 1861 finished: 1841 completed, 20 archived.
 
 ## In progress
 
@@ -23,6 +23,8 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V516-001](v516-001-artifact-read-guidance.yml) | projects-artifacts | defect | P1 | Make multi-namespace artifact reads and correction guidance unambiguous |
 | [V516-002](v516-002-document-recovery-config.yml) | evals | feature | P1 | Enable bounded document recovery and concise continuation in new study configurations |
+| [V516-003](v516-003-external-comparison-pins.yml) | evals | defect | P1 | Freeze supported native pin dimensions and verify the shared external scorer |
+| [V516-004](v516-004-demo-route-supervision.yml) | execution-core | feature | P1 | Supervise existing demo return routes and gate new eval admissions on readiness |
 
 ## Pending
 
@@ -32,7 +34,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
-| [V516-004](v516-004-demo-route-supervision.yml) | feature | P1 | V516-003 | Supervise existing demo return routes and gate new eval admissions on readiness |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -92,7 +93,6 @@ the epics are in [epics.yml](epics.yml).
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
 | [V515-001](v515-001-mechanical-flow-id-eval.yml) | chore | P2 | — | Evaluate deterministic flow IDs without model participation |
-| [V516-003](v516-003-external-comparison-pins.yml) | defect | P1 | V516-002 | Freeze supported native pin dimensions and verify the shared external scorer |
 
 ### Podman sandbox (`sandbox`)
 
