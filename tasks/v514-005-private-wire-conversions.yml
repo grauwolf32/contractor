@@ -6,7 +6,7 @@ epic: api-contracts
 kind: chore
 introduced_by: V490-002
 priority: P3
-status: pending
+status: in_progress
 depends_on: []
 languages: [go, python, json]
 goal: >-
@@ -20,7 +20,7 @@ demonstration: >-
 context:
   authority: >-
     User on 2026-11-30 requested tasks for review points 2-6, including point 6,
-    private protocol conversions. This assigns task preparation only; a direct
+    private protocol conversions. User subsequently assigned implementation of V514-001 through V514-005 in order on 2026-11-30. A direct
     typed adapter is an agent proposal, not permission to weaken strict validation.
   review: Server/Runtime review in this chat, 2026-11-30, point 6; baseline fad9fab98.
   specification:
@@ -44,7 +44,7 @@ context:
     limits and conversion. Existing typed domain models own invariants. Truly
     JSON Document payloads still require strict duplicate/unknown-member checking;
     provider adaptation and Server authorization are unchanged.
-  decision_needed: >-
+  evaluated_options: >-
     Profile lifecycle, State and allocation-domain messages first. Compare (A)
     retaining strict JSON validation but eliminating redundant surrounding
     conversions and (B) one common protobuf/value-to-domain adapter with explicit
@@ -52,6 +52,15 @@ context:
     cheaper and shared fixtures prove parity. Record the chosen approach before
     production edits; changing accepted values, byte accounting or error classes
     is outside this task. If neither improves work, record a measured no-change outcome.
+  decision: >-
+    Agent decision within the task scope, 2026-11-30: choose A. Factor the
+    existing private decoder so protobuf-projected dictionaries reuse exact
+    field/version checks and Pydantic strict JSON validation without a second
+    strict JSON pre-parse. Raw JSON and embedded protobuf Document bytes retain
+    duplicate-key checking; timestamps are still parsed by Pydantic JSON mode.
+    Keep existing domain/protobuf byte limits and use the same helper for the
+    process control client and ServerPlannerHost. No direct Python-mode validator
+    or new coercion rules are introduced.
 scope:
   in:
     - Inventory lifecycle request/response, State, allocation RPC and PlannerHost conversion siblings.

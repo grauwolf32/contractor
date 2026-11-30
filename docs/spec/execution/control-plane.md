@@ -1907,7 +1907,13 @@ permit an arbitrary method/path/JSON envelope. Secret Prepare bytes are cleared
 after the call; their diagnostic representation remains redacted.
 
 A control/lifecycle message and its domain projection are bounded by
-LIM-CTL-20. Domain projections count compact UTF-8 JSON bytes without ASCII,
+LIM-CTL-20. A protobuf projection is validated through the common private domain validator
+without reparsing its generated JSON for duplicate keys. The protobuf decoder
+has already rejected unknown wire fields and strictly decoded embedded JSON
+Documents; raw JSON still uses the duplicate-key scanner. Exact field/version
+checks and strict JSON-mode typed validation remain shared, including timestamp
+semantics. Projection encoding and validation run in joined threads.
+Domain projections count compact UTF-8 JSON bytes without ASCII,
 HTML or JavaScript-only escaping; this accounting is not a canonical digest
 encoding and does not alter document identities. The independent protobuf byte
 ceiling still applies to the complete message (except the State response

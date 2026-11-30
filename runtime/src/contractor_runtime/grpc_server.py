@@ -19,7 +19,7 @@ from contractor_runtime.contracts import (
     ReleaseAllocationRequest,
 )
 from contractor_runtime.contracts.base import RESOURCE_ID_PATTERN
-from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.codec import PrivateProjectionTooLarge, decode_private_projection
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2_grpc
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.contracts.grpc_wire.limits import (
@@ -223,10 +223,12 @@ async def _abort(context, status, code, retryable, request_id):
 def _decode_request(request, model):
     if request.ByteSize() > MAX_LIFECYCLE_BYTES:
         raise codec.InvalidWireValue
-    document = codec.json_bytes(request)
-    if len(document) > MAX_LIFECYCLE_BYTES:
-        raise codec.InvalidWireValue
-    return decode_private(model, document)
+    try:
+        return decode_private_projection(
+            model, codec.decode(request), max_bytes=MAX_LIFECYCLE_BYTES
+        )
+    except PrivateProjectionTooLarge:
+        raise codec.InvalidWireValue from None
 
 
 def _encode_response(result, response_type):

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 15 in progress, 46 pending, 1 partial, 13 deferred. 1856 finished: 1836 completed, 20 archived.
+75 open tasks: 16 in progress, 45 pending, 1 partial, 13 deferred. 1856 finished: 1836 completed, 20 archived.
 
 ## In progress
 
@@ -26,6 +26,7 @@ the epics are in [epics.yml](epics.yml).
 | [V513-001](v513-001-workflow-publication-api.yml) | workflows | feature | P1 | Publish one immutable Workflow through the running Server |
 | [V514-003](v514-003-worker-state-projection-cost.yml) | planner-worker | chore | P2 | Reduce Worker State snapshot copying and envelope accounting cost |
 | [V514-004](v514-004-planner-turn-rpc.yml) | planner-worker | chore | P3 | Evaluate and simplify Planner turn RPCs without moving Server authority |
+| [V514-005](v514-005-private-wire-conversions.yml) | api-contracts | chore | P3 | Reduce redundant private-wire conversions with strict validation parity |
 
 ## Pending
 
@@ -119,7 +120,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-017](v411-017-pentest-api-cli.yml) | feature | P1 | V411-016 | Expose HTTP engagement setup and results through existing API and CLI |
-| [V514-005](v514-005-private-wire-conversions.yml) | chore | P3 | — | Reduce redundant private-wire conversions with strict validation parity |
 
 ### PostgreSQL persistence and schema (`persistence`)
 
