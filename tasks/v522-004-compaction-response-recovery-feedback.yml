@@ -1,0 +1,61 @@
+schema_version: '1.0'
+id: V522-004
+title: Deliver document response recovery feedback after compaction projection
+milestone: model-response-recovery-2026-11
+epic: planner-worker
+kind: defect
+introduced_by: V473-002
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: A retried document Worker receives the requested shorter or usable response instruction even after a context checkpoint.
+context:
+  authority: >-
+    User2026-11-30 asks to verify and correct Worker output-limit recovery with
+    minimal changes before the next demo comparison. Deterministic investigation
+    found a prerequisite in the same recovery path; preserve models, ceilings,
+    historical outcomes, demo-only live execution, debug and no origin push.
+  severity: medium
+  finding: >-
+    runtime/src/contractor_runtime/worker/runtime.py:785 supplies response recovery
+    only as a new Runner user message. worker/compaction.py:525 intentionally
+    drops user events from its checkpoint projection, so the next real model
+    request after a checkpoint lacks the corrective instruction. Four real ADK
+    Worker tests reproduce absence at ScriptedLlm's actual request boundary.
+  siblings: >-
+    Both length and empty response recovery use this path. A checkpoint may be
+    committed before recovery or between the rejected reply and the replacement
+    request. Result-contract feedback already uses _pending_feedback after
+    compaction projection; reuse that owner. Audit completion, checkpoint's own
+    continuation, Planner recovery and tool-history authority stay unchanged.
+  specification:
+  - docs/spec/execution/worker.md#WRK-R192
+  - docs/spec/execution/worker.md#WRK-R198
+  - docs/spec/execution/worker.md#WRK-R207
+  boundary: >-
+    Put the fixed corrective instruction through the existing invocation-private
+    pending feedback projection. A generic Runner continuation starts the turn;
+    the first admitted model request receives feedback after compaction. Do not
+    retain arbitrary user events or create a new instruction/history store.
+scope:
+  in:
+  - Reuse pending feedback for document recovery and retain the same prompt content, ceiling, budgets and joined Runner continuation.
+  - Assert the actual provider request receives the fixed instruction once, with and without an existing or newly committed checkpoint.
+  - Owning specification clarification and full Runtime/lint verification.
+  out:
+  - New retry allowance, generic user-event projection, compaction algorithm changes, public API/config changes, model or budget changes, origin push.
+acceptance_criteria:
+- id: A1
+  text: After a checkpoint, the actual main model request for both empty and length recovery contains its fixed corrective instruction exactly once.
+- id: A2
+  text: A checkpoint between the rejected reply and its replacement preserves pending feedback; compactor calls never consume it and two consecutive limited main replies still fail.
+- id: A3
+  text: Recovery without compaction has no duplicate instruction; counters, accepted tool effects, finalization and current result feedback remain correct under full Runtime verification.
+- id: A4
+  text: The provider-boundary regression fails before the fix and passes afterward; no historical Eval outcome or configured model/budget changes.
+tests:
+- command: make test-runtime
+  covers: [A1, A2, A3, A4]
+- command: make lint
+  covers: [A1, A2, A3, A4]

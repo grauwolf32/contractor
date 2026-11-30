@@ -788,6 +788,8 @@ class AdkWorkerRuntime:
                                     "original document task, using accepted material "
                                     "and tool results."
                                 )
+                            self._pending_feedback = prompt
+                            prompt = "Continue the original document task."
                             continue
                         if self._plugin.model_output_limited:
                             return _failure(

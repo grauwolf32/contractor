@@ -59,6 +59,13 @@ def test_usable_main_reply_renews_document_recovery(tmp_path, checkpoint, reason
             assert len(compactor.requests) == int(checkpoint)
             assert len(model.requests) == 7  # six main replies and the finalizer
             assert result.failure is None
+            for index, reason in zip((3, 5), reasons, strict=True):
+                expected = (
+                    "complete shorter answer or complete tool call"
+                    if reason == "length"
+                    else "Provide a usable answer or complete tool call"
+                )
+                assert model.requests[index]["contentText"].count(expected) == 1
             metrics = (await state.snapshot())["lastCompletedInvocation"]["metrics"]
             assert metrics["modelCalls"] == 7 + int(checkpoint)
             assert metrics["totalTokens"] == 535 + 410 * int(checkpoint)
@@ -102,6 +109,12 @@ def test_compactor_alone_does_not_renew_response_recovery(tmp_path):
             assert effects == ["one", "two"]
             assert len(compactor.requests) == 1
             assert len(model.requests) == 4
+            assert (
+                model.requests[3]["contentText"].count(
+                    "complete shorter answer or complete tool call"
+                )
+                == 1
+            )
             assert result.failure.code == "worker_output_limit_exceeded"
             metrics = (await state.snapshot())["lastCompletedInvocation"]["metrics"]
             assert metrics["modelCalls"] == 5

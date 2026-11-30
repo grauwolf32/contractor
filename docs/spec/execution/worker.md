@@ -2096,6 +2096,10 @@ before admission and keeps it across Runner continuations and compaction. Every
 received rejected reply and additional call is accounted through the normal
 instrumented model path. Existing budgets and deadlines have precedence.
 Exhaustion returns the owning failure. Template authority is defined in TPL-R119.
+The fixed corrective instruction uses invocation-private pending feedback,
+projected once after compaction into the next admitted main request. A checkpoint
+between rejection and that request cannot drop or consume the feedback; auxiliary
+model requests do not receive it. Historical user events need not be retained.
 
 
 For WRK-R198, an explicit output-limit response contributes usage and no accepted
