@@ -1,0 +1,80 @@
+{
+  "at": "2026-11-30T15:04:48.445228+00:00",
+  "task": "V521-002",
+  "consumerCommit": "c35c01d4cb25e2ff4ce20edf2615c8bd8c1f8749",
+  "deployedServerRuntime": "ab9adb3459e8da2a719e667edef7cb0fd4e59d7d",
+  "roleOutputLimits": {
+    "worker": 32768,
+    "planner": 24576,
+    "summarizer": 24576,
+    "compactor": 56000
+  },
+  "expectedFormal": 40,
+  "concurrency": 12,
+  "maxDevelopmentRuns": 2,
+  "casesUnchanged": {
+    "at": "2026-11-30T14:56:19.470178+00:00",
+    "casesUnchanged": true,
+    "cases": {
+      "source-short": {
+        "sha256": "sha256:b02b5349a066ce495132cc8f5718b63f5504d8eb7fb2ce3bf6c77e48d6b37a3c",
+        "bytes": 2781,
+        "stratum": "short"
+      },
+      "api-control": {
+        "sha256": "sha256:4b2981965f91a9b0e023bbd7b0188274f2adf53592842c8c3a58c4dc726e2531",
+        "bytes": 11120,
+        "stratum": "short"
+      },
+      "cross-evidence-long": {
+        "sha256": "sha256:6d513940ded005afdf2353a5a7febf5548503ab376b725eb861d76cef09be8fb",
+        "bytes": 1070773,
+        "stratum": "long"
+      },
+      "versioned-evidence-long": {
+        "sha256": "sha256:e9e3a860127f235affd24876f274b730f4ef7a24d5156d3dc497106ac68237e2",
+        "bytes": 1071748,
+        "stratum": "long"
+      }
+    },
+    "expected": 40,
+    "qualityChanges": "No fixture or rubric change; new runtime feedback and instructions in both arms"
+  },
+  "checks": {
+    "offline-eval-final": {
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/route-health-eval-20261130/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:26dc6ea2d54a7376eb5a1b4bee576f6fa5ed9759188a76bc51b7f2cdd5cd4a4f"
+    },
+    "lint-eval-v8": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:401f295070fd5225d412ab7096d55dececb3ff5f8dc656d45d92dbabb63fbec4"
+    }
+  },
+  "routeHealth": {
+    "at": "2026-11-30T14:48:08.877764+00:00",
+    "routesFile": "/Users/ruslan/src/contractor/.local/demo/run/network-routes-v520-20261130-v2.json",
+    "routesSha256": "sha256:2b23843638edcc31005f1e38350fb8a577bf3f429ea3412e75433a223c504589",
+    "joinedProbeSeconds": 30,
+    "endpointTimeoutSeconds": 8,
+    "sshConnectTimeoutSeconds": 8,
+    "checksPassed": 3,
+    "transportCommandsUnchanged": true,
+    "checkerSourceSHA256": "sha256:f977522865bcf692d1e488e88c543340d4c8fbd66a3c7926d37c16dddf3f4ae5"
+  },
+  "originPush": false,
+  "newModelRuns": 0
+}
