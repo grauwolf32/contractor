@@ -33,3 +33,17 @@ and reviewer, partial outcome/cost masking, no independent human/active exploit
 verification. Small synthetic dependent fixtures establish diagnostic failure
 modes, not population accuracy or automatic default promotion. Disclosed cases
 must not be reused as a held-out tuning denominator.
+
+Study6 primary analysis is descriptive: useful unique per expected Run and per
+proposed item, project/source-stratified candidate-minus-control deltas (two draws
+per arm) and the range of three project deltas. Any observed negative stratum or
+project delta remains a counterexample even when the binary gate passes. With
+only three synthetic project clusters, no significance, population non-regression
+or equivalence/promotion conclusion is justified. This choice is frozen before
+any formal calls; item labels are pinned before arm/cost unmasking.
+
+After an unrelated incomplete OTLP upload marked the old receiver epoch, preserve
+it and start the same existing receiver/source/endpoint with a clean evidence
+root after the unrelated campaign releases. Serialize the first immutable formal
+member as a delivery gate, then resume the same fixed100/max8 plan. It remains in
+the formal denominator; no paid replacement probe or historical rewrite is added.

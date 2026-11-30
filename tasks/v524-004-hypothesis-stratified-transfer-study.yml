@@ -49,6 +49,15 @@ context:
     An independent second reviewer is preferred if available; otherwise disclose
     common author/reviewer and partial masking, and do not call it independent
     or authenticated human review. Review time/cost remains separately attributed.
+  decision_2026_12_01: >-
+    Adopt the simpler descriptive alternative before any formal call: report
+    useful unique per expected Run and per proposed item by project/source stratum,
+    candidate-minus-control deltas over the two draws within each project/stratum,
+    and the range of the three project deltas. Three synthetic project clusters
+    cannot support a population non-regression/equivalence claim; no default
+    promotion or significance conclusion. Any negative stratum/project delta is
+    an observed counterexample, not hidden by binary native pass. Item labels are
+    hash-frozen before arm/cost unmasking; common author/reviewer is disclosed.
 scope:
   in:
   - New immutable corpus/config/scorer pins and fixed task/item caps with the same model/sampling/tools/budgets within paired tasks.
