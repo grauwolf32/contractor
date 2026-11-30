@@ -2,6 +2,10 @@ package config
 
 import (
 	"fmt"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/grauwolf32/contractor/internal/apierror"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"go.yaml.in/yaml/v4"
@@ -26,7 +30,7 @@ func (s *Snapshot) validateManagedWorkflows() error {
 		}
 		size += len(encoded)
 		if count > maxManagedWorkflows || size > maxManagedWorkflowBytes {
-			return fmt.Errorf("%w: managed Workflow capacity exceeds %d versions or %d resolved bytes", ErrInvalidPublication, maxManagedWorkflows, maxManagedWorkflowBytes)
+			return invalidWorkflowPublication(fmt.Errorf("managed Workflow capacity exceeds %d versions or %d resolved bytes", maxManagedWorkflows, maxManagedWorkflowBytes))
 		}
 	}
 	return nil
@@ -37,41 +41,41 @@ func prepareWorkflowPublication(s *Snapshot, request PublicationRequest) (public
 		return publicationCandidate{}, err
 	}
 	if request.ModelPolicy != nil || request.LLMGateway != nil || request.Name != "" || request.Version != "" {
-		return publicationCandidate{}, fmt.Errorf("%w: Workflow requires only manifestYaml", ErrInvalidPublication)
+		return publicationCandidate{}, invalidWorkflowPublication(fmt.Errorf("Workflow requires only manifestYaml"))
 	}
 	document, err := decodeManifest[workflowDocument]([]byte(request.ManifestYAML), "manifestYaml")
 	if err != nil {
-		return publicationCandidate{}, fmt.Errorf("%w: %v", ErrInvalidPublication, err)
+		return publicationCandidate{}, invalidWorkflowPublication(err)
 	}
 	selector, err := validateEnvelope(document.APIVersion, document.Kind, workflowKind, document.Metadata)
 	if err != nil {
-		return publicationCandidate{}, fmt.Errorf("%w: %v", ErrInvalidPublication, err)
+		return publicationCandidate{}, invalidWorkflowPublication(err)
 	}
 	resolver := &loader{instructions: s.instructions, policies: s.policies, gateways: s.gateways, templates: s.templates}
 	workflow, err := resolver.resolveWorkflow(selector, document.Spec)
 	if err != nil {
-		return publicationCandidate{}, fmt.Errorf("%w: %v", ErrInvalidPublication, err)
+		return publicationCandidate{}, invalidWorkflowPublication(err)
 	}
 	tree, err := decodeManifest[yaml.Node]([]byte(request.ManifestYAML), "manifestYaml")
 	if err != nil {
-		return publicationCandidate{}, fmt.Errorf("%w: %v", ErrInvalidPublication, err)
+		return publicationCandidate{}, invalidWorkflowPublication(err)
 	}
 	encoded, err := yaml.Marshal(&tree)
 	if err != nil {
 		return publicationCandidate{}, err
 	}
 	if len(encoded) > maximumCatalogFileBytes {
-		return publicationCandidate{}, fmt.Errorf("%w: canonical Workflow exceeds file size limit", ErrInvalidPublication)
+		return publicationCandidate{}, invalidWorkflowPublication(fmt.Errorf("canonical Workflow exceeds file size limit"))
 	}
 	// Use precisely the restart resolver on the persisted representation, including
 	// yaml.Node fields, before admitting a durable file.
 	roundtrip, err := decodeManifest[workflowDocument](encoded, "canonical Workflow")
 	if err != nil {
-		return publicationCandidate{}, err
+		return publicationCandidate{}, invalidWorkflowPublication(err)
 	}
 	restored, err := resolver.resolveWorkflow(selector, roundtrip.Spec)
 	if err != nil {
-		return publicationCandidate{}, err
+		return publicationCandidate{}, invalidWorkflowPublication(err)
 	}
 	digest, err := contentdigest.JSON(workflow)
 	if err != nil {
@@ -82,10 +86,24 @@ func prepareWorkflowPublication(s *Snapshot, request PublicationRequest) (public
 		return publicationCandidate{}, err
 	}
 	if digest != restoredDigest {
-		return publicationCandidate{}, fmt.Errorf("%w: canonical Workflow changes resolved content", ErrInvalidPublication)
+		return publicationCandidate{}, invalidWorkflowPublication(fmt.Errorf("canonical Workflow changes resolved content"))
 	}
 	return publicationCandidate{
 		selector: selector, workflow: &workflow, canonicalYAML: encoded, requestDigest: digest, subtree: "workflows",
 		resource: ConfigurationResource{Ref: ConfigurationRef{Kind: configurationWorkflows, Name: selector.ID, Version: selector.Version, Digest: digest}, Body: workflow, Source: ConfigurationSourceManaged},
 	}, nil
+}
+
+// Only pure authored-YAML/resolver or capacity validation belongs here. Root
+// checks, filesystem errors and loaded instruction content must never be exposed.
+func invalidWorkflowPublication(reason error) error {
+	message := "Workflow validation: " + strings.ToValidUTF8(reason.Error(), "�")
+	if len(message) > 512 {
+		end := 509
+		for !utf8.RuneStart(message[end]) {
+			end--
+		}
+		message = message[:end] + "..."
+	}
+	return apierror.Narrow(ErrInvalidPublication, apierror.InvalidRequest, message, apierror.WithMessage(message))
 }

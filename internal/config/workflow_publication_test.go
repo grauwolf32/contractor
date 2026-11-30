@@ -9,6 +9,9 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"unicode/utf8"
+
+	"github.com/grauwolf32/contractor/internal/apierror"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -216,5 +219,22 @@ func TestWorkflowPublicationPreservesAbsentContinuationThen(t *testing.T) {
 	encoded := string(readFile(t, filepath.Join(manager.managedRoot, "workflows/continuation-copy@1.yaml")))
 	if strings.Contains(encoded, "then:") {
 		t.Fatal("persisted absent then")
+	}
+}
+
+func TestWorkflowPublicationValidationMessageBounds(t *testing.T) {
+	for _, reason := range []string{"missing reference", strings.Repeat("x", 490) + "я", strings.Repeat("я", 400), strings.Repeat("😀", 200), string([]byte{0xff})} {
+		err := invalidWorkflowPublication(errors.New(reason))
+		classified, ok := apierror.Of(err)
+		if !ok || !errors.Is(err, ErrInvalidPublication) || classified.ErrorKind() != apierror.InvalidRequest {
+			t.Fatalf("classification lost: %v", err)
+		}
+		message := apierror.MessageOf(classified)
+		if len(message) == 0 || len(message) > 512 || !utf8.ValidString(message) {
+			t.Fatalf("invalid message: %q", message)
+		}
+		if len("Workflow validation: "+reason) > 512 && !strings.HasSuffix(message, "...") {
+			t.Fatal("truncation is not visible")
+		}
 	}
 }

@@ -778,6 +778,10 @@ startup, including anchors/aliases, exact installed dependency selectors,
 instruction refs, graph and consumer checks and LIM-CAT-4. Publication performs
 no credential lookup or provider call and does not capture deployment model
 defaults; ordinary Run/Eval admission retains that responsibility.
+Pure authored-YAML, dependency/graph and managed-capacity validation failures
+return `400 invalid_request` with an actionable UTF-8 `message` bounded to
+512 bytes. The message may identify submitted fields/selectors; operator-root,
+filesystem and other internal causes retain the generic classified response.
 
 **CAT-R84.** Workflow publication uses the existing Manager publication lock,
 root reload/drift checks, durable writer, recovery and atomic snapshot swap.
