@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-67 open tasks: 10 in progress, 43 pending, 1 partial, 13 deferred. 1883 finished: 1862 completed, 21 archived.
+70 open tasks: 13 in progress, 43 pending, 1 partial, 13 deferred. 1883 finished: 1862 completed, 21 archived.
 
 ## In progress
 
@@ -21,6 +21,9 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
+| [V520-001](v520-001-finish-argument-feedback.yml) | planner-worker | defect | P1 | Return malformed finish arguments through bounded Planner feedback |
+| [V520-002](v520-002-cursor-lifetime-guidance.yml) | projects-artifacts | defect | P1 | Clarify artifact cursor windows and invocation lifetime |
+| [V520-003](v520-003-json-publication-completeness.yml) | projects-artifacts | defect | P1 | Reject invalid authored JSON before publication and tighten public coverage guidance |
 
 ## Pending
 
@@ -166,7 +169,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 81 | 55 | 119 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 67 | 57 | 112 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 52 | 68 | 57 | 113 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
@@ -176,7 +179,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 36 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 43 | 25 | 83 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 2 | 44 | 45 | 25 | 85 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 4 | 28 | 62 | 45 | 73 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |

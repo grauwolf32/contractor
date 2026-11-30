@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V520-002
+title: Clarify artifact cursor windows and invocation lifetime
+milestone: runtime-maintenance-2026-10
+epic: projects-artifacts
+kind: defect
+introduced_by: V516-001
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python]
+goal: Models distinguish a fresh explicit artifact read from continuation of its selected cursor window.
+context:
+  authority: >-
+    User 2026-11-30 requests tasks and minimal corrections for finish, cursor and
+    result completeness; no origin push. Existing demo only for live work, with
+    debug. This delivery does not start a new paid evaluation.
+  review: docs/research/planner-worker-output24k-20261130/README.md
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/run_artifacts/tools.py:190 has repetitive guidance without a clear cross-invocation continuation rule; R20 contains changed-window arguments and expired invocation-owned cursors.
+  siblings: >-
+    Named input readCursor and nextCursor share ArtifactReadCursors. Matching namespace/name assertions remain valid. Multiple readable namespaces still require explicit selectors for a fresh read; no current caller has only one readable namespace.
+  boundary: >-
+    The existing reader owns opaque cursor scope and exact revision/window validation. Tool guidance describes this authority; it never decodes, silently resets or broadens a cursor. A fresh invocation uses its fresh task cursor or explicit immutable binding and saved completed line.
+scope:
+  in:
+    - Simplify the current read_artifact description and bounded conflict feedback.
+    - Exercise real factory/ADK tool calls with matching selectors, window conflicts and a fresh invocation.
+    - Preserve all exact-version and permission checks.
+  out:
+    - New backend, tool framework, model defaults, protocol authority or historical result changes.
+acceptance_criteria:
+  - id: A1
+    text: Matching namespace/name with cursor succeeds and conflicting fields fail before I/O; cursor-only continuation retains the selected window.
+  - id: A2
+    text: A cursor from an ended invocation cannot read in a new invocation; a fresh explicit read resumes at the saved complete line with exact revision observable.
+  - id: A3
+    text: Full Runtime suite and lint pass; no namespace default or cursor authority change.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A3]

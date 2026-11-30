@@ -1,0 +1,50 @@
+schema_version: '1.0'
+id: V520-003
+title: Reject invalid authored JSON before publication and tighten public coverage guidance
+milestone: runtime-maintenance-2026-10
+epic: projects-artifacts
+kind: defect
+introduced_by: V505-002
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, go, yaml, markdown]
+goal: An invalid JSON replacement can be corrected before publication, and new study instructions explicitly reconcile required output coverage.
+context:
+  authority: >-
+    User 2026-11-30 requests tasks and minimal corrections for finish, cursor and
+    result completeness; no origin push. Existing demo only for live work, with
+    debug. This delivery does not start a new paid evaluation.
+  review: docs/research/planner-worker-output24k-20261130/README.md
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/text_artifacts/tools.py:139 publishes any UTF-8 as application/json. R20 development published a tail fragment. Formal outputs also omit one required operation or add flows outside the public requested set; syntactic validity alone is not semantic completeness.
+  siblings: >-
+    write_report remains Markdown; finding-analysis retains its existing domain validator. Raw Artifact storage and byte-oriented observation tools must retain arbitrary evidence. New unpublished study instructions replace contradictory persisted-cursor guidance; historical identities are unchanged.
+  boundary: >-
+    The text authoring adapter owns strict JSON syntax before its existing write receipt. Parse at most the existing 1 MiB off the event loop, join on cancellation and return safe ToolInputError before any write. Generic ArtifactStore and Stage metadata validation do not infer domain completeness. Public schema/inventory self-checks remain model guidance, not a deterministic quality guarantee.
+scope:
+  in:
+    - Reuse strict_json_loads for JSON media types before write admission, preserving valid bytes.
+    - Clarify whole-document replacement and public coverage checks.
+    - New immutable study config/instruction successors, archive executed protocol/lock, preserve models and budgets.
+    - Real Runtime tool-path malformed write then correction tests and full offline catalog/authoring tests.
+  out:
+    - New backend, tool framework, model defaults, protocol authority or historical result changes.
+acceptance_criteria:
+  - id: A1
+    text: Invalid or ambiguous JSON receives safe feedback without a publication or version change; valid corrected JSON is saved byte-for-byte through existing reconciliation.
+  - id: A2
+    text: Markdown, raw evidence storage and domain analysis validation retain their own behavior; cancellation joins parsing and the existing byte bound remains.
+  - id: A3
+    text: New instructions reconcile exact required operations, flows and receipts, omit out-of-scope items, persist completed line and revision rather than opaque cursors, and describe complete replacement. Old config digests and selected results remain unchanged.
+  - id: A4
+    text: Full Runtime and offline eval package tests and lint pass; no new live quality improvement is claimed.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A4]
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+    covers: [A3, A4]
+  - command: CONTRACTOR_TEST_DATABASE_URL=<owned-disposable-db> go test -count=1 ./tests/eval/planner_worker_comparison
+    covers: [A3, A4]
+  - command: make lint
+    covers: [A4]
