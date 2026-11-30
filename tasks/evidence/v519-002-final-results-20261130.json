@@ -1,0 +1,141 @@
+{
+  "at": "2026-11-30T10:40:23.577654+00:00",
+  "task": "V519-002",
+  "status": "all40_selected_finished_current_released",
+  "experimentId": "experiment-70ef0b11d2a402ec7aa2e9d7cba29a37",
+  "sourceCommit": "6ff1baf1c878456871ae45f53a1452510796a598",
+  "planSHA256": "sha256:944cd78c198bf35e3d8964e5867b0953f0cf1aabae518b67df1c4819edb4b677",
+  "safeFreezeCommit": "a8020e0f422ee6cb9118d0319b237e1aec1dbd57",
+  "expected": 40,
+  "submitted": 40,
+  "selected": 40,
+  "scored": 40,
+  "released": 40,
+  "unsubmitted": 0,
+  "nativeConclusion": "inconclusive",
+  "nativeCompleteQualityPairs": 17,
+  "nativeCompleteTokenPairs": 20,
+  "nativePairExclusions": {
+    "quality-incomplete": 3
+  },
+  "debugComplete": 40,
+  "tokens": 66578051,
+  "modelCalls": 923,
+  "pricedModelCalls": 923,
+  "formalUSD": "5.2834385749",
+  "developmentUSD": "0.6195064779",
+  "combinedUSD": "5.9029450528",
+  "monetaryCoverage": "complete",
+  "cacheCounters": "unavailable, not zero",
+  "concurrency": 12,
+  "outputTokenLimits": {
+    "planner": 24576,
+    "summarizer": 24576,
+    "worker": 32768,
+    "finalizer": 32768,
+    "compactor": 56000
+  },
+  "phaseViewsAreNotAddedToTotals": true,
+  "oldR19Preserved": true,
+  "sourceConfigModelPinsUnchangedDuringSeries": true,
+  "runtimeRelease": {
+    "at": "2026-11-30T10:33:05.614560+00:00",
+    "allocations": [],
+    "runtimeAgents": [
+      {
+        "instanceId": "runtime-533c3877-0007-4112-8e2f-19c95e097207",
+        "state": "idle",
+        "availableSlots": 4,
+        "pendingReleaseAllocationIds": []
+      },
+      {
+        "instanceId": "runtime-99d34245-eb86-4762-b8f8-7d5ef87b60ab",
+        "state": "idle",
+        "availableSlots": 4,
+        "pendingReleaseAllocationIds": []
+      },
+      {
+        "instanceId": "runtime-ae1e6efd-f267-4eff-a0a3-7630786907db",
+        "state": "idle",
+        "availableSlots": 4,
+        "pendingReleaseAllocationIds": []
+      },
+      {
+        "instanceId": "runtime-f3e73381-21d6-49d1-94a4-aaab1b44dc9d",
+        "state": "idle",
+        "availableSlots": 4,
+        "pendingReleaseAllocationIds": []
+      }
+    ],
+    "queue": {
+      "paused": false,
+      "revision": "92",
+      "updatedAt": "2026-11-30T08:46:10.48248Z"
+    }
+  },
+  "verification": {
+    "catalog-3": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:eeee4ae5bd868f69050b21de4f25bfd6325875318a3a89d3db8566152a7591de"
+    },
+    "offline-3": {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:9694e370ab0f1e1c092bc43e80a64499e40b39b8b59b5242d49f52595aee44f3"
+    },
+    "lint-final": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:5369d611d7105f54af039e67d26b2eaf97d47593fb8295c9f169629c46d7e432"
+    },
+    "formal-live-v7": {
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-output24k-20261130/runtime/.venv/bin/python",
+        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-output24k-20261130/tests/eval/planner_worker_comparison/live.py",
+        "--manifest",
+        "/Users/ruslan/src/contractor/.local/eval-planner-worker-output24k-20261130/formal-v7/manifest.json"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:151d62c970ebcbd76449da8dbc670439d8e13b0ce3e848d78744dbbd441d5817"
+    },
+    "formal-summary-v7": {
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-output24k-20261130/runtime/.venv/bin/python",
+        "/Users/ruslan/src/contractor/.local/eval-planner-worker-output24k-20261130/summarize_formal.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:4c821b7631dab2992048b3d69405199b0aa9b07c6ae17d527360edbc6e0243b4"
+    }
+  },
+  "reportFiles": {
+    "summary.json": "sha256:37c11e2e5c1e94705b9f716afcd01023623382642f524da2f96eb3363313cf4b",
+    "native-current.json": "sha256:d8260bc5403290bda87ca88949c4b94bc40332cb8613d9adc132814c1b69ad71",
+    "native-pairs.json": "sha256:90fa690def336c2a79f008e98176757afd343d904b7c1514d3c4bee7cfb8c7e5",
+    "members.json": "sha256:932157df41a7b7e97e0a9dd5d6bb5ecc6ce4a976ca628397bd6fb17a007892fa",
+    "README.md": "sha256:2b37cf68381d96e7a52ad7e139fe251ecc6d20fe55c6d28b4d511eacd6f92eec",
+    "native-report.json": "sha256:bfcb80516842cd03441fd2c98e228a2bf0c1dcdfc2e39f52fb3b778b5393f6a6",
+    "observations.json": "sha256:bbefec1cfb1c218c5e40d21cf513be68c38e989bf6d13d94ac4575001abafe8a",
+    "safe-freeze.json": "sha256:ceefa1ca4fcb67872c0a033a23e44452831d72b489319773765c13358a940592"
+  },
+  "localPolicyMainCommit": "606c6fc8a59cd9cfeb56fff7c8b287eacaa49bca",
+  "finalResultsMerge": "recorded after this primary results commit in delivery evidence and CONTINUE",
+  "originPush": false
+}
