@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-30",
+  "task": "V513-010",
+  "landed_in_main": true,
+  "landing": {
+    "main_merge": "ff59f34b90ab419f56daa9766c1db0acdda3b76f",
+    "parents": [
+      "dfa67cd99762379c9deab1b01f6ad9a537f33548",
+      "4b965f793a5c133a193323bfccd552dcc87e36a7"
+    ],
+    "feature_is_ancestor": true,
+    "primary_prelanding_bytes_modes_index_head_branch_preserved": true,
+    "primary_initial_state_changed_by_other_work": true,
+    "primary_file_count": 8,
+    "primary_branch": "codex/v514-server-runtime-optimization"
+  },
+  "tested_merge": {
+    "merge": "d4a6501cf51a6841c697084550a16b9ca465e3f0",
+    "parents": [
+      "1344fb7454825035159901e6ddd788a6d55f6383",
+      "4b965f793a5c133a193323bfccd552dcc87e36a7"
+    ],
+    "feature_paths_preserved_exactly": 52,
+    "resolved_conflicts": [
+      "tasks/BACKLOG.md"
+    ],
+    "limits_registry_auto_merged": true,
+    "main_paths_preserved_exactly": 184
+  },
+  "final_source_equivalence": {
+    "tested_merge": "d4a6501cf51a6841c697084550a16b9ca465e3f0",
+    "final_tree": "f3d38c32cf0ec3840759a0f71981afcd18dc7114",
+    "only_differences": [
+      "tasks/BACKLOG.md",
+      "tasks/v515-001-mechanical-flow-id-eval.yml"
+    ],
+    "all_source_and_spec_bytes_equal": true
+  },
+  "go": {
+    "packages": [
+      {
+        "package": "github.com/grauwolf32/contractor/internal/configload/configloadtest",
+        "result": "skip",
+        "seconds": 0
+      },
+      {
+        "package": "github.com/grauwolf32/contractor/internal/runstore/runstoretest",
+        "result": "skip",
+        "seconds": 0
+      },
+      {
+        "package": "github.com/grauwolf32/contractor/internal/config/resolved",
+        "result": "pass",
+        "seconds": 1.291
+      },
+      {
+        "package": "github.com/grauwolf32/contractor/internal/config/auditprofile",
+        "result": "pass",
+        "seconds": 1.446
+      },
+      {
+        "package": "github.com/grauwolf32/contractor/internal/configload",
+        "result": "pass",
+        "seconds": 1.866
+      },
+      {
+        "package": "github.com/grauwolf32/contractor/internal/config",
+        "result": "pass",
+        "seconds": 17.419
+      },
+      {
+        "package": "github.com/grauwolf32/contractor/internal/runstore",
+        "result": "pass",
+        "seconds": 38.49
+      },
+      {
+        "package": "github.com/grauwolf32/contractor/internal/evalservice",
+        "result": "pass",
+        "seconds": 96.672
+      },
+      {
+        "package": "github.com/grauwolf32/contractor/internal/httpapi/public",
+        "result": "pass",
+        "seconds": 146.144
+      }
+    ],
+    "passed_cases": 2443,
+    "skipped_cases": [],
+    "failures": []
+  },
+  "ui": {
+    "unit_files": 235,
+    "passing_unit_cases": 2662,
+    "existing_expected_failures": 1,
+    "static_server_passes": 17
+  },
+  "checks": {
+    "make verify-public-api verify-public-api-postgres": "passed",
+    "UV_OFFLINE=1 make ui-verify": "passed",
+    "UV_OFFLINE=1 make lint": "passed",
+    "focused real project publication process": "passed, 173.479 seconds"
+  },
+  "initial_environment_failure": "SQL_ASCII cluster caused two RunStore simple-protocol failures; owned databases were dropped, cluster rebuilt as UTF8, complete Go selection repeated and passed. The failed report is retained and not passing evidence.",
+  "cleanup": {
+    "databases_explicitly_dropped": [
+      "contractor_v513_main"
+    ],
+    "remaining_clients_before_drop": 0,
+    "cluster_stopped": true,
+    "directory_removed": true
+  },
+  "logs": [
+    {
+      "path": "/tmp/v513-main-go.jsonl",
+      "sha256": "fc7169a47b87fd54f6c00f9753e1ced74c0b39e6b81484bebbd58ded2dfc8f64"
+    },
+    {
+      "path": "/tmp/v513-main-ui.log",
+      "sha256": "f8c71ecb4f8e1123667518e59f6271fdc36f461c6c1dad99c40c7d76dcb01781"
+    },
+    {
+      "path": "/tmp/v513-main-lint.log",
+      "sha256": "2fb13edadfecbcb4350528ca877a7cfa3b640e4e2778ad4862c3abf08b6d5f18"
+    },
+    {
+      "path": "/tmp/v513-main-api.log",
+      "sha256": "ecb4c5333d9e2afdd1f3e1ccded9ee09df79bffb162d4e7121d25b9c29f6fabf"
+    },
+    {
+      "path": "/tmp/v513-main-process.log",
+      "sha256": "126966593d5be43f78615f144933f7370de77d5c3de9d18802a9af6e981cd4bc"
+    },
+    {
+      "path": "/tmp/v513-main-go-sqlascii.jsonl",
+      "sha256": "c7e3f4ef73664b846738513ffc3df082cdbcadee51ab57b10614878f5c99fc9e"
+    }
+  ],
+  "scope": "Local main merge only. No deployment or live-model execution. Optional heavy IO not enabled; full process/browser release gate not repeated."
+}

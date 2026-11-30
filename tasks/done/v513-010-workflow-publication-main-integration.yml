@@ -5,7 +5,7 @@ milestone: dynamic-workflow-publication-2026-11
 epic: workflows
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V513-001, V513-002, V513-003, V513-008, V513-009]
 languages: [go, typescript, markdown]
 goal: Make the reviewed no-restart Workflow publication available on local main with current main changes preserved.
@@ -13,8 +13,10 @@ context:
   authority: User on 2026-11-30 explicitly requested merging into main after implementation and both review fixes.
   boundary: >-
     Integrate codex/workflow-publication through a two-parent no-fast-forward
-    merge based on main 1344fb745. The primary checkout contains unrelated
-    uncommitted V514 planning files; preserve their bytes, modes, index and branch.
+    merge initially tested against main 1344fb745. Main later added the doc-only
+    V515 planning commit; final merge retains it and is byte-identical to the tested
+    source outside task metadata. The primary checkout has active unrelated V514
+    optimization work; preserve its pre-landing bytes, modes, index and branch.
     Source overlap is limited to the limits registry and generated backlog;
     regenerate the latter from all merged tasks instead of choosing one side.
   specification:
@@ -45,3 +47,22 @@ tests:
     covers: [A1, A2, A3]
   - command: go test -tags=e2e -count=1 -timeout=6m ./tests/e2e -run '^TestProjectWorkspaceLifecycleAcrossProductionProcesses$'
     covers: [A1, A2, A3]
+
+verification:
+  date: 2026-11-30
+  result: >-
+    Local main contains the two-parent merge ff59f34b90ab419f56daa9766c1db0acdda3b76f.
+    Complete config/configload/public/evalservice/runstore race suites passed
+    with disposable UTF8 PostgreSQL: 2443 passing cases, zero test-case skips;
+    two helper packages have no test files. UI verify passed 2662 cases with one
+    existing expected failure and 17 static-server cases. API/PG gates and offline
+    pinned-tool lint passed. Real project publication/execution passed in 173.479s.
+    The initial SQL_ASCII environment failure was corrected and the complete Go
+    selection rerun; no product source changed. Concurrent main work added only
+    V515 task metadata; all final source/spec bytes equal the tested tree. The
+    primary checkout changed independently during testing; its latest pre-landing
+    files, modes, index, HEAD and branch were preserved exactly across the merge.
+    The owned database was explicitly dropped after zero client connections,
+    and its PostgreSQL cluster stopped and removed. No deployment/live models.
+  evidence: tasks/evidence/v513-010-main-integration-20261130.json
+implementation_commit: ff59f34b90ab419f56daa9766c1db0acdda3b76f
