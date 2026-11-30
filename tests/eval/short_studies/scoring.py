@@ -10,7 +10,9 @@ def assess(record, review, truth, report):
     if not available:
         return {"status": "incomplete", "content": None, "format": False, "citationValid": None}
     parsed = record.get("parsed")
-    citations = bool(parsed) and all(c["valid"] for c in parsed["citations"])
+    citations = (
+        bool(parsed) and bool(parsed["citations"]) and all(c["valid"] for c in parsed["citations"])
+    )
     content = (
         review["disposition"] == truth["expectedDisposition"]
         and review["causalSupported"]

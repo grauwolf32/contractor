@@ -77,6 +77,22 @@ class ShortStudyTests(unittest.TestCase):
             "fail",
         )
 
+    def test_available_report_without_source_citations_fails_quality(self):
+        report = b"review"
+        review = {
+            "reportSHA256": r.digest(report),
+            "disposition": "protected",
+            "causalSupported": True,
+            "impactBounded": True,
+            "criticalUnsupportedClaim": False,
+            "contradictionHandled": True,
+        }
+        record = {"publication": True, "parsed": {"citations": []}}
+        self.assertEqual(
+            scoring.assess(record, review, {"expectedDisposition": "protected"}, report)["status"],
+            "fail",
+        )
+
     def test_graph_chain_layouts_remain_separate_from_flow_ids(self):
         cases, truth, _ = r.cases(3)
         self.assertEqual(len(cases), 6)
