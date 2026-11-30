@@ -39,11 +39,11 @@ func comparisonCatalog(t *testing.T) *config.Snapshot {
 func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	_, source, _, _ := runtime.Caller(0)
 	snapshot := comparisonCatalog(t)
-	a, err := snapshot.Workflow("planner-worker-eval-streamline-summary@3")
+	a, err := snapshot.Workflow("planner-worker-eval-streamline-summary@4")
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := snapshot.Workflow("planner-worker-eval-passthrough-compaction@3")
+	b, err := snapshot.Workflow("planner-worker-eval-passthrough-compaction@4")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,6 +58,9 @@ func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 		t.Fatal("Independent Planner compaction must remain disabled")
 	}
 	lw, rw := left.Agents["builder"], right.Agents["builder"]
+	if lw.Template.ResponseRecovery != "document@1" || rw.Template.ResponseRecovery != "document@1" {
+		t.Fatal("Both candidates must use the existing bounded document recovery")
+	}
 	if lw.Template.Summarizer == nil || lw.ContextManagement.IsCompact() || rw.Template.Summarizer != nil || !rw.ContextManagement.IsCompact() {
 		t.Fatal("Expected terminal summary versus native Worker compaction")
 	}
@@ -86,7 +89,7 @@ func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	if policy.ContextWindowTokens != 1000000 || policy.MaxOutputTokens != 32768 || policy.MaxTotalTokens != 5000000 || policy.MaxModelCalls != 64 || policy.MaxToolCalls != 128 {
 		t.Fatal("Only the bounded test-owned cumulative budget may change")
 	}
-	for _, history := range []string{"history/preparation.lock-v1.json", "history/preparation.lock-v2.json", "history/preparation.lock-v3.json", "history/preparation.lock-v4.json"} {
+	for _, history := range []string{"history/preparation.lock-v1.json", "history/preparation.lock-v2.json", "history/preparation.lock-v3.json", "history/preparation.lock-v4.json", "history/preparation.lock-v5.json"} {
 		oldLock, err := os.ReadFile(filepath.Join(filepath.Dir(source), history))
 		if err != nil {
 			t.Fatal(err)

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "planner-worker-eval-protocol/v2",
-  "id": "planner-worker-comparison-20261129-v5",
+  "id": "planner-worker-comparison-20261130-v6",
   "arms": [
     "streamline-summary",
     "passthrough-compaction"
@@ -24,21 +24,21 @@
   "maxCompactions": 8,
   "maxWorkerDispatches": 8,
   "controlSource": "ordinary Runtime; no controlled callback",
-  "state": "execution_activation_debug_development_proven_native_consumer_pending",
+  "state": "unpublished_minimal_fixes_development_proof_required",
   "startAfter": "V500-021 finished/current/scored/released; readiness gate and separate development proof required",
   "costOwner": "native member.usage and ordinary Run llm-cost; phases are views, not addends",
   "quality": "actual required artifact and source-supported content; activation separate",
   "privateTruthUploaded": false,
   "defaultsChanged": false,
   "contextThresholdTokens": 175000,
-  "studyConfigVersion": "3",
+  "studyConfigVersion": "4",
   "workerMaxTotalTokens": 5000000,
   "developmentSeed": 507007,
   "maxInputBytes": 2097152,
   "maxOutputBytes": 131072,
   "maxTraceBytes": 134217728,
   "workerPolicyVersion": "2",
-  "scorerId": "planner-worker-domain@5",
+  "scorerId": "planner-worker-domain@6",
   "debugRuntimeLabel": "planner-worker-stress-debug",
   "completionPolicy": {
     "terminalPassthroughMetadataCorrectionCycles": 1,
@@ -46,10 +46,12 @@
     "originalDeadlinesAndBudgets": true,
     "domainQualityRepair": false
   },
-  "developmentGate": "V507-011 execution/activation/schema/publication/debug/release proven; independent content outcomes preserved",
+  "developmentGate": "New @4 candidates require fresh execution/activation/publication/debug/release proof; historical v5 proof is not approval",
   "developmentOriginalMaxRuns": 4,
   "developmentFollowupMaxRuns": 2,
   "concurrencyAuthority": "Direct user2026-11-30:raise this not-yet-started matrix to12",
   "maximumAllocationDemand": 24,
-  "capacityPolicy": "Existing16slots;native Scheduler queues excess allocation demand;no new Runtime/stand"
+  "capacityPolicy": "Existing16slots;native Scheduler queues excess allocation demand;no new Runtime/stand",
+  "responseRecovery": "document@1",
+  "history": "history/protocol-v5.json"
 }

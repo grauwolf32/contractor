@@ -1,4 +1,5 @@
 import asyncio
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -6,6 +7,52 @@ from fakes.model import scripted_model, text_result, thought_result
 from fakes.worker_state import WorkerState
 from google.genai import types
 from test_adk_runtime import create_runtime, stage_request
+
+
+def test_recovered_tool_call_and_checkpoint_do_not_renew_recovery(tmp_path):
+    from test_worker_compaction import (
+        COMPACTOR_MODEL,
+        compact_context,
+        recording_step,
+        step,
+        summary,
+        usage,
+    )
+
+    from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
+
+    async def scenario():
+        def limited():
+            reply = usage(thought_result("private reasoning"), 100)
+            reply.finish_reason = types.FinishReason.MAX_TOKENS
+            return reply
+
+        effects = []
+        state = WorkerState()
+        context = replace(
+            compact_context(tmp_path, state, {"step": recording_step(effects)}),
+            response_recovery="document@1",
+        )
+        model = scripted_model(
+            [step("one", 100), step("two", 100), limited(), step("three", 500), limited()]
+        )
+        compactor = scripted_model([summary("Three steps recorded.")], model=COMPACTOR_MODEL)
+        runtime = await AdkWorkerRuntimeFactory(
+            lambda build: compactor if build.model_policy.model == COMPACTOR_MODEL else model
+        ).create(context)
+        try:
+            result = await runtime.invoke(stage_request())
+            assert effects == ["one", "two", "three"]
+            assert len(compactor.requests) == 1
+            assert len(model.requests) == 5
+            assert result.failure.code == "worker_output_limit_exceeded"
+            metrics = (await state.snapshot())["lastCompletedInvocation"]["metrics"]
+            assert metrics["modelCalls"] == 6
+            assert metrics["totalTokens"] == 925
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("kind", ["empty", "space", "thought"])

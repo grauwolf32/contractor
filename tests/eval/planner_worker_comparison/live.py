@@ -34,7 +34,7 @@ def save_immutable(path, value):
 
 def verify_remote(client, manifest, *, initial=False):
     if (
-        manifest["schemaVersion"] != "planner-worker-live/v5"
+        manifest["schemaVersion"] != "planner-worker-live/v6"
         or manifest["concurrency"] != h.load(ROOT / "protocol.json")["concurrency"]
         or manifest["expected"] != 40
     ):

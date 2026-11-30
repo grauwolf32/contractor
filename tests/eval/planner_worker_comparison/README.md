@@ -1,6 +1,6 @@
 # Streamline + terminal summary versus Passthrough + Worker compaction
 
-Preparation task: V507-001. Live execution task: V507-002 (ordinary Planner fixes V507-004/V507-005/V507-006 completed; actual40-member execution pending).
+Preparation task: V507-001. Historical live execution: V507-002 completed (40/40). Minimal follow-ups: V516-001–004.
 User authority: 2026-11-29. No live execution is part of preparation.
 
 ## Question and the two actual paths
@@ -371,3 +371,17 @@ five repetitions, concurrency12, equal175kboundaries, same models and@3study
 configs. V507-002must finish/test the actual native consumer, register/freeze
 new immutable identities and commit the safe freeze locally before dispatch.
 No formal member has been submitted and no origin push is allowed.
+
+## Unpublished v6 candidate (2026-11-30)
+
+The executed v5 protocol/lock and every @1–@3 config remain immutable in history.
+New @4 Workflows/Templates use document@1 equally in both arms, with one shared
+length/empty-response recovery per logical invocation, inside existing budgets.
+It does not renew after compaction; terminal summary ends the invocation. A fresh
+ordinary Worker dispatch has its own bounded budget and all calls remain in Run
+usage. Models, sampling,175k threshold and40-member denominator are unchanged.
+Worker and Planner instructions now carry exact multi-namespace reads, compact
+coverage/negative-evidence ledgers and bounded remaining-work guidance.
+
+This is an untested live candidate, not a repaired historical result. Fresh demo
+development/debug/release evidence is required before any repeated series.

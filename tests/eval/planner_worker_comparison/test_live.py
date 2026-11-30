@@ -308,7 +308,7 @@ class LiveTests(unittest.TestCase):
             }
             path.write_text(json.dumps({**expected, "source_commit": "changed"}))
             manifest = {
-                "schemaVersion": "planner-worker-live/v5",
+                "schemaVersion": "planner-worker-live/v6",
                 "concurrency": 12,
                 "expected": 40,
                 "releaseManifestPath": str(path),

@@ -130,15 +130,15 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     public_source = {
         "system": "security-playground",
         "id": protocol["id"],
-        "revision": "5",
+        "revision": "6",
         "sourceSha256": digest(encoded(lock["cases"])),
     }
     fixtures = cases()
     with ManagedClient(api, token) as managed:
         project = managed.create_evaluation_project(
-            name="Planner Worker comparison 20261129",
+            name="Planner Worker comparison 20261130",
             description="Forty frozen ordinary Workflow members; debug; unchanged models; native early metadata feedback",
-            idempotency_key="v507002-main-project-v5",
+            idempotency_key="v516-main-project-v6",
         )
         pid = project["projectId"]
         native_cases = {}
@@ -184,13 +184,13 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "planner-worker-comparison-v5",
+                "datasetId": "planner-worker-comparison-v6",
                 "name": "Planner Worker four fixed cases",
                 "source": public_source,
                 "privateChecks": [],
                 "cases": list(native_cases.values()),
             },
-            key="v507002-main-dataset-v5-artifact-capability",
+            key="v516-main-dataset-v6",
         )
         live.save(folder / "dataset.json", dataset)
         frozen = freeze_plan(
@@ -283,7 +283,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             client,
             "/v1/projects/" + pid + "/eval-experiments",
             create,
-            key="v507002-main-registration-v5-artifact-capability",
+            key="v516-main-registration-v6",
         )
         live.save(folder / "registration.json", receipt)
     current = client.request("GET", "/v1/eval-experiments/" + receipt["experimentId"])
@@ -297,7 +297,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     if len(sdk_files) > 1000 or sum(p.stat().st_size for p in sdk_files) > 16 << 20:
         raise ValueError("SDK closure bound")
     manifest = {
-        "schemaVersion": "planner-worker-live/v5",
+        "schemaVersion": "planner-worker-live/v6",
         "concurrency": protocol["concurrency"],
         "expected": protocol["expected"],
         "debugLabel": debug_label,
