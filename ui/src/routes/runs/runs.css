@@ -703,6 +703,7 @@
 }
 
 .runs-facts dd {
+  min-width: 0;
   margin: 0;
   font-size: var(--text-sm);
   font-weight: 400;

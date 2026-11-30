@@ -7,6 +7,7 @@ import {
 import {
   authSession,
   fulfillJSON,
+  fulfillEmptyPageOrNotFound,
   mockAPI,
   uiOrigin,
 } from "./support/mock-api";
@@ -224,4 +225,32 @@ test("Catalog discovers exact Workflows and Agent usage from direct routes", asy
   await expect(
     page.getByRole("heading", { name: "Skills", exact: true }),
   ).toBeVisible();
+});
+
+test("all Library tabs keep the same navigation geometry", async ({ page }) => {
+  await mockAPI(page, (route) => fulfillEmptyPageOrNotFound(route));
+  await page.goto("/catalog/audit-presets");
+  const nav = page.getByRole("navigation", { name: "Library sections" });
+  const title = page.getByRole("heading", { name: "Library", exact: true });
+  const studio = page.getByRole("link", { name: "Open Node Studio" });
+  for (const width of [1440, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await title.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const geometry = () =>
+      Promise.all([title, nav, studio].map((item) => item.boundingBox()));
+    const reference = await geometry();
+    for (const name of [
+      "Workflows",
+      "Agents",
+      "Skills",
+      "Files",
+      "Check types",
+    ]) {
+      const tab = nav.getByRole("link", { name, exact: true });
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-current", "page");
+      await expect.poll(geometry).toEqual(reference);
+    }
+  }
 });
