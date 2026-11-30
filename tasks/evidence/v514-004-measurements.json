@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-30",
+  "runtime": {
+    "passed": 7094,
+    "skipped": 140,
+    "compaction_selected_passed": 627,
+    "ffuf": "2.3.0 copied to task-owned PATH; installed 2.1.0-dev caused initial 17 failures, all 18 ffuf tests passed with correct binary"
+  },
+  "wire": {
+    "fixtures": 447,
+    "go_shared_tests": 499,
+    "python_shared_tests": 316,
+    "optional_disk_heavy_skips": 1
+  },
+  "checks": [
+    "full Runtime gate and report verification",
+    "targeted Go race suites with real disposable PostgreSQL",
+    "native cross-language lifecycle",
+    "real Server/Runtime routing, budgets, recovery and release",
+    "make lint"
+  ],
+  "disposition": "retain existing ordered operation boundary",
+  "native_retained_final_turn_samples": [
+    {
+      "before_model_ms": 2,
+      "after_model_ms": 4,
+      "finish_ms": 6
+    },
+    {
+      "before_model_ms": 1,
+      "after_model_ms": 3,
+      "finish_ms": 4
+    }
+  ],
+  "encoding_comparison": "tasks/evidence/v514-004-turn-shapes.json",
+  "limitations": [
+    "Native log samples retain one complete final turn, not a full aggregate trace.",
+    "Combined-turn payload is an encoding-only non-dispatched proposal, not a production implementation or measured Stage speedup.",
+    "Usage/event writes remain in either design; complete after_model duration overstates removable transport cost."
+  ],
+  "decision": "No demonstrated benefit justifies deferred error/stop handling and an extra cached SDK tool result. Planner owner reopens on repeated complete traces showing a material coordination bottleneck."
+}

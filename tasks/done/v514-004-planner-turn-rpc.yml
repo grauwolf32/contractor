@@ -6,7 +6,7 @@ epic: planner-worker
 kind: chore
 introduced_by: V488-002
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, python, protobuf, json]
 goal: >-
@@ -144,3 +144,21 @@ tests:
     covers: [A1]
   - command: make lint
     covers: [A2, A4]
+
+implementation_commit: 218c9e9863e4c4a12d86329f3442c5c2b80db1d5
+verification:
+  date: '2026-11-30'
+  evidence: tasks/evidence/v514-004-measurements.json
+  result: >-
+    Completed the conditional evaluation by retaining the current protocol.
+    Two native retained final-turn samples measure after_model at 4 and 3 ms,
+    including durable accounting that a merged RPC must still perform. Encoding
+    comparison at 1/100/1000 repeated packet sets removes one request but adds
+    protobuf bytes (260 to 283 bytes for the single set) and saves only small
+    encoding work. This is an encoding-only proposal, not a semantic prototype
+    or whole-Stage latency claim. Preserving SDK event/error order would need
+    additional deferred result/failure coordination. No material benefit was
+    established. Full targeted Go race/PostgreSQL, Runtime, shared wire, native
+    lifecycle, real routing/recovery and lint gates pass; no wire operation or
+    production replay/authority path changed. Bounded native logs are explicitly
+    samples, and the task records who owns and when to reopen the decision.

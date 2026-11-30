@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-74 open tasks: 15 in progress, 45 pending, 1 partial, 13 deferred. 1857 finished: 1837 completed, 20 archived.
+73 open tasks: 14 in progress, 45 pending, 1 partial, 13 deferred. 1858 finished: 1838 completed, 20 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 | [V513-001](v513-001-workflow-publication-api.yml) | workflows | feature | P1 | Publish one immutable Workflow through the running Server |
-| [V514-004](v514-004-planner-turn-rpc.yml) | planner-worker | chore | P3 | Evaluate and simplify Planner turn RPCs without moving Server authority |
 | [V514-005](v514-005-private-wire-conversions.yml) | api-contracts | chore | P3 | Reduce redundant private-wire conversions with strict validation parity |
 
 ## Pending
@@ -173,7 +172,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 54 | 81 | 54 | 119 |
-| Planners and the Worker model boundary (`planner-worker`) | 6 | 52 | 67 | 57 | 111 |
+| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 67 | 57 | 111 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
