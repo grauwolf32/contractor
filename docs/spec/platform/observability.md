@@ -463,6 +463,15 @@ Failure to persist the slot or any parent delta rolls participant creation back.
 Best-effort diagnostic delivery cannot turn a missing report into complete
 coverage, even when every received report has complete cost metadata.
 
+Within that transaction, Planner start projects its expected contribution before
+the Stage's transition to running. Cost composition writes Project totals before
+Audit totals and execution snapshots. These writes precede their Eval-dirty
+triggers: no cost writer may hold an Eval projection queue while acquiring its
+Project cost lock, since Eval admission and collection hold the Project fence
+before that queue. This changes neither the Run-first lock nor atomic receipt,
+participant and parent accounting; a rejected start rolls back the earlier cost
+write as well.
+
 **OBS-R124.** Full diagnostics still expire under OBS-R43. Compact participant
 metadata follows its Stage/Run lifetime; deleting a child removes its detail,
 without subtracting the already observed cost from its living Audit or Project.

@@ -16,13 +16,15 @@ func ApplyReport(ctx context.Context, tx pgx.Tx, p runstore.LLMCostReport) error
 	if err != nil || !change.Changed {
 		return err
 	}
-	if change.AuditExecutionID != nil {
-		if err := hookstore.NewRunCostsTx(tx).Apply(ctx, *change.AuditExecutionID, change.RunID, change.Role, change.Previous, &change.Next, change.RunTotal); err != nil {
+	// Audit execution updates dirty Eval projections; their queue must not be
+	// held while waiting for Project cost, the earlier Eval admission fence.
+	if change.ProjectID != nil {
+		if err := projectstore.NewPostgresStore(tx).ApplyLLMCost(ctx, change.OwnerID, *change.ProjectID, change.Role, change.AuditExecutionID != nil, change.Previous, &change.Next); err != nil {
 			return err
 		}
 	}
-	if change.ProjectID != nil {
-		return projectstore.NewPostgresStore(tx).ApplyLLMCost(ctx, change.OwnerID, *change.ProjectID, change.Role, change.AuditExecutionID != nil, change.Previous, &change.Next)
+	if change.AuditExecutionID != nil {
+		return hookstore.NewRunCostsTx(tx).Apply(ctx, *change.AuditExecutionID, change.RunID, change.Role, change.Previous, &change.Next, change.RunTotal)
 	}
 	return nil
 }

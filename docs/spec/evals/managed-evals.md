@@ -803,7 +803,7 @@ one member, such as acknowledging a created Run or Audit and resolving its
 suboperation, or observing tokens and settling, takes the recovery authority
 once, in its first step: the evaluation Project row for share, the member's
 execution workspace Project when the step writes into it, the experiment row
-for update and the live claim row for update, in that order. The transaction
+for no key update and the live claim row for update, in that order. The transaction
 holds these locks until it ends, so no other transaction can fence or cancel
 the experiment, start the Project's deletion or lease the claim in between.
 Each later step proves in one statement that the claim is still live at its
@@ -1121,6 +1121,10 @@ still requires CAS.
 Dirty marking and projection publication take the experiment's projection
 queue before member projection rows. Source and evidence collection precedes
 these private locks; it does not take an Audit controller claim afterward.
+The experiment mutation mutex is `FOR NO KEY UPDATE`: it excludes competing
+mutations and deletion while permitting the dirty trigger's foreign-key
+`KEY SHARE` check on the immutable experiment identity. Using `FOR UPDATE`
+instead can make a queue owner wait for an experiment owner that needs its queue.
 Member collection retries definite serialization failures and deadlocks with
 a fresh transaction under PER-R16. An exhausted transaction conflict keeps
 the member dirty without rotating its failure position. Only other failures

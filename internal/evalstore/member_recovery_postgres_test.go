@@ -65,7 +65,7 @@ func countAuthority(statements []string) recoveryAuthority {
 		switch {
 		case strings.Contains(compact, "FROM projects WHERE") && strings.HasSuffix(compact, "FOR SHARE"):
 			out.project++
-		case strings.Contains(compact, "FROM eval_experiments WHERE") && strings.HasSuffix(compact, "FOR UPDATE"):
+		case strings.Contains(compact, "FROM eval_experiments WHERE") && strings.HasSuffix(compact, "FOR NO KEY UPDATE"):
 			out.experiment++
 		case strings.Contains(compact, "FROM eval_controller_claims AS claim") && strings.HasSuffix(compact, "FOR UPDATE OF claim"):
 			out.claim++

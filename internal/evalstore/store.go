@@ -186,7 +186,9 @@ func (s *Store) locked(ctx context.Context, scope Scope, id string) (Experiment,
 	if err := s.requireTx(); err != nil {
 		return Experiment{}, err
 	}
-	return scanExperiment(s.db.QueryRow(ctx, `SELECT `+experimentColumns+` FROM eval_experiments WHERE owner_id=$1 AND project_id=$2 AND experiment_id=$3 FOR UPDATE`, scope.OwnerID, scope.ProjectID, id))
+	// Serialize mutations without blocking dirty-trigger FK checks after the
+	// projection queue lock. The experiment identity is immutable.
+	return scanExperiment(s.db.QueryRow(ctx, `SELECT `+experimentColumns+` FROM eval_experiments WHERE owner_id=$1 AND project_id=$2 AND experiment_id=$3 FOR NO KEY UPDATE`, scope.OwnerID, scope.ProjectID, id))
 }
 
 func checkMutable(e Experiment, id evaldomain.MutationIdentity) error {

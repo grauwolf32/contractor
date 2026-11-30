@@ -260,6 +260,14 @@ func TestSharedPostgresExpectedCostSlotsReplayRollbackAndLateDelivery(t *testing
 		t.Fatal(err)
 	}
 	f.requireCosts(t, "", "0", "0", "unavailable", false)
+	// The Project delta now precedes the ordinary start validation. A
+	// rejected start must roll that earlier expected slot back as well.
+	rejectedStart := f.start
+	rejectedStart.StateSchemaVersion = ""
+	if err := f.participants.StartPlanner(ctx, rejectedStart); err == nil {
+		t.Fatal("invalid Planner start was accepted")
+	}
+	f.requireCosts(t, "", "0", "0", "unavailable", false)
 	var wg sync.WaitGroup
 	errors := make(chan error, 8)
 	for range 8 {
