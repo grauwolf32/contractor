@@ -55,3 +55,4 @@ verification:
   checks:
     - "cd runtime && uv run pytest -W error tests/test_grpc_tls.py: 10 passed."
     - "make lint: passed, including all script tests, language/layer checks and task/spec validation."
+  review_evidence: tasks/evidence/v518-release-review-20261201.json

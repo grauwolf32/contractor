@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-01",
+  "outcome": "Four review improvements verified; this is not complete release acceptance.",
+  "branch": "codex/release-readiness-cleanup-20261130",
+  "starting_revision": "53c930c723c28d31feab1d59d9e567041841a024",
+  "source_at_report": "7046974bf9a27e9460ca30af2dea2e3e0158ca25",
+  "review_scope": [
+    "Release verification scripts and process/report lifecycle",
+    "UI API pagination and cancellation",
+    "Runtime child-process ownership and real TLS regression fixtures",
+    "Broad Go/PostgreSQL, Runtime, UI, build, catalog and shared-fixture verification"
+  ],
+  "improvements": [
+    {
+      "task": "V518-001",
+      "title": "Bound report capture reads and leader waits by one deadline",
+      "source": "scripts/release_test_reports.py",
+      "task_file": "tasks/done/v518-001-release-capture-deadline.yml",
+      "implementation_commit": "f348a8a4a75eaf2e13d493e3ae140f30fcac02c4"
+    },
+    {
+      "task": "V518-002",
+      "title": "Reject contradictory skipped/passed outcomes",
+      "source": "scripts/release_test_reports.py",
+      "task_file": "tasks/done/v518-002-report-terminal-outcomes.yml",
+      "implementation_commit": "53e1ee2ce07c179facbade1657ad66252ee9466b"
+    },
+    {
+      "task": "V518-003",
+      "title": "Preserve cancellation after fulfilled or rejected page loads",
+      "source": "ui/src/api/pages.ts",
+      "task_file": "tasks/done/v518-003-page-read-cancellation.yml",
+      "implementation_commit": "59d6c668dd44a6a3270fb25fc3cef4bfd7e1b90c"
+    },
+    {
+      "task": "V518-004",
+      "title": "Use a portable short Unix-socket path in the backpressure regression",
+      "source": "runtime/tests/test_grpc_tls.py",
+      "task_file": "tasks/done/v518-004-grpc-test-socket-path.yml",
+      "implementation_commit": "c6289f790a55cc4337f41a0ec5788bd4313cc589"
+    }
+  ],
+  "checks": [
+    {
+      "command": "make lint",
+      "result": "passed",
+      "script_tests": 238,
+      "script_skipped": 4
+    },
+    {
+      "command": "make ui-verify",
+      "result": "passed",
+      "test_files": 234,
+      "passed": 2662,
+      "expected_failures": 1
+    },
+    {
+      "command": "go test -json -count=1 ./...",
+      "invoked_by": "test-go recipe under make test with RELEASE_CONSOLIDATED=1",
+      "result": "passed",
+      "packages_passed": 125,
+      "tests_and_subtests_passed": 11490,
+      "tests_and_subtests_skipped": 15,
+      "packages_without_tests": 31,
+      "environment": {
+        "GOFLAGS": "-p=4",
+        "database": "owned PostgreSQL 17, UTF-8, max_locks_per_transaction=1024",
+        "heavy_io": "disabled"
+      }
+    },
+    {
+      "command": "make test-runtime",
+      "result": "passed",
+      "passed": 7094,
+      "skipped": 140,
+      "mandatory_report_verifiers": "verify-runtime and verify-compaction-runtime passed; 627 compaction cases"
+    },
+    {
+      "command": "python3 scripts/shared_fixture_gate.py",
+      "result": "passed",
+      "fixtures": 447,
+      "go_shared_tests": 499,
+      "python_shared_functions": 316,
+      "python_cases_passed": 1824,
+      "optional_heavy_skips": 1
+    },
+    {
+      "command": "make test-release-config-fixtures build test-config",
+      "result": "passed",
+      "catalog": {
+        "workflows": 58,
+        "agent_templates": 53,
+        "model_policies": 10,
+        "llm_gateways": 1,
+        "audit_profiles": 30,
+        "instructions": 64
+      }
+    },
+    {
+      "command": "make test-audit-iterative-harness",
+      "result": "passed",
+      "tests": 22
+    },
+    {
+      "command": "cd runtime && uv run pytest -W error tests/test_grpc_tls.py",
+      "result": "passed",
+      "tests": 10
+    },
+    {
+      "command": "python3 scripts/release_test_reports.py verify-engagement-accounting --report reports/go-unit.jsonl",
+      "result": "passed"
+    },
+    {
+      "command": "python3 scripts/release_test_reports.py verify-compaction-go --report reports/go-unit.jsonl",
+      "result": "passed",
+      "selected_cases": 60
+    }
+  ],
+  "negative_evidence": [
+    "Before V518-001, both real detached-output regressions exceeded the test safety timeout.",
+    "Before V518-002, run/skip/pass was incorrectly accepted as passing coverage.",
+    "Before V518-003, five added cancellation cases failed.",
+    "Before V518-004, the full Runtime run failed to bind the backpressure socket under default macOS TMPDIR."
+  ],
+  "verification_setup_repairs": [
+    "Selected the existing Go 1.26.10 toolchain directly; the bootstrap Go was 1.26.9 and the offline validator requires GOTOOLCHAIN=local.",
+    "The first broad database run exhausted the disposable cluster lock table. The final full Go run passed with max_locks_per_transaction=1024 and four package workers.",
+    "The first Runtime run had 17 failures because the installed ffuf was 2.1.0-dev, plus the socket-fixture failure. The final complete run passed with the fixture correction and isolated pinned ffuf 2.3.0.",
+    "A report-only shared-fixture attempt lacked Go read evidence because standalone make test-runtime resets the shared log. The complete standalone shared-fixture gate then passed with both sides collected in one invocation."
+  ],
+  "isolated_ffuf": {
+    "module": "github.com/ffuf/ffuf/v2@v2.3.0",
+    "module_sum": "h1:inkYnC/GiJiEiB95pyGF6xgywAJ8JwveybCDtWTzwNk=",
+    "build": "go install with the VERSION=2.3.0 and empty VERSION_APPENDIX ldflags from that module’s .goreleaser.yml",
+    "reported_version": "ffuf version: 2.3.0",
+    "system_installation_changed": false
+  },
+  "limits": [
+    "No make release-verify, complete race/browser/process release stages, live-model evaluation or deployment was performed.",
+    "Optional heavy I/O remained disabled; skipped scenarios are not passing coverage.",
+    "Standalone findings and managed-Eval scripts retain their separate capture loops; migration to the shared runner is a separate maintenance proposal."
+  ],
+  "cleanup": {
+    "owned_database": "dropped after verification",
+    "owned_postgresql": "stopped and data directory removed",
+    "isolated_ffuf_binary": "removed",
+    "demo_or_business_data_changed": false
+  },
+  "retained_local_logs": "/tmp/contractor-release-review-20261130",
+  "report_hashes": {
+    "go-unit-final.jsonl": "7d6c5670ebe65e20e096b55e57d6fd3590242b6cf4c996ee21cf60a95c6b375c",
+    "runtime-final.xml": "2b181238ef50e5de55d2fb62baa80056884590e0ac2e5f6aae6082a7f3f5433d",
+    "shared-final.log": "e44bdb70892e806fb389533d0ca34d47647ff9af48367004b60b5bcc5363322c",
+    "lint-socket.log": "d0a11656b7e885e2ffd9248a1184e2c465d67d5663f90504956e9e21cc36a1b5",
+    "ui-verify.log": "96832af9147311d106b7f0eab0af1640e8def7e082f09e62197793c1aad3a63f"
+  },
+  "delivery": {
+    "committed": true,
+    "merged_into_main": false
+  }
+}
