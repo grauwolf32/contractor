@@ -1,0 +1,41 @@
+schema_version: "1.0"
+id: V513-008
+title: Reject operator path collisions before managed publication
+milestone: dynamic-workflow-publication-2026-11
+epic: workflows
+kind: defect
+introduced_by: V513-001
+priority: P1
+status: in_progress
+depends_on: [V513-001]
+languages: [go, markdown]
+goal: Every accepted managed publication preserves a reloadable union of operator and managed paths.
+context:
+  authority: User on 2026-11-30 requested both Astra review fixes, regression tests, required checks and commits.
+  severity: high
+  finding: >-
+    internal/config/manager.go:388 validates identity but writes a managed path without checking the operator path. Renaming artifact_copy.yaml to published-copy@1.yaml keeps its original identity; publishing published-copy@1 then succeeds but restart fails with duplicate configuration path.
+  siblings: >-
+    Workflow, ModelPolicy and Gateway share the durable writer and receive the same preflight; managed destination EEXIST remains protected by Linkat.
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R51
+    - docs/spec/configuration/catalog.md#CAT-R84
+    - docs/spec/platform/errors.md
+scope:
+  in:
+    - Check the canonical target path in the operator subtree before creating a temporary managed file.
+    - Exercise all three publication kinds against real filesystem collisions and prove no file/snapshot mutation, restart and next publication.
+  out:
+    - New APIs, tables, services, dependency publication or draft storage.
+acceptance_criteria:
+  - id: A1
+    text: Each colliding publication returns configuration_conflict before writes; existing snapshot and catalog files remain unchanged.
+  - id: A2
+    text: Workflow, ModelPolicy and Gateway all reject collisions; the manager restarts and accepts a non-conflicting publication.
+  - id: A3
+    text: Regression fails against the reviewed revision.
+tests:
+  - command: go test -race -count=1 ./internal/config/... ./internal/configload/...
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

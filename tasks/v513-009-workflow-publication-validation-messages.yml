@@ -1,0 +1,43 @@
+schema_version: "1.0"
+id: V513-009
+title: Return bounded safe Workflow publication validation messages
+milestone: dynamic-workflow-publication-2026-11
+epic: workflows
+kind: defect
+introduced_by: V513-001
+priority: P2
+status: in_progress
+depends_on: [V513-001]
+languages: [go, markdown]
+goal: A rejected Workflow publication tells Studio which validation rule or installed reference failed.
+context:
+  authority: User on 2026-11-30 requested both Astra review fixes, regression tests, required checks and commits.
+  severity: medium
+  finding: >-
+    internal/config/workflow_publication.go:44-53 wraps ErrInvalidPublication with detail, but HTTP maps its sentinel to the generic invalid_request message. A missing-builder@1 reference therefore gives Studio no actionable reason.
+  siblings: >-
+    YAML/envelope/resolver/canonical-size/managed-capacity rejections share safe validation messages. Shared HTTP error mapping, operator-root/filesystem failures and other publication kinds retain their existing contracts.
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R51
+    - docs/spec/configuration/catalog.md#CAT-R84
+    - docs/spec/platform/errors.md
+scope:
+  in:
+    - Use existing classified PublicMessage/invalid_request semantics with bounded UTF-8 diagnostics from pure Workflow validation only.
+    - Test the real HTTP handler and Manager for missing dependencies, invalid structure/YAML and capacity, plus bounds and internal-error non-disclosure.
+  out:
+    - New APIs, tables, services, dependency publication or draft storage.
+acceptance_criteria:
+  - id: A1
+    text: HTTP rejection exposes the failing field/reference or capacity rule, with stable status/code and no effects.
+  - id: A2
+    text: Public messages are valid UTF-8 and at most 512 bytes; root/filesystem causes are never copied into responses.
+  - id: A3
+    text: Regression fails against the reviewed revision; existing Studio ErrorNotice can display the message without client changes.
+tests:
+  - command: go test -race -count=1 ./internal/config/... ./internal/configload/... ./internal/httpapi/public
+    covers: [A1, A2, A3]
+  - command: make verify-public-api verify-public-api-postgres
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
