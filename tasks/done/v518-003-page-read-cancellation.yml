@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V385-001
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 59d6c668dd44a6a3270fb25fc3cef4bfd7e1b90c
 depends_on: []
 languages: [typescript]
 goal: "A cancelled list read never supplies a successful complete or truncated result to the UI."
