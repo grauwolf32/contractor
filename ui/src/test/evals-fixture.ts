@@ -296,6 +296,19 @@ export function createEvalFixture(
     )
       return response(e, 200, e.revision);
     else if (
+      path === `/v1/eval-experiments/${e.experimentId}/llm-cost` &&
+      method === "GET"
+    ) {
+      const row = {
+        amount: "0",
+        executions: 0,
+        priced: 0,
+        basis: "none",
+        coverage: "complete",
+        pending: false,
+      };
+      return response({ total: row, variants: {} });
+    } else if (
       path === `/v1/eval-experiments/${e.experimentId}` &&
       method === "PATCH"
     ) {

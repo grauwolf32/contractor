@@ -323,6 +323,7 @@ export function ArtifactDetailView({
                   result={
                     scope.kind !== "user" &&
                     (namespace === "outputs" ||
+                      namespace === "finding-materials" ||
                       location.state?.resultPreview === true)
                   }
                   key={`preview-${shown.artifact.revision}`}

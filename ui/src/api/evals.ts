@@ -178,6 +178,21 @@ export async function getEvalExperiment(
   );
 }
 
+export async function getEvalCost(
+  api: PublicAPI,
+  id: string,
+  signal?: AbortSignal,
+) {
+  return requireData(
+    await api.request((client) =>
+      client.GET("/v1/eval-experiments/{id}/llm-cost", {
+        params: { path: { id } },
+        ...(signal ? { signal } : {}),
+      }),
+    ),
+  );
+}
+
 export async function saveEvalDraft(
   api: PublicAPI,
   projectId: string,

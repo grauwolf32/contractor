@@ -90,3 +90,41 @@ it("pages nested output fields, renders literal text and leaves ordinary materia
   expect(within(root).getByText(values[13]!)).toBeVisible();
   expect(root.querySelector("img")).toBeNull();
 });
+
+it("reads retained audit evidence, shows exact source, and explains malformed notes", async () => {
+  const ref = { namespace: "evidence", name: "saved", revision: "r1" };
+  const doc = {
+    schema: "contractor.audit.evidence.v1",
+    interpretation: "Two saved captures agree.",
+    tested_conditions: ["same fixture"],
+    limitations: ["One observation"],
+    sources: [
+      {
+        ref,
+        scope_kind: "audit",
+        scope_id: "audit-1",
+        digest: "sha256:" + "a".repeat(64),
+        media_type: "text/plain",
+        size_bytes: 10,
+      },
+    ],
+  };
+  const source = JSON.stringify(doc);
+  render(
+    <LoadedArtifactPreview mediaType="application/json" source={source} />,
+  );
+  const region = await screen.findByRole("region", { name: "Audit evidence" });
+  expect(within(region).getByText(doc.interpretation)).toBeVisible();
+  expect(within(region).getByText("One observation")).toBeVisible();
+  await userEvent.click(screen.getByRole("tab", { name: "Source" }));
+  expect(
+    screen.getByRole("tabpanel", { name: "Source" }).querySelector("pre")
+      ?.textContent,
+  ).toBe(source);
+  await expect(
+    createArtifactPreviewPlan(
+      "application/json",
+      JSON.stringify({ ...doc, sources: [{}] }),
+    ),
+  ).resolves.toEqual({ kind: "invalid-retained-evidence" });
+});

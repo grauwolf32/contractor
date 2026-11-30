@@ -20,7 +20,10 @@ import {
   type HTTPExchangeDocument,
 } from "../../api/http-exchange";
 
+import type { EvidenceNote } from "./previews/evidence-note-document";
+
 export type ArtifactPreviewPlan =
+  | { kind: "evidence-note"; note: EvidenceNote }
   | { kind: "source" }
   | { kind: "result-fields"; value: Record<string, unknown> | unknown[] }
   | {
@@ -103,6 +106,20 @@ export async function createArtifactPreviewPlan(
             : schema.startsWith("contractor.finding.scanner-evidence.")
               ? "scanner"
               : undefined);
+      if (
+        [
+          "contractor.audit.evidence.",
+          "contractor.audit.hypothesis.",
+          "contractor.audit.finding-proposal.",
+        ].some((prefix) => schema.startsWith(prefix))
+      ) {
+        const { readEvidenceNote } =
+          await import("./previews/evidence-note-document");
+        const note = readEvidenceNote(value);
+        return note
+          ? { kind: "evidence-note", note }
+          : { kind: "invalid-retained-evidence" };
+      }
       if (retained) {
         const { readRetainedEvidence } =
           await import("./previews/retained-evidence-document");

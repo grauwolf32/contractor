@@ -1,0 +1,41 @@
+schema_version: "1.0"
+id: V497-026
+title: Read retained evidence and see experiment LLM spend
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V497-025]
+languages: [go, typescript]
+goal: Inspect saved evidence and compare the recorded spend of an experiment and its two variants.
+demonstration: Read a saved audit interpretation in Preview and inspect one experiment's USD totals and coverage.
+context:
+  authority: User request 2026-12-01 following inspection of retained demo evidence.
+  specification: [docs/spec/ui/ui.md#UI-R223, docs/spec/evals/managed-evals.md#EVM-R171]
+scope:
+  in: [Read-only evidence presentation and experiment spend.]
+  out: [Changing submissions or pricing.]
+requirements:
+  - id: R1
+    text: Preserve exact sources and compute spend from owned parent executions once per experiment.
+failure_outcomes:
+  - operation: Read incomplete pricing or an invalid evidence envelope
+    permanent: Distinguish missing prices from zero and keep original evidence accessible.
+    retryable: Retry the scoped read.
+cardinality:
+  - collection: Experiment pricing
+    bound: The frozen member matrix limits the database query. The API returns at most two variant totals.
+lifecycle:
+  - entity: Experiment spend
+    retention: Use the existing retained Run or Audit cost. Missing parents produce a coverage gap.
+acceptance_criteria:
+  - id: A1
+    text: Preview shows interpretation, conditions and sources for saved evidence and the claims for finding proposals.
+  - id: A2
+    text: Experiment and variant subtotals show coverage and price basis, counting a parent Audit once.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: go test ./internal/evalstore ./internal/httpapi/public
+    covers: [A2]

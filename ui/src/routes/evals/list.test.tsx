@@ -46,6 +46,12 @@ describe("Experiments list", () => {
         "?projectId=evaluation-1&experiment=experiment-1",
       ),
     );
+    const cost = await within(preview()).findByRole("region", {
+      name: "Experiment LLM cost",
+    });
+    expect(
+      await within(cost).findByText("No executions started"),
+    ).toBeVisible();
     expect(row).toHaveAttribute("aria-current", "true");
 
     const detail = preview();

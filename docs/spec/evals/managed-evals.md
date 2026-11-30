@@ -1147,6 +1147,13 @@ quality carries its own denominator.
 
 **EVM-R171.** Technical failures retain known cost and time and remain in
 compatible pairs.
+Experiment Overview and the selected experiment preview show recorded LLM spend
+in USD for the experiment and each variant. The owner-scoped
+`GET /v1/eval-experiments/{id}/llm-cost` reads each submitted parent Run or
+Audit once, independent of the selected quality snapshot. Amounts use exact
+decimal strings. Unpriced or deleted parents and unresolved submissions remain
+coverage gaps. Partial prices, provider and gateway basis, and pending work
+are identified separately. A matrix with no started executions has zero spend.
 
 **EVM-R172.** Cost and latency compare only complete matching scopes, with
 included and excluded pair counts and reasons.

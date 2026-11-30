@@ -1745,7 +1745,10 @@ is visible and retryable, without another-scope fallback. Absent
 scope has no fabricated action or bytes; source locations do not imply readable
 source snippets. Captured HTTP credential values keep independent show/hide
 controls. Sorting and presentation introduce no new business persistence or
-verification/analyst state.
+verification/analyst state. Saved Audit evidence shows the interpretation, tested conditions,
+limitations and retained source references. Finding proposals and hypothesis
+documents display their recorded assertions. The reader keeps the exact source
+available and does not resolve artifact-supplied links automatically.
 
 ### Material reader
 

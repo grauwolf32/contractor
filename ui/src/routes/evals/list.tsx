@@ -30,6 +30,7 @@ import {
   useListNavigation,
 } from "../../ui";
 import { ArmKey, EvalError, EvalStateChip } from "./common";
+import { EvalCost } from "./cost";
 import { EvalDiagnostics } from "./diagnostics";
 import {
   controlModeLabel,
@@ -494,6 +495,7 @@ function PreviewBody({ experiment }: { experiment: EvalExperiment }) {
       ) : (
         <EvalOverviewSummary experiment={experiment} />
       )}
+      <EvalCost experiment={experiment} />
       <nav className="ui-toolbar" aria-label="Open an experiment section">
         {EVAL_SECTIONS.map((section) => (
           <ButtonLink

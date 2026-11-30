@@ -27,6 +27,7 @@ const EngagementPreview = lazy(() => import("./previews/engagement"));
 const CodeEvidencePreview = lazy(() => import("./previews/code-evidence"));
 
 const ScanReportSummary = lazy(() => import("../scan-reports/view"));
+const EvidenceNotePreview = lazy(() => import("./previews/evidence-note"));
 const AuditOutput = lazy(() => import("./previews/audit-output"));
 const StructuredOutput = lazy(() => import("./previews/result-fields"));
 const RetainedEvidencePreview = lazy(
@@ -35,6 +36,7 @@ const RetainedEvidencePreview = lazy(
 const CheckResultPreview = lazy(() => import("./previews/check-result"));
 
 const RENDERER_LABELS = {
+  "evidence-note": "Evidence",
   "result-fields": "Structured output",
   "scan-report": "Scanner report",
   "audit-proposals": "Proposals",
@@ -78,6 +80,8 @@ function Renderer({ plan, source }: { plan: RenderedPlan; source: string }) {
           inspect the saved document.
         </p>
       );
+    case "evidence-note":
+      return <EvidenceNotePreview note={plan.note} />;
     case "retained-evidence":
       return <RetainedEvidencePreview document={plan.document} />;
     case "invalid-retained-evidence":
