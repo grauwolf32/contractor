@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V516-004
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown]
 goal: Healthy demo return routes pass readiness despite bounded jump-host setup latency, while failed probes still stop new eval admission.
@@ -40,3 +40,10 @@ tests:
   covers: [A3]
 - command: Existing demo pinned routes.check repeated three times without inference
   covers: [A2, A3]
+
+implementation_commit: fe4a2ca0e5a856bd7d8a119cd0faab6c1f3942d1
+resolution:
+  evidence: tasks/evidence/v521-001-route-health-20261130.json
+  validation: Full deployment56tests and offline comparison37tests passed without skips; make lint passed. Same actual demo route check passed three times with unchanged transport argv.
+  deployment: Existing private endpoint8s and SSH8s probes adopted with the corrected30s joined owner; no Server or Runtime code change or restart.
+  origin_push: false
