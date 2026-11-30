@@ -1,0 +1,326 @@
+schema_version: "1.0"
+id: V518-001
+title: "Store one-time Audit request keys on the Audit without weakening replay"
+milestone: hub-audit-structure-2026-10
+epic: persistence
+kind: chore
+introduced_by: V370-007
+priority: P2
+status: pending
+depends_on: []
+languages: [go, sql]
+goal: >-
+  Remove separate audit.create and audit.start receipt rows by keeping their
+  immutable request identities on audits, preserving owner-scoped replay,
+  conflict classification, atomic effects and Eval recovery after response
+  loss or Audit deletion. Keep receipts whose cardinality, result or retention
+  cannot be represented by their subject.
+context:
+  authority: >-
+    User decision 2026-11-30: inspect every receipt mechanism, identify concrete
+    replacements by entity keys or existing history without losing guarantees,
+    write a separate simplification task and land it on main. This delivery is
+    planning only; implementation, deployment and migration are not assigned.
+    The scope below is an agent proposal, not a user requirement to remove a
+    particular number of tables or receipts.
+  review: >-
+    Static review of main f4883a7f0c08d00c6ba969907dee1842e11e5599 on 2026-11-30.
+    Inventory covers production KeyedMutation, KeyedManagementMutation,
+    keyedAuditMutation and evalstore.mutate/mutateJSON callers; other
+    receipt/idempotency writers and replay readers in internal and runtime/src;
+    schema, deletion triggers, purge code and owning specs. Anchors refer to
+    that commit. Wrappers and response DTOs are not additional mechanisms.
+    No PostgreSQL regression or concurrent runtime proof is claimed by this plan.
+  specification:
+    - docs/spec/platform/persistence.md#PER-R24
+    - docs/spec/platform/persistence.md#PER-R23
+    - docs/spec/api/public-api.md#API-R69
+    - docs/spec/audits/audits.md#AUD-R226
+    - docs/spec/evals/managed-evals.md#EVM-R226
+    - docs/spec/platform/lifecycle.md#LIFE-PER-2
+  provenance: >-
+    V370-007 explicitly put Audit create/start in the shared receipt family
+    with current-Audit replay, excluding creation keys already on entities.
+    git blame of store.go:56 and task_start.go:28 reaches repository baseline
+    14dddad611a579c7a8611ecdb5727ec3647b58ad; the earlier decision is retained in
+    tasks/done/v370-007-one-receipt-and-claim-mechanism.yml. This is a narrower
+    follow-up, not a finding that the common helper itself is defective.
+  finding: >-
+    internal/auditstore/internal/pgstore/store.go:52 creates one Audit plus an
+    audit.create receipt containing auditId. task_start.go:20 and
+    task_start_sql.go:16 permit one draft-to-active start plus audit.start.
+    receipts.go:37, :94 and :105 resolve the current Audit, not a historical
+    response. Each operation has at most one committed request per Audit.
+    Creation receipt survives to row deletion; start receipt leaves only in
+    drained Audit purge. Two immutable key/digest pairs on audits can replace
+    these rows. Repeated pause/resume commands are audit.transition, not start.
+  boundary_decision: >-
+    Proposal: Audit storage owns the two request identities and indexed replay
+    reads. Keep the existing advisory-key builder and same-key serialization
+    where start stages Artifacts before activation. Replay remains after owner
+    authorization and before mutable profile/credential/Project eligibility
+    and stale-CAS rejection. Other mutations keep KeyedMutation. The simpler
+    viable alternative is retaining both shared receipts: less refactoring,
+    but two redundant rows per started Audit and a creation-specific purge
+    exception remain. Reopen this fold if one Audit admits multiple successful
+    starts or replay must outlive it; do not invent a history table or key array.
+  hidden_dependency: >-
+    contractor_eval_retain_deleted_execution in
+    internal/persistence/migrations/000001_baseline.sql:772 currently joins
+    audit.create receipts before deleting an Audit. Move its owner, execution
+    Project, operation key and request digest checks to OLD creation columns.
+    Eval MemberRecovery.BindExecution (internal/evalstore/submissions.go:266),
+    auditCreatedInWorkspace and AuditCreations.LookupCreation must use the same
+    owner API. Existing eval_execution_tombstones remain the recovery record
+    after deletion; do not add or merge a journal.
+  inventory_notes: >-
+    The historical AGENTS.md/V370-007 list mentions Audit review request and
+    decision rows that are not separate relations in this schema. Do not
+    invent migrations for removed entities. Leases/controller claims, SDK
+    repeat-admission guards and telemetry are not mutation receipts.
+  inventory:
+    - mechanism: "Audit create"
+      disposition: fold_in_this_task
+      sources: ["internal/auditstore/internal/pgstore/store.go:52","internal/auditstore/internal/pgstore/receipts.go:94"]
+      reason: "One creation per Audit; result is its ID/current projection and the key survives to the same row deletion."
+    - mechanism: "Audit initial start"
+      disposition: fold_in_this_task
+      sources: ["internal/auditstore/internal/pgstore/task_start.go:20","internal/auditstore/internal/pgstore/task_start_sql.go:16","internal/auditservice/common_start.go:40"]
+      reason: "Only draft can start; baseline is pinned once and replay uses current Audit. Preserve the staging lock and original digest."
+    - mechanism: "Audit pause, cancel and resume (audit.transition)"
+      disposition: retain_shared_receipt
+      sources: ["internal/auditstore/internal/pgstore/transition.go:27","internal/auditstore/internal/pgstore/transition.go:96","internal/auditstore/internal/pgstore/purge_sql.go:32"]
+      reason: "Many commands per Audit. audit_events lacks owner-scoped request keys/digests and is purged before receipts. Using it needs another cross-Audit uniqueness scheme, allocator changes and different purge ordering. A last_request_key loses pause K1, resume K2, replay K1 safety; this is not a drop-in history fold."
+    - mechanism: "Audit delete"
+      disposition: retain_shared_receipt
+      sources: ["internal/auditstore/internal/pgstore/deletion.go:13"]
+      reason: "A new key at an already-deleting exact revision succeeds without another lifecycle revision/event: many keys can name one deletion intent."
+    - mechanism: "Audit task acceptance and hypothesis batch writes"
+      disposition: retain_shared_receipt
+      sources: ["internal/auditstore/internal/pgstore/task_acceptance.go:88","internal/auditstore/internal/pgstore/hypotheses.go:205"]
+      reason: "Batch has exact accepted IDs/count/revision, can reuse existing identities, and task intake can accept progress without new Tasks. Per-item uniqueness cannot recover the request or original batch response; domain history also leaves before receipts during purge."
+    - mechanism: "Eval dataset revision creation"
+      disposition: conditional_candidate_not_in_scope
+      sources: ["internal/evalstore/datasets.go:16","internal/evalstore/deletion.go:164","internal/evalstore/deletion_sql.go:178"]
+      reason: "One POST creates one immutable revision; new key creates another even for identical content (EVM-R48). Key/digest columns on eval_dataset_revisions suffice until Project purge. But dataset rows leave in earlier committed batches than receipts, so migration can encounter a retained receipt without its dataset row. A fold must first resolve that replay interval, data migration and row/byte budgets without a new tombstone mechanism or fallback."
+    - mechanism: "Eval experiment create, draft update and delete"
+      disposition: retain_shared_receipt
+      sources: ["internal/evalstore/experiments.go:23","internal/evalstore/experiments.go:105","internal/evalstore/deletion.go:43"]
+      reason: "Even creation returns accepted revision/state; receipts outlive experiment purge until Project purge (EVM-R226), while the entity does not."
+    - mechanism: "Eval commands including duplicate"
+      disposition: retain_shared_receipt
+      sources: ["internal/evalstore/commands.go:27","internal/evalstore/deletion_sql.go:168"]
+      reason: "eval_commands is history but is deleted with the experiment; duplicate creates another experiment instead of an ordinary command row. Folding would shorten replay or require new tombstones."
+    - mechanism: "Eval result/assessment records and selection"
+      disposition: retain_shared_receipt
+      sources: ["internal/evalstore/records.go:32","internal/evalstore/selections.go:37"]
+      reason: "Several accepted keys can share equal-content records; selection overwrites pointers and advances revisions. Records lack every request/response and are purged before receipts. Content hash cannot replace caller-key conflict detection."
+    - mechanism: "Eval submission admission"
+      disposition: retain_shared_receipt
+      sources: ["internal/evalstore/submissions.go:55","internal/evalstore/submissions.go:85"]
+      reason: "An existing submission accepts a new key with its then-current state/revision. Many receipts per submission and post-experiment replay are required."
+    - mechanism: "Runtime label bind/create/replace/delete and Agent labels/delete"
+      disposition: retain_shared_receipt
+      sources: ["internal/runtimeconfig/management_receipts.go:14","internal/runtimeconfig/management.go:319","internal/agentprincipal/service.go:419"]
+      reason: "One permanent key namespace spans resources/operations. Subjects change, disappear and can be recreated; original responses remain replayable. No matching durable history exists."
+    - mechanism: "Project Finding analyst assessment"
+      disposition: retain_shared_receipt
+      sources: ["internal/auditservice/project_findings.go:67","internal/auditstore/internal/pgstore/project_findings.go:63","internal/auditdomain/finding_source_history.go:20"]
+      reason: "Existing analyst-edit Artifact contains the result, but is addressed by source-receipt plus Finding/revision, not scoped request key, and lacks request digest. Finding rows disappear before receipts. Replacement needs another lookup index or changed history addressing/authority; FND-R219 keeps history non-executable. Retain the shared receipt instead of adding a second assessment ledger."
+    - mechanism: "Publish Audit material into Project"
+      disposition: retain_shared_receipt
+      sources: ["internal/auditservice/material.go:34"]
+      reason: "Receipt outlives source Audit deletion and names original exact target revision. Mutable target binding/history eviction cannot replace that retained request/result."
+    - mechanism: "Project sitemap mutations and normalized collection ingress"
+      disposition: retain_shared_receipt
+      sources: ["internal/projectsitemap/service.go:135","internal/projectsitemap/collection.go:50"]
+      reason: "Many commands per map; receipts preserve projected intent and original policy after rule changes/history eviction. Current content/revision cannot reconstruct accepted intent."
+    - mechanism: "Sitemap join/apply Server Stage operation"
+      disposition: retain_shared_receipt
+      sources: ["internal/projectsitemap/join_stage.go:64","internal/projectsitemap/join_stage.go:92"]
+      reason: "Stage ID already is a natural key, but effect may update Project map and multiple outputs before Stage completion. Run/Stage rows and outputs can disappear before the Project receipt. Folding only into stage_executions loses the current result lifecycle."
+    - mechanism: "Run and Project creation"
+      disposition: already_on_entity
+      sources: ["internal/runstore/store.go:200","internal/projectstore/store.go:24"]
+      reason: "Owner/request-key uniqueness plus immutable request digest already live on workflow_runs/projects; no independent receipt to remove."
+    - mechanism: "RuntimeConfig publication and Runtime credential creation"
+      disposition: already_on_entity
+      sources: ["internal/runtimeconfig/repository.go:29","internal/credentials/runtime_repository.go:59"]
+      reason: "Version/credential holds key digest and request digest/MAC. Keep secret-safe MAC semantics; do not expose a plain request hash for credential material."
+    - mechanism: "Audit execution submission and terminal collection"
+      disposition: already_on_entity
+      sources: ["internal/auditstore/internal/pgstore/task_execution.go","internal/auditstore/internal/pgstore/collection.go:109"]
+      reason: "Submission and collection identity/outcome already live on audit_executions; V365-017 folded the collection receipt table."
+    - mechanism: "Stage resume and transition decisions"
+      disposition: already_on_entity
+      sources: ["internal/runstore/resume_store.go:34","internal/runstore/transition_store.go:20"]
+      reason: "Immutable source-attempt/target and transition fields on stage_executions provide natural-key replay even after target failure."
+    - mechanism: "Run output publication outcome"
+      disposition: retain_domain_outcome
+      sources: ["internal/runstore/output_publication.go:21"]
+      reason: "One outcome per Run/output includes permanent failure with no Artifact target. Successful target can advance independently; lineage alone cannot represent both cases."
+    - mechanism: "Finding proposal receipts and Audit import holds"
+      disposition: retain_domain_entity
+      sources: ["internal/findingintake/service.go:77","internal/findingintake/postgres.go:522"]
+      reason: "finding_proposal_receipts is source/provenance/retention entity, not an acknowledgement alongside another complete proposal entity. Multiple sources merge into one Finding; discarded sources/Run-deletion tombstones still need it. Import already uses (receipt_id,audit_id) hold identity."
+    - mechanism: "Finding collection ZIP publication"
+      disposition: retain_artifact_receipt
+      sources: ["internal/findingintake/collection_publication.go:57","internal/findingintake/collection_publication.go:169"]
+      reason: "Small Artifact retains normalized request digest and exact published ref. ZIP contains expanded results rather than original selection intent; public UserScope bindings may change. ZIP/content key loses request comparison and exact replay."
+    - mechanism: "SARIF export publication"
+      disposition: conditional_candidate_not_in_scope
+      sources: ["internal/findingintake/export_publication.go:39","internal/findingintake/export_replay.go:18","internal/findingexport/types.go:37"]
+      reason: "Snapshot already has normalized request/digest, time and results. Fourth export-receipt Artifact also commits exact refs/digests of snapshot, SARIF and diagnostics, absent from snapshot itself. Sibling latest metadata weakens FND-R200; rewriting old snapshots changes returned digests. Keep receipt pending a descriptor-preserving design/migration; scalar reconstruction alone does not prove equivalence."
+    - mechanism: "Finding check source/result acknowledgements"
+      disposition: already_on_entity
+      sources: ["internal/findingintake/check_history.go:5","internal/findingintake/check_launch.go","internal/findingintake/check_baseline.go"]
+      reason: "Ordinary frozen finding-history bindings already are acknowledgements. Preserve source/Run/key scope and evidence links; no new ledger is needed."
+    - mechanism: "LLM credential operations and Eval outbound suboperations"
+      disposition: retain_intent_journal
+      sources: ["internal/credentials/lifecycle.go:970","internal/evalstore/submissions.go:233"]
+      reason: "Intent precedes external call, when no result entity exists. Final credential/Run/Audit key cannot recover the ambiguous pre-result interval."
+    - mechanism: "Eval member submission keys and execution tombstones"
+      disposition: already_on_entity
+      sources: ["internal/evalstore/submissions.go:85","internal/evalstore/member_recovery.go","internal/persistence/migrations/000001_baseline.sql:772"]
+      reason: "Member owns stable submission identity; existing execution tombstone retains recovery after Run/Audit deletion. Distinct from caller mutation receipts retained after experiment purge."
+    - mechanism: "Accounted cost reports"
+      disposition: already_on_entity
+      sources: ["internal/runstore/llm_cost.go:28"]
+      reason: "Last counted contributions on Stage/allocation outlive diagnostic report expiry; no additional receipt table."
+    - mechanism: "Managed YAML configuration publication"
+      disposition: separate_correctness_work_not_a_fold
+      sources: ["internal/config/manager.go:126","internal/config/manager.go:355"]
+      reason: "Process key/digest map is not durable; several keys can accept one identical version. One key per version cannot retain those associations. Parent review's restart defect needs its own fix, not duplicate work in this task."
+    - mechanism: "Runtime allocation prepare/finalize/abort/release"
+      disposition: already_on_owner
+      sources: ["runtime/src/contractor_runtime/allocation/service.py:367","runtime/src/contractor_runtime/allocation/service.py:465"]
+      reason: "Allocation owner retains request identity, terminal task/report and release state. Server durable reports have a distinct lifecycle; they are not redundant parallel receipts."
+    - mechanism: "Planner host ordered operation replay and compaction history"
+      disposition: already_on_owner
+      sources: ["internal/planner/streamline/runtime.go:40","runtime/src/contractor_runtime/planner/compaction.py:1"]
+      reason: "Stage host owns sequence/last exact request and reply plus accepted history. Runtime conversation compaction is a projection, not receipt authority; keep bounded protocol replay."
+    - mechanism: "Model-free tool Worker execution"
+      disposition: retain_intent_journal
+      sources: ["runtime/src/contractor_runtime/worker/tool_runtime.py:374","runtime/src/contractor_runtime/worker/tool_runtime.py:438"]
+      reason: "Durable started Artifact precedes tool launch. Crash/cancellation may leave no report; retry must say tool_outcome_unknown instead of launching again."
+    - mechanism: "Runtime Artifact reconciliation and Audit evidence/result publication"
+      disposition: already_uses_artifact_identity
+      sources: ["runtime/src/contractor_runtime/artifacts.py","runtime/src/contractor_runtime/audit_evidence.py","internal/auditstore/internal/pgstore/evidence.go","runtime/src/contractor_runtime/toolsets/audit_results/publication.py"]
+      reason: "Existing exact binding/revision and domain acceptance identity reconcile ambiguous writes. RPC clients and receipt DTOs are not independent stores."
+    - mechanism: "Runtime tool-owned local results and process failure deduplication"
+      disposition: retain_existing_owner_state
+      sources: ["runtime/src/contractor_runtime/toolsets/taint_annotations/tools.py:512","runtime/src/contractor_runtime/toolsets/interactsh/tools.py:228","runtime/src/contractor_runtime/sandbox/podman/executor.py:51","internal/gatewayrecovery/requests.go:93"]
+      reason: "Natural annotation lines and Interactsh Artifact bindings already deduplicate their outputs. Sandbox ownership/release acknowledgements and per-Run Gateway failure keys have separate lifetimes; do not replace them with last-request state or generic durable receipts."
+scope:
+  in:
+    - "Two immutable request key/digest pairs on audits and indexed create/start replay."
+    - "Audit creation/start staging, owner replay APIs and Eval recovery consumers."
+    - "Data-preserving migration, shape/immutability checks, Eval deletion trigger and bounded purge."
+    - "Real-store regression/migration evidence; removal of the two shared receipt writes and unused special cases."
+  out:
+    - "Implementation or migration during this planning delivery; task stays pending."
+    - "Dataset/SARIF conditional candidates, changed public contracts, failure codes or history authority."
+    - "Removing mutation_receipts, replacing journals, changing other receipt families or adding a general framework."
+    - "Managed catalog restart fix, live evals, demo deployment/reset and adopting deferred tasks."
+implementation_plan:
+  - step: 1
+    change: >-
+      Pin existing create/start replay and key scopes with real PostgreSQL tests,
+      including ordinary public requests and native Eval audit-create/audit-start
+      recovery. Keep the current-Audit response after later state transitions.
+  - step: 2
+    change: >-
+      Add immutable create_request_key/create_request_digest and nullable
+      start_request_key/start_request_digest on audits. Separate unique indexes
+      on (owner_id, create_request_key) and (owner_id, start_request_key)
+      preserve operation scopes; do not add Project or Audit ID to the key.
+      Add grammar/digest/pair checks and column-scoped immutability. Claim the
+      start identity with draft-to-active activation, not partial staging.
+  - step: 3
+    change: >-
+      Backfill existing receipts in a sequential migration before deleting them.
+      Verify owner, Audit, operation, digest and one-to-one cardinality; fail
+      contradictory data rather than invent keys. Handle a drained deleting
+      Audit whose start receipt is already purged as existing lifecycle state,
+      not a legacy fallback. Preserve every still-replayable key. Change the
+      Eval deletion trigger to compare OLD creation fields with audit-create
+      journal and execution Project, retaining tombstone/outcome semantics.
+  - step: 4
+    change: >-
+      Route fast and transactional create/start replay to indexed Audit reads.
+      Preserve lookup order, same-key locking before start staging and the
+      existing transaction connection. Update AuditCreations and Eval callers
+      through owner APIs. Replace only the two KeyedMutation writes; add no
+      parallel general receipt abstraction and no dual readers.
+  - step: 5
+    change: >-
+      Remove the audit.create exception from shared receipt purge only after
+      moving the Eval dependency. Keep request columns through Audit lifetime;
+      only ordinary drained purge removes them. Align PER-R24, lifecycle text,
+      ownership/routine annotations, static guards and ERD. Do not edit the
+      baseline migration or rewrite immutable snapshots/API identities.
+      Select the next migration number against main at implementation time.
+  - step: 6
+    change: >-
+      Demonstrate create/lost reply/retry, start/lost reply/retry,
+      pause/resume/retry original create and start, then deletion through native
+      Eval recovery. Run complete touched package suites against a disposable
+      database, then API and Audit process gates. Record row/query counts and
+      skips, with no wall-clock assertions or use of the demo database.
+failure_and_scale_contract:
+  success: "Same Audit and effects; zero audit.create/audit.start rows in mutation_receipts."
+  permanent: "Changed intent under the same scoped key stays non-retryable idempotency_conflict; new-key stale CAS retains its existing error."
+  retryable: "Keep transaction-conflict classification/backoff; a uniqueness race reconciles to exact replay/conflict, never blind append."
+  ambiguous: "Reconnect/restart reads the entity key; Eval uses its existing journal plus Audit creation key or execution tombstone."
+  cancelled: "Rollback exposes neither key nor partial baseline/Artifact effects; existing joined work and credential guards retain ownership."
+  retention: "Creation identity lasts through Audit deletion; start identity remains immutable while its Audit exists; no shorter replay or key reassignment during purge."
+  bounds: "Two bounded pairs per Audit; indexed replay reads one Audit without event scans, key arrays, new tables or a second pool connection."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Both operations write keys/digests on audits and zero mutation_receipts
+      rows. Fresh/migrated schemas enforce shape, immutability and separate
+      owner/create and owner/start uniqueness.
+  - id: A2
+    text: >-
+      Exact replay returns the current Audit before changed/missing profile,
+      credential or Project eligibility is re-evaluated. Same key with another
+      request/Audit conflicts. Owners and operation kinds retain independent
+      key scopes. Public response shape and status semantics are unchanged.
+  - id: A3
+    text: >-
+      Equal and changed-digest concurrent calls, rollback after staging,
+      lost commit acknowledgement and restart produce one effect with stable
+      replay. A new key cannot restart an activated Audit or overwrite baseline;
+      retries of original create/start after pause/resume never change state.
+  - id: A4
+    text: >-
+      Native Eval binds an Audit after lost create/start responses, including
+      after fencing. Purge creates the same owner/Project/key/digest-verified
+      execution tombstone and recovers after row deletion. Unrelated owner,
+      Project, key or digest never binds that execution.
+  - id: A5
+    text: >-
+      Migration preserves live/draft/terminal and partially purged Audits and
+      every retained replay identity; contradictory mappings fail. The Eval
+      trigger moves before old rows are removed. No production legacy fallback
+      or reader of the two old receipt operations remains.
+  - id: A6
+    text: >-
+      Bounded purge resumes after takeover; accounting includes new key/digest
+      bytes where required. At 10,000 Audits, replay uses the unique owner/key
+      indexes with bounded row/result reads rather than a history scan.
+  - id: A7
+    text: >-
+      Other receipts/journals and retention remain unchanged. Specification,
+      ownership guards, receipt fitness tests, ERD and production callers agree
+      on the moved paths; input/output snapshot identities remain exact.
+tests:
+  - command: "make require-database && go test -count=1 -tags integration ./internal/auditstore/... ./internal/auditservice ./internal/evalstore ./internal/evalservice ./internal/persistence/... ./internal/projectlifecycle"
+    covers: [A1, A2, A3, A4, A5, A6, A7]
+  - command: "make verify-public-api-postgres"
+    covers: [A2, A3, A4, A7]
+  - command: "make test-audits-process"
+    covers: [A2, A3, A4]
+  - command: "make docs-erd && make lint"
+    covers: [A1, A5, A6, A7]
