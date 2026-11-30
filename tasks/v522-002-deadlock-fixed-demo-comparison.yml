@@ -6,32 +6,40 @@ epic: evals
 kind: chore
 introduced_by: V521-002
 priority: P1
-status: in_progress
-depends_on: [V522-001]
+status: pending
+depends_on: [V522-001, V522-003, V522-004]
 languages: [json, markdown]
-goal: Measure the unchanged two execution schemes on the existing demo with the verified deadlock fix actually deployed and every outcome retained.
+goal: Measure the two execution schemes on the existing demo after the verified deadlock and Worker recovery fixes are deployed, retaining every historical and new outcome.
 context:
-  authority: User 2026-11-30 explicitly requests updating the demo and restarting the eval after clarifying that R21 preceded the fix. After the original Passthrough output-limit failure and the proposed unchanged40comparison, the user delegates the choice with "Делай, как считаешь нужным". Proceed with the unchanged settings and retain execution failures as measured outcomes. Preserve concurrency12, configured models, debug and no origin push.
+  authority: >-
+    User2026-11-30 requests updating the existing demo and restarting the eval,
+    later selecting recovery for nonconsecutive output limits and termination
+    for consecutive limits. This supersedes the prior delegated unchanged-runtime
+    admission decision. V522-003/004 must be verified and deployed first.
+    Preserve concurrency12, configured models, debug, all historical outcomes
+    and no origin push. The user questioned65536; the successor keeps32768 to
+    measure the recovery correction without a simultaneous output-budget change.
   design: tests/eval/planner_worker_comparison/README.md
-  boundary: Existing release management, Playground authoring, native Eval receipts/selections, deterministic scoring and debug collector remain the owners. No production code or new retry mechanism.
-  decision: Retain all40R21 outcomes and the two original development Runs. The v9 admission gate now requires terminal and released outcomes, exact pins, both-role debug delivery and settled native accounting; succeeded execution and required publication are measured outcomes, not admission conditions. Do not replace failed pilots or change model/budget/repair settings to obtain a pass. Freeze the revised unpublished closure before exactly40formal members on the fixed existing demo.
-  progress: Both original pilots are terminal/released with delivered debug and settled cost. Streamline succeeded but failed constraints/architecture content checks; Passthrough retained its output-limit failure. DevelopmentUSD0.4876237225 stays separate. Revised gate offline37and lint pass; formal40will measure unchanged settings without success filtering, replacements or origin push.
+  boundary: Existing release management, Playground authoring, native Eval receipts/selections, deterministic scoring and debug collector remain the owners. Production corrections belong to V522-001/003/004; this task integrates and measures them.
+  successor_decision: Archive the unexecuted v9 protocol/lock. Use a new v10 protocol/scorer and exact deployed Runtime pin for the updated recovery semantics. Keep Worker/finalizer32768, configured model, original cases, thresholds and scorer logic; do not simultaneously raise output to the questioned65536. Retain both original32k pilots; new short debug delivery checks are separate overhead and do not replace their outcomes.
+  decision: Historical v9 decision, superseded by successor_decision. Retain all40R21 outcomes and the two original development Runs. The v9 admission gate now requires terminal and released outcomes, exact pins, both-role debug delivery and settled native accounting; succeeded execution and required publication are measured outcomes, not admission conditions. Do not replace failed pilots or change model/budget/repair settings to obtain a pass. Freeze the revised unpublished closure before exactly40formal members on the fixed existing demo.
+  progress: Formal0/40and no native v9 registration. Waiting for V522-003/004 verification and deployment; existing cloud Runtime capacity was lost after a network outage. Both original pilots are terminal/released with delivered debug and settled cost. Streamline succeeded but failed constraints/architecture content checks; Passthrough retained its output-limit failure. DevelopmentUSD0.4876237225 stays separate. Historical v9 gate offline37and lint passed. The v10 closure requires new verification and measures corrected recovery without success filtering or replacement samples.
 
 
   comparison: Keep R21 case bytes, order, configuration identities, instructions, output budgets, 175k thresholds and scorer logic. A new scorer identity pins the new protocol closure; no historical result is rewritten. Compare observed quality separately from infrastructure failures.
 scope:
   in:
-    - Archive executed v8 protocol/lock and prepare v9 with new immutable native experiment identities.
+    - Archive v8 and unexecuted v9 protocol/locks and prepare v10 with new immutable native experiment identities.
     - Retain old-series termination, costs and limitations; record deployed source and operational release evidence.
     - Retain fresh development execution/publication outcomes, including failures; require Planner/Worker debug, settled native accounting and release before the new40member series.
     - Record the frozen denominator, all failures, partial usage, activation, quality, release and local commit status in evidence, HTML and CONTINUE.
   out:
-    - Production fixes beyond V522-001, model or budget changes, fixture or rubric changes, favorable replacement samples, new demo copies, origin push.
+    - Production fixes beyond V522-001/003/004, model or budget changes, fixture or rubric changes, favorable replacement samples, new demo copies, origin push.
 acceptance_criteria:
   - id: A1
-    text: Demo Server runs local main containing V522-001; unchanged Runtime/UI/catalog/models and migration ledger are verified, with old business data preserved and old R21 outcomes retained.
+    text: Demo Server contains V522-001 and four existing Runtime owners contain V522-003/004 from local main; unchanged UI/catalog/models and migration ledger are verified, with old business data preserved and old R21 outcomes retained.
   - id: A2
-    text: New v9 metadata identities never replay v8 writes; exact code/config pins, both original terminal development outcomes (success or failure), both-role debug delivery, cost settlement and release are retained. No successful-execution or publication filter selects favorable development outcomes for admission.
+    text: New v10 metadata identities never replay prior writes; exact code/config pins, both original terminal development outcomes (success or failure), both-role debug delivery, cost settlement and release are retained. No successful-execution or publication filter selects favorable development outcomes for admission.
   - id: A3
     text: Safe native freeze is committed before dispatch; exactly 40 expected members at concurrency 12 retain every failure or non-submission, with selected/current results, separated quality/activation/coverage and honest native usage/cost.
   - id: A4

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "planner-worker-eval-protocol/v2",
-  "id": "planner-worker-comparison-20261130-v9",
+  "id": "planner-worker-comparison-20261130-v10",
   "arms": [
     "streamline-summary",
     "passthrough-compaction"
@@ -24,7 +24,7 @@
   "maxCompactions": 8,
   "maxWorkerDispatches": 8,
   "controlSource": "ordinary Runtime; no controlled callback",
-  "state": "unpublished_deadlock_fixed_rerun",
+  "state": "unpublished_recovery_fixed_rerun",
   "startAfter": "V500-021 finished/current/scored/released; readiness gate and separate development proof required",
   "costOwner": "native member.usage and ordinary Run llm-cost; phases are views, not addends",
   "quality": "actual required artifact and source-supported content; activation separate",
@@ -38,7 +38,7 @@
   "maxOutputBytes": 131072,
   "maxTraceBytes": 134217728,
   "workerPolicyVersion": "2",
-  "scorerId": "planner-worker-domain@9",
+  "scorerId": "planner-worker-domain@10",
   "debugRuntimeLabel": "planner-worker-stress-debug",
   "completionPolicy": {
     "terminalPassthroughMetadataCorrectionCycles": 1,
@@ -49,14 +49,14 @@
     "modeledFinishArgumentFeedback": true,
     "publicCoverageSelfCheck": true
   },
-  "developmentGate": "User-authorized2026-11-30: retain both original terminal and released development outcomes, including execution/publication failures; require exact pins, delivered Planner/Worker debug and settled native accounting. Success and publication are measured outcomes, not admission criteria. No replacements or model/budget changes.",
+  "developmentGate": "Retain both original v9 terminal/released pilot outcomes and their accounting. After the Runtime correction, at most two short disjoint debug delivery checks, one per arm, have separate cost and no replacement or success/content filtering. Require exact deployed pins, matching Planner/Worker trace delivery, native cost settlement and release before40formal members.",
   "developmentOriginalMaxRuns": 4,
   "developmentFollowupMaxRuns": 2,
   "concurrencyAuthority": "Direct user2026-11-30:raise this not-yet-started matrix to12",
   "maximumAllocationDemand": 24,
   "capacityPolicy": "Existing16slots;native Scheduler queues excess allocation demand;no new Runtime/stand",
   "responseRecovery": "document@1",
-  "history": "history/protocol-v8.json",
+  "history": "history/protocol-v9.json",
   "outputTokenFloor": 24576,
   "plannerPolicyVersion": "2",
   "summarizerPolicy": "planner-worker-eval-summarizer@1",
@@ -68,5 +68,8 @@
     "compactor": 56000
   },
   "compactorPolicy": "planner-worker-eval-compactor@1",
-  "changeAuthority": "User2026-11-30 delegates the choice after the output-limit pilot failure: run40unchanged and retain failures; no origin push"
+  "changeAuthority": "User2026-11-30 selects recovery for separated output-limit failures and termination for consecutive failures; V522-003/004 must be deployed; no origin push",
+  "responseRecoveryAllowance": "one replacement per consecutive unusable main-response sequence; usable main reply renews; compactor/Runner restart does not; original budgets/deadline bound all work",
+  "responseRecoveryFeedback": "existing pending feedback reaches the next main request after compaction",
+  "outputBudgetDecision": "Keep existing role ceilings, including Worker/finalizer32768; proposed65536was not applied. Measure the selected recovery correction without a simultaneous output-budget change."
 }
