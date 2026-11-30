@@ -8,7 +8,7 @@ priority: P1
 status: in_progress
 depends_on: [V524-001, V520-003]
 languages: [python, yaml, markdown]
-goal: Establish whether existing domain validation can catch an omitted requested operation or extra out-of-scope element before final publication without another model reviewer.
+goal: Measure exact requested inventory under the existing builder self-validation path and its existing additional bounded validation/repair Stage, identifying which guarantees remain external and the full cost of that Stage.
 context:
   authority_2026_12_01: User explicitly authorizes autonomous studies1-6 while AFK. Existing demo is idle after the separately postponed V522campaign;its scheduling-only dependency is removed for this study,not declared complete. Use current configured models,debug,frozen concurrency8,new immutable identities and retain failures/costs. No origin push.
   authority: >-
@@ -48,6 +48,18 @@ context:
     an extra production capability is necessary, create its scoped prerequisite
     and leave this task pending; do not build a generic completeness framework
     under a research task. Freeze the candidate, budgets and criteria before calls.
+  feasibility_decision_2026_12_01: >-
+    Source inspection before calls confirms both published arms expose
+    validate_openapi to the same builder, which already calls it once. The repair
+    arm adds the existing validation_pilot_validator model Worker Stage, with
+    source-backed minimal repair and bounded retry/continuation; this is not a
+    comparison of validator availability on/off. User2026-11-29 authorized Workflow
+    composition changes and User2026-12-01 authorizes all six studies; reuse this
+    already-published path as an observational pilot, with its extra model calls
+    included. Do not add a new production model-review Stage. The domain tool has
+    no caller-required inventory argument; exact operation equality is external
+    measurement, not an asserted deterministic pre-publication guarantee. A new
+    production completeness capability is outside this research task.
 scope:
   in:
   - Reproduce the disclosed schema-valid missing-operation case and derived corrected control using the existing scorer/validator.
@@ -55,7 +67,7 @@ scope:
   - If ready and separately scheduled, compare publication, exact coverage, content and full overhead on fresh fixtures using existing demo/debug, configured model and frozen concurrency4-8.
   - Preserve both successful and failed attempts, repeated validation/repair cost and unavailable measures; keep historical R20 scores unchanged.
   out:
-  - Generic JSON assembler or validator registry, private oracle inside agent inputs, automatic security-truth validation, model review Stage, production default promotion, new stand, origin push.
+  - Generic JSON assembler or validator registry, private oracle inside agent inputs, automatic security-truth validation, new production model-review Stage, production default promotion, new stand, origin push.
 acceptance_criteria:
 - id: A1
   text: Recorded incomplete and corrected artifacts remain distinct; schema validity and exact requested coverage are independently measured without calling extra real source elements fabricated.

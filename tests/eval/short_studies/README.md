@@ -8,7 +8,7 @@ frozen admission8, no origin push. The separate V522long comparison stays paused
 3. Six cross-file graph layouts ×2draws=12; actual returned-handle transfer and
    useful source continuation are observations, not inferred from report prose.
 4. Four source paths × original/renamed+distractor layout ×2draws=16.
-5. Existing source-backed OpenAPI generation vs domain validation/repair, two
+5. Existing builder self-validation vs an additional existing validation/repair Stage, two
    fresh route fixtures, two repeats/arm=8; schema/provenance, exact requested
    operation inventory and validation activation stay separate. Existing domain
    validator does not gain a new completeness argument under this research task.
@@ -47,3 +47,9 @@ it and start the same existing receiver/source/endpoint with a clean evidence
 root after the unrelated campaign releases. Serialize the first immutable formal
 member as a delivery gate, then resume the same fixed100/max8 plan. It remains in
 the formal denominator; no paid replacement probe or historical rewrite is added.
+
+Study5 is not validator-on/off: both arms give the same builder validate_openapi
+and its existing self-check instructions. The candidate adds the already-published
+model-controlled validator/repair Stage; its full overhead is included. This is
+an observational comparison of existing compositions, not a new reviewer backend
+or proof that deterministic validation catches omitted requested operations.
