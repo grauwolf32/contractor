@@ -84,3 +84,62 @@ class, or address output-limit handling before formal admission. No formal
 member has been submitted and no code/model/budget change was made.
 
 [Retained output-limit evidence](../../tasks/evidence/v522-002-development-output-limit-20261130.json).
+
+## Authorized admission decision
+
+User2026-11-30 delegated the choice after the failed Passthrough pilot. Proceed
+with all40members on unchanged settings: execution/publication failures are
+measured outcomes, not reasons to replace pilots or alter budgets. Both original
+pilots must still terminate, release, deliver matching Planner/Worker debug and
+settle native accounting. Exact source/config/model pins and ordinary route
+health/capacity checks remain mandatory. The pre-alignment v9 protocol/lock are
+retained under history; no native v9 registration existed at the decision.
+
+The initial successful-publication gate above is historical and superseded for
+this successor. Models, instructions, fixtures, scorer logic and recovery policy
+remain unchanged. The original Streamline continues; no favorable pilot rerun.
+
+## Completed original development pair
+
+Both original Runs are terminal, released and cost-settled with required debug
+delivered and complete tool observation. Streamline succeeded and published
+schema-valid JSON; content fails the frozen constraints and architecture checks,
+while flow coverage, current versions, source judgment/provenance, API contract,
+negative evidence and hypothesis boundaries pass. Three summaries and four
+Worker dispatches prove useful continuation. Its complete native cost is
+USD0.310913383 across57priced calls.
+
+Passthrough remains failed/output-limit with one useful compaction checkpoint
+and complete native costUSD0.1767103395 across19priced calls. Total development
+cost isUSD0.4876237225, retained separately from the formal40. These unfavorable
+outcomes are not replaced or used to tune the held-out case/scorer/configuration.
+The revised gate measures success/publication and requires observability/release.
+
+## Output-limit recovery audit
+
+The original Passthrough pilot did use `responseRecovery: document@1`. Its first
+explicit `length` response consumed32768output tokens; the next request returned
+a usable tool call after17267output tokens. Six successful main-model responses
+separate that first limit from the second explicit `length` response, again32768.
+Both limited response projections contain reasoning only, without accepted text
+or a complete tool call. These are observed provider finish reasons, not a
+classification inferred only from matching the numeric cap.
+
+WRK-R198 and LIM-WRK-38 allow one recovery across the whole logical Worker
+invocation. Successful intervening turns and compaction do not renew it. The
+second limit therefore exhausted the existing allowance; Workflow@6 selects
+`on.failed.fail`, so there is no fresh Stage retry. The code supplies a fixed
+shorter-answer continuation in the same session with the same response ceiling.
+The live input trace is truncated at its bounded content limit; it cannot prove
+whether that final continuation text reached the provider. Absence from that
+preview is not a delivery failure. The observed additional request and subsequent
+useful work do prove that the recovery path ran.
+
+OpenRouter currently advertises131072completion tokens for this model. The user
+questioned the proposed65536ceiling; no such change has been applied. Current
+Worker/finalizer limits remain32768. Both original pilots and their complete
+costs remain retained. Formal submission is still0/40; the capacity gate also
+rejected admission after the network outage (two local owners idle, cloudru1
+fenced, cloudru2 absent). No formal metadata was registered by that attempt.
+
+[Safe recovery audit](../../tasks/evidence/v522-002-response-recovery-audit-20261130.json).

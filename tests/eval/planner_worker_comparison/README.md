@@ -1,7 +1,17 @@
-Current execution successor: protocol v9 after the V522 PostgreSQL lock-order fix.
-Workflow/Template @6, model policies, fixtures, scorer logic and budgets are unchanged.
-Executed v8 protocol/lock are retained under history. Fresh native identities and
-a separate debug development pair precede the new 40-member series. No origin push.
+Current execution successor: protocol v10 after V522-001/003/004. The existing
+Server deadlock fix and the verified Runtime recovery correction must be deployed
+before admission. Worker recovery renews after a usable main reply; consecutive
+unusable replies still exhaust it. Corrective feedback is projected after
+compaction. Models, Workflow/Template@6, policies, cases, scoring and all role
+output ceilings are unchanged (Worker/finalizer32768; no65536increase).
+
+Archive v9 protocol/lock unchanged. Its two original pilots remain retained with
+all costs and failures. At most two short disjoint trace-delivery checks (one per
+arm) may verify the updated Runtime and existing debug receiver; their costs are
+separate overhead, not replacement pilots. Success/publication/content are not
+admission filters. Exact pins, delivered Planner/Worker debug, terminal release
+and settled native accounting remain mandatory. Freeze new native40identities
+at concurrency12on the existing16-slot demo. No origin push.
 
 Current authoring candidate: protocol v8, Workflow/Template @6. These unpublished
 instructions remove persisted cursor guidance and add explicit public inventory
@@ -170,7 +180,7 @@ fully comparable native pairs and state that denominator separately.
 | Ambiguous submission/selection | Reconcile the existing key/receipt; do not create another sample. |
 | Deadline/cancel/runtime loss | Stop admission if required, cancel/join owned work via existing API; record partial usage and safe debug evidence. Never suppress fencing/code70. |
 | Pin/model/debug drift | Refuse further submission; preserve already executed outcomes and costs. |
-| Development cannot complete ordinary execution | Keep its evidence/cost separately; fix the actual Planner failure before40. Nonactivation at this input volume is an observation, not a defect. |
+| Development execution or publication fails | Retain the original failure and full known cost separately. For v10, retain both v9 originals and permit the corrected-runtime comparison after exact deployed pins, current debug delivery, terminal release and settled accounting are verified. No favorable replacement; nonactivation remains a separate observation. |
 
 External evaluator/preparation overhead outside native Contractor accounting
 is separately stated as measured or unavailable; it is never inferred zero.
@@ -192,17 +202,16 @@ current experiment is still running is not permission to start.
 3. The existing demo owner publishes only the new task-owned identities. If an
    ordinary Server reload is needed, use its existing maintenance ownership and
    preserve business data/models. No separate Server/Runtime/PG/catalog stand.
-4. On a disjoint development fixture, run at most one member per arm with debug.
-   Verify ordinary Streamline completion and required output publication; score
-   domain correctness separately and retain unfavorable outcomes. V519-001 A2
-   fixed this gate before its development dispatch: model-content failure is
-   measured, not a reason to select only favorable samples. Execution, required
-   publication, trace delivery, accounting and release remain mandatory.
-   Record successful and failed summary/checkpoint activity actually observed; do not force
-   context reduction merely to satisfy an activation gate on this volume.
-   Require actual matching
-   Planner/Worker trace delivery, correct whole-Run accounting, joined release
-   and source/config/model pins. Retain development overhead separately.
+4. Retain both original v9 development outcomes, including execution and
+   publication failures, with their exact source and costs. After V522-003/004
+   deployment, use at most two short disjoint trace checks, one per arm. Record
+   their separate costs and observed outcomes; do not replace an unfavorable Run.
+   These checks establish current delivery, not live proof of forced recovery or
+   an improvement in quality. The deterministic ADK tests prove recovery mechanics.
+   Exact source/config/model pins, matching Planner/Worker trace delivery, settled
+   native accounting and joined release remain mandatory. Quality and activation
+   remain separate from admission. Historical development restrictions/decisions
+   below describe their earlier closures and are superseded for this v10 successor.
 5. Generate authoring files using `prepare.py --output <new directory>`.
    Use the ordinary Playground planner/Contractor adapter to resolve actual
    preflight pins and register **one new external Managed Eval**,40expected
@@ -225,7 +234,7 @@ The execution consumer and actual native registration/freeze belong to
 V507-002 after the prerequisite campaign. Preparation does not start a watcher,
 automation, publish a campaign or consume model tokens.
 
-The current consumer uses protocol/scorer v8, study configurations@6 and Worker
+The current consumer uses protocol/scorer v10, study configurations@6 and Worker
 policy@2. `freeze_native.py --folder <new-private-directory> --token-file
 <demo-token-file> --trace-directory <existing-receiver-epoch> --release-file
 <demo/current/manifest.json> --routes-file <demo/run/network-routes.json>` performs

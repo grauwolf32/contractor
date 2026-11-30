@@ -752,7 +752,8 @@ finalizer uses retryable `worker_output_limit_exceeded`, not
 accept the truncated text (even valid-looking JSON), call the finalizer on it,
 or start an unbudgeted continuation. The document opt-in in WRK-R198 permits
 one budgeted main call for a complete shorter response after a Worker
-main-model output limit. Its allowance is shared with empty-response recovery.
+main-model output limit. Its allowance is shared with empty-response recovery
+and renews only after a usable main reply, as defined by WRK-R198.
 Workflow policy owns a fresh Stage retry. Operators can adjust the
 per-response output limit or the model reasoning configuration.
 
@@ -2082,7 +2083,8 @@ a diagnostic failure cannot skip cleanup or become the model failure.
 
 
 **WRK-R198.** A template selecting responseRecovery document@1 may recover once
-inside an ordinary logical invocation from an admitted explicit STOP with
+per consecutive sequence of unusable main replies inside an ordinary logical
+invocation, from an admitted explicit STOP with
 absent, blank or thought-only output, or explicit MAX_TOKENS from the main
 model. A valid function call in a completed STOP reply is usable output.
 Provider refusal, filtering, malformed envelopes and arguments, absent choices,
@@ -2090,19 +2092,28 @@ and missing or unknown finish metadata cannot authorize this recovery.
 
 The Runtime joins the stopped Runner and seals its tool history before adding
 one fixed document continuation in the same session. It consumes the allowance
-before admission and keeps it outside the turn loop through compaction. Every
+before admission and keeps it across Runner continuations and compaction. Every
 received rejected reply and additional call is accounted through the normal
 instrumented model path. Existing budgets and deadlines have precedence.
 Exhaustion returns the owning failure. Template authority is defined in TPL-R119.
+The fixed corrective instruction uses invocation-private pending feedback,
+projected once after compaction into the next admitted main request. A checkpoint
+between rejection and that request cannot drop or consume the feedback; auxiliary
+model requests do not receive it. Historical user events need not be retained.
 
 
 For WRK-R198, an explicit output-limit response contributes usage and no accepted
 text or executable call. The additional request asks for a complete shorter
 answer at the pinned response ceiling. Empty and output-limit replies consume
-the same LIM-WRK-38 allowance. Compaction and successful intervening turns cannot
-reset it. The last output-limited reply retains worker_output_limit_exceeded
+the same LIM-WRK-38 allowance. An accepted, nonpartial main-model reply with
+usable text or a complete tool call renews it. Tool execution, Runner restarts
+and auxiliary compactor, finalizer or summarizer replies do not renew it.
+Two consecutive unusable main replies therefore exhaust recovery, including
+mixed empty/output-limit sequences; the last output-limited reply retains worker_output_limit_exceeded
 after exhaustion. Cancellation, the invocation deadline and hard cumulative
-budgets retain their owning precedence. Use the explicit finish reason to distinguish a completed STOP at the numeric
+budgets retain their owning precedence and bound all renewals without a separate
+retry budget. A new logical invocation starts with an unused allowance.
+Use the explicit finish reason to distinguish a completed STOP at the numeric
 output cap from a truncated response.
 
 

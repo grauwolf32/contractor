@@ -35,8 +35,12 @@ def empty_stop_response(response: Any) -> bool:
         return False
     if model_response_failed(response):
         return False
+    return not has_usable_content(response)
+
+
+def has_usable_content(response: Any) -> bool:
     parts = getattr(getattr(response, "content", None), "parts", None) or ()
-    return not any(
+    return any(
         getattr(part, "function_call", None) is not None
         or (not getattr(part, "thought", False) and (getattr(part, "text", None) or "").strip())
         for part in parts
