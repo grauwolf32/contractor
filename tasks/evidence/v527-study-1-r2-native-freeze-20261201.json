@@ -1,0 +1,112 @@
+{
+  "at": "2026-11-30T23:12:16.622955+00:00",
+  "study": 1,
+  "expected": 24,
+  "concurrency": 8,
+  "experiment": {
+    "id": "experiment-d2f833054cf69a88c0affab5da5612e0",
+    "planSHA256": "sha256:b714d71748b230e9d4688c7f86ccd498bcbc8f7fe0e231e6312b69c07b6c5063",
+    "setupSHA256": "sha256:7b44ca383605d87c8f4b598a1e7df3844296b3c7374d82794825f9279d5c98d1",
+    "portablePlanSHA256": "sha256:b714d71748b230e9d4688c7f86ccd498bcbc8f7fe0e231e6312b69c07b6c5063"
+  },
+  "sourceCommit": "ef0a582d5930ab70d6d67081325e0acec10aab36",
+  "implementationSHA256": "sha256:cab525c007aca5646a5d16fcb62a431085e55655b54b14cea033a2a0b2741abe",
+  "qualitySHA256": "sha256:7e3e9ccedf463df38be302c6a20cf42018fcc03bc3ac4fce9c26b95368baca1d",
+  "modelSelection": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "glm-5.3-flash",
+      "roles": {}
+    },
+    "revision": "1",
+    "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+    "updatedAt": "2026-11-23T14:41:54.312079Z"
+  },
+  "release": {
+    "source_commit": "50d20f8d7bbe10649719b2b9e75ffcc806142e7b",
+    "runtime_source_commit": "9bf76847bcd19afaa2d3272da839d563156c9a84",
+    "cloud_runtime_revision": "9bf76847bcd19afaa2d3272da839d563156c9a84",
+    "server_binary_sha256": "sha256:ae6749b0b6bd0932334d910c47d529d2c86786e281320d195d6103cde433c599"
+  },
+  "debugBinding": {
+    "label": "planner-worker-stress-debug",
+    "config": {
+      "name": "planner-worker-stress-debug-20261129",
+      "version": "1",
+      "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+    },
+    "revision": "1",
+    "createdBy": "local-admin",
+    "createdAt": "2026-11-29T22:00:08.205981+03:00",
+    "updatedBy": "local-admin",
+    "updatedAt": "2026-11-29T22:00:08.205981+03:00"
+  },
+  "sourceCases": {
+    "case-01": {
+      "programSHA256": "sha256:8f1c06e20b2f57c107d8b04b0164280b1cff1ea9c180b8b316010e0b8f669874",
+      "sourceCase": "tenant"
+    },
+    "case-02": {
+      "programSHA256": "sha256:dd892b64aa298fbe20b4e187e300b48e0d80faa9526700568a80062fc6e785fb",
+      "sourceCase": "tenant"
+    },
+    "case-03": {
+      "programSHA256": "sha256:4fe81bd68058658960c48057db6bea5b8753beebabb8d5edddcc30d9ceb294a6",
+      "sourceCase": "tenant"
+    },
+    "case-04": {
+      "programSHA256": "sha256:ea371042f870eb0805af7c62585be5e22705d3d448e7be6ad9c042dbc289358d",
+      "sourceCase": "query"
+    },
+    "case-05": {
+      "programSHA256": "sha256:fa5231270b15816df7f1f859045cf95fdf2ddcb535ffb68f786148e3a272fd82",
+      "sourceCase": "query"
+    },
+    "case-06": {
+      "programSHA256": "sha256:d576d8396834c60235fa1e80e6032094687ce26ddd5a1d6abf9eacf801d792f1",
+      "sourceCase": "query"
+    },
+    "case-07": {
+      "programSHA256": "sha256:e41b88de480510e1ed338e5080b84e2900620ef62570687cd8305b6109e9faf8",
+      "sourceCase": "file"
+    },
+    "case-08": {
+      "programSHA256": "sha256:33773d82b0346b71a731bef5d97ab75cfc0ba62c1e795d41efda283469b77283",
+      "sourceCase": "file"
+    },
+    "case-09": {
+      "programSHA256": "sha256:f3c2b8c639bc021cce4e7438a32da5f85d694817ba5ecc95b7ce1d2dec45c8bf",
+      "sourceCase": "file"
+    },
+    "case-10": {
+      "programSHA256": "sha256:2d62739b56c109bfe5aaac387d5506f1cea6fc34b57feb0ec44cb266c118c682",
+      "sourceCase": "process"
+    },
+    "case-11": {
+      "programSHA256": "sha256:6c2861455d4fef2d39ce0b6efc6223442409da965ad70f1850124953ff73d3aa",
+      "sourceCase": "process"
+    },
+    "case-12": {
+      "programSHA256": "sha256:b10116d62e19689dfe7f48d63c02af9b39c2b4f22664e6da261e0fef3eabd50d",
+      "sourceCase": "process"
+    }
+  },
+  "originPush": false,
+  "submitted": 0,
+  "priorUnstartedPreparationsRetained": true
+}
