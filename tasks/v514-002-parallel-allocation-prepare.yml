@@ -5,7 +5,7 @@ milestone: runtime-allocation-slots-2026-11
 epic: execution-core
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: []
 languages: [go, python]
 goal: >-
@@ -19,7 +19,7 @@ demonstration: >-
 context:
   authority: >-
     User on 2026-11-30 requested tasks for review points 2-6, including point 3,
-    parallel allocation preparation. Implementation is not assigned by this request.
+    parallel allocation preparation. User subsequently assigned implementation of V514-001 through V514-005 in order on 2026-11-30.
     Concurrency sizing and the algorithm below are agent proposals.
   review: Server/Runtime review in this chat, 2026-11-30, point 3; baseline fad9fab98.
   specification:

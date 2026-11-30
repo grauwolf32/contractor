@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-77 open tasks: 14 in progress, 49 pending, 1 partial, 13 deferred. 1854 finished: 1834 completed, 20 archived.
+77 open tasks: 15 in progress, 48 pending, 1 partial, 13 deferred. 1854 finished: 1834 completed, 20 archived.
 
 ## In progress
 
@@ -25,6 +25,7 @@ the epics are in [epics.yml](epics.yml).
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 | [V513-001](v513-001-workflow-publication-api.yml) | workflows | feature | P1 | Publish one immutable Workflow through the running Server |
 | [V514-001](v514-001-sitemap-mutation-work.yml) | projects-artifacts | chore | P2 | Reduce remaining whole-document work in sitemap mutations |
+| [V514-002](v514-002-parallel-allocation-prepare.yml) | execution-core | chore | P2 | Prepare reserved Stage allocations with bounded concurrency |
 
 ## Pending
 
@@ -34,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
-| [V514-002](v514-002-parallel-allocation-prepare.yml) | chore | P2 | — | Prepare reserved Stage allocations with bounded concurrency |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 

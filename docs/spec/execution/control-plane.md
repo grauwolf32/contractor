@@ -1265,6 +1265,14 @@ confer no capacity, and the Registry rechecks free slots under its existing
 mutex. Model Stage holds apply to compatible process capacity, including busy
 slots which could become available; no partial matching reserves or holds slots.
 
+Preparation dispatch uses at most LIM-CTL-33 concurrent calls per reserved
+Stage batch under its one prepare deadline; existing process admission still
+applies. The coordinator joins the complete batch before marking it active or
+starting the Planner. On failure it stops queued admission, cancels and joins
+started calls, then fences and cleans every reservation under the independent
+cleanup deadline. Late successful replies cannot promote an allocation during
+cleanup. No additional retry or reservation mechanism is introduced.
+
 How slots relate to Scheduler lanes is specified in [scheduler](scheduler.md).
 
 **CTL-R113.** One allocation lasts for the complete Planner
