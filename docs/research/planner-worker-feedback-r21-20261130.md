@@ -25,6 +25,12 @@ Passthrough minus Streamline quality is +5 percentage points, interval
 claim of a quality improvement. Exact frozen outcomes are in
 [final evidence](../../tasks/evidence/v521-002-final-20261130.json).
 
+Terminal failure classification: three `planner_session_unavailable`, four
+`planner_plan_persistence_failed`, one `worker_budget_exhausted` (total tokens),
+one `worker_gateway_unavailable`, and the explicit deployment cancellation.
+The four plan-persistence failures are not automatically attributed to the
+start-time deadlock without correlated causal evidence.
+
 The following observations describe earlier snapshots and the original launch.
 
 Follow-up during V522-001: the immutable route gate stopped admission at37/40;
