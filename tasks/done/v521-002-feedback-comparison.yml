@@ -6,7 +6,8 @@ epic: evals
 kind: chore
 introduced_by: V519-002
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: b4eeb14ae3e2b9bb7df0b28e0b17cf7274abf8c0
 depends_on: [V521-001, V520-001, V520-002, V520-003]
 languages: [python, json, markdown]
 goal: Measure the two ordinary execution schemes on the updated existing demo with fresh identities, preserving failures, complete costs and debug evidence.
@@ -17,7 +18,8 @@ context:
   boundary: Existing Playground authoring, native registration/receipt/selection, release manifest, route owner and deterministic scorer own their current responsibilities. No new backend or inference retry.
   decision: Two disjoint development Runs first; require ordinary succeeded execution, required output, exact code/config/model pins, delivered Planner/Worker traces, cost settlement and release. Content failure is retained separately and does not cause favorable reruns. Then exactly40formal members,12active maximum. Use the deployed ab9adb3459e8 source plus separately pinned operator-only route fix; do not redeploy unchanged Server/Runtime solely for operator scripts.
   comparison: Keep R20 fixed cases/order, role models/budgets and175kthresholds; both new arms use the new feedback/instructions. Differences from historical R20 are descriptive, not an isolated randomized treatment effect.
-  progress: Development gate passed with both original Runs succeeded/released and required debug delivered; Passthrough15/15checks and Streamline14/15checks retained. Native experiment experiment-680e8d471840842bd9e9d1ad2fb72956 started after committed safe freeze f9d1b63eb698a70cfbf15fbf96417f48ce6b13ab. Launch snapshot17accepted/5collected includes3Planner preparation failures; same-key submission503 reconciled. Formal collection/finalization remain outstanding. See docs/research/planner-worker-feedback-r21-20261130.md. No origin push.
+  progress: Finalized finished/current with all 40 expected outcomes retained, 37 selected and released plus three unsubmitted. End-to-end passes9/20Streamline and10/20Passthrough; native inconclusive. Last Streamline Run cancelled through the ordinary API for the user-requested fixed-demo restart. Known formalUSD4.1289124092 and51,850,130tokens are partial. See final evidence and report; original selections unchanged, no origin push.
+
 scope:
   in:
   - Replace stale native metadata identity literals with protocol-derived stable identities; exercise exact registration boundary and refresh unpublished v8 closure.
