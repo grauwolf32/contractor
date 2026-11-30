@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 12 in progress, 44 pending, 1 partial, 13 deferred. 1889 finished: 1868 completed, 21 archived.
+69 open tasks: 11 in progress, 44 pending, 1 partial, 13 deferred. 1890 finished: 1869 completed, 21 archived.
 
 ## In progress
 
@@ -21,7 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V522-003](v522-003-consecutive-worker-response-recovery.yml) | planner-worker | defect | P1 | Renew document Worker response recovery after a usable main reply |
 | [V522-004](v522-004-compaction-response-recovery-feedback.yml) | planner-worker | defect | P1 | Deliver document response recovery feedback after compaction projection |
 
 ## Pending
@@ -88,7 +87,7 @@ the epics are in [epics.yml](epics.yml).
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
 | [V515-001](v515-001-mechanical-flow-id-eval.yml) | chore | P2 | — | Evaluate deterministic flow IDs without model participation |
-| [V522-002](v522-002-deadlock-fixed-demo-comparison.yml) | chore | P1 | V522-003, V522-004 | Rerun the Planner Worker comparison after deploying the deadlock fix |
+| [V522-002](v522-002-deadlock-fixed-demo-comparison.yml) | chore | P1 | V522-004 | Rerun the Planner Worker comparison after deploying the deadlock fix |
 
 ### Podman sandbox (`sandbox`)
 
@@ -169,7 +168,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 82 | 55 | 120 |
-| Planners and the Worker model boundary (`planner-worker`) | 7 | 52 | 70 | 57 | 115 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 52 | 70 | 57 | 115 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |

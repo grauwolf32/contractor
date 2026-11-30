@@ -1,0 +1,93 @@
+{
+  "at": "2026-11-30T19:03:55.812290+00:00",
+  "tasks": [
+    "V522-003",
+    "V522-004"
+  ],
+  "implementationCommits": {
+    "counter": "edfa4ee5ea46be3398ae4925f50aae3cf601b2ce",
+    "feedback": "9bf76847bcd19afaa2d3272da839d563156c9a84",
+    "generatedGraph": "4e60e4018727334f3e4b628dde1f0e3822576338"
+  },
+  "changes": {
+    "workerRecovery": "one replacement per consecutive unusable main-response sequence; a usable nonpartial main reply renews allowance",
+    "mixedEmptyAndLength": "shared allowance; second consecutive unusable main reply fails with its own code",
+    "feedback": "existing pending feedback, projected once after compaction and before the next main request",
+    "existingBudgetsDeadlineAndJoinsPreserved": true,
+    "plannerAndAuxiliaryRecoveryUnchanged": true,
+    "modelAndOutputCeilingChanged": false
+  },
+  "regressions": {
+    "oldCounterCode": "8failed/17passed; separated failures stop too early",
+    "counterCorrection": "25passed",
+    "oldFeedbackDelivery": "7failed/18passed; missing after compaction or duplicated in retained ordinary history",
+    "correctedFeedback": "25passed; exact one instruction in actual ADK model request, including compaction before replacement"
+  },
+  "fullRuntime": {
+    "passed": 7130,
+    "skipped": 136,
+    "failures": 0,
+    "skipsAreNotCoverage": true,
+    "compactionGateSelectedPassed": 627
+  },
+  "wire": {
+    "sharedFixtures": 447,
+    "goSharedTests": 502,
+    "pythonSharedTests": 316,
+    "selectedPythonPassed": 1824,
+    "optionalDiskHeavySkipped": 1
+  },
+  "offlineComparisonPassed": 37,
+  "gates": {
+    "recovery-full-runtime": {
+      "atStart": "2026-11-30T18:40:38.034091+00:00",
+      "atEnd": "2026-11-30T18:52:17.274779+00:00",
+      "command": "make test-runtime",
+      "exitCode": 0,
+      "childUmask": "022",
+      "logSHA256": "sha256:6f7eb7756925e42047a20025e47186fa3db453f68dd65cace58d5543c88274e2"
+    },
+    "recovery-full-wire": {
+      "atStart": "2026-11-30T18:40:38.034118+00:00",
+      "atEnd": "2026-11-30T18:43:28.351143+00:00",
+      "command": "make test-wire-cross-language",
+      "exitCode": 0,
+      "childUmask": "022",
+      "logSHA256": "sha256:709ff098c6b15a19b5bbad6b621e59a48965b292e2c7dd63c117206b8a0cef3a"
+    },
+    "recovery-full-lint": {
+      "atEnd": "2026-11-30T18:57:25.087749+00:00",
+      "command": "make lint",
+      "exitCode": 0,
+      "childUmask": "022",
+      "logSHA256": "sha256:b1834bfc6bfeca6044ca1dad45eb014e6dbc5782046a91724dff181161868872"
+    },
+    "recovery-eval-offline-final": {
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:77371eba5cd3315f18a018fe5f10fe9aedc404222fcba130d48fbbff6fde9f81"
+    }
+  },
+  "environmentCorrections": [
+    "First Runtime attempt:7129passed/136skipped/1permission-fixture failure because the private operator umask077 made a requested0644file0600; full retry with childumask022passed without production/test changes.",
+    "First lint required generated dependency graph refresh; make docs-dependencies and full lint passed."
+  ],
+  "testDatabaseCleanup": {
+    "at": "2026-11-30T18:52:17.353298+00:00",
+    "database": "contractor_test_v522_recovery_20261130",
+    "dropped": true,
+    "activeConnectionsBeforeDrop": 0
+  },
+  "runtimeDeployment": "prepared only at this evidence snapshot; separate V522-002 operational record owns actual rollout",
+  "historicalEvalOutcomesPreserved": true,
+  "originPush": false
+}

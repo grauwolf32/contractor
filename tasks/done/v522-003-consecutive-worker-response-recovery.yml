@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V473-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown]
 goal: A long-running document Worker recovers from separated output-limit failures while two consecutive unusable replies still terminate it within the original budgets.
@@ -67,3 +67,9 @@ tests:
   covers: [A2, A3, A4]
 - command: make lint
   covers: [A1, A2, A3, A4]
+
+implementation_commit: 4e60e4018727334f3e4b628dde1f0e3822576338
+verification:
+  primary_code_commit: edfa4ee5ea46be3398ae4925f50aae3cf601b2ce
+  evidence: tasks/evidence/v522-worker-response-recovery-20261130.json
+  result: Full Runtime7130passed/136declared skips, cross-language447fixtures and full lint passed; old-code regression failed as required. Original budgets and all historical outcomes retained.
