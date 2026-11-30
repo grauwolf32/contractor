@@ -1,0 +1,485 @@
+{
+  "source": "tasks/evidence/v500-027-results-demo-20261129.json",
+  "sourceSHA256": "sha256:7a347cfeb85e37c903cd99a8f52318eed19b800dc1238c05965070997c44a434",
+  "byCase": {
+    "dispatch-queue": {
+      "control": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 10,
+        "grounded": 14,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 281386,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 116838,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 398224,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 28,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 41,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 3,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 1069496,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.064166667",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 81,
+        "observedTools": {
+          "read_artifact": 18,
+          "load_skill": 4,
+          "load_skill_resource": 2,
+          "list_project_findings": 4,
+          "submit_hypothesis_proposals": 5
+        },
+        "observedFailedTools": {
+          "read_artifact": 2,
+          "submit_hypothesis_proposals": 1
+        },
+        "formatObservation": {
+          "labelledGrounds": 0,
+          "statementWords": [
+            108,
+            133,
+            105,
+            131,
+            83,
+            99,
+            77,
+            50,
+            86,
+            92,
+            107,
+            93,
+            61,
+            74,
+            53,
+            63
+          ],
+          "groundsWords": [
+            54,
+            92,
+            64,
+            63,
+            105,
+            186,
+            121,
+            95,
+            141,
+            218,
+            180,
+            144,
+            87,
+            122,
+            104,
+            127
+          ],
+          "terminalBytes": 9257,
+          "shortCandidateTerminal": 0
+        },
+        "failedChildCodes": {}
+      },
+      "candidate": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 14,
+        "grounded": 16,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 169100,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 46024,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 215124,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 22,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 38,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 2,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 286000,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.026763189",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 72,
+        "observedTools": {
+          "list_skills": 4,
+          "read_artifact": 17,
+          "load_skill": 4,
+          "submit_hypothesis_proposals": 5
+        },
+        "observedFailedTools": {
+          "read_artifact": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "formatObservation": {
+          "labelledGrounds": 16,
+          "statementWords": [
+            33,
+            46,
+            35,
+            32,
+            33,
+            32,
+            26,
+            27,
+            32,
+            34,
+            42,
+            35,
+            38,
+            37,
+            33,
+            36
+          ],
+          "groundsWords": [
+            79,
+            100,
+            90,
+            79,
+            79,
+            87,
+            70,
+            71,
+            101,
+            100,
+            109,
+            115,
+            96,
+            94,
+            103,
+            102
+          ],
+          "terminalBytes": 96,
+          "shortCandidateTerminal": 4
+        },
+        "failedChildCodes": {}
+      }
+    },
+    "asset-registry": {
+      "control": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 14,
+        "grounded": 14,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 243052,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 76900,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 319952,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 24,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 37,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 1,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 1200708,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.0486154485",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 73,
+        "observedTools": {
+          "read_artifact": 12,
+          "load_skill": 4,
+          "list_project_findings": 4,
+          "load_skill_resource": 4,
+          "submit_hypothesis_proposals": 5
+        },
+        "observedFailedTools": {
+          "submit_hypothesis_proposals": 1
+        },
+        "formatObservation": {
+          "labelledGrounds": 0,
+          "statementWords": [
+            64,
+            62,
+            56,
+            59,
+            40,
+            73,
+            71,
+            75,
+            88,
+            97,
+            98,
+            120,
+            63,
+            59,
+            52,
+            56
+          ],
+          "groundsWords": [
+            127,
+            162,
+            119,
+            122,
+            95,
+            115,
+            97,
+            90,
+            100,
+            118,
+            102,
+            99,
+            94,
+            93,
+            82,
+            75
+          ],
+          "terminalBytes": 9144,
+          "shortCandidateTerminal": 0
+        },
+        "failedChildCodes": {}
+      },
+      "candidate": {
+        "expected": 4,
+        "published": 4,
+        "qualityPassed": 4,
+        "proposed": 16,
+        "usefulUnique": 12,
+        "grounded": 15,
+        "testable": 16,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "usage": {
+          "inputTokens": {
+            "known": 144455,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "outputTokens": {
+            "known": 48723,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "totalTokens": {
+            "known": 193178,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "cachedInputTokens": {
+            "known": 0,
+            "coverage": {
+              "unavailable": 4
+            }
+          },
+          "modelCalls": {
+            "known": 21,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolCalls": {
+            "known": 35,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "toolFailures": {
+            "known": 3,
+            "coverage": {
+              "complete": 4
+            }
+          },
+          "wallMs": {
+            "known": 823709,
+            "coverage": {
+              "complete": 4
+            }
+          }
+        },
+        "reportedUSD": "0.026220473",
+        "priceCoverage": {
+          "complete": 4
+        },
+        "debugSpans": 68,
+        "observedTools": {
+          "list_skills": 4,
+          "read_artifact": 15,
+          "load_skill": 4,
+          "submit_hypothesis_proposals": 4
+        },
+        "observedFailedTools": {
+          "read_artifact": 3
+        },
+        "formatObservation": {
+          "labelledGrounds": 16,
+          "statementWords": [
+            29,
+            33,
+            33,
+            33,
+            33,
+            32,
+            31,
+            29,
+            28,
+            44,
+            32,
+            37,
+            26,
+            31,
+            34,
+            31
+          ],
+          "groundsWords": [
+            82,
+            106,
+            110,
+            99,
+            87,
+            89,
+            102,
+            80,
+            95,
+            102,
+            102,
+            94,
+            85,
+            86,
+            92,
+            89
+          ],
+          "terminalBytes": 96,
+          "shortCandidateTerminal": 4
+        },
+        "failedChildCodes": {}
+      }
+    }
+  },
+  "nativeConclusion": "pass",
+  "review": "Attributed Codex agent review; no independent truth or human review",
+  "interpretation": "Both arms pass8/8 binary gate, while usefulness on documents-only declines. A gate pass is not non-regression for a stratum."
+}

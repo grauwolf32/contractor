@@ -1,0 +1,46 @@
+{
+  "sourceSHA256": "sha256:bbefec1cfb1c218c5e40d21cf513be68c38e989bf6d13d94ac4575001abafe8a",
+  "sourceSelector": "/diagnosticOccurrences",
+  "observations": {
+    "streamline-summary": [
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "max_lines conflicts with cursor. Omit this argument or use its matching value to read the cursor's exact version and window. To start a fresh current read, omit cursor and supply namespace/name.",
+        "occurrences": 81
+      },
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "start_line conflicts with cursor. Omit this argument or use its matching value to read the cursor's exact version and window. To start a fresh current read, omit cursor and supply namespace/name.",
+        "occurrences": 33
+      },
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "Invalid or expired artifact cursor; start a fresh read or use the current task input cursor",
+        "occurrences": 18
+      },
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "Supply BOTH namespace and name from the artifact ref for a fresh read, including your own output. To continue a page, pass only cursor=nextCursor.",
+        "occurrences": 18
+      },
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "Artifact not found at the supplied ref. Copy namespace/name from task inputs or a successful write/list result; do not guess another namespace. Your own progress/result exists only after a successful write. An unavailable exact version cannot be replaced by a current read.",
+        "occurrences": 1
+      }
+    ],
+    "passthrough-compaction": [
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "Supply BOTH namespace and name from the artifact ref for a fresh read, including your own output. To continue a page, pass only cursor=nextCursor.",
+        "occurrences": 6
+      },
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "max_lines conflicts with cursor. Omit this argument or use its matching value to read the cursor's exact version and window. To start a fresh current read, omit cursor and supply namespace/name.",
+        "occurrences": 2
+      }
+    ]
+  },
+  "noOpaqueCursors": true
+}
