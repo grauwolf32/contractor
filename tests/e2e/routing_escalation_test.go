@@ -131,6 +131,7 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 			"--workspace-work-root", workspaceRoot,
 			"--request-timeout-seconds", "10",
 			"--shutdown-grace-seconds", "5",
+			"--log-level", "debug",
 		)
 		waitForHTTP(t, ctx, process, controlClient, runtimeBaseURL+"/healthz", http.StatusOK)
 		waitForProcessLog(t, ctx, process, "runtime agent registered")
@@ -181,6 +182,7 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 		t.Fatalf("capacity-one Streamline did not place Planner and Worker on distinct Runtimes: %+v", streamlineAllocations)
 	}
 	assertModeledPlanEvents(t, ctx, store, streamlineExecutions[0], "builder", nil, runtimeURLs)
+	measurePlannerTurnOperations(t, runtimes, "streamline")
 	cost, _, _, err := store.ReadLLMCost(ctx, userID, streamlineRunID)
 	if err != nil || cost.Calls != "7" || cost.PricedCalls != "7" || cost.UnknownReports != "0" || cost.KnownAmount() == nil || *cost.KnownAmount() != "0.007" {
 		t.Fatalf("Runtime Planner cost was lost or counted twice: %+v, %v", cost, err)
@@ -957,4 +959,30 @@ func waitForRuntimeIdle(
 	}
 	t.Fatalf("%s did not return to an idle reusable slot; work root empty=%t\n%s",
 		process.name, workRootEmpty(workRoot), process.logs.redacted(publicToken, llmGatewayToken))
+}
+
+// The Runtime already emits content-free phase durations. Consume only those
+// counters after a completed scripted Run; never expose raw process log content.
+func measurePlannerTurnOperations(t *testing.T, runtimes []*childProcess, label string) {
+	t.Helper()
+	counts := map[string]int{}
+	totals := map[string]int64{}
+	for _, process := range runtimes {
+		for _, line := range strings.Split(process.logs.redacted(llmGatewayToken), "\n") {
+			var event struct {
+				Phase    string `json:"phase"`
+				Owner    string `json:"ownerPhase"`
+				Outcome  string `json:"outcome"`
+				Duration int64  `json:"durationMs"`
+			}
+			if json.Unmarshal([]byte(line), &event) == nil && event.Phase == "planner_operation" && event.Outcome == "succeeded" {
+				counts[event.Owner]++
+				totals[event.Owner] += event.Duration
+			}
+		}
+	}
+	if counts["after_model"] == 0 {
+		t.Fatal("missing Planner coordination measurement")
+	}
+	t.Logf("%s Planner operations: counts=%v duration_ms=%v; after_model duration is an upper bound on the benefit of removing its RPC, since usage/event writes remain", label, counts, totals)
 }
