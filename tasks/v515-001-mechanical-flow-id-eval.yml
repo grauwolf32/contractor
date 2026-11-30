@@ -1,0 +1,140 @@
+schema_version: "1.0"
+id: V515-001
+title: Evaluate deterministic flow IDs without model participation
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: []
+languages: [python, yaml, json, markdown]
+goal: >-
+  Establish whether Contractor can assign finding-analysis flow IDs entirely
+  mechanically while preserving accepted analysis, SARIF grouping and hypothesis
+  quality, and measure any change in errors, tokens, calls and reported cost.
+context:
+  authority: >-
+    User decision 2026-11-30 in the flow_id side conversation: create a task to
+    test mechanical flow-ID generation through eval, without model participation
+    in assigning those IDs. This request creates a pending task only; it does
+    not start implementation, live calls or deployment. Follow-up user decision
+    on 2026-11-30 authorizes committing this pending task and merging it into
+    local main; origin push remains explicitly prohibited.
+  specification:
+    - docs/spec/findings/findings.md#FND-R191
+    - docs/spec/findings/findings.md#FND-R193
+    - docs/spec/findings/findings.md#FND-R196
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/evals/format.md
+  finding: >-
+    internal/findinganalysis/types.go:64 requires flows[].id in the producer's
+    analysis document. Runtime canonical_analysis in toolsets/common/finding_analysis.py
+    validates and canonicalizes supplied JSON without assigning IDs. The SARIF
+    exporter in internal/findingexport/sarif/flows.go:76 preserves the ID as
+    flow_id and derives segment thread IDs from it. No model judgement is needed
+    to name a flow; any benefit from removing this authoring burden is unmeasured.
+  boundary: >-
+    The model continues bounded judgement about paths, evidence and gaps. The
+    existing analysis authoring/assembly owner should assign document-local IDs
+    before strict publication; Server validation, Artifact receipts and the pure
+    SARIF exporter retain their current owners. A flow ID labels one claimed
+    path, not a global finding identity, security verdict or graph symbol handle.
+    This study must not change Trailmark symbol_id semantics or claim to repair
+    the opaque graph-ID copying errors observed in other research.
+  proposal: >-
+    Compare current model-authored flow IDs against an ID-free model-facing
+    candidate whose ordinary assembly path assigns flow-1, flow-2 and so on
+    deterministically from the bounded ordered flow collection. Start with three
+    Playground projects, two tasks per project, two repeated samples per arm:
+    24 formal Runs. This matrix and naming rule are agent proposals; review
+    corpus feasibility and freeze exact rules, denominator and finite budgets
+    before calls. A measured inconclusive result is a valid research outcome.
+  decision_needed: >-
+    Before implementation, inspect the actual current authoring path and record
+    the smallest existing owner that can expose an ID-free candidate. Prefer
+    bounded deterministic assembly there. Offline renaming of already generated
+    model IDs is a simpler mechanics check, but cannot establish removal of
+    model participation or token savings. If a production capability is missing,
+    create its explicit prerequisite task and leave this research pending until
+    that capability is ready; do not grow a new backend inside this chore.
+scope:
+  in:
+    - >-
+      Freeze baseline/candidate source, Workflow, instructions, model, sampling,
+      authoring schemas, evaluator digests, source versions and debug bindings.
+      Differences are limited to flow-ID responsibility and necessary authoring
+      instructions/schema. Do not ask the candidate model to invent, choose,
+      copy, hash or validate flow IDs; no extra model call generates them.
+    - >-
+      Test empty, single and multiple flows, complete/partial paths, identical
+      path contents, multiple SARIF segments and the owning contract's maximum
+      cardinalities. Same ordered input must yield identical IDs and canonical
+      bytes on replay. IDs must be valid and unique within the document. Define
+      order dependence explicitly; cross-Run or reorder-stable identity is not
+      presumed necessary. Existing step/location IDs stay outside this ablation.
+    - >-
+      Compare the same recorded semantic analysis with and without authored IDs
+      through real authoring validation and SARIF rendering. After normalizing
+      only local flow IDs, preserve steps, edges, gaps, evidence and segment
+      grouping exactly. Reject invalid semantics and conflicting input without
+      inventing missing paths, edges or evidence. Replay ambiguous publication
+      through existing receipts; join cancellation before cleanup.
+    - >-
+      Run paired repeated live Evals on the existing demo only, with unchanged
+      configured model, debug enabled and delivery verified before the series.
+      Freeze admission 8 for OpenRouter within actual capacity; coordinate with
+      the stand owner rather than starting another stand or restarting services.
+      Use new immutable task-owned identities and retain all fixed-denominator
+      failures, unknowns, retries and costs without favorable replacement Runs.
+    - >-
+      Separate ID validity/collisions, structural/reference/SARIF correctness,
+      accepted publication and end-to-end hypothesis quality. Judge source
+      claims with attributed partially masked review; keep truth out of model
+      inputs and freeze labels before arm/cost unmasking. Report repeated-case
+      and project clustering rather than independent-Run precision claims.
+    - >-
+      Record complete/partial/unavailable token, model-call, tool and price
+      coverage including repair, retries and assembly overhead. Inspect retained
+      model-visible schemas, requests and tool traces to prove removal of ID
+      authoring, rather than only changing the final JSON. Report no savings or
+      inconclusive effects honestly. Save protocol, raw evidence, observations
+      and a linked HTML report; preserve historical results and selections.
+  out:
+    - >-
+      Automatic production default promotion, broad finding-analysis redesign,
+      a model-free semantic data-flow engine, new global identities or stores,
+      changing configured models, separate live stands, rewriting historical
+      artifacts, active exploit validation, main merge or origin push.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Before formal calls, the owner decision, ID-free model-facing candidate,
+      deterministic naming/order rule, exact comparison scope, corpus and
+      private oracle, repeated denominator, budgets and immutable pins are
+      documented; no untracked prerequisite implementation is absorbed.
+  - id: A2
+    text: >-
+      Executable regressions cover the real authoring validator and exporter,
+      valid unique IDs, maximum bounds, deterministic replay and partial-flow
+      segments. Normalizing IDs leaves all semantic/evidence content intact;
+      malformed input and cancellation preserve the existing failure outcomes.
+  - id: A3
+    text: >-
+      The frozen live matrix executes or retains honest bounded missing outcomes
+      on the existing demo with verified debug and frozen capacity. Every Run
+      joins/releases; observed model-facing evidence proves the candidate did
+      not assign flow IDs through the model or a hidden extra model call.
+  - id: A4
+    text: >-
+      HTML and repository evidence show full-denominator mechanical validity,
+      publication and content quality separately, repeated/project-clustered
+      uncertainty, all known costs and missingness, remaining limitations and
+      an evidence-based recommendation. No improvement or default promotion is
+      inferred from post-hoc renaming or a single successful sample.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/flow_identity -p 'test_*.py'
+    covers: [A1, A2, A4]
+  - command: go test ./internal/findinganalysis ./internal/findingexport/sarif
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2, A4]
