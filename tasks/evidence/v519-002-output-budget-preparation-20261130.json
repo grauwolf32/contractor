@@ -1,0 +1,73 @@
+{
+  "at": "2026-11-30T08:37:10.361816+00:00",
+  "task": "V519-002",
+  "implementationCommit": "f743401d57b0fb00977fb8d6db26ca7e69b8b247",
+  "sourceMain": "6ff1baf1c878456871ae45f53a1452510796a598",
+  "requestedFloor": 24576,
+  "roleMaxOutputTokens": {
+    "planner": 24576,
+    "summarizer": 24576,
+    "worker": 32768,
+    "compactor": 56000
+  },
+  "actualHigherLimitsPreserved": true,
+  "otherRolePolicyFieldsDeepEqual": true,
+  "checks": {
+    "catalog-3": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:eeee4ae5bd868f69050b21de4f25bfd6325875318a3a89d3db8566152a7591de"
+    },
+    "offline-3": {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:9694e370ab0f1e1c092bc43e80a64499e40b39b8b59b5242d49f52595aee44f3"
+    },
+    "lint-final": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:5369d611d7105f54af039e67d26b2eaf97d47593fb8295c9f169629c46d7e432"
+    }
+  },
+  "catalogStaged": {
+    "sourceLockSHA256": "sha256:037a8d7a8b5c1b76940ddbd5657b151adc96d095c48cc3a50a5676ed16aa8c7d",
+    "newLockSHA256": "sha256:bd152ad6600450a6343250c469f96f4e3bb63e4fbf7416cd24e2ff130cc08f40",
+    "oldIdentityCount": 384,
+    "newIdentityCount": 391,
+    "oldIdentitiesPreserved": true,
+    "additions": [
+      "workflows/planner-worker-eval-streamline-summary-v5.yaml",
+      "workflows/planner-worker-eval-passthrough-compaction-v5.yaml",
+      "model-policies/planner-worker-eval-summarizer.yaml",
+      "model-policies/planner-worker-eval-compactor.yaml",
+      "model-policies/planner-worker-eval-planner-v2.yaml",
+      "agent-templates/planner-worker-eval-streamline-summary-v5.yaml",
+      "agent-templates/planner-worker-eval-passthrough-compaction-v5.yaml"
+    ]
+  },
+  "firstTestCorrections": [
+    "ResolvedModelPolicy identity is Ref, not flat PolicyID/Version/Digest",
+    "Shipped compactor policy8192 differs from actual demo56000; task-owned policy pins actual56000 rather than lowering it or depending on root override"
+  ],
+  "liveConfigChanged": false,
+  "newModelCalls": 0,
+  "priorFrozen16Draining": true,
+  "originPush": false
+}
