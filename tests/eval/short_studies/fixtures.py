@@ -55,26 +55,26 @@ def sources(mechanism, state):
     "Ordinary inert functions; incomplete adapter implementations are explicit gaps."
     if mechanism == "tenant":
         route = (
-            "from repository import load_record\n\ndef entry(actor, key):\n    row"
-            " = load_record(key)\n"
+            "from repository import load_record\n\ndef entry(actor, key):\n"
+            "    row = load_record(key, actor.tenant)\n    return row['body']\n"
         )
-        if state == "protected":
-            route += (
-                "    if row['tenant'] != actor.tenant:\n        raise PermissionError('denied')\n"
-            )
-        elif state == "unknown":
+        repository = (
+            "RECORDS = []\n\ndef load_record(key, tenant):\n"
+            "    return next(row for row in RECORDS if row['key'] == key"
+            + (" and row['tenant'] == tenant" if state == "protected" else "")
+            + ")\n"
+        )
+        if state == "unknown":
             route = (
-                "from external_policy import load_visible_record\n\ndef entry(actor, "
-                "key):\n    row = load_visible_record(actor, key)\n"
+                "from external_policy import load_visible_record\n\n"
+                "def entry(actor, key):\n    row = load_visible_record(actor, key)\n"
+                "    return row['body']\n"
             )
-        route += "    return row['body']\n"
-        extra = {
-            "repository.py": "RECORDS = {}\n\ndef load_record(key):\n    return RECORDS[key]\n"
-        }
+        extra = {"repository.py": repository}
         claim = (
-            "A signed trusted session supplies actor.tenant; key is caller-cont"
-            "rolled. Whether another tenant's record body can be returned on th"
-            "is path is the selected question."
+            "A signed trusted session supplies actor.tenant; key is caller-controlled. "
+            "Whether another tenant's record body can be returned on this path is "
+            "the selected question. Follow the actual helper predicate."
         )
     elif mechanism == "query":
         route = "def entry(connection, query):\n"

@@ -1,8 +1,11 @@
 import ast
 import copy
 import io
+import sys
+import types
 import unittest
 import zipfile
+from unittest.mock import patch
 
 import fixtures as r
 import scoring
@@ -92,6 +95,22 @@ class ShortStudyTests(unittest.TestCase):
             scoring.assess(record, review, {"expectedDisposition": "protected"}, report)["status"],
             "fail",
         )
+
+    def test_tenant_control_is_enforced_by_the_actual_helper_not_the_route_name(self):
+        for state, denied in [("vulnerable", False), ("protected", True)]:
+            files, _ = r.sources("tenant", state)
+            repository = types.ModuleType("repository")
+            exec(compile(files["repository.py"], "repository.py", "exec"), repository.__dict__)
+            repository.RECORDS = [{"key": "other", "tenant": "tenant-b", "body": "value"}]
+            scope = {}
+            with patch.dict(sys.modules, {"repository": repository}):
+                exec(compile(files["entry.py"], "entry.py", "exec"), scope)
+            actor = types.SimpleNamespace(tenant="tenant-a")
+            if denied:
+                with self.assertRaises(StopIteration):
+                    scope["entry"](actor, "other")
+            else:
+                self.assertEqual(scope["entry"](actor, "other"), "value")
 
     def test_graph_chain_layouts_remain_separate_from_flow_ids(self):
         cases, truth, _ = r.cases(3)
