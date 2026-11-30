@@ -6,7 +6,7 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V2-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, go, yaml, markdown]
 goal: An invalid JSON replacement can be corrected before publication, and new study instructions explicitly reconcile required output coverage.
@@ -51,3 +51,10 @@ tests:
     covers: [A3, A4]
   - command: make lint
     covers: [A4]
+implementation_commit: 4dd5d76d81c0dcb7ea263d1abb6f1e60b144c742
+resolution:
+  report: docs/research/finish-cursor-completeness-20261130.md
+  evidence: tasks/evidence/v520-minimal-corrections-20261130.json
+  validation: All listed commands passed; detailed counts, explicit skips and log digests are in evidence.
+  live_quality: No new live validation or quality gain claimed.
+  origin_push: false
