@@ -5,7 +5,7 @@ milestone: runtime-allocation-slots-2026-11
 epic: execution-core
 kind: chore
 priority: P2
-status: completed
+status: in_progress
 depends_on: []
 languages: [go, python]
 goal: >-
@@ -148,3 +148,10 @@ verification:
     22.19 to 5.62 ms, with slightly higher small-batch allocation overhead.
     This is not a measured end-to-end production Stage speedup. Existing process
     admission and original prepare/cleanup deadline owners remain unchanged.
+
+acceptance_followup:
+  date: '2026-11-30'
+  finding: >-
+    Final review found that sibling cancellation joined with a permanent Prepare
+    error can make errors.Is(context.Canceled) true for the batch. Reopen the same
+    assigned task before final delivery to preserve R2/R3 error classification.

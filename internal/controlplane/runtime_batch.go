@@ -110,6 +110,8 @@ func (c *RuntimeBatchController) PrepareAll(
 	}
 	// Workers only prepare; active-phase observations are committed by the
 	// coordinator after the whole batch joins. A late reply cannot race cleanup.
+	prepareContext, stopPrepare := context.WithCancelCause(ctx)
+	defer stopPrepare(nil)
 	results := make([]runtimeCallResult[contracts.WorkerHandle], len(reservations))
 	var admission sync.Mutex
 	next := 0
@@ -118,7 +120,7 @@ func (c *RuntimeBatchController) PrepareAll(
 		workers.Go(func() {
 			for {
 				admission.Lock()
-				if ctx.Err() != nil || next == len(reservations) {
+				if prepareContext.Err() != nil || next == len(reservations) {
 					admission.Unlock()
 					return
 				}
@@ -130,30 +132,37 @@ func (c *RuntimeBatchController) PrepareAll(
 				refreshed, err := c.registry.PrepareReservation(reservation)
 				if err != nil {
 					results[index].err = fmt.Errorf("refresh prepare lease for logical Agent %q: %w", logicalName, err)
-					cancel()
+					stopPrepare(results[index].err)
 					return
 				}
 				reservations[index] = refreshed
-				if err = ctx.Err(); err == nil {
-					results[index].value, err = c.runtime.Prepare(ctx, refreshed, settings[logicalName])
+				if err = prepareContext.Err(); err == nil {
+					results[index].value, err = c.runtime.Prepare(prepareContext, refreshed, settings[logicalName])
 				}
 				if err != nil {
 					results[index].err = fmt.Errorf("prepare logical Agent %q: %w", logicalName, err)
-					cancel()
+					stopPrepare(results[index].err)
 					return
 				}
 			}
 		})
 	}
 	workers.Wait()
+	cause := context.Cause(prepareContext)
 	var failures []error
 	for _, result := range results {
+		// Internal fail-fast cancellation must not turn a permanent rejection
+		// into caller cancellation. Keep independent non-cancellation failures
+		// in reservation order, and preserve actual caller cancellation.
+		if errors.Is(result.err, context.Canceled) && !errors.Is(cause, context.Canceled) {
+			continue
+		}
 		if result.err != nil {
 			failures = append(failures, result.err)
 		}
 	}
-	if len(failures) == 0 && ctx.Err() != nil {
-		failures = append(failures, ctx.Err())
+	if len(failures) == 0 && cause != nil {
+		failures = append(failures, cause)
 	}
 	if len(failures) > 0 {
 		return nil, errors.Join(errors.Join(failures...), c.cleanupFailedPrepare(reservations))

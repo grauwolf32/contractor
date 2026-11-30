@@ -1271,7 +1271,9 @@ applies. The coordinator joins the complete batch before marking it active or
 starting the Planner. On failure it stops queued admission, cancels and joins
 started calls, then fences and cleans every reservation under the independent
 cleanup deadline. Late successful replies cannot promote an allocation during
-cleanup. No additional retry or reservation mechanism is introduced.
+cleanup. Internal sibling cancellation preserves the original preparation
+failure classification and is never reported as caller cancellation. No additional
+retry or reservation mechanism is introduced.
 
 How slots relate to Scheduler lanes is specified in [scheduler](scheduler.md).
 

@@ -163,3 +163,45 @@ func BenchmarkRuntimeBatchPrepare(b *testing.B) {
 		}
 	}
 }
+
+func TestPrepareAllDoesNotClassifyPermanentFailureAsCallerCancellation(t *testing.T) {
+	reservations, settings := prepareFixture(t, 2)
+	runtime := &gatedPrepareRuntime{started: make(chan string, 2), replies: map[string]chan error{"allocation_0": make(chan error, 1), "allocation_1": make(chan error, 1)}}
+	controller, err := NewRuntimeBatchController(runtime, &recordingAllocationRegistry{}, RuntimeBatchOptions{PrepareTimeout: time.Minute, CleanupTimeout: time.Minute})
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { _, err := controller.PrepareAll(t.Context(), reservations, settings); done <- err }()
+	<-runtime.started
+	<-runtime.started
+	permanent := errors.New("permanent preparation rejection")
+	runtime.replies["allocation_1"] <- permanent
+	err = <-done
+	if !errors.Is(err, permanent) || errors.Is(err, context.Canceled) {
+		t.Fatalf("batch changed failure classification: %v", err)
+	}
+}
+
+func TestPrepareAllPreservesActualCallerCancellation(t *testing.T) {
+	reservations, settings := prepareFixture(t, 2)
+	runtime := &gatedPrepareRuntime{started: make(chan string, 2), replies: map[string]chan error{"allocation_0": make(chan error, 1), "allocation_1": make(chan error, 1)}}
+	registry := &recordingAllocationRegistry{}
+	controller, err := NewRuntimeBatchController(runtime, registry, RuntimeBatchOptions{PrepareTimeout: time.Minute, CleanupTimeout: time.Minute})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { _, err := controller.PrepareAll(ctx, reservations, settings); done <- err }()
+	<-runtime.started
+	<-runtime.started
+	cancel()
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatal("lost caller cancellation", err)
+	}
+	if len(registry.fenced) != 2 || len(registry.released) != 2 {
+		t.Fatal("cancelled batch not cleaned")
+	}
+}
