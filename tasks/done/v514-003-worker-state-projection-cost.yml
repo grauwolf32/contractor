@@ -6,7 +6,7 @@ epic: planner-worker
 kind: chore
 introduced_by: V407-011
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: >-
@@ -132,3 +132,17 @@ tests:
     covers: [A1, A2, A3, A4]
   - command: make lint
     covers: [A1, A2, A3, A4]
+
+implementation_commit: 4e4fceea7bd8f7d6906265c01d9ecde7910ae34f
+verification:
+  date: '2026-11-30'
+  evidence: tasks/evidence/v514-003-measurements.json
+  result: >-
+    Full Runtime gate passed with 7094 tests and 140 declared skips, including
+    627 compaction cases; 360 focused State/instrumentation/session/scale tests
+    and make lint pass. The first full run had 17 ffuf failures from an installed
+    2.1.0-dev engine; all 18 ffuf cases and the full rerun pass with pinned 2.3.0.
+    At 1000 retained records, median State sync decreases 6.026 to 4.915 ms,
+    and independent snapshot copy 1.808 to 0.692 ms. Retained the simple JSON-tree
+    copier only; no size cache, publication debounce or changed lock protocol.
+    Existing overflow, revision retry, session mirror and release regressions pass.
