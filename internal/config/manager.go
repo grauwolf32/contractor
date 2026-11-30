@@ -638,6 +638,15 @@ func snapshotsEqual(left, right *Snapshot) bool {
 }
 
 func (m *Manager) writeDurableManifest(candidate publicationCandidate) error {
+	// LoadUnion rejects duplicate relative manifest paths even when identities
+	// differ. Check the operator destination before creating any managed file.
+	finalName := candidate.selector.ID + "@" + candidate.selector.Version + ".yaml"
+	operatorPath := filepath.Join(m.operatorRoot, candidate.subtree, finalName)
+	if _, err := os.Lstat(operatorPath); err == nil {
+		return fmt.Errorf("%w: publication path already exists in operator catalog", ErrPublicationConflict)
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("inspect operator publication path: %w", err)
+	}
 	directoryPath := filepath.Join(m.managedRoot, candidate.subtree)
 	directoryFD, err := unix.Open(directoryPath, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
 	if err != nil {
@@ -650,7 +659,6 @@ func (m *Manager) writeDurableManifest(candidate publicationCandidate) error {
 		return fmt.Errorf("generate publication temporary name: %w", err)
 	}
 	temporaryName += ".tmp"
-	finalName := candidate.selector.ID + "@" + candidate.selector.Version + ".yaml"
 	temporaryFD, err := unix.Openat(
 		directoryFD,
 		temporaryName,

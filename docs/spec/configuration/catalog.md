@@ -581,7 +581,10 @@ separately without becoming a source of truth.
 **CAT-R51.** Publication atomically adds a complete validated
 version to the Server's current configuration set. Readers observe either the
 set before publication or the set including the new version, never partial
-dependency resolution.
+dependency resolution. Before creating a managed file, the shared publisher
+rejects a canonical target path already occupied in the operator subtree, even
+when that file declares another identity; a rejected publication writes nothing
+and leaves both roots reloadable.
 
 **CAT-R52.** Publication does not mutate an existing version and
 does not require re-resolving existing Runs.
