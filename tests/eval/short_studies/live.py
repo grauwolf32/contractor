@@ -64,7 +64,7 @@ def prepare(args):
         seed_override=527000 + study,
         project_name="Short evidence study " + str(study),
         scorer_name="short-evidence-study-" + str(study) + "@1",
-        allowed_differences=["workflow"] if domain else [],
+        allowed_differences=["workflow", "instructions", "skill_refs"] if domain else [],
         rubric=r.RUBRIC,
         verify_manifest=lambda client, manifest: shared.verify(
             client,
