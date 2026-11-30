@@ -6,7 +6,8 @@ epic: quality
 kind: chore
 introduced_by: V507-006
 priority: P3
-status: in_progress
+status: completed
+implementation_commit: c6289f790a55cc4337f41a0ec5788bd4313cc589
 depends_on: []
 languages: [python]
 goal: "The real gRPC backpressure regression reaches its cleanup assertions under the default macOS temporary directory."
