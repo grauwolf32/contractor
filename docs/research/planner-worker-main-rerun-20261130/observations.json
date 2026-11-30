@@ -1,0 +1,110 @@
+{
+  "at": "2026-11-30T08:47:02.000417+00:00",
+  "task": "V519-001",
+  "sourceCommit": "6ff1baf1c878456871ae45f53a1452510796a598",
+  "freezeCommit": "005b59e8d",
+  "experimentId": "experiment-8741724f10b59df8eaf46b03abd30f12",
+  "state": "finished",
+  "freshness": "current",
+  "expected": 40,
+  "admitted": 16,
+  "settled": 16,
+  "unsubmitted": 24,
+  "selected": 16,
+  "allAdmittedReleased": true,
+  "operatorCancelledOldBudget": 3,
+  "stopReason": "User requested24576output-token floor; operator stopped new admission and later cancelled3remaining old-budget Runs to transition without mixed pins",
+  "cancellationIntentSHA256": "sha256:7e9b2b3646a70b8adebb26dc5944ab02b86e71cfc28a575efedaf39c54043532",
+  "knownFormalUSD": "1.9269015123",
+  "coverage": "lowerbound:3cancelledRuns each retain a missing call;24unsubmitted remain in denominator",
+  "developmentSeparateUSD": "0.3816999279",
+  "nativeUsageKnownTokens": 29276660,
+  "modelCalls": 423,
+  "pricedCalls": 420,
+  "requiredDebugComplete": 16,
+  "nativePinsUnverified": 0,
+  "summarizationDevelopmentFailure": "2output_limit_exceeded at8192output tokens; ordinary Planner recovered by further Worker dispatches and published schema-invalid answer",
+  "finishArgumentObservation": {
+    "at": "2026-11-30T08:41:35.119777+00:00",
+    "observed": [
+      {
+        "runId": "run-eval-9f1036d6b4fa7f198d4c87b5e0d518b497faad25bf187ee8b728476bc1b11fa7",
+        "case": "api-control",
+        "calls": [
+          {
+            "name": "finish",
+            "artifactArguments": {
+              "progress": {
+                "from": {
+                  "name": "progress",
+                  "namespace": "builder"
+                },
+                "mediaTypes": [
+                  "application/json"
+                ]
+              },
+              "result": {
+                "from": {
+                  "name": "result",
+                  "namespace": "builder"
+                },
+                "mediaTypes": [
+                  "application/json"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "runId": "run-eval-4ac2b2726f10ef5abfee5892a184324236451deb1c063ab426e1d593503ee0c5",
+        "case": "source-short",
+        "calls": [
+          {
+            "name": "finish",
+            "artifactArguments": {
+              "progress": {
+                "from": {
+                  "name": "progress",
+                  "namespace": "builder"
+                },
+                "mediaTypes": [
+                  "application/json"
+                ]
+              },
+              "result": {
+                "from": {
+                  "name": "result",
+                  "namespace": "builder"
+                },
+                "mediaTypes": [
+                  "application/json"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "source": "6ff1baf1c878456871ae45f53a1452510796a598",
+    "boundary": "internal/planner/streamline/runtime.go:251 strict decode into tools.go:43 materialSelection(namespace,name) fails before finish validation/feedback",
+    "finding": "Model supplied Workflow result-slot shape from/mediaTypes to finish instead of the required material selector. This classification is supported by exact output and code; why the model selected this shape is not established.",
+    "proposalNotImplemented": "Return bounded model-visible invalid finish-argument feedback through existing finish operation while keeping host sequence/grant/order failures fatal; use current budgets and exact material authority, no lenient parser or fallback. Verify actual exported tool schema before blaming prompt.",
+    "notChangedDuringFrozenStudy": true
+  },
+  "formalQuality": {
+    "streamline-summary": {
+      "not_submitted": 11,
+      "fail": 7,
+      "pass": 2
+    },
+    "passthrough-compaction": {
+      "not_submitted": 13,
+      "pass": 4,
+      "fail": 3
+    }
+  },
+  "comparisonConclusion": "Interrupted cohort; no mechanism winner or default promotion; do not treat24unsubmitted as measured model failures",
+  "successorTask": "V519-002",
+  "originPush": false
+}
