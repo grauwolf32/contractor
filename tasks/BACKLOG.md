@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 13 in progress, 45 pending, 1 partial, 13 deferred. 1854 finished: 1834 completed, 20 archived.
+77 open tasks: 13 in progress, 50 pending, 1 partial, 13 deferred. 1854 finished: 1834 completed, 20 archived.
 
 ## In progress
 
@@ -33,6 +33,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
+| [V514-002](v514-002-parallel-allocation-prepare.yml) | chore | P2 | — | Prepare reserved Stage allocations with bounded concurrency |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -41,6 +42,8 @@ the epics are in [epics.yml](epics.yml).
 | [V420-003](v420-003-planner-compaction-fault-scale-conformance.yml) | chore | P1 | — | Verify Planner compaction persistence cancellation and scale boundaries |
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
+| [V514-003](v514-003-worker-state-projection-cost.yml) | chore | P2 | — | Reduce Worker State snapshot copying and envelope accounting cost |
+| [V514-004](v514-004-planner-turn-rpc.yml) | chore | P3 | — | Evaluate and simplify Planner turn RPCs without moving Server authority |
 
 ### HTTP and Caido tools (`http-tools`)
 
@@ -69,6 +72,12 @@ the epics are in [epics.yml](epics.yml).
 | [V425-043](v425-043-resolve-historical-run-model-policy-snapshots.yml) | defect | P2 | — | Resolve historical Run snapshots after Workflow-owned model selection |
 | [V513-002](v513-002-studio-workflow-publication.yml) | feature | P1 | V513-001 | Publish a Workflow draft from the existing Node Studio |
 | [V513-003](v513-003-workflow-publication-release.yml) | chore | P1 | V513-001, V513-002 | Verify Workflow publication without Server restart through the real stack |
+
+### Projects, artifacts and lifecycle controls (`projects-artifacts`)
+
+| Task | Kind | Priority | Waiting for | Title |
+| --- | --- | --- | --- | --- |
+| [V514-001](v514-001-sitemap-mutation-work.yml) | chore | P2 | — | Reduce remaining whole-document work in sitemap mutations |
 
 ### Audits (`audits`)
 
@@ -117,6 +126,7 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-017](v411-017-pentest-api-cli.yml) | feature | P1 | V411-016 | Expose HTTP engagement setup and results through existing API and CLI |
+| [V514-005](v514-005-private-wire-conversions.yml) | chore | P3 | — | Reduce redundant private-wire conversions with strict validation parity |
 
 ### PostgreSQL persistence and schema (`persistence`)
 
@@ -170,23 +180,23 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 54 | 81 | 53 | 118 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 67 | 55 | 109 |
+| Run execution core (`execution-core`) | 4 | 54 | 81 | 54 | 119 |
+| Planners and the Worker model boundary (`planner-worker`) | 7 | 52 | 67 | 57 | 111 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 18 | 7 | 19 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
-| HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 39 |
+| HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 40 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 10 | 26 | 18 | 20 | 33 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 23 | 81 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 42 | 24 | 81 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 7 | 26 | 61 | 43 | 71 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 89 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |
-| Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
+| Public API and wire contracts (`api-contracts`) | 2 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 22 |
 | Quality, CI and process (`quality`) | 11 | 2 | 38 | 160 | 32 |

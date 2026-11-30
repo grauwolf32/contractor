@@ -1,0 +1,139 @@
+schema_version: "1.0"
+id: V514-001
+title: Reduce remaining whole-document work in sitemap mutations
+milestone: project-sitemap-2026-10
+epic: projects-artifacts
+kind: chore
+introduced_by: V410-017
+priority: P2
+status: pending
+depends_on: []
+languages: [go]
+goal: >-
+  Make a small sitemap edit and a bounded observation batch cheaper on a large
+  Project map while preserving exact results, strict validation and atomic publication.
+demonstration: >-
+  Annotate one member, ingest a full observation batch and replace a source on
+  a maximum-cardinality fixture through the real sitemap service and PostgreSQL.
+  Compare canonical output, replay and conflicts with the baseline; record CPU,
+  allocations and transaction work before and after (A1-A4).
+context:
+  authority: >-
+    User on 2026-11-30 requested tasks for review points 2-6, including point 2,
+    sitemap processing. This authorizes task preparation, not implementation.
+    The optimization design and acceptance instrumentation below are agent proposals.
+  review: Server/Runtime review in this chat, 2026-11-30, point 2; baseline fad9fab98.
+  specification:
+    - docs/spec/artifacts/project-sitemap.md#SMT-R2
+    - docs/spec/artifacts/project-sitemap.md#SMT-R6
+    - docs/spec/artifacts/project-sitemap.md#SMT-R8
+    - docs/spec/artifacts/project-sitemap.md#SMT-R9
+    - docs/spec/artifacts/project-sitemap.md#SMT-R12
+    - docs/spec/platform/persistence.md#PER-R24
+    - docs/spec/platform/limits.md
+  finding: >-
+    internal/projectsitemap/service.go:135 reads and reduces the whole map inside
+    its transaction. reducer.go:25 validates on Decode, :318 validates the same
+    input again, and encode validates the output. ensureGroup (:426), ensureMember
+    (:459) and regroup (:756) repeatedly scan groups/members; canonicalize (:51)
+    computes JSON or summary keys inside comparators.
+  evidence: >-
+    BenchmarkSitemapDocumentMutation on Go 1.26.10/macOS arm64, benchtime=3x:
+    10000 groups/10000 members, 5368058 document bytes, 131036417 ns/op and
+    118282269 B/op; 10000 groups/50000 members, 18603618 document bytes,
+    451032319 ns/op and 418793853 B/op. These are local CPU-path observations
+    without PostgreSQL, not latency promises or peak RSS. The allocation profile
+    identifies validation, URL parsing, key computation and JSON encoding as costs.
+  prior_work: >-
+    V410-017 already removed JSON-roundtrip cloning, reused reducer output bytes
+    and batched authority reads. This task targets remaining work, preserves those
+    improvements and does not reopen the completed task. Shallow git blame stops
+    at release baseline 14dddad61; V410-017 records the prior implementation.
+  boundary: >-
+    projectsitemap owns normalized domain rules and temporary computation;
+    ArtifactStore owns revisions/publication/retention and the existing Project
+    receipt owner owns replay. Runtime adapters retain provider interpretation.
+  design: >-
+    Prefer an internal validated-document path after strict Decode, operation-local
+    group/member indexes and counts, and precomputed sort keys. Keep the typed
+    public Reduce boundary validating arbitrary callers and validate final bytes.
+    Simpler alternative: only cache keys/indexes if avoiding the duplicate input
+    check needs an exposed mutable trust marker. Choose using equivalence and
+    before/after profiles; no persistent cache or table split is justified here.
+scope:
+  in:
+    - Decode/reduce/encode, annotate, observe, declaration, remove/restore and source replacement/regrouping.
+    - Both ordinary publication and the attachEvidence path that currently re-encodes the result.
+    - Real-store race/replay/deletion regressions, deterministic work counters and repeatable benchmarks.
+  out:
+    - New tables, alternate sitemap storage, cached authorization, higher limits or new retry mechanisms.
+    - Pending sitemap Workflow/import features, UI changes and live-model experiments.
+requirements:
+  - id: R1
+    text: >-
+      Preserve strict stored/typed input checks, canonical bytes, stable identities,
+      omission intent, annotation/provenance semantics and original-document
+      immutability on every rejected mutation. No unchecked mutable value may
+      enter an internal validated path or escape through a returned result.
+  - id: R2
+    text: >-
+      Build bounded indexes/counts once per private mutation document; remove
+      per-item whole-map lookup/recounting and repeated comparator serialization.
+      Do not claim all grouping is linear: policy matching and output sorting
+      retain their separately measured bounds. Retain only operation-owned indexes.
+  - id: R3
+    text: >-
+      Preserve exact expected-revision/source-generation checks, shared keyed
+      receipts, transaction-local authority reads and Project deletion fences.
+      Shorten computation within the transaction without moving authority checks
+      to a stale cache or weakening final stored-document validation.
+failure_outcomes:
+  - operation: Mutate and publish the current Project sitemap
+    success: One canonical revision and its existing keyed receipt commit together.
+    permanent: Existing invalid-input, authority and stale-intent outcomes leave the map unchanged.
+    retryable: Keep the existing CAS/storage classification and LIM-SMT-8 attempt/deadline bounds.
+    ambiguous: Reconcile with the original operation key and receipt; never append under a new key.
+    cancelled: Join synchronous computation and transaction cleanup; discard private indexes and candidates.
+    timeout: The original service deadline still owns computation, retries and publication.
+cardinality:
+  - collection: Current map and temporary indexes
+    expected: Fixtures at 10000 and 50000 members with 10000 groups
+    maximum: LIM-SMT-1/2; 10000 groups, 50000 members, 64 members/group and 32 MiB JSON
+    bound: O(groups + members) index entries; include their bytes in allocation/peak-memory measurements.
+  - collection: One command and containing publication attempt sequence
+    expected: Single annotation and full 100-observation batches
+    maximum: LIM-SMT-7/8; 256 KiB command, 100 observations, 3 attempts within 15 seconds
+    bound: Count scans/validations per attempt; release candidates between retries and retain existing rule/source caps.
+lifecycle:
+  - entity: Temporary mutation document and indexes
+    delete: Discard on success, rejection, cancellation and exhausted retry.
+    cascade: No independent persistent entity or authority cache.
+    retention: Existing Artifact history, exact-reference protection and Project receipt purge remain unchanged.
+acceptance_criteria:
+  - id: A1
+    given: Valid, malformed, boundary-size and semantically equivalent maps and all mutation families
+    when: Decode, mutate, regroup and attach evidence through production entry points
+    then: Canonical bytes, identities, errors, omission intent and copy isolation match the baseline.
+  - id: A2
+    given: Maximum-cardinality maps and repeated batches/source replacements
+    when: Deterministic counters observe index construction, lookups and validation
+    then: No per-member whole-map lookup/recount remains; arbitrary typed callers and final writes still validate strictly.
+  - id: A3
+    given: Real PostgreSQL with concurrent writers, receipt replay, response loss and Project deletion
+    when: Execute the optimized service path
+    then: Existing CAS, atomic receipt/publication, authority and cleanup outcomes hold without new queries per member.
+  - id: A4
+    given: Identical pinned fixtures/toolchain and at least five before/after benchmark samples
+    when: Measure annotation, full batch and regrouping CPU/allocations plus real-store transaction work
+    then: Retained changes reduce measured work/allocations; record trade-offs and peak-memory limits without wall-clock assertions in tests.
+tests:
+  - command: go test -race -count=1 ./internal/projectsitemap/...
+    covers: [A1, A2, A3]
+    prerequisites: A reachable disposable CONTRACTOR_TEST_DATABASE_URL is required; database skips do not satisfy acceptance.
+  - command: make test-project-sitemap-postgres
+    covers: [A1, A2, A3]
+  - command: go test ./internal/projectsitemap -bench '^BenchmarkSitemapDocumentMutation' -benchmem -benchtime=3x -count=5
+    covers: [A4]
+    note: Extend the existing benchmark family to full batches and regrouping; compare identical fixtures against the parent revision.
+  - command: make lint
+    covers: [A1, A2, A3, A4]
