@@ -4,9 +4,9 @@ title: Reject operator path collisions before managed publication
 milestone: dynamic-workflow-publication-2026-11
 epic: workflows
 kind: defect
-introduced_by: V513-001
+introduced_by: V4-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V513-001]
 languages: [go, markdown]
 goal: Every accepted managed publication preserves a reloadable union of operator and managed paths.
@@ -15,6 +15,7 @@ context:
   severity: high
   finding: >-
     internal/config/manager.go:388 validates identity but writes a managed path without checking the operator path. Renaming artifact_copy.yaml to published-copy@1.yaml keeps its original identity; publishing published-copy@1 then succeeds but restart fails with duplicate configuration path.
+  history: V4-002 introduced the shared durable publisher; V513-001 exposed the same missing path preflight for Workflow publication.
   siblings: >-
     Workflow, ModelPolicy and Gateway share the durable writer and receive the same preflight; managed destination EEXIST remains protected by Linkat.
   specification:
@@ -39,3 +40,26 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+
+verification:
+  date: 2026-11-30
+  result: >-
+    The real-filesystem regression fails on the reviewed writer for Workflow,
+    ModelPolicy and Gateway (all three incorrectly succeed). It passes after
+    the shared preflight fix, proving no managed file/snapshot/operator mutation,
+    successful restart and a subsequent non-conflicting publication whose state
+    survives restart. Complete config/configload/public race suites passed with
+    reachable disposable PostgreSQL: 1961 passing cases, zero test-case skips.
+    The configloadtest helper package has no test files. UV_OFFLINE=1 make lint
+    and both public API gates passed at the same final source. The owned database
+    was explicitly dropped after zero client connections; the cluster was stopped
+    and removed. Optional heavy I/O was not enabled.
+  tested_revision: f769541f44426ab9607604f3825cb2e58e2469c1
+  logs:
+    - /tmp/v513-008-before.log
+    - /tmp/v513-008-after.log
+    - /tmp/v513-fixes-packages.jsonl
+    - /tmp/v513-fixes-packages-summary.json
+    - /tmp/v513-fixes-lint.log
+    - /tmp/v513-fixes-cleanup.json
+implementation_commit: 097a6f8d62f8cf49555044a1a36746f6c56559ee
