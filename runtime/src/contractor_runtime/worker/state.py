@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import copy
 import json
 import re
 from collections.abc import Callable, Mapping
@@ -304,7 +303,7 @@ class WorkerStateStore:
         def mutate(state: dict[str, Any]) -> None:
             nonlocal closed_request
             current = _matching_current(state, invocation_id)
-            completed = copy.deepcopy(current)
+            completed = _copy_state(current)
             progress = completed.get("compaction")
             if progress is not None and progress["phase"] in {"requested", "running"}:
                 progress.update(phase="failed", lastCause="cancelled")
@@ -353,7 +352,7 @@ class WorkerStateStore:
         """Return an independent deep snapshot without encoding under the lock."""
 
         async with self._lock:
-            return copy.deepcopy(self._state)
+            return _copy_state(self._state)
 
     async def encoded_snapshot_size(self) -> int:
         snapshot = await self.snapshot()
@@ -386,7 +385,7 @@ class WorkerStateStore:
                 # projection, so only the sections a transform may change are
                 # copied (WRK-R169). The candidate is private to this call.
                 candidate = {
-                    key: metrics_snapshot if key == "metrics" else copy.deepcopy(value)
+                    key: metrics_snapshot if key == "metrics" else _copy_state(value)
                     for key, value in self._state.items()
                 }
 
@@ -403,7 +402,7 @@ class WorkerStateStore:
                     continue
                 self._state = candidate
                 self._validated_revision = None
-                return copy.deepcopy(candidate)
+                return _copy_state(candidate)
 
     def __repr__(self) -> str:
         state = self._state
@@ -436,6 +435,21 @@ def _prompt_measurement(generation: int, tokens: int | None) -> dict[str, int]:
     if tokens is not None:
         result["promptTokens"] = tokens
     return result
+
+
+def _copy_state(value: Any) -> Any:
+    """Detach a validated JSON tree without deepcopy's arbitrary-object protocol.
+
+    State is built from JSON projections. Every container is new; immutable
+    scalar values can be shared. No copy memo or cross-revision cache is retained.
+    """
+    if isinstance(value, dict):
+        return {key: _copy_state(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_copy_state(item) for item in value]
+    if value is None or type(value) in (str, int, float, bool):
+        return value
+    raise WorkerStateError("Worker State contains a non-JSON value")
 
 
 def _require_identifier(field: str, value: str, pattern: re.Pattern[str]) -> None:

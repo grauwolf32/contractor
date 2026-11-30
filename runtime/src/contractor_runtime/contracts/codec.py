@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from functools import cache
 from types import UnionType
 from typing import Annotated, Any, Literal, Union, get_args, get_origin
@@ -40,6 +41,40 @@ def decode_private[PrivateModelT: WireModel](
         raise PrivateProtocolDecodeError("duplicate_key") from None
     except (ValueError, UnicodeDecodeError, TypeError):
         raise PrivateProtocolDecodeError("schema") from None
+    return _validate_private_value(model, raw, value)
+
+
+class PrivateProjectionTooLarge(ValueError):
+    """An encoded domain projection exceeded its receiver's independent budget."""
+
+
+def decode_private_projection[PrivateModelT: WireModel](
+    model: type[PrivateModelT], value: dict[str, Any], *, max_bytes: int | None = None
+) -> PrivateModelT:
+    """Validate a decoded projection with the same strict JSON model semantics.
+
+    Call only after the owning wire decoder has rejected unknown protobuf fields
+    and strictly decoded embedded JSON Documents. A Python dictionary cannot
+    contain duplicate keys; raw JSON must continue through decode_private.
+    Encoding once retains exact Unicode byte accounting and Pydantic's JSON-only
+    conversions, notably aware timestamps. No Python-mode coercion is introduced.
+    """
+    try:
+        raw = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode(
+            "utf-8"
+        )
+    except (ValueError, TypeError, RecursionError):
+        raise PrivateProtocolDecodeError("schema") from None
+    if max_bytes is not None and len(raw) > max_bytes:
+        raise PrivateProjectionTooLarge("private projection exceeds its byte limit")
+    if issubclass(model, AllocationFinalResponse) and len(raw) > 1024 * 1024:
+        raise PrivateProtocolDecodeError("schema")
+    return _validate_private_value(model, raw, value)
+
+
+def _validate_private_value[PrivateModelT: WireModel](
+    model: type[PrivateModelT], raw: str | bytes, value: Any
+) -> PrivateModelT:
     if not isinstance(value, dict):
         raise PrivateProtocolDecodeError("schema")
     if issubclass(model, VersionedWireModel) and value.get("apiVersion") != API_VERSION:
@@ -50,7 +85,8 @@ def decode_private[PrivateModelT: WireModel](
         raise PrivateProtocolDecodeError("schema") from None
     try:
         # Keep Pydantic's strict JSON conversions (notably RFC 3339 strings to
-        # aware datetimes) after the duplicate-key pre-scan above.
+        # aware datetimes). Raw JSON or its owning protobuf Document decoder
+        # has already checked duplicate keys before this typed validation.
         return model.model_validate_json(raw, context={"private_wire": True})
     except ValidationError as error:
         reason: Literal["schema", "invariant"] = "invariant"

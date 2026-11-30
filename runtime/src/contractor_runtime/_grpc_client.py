@@ -22,8 +22,8 @@ from contractor_runtime.contracts import (
     HeartbeatResponse,
     PrivateProtocolDecodeError,
     SharedConfig,
-    decode_private,
 )
+from contractor_runtime.contracts.codec import PrivateProjectionTooLarge, decode_private_projection
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2, runtime_pb2_grpc
 from contractor_runtime.contracts.grpc_wire.limits import (
     IDLE_SECONDS,
@@ -190,10 +190,12 @@ def _encode_request(value, request_type):
 
 
 def _decode_response(response, model):
-    raw = codec.json_bytes(response)
-    if len(raw) > MAX_CONTROL_BYTES:
-        raise codec.InvalidWireValue
-    value = decode_private(model, raw)
+    try:
+        value = decode_private_projection(
+            model, codec.decode(response), max_bytes=MAX_CONTROL_BYTES
+        )
+    except PrivateProjectionTooLarge:
+        raise codec.InvalidWireValue from None
     return value.model_dump(mode="json", by_alias=True, exclude_none=True)
 
 

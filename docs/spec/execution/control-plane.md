@@ -1265,6 +1265,16 @@ confer no capacity, and the Registry rechecks free slots under its existing
 mutex. Model Stage holds apply to compatible process capacity, including busy
 slots which could become available; no partial matching reserves or holds slots.
 
+Preparation dispatch uses at most LIM-CTL-33 concurrent calls per reserved
+Stage batch under its one prepare deadline; existing process admission still
+applies. The coordinator joins the complete batch before marking it active or
+starting the Planner. On failure it stops queued admission, cancels and joins
+started calls, then fences and cleans every reservation under the independent
+cleanup deadline. Late successful replies cannot promote an allocation during
+cleanup. Internal sibling cancellation preserves the original preparation
+failure classification and is never reported as caller cancellation. No additional
+retry or reservation mechanism is introduced.
+
 How slots relate to Scheduler lanes is specified in [scheduler](scheduler.md).
 
 **CTL-R113.** One allocation lasts for the complete Planner
@@ -1899,7 +1909,13 @@ permit an arbitrary method/path/JSON envelope. Secret Prepare bytes are cleared
 after the call; their diagnostic representation remains redacted.
 
 A control/lifecycle message and its domain projection are bounded by
-LIM-CTL-20. Domain projections count compact UTF-8 JSON bytes without ASCII,
+LIM-CTL-20. A protobuf projection is validated through the common private domain validator
+without reparsing its generated JSON for duplicate keys. The protobuf decoder
+has already rejected unknown wire fields and strictly decoded embedded JSON
+Documents; raw JSON still uses the duplicate-key scanner. Exact field/version
+checks and strict JSON-mode typed validation remain shared, including timestamp
+semantics. Projection encoding and validation run in joined threads.
+Domain projections count compact UTF-8 JSON bytes without ASCII,
 HTML or JavaScript-only escaping; this accounting is not a canonical digest
 encoding and does not alter document identities. The independent protobuf byte
 ceiling still applies to the complete message (except the State response

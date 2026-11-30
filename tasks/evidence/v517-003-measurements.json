@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-30",
+  "runtime": {
+    "passed": 7094,
+    "skipped": 140,
+    "compaction_selected_passed": 627,
+    "ffuf": "2.3.0 copied to task-owned PATH; installed 2.1.0-dev caused initial 17 failures, all 18 ffuf tests passed with correct binary"
+  },
+  "wire": {
+    "fixtures": 447,
+    "go_shared_tests": 499,
+    "python_shared_tests": 316,
+    "optional_disk_heavy_skips": 1
+  },
+  "checks": [
+    "full Runtime gate and report verification",
+    "targeted Go race suites with real disposable PostgreSQL",
+    "native cross-language lifecycle",
+    "real Server/Runtime routing, budgets, recovery and release",
+    "make lint"
+  ],
+  "before": [
+    {
+      "records": 0,
+      "state_bytes": 185,
+      "sync_median_ns": 31458.0,
+      "copy_median_ns": 3083.0
+    },
+    {
+      "records": 100,
+      "state_bytes": 315627,
+      "sync_median_ns": 652604.0,
+      "copy_median_ns": 187938.0
+    },
+    {
+      "records": 1000,
+      "state_bytes": 3154229,
+      "sync_median_ns": 6025687.5,
+      "copy_median_ns": 1808229.5
+    }
+  ],
+  "after": [
+    {
+      "records": 0,
+      "state_bytes": 185,
+      "sync_median_ns": 28250.0,
+      "copy_median_ns": 1084.0
+    },
+    {
+      "records": 100,
+      "state_bytes": 315627,
+      "sync_median_ns": 522833.5,
+      "copy_median_ns": 67333.0
+    },
+    {
+      "records": 1000,
+      "state_bytes": 3154229,
+      "sync_median_ns": 4914583.0,
+      "copy_median_ns": 692416.5
+    }
+  ],
+  "method": "50 measurements per retained-record count, Python 3.13.16, fixed fixture policy and 3000-character arguments; no model/network. Only copier retained; no new cache/publication cadence."
+}

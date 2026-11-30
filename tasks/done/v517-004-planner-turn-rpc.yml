@@ -1,0 +1,169 @@
+schema_version: "1.0"
+id: V517-004
+title: Evaluate and simplify Planner turn RPCs without moving Server authority
+milestone: runtime-planner-p3-2026-11
+epic: planner-worker
+kind: chore
+introduced_by: V488-002
+priority: P3
+status: completed
+depends_on: []
+languages: [go, python, protobuf, json]
+goal: >-
+  Reduce avoidable Server/Runtime coordination in a modeled Planner turn when
+  measurement justifies it, preserving model budgets, tool execution and replay.
+demonstration: >-
+  Run Streamline and Router with a scripted Gateway through real Server,
+  PostgreSQL and Runtime. Count PlannerOperation calls for a successful tool
+  turn, compare charged usage and accepted results, then lose the reply and
+  cancel an admitted operation. Demonstrate unchanged authority and exactly-once
+  replay before retaining a consolidated operation (A1-A4).
+context:
+  renumbering: >-
+    Integration on 2026-11-30 preserves main's independently completed
+    V514-001 through V514-003 (grep/sitemap). This task is the review task
+    originally assigned in this chat as V514-004; it is now V517-004.
+    Historical implementation commit messages retain their original IDs.
+  authority: >-
+    User on 2026-11-30 requested tasks for review points 2-6, including point 5,
+    Planner RPC coordination. User subsequently assigned implementation of V517-001 through V517-005 in order on 2026-11-30.
+    A combined turn operation is an agent proposal, conditional on measured benefit.
+  review: Server/Runtime review in this chat, 2026-11-30, point 5; baseline fad9fab98.
+  specification:
+    - docs/spec/execution/planners.md#PLN-R135
+    - docs/spec/execution/planners.md#PLN-R136
+    - docs/spec/execution/planners.md#PLN-R137
+    - docs/spec/execution/control-plane.md#CTL-R176
+    - docs/spec/platform/failure-model.md
+    - docs/spec/platform/limits.md
+  finding: >-
+    runtime/src/contractor_runtime/planner/loop.py:135 sends before_model,
+    :185 sends after_model, and _HostTool.run_async sends the selected tool
+    operation. A normal tool turn therefore uses three host operations, plus
+    optional model_content. No material end-to-end overhead has yet been measured.
+    git blame attributes the callback split to fcd2e506d (V488-002).
+  boundary: >-
+    Runtime retains the model/ADK loop and injected PlannerHost. Server retains
+    plan, budgets, exact-result acceptance, Memory/State and Worker dispatch.
+    Allocation/Stage claim ownership and one-last-operation replay remain unchanged.
+  evaluated_options: >-
+    Before changing the wire, compare (A) the current split callbacks and (B)
+    one operation carrying completed-model usage plus selected tool name/arguments.
+    Recommend B only if a narrow prototype preserves callback/event order and
+    failure semantics and reduces measured RPC/encoding or latency cost without
+    more overall coordination code. A is the simpler viable alternative when the
+    benefit is negligible. Record the evidence and chosen outcome in this task;
+    changed authority, weaker replay or extra persistence requires a separate decision.
+  decision: >-
+    Agent decision within the task's conditional scope, 2026-11-30: retain A.
+    The native scripted final-turn sample has before_model 2 ms, after_model
+    4 ms and finish 6 ms. The 4 ms includes accounting and durable event work
+    that B must retain, so it overstates the removable transport cost. The bounded
+    process log retains only this complete final turn, not all turns; do not
+    extrapolate total Stage latency or production model performance. B would
+    require one cached tool result plus deferred failures/stop flags between the
+    after_model callback and SDK tool response to preserve event order. No
+    material benefit justifying that additional coordination was established.
+    The Planner owner should reopen this choice only with repeated complete
+    transport traces showing coordination dominates a concrete workload. Keep
+    the current operation/event/replay boundary and optimize adaptation in V517-005.
+scope:
+  in:
+    - Instrument and compare one turn on the current native transport with deterministic provider replies.
+    - If justified, replace after_model plus selected-tool dispatch with one ordered operation across Server/Runtime/wire fixtures.
+    - Remove superseded operation paths, update owning spec and record before/after production code and operation counts.
+  out:
+    - Moving canonical planning/budgets to Runtime, model-selected dispatch authority or local Planner persistence.
+    - Batching multiple model turns, new receipts/queues, Stage resume, A2A replacement or live model changes.
+    - Dependence on V517-005 codec optimization or V517-002 parallel preparation; measure this change independently.
+requirements:
+  - id: R1
+    text: >-
+      Preserve before-model admission. A combined operation charges known usage
+      once before rejecting invalid/multiple tool selection and validates budgets
+      and exact arguments before side effects. Retain the two-name bound for
+      detecting parallel model calls and all provider-error accounting paths.
+  - id: R2
+    text: >-
+      Preserve host sequence validation, principal/instance/allocation fences and
+      bounded last-operation replay. A lost reply cannot repeat cost charging,
+      Worker dispatch, Memory/State mutation or checkpoint selection. An admitted
+      call is Stage-owned even if its transport waiter disconnects.
+  - id: R3
+    text: >-
+      Map the accepted host result back to exactly one SDK tool response while
+      preserving tool-call identity, callbacks, tracing, errors, compaction and
+      finish behavior. Reject a design requiring unbounded pending-result caches
+      or silently changing model-visible event order.
+  - id: R4
+    text: >-
+      If B is retained, change Go/Python contracts, schema, generated wire code
+      through its generator and shared fixtures together; delete replaced paths
+      without compatibility branches. If A is retained, record the measured
+      no-change decision and remove all prototype production paths.
+failure_outcomes:
+  - operation: Admit usage and execute the selected Planner action
+    success: One accounted turn and the same existing domain/tool result.
+    permanent: Invalid selection, changed replay payload, skipped sequence or stale authority retains existing non-retryable classification.
+    retryable: Preserve domain/provider classification and existing bounded identical transport retry only.
+    ambiguous: Replay the exact last operation/reply; never create a new semantic action identity after response loss.
+    cancelled: Stage cancellation owns admitted work; Planner.Run joins it before host removal and allocation release.
+    timeout: Original Stage/host deadline includes admission and execution; reconnect does not extend it.
+cardinality:
+  - collection: Operations and retained replay state for one live Planner host
+    expected: One model turn with one selected tool; compare at 1, 100 and maximum configured turns
+    maximum: LIM-PLN-23/24; 4 MiB operation/reply, 5001 operations, 64 tool declarations and one retained operation/reply
+    bound: No extra pending-result history; retain Runtime/Server admission reserves and unchanged model/tool budget ceilings.
+lifecycle:
+  - entity: One active Planner host and SDK turn
+    delete: Join admitted operations before removing the host and releasing its allocation.
+    cascade: Process loss uses ordinary interrupted-attempt recovery; never adopt an old host.
+    retention: Last-operation replay remains bounded invocation memory, not a new durable receipt.
+acceptance_criteria:
+  - id: A1
+    given: Identical real-process scripted Streamline/Router workloads with debug capture on and off
+    when: Compare current and proposed turn coordination
+    then: Record RPC counts, encoded bytes, CPU/latency samples and code delta; choose B only on demonstrated benefit, otherwise retain A with evidence.
+  - id: A2
+    given: Valid, unknown, malformed, multiple, failed-model, compaction and finish turns
+    when: Execute through production PlannerHost and ADK callbacks
+    then: Usage/budgets, model-visible event order, selected tools, results and progress equal the baseline.
+  - id: A3
+    given: Reply loss, duplicate/changed sequence, concurrent cancellation, stale grants and process restart
+    when: Retry or stop admitted operations
+    then: No duplicate charge/dispatch/mutation occurs and no work outlives release; existing error classes remain exact.
+  - id: A4
+    given: The recorded decision and all affected callers/contracts
+    when: Run complete touched suites, cross-language fixtures and real-process routing
+    then: No orphan compatibility/prototype path remains; specification and code describe the chosen operation boundary.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/planner/... ./internal/httpapi/privateartifacts/... ./internal/contracts/... ./internal/runtimewire/...
+    covers: [A2, A3, A4]
+    prerequisites: Disposable reachable CONTRACTOR_TEST_DATABASE_URL and locked Runtime; skips are reported, not accepted.
+  - command: make test-runtime test-wire-cross-language
+    covers: [A2, A3, A4]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestRoutingAndEscalationProductionBoundaries$'
+    covers: [A1, A2, A3, A4]
+    note: Extend the existing fixture with repeatable operation counters and reply-loss/cancellation cases; zero matches fails.
+  - command: cd runtime && uv run --locked python scripts/measure_planner_turn.py
+    covers: [A1]
+  - command: make lint
+    covers: [A2, A4]
+
+implementation_commit: 218c9e9863e4c4a12d86329f3442c5c2b80db1d5
+verification:
+  date: '2026-11-30'
+  evidence: tasks/evidence/v517-004-measurements.json
+  result: >-
+    Completed the conditional evaluation by retaining the current protocol.
+    Two native retained final-turn samples measure after_model at 4 and 3 ms,
+    including durable accounting that a merged RPC must still perform. Encoding
+    comparison at 1/100/1000 repeated packet sets removes one request but adds
+    protobuf bytes (260 to 283 bytes for the single set) and saves only small
+    encoding work. This is an encoding-only proposal, not a semantic prototype
+    or whole-Stage latency claim. Preserving SDK event/error order would need
+    additional deferred result/failure coordination. No material benefit was
+    established. Full targeted Go race/PostgreSQL, Runtime, shared wire, native
+    lifecycle, real routing/recovery and lint gates pass; no wire operation or
+    production replay/authority path changed. Bounded native logs are explicitly
+    samples, and the task records who owns and when to reopen the decision.

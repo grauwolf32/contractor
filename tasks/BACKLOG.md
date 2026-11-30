@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-67 open tasks: 10 in progress, 43 pending, 1 partial, 13 deferred. 1875 finished: 1855 completed, 20 archived.
+68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1880 finished: 1860 completed, 20 archived.
 
 ## In progress
 
@@ -21,6 +21,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
+| [V517-006](v517-006-server-runtime-main-integration.yml) | execution-core | chore | P2 | Merge measured Server Runtime optimizations into current main |
 
 ## Pending
 
@@ -165,23 +166,23 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 81 | 53 | 118 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 67 | 55 | 110 |
+| Run execution core (`execution-core`) | 4 | 55 | 81 | 55 | 119 |
+| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 67 | 57 | 112 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 19 | 8 | 20 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
-| HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 39 |
+| HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 40 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 36 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 43 | 24 | 83 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 43 | 25 | 83 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 4 | 27 | 62 | 44 | 72 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 90 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |
-| Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
+| Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |
 | Quality, CI and process (`quality`) | 11 | 2 | 38 | 163 | 32 |

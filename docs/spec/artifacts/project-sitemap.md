@@ -167,6 +167,12 @@ and member limits, and are discarded before canonical sorting/publication.
 Identity lookup must not repeatedly scan the whole map per member. No persisted
 index, retention owner or alternate publication path is introduced.
 
+The service validates the stored document once before constructing its private
+mutation candidate, uses operation-local indexes for group/member lookup, and
+validates the final canonical document after evidence attachment. Arbitrary typed
+reducer callers still validate their input. Indexes confer no authority, retain
+no state between attempts and never bypass final size or identity checks.
+
 **SMT-R9.** Receipt replay must confirm the originally accepted exact ref,
 even after its unprotected bytes were evicted. It must create no publication,
 charge or hold and must never substitute current. A bounded selector policy

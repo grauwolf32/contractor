@@ -1161,7 +1161,9 @@ summary prompt or result.
 **WRK-R109.** Every committed mutation increments `state_revision`.
 
 **WRK-R160.** Snapshot reads take an immutable deep copy under the same
-lock as State mutations; JSON encoding happens after the lock is released, so
+lock as State mutations. The copy traverses JSON containers and shares only
+immutable scalar values; it does not invoke arbitrary object copy protocols.
+JSON encoding happens after the lock is released, so
 a large read cannot block tool callbacks.
 
 **WRK-R169.** A State revision does not serialize retained metric detail

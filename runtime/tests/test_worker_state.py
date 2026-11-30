@@ -769,3 +769,16 @@ def test_compaction_revisions_measurement_and_terminal_failure() -> None:
         assert snapshot.state.last_completed_invocation.summarizer.phase == "disabled"
 
     asyncio.run(scenario())
+
+
+def test_state_json_copy_detaches_every_container():
+    value = {"nested": [{"utf8": 'é\\"', "values": [None, True, False, 1, 1.5]}]}
+    result = state_module._copy_state(value)
+    assert result == value
+    assert result is not value
+    assert result["nested"] is not value["nested"]
+    assert result["nested"][0] is not value["nested"][0]
+    result["nested"][0]["values"].append("changed")
+    assert result != value
+    with pytest.raises(state_module.WorkerStateError, match="non-JSON"):
+        state_module._copy_state({"unsupported": object()})

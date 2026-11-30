@@ -1,11 +1,11 @@
 """Server host adapter over the existing allocation-authenticated transport."""
 
 import asyncio
-import json
 from datetime import UTC, datetime
 
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactTransport, ArtifactTransportError
-from contractor_runtime.contracts import API_VERSION, PrivateProtocolDecodeError, decode_private
+from contractor_runtime.contracts import API_VERSION, PrivateProtocolDecodeError
+from contractor_runtime.contracts.codec import decode_private_projection
 from contractor_runtime.contracts.planner import (
     PlannerOperation,
     PlannerOperationResult,
@@ -94,9 +94,9 @@ class ServerPlannerHost:
                         ) from None
             try:
                 return await to_thread_until_done(
-                    decode_private,
+                    decode_private_projection,
                     PlannerOperationResult,
-                    json.dumps(response, ensure_ascii=False, allow_nan=False),
+                    response,
                     name="planner-operation-decoding",
                 )
             except PrivateProtocolDecodeError:

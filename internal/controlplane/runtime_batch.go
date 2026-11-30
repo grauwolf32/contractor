@@ -85,7 +85,7 @@ func NewRuntimeBatchController(
 	}, nil
 }
 
-// PrepareAll prepares a Stage's allocations in order under one prepare
+// PrepareAll prepares a Stage's reserved allocations with bounded concurrency under one prepare
 // deadline. A failure, including that deadline, triggers failed-prepare
 // cleanup under its own cleanup deadline.
 func (c *RuntimeBatchController) PrepareAll(
@@ -108,31 +108,74 @@ func (c *RuntimeBatchController) PrepareAll(
 	if len(settings) != len(reservations) {
 		return nil, errors.New("Worker execution settings contain an unknown logical Agent")
 	}
+	// Workers only prepare; active-phase observations are committed by the
+	// coordinator after the whole batch joins. A late reply cannot race cleanup.
+	prepareContext, stopPrepare := context.WithCancelCause(ctx)
+	defer stopPrepare(nil)
+	results := make([]runtimeCallResult[contracts.WorkerHandle], len(reservations))
+	var admission sync.Mutex
+	next := 0
+	var workers sync.WaitGroup
+	for range min(4, len(reservations)) { // LIM-CTL-33
+		workers.Go(func() {
+			for {
+				admission.Lock()
+				if prepareContext.Err() != nil || next == len(reservations) {
+					admission.Unlock()
+					return
+				}
+				index := next
+				next++
+				admission.Unlock()
+				reservation := reservations[index]
+				logicalName := reservation.Grant.LogicalAgentName
+				refreshed, err := c.registry.PrepareReservation(reservation)
+				if err != nil {
+					results[index].err = fmt.Errorf("refresh prepare lease for logical Agent %q: %w", logicalName, err)
+					stopPrepare(results[index].err)
+					return
+				}
+				reservations[index] = refreshed
+				if err = prepareContext.Err(); err == nil {
+					results[index].value, err = c.runtime.Prepare(prepareContext, refreshed, settings[logicalName])
+				}
+				if err != nil {
+					results[index].err = fmt.Errorf("prepare logical Agent %q: %w", logicalName, err)
+					stopPrepare(results[index].err)
+					return
+				}
+			}
+		})
+	}
+	workers.Wait()
+	cause := context.Cause(prepareContext)
+	var failures []error
+	for _, result := range results {
+		// Internal fail-fast cancellation must not turn a permanent rejection
+		// into caller cancellation. Keep independent non-cancellation failures
+		// in reservation order, and preserve actual caller cancellation.
+		if errors.Is(result.err, context.Canceled) && !errors.Is(cause, context.Canceled) {
+			continue
+		}
+		if result.err != nil {
+			failures = append(failures, result.err)
+		}
+	}
+	if len(failures) == 0 && cause != nil {
+		failures = append(failures, cause)
+	}
+	if len(failures) > 0 {
+		return nil, errors.Join(errors.Join(failures...), c.cleanupFailedPrepare(reservations))
+	}
 	handles := make(map[string]contracts.WorkerHandle, len(reservations))
 	for index, reservation := range reservations {
-		logicalName := reservation.Grant.LogicalAgentName
-		refreshed, err := c.registry.PrepareReservation(reservation)
-		if err != nil {
-			prepareErr := fmt.Errorf("refresh prepare lease for logical Agent %q: %w", logicalName, err)
-			cleanupErr := c.cleanupFailedPrepare(reservations)
-			return nil, errors.Join(prepareErr, cleanupErr)
+		if err := ctx.Err(); err != nil {
+			return nil, errors.Join(err, c.cleanupFailedPrepare(reservations))
 		}
-		reservation = refreshed
-		reservations[index] = refreshed
-		handle, err := c.runtime.Prepare(ctx, reservation, settings[logicalName])
-		if err != nil {
-			prepareErr := fmt.Errorf("prepare logical Agent %q: %w", reservation.Grant.LogicalAgentName, err)
-			cleanupErr := c.cleanupFailedPrepare(reservations)
-			return nil, errors.Join(prepareErr, cleanupErr)
+		if err := c.registry.SetAllocationPhase(reservation.Grant.AllocationID, AllocationActive, nil); err != nil {
+			return nil, errors.Join(fmt.Errorf("observe prepared logical Agent %q: %w", reservation.Grant.LogicalAgentName, err), c.cleanupFailedPrepare(reservations))
 		}
-		if err := c.registry.SetAllocationPhase(
-			reservation.Grant.AllocationID, AllocationActive, nil,
-		); err != nil {
-			prepareErr := fmt.Errorf("observe prepared logical Agent %q: %w", logicalName, err)
-			cleanupErr := c.cleanupFailedPrepare(reservations)
-			return nil, errors.Join(prepareErr, cleanupErr)
-		}
-		handles[reservation.Grant.LogicalAgentName] = handle
+		handles[reservation.Grant.LogicalAgentName] = results[index].value
 	}
 	return handles, nil
 }

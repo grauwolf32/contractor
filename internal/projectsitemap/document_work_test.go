@@ -212,37 +212,63 @@ func TestSitemapDocumentCopyOwnsEveryMutableField(t *testing.T) {
 func BenchmarkSitemapDocumentMutation(b *testing.B) {
 	for _, count := range []int{10000, 50000} {
 		b.Run(fmt.Sprint(count), func(b *testing.B) {
+			document, data := sitemapMutationFixture(b, count)
 			a := httpAuthority("traffic")
-			document := Empty()
-			document.Sources = append(document.Sources, Source{Provenance: a.provenance(), Generation: 1, PolicyDigest: key(Projection)})
-			for i := range 10000 {
-				route := fmt.Sprintf("/items/%d/{id}", i)
-				group := Group{ID: groupID("https://example.test", "GET", route), Origin: "https://example.test", Method: "GET", Route: route, Structural: []StructuralValue{}, Members: []Member{}, Declarations: []Declaration{}}
-				for j := range count / 10000 {
-					path := fmt.Sprintf("/items/%d/%d", i, j)
-					group.Members = append(group.Members, Member{ID: memberID(group.Origin, group.Method, path), Path: path, Summaries: []Summary{{Provenance: a.provenance(), Outcome: "response", Status: 200, Parameters: []string{}, First: "2026-10-26T00:00:00Z", Last: "2026-10-26T00:00:00Z"}}, Examples: []string{}, Evidence: []Evidence{}, Annotations: []Annotation{}})
-				}
-				document.Groups = append(document.Groups, group)
-			}
-			data, err := encode(document)
-			if err != nil {
-				b.Fatal(err)
-			}
 			command := Mutation{Operation: "annotate", MemberIDs: []string{document.Groups[0].Members[0].ID}, Note: "Reviewed"}
 			owner := Authority{SourceID: "owner", Kind: "manual"}
-			b.ReportAllocs()
-			b.ResetTimer()
-			for range b.N {
-				current, err := Decode(data)
-				if err != nil {
-					b.Fatal(err)
-				}
-				_, _, err = Reduce(current, command, owner)
-				if err != nil {
-					b.Fatal(err)
-				}
+			commands := []struct {
+				name      string
+				mutation  Mutation
+				authority Authority
+			}{
+				{"annotate", command, owner},
+				{"observe", Mutation{Operation: "observe"}, a},
+				{"regroup-conflict", Mutation{Operation: "replace-source", Source: &SourceUpdate{SourceID: "owner", Rules: []Rule{}}}, owner},
 			}
-			b.ReportMetric(float64(len(data)), "document-bytes")
+			for i := range MaxBatch {
+				commands[1].mutation.Observations = append(commands[1].mutation.Observations, Observation{
+					URL: fmt.Sprintf("https://example.test/items/%d/0", i), Method: "GET", Outcome: "response", Status: 200, At: "2026-10-26T00:00:00Z",
+				})
+			}
+			for _, test := range commands {
+				b.Run(test.name, func(b *testing.B) {
+					b.ReportAllocs()
+					b.ResetTimer()
+					for range b.N {
+						current, err := Decode(data)
+						if err != nil {
+							b.Fatal(err)
+						}
+						_, _, err = reduceValidated(current, test.mutation, test.authority)
+						if err != nil && test.name != "regroup-conflict" {
+							b.Fatal(err)
+						}
+					}
+					b.ReportMetric(float64(len(data)), "document-bytes")
+				})
+			}
 		})
 	}
+}
+
+func sitemapMutationFixture(tb testing.TB, count int) (Document, []byte) {
+	tb.Helper()
+	a := httpAuthority("traffic")
+	document := Empty()
+	document.Sources = append(document.Sources, Source{Provenance: a.provenance(), Generation: 1, PolicyDigest: key(Projection)})
+	for i := range 10000 {
+		route := fmt.Sprintf("/items/%d/{id}", i)
+		group := Group{ID: groupID("https://example.test", "GET", route), Origin: "https://example.test", Method: "GET", Route: route, Structural: []StructuralValue{}, Members: []Member{}, Declarations: []Declaration{}}
+		for j := range count / 10000 {
+			path := fmt.Sprintf("/items/%d/%d", i, j)
+			group.Members = append(group.Members, Member{ID: memberID(group.Origin, group.Method, path), Path: path, Summaries: []Summary{{Provenance: a.provenance(), Outcome: "response", Status: 200, Parameters: []string{}, First: "2026-10-26T00:00:00Z", Last: "2026-10-26T00:00:00Z"}}, Examples: []string{}, Evidence: []Evidence{}, Annotations: []Annotation{}})
+		}
+		document.Groups = append(document.Groups, group)
+	}
+	data, err := encode(document)
+	if err != nil {
+		tb.Fatal(err)
+	}
+
+	return document, data
 }
