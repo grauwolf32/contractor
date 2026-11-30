@@ -886,7 +886,12 @@ while deletion progresses.
 
 **UI-R115.** Recent results resolve exact successful Run outputs and published
 Workflow output roles; missing or unavailable primary outputs are not replaced
-with guessed results.
+with guessed results. Run and Recent results cards use the same bounded preview
+as the exact artifact reader. Authored Audit proposals and conclusions show
+their saved hypotheses, proposed work, rationale, conditions, and limitations.
+JSON output objects and arrays without a specialized renderer expose their fields
+in pages of twelve per level, with explicit disclosure and at most eight nested
+levels. Source retains the original admitted document.
 
 **UI-R217.** Project Overview uses the reviewed canvas/card contrast: compact
 composer, small section labels outside individual result/history surfaces,
@@ -1526,8 +1531,9 @@ alternate Web UI launch path.
 **UI-R206.** Specialized scanner result and Audit input views are bundled
 widgets too. Result dispatch uses the report's tool and supported schema,
 independently of its originating Workflow; shared error outcomes remain one
-definition. ffuf completeness and Katana discovery presentation belong to their
-registered adapters. Audit Nuclei/SQLMap widgets own prepared-target labels and
+definition. Recognized scanner reports open on their execution summary with
+disclosable recorded items and a separate Source tab. ffuf completeness and
+Katana discovery presentation belong to their registered adapters. Audit Nuclei/SQLMap widgets own prepared-target labels and
 coverage kind identity; hosts retain authorized evidence links and receipts.
 Unknown reports keep raw preview; unsupported scanner input views remain
 explicit and preserve evidence access. Generic lifecycle and format-based
