@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 13 in progress, 43 pending, 1 partial, 13 deferred. 1862 finished: 1842 completed, 20 archived.
+69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1863 finished: 1843 completed, 20 archived.
 
 ## In progress
 
@@ -23,7 +23,6 @@ the epics are in [epics.yml](epics.yml).
 | [V507-011](v507-011-feedback-stress-demo-followup.yml) | evals | chore | P1 | Prove feedback-enabled context stress on the existing demo |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
-| [V513-009](v513-009-workflow-publication-validation-messages.yml) | workflows | defect | P2 | Return bounded safe Workflow publication validation messages |
 
 ## Pending
 
@@ -178,7 +177,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 26 | 21 | 20 | 36 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 20 | 36 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 23 | 81 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 7 | 26 | 61 | 43 | 71 |
