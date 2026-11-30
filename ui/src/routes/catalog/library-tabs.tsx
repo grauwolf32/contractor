@@ -12,7 +12,7 @@ import "./library-browser.css";
  * page that shows the tabs loads them. They wrap onto further lines on narrow screens, so every
  * tab stays visible without scrolling.
  */
-export function LibraryTabs() {
+function LibraryTabs() {
   const current = librarySectionOf(useLocation().pathname)?.to;
   return (
     <nav className="library-tabs" aria-label="Library sections">

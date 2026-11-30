@@ -97,8 +97,18 @@ for (const width of [390, 1440]) {
         await file.getByRole("button", { name: "Retry", exact: true }).click();
       }
       await expect(file.getByText(/Statements from memories/)).toBeVisible();
-      await expect(file.locator("pre")).toContainText("service_banner");
-      await expect(file.locator("pre")).toContainText("version not verified");
+      await expect(
+        file.locator("summary").filter({ hasText: "service_banner" }),
+      ).toBeVisible();
+      await expect(
+        file.getByRole("tabpanel", { name: "Rendered" }).locator("pre"),
+      ).toContainText("version not verified");
+      await file.getByRole("tab", { name: "Source", exact: true }).click();
+      const original = file
+        .getByRole("tabpanel", { name: "Source" })
+        .locator("pre");
+      await expect(original).toContainText("service_banner");
+      await expect(original).toContainText("version not verified");
       expect(data.payloadReads).toHaveLength(1);
       expect(data.payloadReads[0]).toContain("revision=memory-r1");
       expect(await page.evaluate(() => "memoryExecuted" in window)).toBe(false);

@@ -1,11 +1,8 @@
 .library-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
   width: 100%;
   min-width: 0;
-  max-width: 84rem;
-  margin-inline: auto;
 }
 
 .library-header {

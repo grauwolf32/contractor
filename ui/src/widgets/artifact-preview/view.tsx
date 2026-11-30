@@ -27,9 +27,14 @@ const SitemapPreview = lazy(() => import("./previews/sitemap"));
 const EngagementPreview = lazy(() => import("./previews/engagement"));
 const CodeEvidencePreview = lazy(() => import("./previews/code-evidence"));
 
+const RetainedEvidencePreview = lazy(
+  () => import("./previews/retained-evidence"),
+);
 const CheckResultPreview = lazy(() => import("./previews/check-result"));
 
 const RENDERER_LABELS = {
+  "retained-evidence": "Evidence",
+  "invalid-retained-evidence": "Evidence",
   "check-result": "Check result",
   "invalid-check-result": "Check result",
   "code-evidence": "Code evidence",
@@ -51,6 +56,15 @@ type RenderedPlan = Exclude<ArtifactPreviewPlan, { kind: "source" }>;
 
 function Renderer({ plan, source }: { plan: RenderedPlan; source: string }) {
   switch (plan.kind) {
+    case "retained-evidence":
+      return <RetainedEvidencePreview document={plan.document} />;
+    case "invalid-retained-evidence":
+      return (
+        <p className="artifact-renderer-error" role="alert">
+          This evidence format is invalid or unsupported. Open Source to inspect
+          the saved document.
+        </p>
+      );
     case "check-result":
       return <CheckResultPreview items={plan.items} />;
     case "invalid-check-result":
@@ -249,12 +263,6 @@ export function LoadedArtifactPreview({
   if (plan.kind === "source") {
     return (
       <div className="materials-preview-source">
-        {plan.memorySnapshot ? (
-          <p className="ui-caption">
-            Statements from memories · not independently verified. Names,
-            content, descriptions and tags below are the saved originals.
-          </p>
-        ) : null}
         {mediaType === "application/json" ? (
           <ScanReportSummary source={source} />
         ) : null}
@@ -267,7 +275,11 @@ export function LoadedArtifactPreview({
     <div className="materials-preview-shell">
       <PanelTabs
         label="Preview mode"
-        note={RENDERER_LABELS[plan.kind]}
+        note={
+          plan.kind === "retained-evidence"
+            ? plan.document.title
+            : RENDERER_LABELS[plan.kind]
+        }
         initial={plan.kind === "openapi-on-request" ? "source" : undefined}
         tabs={[
           {

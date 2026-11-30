@@ -1133,24 +1133,6 @@ form.materials-filter.inline-form button {
   margin-top: var(--space-2);
 }
 
-/* ---------- Library → Files ---------- */
-
-.materials-library-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.materials-library-title {
-  margin: 0;
-  color: var(--text);
-  font-size: var(--text-xl);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 820px) {

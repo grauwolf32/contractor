@@ -10,7 +10,7 @@ import { usePageLocationNow } from "../../app/page-location";
 import { useURLCursorStack } from "../../app/pagination";
 import { RefreshButton } from "../../app/refresh-button";
 import { Button, ListSection } from "../../ui";
-import { LibraryTabs } from "../catalog/library-tabs";
+import { LibraryHeader } from "../catalog/library-tabs";
 import { ArtifactWriteForm } from "./common";
 import { MaterialIcon } from "./icons";
 import { MaterialList } from "./material-list";
@@ -74,84 +74,81 @@ export function ArtifactListRoute() {
   }
 
   return (
-    <div className="route-page materials-page">
-      <header className="materials-library-head">
-        <h1 className="materials-library-title">Library</h1>
-        <LibraryTabs />
-      </header>
-
-      <section className="materials-panel" aria-labelledby={titleId}>
-        <div className="materials-panel-title">
-          <div>
-            <h2 id={titleId}>Files</h2>
-            <p className="ui-caption">
-              Your own inputs for Workflow Runs. A Run reads the exact version
-              you select. Skill packages live in{" "}
-              <Link to={SKILLS_PATH}>Skills</Link>.
-            </p>
+    <div className="library-page">
+      <LibraryHeader />
+      <div className="materials-page library-files">
+        <section className="materials-panel" aria-labelledby={titleId}>
+          <div className="materials-panel-title">
+            <div>
+              <h2 id={titleId}>Files</h2>
+              <p className="ui-caption">
+                Your own inputs for Workflow Runs. A Run reads the exact version
+                you select. Skill packages live in{" "}
+                <Link to={SKILLS_PATH}>Skills</Link>.
+              </p>
+            </div>
+            <div className="ui-toolbar">
+              <Button
+                ref={uploadButton}
+                variant="primary"
+                icon={<MaterialIcon name="upload" />}
+                onClick={() => setUploadOpen(true)}
+              >
+                Upload file
+              </Button>
+              <RefreshButton
+                isFetching={query.isFetching}
+                onRefresh={() => void query.refetch()}
+                label="Refresh"
+              />
+            </div>
           </div>
-          <div className="ui-toolbar">
-            <Button
-              ref={uploadButton}
-              variant="primary"
-              icon={<MaterialIcon name="upload" />}
-              onClick={() => setUploadOpen(true)}
-            >
-              Upload file
-            </Button>
-            <RefreshButton
-              isFetching={query.isFetching}
-              onRefresh={() => void query.refetch()}
-              label="Refresh"
-            />
-          </div>
-        </div>
 
-        {written === null ? null : (
-          <div className="materials-panel-notice">
-            <FileStoredNotice
-              ref={notice}
-              result={written}
-              onDismiss={() => {
-                setWritten(null);
-                uploadButton.current?.focus();
-              }}
-            />
-          </div>
-        )}
-
-        <MaterialList
-          query={query}
-          namespace={namespace}
-          onNamespace={applyNamespace}
-          noun="files"
-          empty={{
-            title: "No files yet",
-            text: "Upload a file to use it as a Workflow input.",
-          }}
-          namespaceEmptyText="Show all namespaces to see every file."
-          pagesLabel="File pages"
-          pages={pages}
-        >
-          {(page) => (
-            <ListSection>
-              {page.items.map((item) => (
-                <MaterialRow
-                  key={`${item.artifact.namespace}/${item.artifact.name}`}
-                  item={item}
-                  returnLabel="Files"
-                  // Rows open the current binding, not the listed revision.
-                  to={artifactDetailPath(USER_SCOPE, {
-                    namespace: item.artifact.namespace,
-                    name: item.artifact.name,
-                  })}
-                />
-              ))}
-            </ListSection>
+          {written === null ? null : (
+            <div className="materials-panel-notice">
+              <FileStoredNotice
+                ref={notice}
+                result={written}
+                onDismiss={() => {
+                  setWritten(null);
+                  uploadButton.current?.focus();
+                }}
+              />
+            </div>
           )}
-        </MaterialList>
-      </section>
 
+          <MaterialList
+            query={query}
+            namespace={namespace}
+            onNamespace={applyNamespace}
+            noun="files"
+            empty={{
+              title: "No files yet",
+              text: "Upload a file to use it as a Workflow input.",
+            }}
+            namespaceEmptyText="Show all namespaces to see every file."
+            pagesLabel="File pages"
+            pages={pages}
+          >
+            {(page) => (
+              <ListSection>
+                {page.items.map((item) => (
+                  <MaterialRow
+                    key={`${item.artifact.namespace}/${item.artifact.name}`}
+                    item={item}
+                    returnLabel="Files"
+                    // Rows open the current binding, not the listed revision.
+                    to={artifactDetailPath(USER_SCOPE, {
+                      namespace: item.artifact.namespace,
+                      name: item.artifact.name,
+                    })}
+                  />
+                ))}
+              </ListSection>
+            )}
+          </MaterialList>
+        </section>
+      </div>
       {uploadOpen ? (
         <FileUploadDialog
           onClose={() => setUploadOpen(false)}

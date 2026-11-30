@@ -637,7 +637,8 @@ presentation; Workflow filters use the input contract. Agent counts and runtime
 composition describe the current server page, not a global inventory. Friendly
 formatting retains the exact copyable identity, and authored descriptions are
 never invented. Shared typography, icons and light/dark/black theme tokens own
-all three sections.
+all three sections. The Library title, section links and Open Node Studio action
+keep the same position across all five Library tabs at each viewport width.
 
 Rationale: this adapts the approved Library design to existing public readers
 without a new catalog/filter API, extra persisted state or config edits. Reopen
@@ -1784,6 +1785,12 @@ no API request is sent by a renderer and no synthetic preview data ships in UI.
   explicit structured-evidence loading, scope/revision and byte limits apply.
   Wrapping, keyboard access, 390px and all three themes remain supported.
 
+  The same preview recognizes saved finding candidate batches and scanner evidence
+  by their declared v1 profiles in vendor or generic JSON. It shows recorded
+  assertions, severity, locations and available excerpts, and preserves partial
+  batch and skipped counts. All content is inert. Malformed declared documents
+  retain Source, as do rendered documents and memory snapshots.
+
 **UI-R226.** OpenAPI material reference navigation selects one saved operation
   or schema. The existing Scalar renderer owns parameter/schema/reference
   interpretation, including Swagger 2 and OpenAPI 3. A selected direct operation
@@ -1841,7 +1848,8 @@ outer page stable. Shared scroll containers reserve their scrollbar gutter;
 keyboard row focus avoids scrolling ancestors before revealing the row. The
 embedded API renderer updates its configuration without remounting for each
 operation. Intentional anchors, local references, mobile list/detail transitions
-and the existing keyboard focus contract remain available.
+and the existing keyboard focus contract remain available. Long Workflow identities
+in Run metadata keep their copy action within the viewport on phones.
 Project sections share the same header typography, padding and metadata layout;
 switching Overview/Materials does not reposition the Project ID or tabs. One
 Project refresh action refreshes the loaded Project reads. Materials foreground
@@ -1907,8 +1915,8 @@ an empty loaded window with continuation offers Load more. No client-side
 deduplication, new source count or reverse hypothesis lookup is introduced. A
 selected record opens the shared canonical detail, explicit paged independent
 sources, original submission titles, optional origins and exact retained evidence.
-Original memories remain ordinary source text: a declared memory-snapshot schema
-adds a reported-statement annotation without another parser or validation engine.
+Original memory snapshots show the saved namespace and individual notes with
+literal content, descriptions and tags, labelled as reported statements.
 Preview, source errors, pinned revisions and hypothesis grounds use their existing
 owners; opening a fact creates no new source grant, hold or verification state.
 
