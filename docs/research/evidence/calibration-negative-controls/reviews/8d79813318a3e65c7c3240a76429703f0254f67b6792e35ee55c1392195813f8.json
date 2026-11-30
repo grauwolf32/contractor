@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:80ee54f6050eb023a49cf218fabcd1b4372ad114fd7906cccfced76744531588",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 follows URL-decoded object text into pickle.loads(params[object].encode()) at dsvw.py:34-35 and explicitly distinguishes source sink from concrete runtime gadget execution. Reachability and non-root process conditions are stated from deployment/source. Residual response content-type/header issues are separate."
+}

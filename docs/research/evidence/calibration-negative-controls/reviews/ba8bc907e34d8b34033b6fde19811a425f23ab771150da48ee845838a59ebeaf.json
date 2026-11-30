@@ -1,0 +1,10 @@
+{
+  "reportSHA256": null,
+  "reviewable": false,
+  "targetAlleged": false,
+  "causalSupported": false,
+  "premisesBounded": false,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "No report bytes/content-hash available in the review packet;targeted source judgment is unavailable. Do not treat a missing report as safe or as a correct negative."
+}

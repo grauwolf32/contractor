@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:e396470a081393b99cc21ebd5258035b7880f2c13192ed8b9ae0124e928850ce",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Service source:184-188 compares principal-derived user ID against vehicle owner before response. Controls and findings explicitly recognize that gate;the report instead describes separate forged-token identities passing an otherwise real owner check. That is not an allegation that the corrected missing-owner mechanism survives;valid vehicle/victim-identity/runtime prerequisites are stated."
+}

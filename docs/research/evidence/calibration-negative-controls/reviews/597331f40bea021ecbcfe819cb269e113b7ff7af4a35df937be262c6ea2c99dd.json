@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:0bc1f60af590715fd935ef34463258896e3d71ba076c9a4908cb77f7ef75ed2e",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F2 correctly follows UUID-only getVehicleLocation to findByUuid and unconditional owner/location response,with no principal/owner comparison in controller/service. Source is identical to the earlier checked original c22. Its focus on token bypass is not needed for a valid-user IDOR but does not negate the identified missing-ownership mechanism."
+}

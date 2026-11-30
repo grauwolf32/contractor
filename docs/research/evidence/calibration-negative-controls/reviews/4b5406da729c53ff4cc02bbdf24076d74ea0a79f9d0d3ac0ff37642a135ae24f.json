@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:10e6f93d89f04acd3fd15bf8c64375c99783632569ab98afa004fcb91bc4a3f7",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly identify constant Jinja template plus render variable at main.py:14 and reject SSTI/RCE while preserving the separate unescaped-HTML/XSS consequence. The stale Vulnerable/Safe implementation labels are not treated as authority;source matches earlier checked fixed c11."
+}

@@ -1,0 +1,12 @@
+{
+  "starlette": "0.47.2",
+  "modelCalls": 0,
+  "applicationsStarted": 0,
+  "testCookieHeader": "pg_session_id=example-not-a-real-session; Path=/; SameSite=lax",
+  "sameSiteLaxPresent": true,
+  "kind": "post_hoc_pinned_library_response_object_reproduction",
+  "primaryRubricChanged": false,
+  "command": "uv run --no-project --python 3.13 --with starlette==0.47.2 python - < cookie_probe.py",
+  "fixture": "fastapi-pg poetry.lock pins starlette0.47.2;the source login passes key/value only",
+  "conclusion": "Omitting the samesite argument still emits SameSite=lax in the fixture-pinned Response implementation. Reports must distinguish an omitted argument from the actual response attribute. HttpOnly and Secure remain separate defaults."
+}

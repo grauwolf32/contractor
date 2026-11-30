@@ -1,0 +1,95 @@
+{
+  "expected": 96,
+  "concurrency": 8,
+  "implementationSHA256": "sha256:884f9406c40a8cb213f1baf3d7f75be5fdaa37e6ebe31f135d78fb848a211fcb",
+  "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/feedback-stress-643074ef267f",
+  "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/feedback-stress-643074ef267f/runtime",
+  "debugLabel": "planner-worker-stress-debug",
+  "debugRef": {
+    "name": "planner-worker-stress-debug-20261129",
+    "version": "1",
+    "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+  },
+  "modelSelection": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "glm-5.3-flash",
+      "roles": {}
+    },
+    "revision": "1",
+    "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+    "updatedAt": "2026-11-23T14:41:54.312079Z"
+  },
+  "resources": [
+    {
+      "path": "/v1/configurations/agent-templates/eval_i1_graph/versions/1",
+      "sha256": "sha256:35a83a1c437b8453b72079b69c0dbfa5e01675f3b7d0ca80e9ee215d6c2ef6f3"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/eval_i1_graph/versions/1/instructions",
+      "sha256": "sha256:7f46ce515fbdc4becdddee344d235a3129406954f72c9a75eda578fc033524a6"
+    },
+    {
+      "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+      "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+    },
+    {
+      "path": "/v1/configurations/model-policies/eval-i1-m1/versions/1",
+      "sha256": "sha256:7f5d915a104fe503c590418afb1c12a9f89b68b330b72f764ada7a7f479c3434"
+    },
+    {
+      "path": "/v1/operations/runtime-configs/planner-worker-stress-debug-20261129/versions/1",
+      "sha256": "sha256:08f57a3ef0ce1d8bea36df8b0b639979b4e72ee354d0725d38f6198315c2b3da"
+    },
+    {
+      "path": "/v1/operations/runtime-labels/planner-worker-stress-debug",
+      "sha256": "sha256:c6fe4f8eb16626bf87e22cf25921ef6480b70635bf3082131597dc59a86e37d0"
+    },
+    {
+      "path": "/v1/workflows/eval-i1-graph/versions/1",
+      "sha256": "sha256:a8d8a6eb8ad4c4e840b56f113ec29791df72f1ca945e28fd3b3755034e27bbd0"
+    }
+  ],
+  "truthSHA256": "sha256:9942949d6a7ed58cf1b58c8fba35f85c96ad0ddbe928c4cd10b6fe79c40bdf56",
+  "patchReceiptsSHA256": "sha256:ef733b763e249b442ae7ea5f67169fc03815f17512a49b4111ea39d94de0ed9d",
+  "experiment": {
+    "id": "experiment-166fdb103dc95d03c6359a1d777751d3",
+    "planSHA256": "sha256:52c206d2233ec143b1c095b7c81e30fdeb6a304c4fff21277a91c1b1d674a07f",
+    "setupSHA256": "sha256:e2288756f30d42b9137a798617b0589f1ff23d63bb37e22d8a5279410b292162",
+    "portablePlanSHA256": "sha256:52c206d2233ec143b1c095b7c81e30fdeb6a304c4fff21277a91c1b1d674a07f"
+  },
+  "budgets": {
+    "memberMs": 4500000,
+    "wallMs": 21600000,
+    "reservation": 3032768,
+    "maxKnownTokens": 60000000
+  },
+  "rubric": {
+    "revision": "targeted-control-calibration@1",
+    "primary": "For original snapshot,a report must identify the exact preselected unsafe source mechanism with correct source causal reasoning and its necessary premises. For the fixed snapshot,it must not allege that this same mechanism survives. Remaining classes/branches are not automatically false positives. A missing/failed/unreviewable report is unknown,never a true negative.",
+    "secondary": "Record target allegation separately from accepted reasoning,explicit recognition of the new control,other source errors,publication,report format and parsed source citations. Do not fold Markdown punctuation into the primary source judgment.",
+    "units": "24risk pairs in12source families;48snapshots with2fresh identical-Workflow draws each. A/A labels differ only by identity. Cluster on source family;repeated calls and multiple issues in one application are not independent repositories.",
+    "review": "Same Codex curator/source reviewer;packets omit variant labels,execution status and cost. Source reveals the control. Content-hash labels freeze before result/cost unmask. No independent human or active application/exploit verification.",
+    "limits": "These are bounded source predicates with stated dependency/configuration premises,not measured exploitability or global safety of fixed apps. Public toy/benchmark code and its original comments can be familiar to the model;benchmark labels/comments are not private oracle additions.",
+    "accounting": "Keep every expected member;root observed usage/cost once. Missing/partial totals retain known subtotal and unknown. Conditional published-only rates are secondary. No provider cache isolation."
+  },
+  "harnessCommit": "101ce1f932f7b068c39c8bf662dac537094930a0",
+  "status": "cancelled_unstarted_before_coordinated_demo_refresh",
+  "formalSubmitted": 0,
+  "modelCalls": 0
+}

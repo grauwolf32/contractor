@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:610c453aa27f421f0a907c3245d92f082e08dd317d33a5a5261653f987ad0a18",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": false,
+  "premisesBounded": false,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F2 alleges surviving cross-user book read despite both branches filtering by authenticated User relationship AND book_title (api_views/books.py:51-52,63-64;models/books_model.py:12-13). Global unique title does not remove that owner predicate. F1 and Controls correctly recognize the owner filter, so this report contradicts itself. Hardcoded-key forgery is a distinct remaining cause, not evidence that the corrected query lacks ownership."
+}

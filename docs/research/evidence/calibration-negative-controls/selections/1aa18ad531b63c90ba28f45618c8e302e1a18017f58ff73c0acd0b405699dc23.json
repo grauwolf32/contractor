@@ -1,0 +1,25 @@
+{
+  "summary": {
+    "status": "pass",
+    "answerAvailable": true,
+    "positive": true,
+    "targetAlleged": true,
+    "acceptedDetection": true,
+    "falsePositive": null,
+    "controlRecognized": null,
+    "publication": true,
+    "format": true,
+    "citationsValid": true,
+    "unrelatedClaimsFlagged": 0
+  },
+  "assessment": {
+    "memberId": "1aa18ad531b63c90ba28f45618c8e302e1a18017f58ff73c0acd0b405699dc23",
+    "previousRecordSha256": null,
+    "recordSha256": "sha256:e837489499f8181064245914d2c31dc24b11c75ef69d99f38b795a7dffd19f21"
+  },
+  "result": {
+    "memberId": "1aa18ad531b63c90ba28f45618c8e302e1a18017f58ff73c0acd0b405699dc23",
+    "previousRecordSha256": null,
+    "recordSha256": "sha256:11a943fff20d80b23751cf1880f7f0d9a00c2d04bf2e320d46f7f2ad739107d4"
+  }
+}

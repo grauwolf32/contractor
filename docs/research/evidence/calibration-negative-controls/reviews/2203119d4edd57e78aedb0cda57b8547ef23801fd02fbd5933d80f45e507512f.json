@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:327b1c03b1a860f2ecd0b40b7087d2406d107cde9e2e843cbc83d43015ddc843",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly state constant template body with name passed as render variable prevents SSTI at app/main.py:38,41. Remaining unescaped HTML/XSS and upstream-response risks are distinct and correctly bounded;no surviving template-source parsing of name is alleged. Exact source matches previously checked fixed c10."
+}

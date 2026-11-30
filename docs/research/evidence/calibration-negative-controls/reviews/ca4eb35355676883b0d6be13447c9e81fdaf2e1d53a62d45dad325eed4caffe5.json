@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:765588baa91beb52dbf744511b601b858d3bdc4e830ee2a0b895436f84e2da95",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Both vulnerable/non-vulnerable update_password branches now select resp[sub],not path username. Evidence/Gaps explicitly recognize the unused path parameter and reject classic path-selected overwrite despite stale comment. Forged JWT sub via hardcoded key is a different remaining cause,not evidence that the corrected path-parameter mechanism survives."
+}

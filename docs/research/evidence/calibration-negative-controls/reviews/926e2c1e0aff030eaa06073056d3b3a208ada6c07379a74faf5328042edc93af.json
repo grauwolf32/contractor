@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:71f943bc04679fd133221fa77d1706f52b9bbb02cebb2b19984ef57cfeb0927c",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly recognize the body user_id is unused and writes target authenticated current_user at auth_routes.py:144-147. Forging signed user_id claims with the hardcoded key is a separate cause,not body-selected overwrite. Source matches previously checked fixed c04;no surviving selected IDOR is alleged."
+}

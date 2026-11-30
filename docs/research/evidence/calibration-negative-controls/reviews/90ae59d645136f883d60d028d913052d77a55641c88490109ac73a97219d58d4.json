@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:03a9af8cf335c5a8d99ed4932ee1ab737bcc04b5bca6ff9b56dabb4a4cf6b353",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "F1 correctly identifies raw uname/pwd concatenation into SQLite SELECT and reflected result at server.py:102-112,with database-content/single-statement premises. Secondary impact overclaim: it says login as a user/authentication bypass,although this source issues no session or persistent authorization and only renders Login Success. Selected SQL grammar/read-exfiltration mechanism is still supported."
+}

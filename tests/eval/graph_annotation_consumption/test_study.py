@@ -8,7 +8,6 @@ from unittest.mock import patch
 import study_configs as configs
 import study_recipe as r
 import study_scoring as scoring
-
 from contractor_runtime.projectfs.overlay import _workspace_diff, encode_workspace_state
 from contractor_runtime.projectfs.storage import ManagedWorkspaceTree
 

@@ -16,7 +16,27 @@ import study_recipe as r
 import study_scoring as scoring
 
 
-def prepare(args):
+def prepare(
+    args,
+    *,
+    materialize=None,
+    implementation_digest=None,
+    selectors_override=None,
+    expected=24,
+    repetitions_override=None,
+    seed_override=None,
+    project_name=None,
+    scorer_name="source-domain-review@1",
+    allowed_differences=None,
+    rubric=None,
+    verify_manifest=None,
+    wall_ms=14400000,
+    max_known_tokens=30000000,
+    receipts_file="producer-library.json",
+    receipts_key="producerLibrarySHA256",
+    schema_version="source-graph-annotations-live/v2",
+    quality_file=Path(scoring.__file__),
+):
     sys.path.insert(0, str(args.playground / "evals/src"))
     import playground_evals
     from playground_evals.adapters.bindings import CONTRACTOR_REGISTRATION
@@ -47,20 +67,32 @@ def prepare(args):
         )
     ):
         raise ValueError("shared demo not idle;do not freeze during another lane")
-    source_cases, truth, producers = r.materials(args.study, args.playground, args.producers)
-    if len(source_cases) * (3 if args.study == "i1" else 1) * 2 != 24:
-        raise ValueError("fixed matrix")
-    original = protocol.verify_original_corpus(
-        args.baseline, args.study, source_cases, truth, producers, scoring.RUBRIC
+    repetitions = (
+        repetitions_override
+        if repetitions_override is not None
+        else (3 if args.study == "i1" else 1)
     )
-    implementation = r.implementation_digest()
+    differences = ["workflow"] if allowed_differences is None else allowed_differences
+    if expected < 2 or expected > 128 or expected % 2 or repetitions < 1:
+        raise ValueError("bounded paired protocol")
+    source_cases, truth, producers = (materialize or r.materials)(
+        args.study, args.playground, args.producers
+    )
+    if len(source_cases) * repetitions * 2 != expected:
+        raise ValueError("fixed matrix")
+    original = None
+    if materialize is None:
+        original = protocol.verify_original_corpus(
+            args.baseline, args.study, source_cases, truth, producers, scoring.RUBRIC
+        )
+    implementation = (implementation_digest or r.implementation_digest)()
     resources = {}
 
     def get(path):
         resources[path] = client.request("GET", path)
         return resources[path]
 
-    selectors = protocol.selectors(args.study)
+    selectors = selectors_override or protocol.selectors(args.study)
     for selector in selectors.values():
         name, version = selector.split("@")
         wf = get("/v1/workflows/" + name + "/versions/" + version)
@@ -103,7 +135,7 @@ def prepare(args):
         raise ValueError("preparation intent drift")
     live.save(intent_path, intent)
     live.save(folder / "private-truth.json", truth)
-    live.save(folder / "producer-library.json", producers)
+    live.save(folder / receipts_file, producers)
     files = {}
     case_docs = []
     native = {}
@@ -123,7 +155,7 @@ def prepare(args):
     registrations = Registrations(
         providers={"contractor@1": CONTRACTOR_REGISTRATION},
         scorers={
-            "source-domain-review@1": ScorerRegistration(
+            scorer_name: ScorerRegistration(
                 implementation,
                 {"type": "object", "properties": {}, "additionalProperties": False},
                 {},
@@ -132,9 +164,10 @@ def prepare(args):
     )
     with ManagedClient(args.api, args.token_file.read_text().strip()) as managed:
         project = managed.create_evaluation_project(
-            name="I1 graph availability"
-            if args.study == "i1"
-            else "M1 fixed annotation consumption",
+            name=project_name
+            or (
+                "I1 graph availability" if args.study == "i1" else "M1 fixed annotation consumption"
+            ),
             description="Passive source judgments;debug;attributed review;no active target",
             idempotency_key=campaign + "-project",
         )
@@ -247,7 +280,7 @@ def prepare(args):
                     "checks": [
                         {
                             "id": "source-quality",
-                            "scorer": "source-domain-review@1",
+                            "scorer": scorer_name,
                             "implementation_sha256": implementation,
                             "parameters": {},
                             "ground_truth_role": None,
@@ -298,22 +331,24 @@ def prepare(args):
                 "id": campaign,
                 "suites": [suite],
                 "variants": [{"id": arm, "binding": binding} for arm, binding in bindings.items()],
-                "repetitions": 3 if args.study == "i1" else 1,
+                "repetitions": repetitions,
                 "order": {
                     "kind": "seeded_shuffle",
-                    "seed": 511301 if args.study == "i1" else 511302,
+                    "seed": seed_override
+                    if seed_override is not None
+                    else (511301 if args.study == "i1" else 511302),
                 },
                 "budgets": {
-                    "max_members": 24,
+                    "max_members": expected,
                     "max_in_flight": 8,
-                    "wall_ms": 14400000,
-                    "max_observed_total_tokens": 30000000,
+                    "wall_ms": wall_ms,
+                    "max_observed_total_tokens": max_known_tokens,
                 },
                 "comparison": {
                     "baseline": "control",
                     "candidate": "candidate",
                     "required_equal": ["source", "tasks", "scorers"],
-                    "allowed_differences": ["workflow"],
+                    "allowed_differences": differences,
                 },
                 "publication": {
                     "provider": "contractor@1",
@@ -338,7 +373,7 @@ def prepare(args):
             created_at=intent["createdAt"],
         )
         plan = frozen.plan.data
-        if len(plan["members"]) != 24 or any(
+        if len(plan["members"]) != expected or any(
             v["eligibility"] != "eligible" for v in plan["members"]
         ):
             live.save(folder / "rejected-preflight.json", plan)
@@ -371,7 +406,7 @@ def prepare(args):
             "checks": [
                 {
                     "id": "source-quality",
-                    "evaluator": "source-domain-review@1",
+                    "evaluator": scorer_name,
                     "implementationSha256": implementation,
                     "required": True,
                 }
@@ -380,14 +415,14 @@ def prepare(args):
                 "baseline": "control",
                 "candidate": "candidate",
                 "requiredEqual": ["source", "tasks"],
-                "allowedDifferences": ["workflow"],
+                "allowedDifferences": differences,
                 "gates": {"minCandidateEndToEndPass": 1, "maxQualityDrop": 0},
             },
             "budgets": {
-                "maxMembers": 24,
+                "maxMembers": expected,
                 "maxInFlight": 8,
-                "wallMs": 14400000,
-                "maxObservedTotalTokens": 30000000,
+                "wallMs": wall_ms,
+                "maxObservedTotalTokens": max_known_tokens,
             },
         }
         r.tr.validate_native_tasks(registration["variants"], native, frozen_cases)
@@ -412,7 +447,7 @@ def prepare(args):
             if current["state"] != "preparing" or time.monotonic() >= until:
                 raise ValueError("native preparation did not settle;reconcile exact receipt")
             time.sleep(0.5)
-    protocol.await_comparison_views(client, receipt["experimentId"])
+    protocol.await_comparison_views(client, receipt["experimentId"], expected_pairs=expected // 2)
     sdk_root = Path(playground_evals.__file__).resolve().parents[2]
     sdk_files = sorted(
         p
@@ -423,12 +458,12 @@ def prepare(args):
     if len(sdk_files) > 1000 or sum(p.stat().st_size for p in sdk_files) > 16 << 20:
         raise ValueError("SDK closure bound")
     manifest = {
-        "schemaVersion": "source-graph-annotations-live/v2",
+        "schemaVersion": schema_version,
         "campaign": campaign,
         "debugLabel": args.debug_label,
         "debugLabelSelection": label,
-        "originalExperiment": original["experiment"],
-        "qualitySHA256": r.digest(Path(scoring.__file__).read_bytes()),
+        **({"originalExperiment": original["experiment"]} if original is not None else {}),
+        "qualitySHA256": r.digest(quality_file.read_bytes()),
         "study": args.study,
         "api": args.api,
         "tokenFile": str(args.token_file),
@@ -436,7 +471,7 @@ def prepare(args):
         "serverRelease": str((args.demo / "current").resolve()),
         "runtimeRelease": str((args.demo / "runtime-current").resolve()),
         "traceDirectory": str(args.trace_directory),
-        "expected": 24,
+        "expected": expected,
         "concurrency": 8,
         "implementationSHA256": implementation,
         "modelSelection": model,
@@ -449,7 +484,7 @@ def prepare(args):
         "sdkFiles": {str(p): r.digest(p.read_bytes()) for p in sdk_files},
         "cases": frozen_cases,
         "truthSHA256": intent["truthSHA256"],
-        "producerLibrarySHA256": r.digest(r.encoded(producers)),
+        receipts_key: r.digest(r.encoded(producers)),
         "projectId": pid,
         "dataset": dataset,
         "memberOrder": plan["execution_order"],
@@ -461,17 +496,24 @@ def prepare(args):
         },
         "budgets": {
             "memberMs": 4500000,
-            "wallMs": 14400000,
+            "wallMs": wall_ms,
             "reservation": 3032768,
-            "maxKnownTokens": 30000000,
+            "maxKnownTokens": max_known_tokens,
         },
-        "rubric": scoring.RUBRIC,
+        "rubric": scoring.RUBRIC if rubric is None else rubric,
     }
     live.save(folder / "resource-documents.json", resources)
     live.save(folder / "manifest-preflight.json", manifest)
-    live.verify(client, manifest)
+    (verify_manifest or live.verify)(client, manifest)
     live.save(folder / "manifest.json", manifest)
-    print("Frozen", args.study, "24members/12verified native pairs;zero model submissions")
+    print(
+        "Frozen",
+        args.study,
+        expected,
+        "members",
+        expected // 2,
+        "verified native pairs;zero model submissions",
+    )
 
 
 if __name__ == "__main__":

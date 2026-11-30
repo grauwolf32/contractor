@@ -15,7 +15,7 @@ CAMPAIGN = re.compile(r"[a-z][a-z0-9-]{0,63}\Z")
 def identity(campaign, study):
     if not isinstance(campaign, str) or CAMPAIGN.fullmatch(campaign) is None:
         raise ValueError("bounded explicit campaign identity required")
-    if study not in {"i1", "m1"}:
+    if study not in {"i1", "m1", "calibration"}:
         raise ValueError("unknown study")
     return campaign + "-" + study
 
@@ -51,7 +51,9 @@ def verify_original_corpus(baseline, study, cases, truth, producers, rubric):
     return original
 
 
-def await_comparison_views(client, experiment_id, *, clock=time.monotonic, pause=time.sleep):
+def await_comparison_views(
+    client, experiment_id, *, clock=time.monotonic, pause=time.sleep, expected_pairs=12
+):
     # Ready membership and comparison materialization are different read boundaries.
     from study_live import h
 
@@ -59,7 +61,7 @@ def await_comparison_views(client, experiment_id, *, clock=time.monotonic, pause
     while True:
         try:
             pairs = client.pages("/v1/eval-experiments/" + experiment_id + "/pairs")
-            if len(pairs) != 12:
+            if len(pairs) != expected_pairs:
                 raise ValueError("native pair denominator drift")
             return
         except h.Rejected as error:
