@@ -6,7 +6,7 @@ epic: evals
 kind: defect
 introduced_by: V458-007
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, markdown]
 goal: Concurrent Eval preparation starts the ordinary Planner without deadlocking its projection queue, while expected cost coverage and lifecycle fences remain atomic.
@@ -68,3 +68,4 @@ verification:
   - After adding the rejected-start rollback assertion, the full runservice PostgreSQL/race package passed101tests/subtests again.
   - Full make lint passed. No new production API, migration, mechanism or model call. Project deletion and recovery authority fences remain covered by the full Eval store suite.
   - The single owned disposable database was dropped after all sessions ended and absence verified. Current Eval remains on its frozen demo source and retains every original outcome; no origin push.
+implementation_commit: 53fa1e249e41e02508c791971168319fa7e3a08b
