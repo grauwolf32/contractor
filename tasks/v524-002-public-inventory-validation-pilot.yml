@@ -5,11 +5,12 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V524-001, V520-003]
 languages: [python, yaml, markdown]
 goal: Establish whether existing domain validation can catch an omitted requested operation or extra out-of-scope element before final publication without another model reviewer.
 context:
+  authority_2026_12_01: User explicitly authorizes autonomous studies1-6 while AFK. Existing demo is idle after the separately postponed V522campaign;its scheduling-only dependency is removed for this study,not declared complete. Use current configured models,debug,frozen concurrency8,new immutable identities and retain failures/costs. No origin push.
   authority: >-
     User2026-11-30 asks to shape follow-ups from completed Evals and avoid work
     already corrected by the main chat. This task is pending; live dispatch,
