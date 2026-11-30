@@ -479,6 +479,7 @@ export type PublicSchemaName =
   | "WorkflowTransitions"
   | "WorkflowStageContract"
   | "ServerOperationConfig"
+  | "PublishWorkflowRequest"
   | "WorkflowResource"
   | "WorkflowPage"
   | "ConfigurationKind"
@@ -1064,6 +1065,16 @@ export const RESPONSE_SCHEMAS = {
     "400": "Error",
     "401": "Error",
     "500": "Error",
+  },
+  "POST /v1/workflows": {
+    "201": "WorkflowResource",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "409": "Error",
+    "413": "Error",
+    "500": "Error",
+    "503": "Error",
   },
   "GET /v1/workflows/{name}/versions/{version}": {
     "200": "WorkflowResource",
@@ -2304,6 +2315,11 @@ export const REQUEST_HEADER_SCHEMAS = {
   "POST /v1/auth/logout": {
     Origin: "OriginHeader",
     "X-CSRF-Token": "CSRFTokenHeader",
+  },
+  "POST /v1/workflows": {
+    "Idempotency-Key": "IdempotencyKeyHeader",
+    Origin: "OptionalOriginHeader",
+    "X-CSRF-Token": "OptionalCSRFTokenHeader",
   },
   "POST /v1/projects": {
     "Idempotency-Key": "IdempotencyKeyHeader",

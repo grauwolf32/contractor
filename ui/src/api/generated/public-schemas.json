@@ -11824,6 +11824,13 @@
         }
       }
     },
+    "PublishWorkflowRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-max-document-bytes": 1048576,
+      "required": ["manifestYaml"],
+      "properties": { "manifestYaml": { "type": "string", "minLength": 1 } }
+    },
     "WorkflowResource": {
       "type": "object",
       "additionalProperties": false,

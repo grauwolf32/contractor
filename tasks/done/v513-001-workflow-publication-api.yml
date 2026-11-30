@@ -5,7 +5,7 @@ milestone: dynamic-workflow-publication-2026-11
 epic: workflows
 kind: feature
 priority: P1
-status: pending
+status: completed
 depends_on: []
 languages: [go, yaml, markdown]
 goal: >-
@@ -21,8 +21,7 @@ context:
   authority: >-
     User on 2026-11-29 requested evaluation of proposal 0051 and tasks with
     minimal code growth, then explicitly selected Workflow plus existing
-    dependencies for the API/Node Studio slice. Planning only; implementation
-    is not assigned by this task creation. API shape, internal reuse and
+    dependencies for the API/Node Studio slice. User on 2026-11-29 approved the plan and assigned V513-001/002/003 in order. API shape, internal reuse and
     managed-capacity numbers are agent proposals within that scope.
   proposal: docs/proposals/0051-dynamic-workflow-publication.md
   specification:
@@ -179,3 +178,21 @@ tests:
     covers: [A1, A2, A5]
   - command: make lint
     covers: [A2, A4, A5]
+
+verification:
+  date: 2026-11-29
+  result: >-
+    Full race suites for config/configload/public/evalservice/runstore passed
+    with a disposable reachable PostgreSQL. Public HTTP publication, ordinary
+    Run snapshot creation, replay/restart and immediate Eval capability refresh
+    pass. Capacity fixture covers 1000 additional operator Workflows and 256
+    managed versions plus independent 64-MiB accounting rejection. API gates and
+    make lint pass. New code uses the existing managed writer and no Runtime or
+    database model change. Optional heavy I/O was not enabled.
+  logs:
+    - /tmp/v513-001-packages-final.log
+    - /tmp/v513-config-final.log
+    - /tmp/v513-001-api-final.log
+    - /tmp/v513-001-lint.log
+    - /tmp/v513-scale.log
+implementation_commit: fad9fab98f61463d81b0f2e6f878878c6ab75d09

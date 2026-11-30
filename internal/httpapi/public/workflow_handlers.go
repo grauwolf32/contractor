@@ -9,6 +9,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
@@ -207,4 +208,39 @@ func workflowTransitionReadModel(action resolved.TransitionAction) workflowTrans
 		}
 	}
 	return result
+}
+
+func (h *catalogHandlers) publishWorkflow(w http.ResponseWriter, r *http.Request) error {
+	if err := requireJSONMediaType(r); err != nil {
+		return err
+	}
+	if _, err := exactQuery(r.URL.RawQuery); err != nil {
+		return err
+	}
+	key, err := requireIdempotencyKey(r)
+	if err != nil {
+		return err
+	}
+	var request struct {
+		ManifestYAML string `json:"manifestYaml"`
+	}
+	if err := decodeJSON(w, r, &request); err != nil {
+		return err
+	}
+	result, err := h.ConfigurationPublisher.Publish(r.Context(), config.PublicationRequest{
+		Kind: config.ConfigurationKind("workflows"), ManifestYAML: request.ManifestYAML,
+		IdempotencyKey: key, ActorID: principalUserID(r.Context()),
+	})
+	if err != nil {
+		return err
+	}
+	if !result.Replayed {
+		if err := h.OperationsInvalidator.InvalidateOperations(controlplane.OperationsConfiguration, ""); err != nil {
+			return err
+		}
+	} else {
+		w.Header().Set("Idempotency-Replayed", "true")
+	}
+	writeJSON(w, http.StatusCreated, workflowResourceReadModel(result.Resource.Body.(resolved.ResolvedWorkflow)))
+	return nil
 }

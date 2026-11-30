@@ -5,6 +5,7 @@ package e2e
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"os"
@@ -31,6 +32,16 @@ func TestArtifactFilePublicationAcrossProcesses(t *testing.T) {
 			failure, _ := responses[0]["error"].(map[string]any)
 			if failure["code"] != "tool_input_invalid" {
 				return fmt.Errorf("missing source did not report its input error")
+			}
+			return nil
+		}},
+		{summary: "The source file is still absent; no report was published", validate: func(request map[string]any) error {
+			encoded, err := json.Marshal(request)
+			if err != nil {
+				return err
+			}
+			if !bytes.Contains(encoded, []byte("required deliverable")) || !bytes.Contains(encoded, []byte("report")) {
+				return fmt.Errorf("missing source did not receive its bounded report correction")
 			}
 			return nil
 		}},

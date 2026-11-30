@@ -1,4 +1,5 @@
 import {
+  schemaLimit,
   CONFIG_ID,
   CONFIG_VERSION,
   CONFIGURATION_NAME,
@@ -235,4 +236,38 @@ function requireCreateRunResponse(
     throw invalidRunResponse(result.response.status);
   }
   return response;
+}
+
+export type PublishWorkflowRequest =
+  components["schemas"]["PublishWorkflowRequest"];
+
+/** Enforces the wire body's limit, including JSON escaping and multibyte text. */
+export async function publishWorkflow(
+  api: PublicAPI,
+  body: PublishWorkflowRequest,
+  key: string,
+  signal?: AbortSignal,
+): Promise<WorkflowResource> {
+  if (
+    new TextEncoder().encode(JSON.stringify(body)).length >
+    schemaLimit("PublishWorkflowRequest", "x-max-document-bytes")
+  ) {
+    throw new TypeError(
+      "The complete publication request must be at most 1 MiB. Shorten the YAML before publishing.",
+    );
+  }
+  const validatedKey = api
+    .mutationHeaders({ idempotencyKey: key })
+    .get("Idempotency-Key");
+  if (validatedKey === null)
+    throw new TypeError("Publication requires an idempotency key");
+  return requireData(
+    await api.request((client) =>
+      client.POST("/v1/workflows", {
+        body,
+        params: { header: { "Idempotency-Key": validatedKey } },
+        ...(signal === undefined ? {} : { signal }),
+      }),
+    ),
+  );
 }

@@ -3316,6 +3316,41 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
 
   /v1/workflows:
+    post:
+      operationId: publishWorkflow
+      tags: [Workflows]
+      summary: Publish one immutable Workflow version without restarting Server
+      description: >-
+        Operations capability required. Strictly validates one authored YAML
+        Workflow against installed dependencies before durable managed publication.
+        Equivalent resolved content replays; a different body under an existing
+        identity conflicts. Existing Runs and pins retain their execution authority.
+      x-max-request-body-bytes: 1048576
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/OptionalOrigin'
+        - $ref: '#/components/parameters/OptionalCSRFToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PublishWorkflowRequest'}
+      responses:
+        '201':
+          description: Published exact Workflow (also returned on an identical replay)
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Idempotency-Replayed: {$ref: '#/components/headers/IdempotencyReplayed'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowResource'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/StorageTransactionConflict'}
     get:
       operationId: listWorkflows
       tags: [Workflows]
@@ -17680,6 +17715,14 @@ components:
                   required: [source]
                   properties:
                     source: {type: string, const: artifact}
+    PublishWorkflowRequest:
+      type: object
+      additionalProperties: false
+      x-max-document-bytes: 1048576
+      required: [manifestYaml]
+      properties:
+        manifestYaml: {type: string, minLength: 1}
+
     WorkflowResource:
       type: object
       additionalProperties: false

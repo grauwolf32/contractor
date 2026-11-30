@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V513-005
+title: Select the exact Workflow before asserting the real browser journey
+milestone: dynamic-workflow-publication-2026-11
+epic: quality
+kind: chore
+introduced_by: V508-001
+priority: P1
+status: completed
+depends_on: []
+languages: [typescript]
+goal: Keep the required real browser gate independent of newly published catalog family versions.
+context:
+  authority: Local prerequisite discovered while running the user's assigned V513-003 gate on 2026-11-30; no product behavior change.
+  finding: >-
+    ui/e2e/stack.spec.ts:814 asserts openapi-from-workspace version 1 is selected
+    before explicitly selecting it. The catalog now includes version 2 through
+    V508-001 (419f2ffc7). The current UI chooses the first sorted family version,
+    so the gate fails before its actual exact-version scenario. Move the assertion
+    after the existing selectOption(1), retaining the configured Run selector check.
+  siblings: Other explicit Configure selectors in the same journey already choose an exact version; this changes only the obsolete default assertion.
+scope:
+  in:
+    - Assert the explicit version selection after selecting it; rerun the real browser stack.
+  out:
+    - UI default-version semantics, catalog content, production code and model changes.
+acceptance_criteria:
+  - id: A1
+    text: The real browser journey selects version 1, asserts that exact selection and opens Configure openapi-from-workspace@1 even when the family also contains version 2.
+  - id: A2
+    text: No production code or shipped catalog change is needed; the existing browser stack completes without mandatory skips.
+tests:
+  - command: make test-ui-stack
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+
+verification:
+  date: 2026-11-30
+  result: >-
+    make test-ui-stack passed in full with the original exact-version Run
+    scenario preserved, including Operations, model-free widgets and native/external
+    managed Evals. Mandatory browser reports require non-empty selections and
+    zero skips/unexpected/flaky attempts. make lint passed. Production behavior
+    and shipped configuration were not changed by this gate correction.
+  logs:
+    - /tmp/v513-003-stack-final.log
+    - /tmp/v513-003-lint-final.log
+implementation_commit: 8af573252376de441fc1d6fcbab9103cd1cc67f4

@@ -10900,6 +10900,11 @@ type PublishFindingExportRequestFormat string
 // PublishFindingExportRequestProfile defines model for PublishFindingExportRequest.Profile.
 type PublishFindingExportRequestProfile string
 
+// PublishWorkflowRequest defines model for PublishWorkflowRequest.
+type PublishWorkflowRequest struct {
+	ManifestYaml string `json:"manifestYaml"`
+}
+
 // PublishedFindingCollection defines model for PublishedFindingCollection.
 type PublishedFindingCollection struct {
 	Artifact   FindingExactArtifact `json:"artifact"`
@@ -13803,6 +13808,18 @@ type ListWorkflowsParams struct {
 	Name *CatalogExactName `form:"name,omitempty" json:"name,omitempty"`
 }
 
+// PublishWorkflowParams defines parameters for PublishWorkflow.
+type PublishWorkflowParams struct {
+	// IdempotencyKey Binds this exact request. Repeating it with the same key replays the original result; sending a different request with the key is the permanent 409 `idempotency_conflict` (retryable false), and only a new key can carry the changed request.
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+
+	// Origin Required with exact allowlist match when sessionCookie authenticates an unsafe request.
+	Origin *OptionalOrigin `json:"Origin,omitempty"`
+
+	// XCSRFToken Required for sessionCookie authentication; omitted for bearerAuth.
+	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
+}
+
 // ImportGitArtifactJSONRequestBody defines body for ImportGitArtifact for application/json ContentType.
 type ImportGitArtifactJSONRequestBody = GitImportRequest
 
@@ -13925,6 +13942,9 @@ type RetryRunGatewayJSONRequestBody = RetryRunGatewayJSONBody
 
 // ReplaceGitKeyJSONRequestBody defines body for ReplaceGitKey for application/json ContentType.
 type ReplaceGitKeyJSONRequestBody ReplaceGitKeyJSONBody
+
+// PublishWorkflowJSONRequestBody defines body for PublishWorkflow for application/json ContentType.
+type PublishWorkflowJSONRequestBody = PublishWorkflowRequest
 
 // AsArgumentBinding0 returns the union data inside the ArgumentBinding as a ArgumentBinding0
 func (t ArgumentBinding) AsArgumentBinding0() (ArgumentBinding0, error) {
@@ -19693,6 +19713,24 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/workflows (the `ListWorkflows` operationId).
 	ListWorkflows(ctx context.Context, params *ListWorkflowsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublishWorkflowWithBody Publish one immutable Workflow version without restarting Server
+	//
+	// Operations capability required. Strictly validates one authored YAML Workflow against installed dependencies before durable managed publication. Equivalent resolved content replays; a different body under an existing identity conflicts. Existing Runs and pins retain their execution authority.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
+	PublishWorkflowWithBody(ctx context.Context, params *PublishWorkflowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublishWorkflow Publish one immutable Workflow version without restarting Server
+	//
+	// Operations capability required. Strictly validates one authored YAML Workflow against installed dependencies before durable managed publication. Equivalent resolved content replays; a different body under an existing identity conflicts. Existing Runs and pins retain their execution authority.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
+	PublishWorkflow(ctx context.Context, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetWorkflow Get one exact Workflow contract
 	//
 	// Corresponds with GET /v1/workflows/{name}/versions/{version} (the `GetWorkflow` operationId).
@@ -23106,6 +23144,44 @@ func (c *Client) ReplaceGitKey(ctx context.Context, params *ReplaceGitKeyParams,
 // Corresponds with GET /v1/workflows (the `ListWorkflows` operationId).
 func (c *Client) ListWorkflows(ctx context.Context, params *ListWorkflowsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListWorkflowsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublishWorkflowWithBody Publish one immutable Workflow version without restarting Server
+//
+// Operations capability required. Strictly validates one authored YAML Workflow against installed dependencies before durable managed publication. Equivalent resolved content replays; a different body under an existing identity conflicts. Existing Runs and pins retain their execution authority.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
+func (c *Client) PublishWorkflowWithBody(ctx context.Context, params *PublishWorkflowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublishWorkflowRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublishWorkflow Publish one immutable Workflow version without restarting Server
+//
+// Operations capability required. Strictly validates one authored YAML Workflow against installed dependencies before durable managed publication. Equivalent resolved content replays; a different body under an existing identity conflicts. Existing Runs and pins retain their execution authority.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
+func (c *Client) PublishWorkflow(ctx context.Context, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublishWorkflowRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -34403,6 +34479,81 @@ func NewListWorkflowsRequest(server string, params *ListWorkflowsParams) (*http.
 	return req, nil
 }
 
+// NewPublishWorkflowRequest calls the generic PublishWorkflow builder with application/json body
+func NewPublishWorkflowRequest(server string, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublishWorkflowRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewPublishWorkflowRequestWithBody constructs an http.Request for the PublishWorkflow method, with any body, and a specified content type
+func NewPublishWorkflowRequestWithBody(server string, params *PublishWorkflowParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/workflows")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+		if params.Origin != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Origin", *params.Origin, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uri"})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Origin", headerParam1)
+		}
+
+		if params.XCSRFToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithOptions("simple", false, "X-CSRF-Token", *params.XCSRFToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-CSRF-Token", headerParam2)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewGetWorkflowRequest constructs an http.Request for the GetWorkflow method
 func NewGetWorkflowRequest(server string, name ConfigName, version ConfigVersionParameter) (*http.Request, error) {
 	var err error
@@ -36120,6 +36271,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/workflows (the `ListWorkflows` operationId).
 	ListWorkflowsWithResponse(ctx context.Context, params *ListWorkflowsParams, reqEditors ...RequestEditorFn) (*ListWorkflowsResponse, error)
+
+	// PublishWorkflowWithBodyWithResponse Publish one immutable Workflow version without restarting Server
+	//
+	// Operations capability required. Strictly validates one authored YAML Workflow against installed dependencies before durable managed publication. Equivalent resolved content replays; a different body under an existing identity conflicts. Existing Runs and pins retain their execution authority.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
+	PublishWorkflowWithBodyWithResponse(ctx context.Context, params *PublishWorkflowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublishWorkflowResponse, error)
+
+	// PublishWorkflowWithResponse Publish one immutable Workflow version without restarting Server
+	//
+	// Operations capability required. Strictly validates one authored YAML Workflow against installed dependencies before durable managed publication. Equivalent resolved content replays; a different body under an existing identity conflicts. Existing Runs and pins retain their execution authority.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
+	PublishWorkflowWithResponse(ctx context.Context, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody, reqEditors ...RequestEditorFn) (*PublishWorkflowResponse, error)
 
 	// GetWorkflowWithResponse Get one exact Workflow contract
 	//
@@ -59082,6 +59251,155 @@ func (r ListWorkflowsResponse) ContentType() string {
 	return ""
 }
 
+// PublishWorkflowResponse201Headers the declared response headers of an HTTP 201 response for PublishWorkflow
+type PublishWorkflowResponse201Headers struct {
+	IdempotencyReplayed *string
+	XRequestID          RequestId
+}
+
+// PublishWorkflowResponse400Headers the declared response headers of an HTTP 400 response for PublishWorkflow
+type PublishWorkflowResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// PublishWorkflowResponse401Headers the declared response headers of an HTTP 401 response for PublishWorkflow
+type PublishWorkflowResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// PublishWorkflowResponse403Headers the declared response headers of an HTTP 403 response for PublishWorkflow
+type PublishWorkflowResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// PublishWorkflowResponse409Headers the declared response headers of an HTTP 409 response for PublishWorkflow
+type PublishWorkflowResponse409Headers struct {
+	XRequestID RequestId
+}
+
+// PublishWorkflowResponse413Headers the declared response headers of an HTTP 413 response for PublishWorkflow
+type PublishWorkflowResponse413Headers struct {
+	XRequestID RequestId
+}
+
+// PublishWorkflowResponse500Headers the declared response headers of an HTTP 500 response for PublishWorkflow
+type PublishWorkflowResponse500Headers struct {
+	XRequestID RequestId
+}
+
+// PublishWorkflowResponse503Headers the declared response headers of an HTTP 503 response for PublishWorkflow
+type PublishWorkflowResponse503Headers struct {
+	XRequestID RequestId
+}
+
+type PublishWorkflowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *WorkflowResource
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *PayloadTooLarge
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *StorageTransactionConflict
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *PublishWorkflowResponse201Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *PublishWorkflowResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *PublishWorkflowResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *PublishWorkflowResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *PublishWorkflowResponse409Headers
+	// Headers413 the parsed response headers for an HTTP 413 response
+	Headers413 *PublishWorkflowResponse413Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *PublishWorkflowResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PublishWorkflowResponse503Headers
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PublishWorkflowResponse) GetJSON201() *WorkflowResource {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PublishWorkflowResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PublishWorkflowResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PublishWorkflowResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PublishWorkflowResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r PublishWorkflowResponse) GetJSON413() *PayloadTooLarge {
+	return r.JSON413
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r PublishWorkflowResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PublishWorkflowResponse) GetJSON503() *StorageTransactionConflict {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PublishWorkflowResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublishWorkflowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublishWorkflowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublishWorkflowResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetWorkflowResponse200Headers the declared response headers of an HTTP 200 response for GetWorkflow
 type GetWorkflowResponse200Headers struct {
 	XRequestID RequestId
@@ -62031,6 +62349,36 @@ func (c *ClientWithResponses) ListWorkflowsWithResponse(ctx context.Context, par
 		return nil, err
 	}
 	return ParseListWorkflowsResponse(rsp)
+}
+
+// PublishWorkflowWithBodyWithResponse Publish one immutable Workflow version without restarting Server
+//
+// Operations capability required. Strictly validates one authored YAML Workflow against installed dependencies before durable managed publication. Equivalent resolved content replays; a different body under an existing identity conflicts. Existing Runs and pins retain their execution authority.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
+func (c *ClientWithResponses) PublishWorkflowWithBodyWithResponse(ctx context.Context, params *PublishWorkflowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublishWorkflowResponse, error) {
+	rsp, err := c.PublishWorkflowWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublishWorkflowResponse(rsp)
+}
+
+// PublishWorkflowWithResponse Publish one immutable Workflow version without restarting Server
+//
+// Operations capability required. Strictly validates one authored YAML Workflow against installed dependencies before durable managed publication. Equivalent resolved content replays; a different body under an existing identity conflicts. Existing Runs and pins retain their execution authority.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
+func (c *ClientWithResponses) PublishWorkflowWithResponse(ctx context.Context, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody, reqEditors ...RequestEditorFn) (*PublishWorkflowResponse, error) {
+	rsp, err := c.PublishWorkflow(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublishWorkflowResponse(rsp)
 }
 
 // GetWorkflowWithResponse Get one exact Workflow contract
@@ -90196,6 +90544,185 @@ func ParseListWorkflowsResponse(rsp *http.Response) (*ListWorkflowsResponse, err
 			headers.XRequestID = value
 		}
 		response.Headers500 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePublishWorkflowResponse parses an HTTP response from a PublishWorkflowWithResponse call
+func ParsePublishWorkflowResponse(rsp *http.Response) (*PublishWorkflowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublishWorkflowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest WorkflowResource
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest PayloadTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest StorageTransactionConflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 201:
+		var headers PublishWorkflowResponse201Headers
+		if values := rsp.Header.Values("Idempotency-Replayed"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Idempotency-Replayed", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.IdempotencyReplayed = &value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers201 = &headers
+	case rsp.StatusCode == 400:
+		var headers PublishWorkflowResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers PublishWorkflowResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers PublishWorkflowResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers PublishWorkflowResponse409Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 413:
+		var headers PublishWorkflowResponse413Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers413 = &headers
+	case rsp.StatusCode == 500:
+		var headers PublishWorkflowResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers PublishWorkflowResponse503Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
