@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 10 in progress, 44 pending, 1 partial, 13 deferred. 1861 finished: 1841 completed, 20 archived.
+72 open tasks: 11 in progress, 47 pending, 1 partial, 13 deferred. 1861 finished: 1841 completed, 20 archived.
 
 ## In progress
 
@@ -21,6 +21,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
+| [V515-001](v515-001-artifact-read-guidance.yml) | projects-artifacts | defect | P1 | Make multi-namespace artifact reads and correction guidance unambiguous |
 
 ## Pending
 
@@ -30,6 +31,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
+| [V515-004](v515-004-demo-route-supervision.yml) | feature | P1 | V515-003 | Supervise existing demo return routes and gate new eval admissions on readiness |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -88,6 +90,8 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
+| [V515-002](v515-002-document-recovery-config.yml) | feature | P1 | — | Enable bounded document recovery and concise continuation in new study configurations |
+| [V515-003](v515-003-external-comparison-pins.yml) | defect | P1 | V515-002 | Freeze supported native pin dimensions and verify the shared external scorer |
 
 ### Podman sandbox (`sandbox`)
 
@@ -166,7 +170,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 54 | 81 | 53 | 118 |
+| Run execution core (`execution-core`) | 4 | 55 | 81 | 53 | 118 |
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 67 | 55 | 109 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
@@ -177,9 +181,9 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 10 | 26 | 18 | 20 | 33 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 24 | 82 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 43 | 24 | 83 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
-| Evaluations (`evals`) | 3 | 26 | 61 | 43 | 71 |
+| Evaluations (`evals`) | 5 | 27 | 62 | 43 | 72 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 89 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |

@@ -1,0 +1,78 @@
+schema_version: '1.0'
+id: V515-002
+title: Enable bounded document recovery and concise continuation in new study configurations
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: feature
+priority: P1
+status: pending
+depends_on: []
+languages:
+- python
+- yaml
+- markdown
+goal: Enable bounded document recovery and concise continuation in new study configurations.
+context:
+  authority: 'User2026-11-30 requests task shaping and minimal implementation of R17 proposals. User clarifies read_artifact:
+    omit namespace only for genuinely single-readable-namespace tools; retain explicit namespace and improve prompts for multiple
+    namespaces. Preserve configured models, historical eval identities and no origin push.'
+  review: docs/research/planner-worker-comparison-20261130/README.md
+  boundary: One bounded evidence unit per step; compact progress, exact refs/next line, no invented namespaces; public coverage
+    and negative-evidence scope retained.
+scope:
+  in:
+  - New unpublished immutable Workflow/Template/instruction successors use existing document@1 recovery for both arms.
+  - One bounded evidence unit per step; compact progress, exact refs/next line, no invented namespaces; public coverage and
+    negative-evidence scope retained.
+  - Preserve executed protocol/scorer@5 and all old config bytes; new protocol/scorer@6 and source lock for future authoring;
+    no new model/default/retry backend.
+  out:
+  - Generic JSON/append infrastructure, new model or retry backend, rewriting selected histories, origin push.
+acceptance_criteria:
+- id: A1
+  text: Both catalog arms resolve document@1 with permitted tools and unchanged configured model aliases/budgets/175k/40 matrix.
+- id: A2
+  text: Existing Runtime path demonstrates length then valid tool call and bounded exhaustion/usage; summary/compaction does
+    not replenish logical invocation recovery allowance.
+- id: A3
+  text: Full offline eval package/catalog checks and Runtime tests pass; no existing live results changed.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: go test -count=1 ./tests/eval/planner_worker_comparison
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+demonstration: Both catalog arms resolve document@1 with permitted tools and unchanged configured model aliases/budgets/175k/40
+  matrix.
+failure_outcomes:
+- operation: Existing configuration/tool/process owners
+  permanent: Reject invalid input and do not admit paid work.
+  retryable: Only existing bounded document recovery or host service restart delay.
+  ambiguous: Retain existing Artifact/native mutation receipts and reconcile owned process identity.
+  cancelled: Existing owner joins work; do not orphan allocations/processes.
+  timeout: Existing request/Stage deadlines; route health has explicit subprocess/network bounds.
+cardinality:
+- collection: Study members / owned routes
+  expected: 40members /2routes
+  maximum: 40members /16routes
+  bound: Native frozen expected denominator; bounded route probes, no scan of other services.
+lifecycle:
+- entity: Immutable study configs / owned OS service definition
+  delete: No deletion of published study history; uninstall only task-owned service.
+  cascade: No new database entities.
+  retention: Retain config/version, mutation and operational evidence.
