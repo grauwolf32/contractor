@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-77 open tasks: 13 in progress, 50 pending, 1 partial, 13 deferred. 1854 finished: 1834 completed, 20 archived.
+77 open tasks: 14 in progress, 49 pending, 1 partial, 13 deferred. 1854 finished: 1834 completed, 20 archived.
 
 ## In progress
 
@@ -24,6 +24,7 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 | [V513-001](v513-001-workflow-publication-api.yml) | workflows | feature | P1 | Publish one immutable Workflow through the running Server |
+| [V514-001](v514-001-sitemap-mutation-work.yml) | projects-artifacts | chore | P2 | Reduce remaining whole-document work in sitemap mutations |
 
 ## Pending
 
@@ -72,12 +73,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-043](v425-043-resolve-historical-run-model-policy-snapshots.yml) | defect | P2 | — | Resolve historical Run snapshots after Workflow-owned model selection |
 | [V513-002](v513-002-studio-workflow-publication.yml) | feature | P1 | V513-001 | Publish a Workflow draft from the existing Node Studio |
 | [V513-003](v513-003-workflow-publication-release.yml) | chore | P1 | V513-001, V513-002 | Verify Workflow publication without Server restart through the real stack |
-
-### Projects, artifacts and lifecycle controls (`projects-artifacts`)
-
-| Task | Kind | Priority | Waiting for | Title |
-| --- | --- | --- | --- | --- |
-| [V514-001](v514-001-sitemap-mutation-work.yml) | chore | P2 | — | Reduce remaining whole-document work in sitemap mutations |
 
 ### Audits (`audits`)
 

@@ -1,7 +1,6 @@
 package projectsitemap
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"reflect"
@@ -59,7 +58,7 @@ func canonicalize(d *Document) {
 	}
 	slices.SortFunc(d.Groups, func(a, b Group) int { return strings.Compare(a.ID, b.ID) })
 	slices.SortFunc(d.Sources, func(a, b Source) int { return strings.Compare(a.Provenance.SourceID, b.Provenance.SourceID) })
-	slices.SortFunc(d.Rules, func(a, b Rule) int { return bytes.Compare(jsonBytes(a), jsonBytes(b)) })
+	sortByKey(d.Rules, jsonKey[Rule])
 	slices.SortFunc(d.Markers, func(a, b Marker) int { return strings.Compare(a.ID, b.ID) })
 	slices.SortFunc(d.Gaps, func(a, b Gap) int { return strings.Compare(a.SourceID+"/"+a.Reason, b.SourceID+"/"+b.Reason) })
 	for i := range d.Groups {
@@ -84,7 +83,7 @@ func canonicalize(d *Document) {
 			g.Structural = []StructuralValue{}
 		}
 		slices.SortFunc(g.Members, func(a, b Member) int { return strings.Compare(a.ID, b.ID) })
-		slices.SortFunc(g.Declarations, func(a, b Declaration) int { return bytes.Compare(jsonBytes(a), jsonBytes(b)) })
+		sortByKey(g.Declarations, jsonKey[Declaration])
 		for j := range g.Members {
 			m := &g.Members[j]
 			if m.Summaries == nil {
@@ -110,12 +109,32 @@ func canonicalize(d *Document) {
 				}
 			}
 			slices.Sort(m.Examples)
-			slices.SortFunc(m.Summaries, func(a, b Summary) int { return strings.Compare(summaryKey(a), summaryKey(b)) })
-			slices.SortFunc(m.Annotations, func(a, b Annotation) int { return bytes.Compare(jsonBytes(a), jsonBytes(b)) })
-			slices.SortFunc(m.Evidence, func(a, b Evidence) int { return bytes.Compare(jsonBytes(a), jsonBytes(b)) })
+			sortByKey(m.Summaries, summaryKey)
+			sortByKey(m.Annotations, jsonKey[Annotation])
+			sortByKey(m.Evidence, jsonKey[Evidence])
 		}
 	}
 }
+
+// sortByKey computes expensive canonical keys once per element, not per comparison.
+func sortByKey[T any](values []T, key func(T) string) {
+	if len(values) < 2 {
+		return
+	}
+	type keyed struct {
+		value T
+		key   string
+	}
+	ordered := make([]keyed, len(values))
+	for i, value := range values {
+		ordered[i] = keyed{value, key(value)}
+	}
+	slices.SortFunc(ordered, func(a, b keyed) int { return strings.Compare(a.key, b.key) })
+	for i := range values {
+		values[i] = ordered[i].value
+	}
+}
+func jsonKey[T any](value T) string { return string(jsonBytes(value)) }
 
 func jsonBytes(v any) []byte      { data, _ := json.Marshal(v); return data }
 func summaryKey(s Summary) string { s.First, s.Last = "", ""; return string(jsonBytes(s)) }
@@ -184,11 +203,12 @@ func validateDocument(d Document) error {
 			members[m.ID] = true
 			seenSummaries := map[string]bool{}
 			for _, s := range m.Summaries {
-				if s.Parameters == nil || !observedKind(s.Provenance.Kind) || !admittedProvenance(s.Provenance, sources) || seenSummaries[summaryKey(s)] || !validOutcome(s.Outcome, s.Status) ||
+				identity := summaryKey(s)
+				if s.Parameters == nil || !observedKind(s.Provenance.Kind) || !admittedProvenance(s.Provenance, sources) || seenSummaries[identity] || !validOutcome(s.Outcome, s.Status) ||
 					!validTime(s.First) || !validTime(s.Last) || timeBefore(s.Last, s.First) || !validNames(s.Parameters) {
 					return ErrInvalid
 				}
-				seenSummaries[summaryKey(s)] = true
+				seenSummaries[identity] = true
 			}
 			examples += len(m.Examples)
 			for _, example := range m.Examples {
@@ -319,66 +339,87 @@ func Reduce(current Document, mutation Mutation, authority Authority) (Document,
 	if authority.validate() != nil || validateDocument(current) != nil || len(jsonBytes(mutation)) > MaxBatchBytes {
 		return Document{}, nil, ErrInvalid
 	}
-	next := cloneDocument(current)
-	if mutation.Operation != "replace-source" {
-		provenance := authority.provenance()
-		index := slices.IndexFunc(next.Sources, func(s Source) bool { return s.Provenance.SourceID == authority.SourceID })
-		if index < 0 {
-			if len(next.Sources) == MaxSources {
-				return Document{}, nil, ErrConflict
-			}
-			next.Sources = append(next.Sources, Source{Provenance: provenance, Generation: 1, PolicyDigest: key(Projection)})
-		} else {
-			if next.Sources[index].Provenance != provenance {
-				return Document{}, nil, ErrConflict
-			}
-		}
-	}
-	switch mutation.Operation {
-	case "observe":
-		if !authority.CanObserve || len(mutation.Observations) > MaxBatch || len(mutation.Gaps) > 16 || !onlyFields(mutation, "observe") {
-			return Document{}, nil, ErrInvalid
-		}
-		for _, observation := range mutation.Observations {
-			if err := observe(&next, observation, authority); err != nil {
-				return Document{}, nil, err
-			}
-		}
-		for _, gap := range mutation.Gaps {
-			if gap.SourceID != authority.SourceID || !validGapReason(gap.Reason) || gap.Count == 0 || gap.Count > MaxOmissionCount {
-				return Document{}, nil, ErrInvalid
-			}
-			addGap(&next, gap.SourceID, gap.Reason, gap.Count)
-		}
-	case "declare":
-		if !onlyFields(mutation, "declare") {
-			return Document{}, nil, ErrInvalid
-		}
-		if err := declare(&next, mutation, authority); err != nil {
-			return Document{}, nil, err
-		}
-	case "annotate", "remove", "restore":
-		if !onlyFields(mutation, mutation.Operation) {
-			return Document{}, nil, ErrInvalid
-		}
-		if err := edit(&next, mutation, authority); err != nil {
-			return Document{}, nil, err
-		}
-	case "replace-source":
-		if !onlyFields(mutation, "replace-source") || mutation.Source == nil {
-			return Document{}, nil, ErrInvalid
-		}
-		if err := replaceSource(&next, *mutation.Source, authority); err != nil {
-			return Document{}, nil, err
-		}
-	default:
-		return Document{}, nil, ErrInvalid
+	return reduceValidated(current, mutation, authority)
+}
+
+// reduceValidated is private to callers that just decoded the current document,
+// or constructed Empty. The input is never shared with a mutation candidate.
+func reduceValidated(current Document, mutation Mutation, authority Authority) (Document, []byte, error) {
+	next, err := applyValidated(current, mutation, authority)
+	if err != nil {
+		return Document{}, nil, err
 	}
 	data, err := encode(next)
 	if err != nil {
 		return Document{}, nil, err
 	}
 	return next, data, nil
+}
+
+func applyValidated(current Document, mutation Mutation, authority Authority) (Document, error) {
+	if authority.validate() != nil || len(jsonBytes(mutation)) > MaxBatchBytes {
+		return Document{}, ErrInvalid
+	}
+	next := cloneDocument(current)
+	var lookup *mutationIndex
+	if mutation.Operation == "observe" || mutation.Operation == "declare" {
+		lookup = indexDocument(&next)
+	}
+	if mutation.Operation != "replace-source" {
+		provenance := authority.provenance()
+		index := slices.IndexFunc(next.Sources, func(s Source) bool { return s.Provenance.SourceID == authority.SourceID })
+		if index < 0 {
+			if len(next.Sources) == MaxSources {
+				return Document{}, ErrConflict
+			}
+			next.Sources = append(next.Sources, Source{Provenance: provenance, Generation: 1, PolicyDigest: key(Projection)})
+		} else {
+			if next.Sources[index].Provenance != provenance {
+				return Document{}, ErrConflict
+			}
+		}
+	}
+	switch mutation.Operation {
+	case "observe":
+		if !authority.CanObserve || len(mutation.Observations) > MaxBatch || len(mutation.Gaps) > 16 || !onlyFields(mutation, "observe") {
+			return Document{}, ErrInvalid
+		}
+		for _, observation := range mutation.Observations {
+			if err := observe(&next, lookup, observation, authority); err != nil {
+				return Document{}, err
+			}
+		}
+		for _, gap := range mutation.Gaps {
+			if gap.SourceID != authority.SourceID || !validGapReason(gap.Reason) || gap.Count == 0 || gap.Count > MaxOmissionCount {
+				return Document{}, ErrInvalid
+			}
+			addGap(&next, gap.SourceID, gap.Reason, gap.Count)
+		}
+	case "declare":
+		if !onlyFields(mutation, "declare") {
+			return Document{}, ErrInvalid
+		}
+		if err := declare(&next, lookup, mutation, authority); err != nil {
+			return Document{}, err
+		}
+	case "annotate", "remove", "restore":
+		if !onlyFields(mutation, mutation.Operation) {
+			return Document{}, ErrInvalid
+		}
+		if err := edit(&next, mutation, authority); err != nil {
+			return Document{}, err
+		}
+	case "replace-source":
+		if !onlyFields(mutation, "replace-source") || mutation.Source == nil {
+			return Document{}, ErrInvalid
+		}
+		if err := replaceSource(&next, *mutation.Source, authority); err != nil {
+			return Document{}, err
+		}
+	default:
+		return Document{}, ErrInvalid
+	}
+	return next, nil
 }
 
 // onlyFields closes each command variant as well as the enclosing JSON type.
@@ -423,16 +464,31 @@ func saturated(a, b uint64) uint64 {
 	return a + b
 }
 
-func ensureGroup(d *Document, origin, method, route string, structural ...StructuralValue) (*Group, error) {
-	id := groupID(origin, method, route, structural...)
-	for i := range d.Groups {
-		if d.Groups[i].ID == id {
-			return &d.Groups[i], nil
+type memberPosition struct{ group, member int }
+type mutationIndex struct {
+	groups  map[string]int
+	members map[string]memberPosition
+}
+
+func indexDocument(d *Document) *mutationIndex {
+	index := &mutationIndex{groups: make(map[string]int, len(d.Groups)), members: make(map[string]memberPosition)}
+	for i, group := range d.Groups {
+		index.groups[group.ID] = i
+		for j, member := range group.Members {
+			index.members[member.ID] = memberPosition{i, j}
 		}
+	}
+	return index
+}
+func (index *mutationIndex) ensureGroup(d *Document, origin, method, route string, structural ...StructuralValue) (*Group, error) {
+	id := groupID(origin, method, route, structural...)
+	if i, ok := index.groups[id]; ok {
+		return &d.Groups[i], nil
 	}
 	if len(d.Groups) == MaxGroups {
 		return nil, ErrConflict
 	}
+	index.groups[id] = len(d.Groups)
 	d.Groups = append(d.Groups, Group{ID: id, Origin: origin, Method: method, Route: route, Structural: append([]StructuralValue{}, structural...), Members: []Member{}, Declarations: []Declaration{}})
 	return &d.Groups[len(d.Groups)-1], nil
 }
@@ -456,32 +512,35 @@ func resolveMemberSelection(d *Document, origin, method, path, raw, source strin
 // ensureMember preserves the globally unique concrete identity, including its
 // existing annotations, evidence and suppression selection if placement changes.
 // The containing group is already admitted; no group append invalidates target.
-func ensureMember(d *Document, target *Group, path string) (*Member, error) {
+func (index *mutationIndex) ensureMember(d *Document, target *Group, path string) (*Member, error) {
 	id := memberID(target.Origin, target.Method, path, target.Structural...)
-	if index := slices.IndexFunc(target.Members, func(m Member) bool { return m.ID == id }); index >= 0 {
-		return &target.Members[index], nil
+	targetGroup := index.groups[target.ID]
+	position, found := index.members[id]
+	if found && position.group == targetGroup {
+		return &target.Members[position.member], nil
 	}
 	if len(target.Members) == MaxGroupMembers {
 		return nil, ErrConflict
 	}
-	count := 0
-	for i := range d.Groups {
-		group := &d.Groups[i]
-		count += len(group.Members)
-		if index := slices.IndexFunc(group.Members, func(m Member) bool { return m.ID == id }); index >= 0 {
-			target.Members = append(target.Members, group.Members[index])
-			group.Members = slices.Delete(group.Members, index, index+1)
-			return &target.Members[len(target.Members)-1], nil
+	if found {
+		source := &d.Groups[position.group]
+		target.Members = append(target.Members, source.Members[position.member])
+		source.Members = slices.Delete(source.Members, position.member, position.member+1)
+		// Only the bounded source group shifts; group indexes survive appends.
+		for j := position.member; j < len(source.Members); j++ {
+			index.members[source.Members[j].ID] = memberPosition{position.group, j}
 		}
+	} else {
+		if len(index.members) == MaxMembers {
+			return nil, ErrConflict
+		}
+		target.Members = append(target.Members, Member{ID: id, Path: path, Summaries: []Summary{}, Examples: []string{}, Evidence: []Evidence{}, Annotations: []Annotation{}})
 	}
-	if count == MaxMembers {
-		return nil, ErrConflict
-	}
-	target.Members = append(target.Members, Member{ID: id, Path: path, Summaries: []Summary{}, Examples: []string{}, Evidence: []Evidence{}, Annotations: []Annotation{}})
+	index.members[id] = memberPosition{targetGroup, len(target.Members) - 1}
 	return &target.Members[len(target.Members)-1], nil
 }
 
-func declare(d *Document, mutation Mutation, authority Authority) error {
+func declare(d *Document, lookup *mutationIndex, mutation Mutation, authority Authority) error {
 	if !methodPattern.MatchString(mutation.Method) {
 		return ErrInvalid
 	}
@@ -496,17 +555,17 @@ func declare(d *Document, mutation Mutation, authority Authority) error {
 	if err != nil || omitted {
 		return err
 	}
-	target, err := ensureGroup(d, origin, mutation.Method, route, structural...)
+	target, err := lookup.ensureGroup(d, origin, mutation.Method, route, structural...)
 	if err != nil {
 		return err
 	}
-	if _, err := ensureMember(d, target, path); err != nil {
+	if _, err := lookup.ensureMember(d, target, path); err != nil {
 		return err
 	}
 	// A declaration records the concrete path, independently of a template that
 	// groups its member. Projection and regrouping can recover its exact member
 	// even after observations or the template source are excluded.
-	concrete, err := ensureGroup(d, origin, mutation.Method, path, structural...)
+	concrete, err := lookup.ensureGroup(d, origin, mutation.Method, path, structural...)
 	if err != nil {
 		return err
 	}
@@ -520,7 +579,7 @@ func declare(d *Document, mutation Mutation, authority Authority) error {
 	return nil
 }
 
-func observe(d *Document, o Observation, a Authority) error {
+func observe(d *Document, lookup *mutationIndex, o Observation, a Authority) error {
 	if !methodPattern.MatchString(o.Method) || !validOutcome(o.Outcome, o.Status) || !validTime(o.At) || len(o.Parameters) > MaxBatch {
 		return ErrInvalid
 	}
@@ -547,12 +606,12 @@ func observe(d *Document, o Observation, a Authority) error {
 	if err != nil || omitted {
 		return err
 	}
-	g, err := ensureGroup(d, origin, o.Method, route, structural...)
+	g, err := lookup.ensureGroup(d, origin, o.Method, route, structural...)
 	if err != nil {
 		addGap(d, a.SourceID, "groups", 1)
 		return nil
 	}
-	m, err := ensureMember(d, g, path)
+	m, err := lookup.ensureMember(d, g, path)
 	if err != nil {
 		g.Omitted = saturated(g.Omitted, 1)
 		addGap(d, a.SourceID, "members", 1)
@@ -762,6 +821,7 @@ func regroup(d *Document) error {
 	}
 	old := d.Groups
 	d.Groups = []Group{}
+	lookup := indexDocument(d)
 	for _, g := range old {
 		if g.Omitted > 0 {
 			addGap(d, "", "regrouping", g.Omitted)
@@ -779,7 +839,7 @@ func regroup(d *Document) error {
 			}) {
 				addGap(d, "", "regrouping", 1)
 			}
-			target, err := ensureGroup(d, g.Origin, g.Method, route, g.Structural...)
+			target, err := lookup.ensureGroup(d, g.Origin, g.Method, route, g.Structural...)
 			if err != nil || len(target.Members) == MaxGroupMembers {
 				return ErrConflict
 			}
@@ -789,7 +849,7 @@ func regroup(d *Document) error {
 			if declaration.Rule {
 				continue
 			}
-			target, err := ensureGroup(d, g.Origin, g.Method, g.Route, g.Structural...)
+			target, err := lookup.ensureGroup(d, g.Origin, g.Method, g.Route, g.Structural...)
 			if err != nil {
 				return err
 			}
@@ -798,7 +858,7 @@ func regroup(d *Document) error {
 	}
 	for _, rule := range d.Rules {
 		source := d.Sources[slices.IndexFunc(d.Sources, func(s Source) bool { return s.Provenance.SourceID == rule.SourceID })]
-		g, err := ensureGroup(d, rule.Origin, rule.Method, rule.Path)
+		g, err := lookup.ensureGroup(d, rule.Origin, rule.Method, rule.Path)
 		if err != nil {
 			return err
 		}

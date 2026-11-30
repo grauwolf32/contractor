@@ -200,7 +200,7 @@ func mutateTransaction(ctx context.Context, tx pgx.Tx, a Authority, idempotencyK
 				return postgres.Receipt{}, err
 			}
 		}
-		next, data, err := Reduce(current, m, a)
+		next, err := applyValidated(current, m, a)
 		if err != nil {
 			return postgres.Receipt{}, err
 		}
@@ -216,10 +216,10 @@ func mutateTransaction(ctx context.Context, tx pgx.Tx, a Authority, idempotencyK
 				return postgres.Receipt{}, err
 			}
 			attachEvidence(&next, m.Observations, a.SourceID, Evidence{RunID: a.RunID, Artifact: metadata.Exact()})
-			data, err = encode(next)
-			if err != nil {
-				return postgres.Receipt{}, err
-			}
+		}
+		data, err := encode(next)
+		if err != nil {
+			return postgres.Receipt{}, err
 		}
 		result, err := publishMap(ctx, service, a.ProjectID, read, data)
 		if err != nil {
