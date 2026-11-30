@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-76 open tasks: 14 in progress, 48 pending, 1 partial, 13 deferred. 1855 finished: 1835 completed, 20 archived.
+76 open tasks: 15 in progress, 47 pending, 1 partial, 13 deferred. 1855 finished: 1835 completed, 20 archived.
 
 ## In progress
 
@@ -25,6 +25,7 @@ the epics are in [epics.yml](epics.yml).
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 | [V513-001](v513-001-workflow-publication-api.yml) | workflows | feature | P1 | Publish one immutable Workflow through the running Server |
 | [V514-002](v514-002-parallel-allocation-prepare.yml) | execution-core | chore | P2 | Prepare reserved Stage allocations with bounded concurrency |
+| [V514-003](v514-003-worker-state-projection-cost.yml) | planner-worker | chore | P2 | Reduce Worker State snapshot copying and envelope accounting cost |
 
 ## Pending
 
@@ -42,7 +43,6 @@ the epics are in [epics.yml](epics.yml).
 | [V420-003](v420-003-planner-compaction-fault-scale-conformance.yml) | chore | P1 | — | Verify Planner compaction persistence cancellation and scale boundaries |
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
-| [V514-003](v514-003-worker-state-projection-cost.yml) | chore | P2 | — | Reduce Worker State snapshot copying and envelope accounting cost |
 | [V514-004](v514-004-planner-turn-rpc.yml) | chore | P3 | — | Evaluate and simplify Planner turn RPCs without moving Server authority |
 
 ### HTTP and Caido tools (`http-tools`)
