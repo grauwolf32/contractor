@@ -32,6 +32,22 @@ def save_immutable(path, value):
     save(path, value)
 
 
+def verify_shared_check(setup, manifest):
+    """External checks share a frozen suite; native pins cover source/tasks only."""
+    expected = {
+        "id": "artifact-quality",
+        "evaluator": h.load(ROOT / "protocol.json")["scorerId"],
+        "implementationSha256": manifest["scorerSha256"],
+        "required": True,
+    }
+    if manifest["check"] != expected or setup.get("checks") != [expected]:
+        raise ValueError(
+            "accepted shared external scorer differs from the frozen candidate"
+        )
+    if setup.get("comparison", {}).get("requiredEqual") != ["source", "tasks"]:
+        raise ValueError("native comparison must require observable source/task pins")
+
+
 def verify_remote(client, manifest, *, initial=False):
     if (
         manifest["schemaVersion"] != "planner-worker-live/v6"
@@ -75,6 +91,7 @@ def verify_remote(client, manifest, *, initial=False):
         or digest(encoded(exp["setup"])) != manifest["setupSha256"]
     ):
         raise ValueError("native setup drift")
+    verify_shared_check(exp["setup"], manifest)
     if initial:
         for pin in manifest["resources"]:
             if digest(encoded(client.request("GET", pin["path"]))) != pin["sha256"]:

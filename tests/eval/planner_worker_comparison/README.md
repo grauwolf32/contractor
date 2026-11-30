@@ -385,3 +385,10 @@ coverage/negative-evidence ledgers and bounded remaining-work guidance.
 
 This is an untested live candidate, not a repaired historical result. Fresh demo
 development/debug/release evidence is required before any repeated series.
+
+Future v6 native comparisons require the source/tasks pins that the external
+registration actually produces. Before dispatch the consumer checks the accepted
+shared check ID, scorer ID, digest and required flag exactly (no extra parameters
+or substituted check). The portable plan still requires equal scorer pins. The
+historical v5 twenty pins-unverified pairs remain inconclusive; this change does
+not reinterpret their native verdicts.

@@ -294,6 +294,39 @@ class LiveTests(unittest.TestCase):
             run.assert_called_once()
             self.assertEqual(live.h.os.environ.get(live.h.VALIDATOR_ENV), previous)
 
+    def test_accepted_external_scorer_is_exact_and_required(self):
+        check = {
+            "id": "artifact-quality",
+            "evaluator": json.loads((live.ROOT / "protocol.json").read_text())[
+                "scorerId"
+            ],
+            "implementationSha256": DIGEST,
+            "required": True,
+        }
+        manifest = {"check": check, "scorerSha256": DIGEST}
+        setup = {
+            "checks": [check],
+            "comparison": {"requiredEqual": ["source", "tasks"]},
+        }
+        live.verify_shared_check(setup, manifest)
+        for changed in (
+            [],
+            [check, check],
+            [{**check, "required": False}],
+            [{**check, "parameters": {"relax": True}}],
+            [{**check, "implementationSha256": "sha256:" + "e" * 64}],
+            [{**check, "evaluator": "substituted@1"}],
+        ):
+            with (
+                self.subTest(changed=changed),
+                self.assertRaisesRegex(ValueError, "scorer"),
+            ):
+                live.verify_shared_check({**setup, "checks": changed}, manifest)
+        with self.assertRaisesRegex(ValueError, "source/task"):
+            live.verify_shared_check(
+                {**setup, "comparison": {"requiredEqual": ["scorers"]}}, manifest
+            )
+
     def test_release_drift_blocks_before_any_dispatch(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.json"

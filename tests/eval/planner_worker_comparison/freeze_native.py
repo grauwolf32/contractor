@@ -258,7 +258,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             "comparison": {
                 "baseline": protocol["arms"][0],
                 "candidate": protocol["arms"][1],
-                "requiredEqual": ["source", "tasks", "scorers"],
+                "requiredEqual": ["source", "tasks"],
                 "allowedDifferences": ["workflow", "instructions", "skill_refs"],
                 "gates": {
                     "minCandidateEndToEndPass": 1,
@@ -341,7 +341,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     if len(pairs) != 20 or any(
         "pins-unverified" in pair["exclusions"] for pair in pairs
     ):
-        raise ValueError("native equal source/task/check pin coverage")
+        raise ValueError("native equal source/task pin coverage")
     live.save(folder / "manifest.json", manifest)
     safe = {
         k: manifest[k]
