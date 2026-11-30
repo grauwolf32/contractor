@@ -6,7 +6,8 @@ epic: quality
 kind: defect
 introduced_by: V62-013
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: f348a8a4a75eaf2e13d493e3ae140f30fcac02c4
 depends_on: []
 languages: [python]
 goal: "Release verification terminates with a timeout even when a detached descendant keeps its output pipe open."
