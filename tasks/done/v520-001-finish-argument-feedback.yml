@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V488-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: A Planner can correct malformed finish arguments without losing completed Worker work.
@@ -41,3 +41,10 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A3]
+implementation_commit: 750411f865abc61e35430a158a92ce223feb7e70
+resolution:
+  report: docs/research/finish-cursor-completeness-20261130.md
+  evidence: tasks/evidence/v520-minimal-corrections-20261130.json
+  validation: All listed commands passed; detailed counts, explicit skips and log digests are in evidence.
+  live_quality: No new live validation or quality gain claimed.
+  origin_push: false
