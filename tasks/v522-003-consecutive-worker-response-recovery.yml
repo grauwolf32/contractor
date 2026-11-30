@@ -1,0 +1,69 @@
+schema_version: '1.0'
+id: V522-003
+title: Renew document Worker response recovery after a usable main reply
+milestone: model-response-recovery-2026-11
+epic: planner-worker
+kind: defect
+introduced_by: V473-002
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: A long-running document Worker recovers from separated output-limit failures while two consecutive unusable replies still terminate it within the original budgets.
+context:
+  authority: >-
+    User2026-11-30: if output limits happen consecutively, terminate; if separated
+    by a successful response, retry. This supersedes the per-invocation allowance
+    for Worker document recovery. Preserve configured model, per-response output
+    ceiling, existing demo/debug history, and no origin push.
+  severity: medium
+  finding: >-
+    runtime/src/contractor_runtime/worker/runtime.py:679,763-775 keeps
+    response_recovered true for an entire invocation. R22 development Run
+    run_eb6d88ed3d78635eb315ca599552e5c0 recovered once, then produced six usable
+    main replies before another length finish incorrectly exhausted the allowance
+    under the newly selected user semantics.
+  siblings: >-
+    Empty STOP and explicit length retain one shared allowance for a consecutive
+    sequence. Native after-model and Gateway empty-stop error paths share the
+    same joined Runtime recovery boundary. Only an accepted nonpartial main
+    reply renews it; compactor/finalizer/summarizer calls, tool callbacks and
+    Runner restarts do not. Terminal document Planner recovery stays one finish
+    attempt because its recovery accepts only a terminal finish with no ordinary
+    work in between. Non-opted-in Workers and one-shot participants are unchanged.
+  specification:
+  - docs/spec/execution/worker.md#WRK-R58
+  - docs/spec/execution/worker.md#WRK-R172
+  - docs/spec/execution/worker.md#WRK-R198
+  - docs/spec/platform/limits.md#LIM-WRK-38
+  - docs/spec/execution/planners.md#PLN-R132
+  - docs/spec/configuration/agent-templates.md#TPL-R119
+  boundary: >-
+    The existing Worker instrumentation owns acceptance of each main-model reply
+    and the single recovery-used bit. The joined Runtime continuation consumes it
+    before admission. Existing budget and deadline owners bound all repeated work;
+    no extra counter, wire field, policy, generic retry loop or new backend.
+scope:
+  in:
+  - Move the existing one-bit recovery allowance to the main-response owner and reset it only on a usable nonpartial main reply or a new logical invocation.
+  - Keep length/empty mixed exhaustion, truncated-call rejection, original deadlines, cancellation joins and exact usage accounting.
+  - Real ADK Worker regressions with separated failures, consecutive failures, compaction and accepted tool effects; full Runtime and owning lint checks.
+  - Update owning Worker and limit contracts; record evidence without rewriting historical Eval outcomes.
+  out:
+  - Output budget or reasoning changes, model changes, new Stage retry policy, Planner recovery expansion, new API/config fields, origin push.
+acceptance_criteria:
+- id: A1
+  text: Length then a usable main tool call then length can recover and finish in one logical invocation; accepted tool effects occur once and each response plus finalizer/compactor is counted once.
+- id: A2
+  text: Two consecutive length replies, empty replies or mixed length/empty replies stop with the last owning failure; auxiliary work or continuation alone cannot renew recovery.
+- id: A3
+  text: Successful main replies renew the shared allowance, including across a committed compaction; hard model/token budgets, deadline/cancellation and opt-in boundaries retain precedence.
+- id: A4
+  text: The real ADK regression fails on the old production code and passes on the fix; full Runtime and lint pass, historical outcomes remain exact and no origin push occurs.
+tests:
+- command: make test-runtime
+  covers: [A1, A2, A3, A4]
+- command: make test-wire-cross-language
+  covers: [A2, A3, A4]
+- command: make lint
+  covers: [A1, A2, A3, A4]

@@ -676,7 +676,6 @@ class AdkWorkerRuntime:
             and self._feedback_client_factory is not None
         )
         correction_used = False
-        response_recovered = False
         model = self._model
         try:
             if completion is not None:
@@ -760,19 +759,19 @@ class AdkWorkerRuntime:
                                 raise exhausted from None
                         recovery = _chained_error(error, WorkerResponseRecovery)
                         if recovery is not None:
-                            if response_recovered and recovery.reason == "length":
+                            recovery_allowed = self._plugin.consume_response_recovery()
+                            if not recovery_allowed and recovery.reason == "length":
                                 return _failure(
                                     "worker_output_limit_exceeded",
                                     "Worker model response reached its output token limit",
                                     True,
                                 ), False
-                            if response_recovered:
+                            if not recovery_allowed:
                                 return _failure(
                                     "worker_result_missing",
                                     "Worker returned no usable response",
                                     True,
                                 ), False
-                            response_recovered = True
                             self._check_active()
                             sdk_invocation_id = f"{invocation_id}-turn-{uuid.uuid4().hex}"
                             self._plugin.prepare_continuation(

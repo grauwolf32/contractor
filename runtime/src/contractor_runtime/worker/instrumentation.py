@@ -25,6 +25,7 @@ from contractor_runtime.llm.openai import GatewayModelError
 from contractor_runtime.llm.response import (
     WorkerResponseRecovery,
     empty_stop_response,
+    has_usable_content,
     model_response_failed,
     output_limit_reached,
 )
@@ -167,6 +168,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._workspace_observation_source = workspace_observation_source
         self._summarizer_enabled = summarizer_enabled
         self._response_recovery = response_recovery
+        self._response_recovery_used = False
         self._compaction = compaction
         self._completion_ready = completion_ready
         self._clock = clock
@@ -227,6 +229,13 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._admit_call()
         self._continuation = (invocation_id, sdk_invocation_id)
 
+    def consume_response_recovery(self) -> bool:
+        """Consume recovery after the Runner joins; only a usable main reply renews it."""
+        if not self._response_recovery or self._response_recovery_used:
+            return False
+        self._response_recovery_used = True
+        return True
+
     async def before_run_callback(self, *, invocation_context: Any) -> None:
         async with self._lock:
             if self._continuation is not None:
@@ -260,6 +269,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             if prepared is None or prepared[0] != invocation_context.invocation_id:
                 raise RuntimeError("Worker instrumentation invocation is not prepared")
             self._prepared = None
+            self._response_recovery_used = False
             self._model_output_limited = False
             self._tool_cancellation_observed = False
             self._active_invocation_id = prepared[0]
@@ -394,6 +404,13 @@ class WorkerInstrumentationPlugin(BasePlugin):
                     raise WorkerResponseRecovery("length")
                 if empty:
                     raise WorkerResponseRecovery("empty")
+                if (
+                    not limited
+                    and failure is None
+                    and not getattr(llm_response, "partial", False)
+                    and has_usable_content(llm_response)
+                ):
+                    self._response_recovery_used = False
                 if budget is not None and self._compaction is not None and failure is None:
                     # Stops before this response's tools are dispatched.
                     self._compaction.after_main_response(budget.latest_prompt_tokens)

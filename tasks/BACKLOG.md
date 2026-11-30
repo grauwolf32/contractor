@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1889 finished: 1868 completed, 21 archived.
+69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1889 finished: 1868 completed, 21 archived.
 
 ## In progress
 
@@ -22,6 +22,7 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V522-002](v522-002-deadlock-fixed-demo-comparison.yml) | evals | chore | P1 | Rerun the Planner Worker comparison after deploying the deadlock fix |
+| [V522-003](v522-003-consecutive-worker-response-recovery.yml) | planner-worker | defect | P1 | Renew document Worker response recovery after a usable main reply |
 
 ## Pending
 
@@ -167,7 +168,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 82 | 55 | 120 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 68 | 57 | 113 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 52 | 69 | 57 | 114 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
