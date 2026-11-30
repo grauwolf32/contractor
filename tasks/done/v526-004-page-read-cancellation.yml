@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: V518-003
+id: V526-004
 title: "Preserve cancellation when the final list page resolves"
 milestone: ui-journey-usability
 epic: ui
@@ -12,6 +12,8 @@ depends_on: []
 languages: [typescript]
 goal: "A cancelled list read never supplies a successful complete or truncated result to the UI."
 context:
+  historical_id: V518-003
+  integration_identity: "Renumbered during the user-requested main merge on 2026-12-01 because main already owns V518-001; original implementation commits and historical review evidence remain exact."
   authority: "User request 2026-11-30: review and improve the project before its next release."
   specification: "docs/spec/ui/ui.md#UI-R197"
   finding: >-

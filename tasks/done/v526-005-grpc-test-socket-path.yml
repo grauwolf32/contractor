@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: V518-004
+id: V526-005
 title: "Keep the gRPC backpressure fixture socket path portable"
 milestone: test-gate-cost-2026-10
 epic: quality
@@ -12,6 +12,8 @@ depends_on: []
 languages: [python]
 goal: "The real gRPC backpressure regression reaches its cleanup assertions under the default macOS temporary directory."
 context:
+  historical_id: V518-004
+  integration_identity: "Renumbered during the user-requested main merge on 2026-12-01 because main already owns V518-001; original implementation commits and historical review evidence remain exact."
   authority: "User request 2026-11-30: review the project and improve code, bugs and hurried scripts before the next release."
   finding: >-
     runtime/tests/test_grpc_tls.py:263 puts blocked.sock under pytest tmp_path,

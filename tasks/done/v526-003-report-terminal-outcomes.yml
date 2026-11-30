@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: V518-002
+id: V526-003
 title: "Reject contradictory terminal test outcomes in release reports"
 milestone: release-gate-test-dedup-2026-10
 epic: quality
@@ -12,6 +12,8 @@ depends_on: []
 languages: [python]
 goal: "A skipped test can never be accepted as passing coverage from a contradictory report."
 context:
+  historical_id: V518-002
+  integration_identity: "Renumbered during the user-requested main merge on 2026-12-01 because main already owns V518-001; original implementation commits and historical review evidence remain exact."
   authority: "User request 2026-11-30: review and improve the project before its next release."
   finding: >-
     scripts/release_test_reports.py:139 accepts run, optional skip, pass for the
