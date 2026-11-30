@@ -320,6 +320,11 @@ export function ArtifactDetailView({
               <div className="materials-detail-reader">
                 {shown.current ? null : <HistoricalNote />}
                 <ArtifactPreviewPanel
+                  result={
+                    scope.kind !== "user" &&
+                    (namespace === "outputs" ||
+                      location.state?.resultPreview === true)
+                  }
                   key={`preview-${shown.artifact.revision}`}
                   archiveScope={scope}
                   metadata={shown}

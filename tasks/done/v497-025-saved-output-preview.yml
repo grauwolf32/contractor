@@ -1,0 +1,52 @@
+schema_version: "1.0"
+id: V497-025
+title: Read saved Run and Check output documents in Preview
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: completed
+implementation_commit: bf2c9071401094efeea824ebfda9da8555bfc3f7
+depends_on: [V497-024]
+languages: [typescript]
+goal: Read the content of saved results directly from their existing preview controls.
+demonstration: Open a Run proposal or model conclusion, expand output fields, and inspect its exact source.
+context:
+  authority: User requested review and improvement of raw result previews on the demo.
+  specification: [docs/spec/ui/ui.md#UI-R115, docs/spec/ui/ui.md#UI-R215, docs/spec/ui/ui.md#UI-R206]
+scope:
+  in: [Read-only presentation of exact saved results.]
+  out: [Changing how results are produced or assessed.]
+requirements:
+  - id: R1
+    text: Known authored result documents show recorded claims and conditions. Other structured output fields can be inspected incrementally.
+failure_outcomes:
+  - operation: Inspect malformed output
+    permanent: Preserve the original source and existing download.
+    retryable: Retry the existing exact revision read.
+cardinality:
+  - collection: Nested output fields
+    bound: The existing byte limit and bounded pages of fields per level apply.
+lifecycle:
+  - entity: Result artifact
+    retention: Use the existing exact revision.
+acceptance_criteria:
+  - id: A1
+    text: Run and Project output cards open readable previews with exact Source. Task-scoped batches continue to isolate the selected member.
+tests:
+  - command: make ui-verify
+    covers: [A1]
+  - command: make ui-gates
+    covers: [A1]
+  - command: cd ui && corepack pnpm exec playwright test code-evidence-preview.spec.ts runs-navigation.spec.ts
+    covers: [A1]
+verification:
+  result: >-
+    The production build passed 2687 UI unit tests and 17 static server tests,
+    with one additional expected-failure unit probe. All 21 selected Chromium
+    tests and the UI gates passed. Among 197 saved outputs from 180 sampled
+    successful demo Runs, 196 resolved to a renderer and one mislabeled JSON
+    file retained its source. Chromium opened six different Run outputs at
+    390 and 1440 pixels and one Recent results card using the demo API. All
+    structured samples exposed Source; no page errors or horizontal overflow
+    appeared in the Run walkthrough.
