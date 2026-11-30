@@ -607,7 +607,9 @@ error with explicit retry and supplies no partial match (FAIL-PRJ-3).
 
 **UI-R68.** An exact Workflow detail route starts with an overview: one
 identity heading, the version selector, input and output contracts and the
-published stage objectives. It uses the shared contract formats and version
+published stage objectives. It shows the version’s time limit per stage attempt
+or **Server default** when omitted. Studio validates an authored value against
+the same public range. The overview uses the shared contract formats and version
 ordering.
 
 **UI-R69.** Loading the version inventory never replaces the version
@@ -1962,6 +1964,13 @@ history refreshes its loaded pages even when a Run finished while the view was
 absent; immutable exact record bodies remain cached. Closing
 an evidence disclosure or navigating away aborts its dependent reads, without
 cancelling backend work. Technical references stay under Technical details.
+The verification panel links to the selected Finding’s History in Issues and Inbox.
+The shared Artifact preview renders schema-valid common result items, their
+method, rationale, conditions, limitations and evidence references. Source
+analysis identifies its exact archive revision. A standalone result is labelled
+as a model assessment. History verifies its acknowledgement before presenting
+it as an accepted conclusion. A direct verification history record shows the
+source assessment and links to its originating check, exact result and contract.
 
 **UI-R251.** Finding source actions offer **Validate in sources** and, for the
 supported discovery family, **Retest source discovery**. Source-check result

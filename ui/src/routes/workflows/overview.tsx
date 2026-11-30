@@ -4,7 +4,7 @@ import { type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { agentPath } from "../../api/agents";
 import type { WorkflowResource } from "../../api/workflows";
-import { plural } from "../../app/format";
+import { formatTimeLimit, plural } from "../../app/format";
 import { Icon } from "../../app/icon";
 import { RefreshButton } from "../../app/refresh-button";
 import { Button, TechnicalDetails } from "../../ui";
@@ -350,6 +350,14 @@ export function WorkflowOverview({
               <div>
                 <dt>Required parameters</dt>
                 <dd>{requiredParameters}</dd>
+              </div>
+              <div>
+                <dt>Stage attempt time limit</dt>
+                <dd>
+                  {workflow.stageTimeoutSeconds === undefined
+                    ? "Server default"
+                    : formatTimeLimit(workflow.stageTimeoutSeconds)}
+                </dd>
               </div>
               <div>
                 <dt>Declared outputs</dt>

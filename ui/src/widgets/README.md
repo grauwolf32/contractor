@@ -15,6 +15,9 @@ themes. Widgets never import `src/routes`, including its CSS or lazy modules;
   transport. Hosts retain size limits, scope authorization and exact revisions.
   Standalone lazy Markdown consumers import `previews/markdown` directly to keep
   heavy renderer dependencies out of the initial bundle.
+- `check-result/assessment.tsx`: verdicts, tested conditions and limitations for
+  Finding History, scoped Audit results and the common result Artifact preview.
+  Each host owns the origin and scope checks for the record it presents.
 - `audit-report/view.tsx`: report status, safe lazy Markdown, downloads and
   retained-file facts for Reports and Inbox. The host supplies its existing
   query state and destinations for task results/coverage gaps. The widget does

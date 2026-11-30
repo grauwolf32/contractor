@@ -1,3 +1,4 @@
+import timeouts from "../../../../api/testdata/workflow-stage-timeouts.json";
 import configIdentityCases from "../../../../api/testdata/v1alpha1/config-identity-cases.json";
 import mediaTypeCases from "../../../../api/testdata/v1alpha1/media-type-cases.json";
 import { describe, expect, it } from "vitest";
@@ -46,6 +47,19 @@ function workflowWith(path: Path, value: unknown): Draft {
 }
 
 describe("Studio configuration grammar", () => {
+  it.each(timeouts.limits)(
+    "checks the shared $name stage attempt time limit",
+    (sample) => {
+      const path: Path = ["spec", "stageTimeoutSeconds"];
+      const draft = sample.present
+        ? workflowWith(path, sample.value)
+        : starter("Workflow");
+      expect(errorsAt(draft, path)).toEqual(
+        sample.valid ? [] : ["Enter a whole number of seconds from 1 to 3600."],
+      );
+    },
+  );
+
   const namePath: Path = ["metadata", "name"];
   const versionPath: Path = ["metadata", "version"];
 

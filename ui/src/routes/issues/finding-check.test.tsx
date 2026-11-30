@@ -269,6 +269,100 @@ it.each(["http", "source"] as const)(
   },
 );
 
+it("explains an empty history once the last page has loaded", async () => {
+  setup(() => {
+    throw new Error("Unexpected write");
+  });
+  expect(
+    await screen.findByText("No history recorded for this source."),
+  ).toBeVisible();
+});
+
+it.each(["valid", "invalid"] as const)(
+  "reads a %s historical direct verification without changing the Finding",
+  async (state) => {
+    const ref = {
+      namespace: "finding-history",
+      name: "direct",
+      revision: "ack-r1",
+    };
+    const result = {
+      ref: {
+        namespace: "finding-materials",
+        name: "assessment",
+        revision: "result-r1",
+      },
+      mediaType: "application/vnd.contractor.audit.direct-verifications+json",
+      digest: DIGEST,
+      sizeBytes: 64,
+    };
+    const contract = {
+      ...result,
+      ref: { ...result.ref, name: "contract", revision: "contract-r1" },
+      mediaType:
+        "application/vnd.contractor.audit.direct-verification-contract+json",
+    };
+    const value = JSON.stringify({
+      schema: "contractor.finding.source-history.v1",
+      kind: "direct-verification",
+      receiptId: current.firstReceiptId,
+      original: {
+        auditId: "audit-1",
+        recordId: "verification-1",
+        semanticAssessment: "inconclusive",
+      },
+      materials: { result, contract: state === "valid" ? contract : {} },
+    });
+    const metadata = artifactMetadata(ref.namespace, ref.name, {
+      artifact: ref,
+      frozen: true,
+      mediaType: "application/json",
+      size: value.length,
+    });
+    const view = setup(
+      () => {
+        throw new Error("Unexpected write");
+      },
+      {
+        "GET /v1/projects/{projectId}/finding-sources/{receiptId}/history":
+          () => json({ ...page([metadata]), projectRevision: 1 }),
+        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}/metadata":
+          () => json(metadata),
+        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}": () =>
+          bytes(value, "application/json"),
+      },
+    );
+    await view.user.click(await screen.findByText(/Saved record/));
+    if (state === "invalid") {
+      expect(
+        await screen.findByText(
+          "The saved direct verification record is incomplete.",
+        ),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole("link", { name: "Verification result" }),
+      ).not.toBeInTheDocument();
+      return;
+    }
+    const record = within(
+      await screen.findByRole("region", { name: "Direct verification" }),
+    );
+    expect(record.getByText("Inconclusive")).toBeVisible();
+    expect(
+      record.getByRole("link", { name: "Verification result" }),
+    ).toHaveAttribute(
+      "href",
+      `/projects/${current.projectId}/artifacts/finding-materials/assessment?revision=result-r1`,
+    );
+    expect(
+      record.getByRole("link", { name: "Verification contract" }),
+    ).toHaveAttribute(
+      "href",
+      `/projects/${current.projectId}/artifacts/finding-materials/contract?revision=contract-r1`,
+    );
+  },
+);
+
 it.each(["http", "source"] as const)(
   "follows an empty history page and selects a lazy exact %s baseline after Run purge",
   async (method) => {
@@ -395,9 +489,11 @@ it.each(["http", "source"] as const)(
         "GET /v1/runs/{runId}": () => failure(404),
       },
     );
-    await view.user.click(
-      await screen.findByRole("button", { name: "More history" }),
-    );
+    const more = await screen.findByRole("button", { name: "More history" });
+    expect(
+      screen.queryByText("No history recorded for this source."),
+    ).not.toBeInTheDocument();
+    await view.user.click(more);
     expect(
       view.requests.filter((r) => r.url.includes("/artifacts/")),
     ).toHaveLength(0);
