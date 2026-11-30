@@ -590,6 +590,18 @@ class CurrentMainIntegrationTests(unittest.TestCase):
             self.assertIn("/v1/workflows/eval-i1-graph/versions/2", reads)
             self.assertIn("/v1/operations/runtime-labels/current-debug", reads)
 
+    def test_current_protocol_owner_is_in_the_frozen_implementation(self):
+        protocol = corpus.PRIOR / "study_protocol.py"
+        original = Path.read_bytes
+        before = corpus.implementation_digest()
+
+        def changed(path):
+            raw = original(path)
+            return raw + b"\n# changed protocol\n" if path == protocol else raw
+
+        with mock.patch.object(Path, "read_bytes", changed):
+            self.assertNotEqual(corpus.implementation_digest(), before)
+
     def test_calibration_pair_wait_uses_48_and_rejects_graph_denominator(self):
         import study_protocol as protocol
 

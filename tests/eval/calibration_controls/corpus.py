@@ -249,6 +249,7 @@ def implementation_digest():
     files += [
         PRIOR / "study_prepare.py",
         PRIOR / "study_live.py",
+        PRIOR / "study_protocol.py",
         PRIOR / "study_recipe.py",
         PRIOR / "study_scoring.py",
         REPO / "tests/eval/trace_annotations/live.py",
