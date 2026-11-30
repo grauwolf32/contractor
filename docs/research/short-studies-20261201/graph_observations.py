@@ -17,7 +17,7 @@ def handles(value, *, returned=False):
     found = set()
     if isinstance(value, dict):
         for key, item in value.items():
-            selected = key == 'symbol_id' or key.endswith('_symbol_id') or returned and key == 'id'
+            selected = key in {'symbol_id', 'source_id', 'target_id', 'symbolId', 'sourceId', 'targetId'} or key.endswith('_symbol_id') or returned and key == 'id'
             if selected and isinstance(item, str):
                 found.add(item)
             elif isinstance(item, (dict, list)):
@@ -40,6 +40,8 @@ def observe(spans, *, native_delivery_verified):
         try:
             inputs = json.loads(a['contractor.input'])
             outputs = json.loads(a['contractor.output'])
+            if any(isinstance(v, dict) and v.get('truncated') is True for v in [inputs, outputs]):
+                inputs, outputs = None, None
         except (KeyError, ValueError, TypeError):
             pass
         calls.append({'name': a['tool.name'], 'start': int(span['startTimeUnixNano']), 'end': int(span['endTimeUnixNano']), 'ok': span.get('status', {}).get('code') == 'STATUS_CODE_OK', 'input': inputs, 'output': outputs})

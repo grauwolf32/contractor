@@ -11,7 +11,7 @@ def span(tool, start, end, inputs, outputs, ok=True):
 
 class GraphObservations(unittest.TestCase):
     def test_only_previously_completed_returned_handles_count(self):
-        rows = [span('find_symbol', 1, 5, {'name': 'entry'}, {'symbols': [{'id': 'opaque-a'}]}), span('find_callees', 6, 9, {'symbol_id': 'opaque-a'}, {'symbols': []}), span('find_callers', 2, 4, {'symbol_id': 'opaque-a'}, {}, False), span('paths_between', 10, 12, {'source_symbol_id': 'invented', 'target_symbol_id': 'opaque-a'}, {}, False)]
+        rows = [span('find_symbol', 1, 5, {'name': 'entry'}, {'symbols': [{'id': 'opaque-a'}]}), span('find_callees', 6, 9, {'symbol_id': 'opaque-a'}, {'symbols': []}), span('find_callers', 2, 4, {'symbol_id': 'opaque-a'}, {}, False), span('paths_between', 10, 12, {'source_id': 'invented', 'target_id': 'opaque-a'}, {}, False)]
         result = g.observe(rows, native_delivery_verified=True)
         self.assertEqual(result['previouslyReturnedCount'], 2)
         self.assertEqual(result['unseenCount'], 2)
