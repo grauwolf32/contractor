@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, json, markdown]
 goal: Developers can replay representative recorded output failures and locate existing behavior regressions without rerunning paid Evals or duplicating fixes.
@@ -55,3 +55,11 @@ tests:
   covers: [A4]
 - command: ruff check tests/eval/recorded_regressions
   covers: [A4]
+implementation_commit: a5104923bb25413d0cb5e9cf7b2f16502043273b
+resolution:
+  evidence: tasks/evidence/v524-001-recorded-regressions-20261130.json
+  report: docs/research/eval-regression-corpus-20261130.md
+  validation: Nine new offline tests and53existing Runtime tests passed; task/spec/Ruff/diff checks passed. No database or live-model test claimed by this lane.
+  deduplication: V520-001/002/003 are complete; V522-003/004 were completed by the active main-chat owner during preparation. Existing V515-001 and V500-026/027 work is referenced rather than duplicated.
+  remaining: V524-002/003/004 are pending studies with explicit scope, decisions and fixed-denominator proposals; current main-chat campaign and release ownership remain unchanged.
+  delivery: Local codex/eval-regression-corpus-20261130 branch only; not merged into main and no origin push.
