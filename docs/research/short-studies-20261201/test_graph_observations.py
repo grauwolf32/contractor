@@ -26,6 +26,18 @@ class GraphObservations(unittest.TestCase):
         self.assertEqual(result['coverage'], 'partial/unavailable')
         self.assertEqual(result['handleTransfers'], [])
 
+    def test_tool_page_truncation_is_not_missing_telemetry_payload(self):
+        rows = [span('find_symbol', 1, 2, {'query': 'entry'},
+                     {'items': [{'symbol_id': 'opaque-a'}], 'truncated': True}),
+                span('find_callers', 3, 4, {'symbol_id': 'opaque-a'}, {})]
+        result = g.observe(rows, native_delivery_verified=True)
+        self.assertEqual(result['coverage'], 'observed')
+        self.assertEqual(result['previouslyReturnedCount'], 1)
+        rows[0]['attributes'][2]['value']['stringValue'] = json.dumps(
+            {'truncated': True, 'preview': 'bounded content'})
+        result = g.observe(rows, native_delivery_verified=True)
+        self.assertEqual(result['coverage'], 'partial/unavailable')
+
 
 if __name__ == '__main__':
     unittest.main()

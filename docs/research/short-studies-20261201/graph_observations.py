@@ -40,7 +40,7 @@ def observe(spans, *, native_delivery_verified):
         try:
             inputs = json.loads(a['contractor.input'])
             outputs = json.loads(a['contractor.output'])
-            if any(isinstance(v, dict) and v.get('truncated') is True for v in [inputs, outputs]):
+            if any(isinstance(v, dict) and set(v) == {'truncated', 'preview'} and v.get('truncated') is True for v in [inputs, outputs]):
                 inputs, outputs = None, None
         except (KeyError, ValueError, TypeError):
             pass
