@@ -1,0 +1,84 @@
+{
+  "checkedSourceCommit": "a7eab3552950014df5236a77e12fe0f8a425549c",
+  "originalCleanupCommit": "4b48d97cbefe0a9de78221a06266892593408016",
+  "mainBaselineCommit": "d19db9cde8e2500133e53305ebe9591fb390aec4",
+  "byteExactImportedFiles": {
+    "scripts/release_test_reports.py": "sha256:db59b901262332858447c2505ca39592aaf2231fec966bd02eee139b19d06441",
+    "scripts/test_release_capture.py": "sha256:0c549fc65e3d37533db70af49a73d5c2f24f4bb10710b5259e675b65d7084e64",
+    "scripts/test_release_test_reports.py": "sha256:f94e5d192ef1844577acaa7edd4a3b5335c818eab8fc80c95741c87f10560e3d",
+    "ui/src/api/pages.ts": "sha256:10caf1cbcb9387dd7fd787478592f22b7d041dc64a2b3154611d216dc9124043",
+    "ui/src/api/pages.test.ts": "sha256:08f844b716005aec8269b7e19c33b780432de9d7332bf5efa49de300dd3d9ccd",
+    "runtime/tests/test_grpc_tls.py": "sha256:05e0a3605b22ef1cb34dbe6da81b0a5beeab6dfe758e38d6806554288d392457",
+    "docs/testing/release-gates.md": "sha256:142ab47a99ac88908b2feaae38783d5ce83aea58bd9613be3f62cd9ab671b095",
+    "tasks/evidence/v518-release-review-20261201.json": "sha256:2fa8bad8cfa205b81d1f9e2e056e2d4feb0b903254780aa9676f618d9ceb8dd0"
+  },
+  "identityMap": {
+    "V518-001": "V526-002",
+    "V518-002": "V526-003",
+    "V518-003": "V526-004",
+    "V518-004": "V526-005"
+  },
+  "changedPathsFromMain": [
+    "docs/spec/ui/ui.md",
+    "docs/testing/release-gates.md",
+    "runtime/tests/test_grpc_tls.py",
+    "scripts/release_test_reports.py",
+    "scripts/test_release_capture.py",
+    "scripts/test_release_test_reports.py",
+    "tasks/BACKLOG.md",
+    "tasks/done/v526-002-release-capture-deadline.yml",
+    "tasks/done/v526-003-report-terminal-outcomes.yml",
+    "tasks/done/v526-004-page-read-cancellation.yml",
+    "tasks/done/v526-005-grpc-test-socket-path.yml",
+    "tasks/evidence/v518-release-review-20261201.json",
+    "tasks/v526-001-release-cleanup-main-integration.yml",
+    "ui/src/api/pages.test.ts",
+    "ui/src/api/pages.ts"
+  ],
+  "schemaVersion": "release-cleanup-main-integration/v1",
+  "at": "2026-12-01T00:55:00.263792+03:00",
+  "task": "V526-001",
+  "authority": "User request 2026-12-01: merge the completed cleanup branch into main.",
+  "integrationMergeCommit": "0c6f428d877cbeb4e5d565a31b18de02f03a4b3b",
+  "originalReviewEvidence": "tasks/evidence/v518-release-review-20261201.json",
+  "checks": [
+    {
+      "command": "make lint",
+      "exitCode": 0,
+      "log": "/tmp/contractor-cleanup-main-20261201/lint.log",
+      "logSHA256": "sha256:8432dbe8287c193cf3a8ff22768f0708e90d320890f72ee4357bb8ffff0091f7",
+      "scripts": {
+        "invokedCommand": "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_*.py'",
+        "testsRun": 238,
+        "skipped": 4,
+        "skipConditions": [
+          "CONTRACTOR_TEST_DATABASE_URL unset",
+          "CONTRACTOR_TEST_STORAGE_PODMAN_IMAGE unset"
+        ]
+      }
+    },
+    {
+      "command": "make ui-verify",
+      "exitCode": 0,
+      "log": "/tmp/contractor-cleanup-main-20261201/ui.log",
+      "logSHA256": "sha256:727128722ea2b6b26f9e94eb4fc3aafcd5c3aec3aa6c9b3ffe3f0dcecfb336e4",
+      "testFilesPassed": 236,
+      "testsPassed": 2689,
+      "expectedFailures": 1
+    },
+    {
+      "command": "cd runtime && uv run pytest -W error tests/test_grpc_tls.py",
+      "exitCode": 0,
+      "log": "/tmp/contractor-cleanup-main-20261201/tls.log",
+      "logSHA256": "sha256:1d18442d001681180c1fa3c2a568c7396bab8c8f1bd19d7eacea98390628355a",
+      "testsPassed": 10,
+      "skipped": 0
+    }
+  ],
+  "limits": [
+    "Local merge only; no remote push or deployment.",
+    "No live model calls or fresh complete release-verify execution.",
+    "Integration did not rerun full Go, PostgreSQL or Runtime suites; their earlier results remain in the byte-exact original review evidence.",
+    "Skipped database/Podman tests and the UI expected failure are not passing coverage."
+  ]
+}
