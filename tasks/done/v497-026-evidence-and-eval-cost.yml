@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 97b4dc8a53ddafb60548dca117b9341ff2f1e8cb
 depends_on: [V497-025]
 languages: [go, typescript]
 goal: Inspect saved evidence and compare the recorded spend of an experiment and its two variants.
@@ -39,3 +40,16 @@ tests:
     covers: [A1, A2]
   - command: go test ./internal/evalstore ./internal/httpapi/public
     covers: [A2]
+verification:
+  result: >-
+    Demo GET reads and exact-revision classification found 106 audit evidence
+    records, 44 finding proposals and two hypotheses with readable previews.
+    A read-only cost query inspected 39 experiments. For four experiments
+    covering Workflow and Audit parents with complete and partial pricing,
+    all arm and experiment totals matched the independently fetched prices
+    of 101 parent executions exactly. Chromium exercised 16 desktop and
+    mobile states with demo data and verified Source and exact amounts.
+    UI verification passed 2694 unit tests, 17 server tests and the expected-failure
+    probe. The public API, Eval store, domain, service and architecture tests,
+    UI gates, code generation and lint passed. Targeted real PostgreSQL tests
+    exercised both parent kinds, owner isolation, zero, pending and partial spend.
