@@ -1,0 +1,59 @@
+schema_version: "1.0"
+id: V518-003
+title: "Preserve cancellation when the final list page resolves"
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V385-001
+priority: P2
+status: in_progress
+depends_on: []
+languages: [typescript]
+goal: "A cancelled list read never supplies a successful complete or truncated result to the UI."
+context:
+  authority: "User request 2026-11-30: review and improve the project before its next release."
+  specification: "docs/spec/ui/ui.md#UI-R197"
+  finding: >-
+    ui/src/api/pages.ts:79 checks cancellation before load and on continuation
+    failure, but not after successful load. Aborting while the final page or
+    capped page resolves returns success. A rejected first page also hides the
+    caller's cancellation reason behind the transport error.
+  siblings: >-
+    loadCompletePages delegates to loadAllPages. Eval lists, cross-Project
+    readers and Audit collections share the same implementation. First-page,
+    continuation, final-page, truncated and invalid-cursor exits are covered.
+  decision: >-
+    The shared reader owns cancellation across its await boundary. Check the
+    caller signal before interpreting either fulfilled or rejected transport
+    results. Keep page caps, partial-error behavior and transport ownership.
+    Per-caller guards would duplicate this rule; no API/schema change is needed.
+scope:
+  in:
+    - "Preserve abort reasons at each result boundary of the shared page reader."
+    - "Deterministic deferred-promise regressions for both public reader functions."
+    - "Document cancelled-read behavior in the owning UI requirement."
+  out:
+    - "UI layout, API contracts, pagination caps and transport implementation."
+acceptance_criteria:
+  - id: A1
+    text: "An abort during any page load rejects with its original reason before returning complete, truncated, malformed or partial results."
+  - id: A2
+    text: "Both readers retain existing success and non-cancellation error behavior and bounds."
+  - id: A3
+    text: "New regressions fail on the original reader; full UI verification and make lint pass."
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+verification:
+  date: "2026-12-01"
+  regression: >-
+    Five new cases failed on the original reader. All 14 page-reader cases now
+    pass, including the original continuation cancellation and both public
+    reader functions. Deferred promises preserve deterministic scheduling.
+  checks:
+    - "make ui-verify: generation, lint/format, typecheck, all 234 test files and build passed; 2662 tests passed and 1 expected failure."
+    - "make lint: passed, including UI boundaries, task/spec checks and Runtime/Go layers."
+  delivery: "Behavior-only UI maintenance; no layout or API contract change."

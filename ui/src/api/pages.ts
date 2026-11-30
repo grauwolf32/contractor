@@ -78,14 +78,15 @@ export async function loadAllPages<T>(
     try {
       result = await load(cursor);
     } catch (error) {
-      if (read === 0) throw error;
       options.signal?.throwIfAborted();
+      if (read === 0) throw error;
       return {
         items,
         truncated: false,
         error: error instanceof Error ? error : new Error(String(error)),
       };
     }
+    options.signal?.throwIfAborted();
     items.push(...result.items);
     if (!result.page.hasMore) return { items, truncated: false, error: null };
     // A continuation cursor must exist and never repeat: the PageInfo

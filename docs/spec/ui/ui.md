@@ -264,6 +264,8 @@ cursors through one shared reader that stops after 20 pages (LIM-UI-15). When
 pages remain, the view says that the list is incomplete instead of presenting
 a partial list as whole, and a picker or check that needs the whole list
 refuses to proceed rather than choose from part of it.
+Cancellation during a page read rejects with the caller's abort reason before
+the reader interprets its result, including a final page or a transport failure.
 
 **UI-R23.** Vite's transform is not the type-checking gate: CI separately
 runs strict TypeScript checking.

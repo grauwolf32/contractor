@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { deferred } from "../test/deferred";
 import { loadAllPages, loadCompletePages } from "./pages";
 
 // LIM-UI-15 in docs/spec/platform/limits.md.
@@ -85,9 +86,66 @@ describe("loadAllPages", () => {
     ).rejects.toThrow();
     expect(load).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ["complete", { hasMore: false }],
+    ["truncated", { hasMore: true, nextCursor: "next" }],
+    ["invalid continuation", { hasMore: true }],
+  ])("rejects an abort while a %s page resolves", async (_, page) => {
+    const controller = new AbortController();
+    const reason = new Error("list is no longer needed");
+    const pending = deferred<{ items: number[]; page: typeof page }>();
+    const load = vi.fn(() => pending.promise);
+    const result = loadAllPages(load, {
+      signal: controller.signal,
+      maximumPages: 1,
+    });
+    const rejected = expect(result).rejects.toBe(reason);
+    controller.abort(reason);
+    pending.resolve({ items: [1], page });
+    await rejected;
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([0, 1])(
+    "preserves the abort reason after %i successful pages when transport rejects",
+    async (successfulPages) => {
+      const controller = new AbortController();
+      const reason = new Error("list is no longer needed");
+      const started = deferred<void>();
+      const pending = deferred<never>();
+      const load = vi.fn(async () => {
+        if (load.mock.calls.length <= successfulPages) {
+          return { items: [1], page: { hasMore: true, nextCursor: "next" } };
+        }
+        started.resolve();
+        return pending.promise;
+      });
+      const result = loadAllPages(load, { signal: controller.signal });
+      const rejected = expect(result).rejects.toBe(reason);
+      await started.promise;
+      controller.abort(reason);
+      pending.reject(new Error("transport closed"));
+      await rejected;
+      expect(load).toHaveBeenCalledTimes(successfulPages + 1);
+    },
+  );
 });
 
 describe("loadCompletePages", () => {
+  it("rejects a cancelled final page instead of returning a complete list", async () => {
+    const controller = new AbortController();
+    const reason = new Error("picker closed");
+    const load = vi.fn(async () => {
+      controller.abort(reason);
+      return { items: [1], page: { hasMore: false } };
+    });
+    await expect(
+      loadCompletePages("Choices", load, { signal: controller.signal }),
+    ).rejects.toBe(reason);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
   it("returns a complete list and refuses a truncated or broken one", async () => {
     await expect(
       loadCompletePages("Workflow inventory", pagedList(2)),
