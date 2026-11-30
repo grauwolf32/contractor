@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-30T17:52:22.851872+00:00",
+  "task": "V522-002",
+  "authority": "User2026-11-30: Делай, как считаешь нужным",
+  "choice": "Run40on unchanged settings; retain execution failures; no successful-pilot filtering",
+  "removedAdmissionConditions": [
+    "succeeded execution",
+    "required publication"
+  ],
+  "retainedAdmissionConditions": [
+    "both original outcomes terminal/released",
+    "matching code/config/model pins",
+    "Planner/Worker debug delivered",
+    "native accounting settled",
+    "existing demo route/capacity gates"
+  ],
+  "modelsBudgetsInstructionsScorerLogicChanged": false,
+  "replacementRuns": 0,
+  "formalSubmitted": 0,
+  "originPush": false,
+  "preparationLockSHA256": "sha256:1adc0d25caea760f334d88199237f7f1559b54e488938fd2c674f7e767345c98",
+  "offline": {
+    "command": [
+      "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/eval/planner_worker_comparison",
+      "-p",
+      "test_*.py"
+    ],
+    "exitCode": 0,
+    "logSHA256": "sha256:03c6e0b828b5caf36ff3f759993d84bd0152f2286de2dccea1ebe3793c472697"
+  },
+  "lint": {
+    "command": [
+      "make",
+      "lint"
+    ],
+    "exitCode": 0,
+    "logSHA256": "sha256:659b65ae584c19b23aff68a445a3b1b79b1082f9610eadac8656b32c743e564b"
+  },
+  "bothOriginalPilotsReleased": true,
+  "developmentSummarySHA256": "sha256:248583ebb5139dbe47c8f503e03b464095dd0f6e18a9f29e0247bb8f97847334"
+}
