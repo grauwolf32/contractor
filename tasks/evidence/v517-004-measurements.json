@@ -32,7 +32,7 @@
       "finish_ms": 4
     }
   ],
-  "encoding_comparison": "tasks/evidence/v514-004-turn-shapes.json",
+  "encoding_comparison": "tasks/evidence/v517-004-turn-shapes.json",
   "limitations": [
     "Native log samples retain one complete final turn, not a full aggregate trace.",
     "Combined-turn payload is an encoding-only non-dispatched proposal, not a production implementation or measured Stage speedup.",

@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: V514-004
+id: V517-004
 title: Evaluate and simplify Planner turn RPCs without moving Server authority
 milestone: runtime-planner-p3-2026-11
 epic: planner-worker
@@ -19,9 +19,14 @@ demonstration: >-
   cancel an admitted operation. Demonstrate unchanged authority and exactly-once
   replay before retaining a consolidated operation (A1-A4).
 context:
+  renumbering: >-
+    Integration on 2026-11-30 preserves main's independently completed
+    V514-001 through V514-003 (grep/sitemap). This task is the review task
+    originally assigned in this chat as V514-004; it is now V517-004.
+    Historical implementation commit messages retain their original IDs.
   authority: >-
     User on 2026-11-30 requested tasks for review points 2-6, including point 5,
-    Planner RPC coordination. User subsequently assigned implementation of V514-001 through V514-005 in order on 2026-11-30.
+    Planner RPC coordination. User subsequently assigned implementation of V517-001 through V517-005 in order on 2026-11-30.
     A combined turn operation is an agent proposal, conditional on measured benefit.
   review: Server/Runtime review in this chat, 2026-11-30, point 5; baseline fad9fab98.
   specification:
@@ -61,7 +66,7 @@ context:
     material benefit justifying that additional coordination was established.
     The Planner owner should reopen this choice only with repeated complete
     transport traces showing coordination dominates a concrete workload. Keep
-    the current operation/event/replay boundary and optimize adaptation in V514-005.
+    the current operation/event/replay boundary and optimize adaptation in V517-005.
 scope:
   in:
     - Instrument and compare one turn on the current native transport with deterministic provider replies.
@@ -70,7 +75,7 @@ scope:
   out:
     - Moving canonical planning/budgets to Runtime, model-selected dispatch authority or local Planner persistence.
     - Batching multiple model turns, new receipts/queues, Stage resume, A2A replacement or live model changes.
-    - Dependence on V514-005 codec optimization or V514-002 parallel preparation; measure this change independently.
+    - Dependence on V517-005 codec optimization or V517-002 parallel preparation; measure this change independently.
 requirements:
   - id: R1
     text: >-
@@ -148,7 +153,7 @@ tests:
 implementation_commit: 218c9e9863e4c4a12d86329f3442c5c2b80db1d5
 verification:
   date: '2026-11-30'
-  evidence: tasks/evidence/v514-004-measurements.json
+  evidence: tasks/evidence/v517-004-measurements.json
   result: >-
     Completed the conditional evaluation by retaining the current protocol.
     Two native retained final-turn samples measure after_model at 4 and 3 ms,

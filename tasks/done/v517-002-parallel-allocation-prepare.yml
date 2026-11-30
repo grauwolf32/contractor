@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: V514-002
+id: V517-002
 title: Prepare reserved Stage allocations with bounded concurrency
 milestone: runtime-allocation-slots-2026-11
 epic: execution-core
@@ -17,9 +17,14 @@ demonstration: >-
   Planner start before all are ready. Fail one preparation while another finishes
   late and verify fenced, joined cleanup and eventual slot reuse (A1-A3).
 context:
+  renumbering: >-
+    Integration on 2026-11-30 preserves main's independently completed
+    V514-001 through V514-003 (grep/sitemap). This task is the review task
+    originally assigned in this chat as V514-002; it is now V517-002.
+    Historical implementation commit messages retain their original IDs.
   authority: >-
     User on 2026-11-30 requested tasks for review points 2-6, including point 3,
-    parallel allocation preparation. User subsequently assigned implementation of V514-001 through V514-005 in order on 2026-11-30.
+    parallel allocation preparation. User subsequently assigned implementation of V517-001 through V517-005 in order on 2026-11-30.
     Concurrency sizing and the algorithm below are agent proposals.
   review: Server/Runtime review in this chat, 2026-11-30, point 3; baseline fad9fab98.
   specification:
@@ -137,7 +142,7 @@ tests:
 implementation_commit: 0c1b3da290ee223149e039cf947482602ccdcba7
 verification:
   date: '2026-11-30'
-  evidence: tasks/evidence/v514-002-measurements.json
+  evidence: tasks/evidence/v517-002-measurements.json
   result: >-
     Complete controlplane/scheduler integration-tagged race suites, native
     cross-language lifecycle, real multi-slot Server/Runtime process test,

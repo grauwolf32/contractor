@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 13 in progress, 45 pending, 1 partial, 13 deferred. 1859 finished: 1839 completed, 20 archived.
+73 open tasks: 14 in progress, 45 pending, 1 partial, 13 deferred. 1859 finished: 1839 completed, 20 archived.
 
 ## In progress
 
@@ -24,6 +24,7 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 | [V513-001](v513-001-workflow-publication-api.yml) | workflows | feature | P1 | Publish one immutable Workflow through the running Server |
+| [V517-006](v517-006-server-runtime-main-integration.yml) | execution-core | chore | P2 | Merge measured Server Runtime optimizations into current main |
 
 ## Pending
 
@@ -170,7 +171,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 54 | 81 | 54 | 119 |
+| Run execution core (`execution-core`) | 4 | 54 | 81 | 55 | 119 |
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 67 | 57 | 111 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
