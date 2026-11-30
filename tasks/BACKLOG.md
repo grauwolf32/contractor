@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1884 finished: 1863 completed, 21 archived.
+68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1885 finished: 1864 completed, 21 archived.
 
 ## In progress
 
@@ -21,7 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V520-002](v520-002-cursor-lifetime-guidance.yml) | projects-artifacts | defect | P1 | Clarify artifact cursor windows and invocation lifetime |
 | [V520-003](v520-003-json-publication-completeness.yml) | projects-artifacts | defect | P1 | Reject invalid authored JSON before publication and tighten public coverage guidance |
 
 ## Pending
@@ -178,7 +177,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 37 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 2 | 44 | 45 | 25 | 84 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 45 | 25 | 84 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 4 | 28 | 62 | 45 | 73 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |

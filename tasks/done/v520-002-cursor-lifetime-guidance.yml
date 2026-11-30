@@ -6,7 +6,7 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V516-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: Models distinguish a fresh explicit artifact read from continuation of its selected cursor window.
@@ -41,3 +41,10 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A3]
+implementation_commit: d872d790f2e5781e54a80c10b8246a143de1ff88
+resolution:
+  report: docs/research/finish-cursor-completeness-20261130.md
+  evidence: tasks/evidence/v520-minimal-corrections-20261130.json
+  validation: All listed commands passed; detailed counts, explicit skips and log digests are in evidence.
+  live_quality: No new live validation or quality gain claimed.
+  origin_push: false
