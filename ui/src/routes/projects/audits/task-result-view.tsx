@@ -19,6 +19,10 @@ import {
   StatusChip,
   TechnicalDetails,
 } from "../../../ui";
+import {
+  ResultConditions,
+  ResultVerdict,
+} from "../../../widgets/check-result/assessment";
 import { LoadedArtifactPreview } from "../../../widgets/artifact-preview/view";
 import type { ResearchTask } from "../../../modules/checks/research";
 import { checkPath } from "../../../modules/checks/links";
@@ -79,50 +83,13 @@ function ReadResult({
           <section className="research-result" aria-label="Scoped check result">
             <header>
               <h3>Recorded result</h3>
-              {item.verdict ? (
-                <StatusChip
-                  tone={item.verdict === "refuted" ? "success" : "warning"}
-                >
-                  {item.verdict === "supported"
-                    ? "Supported"
-                    : item.verdict === "refuted"
-                      ? "Refuted"
-                      : "Inconclusive"}
-                </StatusChip>
-              ) : (
-                <StatusChip tone="neutral">Observations</StatusChip>
-              )}
+              <ResultVerdict item={item} />
             </header>
             <p className="ui-caption">Model assessment, saved by the server.</p>
             <p>{item.rationale}</p>
-            <Facts
-              layout="list"
-              items={[
-                {
-                  term: "Conditions reported by the model",
-                  value: item.tested_conditions.length ? (
-                    <ul>
-                      {item.tested_conditions.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    "No conditions recorded"
-                  ),
-                },
-                {
-                  term: "Limitations",
-                  value: item.limitations.length ? (
-                    <ul>
-                      {item.limitations.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    "No limitations recorded"
-                  ),
-                },
-              ]}
+            <ResultConditions
+              conditions={item.tested_conditions}
+              limitations={item.limitations}
             />
             <p className="ui-caption">
               {item.evidence.length} retained source references selected for

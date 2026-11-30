@@ -14,7 +14,10 @@ import {
 import { PublicAPIError } from "../../../api/error";
 import { usePublicAPI } from "../../../api/context";
 import { RecordedTime } from "../../../app/recorded-time";
-import { Button } from "../../../ui";
+import { Button, IconButton } from "../../../ui";
+import { Icon } from "../../../app/icon";
+import { plural } from "../../../app/format";
+import { DecisionMarkdown } from "../../decisions/markdown";
 import { FindingCheckHistoryRecord } from "../../issues/finding-check-history";
 import type { FindingCheckSelection } from "../../issues/finding-check-command";
 import { checkHistoryKey } from "../../issues/finding-check-data";
@@ -61,14 +64,16 @@ function SourceHistory({
     records.error instanceof PublicAPIError && records.error.status === 409;
   return (
     <section>
-      <h4>Source history and check results</h4>
-      <Button
-        size="xs"
-        disabled={records.isFetching}
-        onClick={() => void refresh()}
-      >
-        Refresh history
-      </Button>
+      <header className="issues-source-heading">
+        <h4>Source history and check results</h4>
+        <IconButton
+          label="Refresh history"
+          icon={<Icon name="refresh" size={14} />}
+          size="xs"
+          disabled={records.isFetching}
+          onClick={() => void refresh()}
+        />
+      </header>
       {records.error === null ? null : (
         <p role="alert">
           History could not be loaded: {records.error.message}{" "}
@@ -78,7 +83,12 @@ function SourceHistory({
         </p>
       )}
       {records.isPending ? <p role="status">Loading history…</p> : null}
-      <ul>
+      {records.isSuccess &&
+        !records.hasNextPage &&
+        records.data.pages.every((page) => page.items.length === 0) && (
+          <p className="ui-caption">No history recorded for this source.</p>
+        )}
+      <ul className="issues-history-records">
         {!stale &&
           records.data?.pages
             .flatMap((page) => page.items)
@@ -148,9 +158,9 @@ function SourceDetail({
   if (source.data === undefined) return <p role="status">Loading source…</p>;
   const value = source.data;
   return (
-    <div>
+    <div className="issues-source-claim">
       <h4>{value.document.title}</h4>
-      <p>{value.document.description}</p>
+      <DecisionMarkdown source={value.document.description} />
       <p className="ui-caption">
         Run {value.origin.runId}
         {value.origin.runDeleted ? " · Run deleted" : ""} ·{" "}
@@ -288,15 +298,17 @@ export function FindingSources({
   const stale =
     sources.error instanceof PublicAPIError && sources.error.status === 409;
   return (
-    <section aria-label="Independent sources">
-      <h3>Independent sources</h3>
-      <Button
-        size="xs"
-        disabled={sources.isFetching}
-        onClick={() => void refresh()}
-      >
-        Refresh sources
-      </Button>
+    <section className="issues-source-history" aria-label="Independent sources">
+      <header className="issues-source-heading">
+        <h3>Independent sources</h3>
+        <IconButton
+          label="Refresh sources"
+          icon={<Icon name="refresh" size={14} />}
+          size="xs"
+          disabled={sources.isFetching}
+          onClick={() => void refresh()}
+        />
+      </header>
       <p className="ui-caption">
         Sources and check results keep their own evidence. They do not change
         the current analyst assessment.
@@ -309,7 +321,7 @@ export function FindingSources({
           </Button>
         </p>
       )}
-      <ul>
+      <ul className="issues-source-choices">
         {!stale &&
           sources.data?.pages
             .flatMap((page) => page.items)
@@ -320,10 +332,12 @@ export function FindingSources({
                   onClick={() => setSelected(source.receiptId)}
                   aria-pressed={source.receiptId === selected}
                 >
-                  {source.origin.workflow.name} ·{" "}
-                  <RecordedTime value={source.createdAt} />
-                </Button>{" "}
-                · {source.evidenceCount} evidence files
+                  <strong>{source.origin.workflow.name}</strong>
+                  <span className="ui-caption">
+                    <RecordedTime value={source.createdAt} /> ·{" "}
+                    {plural(source.evidenceCount, "evidence file")}
+                  </span>
+                </Button>
               </li>
             ))}
       </ul>

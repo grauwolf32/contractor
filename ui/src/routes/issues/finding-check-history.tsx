@@ -13,10 +13,15 @@ import { artifactDetailPath } from "../../app/artifact-path";
 import { ErrorNotice } from "../../app/error-notice";
 import { QueryView } from "../../app/query-view";
 import { RecordedTime } from "../../app/recorded-time";
-import { readableValue } from "../../app/vocabulary";
+import { readableValue, runStateLabel } from "../../app/vocabulary";
 import type { CheckResultItem } from "../../modules/checks/results";
-import { Button, Facts, TechnicalDetails } from "../../ui";
+import {
+  ResultConditions,
+  ResultVerdict,
+} from "../../widgets/check-result/assessment";
+import { Button, TechnicalDetails } from "../../ui";
 import { runStatusQuery } from "../runs/status";
+import { DirectVerificationRecord } from "./direct-verification-record";
 import { EvidenceFile } from "./evidence-file";
 import type { FindingCheckSelection } from "./finding-check-command";
 import {
@@ -153,6 +158,13 @@ function ReadRecord({
             </>
           );
         }
+        if (value.kind === "direct-verification")
+          return (
+            <DirectVerificationRecord
+              value={value}
+              projectId={context.projectId}
+            />
+          );
         if (value.kind === "source-discovery")
           return (
             <>
@@ -211,7 +223,12 @@ function CheckRun({
         <Link to={`/runs/${encodeURIComponent(runId)}`}>
           Open check execution
         </Link>{" "}
-        · {run.data?.state ?? "Execution state unavailable"}
+        ·{" "}
+        {run.data
+          ? runStateLabel(run.data.state).label
+          : run.isPending
+            ? "Loading execution state…"
+            : "Execution state unavailable"}
       </p>
       {run.error && (
         <ErrorNotice
@@ -221,46 +238,6 @@ function CheckRun({
         />
       )}
     </div>
-  );
-}
-
-function Conditions({
-  conditions,
-  limitations,
-}: {
-  conditions: string[];
-  limitations: string[];
-}) {
-  return (
-    <Facts
-      layout="list"
-      items={[
-        {
-          term: "Conditions reported by the model",
-          value: conditions.length ? (
-            <ul>
-              {conditions.map((v, i) => (
-                <li key={i}>{v}</li>
-              ))}
-            </ul>
-          ) : (
-            "No conditions recorded"
-          ),
-        },
-        {
-          term: "Limitations reported by the model",
-          value: limitations.length ? (
-            <ul>
-              {limitations.map((v, i) => (
-                <li key={i}>{v}</li>
-              ))}
-            </ul>
-          ) : (
-            "No limitations recorded"
-          ),
-        },
-      ]}
-    />
   );
 }
 
@@ -277,22 +254,22 @@ function Conclusion({
           ? "Source analysis · the archive does not establish live deployment identity"
           : "HTTP observation"}
       </p>
-      <strong>
-        {item.verdict === "supported"
-          ? item.origin.finding?.source
-            ? "Claim supported in inspected sources"
-            : "Reproduced under tested conditions"
-          : item.verdict === "refuted"
-            ? item.origin.finding?.source
-              ? "Refuted under inspected source conditions"
-              : "Not reproduced under tested conditions"
-            : "Inconclusive"}
-      </strong>
+      <ResultVerdict item={item} />
       <p className="ui-caption">
         Model conclusion accepted by the Server; analyst assessment is separate.
       </p>
+      {item.origin.finding?.source && (
+        <p className="ui-caption">
+          Inspected archive ·{" "}
+          <code>
+            {item.origin.finding.source.namespace}/
+            {item.origin.finding.source.name}@
+            {item.origin.finding.source.revision}
+          </code>
+        </p>
+      )}
       <p>{item.rationale}</p>
-      <Conditions
+      <ResultConditions
         conditions={item.tested_conditions}
         limitations={item.limitations}
       />
@@ -506,14 +483,24 @@ function ReadAcceptedComparison({
         data.item.origin.finding?.assertion !==
         selected.origin.finding?.assertion ? (
           <p role="alert">These results do not share the selected assertion.</p>
+        ) : Boolean(data.item.origin.finding?.source) !==
+          Boolean(selected.origin.finding?.source) ? (
+          <p role="alert">These results use different verification methods.</p>
         ) : (
           <>
-            <p className="ui-caption">
-              Two exact results. Compare the reported conditions and
-              limitations; matching URLs do not establish the same deployment or
-              role. Historical targets and profiles are retained in each launch
-              record.
-            </p>
+            {selected.origin.finding?.source ? (
+              <p className="ui-caption">
+                Compare the two selected archive revisions and their reported
+                conditions. Deployment correspondence is unverified.
+              </p>
+            ) : (
+              <p className="ui-caption">
+                Two exact results. Compare the reported conditions and
+                limitations; matching URLs do not establish the same deployment
+                or role. Historical targets and profiles are retained in each
+                launch record.
+              </p>
+            )}
             <div className="issues-check-comparison">
               <Conclusion {...context} title="Baseline" item={data.item} />
               <Conclusion {...context} title="Retest" item={selected} />
@@ -618,7 +605,7 @@ function ReadEvidence({
           <>
             <h5>Accepted evidence</h5>
             <p>{evidence.interpretation}</p>
-            <Conditions
+            <ResultConditions
               conditions={evidence.conditions}
               limitations={evidence.limitations}
             />

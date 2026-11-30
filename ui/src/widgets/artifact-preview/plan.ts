@@ -1,3 +1,4 @@
+import type { CheckResultItem } from "../../modules/checks/results";
 import {
   HTTP_EXCHANGE_MEDIA_TYPE,
   SITEMAP_MEDIA_TYPE,
@@ -16,6 +17,8 @@ export type ArtifactPreviewPlan =
   | { kind: "source"; memorySnapshot?: true }
   | { kind: "code-evidence"; document: CodeEvidenceDocument }
   | { kind: "invalid-code-evidence" }
+  | { kind: "check-result"; items: CheckResultItem[] }
+  | { kind: "invalid-check-result" }
   | { kind: "diff" }
   | { kind: "markdown" }
   | { kind: "likec4" }
@@ -53,6 +56,23 @@ export async function createArtifactPreviewPlan(
   if (mediaType === "application/json") {
     try {
       const value: unknown = JSON.parse(source);
+      if (
+        value &&
+        typeof value === "object" &&
+        "schema" in value &&
+        typeof value.schema === "string" &&
+        value.schema.startsWith("contractor.audit.result.")
+      ) {
+        if (value.schema !== "contractor.audit.result.v1")
+          return { kind: "invalid-check-result" };
+        const { readCheckResult } =
+          await import("../../modules/checks/results");
+        try {
+          return { kind: "check-result", items: readCheckResult(source) };
+        } catch {
+          return { kind: "invalid-check-result" };
+        }
+      }
       if (
         value !== null &&
         typeof value === "object" &&

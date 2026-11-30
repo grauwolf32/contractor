@@ -353,6 +353,12 @@ describe("Issues", () => {
     const history = within(tabs).getByRole("tab", { name: "History" });
     expect(history).toHaveFocus();
     expect(history).toHaveAttribute("aria-selected", "true");
+    await user.click(within(tabs).getByRole("tab", { name: "Summary" }));
+    await user.click(
+      within(review).getByRole("button", { name: "View check history" }),
+    );
+    expect(history).toHaveAttribute("aria-selected", "true");
+    expect(history).toHaveFocus();
     const historyPanel = within(review).getByRole("tabpanel", {
       name: "History",
     });
