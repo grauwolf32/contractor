@@ -5,7 +5,7 @@ milestone: runtime-host-provisioning-2026-10
 epic: execution-core
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -13,33 +13,34 @@ languages:
 - markdown
 goal: Supervise existing demo return routes and gate new eval admissions on readiness.
 context:
-  dependency_review: These fixes have independent deployment and external-consumer owners; prior config/pin tasks are not code prerequisites. Verify the combined unpublished closure before any live dispatch.
+  dependency_review: These fixes have independent deployment and external-consumer owners; prior config/pin tasks
+    are not code prerequisites. Verify the combined unpublished closure before any live dispatch.
   authority: 'User2026-11-30 requests task shaping and minimal implementation of R17 proposals. User clarifies read_artifact:
-    omit namespace only for genuinely single-readable-namespace tools; retain explicit namespace and improve prompts for multiple
-    namespaces. Preserve configured models, historical eval identities and no origin push.'
+    omit namespace only for genuinely single-readable-namespace tools; retain explicit namespace and improve prompts
+    for multiple namespaces. Preserve configured models, historical eval identities and no origin push.'
   review: docs/research/planner-worker-comparison-20261130/README.md
   boundary: Add bounded route readiness to existing external eval admission path; missing route stops new paid submissions
     while in-flight collection/cleanup stays owned.
 scope:
   in:
-  - Reuse host service manager for existing exact SSH route commands, bounded restart delay and retained stderr; private concrete
-    values stay .local.
-  - Add bounded route readiness to existing external eval admission path; missing route stops new paid submissions while in-flight
-    collection/cleanup stays owned.
-  - Apply only to existing idle demo routes, record operational state and rollback; no new Server/Runtime/database/copy, no
-    heartbeat/Scheduler state machine.
+  - Reuse host service manager for existing exact SSH route commands, bounded restart delay and retained stderr;
+    private concrete values stay .local.
+  - Add bounded route readiness to existing external eval admission path; missing route stops new paid submissions
+    while in-flight collection/cleanup stays owned.
+  - Apply only to existing idle demo routes, record operational state and rollback; no new Server/Runtime/database/copy,
+    no heartbeat/Scheduler state machine.
   out:
   - Generic JSON/append infrastructure, new model or retry backend, rewriting selected histories, origin push.
 acceptance_criteria:
 - id: A1
-  text: A dead owned SSH route is restarted by host service manager; readiness detects dependency failure rather than relying
-    on Runtime heartbeat alone.
+  text: A dead owned SSH route is restarted by host service manager; readiness detects dependency failure rather
+    than relying on Runtime heartbeat alone.
 - id: A2
-  text: Deterministic unavailable-route admission test proves zero new submissions and existing members drain; every network/process
-    wait bounded.
+  text: Deterministic unavailable-route admission test proves zero new submissions and existing members drain; every
+    network/process wait bounded.
 - id: A3
-  text: Existing demo has original endpoint/model/source settings and joined routes; reusable deployment tests, full eval
-    package and lint pass.
+  text: Existing demo has original endpoint/model/source settings and joined routes; reusable deployment tests,
+    full eval package and lint pass.
 tests:
 - command: python3 -m unittest discover -s deploy/hybrid/tests
   covers:
@@ -56,8 +57,8 @@ tests:
   - A1
   - A2
   - A3
-demonstration: A dead owned SSH route is restarted by host service manager; readiness detects dependency failure rather than
-  relying on Runtime heartbeat alone.
+demonstration: A dead owned SSH route is restarted by host service manager; readiness detects dependency failure
+  rather than relying on Runtime heartbeat alone.
 failure_outcomes:
 - operation: Existing configuration/tool/process owners
   permanent: Reject invalid input and do not admit paid work.
@@ -75,3 +76,12 @@ lifecycle:
   delete: No deletion of published study history; uninstall only task-owned service.
   cascade: No new database entities.
   retention: Retain config/version, mutation and operational evidence.
+implementation_commit: d4f11e50b8235ed91003908251e290e2e91912fa
+resolution:
+  evidence: tasks/evidence/v516-minimal-fixes-20261130.json
+  report: docs/research/planner-worker-minimal-fixes-20261130.md
+  validation: All listed commands passed; Runtime6939passed/136explicit skips,37offline eval tests,54deployment
+    tests. No PostgreSQL/live-model coverage claimed.
+  deployment: Only existing demo SSH route supervision applied; backend code and unpublished @4 candidates await
+    a later deployment/development proof.
+  origin_push: false
