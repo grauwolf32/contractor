@@ -624,7 +624,16 @@ same line numbers as the decoded text. The selected reader accepts `start_line`
 `readCursor` and `nextCursor`. Continue with `nextCursor` (optionally repeating matching selectors); Runtime
 preserves the selected version and position. No encoded payload appears in its text response.
 `text-artifacts@1` exposes `write_text_artifact` and the fixed report operation
-in ART-R149 for text authoring.
+in ART-R149 for text authoring. Every text write replaces the whole artifact.
+Before publication, `write_text_artifact` parses `application/json` and `+json`
+media types using the existing strict JSON decoder (duplicate keys and
+nonstandard constants are rejected). Parsing is off the event loop, within the
+existing 1 MiB encoded text bound, and joined on cancellation. Invalid JSON
+returns a safe tool-input error before write admission, preserving the last
+accepted version; corrected complete bytes use the ordinary CAS/receipt path.
+The existing finding-analysis domain validator keeps its stronger rules.
+This authoring check does not validate domain schemas or semantic completeness;
+raw artifact storage and observation producers still accept arbitrary evidence.
 Reopen this if a reader needs
 character rather than byte positions inside a line.
 

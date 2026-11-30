@@ -4,7 +4,7 @@ title: Reject invalid authored JSON before publication and tighten public covera
 milestone: runtime-maintenance-2026-10
 epic: projects-artifacts
 kind: defect
-introduced_by: V505-002
+introduced_by: V2-001
 priority: P1
 status: in_progress
 depends_on: []
@@ -20,6 +20,9 @@ context:
     runtime/src/contractor_runtime/toolsets/text_artifacts/tools.py:139 publishes any UTF-8 as application/json. R20 development published a tail fragment. Formal outputs also omit one required operation or add flows outside the public requested set; syntactic validity alone is not semantic completeness.
   siblings: >-
     write_report remains Markdown; finding-analysis retains its existing domain validator. Raw Artifact storage and byte-oriented observation tools must retain arbitrary evidence. New unpublished study instructions replace contradictory persisted-cursor guidance; historical identities are unchanged.
+  lineage: >-
+    git blame reaches the squashed v2.1 baseline 14dddad611a579c7a8611ecdb5727ec3647b58ad;
+    V2-001 owns original UTF-8 text authoring. V505-002 only added the Markdown sibling.
   boundary: >-
     The text authoring adapter owns strict JSON syntax before its existing write receipt. Parse at most the existing 1 MiB off the event loop, join on cancellation and return safe ToolInputError before any write. Generic ArtifactStore and Stage metadata validation do not infer domain completeness. Public schema/inventory self-checks remain model guidance, not a deterministic quality guarantee.
 scope:

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "planner-worker-eval-protocol/v2",
-  "id": "planner-worker-comparison-20261130-v7",
+  "id": "planner-worker-comparison-20261130-v8",
   "arms": [
     "streamline-summary",
     "passthrough-compaction"
@@ -24,36 +24,39 @@
   "maxCompactions": 8,
   "maxWorkerDispatches": 8,
   "controlSource": "ordinary Runtime; no controlled callback",
-  "state": "unpublished_output24k_development_gate_pending",
+  "state": "unpublished_feedback_coverage_candidate",
   "startAfter": "V500-021 finished/current/scored/released; readiness gate and separate development proof required",
   "costOwner": "native member.usage and ordinary Run llm-cost; phases are views, not addends",
   "quality": "actual required artifact and source-supported content; activation separate",
   "privateTruthUploaded": false,
   "defaultsChanged": false,
   "contextThresholdTokens": 175000,
-  "studyConfigVersion": "5",
+  "studyConfigVersion": "6",
   "workerMaxTotalTokens": 5000000,
   "developmentSeed": 507007,
   "maxInputBytes": 2097152,
   "maxOutputBytes": 131072,
   "maxTraceBytes": 134217728,
   "workerPolicyVersion": "2",
-  "scorerId": "planner-worker-domain@7",
+  "scorerId": "planner-worker-domain@8",
   "debugRuntimeLabel": "planner-worker-stress-debug",
   "completionPolicy": {
     "terminalPassthroughMetadataCorrectionCycles": 1,
     "modeledFinishSpecificDiagnostics": true,
     "originalDeadlinesAndBudgets": true,
-    "domainQualityRepair": false
+    "domainQualityRepair": false,
+    "authoredJSONSyntaxFeedback": true,
+    "modeledFinishArgumentFeedback": true,
+    "publicCoverageSelfCheck": true
   },
-  "developmentGate": "New @5 policies need ordinary completion/publication, actual debug, cost/release; retain unfavorable content and summary/checkpoint outcomes",
+  "developmentGate": "New @6 instructions and V520 feedback require a separate development proof with debug and exact code/config pins before any formal dispatch",
   "developmentOriginalMaxRuns": 4,
   "developmentFollowupMaxRuns": 2,
   "concurrencyAuthority": "Direct user2026-11-30:raise this not-yet-started matrix to12",
   "maximumAllocationDemand": 24,
   "capacityPolicy": "Existing16slots;native Scheduler queues excess allocation demand;no new Runtime/stand",
   "responseRecovery": "document@1",
-  "history": "history/protocol-v6.json",
+  "history": "history/protocol-v7.json",
   "outputTokenFloor": 24576,
   "plannerPolicyVersion": "2",
   "summarizerPolicy": "planner-worker-eval-summarizer@1",
@@ -64,5 +67,6 @@
     "summarizer": 24576,
     "compactor": 56000
   },
-  "compactorPolicy": "planner-worker-eval-compactor@1"
+  "compactorPolicy": "planner-worker-eval-compactor@1",
+  "changeAuthority": "User 2026-11-30: minimal finish/cursor/completeness corrections; no new live dispatch in this delivery"
 }

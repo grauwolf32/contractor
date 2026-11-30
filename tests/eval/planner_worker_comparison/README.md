@@ -1,3 +1,12 @@
+Current authoring candidate: protocol v8, Workflow/Template @6. These unpublished
+instructions remove persisted cursor guidance and add explicit public inventory
+reconciliation and whole-document replacement. V520 adds early JSON syntax and
+finish-argument feedback; semantic quality still requires independent scoring.
+No new live series is started by this preparation. Executed v7 protocol/lock and
+all prior config bytes remain under history and the catalog. Models, role output
+budgets, 175k thresholds and the 40-member design are unchanged. A later execution
+must first pin its actual deployed code and prove debug delivery and completion.
+
 # Streamline + terminal summary versus Passthrough + Worker compaction
 
 Preparation task: V507-001. Historical live execution: V507-002 completed (40/40). Minimal follow-ups: V516-001–004.

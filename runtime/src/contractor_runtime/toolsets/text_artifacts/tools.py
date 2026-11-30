@@ -15,6 +15,7 @@ from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_metrics import ToolMetrics
 from contractor_runtime.redaction import runtime_secrets
+from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.toolsets.common.artifact_visibility import (
     require_model_visible_binding,
 )
@@ -86,6 +87,11 @@ class WriteTextArtifactTool(ArtifactTool):
     name = "write_text_artifact"
     description = """Create or update a UTF-8 artifact in the Worker's fixed namespace.
 
+    Every write replaces the WHOLE document; it never appends. Include all prior
+    content that must remain. For a final report, reconcile the required items
+    against the task's public schema and inventory before saving; valid JSON
+    alone does not prove complete coverage. JSON syntax errors return feedback
+    before publication so you can correct the complete document.
     Runtime checks the last read or saved version. Read an existing destination
     before replacing it; a concurrent change requires another read.
 
@@ -138,6 +144,19 @@ class WriteTextArtifactTool(ArtifactTool):
                     )
                 except ValueError:
                     raise ToolInputError("finding analysis is invalid") from None
+            elif isinstance(media_type, str) and (
+                media_type == "application/json" or media_type.endswith("+json")
+            ):
+                try:
+                    await threads.to_thread_until_done(
+                        lambda: strict_json_loads(text), name="text-artifact-json"
+                    )
+                except (ValueError, RecursionError):
+                    raise ToolInputError(
+                        "Invalid JSON document. Send one complete JSON value with unique keys "
+                        "and no NaN/Infinity; every write replaces the whole artifact, "
+                        "so include the full corrected document, not a trailing fragment."
+                    ) from None
             target = ArtifactRef(namespace=self._namespace, name=name)
             self._client.versions.admit_write(target)
             result = await write_artifact_exact(

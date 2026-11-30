@@ -39,11 +39,11 @@ func comparisonCatalog(t *testing.T) *config.Snapshot {
 func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	_, source, _, _ := runtime.Caller(0)
 	snapshot := comparisonCatalog(t)
-	a, err := snapshot.Workflow("planner-worker-eval-streamline-summary@5")
+	a, err := snapshot.Workflow("planner-worker-eval-streamline-summary@6")
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := snapshot.Workflow("planner-worker-eval-passthrough-compaction@5")
+	b, err := snapshot.Workflow("planner-worker-eval-passthrough-compaction@6")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +108,7 @@ func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	if policy.ContextWindowTokens != 1000000 || policy.MaxOutputTokens != 32768 || policy.MaxTotalTokens != 5000000 || policy.MaxModelCalls != 64 || policy.MaxToolCalls != 128 {
 		t.Fatal("Only the bounded test-owned cumulative budget may change")
 	}
-	for _, history := range []string{"history/preparation.lock-v1.json", "history/preparation.lock-v2.json", "history/preparation.lock-v3.json", "history/preparation.lock-v4.json", "history/preparation.lock-v5.json", "history/preparation.lock-v6.json"} {
+	for _, history := range []string{"history/preparation.lock-v1.json", "history/preparation.lock-v2.json", "history/preparation.lock-v3.json", "history/preparation.lock-v4.json", "history/preparation.lock-v5.json", "history/preparation.lock-v6.json", "history/preparation.lock-v7.json"} {
 		oldLock, err := os.ReadFile(filepath.Join(filepath.Dir(source), history))
 		if err != nil {
 			t.Fatal(err)
