@@ -6,7 +6,7 @@ epic: api-contracts
 kind: chore
 introduced_by: V490-002
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, python, json]
 goal: >-
@@ -144,3 +144,22 @@ tests:
     covers: [A1]
   - command: make lint
     covers: [A2, A3, A4]
+
+implementation_commit: 88201317de5216a76437c01f5609bdc74fff5f7b
+verification:
+  date: '2026-11-30'
+  evidence: tasks/evidence/v514-005-measurements.json
+  result: >-
+    Full Runtime (7094 passed, 140 declared skips), 508 focused protocol tests,
+    169 shared-fixture projection parity cases, complete targeted Go race suites,
+    shared wire (447 fixtures), native lifecycle, real routing and make lint pass.
+    Five alternating timing series reduce median release 5.67 to 4.33 microseconds,
+    Prepare 84.65 to 78.44 microseconds and 500-KB Planner reply validation 1.456
+    to 1.247 ms. These are adaptation measurements, not end-to-end model latency.
+    Raw JSON and embedded Documents still reject duplicates, unknown protobuf
+    fields remain invalid, exact aliases and strict JSON timestamp/type conversion
+    are shared, and both protobuf and compact UTF-8 size checks remain. Invalid
+    raw JSON exponents overflowing to non-finite Python floats have no valid
+    finite protobuf projection; both paths reject them, and no input is reflected
+    in errors. State raw-document, allocation size-only adapters, A2A Python-mode
+    decoding and bulk framing remain with their existing owners.

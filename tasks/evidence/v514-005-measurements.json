@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-30",
+  "runtime": {
+    "passed": 7094,
+    "skipped": 140,
+    "compaction_selected_passed": 627,
+    "ffuf": "2.3.0 copied to task-owned PATH; installed 2.1.0-dev caused initial 17 failures, all 18 ffuf tests passed with correct binary"
+  },
+  "wire": {
+    "fixtures": 447,
+    "go_shared_tests": 499,
+    "python_shared_tests": 316,
+    "optional_disk_heavy_skips": 1
+  },
+  "checks": [
+    "full Runtime gate and report verification",
+    "targeted Go race suites with real disposable PostgreSQL",
+    "native cross-language lifecycle",
+    "real Server/Runtime routing, budgets, recovery and release",
+    "make lint"
+  ],
+  "focused_python_passed": 508,
+  "projection_parity_passed": 169,
+  "samples": {
+    "before": [
+      {
+        "name": "release",
+        "median_ns": 5854.5
+      },
+      {
+        "name": "prepare",
+        "median_ns": 85708.0
+      },
+      {
+        "name": "planner-500KB",
+        "median_ns": 1455354.5
+      },
+      {
+        "name": "release",
+        "median_ns": 5667.0
+      },
+      {
+        "name": "prepare",
+        "median_ns": 83125.0
+      },
+      {
+        "name": "planner-500KB",
+        "median_ns": 1455958.0
+      },
+      {
+        "name": "release",
+        "median_ns": 5750.0
+      },
+      {
+        "name": "prepare",
+        "median_ns": 84375.0
+      },
+      {
+        "name": "planner-500KB",
+        "median_ns": 1277229.5
+      },
+      {
+        "name": "release",
+        "median_ns": 5625.0
+      },
+      {
+        "name": "prepare",
+        "median_ns": 84729.5
+      },
+      {
+        "name": "planner-500KB",
+        "median_ns": 1462229.5
+      },
+      {
+        "name": "release",
+        "median_ns": 5625.0
+      },
+      {
+        "name": "prepare",
+        "median_ns": 84645.5
+      },
+      {
+        "name": "planner-500KB",
+        "median_ns": 1462354.0
+      }
+    ],
+    "after": [
+      {
+        "name": "release",
+        "median_ns": 4333.0
+      },
+      {
+        "name": "prepare",
+        "median_ns": 78083.5
+      },
+      {
+        "name": "planner-500KB",
+        "median_ns": 1015520.5
+      },
+      {
+        "name": "release",
+        "median_ns": 4479.5
+      },
+      {
+        "name": "prepare",
+        "median_ns": 82562.5
+      },
+      {
+        "name": "planner-500KB",
+        "median_ns": 1250937.5
+      },
+      {
+        "name": "release",
+        "median_ns": 4291.0
+      },
+      {
+        "name": "prepare",
+        "median_ns": 77583.0
+      },
+      {
+        "name": "planner-500KB",
+        "median_ns": 1180520.5
+      },
+      {
+        "name": "release",
+        "median_ns": 4292.0
+      },
+      {
+        "name": "prepare",
+        "median_ns": 78437.5
+      },
+      {
+        "name": "planner-500KB",
+        "median_ns": 1246812.5
+      },
+      {
+        "name": "release",
+        "median_ns": 4333.5
+      },
+      {
+        "name": "prepare",
+        "median_ns": 79270.5
+      },
+      {
+        "name": "planner-500KB",
+        "median_ns": 1247250.0
+      }
+    ]
+  },
+  "method": "5 alternating series of 50 samples per case using measure_private_wire.py and --baseline. Pydantic JSON mode and exact field checks shared. Protobuf Document/raw JSON duplicate scanning retained."
+}
