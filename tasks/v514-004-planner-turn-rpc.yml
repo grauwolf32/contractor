@@ -140,5 +140,7 @@ tests:
   - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestRoutingAndEscalationProductionBoundaries$'
     covers: [A1, A2, A3, A4]
     note: Extend the existing fixture with repeatable operation counters and reply-loss/cancellation cases; zero matches fails.
+  - command: cd runtime && uv run --locked python scripts/measure_planner_turn.py
+    covers: [A1]
   - command: make lint
     covers: [A2, A4]
