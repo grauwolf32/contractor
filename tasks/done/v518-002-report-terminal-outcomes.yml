@@ -6,7 +6,8 @@ epic: quality
 kind: defect
 introduced_by: V448-002
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 53e1ee2ce07c179facbade1657ad66252ee9466b
 depends_on: []
 languages: [python]
 goal: "A skipped test can never be accepted as passing coverage from a contradictory report."
