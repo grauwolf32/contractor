@@ -3,6 +3,22 @@
 Preparation task: V507-001. Historical live execution: V507-002 completed (40/40). Minimal follow-ups: V516-001–004.
 User authority: 2026-11-29. No live execution is part of preparation.
 
+
+## Output budget successor (user2026-11-30)
+
+V519-002 raises the output-token floor to24,576 for this comparison. Planner
+16,384 and summarizer8,192 become24,576; Worker32,768 and compactor56,000
+remain higher. Finalizer follows Worker. Model aliases, sampling, reasoning,
+175kcontext thresholds, cumulative budgets, fixed cases/order and scoring rules
+remain unchanged. New Workflows/Templates@5 select Planner policy@2 and the
+task-owned planner-worker-eval-summarizer@1. The actual demo compactor56,000
+is pinned as planner-worker-eval-compactor@1 because the shipped default is8,192;
+this changes its identity, not its live budget. Old@4 identities remain exact.
+The v6 run stopped new admission at16of40 when the user changed this setting.
+Its16admitted Runs drain separately and its24unsubmitted members remain in its
+denominator. v7 starts only after the old owner is finished/current/released.
+No in-flight policy edit, replacement sample, new stand or origin push.
+
 ## Question and the two actual paths
 
 Which complete composition more reliably publishes a correct analysis, and
@@ -195,7 +211,7 @@ The execution consumer and actual native registration/freeze belong to
 V507-002 after the prerequisite campaign. Preparation does not start a watcher,
 automation, publish a campaign or consume model tokens.
 
-The unpublished consumer uses protocol/scorer v6, study configurations@4 and Worker
+The unpublished consumer uses protocol/scorer v7, study configurations@5 and Worker
 policy@2. `freeze_native.py --folder <new-private-directory> --token-file
 <demo-token-file> --trace-directory <existing-receiver-epoch> --release-file
 <demo/current/manifest.json> --routes-file <demo/run/network-routes.json>` performs

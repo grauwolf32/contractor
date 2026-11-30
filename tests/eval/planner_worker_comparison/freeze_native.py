@@ -100,9 +100,9 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
     paths = ["/v1/configurations/llm-gateways/local-litellm/versions/1"]
     for policy, policy_version in [
         ("planner-worker-eval-worker", protocol["workerPolicyVersion"]),
-        ("planner-worker-eval-planner", "1"),
-        ("summarizer", "1"),
-        ("compactor", "1"),
+        ("planner-worker-eval-planner", protocol["plannerPolicyVersion"]),
+        tuple(protocol["summarizerPolicy"].split("@")),
+        tuple(protocol["compactorPolicy"].split("@")),
     ]:
         paths.append(
             "/v1/configurations/model-policies/"
@@ -134,7 +134,7 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
     public_source = {
         "system": "security-playground",
         "id": protocol["id"],
-        "revision": "6",
+        "revision": "7",
         "sourceSha256": digest(encoded(lock["cases"])),
     }
     fixtures = cases()
@@ -142,7 +142,7 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
         project = managed.create_evaluation_project(
             name="Planner Worker comparison 20261130",
             description="Forty frozen ordinary Workflow members; debug; unchanged models; native early metadata feedback",
-            idempotency_key="v516-main-project-v6",
+            idempotency_key="v519-output24k-project-v7",
         )
         pid = project["projectId"]
         native_cases = {}
@@ -188,13 +188,13 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "planner-worker-comparison-v6",
+                "datasetId": "planner-worker-comparison-v7",
                 "name": "Planner Worker four fixed cases",
                 "source": public_source,
                 "privateChecks": [],
                 "cases": list(native_cases.values()),
             },
-            key="v516-main-dataset-v6",
+            key="v519-output24k-dataset-v7",
         )
         live.save(folder / "dataset.json", dataset)
         frozen = freeze_plan(
@@ -287,7 +287,7 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
             client,
             "/v1/projects/" + pid + "/eval-experiments",
             create,
-            key="v516-main-registration-v6",
+            key="v519-output24k-registration-v7",
         )
         live.save(folder / "registration.json", receipt)
     current = client.request("GET", "/v1/eval-experiments/" + receipt["experimentId"])
@@ -301,7 +301,7 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
     if len(sdk_files) > 1000 or sum(p.stat().st_size for p in sdk_files) > 16 << 20:
         raise ValueError("SDK closure bound")
     manifest = {
-        "schemaVersion": "planner-worker-live/v6",
+        "schemaVersion": "planner-worker-live/v7",
         "concurrency": protocol["concurrency"],
         "expected": protocol["expected"],
         "debugLabel": debug_label,

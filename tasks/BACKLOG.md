@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-68 open tasks: 11 in progress, 43 pending, 1 partial, 13 deferred. 1881 finished: 1861 completed, 20 archived.
+69 open tasks: 12 in progress, 43 pending, 1 partial, 13 deferred. 1881 finished: 1861 completed, 20 archived.
 
 ## In progress
 
@@ -22,6 +22,7 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V519-001](v519-001-planner-worker-demo-rerun.yml) | evals | chore | P1 | Rerun the fixed Planner Worker comparison on the current main demo |
+| [V519-002](v519-002-output-token-floor-comparison.yml) | evals | feature | P1 | Raise comparison role output budgets to at least24k and rerun with new pins |
 
 ## Pending
 
@@ -179,7 +180,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 36 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 43 | 25 | 83 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
-| Evaluations (`evals`) | 5 | 27 | 62 | 45 | 73 |
+| Evaluations (`evals`) | 6 | 28 | 62 | 45 | 73 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 90 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |
