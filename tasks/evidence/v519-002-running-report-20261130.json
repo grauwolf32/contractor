@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-30T09:28:15.907419+00:00",
+  "task": "V519-002",
+  "status": "formal_series_running",
+  "htmlReport": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "htmlSHA256": "sha256:3aee11174c768e457b841e9ce3f0aef7ba5e0140d19e298940e010787fc59db5",
+  "htmlSourceIndexSHA256": "sha256:41035235f62f39a47dc9bc8383d733caf5d7780c78392fb461151d4a09bfaa15",
+  "qa": {
+    "status": "passed",
+    "viewports": [
+      {
+        "width": 1440,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 87
+      },
+      {
+        "width": 760,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 87
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 87
+      }
+    ],
+    "screenshots": [
+      "r20-1440.png",
+      "r20-760.png",
+      "r20-390.png"
+    ]
+  },
+  "developmentBudgetUSD": "0.6195064779",
+  "formalExpected": 40,
+  "safeFreezeCommit": "a8020e0f422ee6cb9118d0319b237e1aec1dbd57",
+  "originPush": false
+}
