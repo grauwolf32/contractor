@@ -25,10 +25,7 @@ save = materials_live.save
 
 
 def verify_current_selections(client, manifest):
-    if (
-        client.request("GET", "/v1/operations/settings/models")
-        != manifest["modelSelection"]
-    ):
+    if client.request("GET", "/v1/operations/settings/models") != manifest["modelSelection"]:
         raise ValueError("configured model drift")
     for name, pin in manifest["skills"].items():
         metadata = client.request("GET", "/v1/artifacts/skills/" + name + "/metadata")
@@ -67,7 +64,7 @@ def verify_remote(client, manifest):
     ):
         raise ValueError("native setup drift")
     pairs = client.pages(path + "/pairs")
-    if len(pairs) != 8 or any("pins-unverified" in p["exclusions"] for p in pairs):
+    if len(pairs) != r.EXPECTED // 2 or any("pins-unverified" in p["exclusions"] for p in pairs):
         raise ValueError("native paired pin coverage")
     rows = client.pages(path + "/members")
     members = {row["member"]["memberId"]: row["member"] for row in rows}
@@ -87,9 +84,7 @@ def verify_remote(client, manifest):
 
 
 def verify_skill_pin(record, manifest, variant):
-    expected = manifest["skills"][
-        "stride" if variant == "control" else "stride-grounded"
-    ]
+    expected = manifest["skills"]["stride" if variant == "control" else "stride-grounded"]
     pins = record["skillPins"]
     if len(pins) != 1 or pins[0] != expected["snapshot"]:
         raise ValueError("actual Audit Skill snapshot drift")
@@ -102,9 +97,7 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
         r.decode(state_path.read_bytes())
         if state_path.exists()
         else {
-            "startedAt": datetime.datetime.fromtimestamp(
-                clock(), datetime.UTC
-            ).isoformat(),
+            "startedAt": datetime.datetime.fromtimestamp(clock(), datetime.UTC).isoformat(),
             "admitted": {},
             "settled": {},
             "peakActive": 0,
@@ -115,14 +108,8 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
     started = datetime.datetime.fromisoformat(state["startedAt"]).timestamp()
     budget = manifest["budgets"]
     while True:
-        active = {
-            mid: v
-            for mid, v in state["admitted"].items()
-            if mid not in state["settled"]
-        }
-        pending = [
-            member for member in members if member["memberId"] not in state["admitted"]
-        ]
+        active = {mid: v for mid, v in state["admitted"].items() if mid not in state["settled"]}
+        pending = [member for member in members if member["memberId"] not in state["admitted"]]
         spent = sum(v["knownTokens"] for v in state["settled"].values())
         while pending and not state["stopReason"] and len(active) < r.CONCURRENCY:
             if clock() + budget["memberMs"] / 1000 > started + budget["wallMs"] / 1000:
@@ -200,9 +187,7 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
                 continue
             verify_skill_pin(record, manifest, member["variantId"])
             record.update(member=member, nativeRow=row)
-            record["resultPublication"] = materials_live.publish_result(
-                client, member, row, record
-            )
+            record["resultPublication"] = materials_live.publish_result(client, member, row, record)
             save(folder / "members" / (mid + ".json"), record)
             usage = row["usage"]["totalTokens"]
             state["settled"][mid] = {
@@ -265,7 +250,10 @@ def publish(client, manifest, folder):
                     "evaluator": pin["evaluator"],
                     "implementationSha256": pin["implementationSha256"],
                     "status": summary["status"],
-                    "reason": "Attributed Codex review; partial arm/outcome/cost masking, modality/style visible; not human or exploit verification",
+                    "reason": (
+                        "Attributed Codex review; partial arm/outcome/cost masking, "
+                        "modality/style visible; not human or exploit verification"
+                    ),
                     "evidenceRefs": [e["id"] for e in record["evidence"]],
                 }
             ],
@@ -297,9 +285,7 @@ def publish(client, manifest, folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
-    parser.add_argument(
-        "--phase", choices=["run", "publish", "verify"], default="verify"
-    )
+    parser.add_argument("--phase", choices=["run", "publish", "verify"], default="verify")
     args = parser.parse_args()
     os.umask(0o077)
     manifest = r.decode(args.manifest.read_bytes())

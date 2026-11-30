@@ -7,7 +7,6 @@ import os
 from pathlib import Path
 
 import harness_live as live
-import harness_recipe as r
 import playground_evals
 from playground_evals.adapters.bindings import CONTRACTOR_REGISTRATION
 from playground_evals.adapters.contractor import ContractorAdapter
@@ -21,7 +20,20 @@ from playground_evals.formats import (
 from playground_evals.managed import ManagedClient
 
 
-def prepare(api, token_file, folder, trace_directory, release_file):
+def prepare(
+    api,
+    token_file,
+    folder,
+    trace_directory,
+    release_file,
+    *,
+    recipe=None,
+    campaign="hypothesis-workflow-20261129",
+    repetitions=4,
+    seed=500027,
+    scorer_name="hypothesis-workflow@1",
+):
+    r = recipe or globals()["r"]
     if (folder / "manifest.json").exists():
         raise ValueError("inspect existing immutable pilot before preparing again")
     r.verify_documents()
@@ -34,18 +46,13 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             resources[path] = client.request("GET", path)
         return resources[path]
 
-    for variant, version in r.VARIANTS.items():
+    for variant in r.VARIANTS:
         get("/v1/audit-profiles/eval-hypothesis-workflow-" + variant + "/versions/1")
-        workflow = get(
-            "/v1/workflows/eval-hypothesis-workflow-" + variant + "/versions/1"
-        )
+        workflow = get("/v1/workflows/eval-hypothesis-workflow-" + variant + "/versions/1")
         if workflow["stageTimeoutSeconds"] != 3600:
             raise ValueError("published Stage deadline drift")
     for version in ["1", "2"]:
-        get(
-            "/v1/configurations/agent-templates/audit_hypothesis_generator/versions/"
-            + version
-        )
+        get("/v1/configurations/agent-templates/audit_hypothesis_generator/versions/" + version)
         get(
             "/v1/configurations/agent-templates/audit_hypothesis_generator/versions/"
             + version
@@ -79,7 +86,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         r.decode(state_path.read_bytes())
         if state_path.exists()
         else {
-            "protocol": "v500027-v1",
+            "protocol": campaign,
             "createdAt": __import__("datetime")
             .datetime.now(__import__("datetime").UTC)
             .isoformat(),
@@ -97,7 +104,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     registrations = Registrations(
         providers={"contractor@1": CONTRACTOR_REGISTRATION},
         scorers={
-            "hypothesis-workflow@1": ScorerRegistration(
+            scorer_name: ScorerRegistration(
                 implementation,
                 {"type": "object", "properties": {}, "additionalProperties": False},
                 {},
@@ -145,7 +152,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
                 "checks": [
                     {
                         "id": "hypothesis-quality",
-                        "scorer": "hypothesis-workflow@1",
+                        "scorer": scorer_name,
                         "implementation_sha256": implementation,
                         "parameters": {},
                         "ground_truth_role": None,
@@ -158,11 +165,9 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     )
     source = {
         "system": "security-playground",
-        "id": "hypothesis-workflow-20261129",
+        "id": campaign,
         "revision": "1",
-        "sourceSha256": r.digest(
-            r.encoded({case: r.digest(r.bundle(case)) for case in r.CASES})
-        ),
+        "sourceSha256": r.digest(r.encoded({case: r.digest(r.bundle(case)) for case in r.CASES})),
     }
     release = r.decode(release_file.read_bytes())
     manifest = {
@@ -185,7 +190,9 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         },
         "normalizer": {
             "id": "contractor-output@5",
-            "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308",
+            "implementationSha256": (
+                "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308"
+            ),
         },
     }
     sdk_root = Path(playground_evals.__file__).resolve().parents[2]
@@ -201,8 +208,8 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     with ManagedClient(api, token) as managed:
         project = managed.create_evaluation_project(
             name="Hypothesis harness pilot 20261129",
-            description="Fresh two-case instruction/Skill bundle pilot; agent judgment, not vulnerability verification",
-            idempotency_key="v500027-project-v1",
+            description="Bounded Skill pilot; attributed judgment, not exploit proof",
+            idempotency_key=campaign + "-project",
         )
         pid = project["projectId"]
         for case_id in r.CASES:
@@ -238,13 +245,13 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "hypothesis-workflow-r11",
+                "datasetId": campaign,
                 "name": "Hypothesis harness fresh cases",
                 "source": source,
                 "privateChecks": [],
                 "cases": list(native_cases.values()),
             },
-            key="v500027-dataset-v1",
+            key=campaign + "-dataset",
         )
         live.save(folder / "dataset.json", dataset)
         bindings = {}
@@ -291,15 +298,13 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             "experiment.json",
             {
                 "schema_version": "playground.experiment/v1",
-                "id": "hypothesis-workflow-20261129-v1",
+                "id": campaign,
                 "suites": [suite],
-                "variants": [
-                    {"id": name, "binding": bindings[name]} for name in r.VARIANTS
-                ],
-                "repetitions": 4,
-                "order": {"kind": "seeded_shuffle", "seed": 500027},
+                "variants": [{"id": name, "binding": bindings[name]} for name in r.VARIANTS],
+                "repetitions": repetitions,
+                "order": {"kind": "seeded_shuffle", "seed": seed},
                 "budgets": {
-                    "max_members": 16,
+                    "max_members": r.EXPECTED,
                     "max_in_flight": 8,
                     "wall_ms": 14400000,
                     "max_observed_total_tokens": None,
@@ -323,14 +328,12 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             files,
             registrations=registrations,
             adapters={
-                ("contractor@1", "existing-demo"): ContractorAdapter(
-                    managed, "existing-demo"
-                )
+                ("contractor@1", "existing-demo"): ContractorAdapter(managed, "existing-demo")
             },
             created_at=intent["createdAt"],
         )
         plan = frozen.plan.data
-        if len(plan["members"]) != 16 or any(
+        if len(plan["members"]) != r.EXPECTED or any(
             member["eligibility"] != "eligible" for member in plan["members"]
         ):
             live.save(folder / "rejected-preflight.json", plan)
@@ -366,7 +369,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             "checks": [
                 {
                     "id": "hypothesis-quality",
-                    "evaluator": "hypothesis-workflow@1",
+                    "evaluator": scorer_name,
                     "implementationSha256": implementation,
                     "required": True,
                 }
@@ -379,7 +382,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
                 "gates": {"minCandidateEndToEndPass": 1, "maxQualityDrop": 0},
             },
             "budgets": {
-                "maxMembers": 16,
+                "maxMembers": r.EXPECTED,
                 "maxInFlight": 8,
                 "wallMs": 14400000,
                 "maxObservedTotalTokens": None,
@@ -395,12 +398,10 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             client,
             "/v1/projects/" + pid + "/eval-experiments",
             create,
-            key="v500027-register-v1",
+            key=campaign + "-register",
         )
         live.save(folder / "registration.json", receipt)
-        current = client.request(
-            "GET", "/v1/eval-experiments/" + receipt["experimentId"]
-        )
+        current = client.request("GET", "/v1/eval-experiments/" + receipt["experimentId"])
         manifest.update(
             projectId=pid,
             dataset=dataset,
@@ -421,22 +422,18 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     live.verify_remote(client, manifest)
     live.save(folder / "manifest.json", manifest)
     print(
-        "Fresh ordinary Workflow follow-up;16 native members and8 verified pairs; zero submissions"
+        "Fresh ordinary Workflow follow-up;" + str(r.EXPECTED) + "native members;zero submissions"
     )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ["api", "token-file", "folder", "trace-directory", "release-file"]:
-        parser.add_argument(
-            "--" + name, required=True, type=str if name == "api" else Path
-        )
+        parser.add_argument("--" + name, required=True, type=str if name == "api" else Path)
     args = parser.parse_args()
     os.umask(0o077)
     args.folder.mkdir(parents=True, exist_ok=True)
-    prepare(
-        args.api, args.token_file, args.folder, args.trace_directory, args.release_file
-    )
+    prepare(args.api, args.token_file, args.folder, args.trace_directory, args.release_file)
 
 
 if __name__ == "__main__":
