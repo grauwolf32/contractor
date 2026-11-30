@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V516-002, V516-003, V516-004, V517-006]
 languages: [python, go, json, yaml, markdown]
 goal: Give every role in the requested comparison at least24576 output tokens while preserving already higher limits and the original model, then measure both compositions on new immutable identities.
@@ -71,3 +71,15 @@ tests:
     covers: [A1, A3]
   - command: Existing demo drain, config publication,2development and40native frozen members with debug
     covers: [A2, A3]
+
+implementation_commit: c617047d2d3bf08fc138d74f9b62e318c9e1aa0e
+resolution:
+  evidence: tasks/evidence/v519-002-final-results-20261130.json
+  report: docs/research/planner-worker-output24k-20261130/README.md
+  delivery: tasks/evidence/v519-002-report-delivery-20261130.json
+  outcome: All 40 frozen members executed, scored, explicitly selected and released; native finished/current and inconclusive. Streamline12/20 versus Passthrough11/20 end-to-end pass. Debug40/40, all66578051tokens and923priced calls complete; formal USD5.2834385749, development USD0.6195064779 separately.
+  acceptance: A1 exact immutable output floor verified; A2 old cohort retained and fresh development completion/debug/accounting/release proved; A3 full denominator and all failures/costs/limitations recorded in repository and HTML, final results merged locally.
+  validation: Full Go comparison package and37offline Python regressions passed; make lint passed. HTML QA1440/760/390 and exact hashes for37published outputs passed. No unrelated full-release or heavy-I/O coverage claimed.
+  release: Same existing demo, unchanged models/source,4idle Runtime owners,16available slots,no allocations or pending release. No migrations or new stand.
+  followups: Minimal finish-argument feedback, cursor/coverage guidance and model-authored JSON validation are labelled proposals in the report; no post-freeze implementation or quality rescoring.
+  origin_push: false
