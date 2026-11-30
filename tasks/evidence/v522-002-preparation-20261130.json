@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-30T17:13:07.802767+00:00",
+  "task": "V522-002",
+  "protocol": "planner-worker-comparison-20261130-v9",
+  "expected": 40,
+  "concurrency": 12,
+  "modelsPoliciesFixturesScorerLogicUnchanged": true,
+  "history": "history/protocol-v8.json",
+  "sourceCommit": "50d20f8d7bbe10649719b2b9e75ffcc806142e7b",
+  "offline": {
+    "command": [
+      "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/eval/planner_worker_comparison",
+      "-p",
+      "test_*.py"
+    ],
+    "exitCode": 0,
+    "logSHA256": "sha256:97dc09c09a5dc9669b25461c4d4b9ba440f61b1ff9a1caad466919caf37c08a6"
+  },
+  "lint": {
+    "command": [
+      "make",
+      "lint"
+    ],
+    "exitCode": 0,
+    "logSHA256": "sha256:5add39dca37e171b7e45e7f08099be9251b36dbd893ffb07141854e41b41f7f6"
+  },
+  "originPush": false
+}

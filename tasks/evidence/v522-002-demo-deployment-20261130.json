@@ -1,0 +1,48 @@
+{
+  "phase": "ready",
+  "atReady": "2026-11-30T17:12:33.322721+00:00",
+  "sourceCommit": "50d20f8d7bbe10649719b2b9e75ffcc806142e7b",
+  "runtimeSourceCommit": "ab9adb3459e8da2a719e667edef7cb0fd4e59d7d",
+  "uiSourceCommit": "ab9adb3459e8da2a719e667edef7cb0fd4e59d7d",
+  "runtimeUIProductionDiffEmpty": true,
+  "serverBinarySHA256": "sha256:ae6749b0b6bd0932334d910c47d529d2c86786e281320d195d6103cde433c599",
+  "migrationsApplied": [],
+  "migrationVersions": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "businessCountsBefore": {
+    "projects": 206,
+    "workflow_runs": 736,
+    "audits": 156,
+    "eval_experiments": 35
+  },
+  "businessCountsAfter": {
+    "projects": 206,
+    "workflow_runs": 736,
+    "audits": 156,
+    "eval_experiments": 35
+  },
+  "availableSlots": 16,
+  "allocations": 0,
+  "modelsDebugCatalogPreserved": true,
+  "networkRecovery": {
+    "host": "cloudru1",
+    "cause": "stale remote sshd session held8443/4000/16006; supervised replacement rejected forwarding",
+    "ownedListenerPID": 298552,
+    "identityReverified": true,
+    "commandsChanged": false,
+    "boundedGatePassed": true
+  },
+  "originPush": false,
+  "queuePaused": false,
+  "modelsPreserved": true,
+  "debugEnabled": true,
+  "workflowTemplateVersion": "6",
+  "maxConcurrentMembers": 12,
+  "task": "V522-002",
+  "releaseManifestSHA256": "sha256:4fa47bdc6a5219ed4b98f68f2fa9b20d0b64ef561aaeb8669078d3e5e167a10a"
+}
