@@ -147,6 +147,9 @@ func loadConfigurationRoots(roots []configurationRoot, options loadOptions) (*Sn
 		current.workflows, current.templates, current.policies, current.gateways,
 		current.auditProfiles, current.instructions, current.sources,
 	)
+	if err := snapshot.validateManagedWorkflows(); err != nil {
+		return nil, err
+	}
 	for _, root := range resolvedRoots {
 		if root.source == ConfigurationSourceOperator {
 			if _, err := checkCatalogLock(root.path, snapshot, false, options.extendCatalogLock); err != nil {
@@ -328,6 +331,11 @@ func decodeOne[T any](file manifestFile) (T, error) {
 	if err != nil {
 		return zero, fmt.Errorf("%s: read manifest: %w", file.relative, err)
 	}
+	return decodeManifest[T](data, file.relative)
+}
+
+func decodeManifest[T any](data []byte, label string) (T, error) {
+	var zero T
 	var documents []T
 	if err := yaml.Load(
 		data,
@@ -336,10 +344,10 @@ func decodeOne[T any](file manifestFile) (T, error) {
 		yaml.WithKnownFields(),
 		yaml.WithUniqueKeys(),
 	); err != nil {
-		return zero, fmt.Errorf("%s: decode strict YAML: %w", file.relative, err)
+		return zero, fmt.Errorf("%s: decode strict YAML: %w", label, err)
 	}
 	if len(documents) != 1 {
-		return zero, fmt.Errorf("%s: expected exactly one non-empty YAML document, got %d", file.relative, len(documents))
+		return zero, fmt.Errorf("%s: expected exactly one non-empty YAML document, got %d", label, len(documents))
 	}
 	return documents[0], nil
 }

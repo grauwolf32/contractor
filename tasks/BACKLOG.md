@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 10 in progress, 45 pending, 1 partial, 13 deferred. 1861 finished: 1841 completed, 20 archived.
+67 open tasks: 11 in progress, 42 pending, 1 partial, 13 deferred. 1870 finished: 1850 completed, 20 archived.
 
 ## In progress
 
@@ -21,6 +21,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
+| [V513-010](v513-010-workflow-publication-main-integration.yml) | workflows | chore | P1 | Land verified Workflow publication and review fixes in main |
 
 ## Pending
 
@@ -64,9 +65,6 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V425-043](v425-043-resolve-historical-run-model-policy-snapshots.yml) | defect | P2 | — | Resolve historical Run snapshots after Workflow-owned model selection |
-| [V513-001](v513-001-workflow-publication-api.yml) | feature | P1 | — | Publish one immutable Workflow through the running Server |
-| [V513-002](v513-002-studio-workflow-publication.yml) | feature | P1 | V513-001 | Publish a Workflow draft from the existing Node Studio |
-| [V513-003](v513-003-workflow-publication-release.yml) | chore | P1 | V513-001, V513-002 | Verify Workflow publication without Server restart through the real stack |
 
 ### Audits (`audits`)
 
@@ -168,7 +166,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 54 | 81 | 53 | 118 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 67 | 55 | 109 |
+| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 67 | 55 | 110 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
@@ -177,13 +175,13 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 39 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 26 | 18 | 20 | 33 |
+| Workflow catalog and document workflows (`workflows`) | 8 | 26 | 21 | 21 | 36 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 24 | 82 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 4 | 26 | 61 | 44 | 71 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 58 | 86 | 48 | 89 |
+| Web UI (`ui`) | 1 | 58 | 86 | 48 | 90 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 22 |
-| Quality, CI and process (`quality`) | 11 | 2 | 38 | 160 | 32 |
+| Quality, CI and process (`quality`) | 11 | 2 | 38 | 163 | 32 |

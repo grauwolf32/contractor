@@ -904,3 +904,9 @@ the same owner-authorized, bounded page may read live State. Adapter report
 availability and completion remain independent from compaction; no missing
 report is represented as complete. Live cursor continuation is fenced by the
 Stage tuple generation, and final retained reports replace the live view.
+
+Workflow publication uses `POST /v1/workflows` and the existing WorkflowResource
+read projection; CAT-R83 through CAT-R87 own validation, immutable identities,
+capacity, request outcomes and lifecycle. It requires Operations capability,
+Idempotency-Key and normal session CSRF protection, and documents the existing
+retryable 503 storage_transaction_conflict from downstream invalidation.

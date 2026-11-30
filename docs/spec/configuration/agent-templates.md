@@ -783,7 +783,7 @@ hide the Workflow (FAIL-TPL-3, LIFE-TPL-1).
 
 **TPL-R76.** Run-create requests and Eval variants carry no `executionConfig` field. An explicit field, including `{}` or null, is unknown and rejected by strict decoding before durable effects.
 
-**TPL-R77.** Run and Eval forms select published Workflow refs. Model experiments select distinct authored Workflows; the graphs, inputs, outputs, instructions and finite budgets may be identical while an exact model-specific policy differs. Dynamic Workflow publication is a separate future capability and is not required for selecting preloaded variants.
+**TPL-R77.** Run and Eval forms select published Workflow refs. Model experiments select distinct authored Workflows; the graphs, inputs, outputs, instructions and finite budgets may be identical while an exact model-specific policy differs. Variants may be preloaded or published at runtime under [CAT-R83](catalog.md); selecting a variant does not alter an existing Run snapshot.
 
 **TPL-R78.** Workflow defaults either omit `credential` or name an ID. In inline escalation an omitted field inherits the lower-precedence selection, a string replaces it, and explicit `credential: null` clears it for an unauthenticated Gateway. No other selector accepts null. The resolved consumer contains one credential ref or none.
 

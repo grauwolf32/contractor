@@ -397,6 +397,40 @@ func TestPostgresPublicRunInitializationAndFrozenOutput(t *testing.T) {
 		}
 		snapshots[nextRunID] = string(stored.WorkflowSnapshot)
 	}
+
+	// A newly published definition is immediately authoritative for ordinary Run creation.
+	source, err := os.ReadFile(filepath.Join(variantRoot, "workflows/artifact_copy.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest := strings.Replace(string(source), "name: artifact-copy", "name: published-copy", 1)
+	manifest = strings.Replace(manifest, "spec:", "spec:\n  stageTimeoutSeconds: 47", 1)
+	publicationBody, _ := json.Marshal(map[string]string{"manifestYaml": manifest})
+	publication := authenticatedRequest(http.MethodPost, "/v1/workflows", bytes.NewReader(publicationBody))
+	publication.Header.Set("Content-Type", "application/json")
+	publication.Header.Set(idempotencyKeyHeader, "postgres-publish")
+	publicationResponse := httptest.NewRecorder()
+	handler.ServeHTTP(publicationResponse, publication)
+	if publicationResponse.Code != 201 {
+		t.Fatalf("publish: %d %s", publicationResponse.Code, publicationResponse.Body)
+	}
+	nextRunID = "run-published"
+	creation := authenticatedRequest(http.MethodPost, "/v1/runs", bytes.NewReader([]byte(`{"workflow":"published-copy@1","artifacts":{"source":{"namespace":"projects","name":"source"}}}`)))
+	creation.Header.Set(idempotencyKeyHeader, "postgres-published-run")
+	creationResponse := httptest.NewRecorder()
+	handler.ServeHTTP(creationResponse, creation)
+	if creationResponse.Code != 202 {
+		t.Fatalf("published Run: %d %s", creationResponse.Code, creationResponse.Body)
+	}
+	publishedRun, err := runs.GetRun(ctx, nextRunID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pinnedPublished, err := resolved.DecodeResolvedWorkflowSnapshot(publishedRun.WorkflowSnapshot)
+	if err != nil || pinnedPublished.StageTimeoutSeconds != 47 {
+		t.Fatalf("published snapshot: %+v %v", pinnedPublished, err)
+	}
+
 	// Reloading a changed pre-production catalog cannot retarget accepted Runs.
 	policyPath := filepath.Join(variantRoot, "model-policies/test-variant-worker-a.yaml")
 	policy, err := os.ReadFile(policyPath)

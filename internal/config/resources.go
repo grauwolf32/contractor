@@ -8,11 +8,14 @@ import (
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/llmgateway"
+	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 )
 
 type ConfigurationKind string
 
 const (
+	// Workflow publication uses the existing Workflow read API, not generic discovery.
+	configurationWorkflows      ConfigurationKind = "workflows"
 	ConfigurationAgentTemplates ConfigurationKind = "agent-templates"
 	ConfigurationModelPolicies  ConfigurationKind = "model-policies"
 	ConfigurationLLMGateways    ConfigurationKind = "llm-gateways"
@@ -90,6 +93,16 @@ func (s *Snapshot) Configuration(
 	}
 	source := s.configurationSource(kind, selector.String())
 	switch kind {
+	case configurationWorkflows:
+		value, ok := s.workflows[selector.String()]
+		if !ok {
+			return ConfigurationResource{}, ErrConfigurationNotFound
+		}
+		digest, err := contentdigest.JSON(value)
+		if err != nil {
+			return ConfigurationResource{}, err
+		}
+		return ConfigurationResource{Ref: ConfigurationRef{Kind: kind, Name: selector.ID, Version: selector.Version, Digest: digest}, Body: value.Clone(), Source: source}, nil
 	case ConfigurationModelPolicies:
 		value, ok := s.policies[selector.String()]
 		if !ok {

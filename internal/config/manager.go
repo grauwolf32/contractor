@@ -74,6 +74,7 @@ type PublicationRequest struct {
 	LLMGateway     *LLMGatewayPublication
 	IdempotencyKey string
 	ActorID        string
+	ManifestYAML   string
 }
 
 type PublicationResult struct {
@@ -322,17 +323,30 @@ func (m *Manager) Configuration(
 func (m *Manager) Publish(
 	ctx context.Context, request PublicationRequest,
 ) (PublicationResult, error) {
-	candidate, err := preparePublication(request)
-	if err != nil {
+	if err := ctx.Err(); err != nil {
 		return PublicationResult{}, err
 	}
-
 	m.publicationMu.Lock()
 	defer m.publicationMu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return PublicationResult{}, err
+	}
 
 	loaded, err := LoadUnion(m.operatorRoot, m.managedRoot, m.rootChecks...)
 	if err != nil {
 		return PublicationResult{}, classifyReloadFailure(err)
+	}
+	if err := ctx.Err(); err != nil {
+		return PublicationResult{}, err
+	}
+	var candidate publicationCandidate
+	if request.Kind == configurationWorkflows {
+		candidate, err = prepareWorkflowPublication(loaded, request)
+	} else {
+		candidate, err = preparePublication(request)
+	}
+	if err != nil {
+		return PublicationResult{}, err
 	}
 	if err := m.reconcile(loaded, candidate); err != nil {
 		return PublicationResult{}, err
@@ -355,6 +369,22 @@ func (m *Manager) Publish(
 	}
 
 	next := loaded.withPublication(candidate)
+	if err := next.validateManagedWorkflows(); err != nil {
+		return PublicationResult{}, err
+	}
+	for _, check := range m.rootChecks {
+		if check.AfterLoad != nil {
+			if err := check.Check(m.operatorRoot); err != nil {
+				return PublicationResult{}, fmt.Errorf("%s: %w", check.Subject, err)
+			}
+			if err := check.AfterLoad(next); err != nil {
+				return PublicationResult{}, fmt.Errorf("%w: %s: %v", ErrInvalidPublication, check.Subject, err)
+			}
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return PublicationResult{}, err
+	}
 	if err := m.writeDurableManifest(candidate); err != nil {
 		if !errors.Is(err, ErrPublicationConflict) {
 			m.rememberUnswapped(request.IdempotencyKey, candidate)
@@ -444,6 +474,7 @@ func (c publicationCandidate) durableIn(snapshot *Snapshot) bool {
 type publicationCandidate struct {
 	selector      resolved.Selector
 	resource      ConfigurationResource
+	workflow      *resolved.ResolvedWorkflow
 	policy        *contracts.ResolvedModelPolicy
 	gateway       *llmgateway.ResolvedLLMGatewayConfig
 	canonicalYAML []byte
@@ -452,6 +483,9 @@ type publicationCandidate struct {
 }
 
 func preparePublication(request PublicationRequest) (publicationCandidate, error) {
+	if request.ManifestYAML != "" {
+		return publicationCandidate{}, ErrInvalidPublication
+	}
 	if err := validatePublicationKey(request.IdempotencyKey); err != nil {
 		return publicationCandidate{}, err
 	}
@@ -576,6 +610,11 @@ func validatePublicationKey(value string) error {
 }
 
 func (s *Snapshot) withPublication(candidate publicationCandidate) *Snapshot {
+	workflows := s.workflows
+	if candidate.workflow != nil {
+		workflows = clone.Map(s.workflows)
+		workflows[candidate.selector.String()] = candidate.workflow.Clone()
+	}
 	policies := s.policies
 	gateways := s.gateways
 	if candidate.policy != nil {
@@ -589,7 +628,7 @@ func (s *Snapshot) withPublication(candidate publicationCandidate) *Snapshot {
 	sources := clone.Map(s.sources)
 	sources[configurationSourceKey(candidate.resource.Ref.Kind, candidate.selector.String())] = ConfigurationSourceManaged
 	return newSnapshot(
-		s.workflows, s.templates, policies, gateways, s.auditProfiles,
+		workflows, s.templates, policies, gateways, s.auditProfiles,
 		s.instructions, sources,
 	)
 }
@@ -599,6 +638,15 @@ func snapshotsEqual(left, right *Snapshot) bool {
 }
 
 func (m *Manager) writeDurableManifest(candidate publicationCandidate) error {
+	// LoadUnion rejects duplicate relative manifest paths even when identities
+	// differ. Check the operator destination before creating any managed file.
+	finalName := candidate.selector.ID + "@" + candidate.selector.Version + ".yaml"
+	operatorPath := filepath.Join(m.operatorRoot, candidate.subtree, finalName)
+	if _, err := os.Lstat(operatorPath); err == nil {
+		return fmt.Errorf("%w: publication path already exists in operator catalog", ErrPublicationConflict)
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("inspect operator publication path: %w", err)
+	}
 	directoryPath := filepath.Join(m.managedRoot, candidate.subtree)
 	directoryFD, err := unix.Open(directoryPath, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
 	if err != nil {
@@ -611,7 +659,6 @@ func (m *Manager) writeDurableManifest(candidate publicationCandidate) error {
 		return fmt.Errorf("generate publication temporary name: %w", err)
 	}
 	temporaryName += ".tmp"
-	finalName := candidate.selector.ID + "@" + candidate.selector.Version + ".yaml"
 	temporaryFD, err := unix.Openat(
 		directoryFD,
 		temporaryName,

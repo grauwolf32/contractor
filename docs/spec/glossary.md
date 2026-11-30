@@ -554,7 +554,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Managed execution supervisor** — The approved supervisor that runs commands through the managed execution protocol, accounts for command descendants and confirms their termination. Owner: [Code execution](tools/code-execution.md).
 
-**Managed publication** — The atomic, create-only addition of a new immutable ModelPolicy or LLMGatewayConfig version to the managed root and the configuration set. Owner: [Configuration catalog](configuration/catalog.md).
+**Managed publication** — The atomic, create-only addition of a new immutable Workflow, ModelPolicy or LLMGatewayConfig version to the managed root and the configuration set. Owner: [Configuration catalog](configuration/catalog.md).
 
 **Managed root** — The Server-managed configuration root that receives UI publications, configured by --managed-config-root / CONTRACTOR_MANAGED_CONFIG_ROOT. Owner: [Configuration catalog](configuration/catalog.md).
 

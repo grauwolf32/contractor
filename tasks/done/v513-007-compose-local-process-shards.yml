@@ -1,0 +1,63 @@
+schema_version: "1.0"
+id: V513-007
+title: Compose the full local process gate from the existing bounded CI shards
+milestone: dynamic-workflow-publication-2026-11
+epic: quality
+kind: chore
+priority: P1
+status: completed
+depends_on: [V513-006]
+languages: [make]
+goal: Complete the full local process gate without truncating later tests at one cumulative package timeout.
+context:
+  authority: Local acceptance prerequisite discovered on 2026-11-30 while running the user's assigned V513-003; preserve all required cases and checks.
+  finding: >-
+    make/release.mk:110 runs all process scenarios inside one 75-minute Go
+    package. The measured run completed 73 top-level tests and reached the last
+    compaction cases before its aggregate alarm, while that subcase had run for
+    only 12 seconds. CI already splits the same set into three independently
+    bounded shards. Reuse those targets for the local composite; do not create
+    another registry or increase per-case deadlines.
+  history: >-
+    V500-031 already recorded the monolithic 75-minute limit as an accepted
+    limitation and verified its own delivery through the existing three shards.
+    The original union/timeout is present only in squashed baseline 14dddad61;
+    an original introducing task cannot be established. This task makes that
+    existing shard path the ordinary local composite rather than waiving a failed gate.
+  decision: >-
+    Prefer the existing shard composition over increasing the aggregate timeout.
+    Both retain coverage; composition reuses the CI budgets and reports with less
+    duplicate orchestration. Use at most two concurrent local shards. Revisit
+    shard balancing if an individual shard reaches its own bound.
+scope:
+  in:
+    - Make the local full process target depend on the three existing CI shard targets and remove the unused one-pass union recipe.
+    - Verify the unchanged release graph and non-empty reports from every shard.
+  out:
+    - New case registries, test framework, per-test timeout changes, production code or reduced coverage.
+acceptance_criteria:
+  - id: A1
+    text: make -j2 test-e2e runs all three existing shard selections and their mandatory report verifiers successfully; no required case is removed or silently skipped.
+  - id: A2
+    text: The release graph checker, script tests and make lint pass; no new gate mechanism or configuration knob is added.
+tests:
+  - command: make -j2 test-e2e
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]
+
+verification:
+  date: 2026-11-30
+  result: >-
+    UV_OFFLINE=1 make -j2 test-e2e passed all three unchanged CI shard
+    selections and mandatory post-validators: 77 unique roots, 252 passing test
+    cases including roots/subtests, zero failures and zero skips. Root identity
+    matches the existing release inventory excluding its separate Audit browser
+    stage. Shards A/B/C passed in 1208.358/1078.763/2728.344 seconds.
+    UV_OFFLINE=1 make lint passed, including the release graph and script tests.
+    All production/test/build source bytes remained unchanged during acceptance.
+  logs:
+    - /tmp/v513-accepted-e2e-shards.log
+    - /tmp/v513-007-lint.log
+    - /tmp/v513-process-final-summary.json
+implementation_commit: 64c1c9232f77225de17624157ff7c640c3160d19
