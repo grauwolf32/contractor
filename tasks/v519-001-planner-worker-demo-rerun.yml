@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V519-001
+title: Rerun the fixed Planner Worker comparison on the current main demo
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+introduced_by: V507-002
+depends_on: [V516-001, V516-002, V516-003, V516-004, V517-006]
+languages: [python, json, markdown, yaml]
+goal: Measure the existing two compositions after the minimal fixes on the updated demo, retaining every outcome and full cost.
+context:
+  authority: User2026-11-30 explicitly requests updating the existing demo from new main and rerunning the long-running evals. Retain configured models, debug, prior results and no origin push. The user's study-specific concurrency12 decision remains in force.
+  design: tests/eval/planner_worker_comparison/README.md
+  finding: Historical40 outcomes remain transport-confounded; V516 prepares unpublished @4 configurations with bounded recovery, explicit reads, observable native pins and supervised route admission.
+  boundary: Deploy pinned main through existing owners; public Managed Eval receipts/selections own execution and accounting. Only refresh unpublished source closure before freeze. No new platform, retry mechanism or stand.
+scope:
+  in:
+    - Stage and deploy exact current main Server/UI/Runtime on the existing demo; preserve business data, model/admission settings and catalog identities. Verify schema ledger; no migration without a recoverable verified backup.
+    - Publish only immutable study successors, verify debug/routes and run one disjoint development member per arm with full cost/release evidence.
+    - Refresh the unpublished v6 lock, validate offline, then freeze new40 identities and commit safe pins before dispatch; concurrency12 within existing16slots.
+    - Collect exact outputs, quality, activation, native usage/cost and debug; select all outcomes, finalize/current/release, report observations and limitations in repo/HTML/CONTINUE.
+  out:
+    - Origin push, model/default promotion, replacements for failed samples, edits to historical selected results, independent Server/Runtime/PG/catalog stand.
+acceptance_criteria:
+  - id: A1
+    text: Existing demo runs exact pinned main source on Server/UI and all four Runtime owners, with unchanged models/data/ledger and healthy supervised routes; maintenance released.
+  - id: A2
+    text: Two disjoint development Runs have retained terminal/release/cost/output and matching debug evidence; ordinary completion/continuation is assessed before the formal series, without requiring favorable content outcomes.
+  - id: A3
+    text: New native40-member experiment frozen and scored on the full denominator with concurrency12; every execution/failure/unsubmitted state, quality/activation and usage completeness retained, finalized/current and released.
+  - id: A4
+    text: Offline suite/catalog/lint pass; exact source/config/model/Gateway/runtime/scorer/debug pins, observations, costs, limitations and final commit/merge/no-push status recorded in repo and updated HTML.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+    covers: [A2, A3, A4]
+  - command: go test -count=1 ./tests/eval/planner_worker_comparison
+    covers: [A2, A4]
+  - command: make lint
+    covers: [A4]
+  - command: Existing demo deployment/readiness, disjoint debug development pair and frozen native40 public API collection
+    covers: [A1, A2, A3, A4]

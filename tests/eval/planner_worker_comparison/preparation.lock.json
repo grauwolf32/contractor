@@ -53,6 +53,7 @@
     "history/preparation.lock-v4.json": "sha256:519d8496eaa83929e3678480290d5d310bf7dca20bcbb682b0c9d42989d21a70",
     "history/preparation.lock-v5-rejected-native-capability.json": "sha256:f4826036b62c47d110de986d945652eff1a3d520f7bad101e2beaec33f89cad6",
     "history/preparation.lock-v5.json": "sha256:c57d57a7fff06e7821585888b0fd7f73ab4ef7dc8e5583f5e699a1109d0fdd27",
+    "history/preparation.lock-v6-before-main-refresh.json": "sha256:801cee080c88f1088aa447f1acffec6843335c4533827e9be8bf93755d5c3558",
     "history/protocol-v2.json": "sha256:3bee3c3ed520dfb2934e46d43356bfb4cc5bea08bef9faa53d2186a16ccd3eb5",
     "history/protocol-v3.json": "sha256:42bb26a068b0f4bf9e6acd354a72f7eaa210f3a0592c02b802a62c5705fe5aa2",
     "history/protocol-v4.json": "sha256:3394c9856967702f350c6300756a70f5105cc120476d98ecde543e9c30e12334",
@@ -98,6 +99,6 @@
     }
   },
   "expected": 40,
-  "state": "unpublished_v6_minimal_fixes_development_proof_required",
+  "state": "v6_current_main_development_gate_pending",
   "historicalLock": "history/preparation.lock-v1.json"
 }
