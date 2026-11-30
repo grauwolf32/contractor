@@ -1,0 +1,74 @@
+schema_version: '1.0'
+id: V524-004
+title: Reassess grounded hypothesis guidance on fresh projects with source-stratified quality
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V524-001, V500-027, V522-002]
+languages: [python, yaml, json, markdown]
+goal: Determine whether the cheaper grounded hypothesis configuration transfers to fresh projects without hiding lower source-free usefulness behind a permissive binary pass.
+context:
+  authority: >-
+    User2026-11-30 requests tasks based on completed Evals after checking main-chat
+    work. This creates a pending study, not another immediate live run or a prompt
+    implementation assignment. Existing model/defaults and old reviews remain exact.
+  specification:
+  - docs/spec/audits/hypotheses.md#HG-R6
+  - docs/spec/audits/hypotheses.md#HG-R12
+  - docs/spec/evals/managed-evals.md
+  review: docs/research/eval-regression-corpus-20261130.md
+  finding: >-
+    R9 candidate31/32 versus25/32useful and512738versus973165tokens motivated
+    further investigation. V500-026 already corrected general semantic guidance;
+    V500-027/R11 then measured26/32versus24/32overall, but documents-only fell
+    from14/16to12/16while both arms still passed8/8. Do not duplicate those Skill
+    corrections or claim that native pass establishes transfer or no regression.
+  boundary: >-
+    Reuse existing ordinary hypothesis Workflow/Audit execution, Skill disclosure,
+    exact successful publication/intake and attributed item review. General
+    reasoning belongs to Skill/caller owners. No heuristic semantic truth filter
+    in Server and no model reviewer Stage. Ordinary execution Projects remain
+    necessary where finding/fact publication is selected; do not repeat R10's
+    incompatible evaluation-Project binding.
+  proposal: >-
+    Freeze existing control and latest grounded candidate without another tuning
+    round. Start with three fresh project snapshots, each with a source-backed
+    and documentation-only task, two repeated samples per arm:24expected Runs.
+    Use new materials beyond R8/R9/R11 and the disclosed regression corpus. Report
+    useful unique count per expected Run (failed/unpublished outcomes contribute zero) and per-proposed fraction, supported/testable claims, false proof,
+    duplicate and coverage dimensions by source modality and project. Existing
+    binary gate remains a secondary historical measurement, not evidence of parity.
+  decision_needed: >-
+    Before calls, freeze review rubric, primary comparison and non-regression
+    rule per source stratum. Recommended: item-attributed count/fraction with
+    project-clustered uncertainty and explicit no-conclusion outcome for sparse
+    data. Simpler alternative: descriptive results only, no promotion verdict.
+    An independent second reviewer is preferred if available; otherwise disclose
+    common author/reviewer and partial masking, and do not call it independent
+    or authenticated human review. Review time/cost remains separately attributed.
+scope:
+  in:
+  - New immutable corpus/config/scorer pins and fixed task/item caps with the same model/sampling/tools/budgets within paired tasks.
+  - Distinguish declared design properties and conditional hypotheses from observed implementation defects; source-free counts are not vulnerability recall or proof.
+  - Review actor capability, trust premise, protected effect and falsifier using frozen per-item reasons; do not infer security solely from status code, HMAC absence or private payload metadata.
+  - Existing demo/debug after current campaign, frozen concurrency8within admission/capacity, complete failure denominator, all known/missing usage and price and joined release.
+  out:
+  - Repeating V500-026 implementation, training prompts on historical answers, rewriting old labels, production promotion from one pilot, active exploit testing, new stand, origin push.
+acceptance_criteria:
+- id: A1
+  text: Novel projects/tasks, exact candidate/control pins, primary/stratum metrics, review rubric and finite24-member proposal or explicitly revised frozen denominator are established before unmasking or dispatch.
+- id: A2
+  text: The R11 counterexample is reproduced offline and the new report cannot label binary pass8/8as absence of source-free usefulness regression.
+- id: A3
+  text: Item labels and reasons are fixed before arm/cost unmasking; report reviewer independence limits and project/source-stratified uncertainty, including incomplete publications and non-submissions.
+- id: A4
+  text: Full native costs and execution coverage, required debug delivery/release and immutable history preservation are recorded; no automatic default promotion occurs.
+tests:
+- command: python -m unittest discover -s tests/eval/recorded_regressions -p 'test_*.py'
+  covers: [A2]
+- command: python -m unittest discover -s tests/eval/hypothesis_workflow -p 'test_harness_*.py'
+  covers: [A1, A3, A4]
+- command: make lint
+  covers: [A1, A2, A3, A4]
