@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "eval-calibration-main-integration/v1",
+  "at": "2026-11-30T20:46:46.059855+00:00",
+  "task": "V525-001",
+  "authority": "User2026-11-30 merge calibration/regression into local main; checks required; no origin push or live Evals",
+  "checkedSourceCommit": "06eafdc23f1e59eff04e59cc3ad16a098baf4dc3",
+  "mainBaselineCommit": "d10a32f8b64ca13ea81c8e7e49176ca1292c0cb5",
+  "calibrationSourceCommit": "2d6800141180f1ff7d26e32fe6d0a8ba8aabab9e",
+  "calibrationIntegrationMergeCommit": "b6ac9ba37ba11bf4ddfb8dbadde14bf68e526770",
+  "regressionAlreadyMergedCommit": "424039462",
+  "checks": [
+    {
+      "name": "offline-calibration_controls",
+      "atStart": "2026-11-30T20:41:57.539005+00:00",
+      "atEnd": "2026-11-30T20:41:58.910210+00:00",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/calibration_controls",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130",
+      "exitCode": 0,
+      "logSHA256": "sha256:414006c9b45ccd997b320cc5c71b2f071aa8ffafb54a643a0dfc7232cf6cd4f0",
+      "testsPassed": 19,
+      "skipped": 0
+    },
+    {
+      "name": "offline-graph_annotation_consumption",
+      "atStart": "2026-11-30T20:41:58.910513+00:00",
+      "atEnd": "2026-11-30T20:42:00.768524+00:00",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/graph_annotation_consumption",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130",
+      "exitCode": 0,
+      "logSHA256": "sha256:8e5ae0f1a51b33298af15cae000ae1a4b42905592bb624ad7a1f695d3098fbac",
+      "testsPassed": 10,
+      "skipped": 0
+    },
+    {
+      "name": "offline-trace_annotations",
+      "atStart": "2026-11-30T20:42:00.770137+00:00",
+      "atEnd": "2026-11-30T20:42:02.748407+00:00",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/trace_annotations",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130",
+      "exitCode": 0,
+      "logSHA256": "sha256:bb53eb072708722498c8fa7b70a2b8736f6f3ca807dc1204367d850d045c4e1d",
+      "testsPassed": 16,
+      "skipped": 0
+    },
+    {
+      "name": "offline-recorded_regressions",
+      "atStart": "2026-11-30T20:42:02.748757+00:00",
+      "atEnd": "2026-11-30T20:42:04.377973+00:00",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/recorded_regressions",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130",
+      "exitCode": 0,
+      "logSHA256": "sha256:c0177ba63a0a03a68fd1ca2631ad577d237eb18bb2695f1c7c5fa7ec98db1246",
+      "testsPassed": 9,
+      "skipped": 0
+    },
+    {
+      "name": "offline-planner_worker_comparison",
+      "atStart": "2026-11-30T20:42:04.378360+00:00",
+      "atEnd": "2026-11-30T20:42:09.306962+00:00",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130",
+      "exitCode": 0,
+      "logSHA256": "sha256:7648e2a6f4fdd67ca5bcbd3366d17cb1dd1387549e5fd9cebb27deec299fb100",
+      "testsPassed": 37,
+      "skipped": 0
+    },
+    {
+      "name": "offline-context_compaction",
+      "atStart": "2026-11-30T20:42:09.307419+00:00",
+      "atEnd": "2026-11-30T20:42:18.653335+00:00",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/context_compaction",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130",
+      "exitCode": 0,
+      "logSHA256": "sha256:bcb60eccbc819a8b10673783f9cc80e187514de6619e7a5cfaaf9eb582c6eaca",
+      "testsPassed": 72,
+      "skipped": 0
+    },
+    {
+      "name": "linked-runtime",
+      "atStart": "2026-11-30T20:42:18.653757+00:00",
+      "atEnd": "2026-11-30T20:42:20.506704+00:00",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130/runtime/.venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_artifact_cursors.py",
+        "tests/test_text_artifact_json.py",
+        "tests/test_document_response_recovery.py"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130/runtime",
+      "exitCode": 0,
+      "logSHA256": "sha256:bc29568ffe53143ad7f71975e87f3b74d3e36cc8af1de52c06b7937dbcbb1ecc",
+      "testsPassed": 53,
+      "skipped": 0
+    },
+    {
+      "name": "harness-ruff",
+      "atStart": "2026-11-30T20:42:20.507097+00:00",
+      "atEnd": "2026-11-30T20:42:20.547553+00:00",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130/runtime/.venv/bin/ruff",
+        "check",
+        "--config",
+        "runtime/pyproject.toml",
+        "tests/eval/calibration_controls",
+        "tests/eval/graph_annotation_consumption",
+        "tests/eval/recorded_regressions",
+        "docs/research/calibration-controls/render.py"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130",
+      "exitCode": 0,
+      "logSHA256": "sha256:82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "catalog",
+      "atStart": "2026-11-30T20:42:20.547804+00:00",
+      "atEnd": "2026-11-30T20:42:21.585460+00:00",
+      "command": [
+        "go",
+        "run",
+        "./cmd/contractor",
+        "server",
+        "config",
+        "validate",
+        "--root",
+        "./configs",
+        "--require-catalog-lock"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130",
+      "exitCode": 0,
+      "logSHA256": "sha256:b18abc9b2a1c4e6f60e00b9e8e6ca5aab78cdba731f0a7383d80fa7605d041b5"
+    },
+    {
+      "name": "lint",
+      "atStart": "2026-11-30T20:41:21.093141+00:00",
+      "atEnd": "2026-11-30T20:46:11.097569+00:00",
+      "command": [
+        "make",
+        "lint"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130",
+      "exitCode": 0,
+      "logSHA256": "sha256:2340346a64fabf68996f88a961710e863433a4b5a7a5241d2167d0c4cfcee1de",
+      "summary": "Full make lint passed; declared script skips reported separately; no full release or database coverage claim",
+      "scriptTestsRun": 235,
+      "scriptTestsSkipped": 4,
+      "skipsAreNotCoverage": true
+    }
+  ],
+  "offlineTestsPassed": 163,
+  "linkedRuntimeTestsPassed": 53,
+  "calibrationImplementationSHA256": "sha256:ffba9d99d2b8eb9bd7d8db0bce87a8906fc078a0670ff969432f17c70beafa75",
+  "preservation": {
+    "calibrationSourceCommit": "2d6800141180f1ff7d26e32fe6d0a8ba8aabab9e",
+    "integrationBaseline": "d10a32f8b64ca13ea81c8e7e49176ca1292c0cb5",
+    "historicalEvidenceFiles": 317,
+    "historicalEvidenceChanged": [],
+    "productionPathsChanged": [],
+    "taskMappings": {
+      "historicalCalibrationV512-001": "V525-002",
+      "historicalCalibrationV512-002": "V525-003"
+    },
+    "regressionAlreadyIntegratedAt": "424039462",
+    "noLiveExecution": true,
+    "noOriginPush": true
+  },
+  "contracts": {
+    "defaultGraphFunctionsUnchanged": [
+      "check_current",
+      "capture_debug",
+      "collect",
+      "run",
+      "publish"
+    ],
+    "onlySharedVerifierExtended": true,
+    "graphDefaultSchema": "source-graph-annotations-live/v2",
+    "calibrationCurrentSchema": "source-calibration-live/v1",
+    "legacySchemaRejected": true,
+    "runtimeServerUIConfigUnchanged": true,
+    "existingWorkspaceGrepTaskUnchanged": true
+  },
+  "environmentCorrection": {
+    "firstLint": "pnpm correctly refused a task-owned node_modules symlink pointing at the main worktree; no main dependencies changed",
+    "resolution": "removed only the task-owned symlink, installed task-owned dependencies with frozen offline lock, then repeated complete make lint",
+    "firstReceipt": {
+      "name": "lint",
+      "atStart": "2026-11-30T20:39:55.244283+00:00",
+      "atEnd": "2026-11-30T20:40:15.995363+00:00",
+      "command": [
+        "make",
+        "lint"
+      ],
+      "cwd": "/Users/ruslan/src/contractor/.local/worktrees/eval-calibration-main-20261130",
+      "exitCode": 2,
+      "logSHA256": "sha256:421e1d78a36ca55d65c58d843c8312bb773d384635af1c3d88a3b697f48a0337"
+    }
+  },
+  "studyTasksRemainPending": [
+    "V522-002",
+    "V524-002",
+    "V524-003",
+    "V524-004"
+  ],
+  "databaseTests": "not required for this harness/document integration; no database created or passing database coverage claimed",
+  "fullRuntimeOrReleaseGate": "not rerun; production Runtime/Server/UI/config source unchanged; full affected offline suites and linked Runtime regressions executed",
+  "liveModelCalls": 0,
+  "demoMutations": false,
+  "originPush": false,
+  "landing": "Both source branches are verified ancestors of local main; final completion metadata follows in a separate local commit; no push",
+  "landedMainSourceCommit": "9feb3dc2df3075621a0eb88689fe2ddc6ce56368",
+  "landedTreeMatchesCheckedSource": true,
+  "regressionCorpusPreservation": {
+    "files": 12,
+    "changed": []
+  }
+}
