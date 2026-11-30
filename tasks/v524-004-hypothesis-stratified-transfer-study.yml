@@ -5,11 +5,12 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: pending
-depends_on: [V524-001, V500-027, V522-002]
+status: in_progress
+depends_on: [V524-001, V500-027]
 languages: [python, yaml, json, markdown]
 goal: Determine whether the cheaper grounded hypothesis configuration transfers to fresh projects without hiding lower source-free usefulness behind a permissive binary pass.
 context:
+  authority_2026_12_01: User explicitly authorizes autonomous studies1-6 while AFK. Existing demo is idle after the separately postponed V522campaign;its scheduling-only dependency is removed for this study,not declared complete. Use current configured models,debug,frozen concurrency8,new immutable identities and retain failures/costs. No origin push.
   authority: >-
     User2026-11-30 requests tasks based on completed Evals after checking main-chat
     work. This creates a pending study, not another immediate live run or a prompt
