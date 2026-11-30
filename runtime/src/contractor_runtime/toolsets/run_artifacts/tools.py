@@ -16,6 +16,7 @@ from contractor_runtime import threads
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import (
+    ArtifactAPIError,
     ArtifactClient,
     ArtifactTransportError,
     ArtifactValue,
@@ -121,6 +122,7 @@ class RunArtifactsToolsetFactory:
             "list_artifacts": ListArtifactsTool,
             "read_artifact": partial(
                 ReadArtifactTool,
+                output_namespace=namespace,
                 cache=cache,
                 images=resources.image_input,
                 cursors=resources.artifact_cursors,
@@ -190,6 +192,11 @@ class ReadArtifactTool(ArtifactTool):
 
     Start: read_artifact(namespace="inputs", name="report", max_lines=1).
     Continue: read_artifact(cursor=nextCursor), copying the returned token.
+    Copy namespace/name from the task input or a successful write/list result;
+    do not infer namespace from a filename, toolset name or agent role.
+    For pagination, pass only cursor: do not advance start_line yourself or change
+    max_lines. A missing artifact is not an empty document; use the supplied ref
+    or create your own required output before trying to read it.
     You may repeat matching namespace/name alongside cursor. Each supplied field
     must equal the value fixed by cursor; omitted/null values inherit it. Cursor
     selects the exact revision and window even if the current binding changes.
@@ -242,11 +249,19 @@ class ReadArtifactTool(ArtifactTool):
         metrics: ToolMetrics,
         secrets: tuple[str, ...],
         *,
+        output_namespace: str | None = None,
         cache: ExactArtifactReadCache | None = None,
         images: ImageInputBudget | None = None,
         cursors: ArtifactReadCursors | None = None,
     ) -> None:
         super().__init__(client, metrics, secrets)
+        if output_namespace is not None:
+            self.__doc__ = (
+                f"Your output namespace is {output_namespace!r}. "
+                "This reader also reads other visible namespaces in the current Run. "
+                "Fresh reads require BOTH namespace and name, including your own outputs.\n\n"
+                + self.description
+            )
         self._cache = cache or ExactArtifactReadCache()
         self._images = images or ImageInputBudget()
         self._cursors = cursors or ArtifactReadCursors()
@@ -347,7 +362,8 @@ class ReadArtifactTool(ArtifactTool):
                 ARTIFACT_NAME_PATTERN, name
             ):
                 raise ToolInputError(
-                    "Supply namespace and name for a fresh read, or a returned cursor"
+                    "Supply BOTH namespace and name from the artifact ref for a fresh read, "
+                    "including your own output. To continue a page, pass only cursor=nextCursor."
                 )
             require_model_visible_binding(namespace, name)
             _validate_line_window(start_line, max_lines)
@@ -424,6 +440,16 @@ class ReadArtifactTool(ArtifactTool):
                     )
                     reservation.commit()
                     return result
+            except ArtifactAPIError as error:
+                if error.code != "artifact_not_found":
+                    raise
+                raise ToolInputError(
+                    "Artifact not found at the supplied ref. Copy namespace/name from task inputs "
+                    "or a successful write/list result; do not guess another namespace. "
+                    "Your own progress/result exists only after a successful write. "
+                    "An unavailable exact version cannot be replaced by a current read.",
+                    code=error.code,
+                ) from error
             except _ImageUnavailable as error:
                 result = {
                     "artifact": error.metadata.artifact.model_dump(by_alias=True),

@@ -1779,6 +1779,14 @@ An exact read never falls forward when the selected bytes are unavailable;
 ordinary bounded exact caches retain ART-R117 semantics. No cursor creates an
 Artifact hold or bypasses model visibility, allocation or Server authorization.
 
+The current Run reader has multiple visible namespaces; the allocation's fixed
+write namespace is not a read restriction or an implicit read selector. Its tool
+description identifies that write namespace and instructs the model to copy fresh
+namespace/name from actual refs, or continue with cursor alone. Missing selectors
+and missing artifacts return bounded Runtime-authored correction guidance. A
+not-found read retains `artifact_not_found`; it neither becomes an empty document
+nor retries against a guessed namespace or a different revision.
+
 Named task input metadata includes a Runtime-issued start readCursor alongside
 its informational exact ref. This cursor reads the admitted input even after a
 current alias changes. Source archive and OpenAPI/LikeC4 seed selection uses
