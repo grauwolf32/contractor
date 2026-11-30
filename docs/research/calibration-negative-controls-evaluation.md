@@ -144,3 +144,28 @@ review reasons, all 96 outcomes, usage coverage and separate unaccepted draft.
 Replay/evidence stays in `docs/research/evidence/calibration-negative-controls`;
 large raw trace payloads stay in the private campaign directory. Local research
 branch only: no main merge, deployment by this lane or origin push.
+
+
+## Local-main integration — 30 November 2026
+
+User requested merging completed calibration and recorded regressions without
+starting another Eval or pushing origin. The regression corpus was already merged
+through424039462. Calibration merges throughb6ac9ba37, preserving all317historical
+evidence files byte-for-byte; all old native outcomes and assessments remain exact.
+The active task IDs are V525-002/003 because main already used V512-001 for
+workspace grep; historical evidence retains its original calibration IDs.
+
+Current shared graph campaign, quality and debug gates stay strict. New calibration
+preparation requires an explicit campaign, its distinct source-calibration-live/v1
+manifest, exact current quality/implementation hashes and48materialized native
+pairs. The shared protocol module is included in the calibration source closure.
+Historical manifests remain read-only; the previous unpublished@2digest describes
+its dated source, and no new registration or model call occurs during integration.
+
+Full affected offline suites pass163tests, and linked Runtime regressions pass53.
+Ruff, catalog validation and full lint pass; the initial UI-dependency symlink
+rejection and task-owned frozen offline installation are retained in the evidence.
+Server/Runtime/UI/config source is unchanged. This is not a full release gate or
+a new database/live-model verification. V522-002 and V524-002/003/004 remain pending.
+
+[Integration verification](../../tasks/evidence/v525-001-calibration-regression-main-integration-20261130.json).

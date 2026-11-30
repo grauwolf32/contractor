@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V510-001, V524-001]
 languages: [python, yaml, markdown, json]
 goal: Preserve completed calibration results and offline regression coverage on current local main with passing integration checks.
@@ -49,3 +49,10 @@ tests:
   covers: [A2, A3]
 - command: make lint
   covers: [A2, A3]
+
+implementation_commit: 9feb3dc2df3075621a0eb88689fe2ddc6ce56368
+resolution:
+  evidence: tasks/evidence/v525-001-calibration-regression-main-integration-20261130.json
+  checks: Complete affected offline suites163passed,linked Runtime53passed,Ruff,catalog and full lint passed. No live calls,demo deployment,database test or origin push.
+  preservation: All317historical calibration evidence files,production code/configs and existing workspace-grep V512-001 remain exact. Current graph schema/quality/debug gates are retained;calibration has a distinct current schema,explicit campaign,48pair wait and pinned shared protocol. Imported tasks are V525-002/003;old IDs remain historical provenance.
+  delivery: Both source branches are integrated into local main;final metadata landing is attested in the operational receipt. New study tasks remain pending.
