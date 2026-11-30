@@ -36,6 +36,7 @@ def prepare(
     receipts_key="producerLibrarySHA256",
     schema_version="source-graph-annotations-live/v2",
     quality_file=Path(scoring.__file__),
+    parameter_mapping=None,
 ):
     sys.path.insert(0, str(args.playground / "evals/src"))
     import playground_evals
@@ -306,7 +307,9 @@ def prepare(
                         "mode": "workflow",
                         "workflow": selector,
                         "runtime_labels": [args.debug_label],
-                        "parameter_mapping": {
+                        "parameter_mapping": parameter_mapping
+                        if parameter_mapping is not None
+                        else {
                             "target": "parameters.target",
                             "objective": "objective",
                             "context": "parameters.context",
@@ -316,7 +319,7 @@ def prepare(
                         key: {
                             "slot": key,
                             "namespace": "inputs",
-                            "media_type": "application/zip",
+                            "media_type": next(iter(source_cases.values()))["inputs"][key][0],
                         }
                         for key in roles
                     },
