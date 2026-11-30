@@ -67,6 +67,10 @@ The gate uses the shared strict Go verifier, credential redaction and joined
 process-group capture in `scripts/release_test_reports.py`. Its required-case
 matrix is a minimum; additional selected importer and standard tests must also
 finish without skips or failures.
+The capture deadline bounds both pipe reads (including unfinished lines) and
+the command's exit. Cleanup terminates and joins the original process group;
+a descendant that starts a separate session is outside that group, so capture
+closes its local pipe without waiting for that descendant to exit.
 
 Each invocation stores sanitized logs, `go.jsonl`, `runtime.xml`, and the exact
 executed test names in `executed.json` under a fresh directory in

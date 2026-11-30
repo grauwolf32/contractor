@@ -1,0 +1,76 @@
+schema_version: "1.0"
+id: V526-002
+title: "Enforce report capture deadlines while descendants retain output pipes"
+milestone: release-gate-test-dedup-2026-10
+epic: quality
+kind: defect
+introduced_by: V62-013
+priority: P1
+status: completed
+implementation_commit: f348a8a4a75eaf2e13d493e3ae140f30fcac02c4
+depends_on: []
+languages: [python]
+goal: "Release verification terminates with a timeout even when a detached descendant keeps its output pipe open."
+context:
+  historical_id: V518-001
+  integration_identity: "Renumbered during the user-requested main merge on 2026-12-01 because main already owns V518-001; original implementation commits and historical review evidence remain exact."
+  authority: "User request 2026-11-30: review the project before the next release, improve readability, fix bugs and clean up scripts."
+  finding: >-
+    scripts/release_test_reports.py:292 blocks in readline while its watchdog
+    only signals the original process group. A descendant started with setsid
+    can retain stdout after that group exits, preventing capture from reaching
+    its timeout check or cleanup. The same issue applies to partial lines.
+  origin: >-
+    Available git blame stops at the v2.1 baseline. V62-013 and its retained
+    execution evidence own the independent deadline and silent-child regression;
+    V466-007 records the subsequent aggregate timeout use of that mechanism.
+  siblings: >-
+    Audit, sitemap, engagement, scanner and canonical release capture callers
+    share this function and inherit the fix. Runtime core/process.py already
+    closes its local pipe transports instead of awaiting detached descendants.
+    Standalone findings and managed-Eval scripts have separate readers with no
+    configured capture deadline; migrating those runners is a separate proposal,
+    not an extension of this deadline contract. No application store is involved.
+  decision: >-
+    Keep the existing process-group ownership and cleanup grace. Use a single
+    deadline in the capturing thread for pipe readiness and leader wait, and
+    isolate bounded line reading from event formatting. A watchdog thread cannot
+    interrupt a blocking read; abandoning a reader thread would leak ownership.
+    Detached processes are outside group authority and are not killed by PID
+    discovery. Reopen if Windows support or detached-process ownership is needed.
+scope:
+  in:
+    - "Bound pipe reads and leader waits by the configured deadline, retaining redaction, output limits and process cleanup."
+    - "Regression tests with real silent and detached child processes and deterministic deadline injection."
+    - "Document the deadline and detached-descendant boundary."
+  out:
+    - "Production Runtime behavior, CI test selections, model calls and deployment."
+acceptance_criteria:
+  - id: A1
+    text: "A retained silent or partial output pipe cannot outlive the capture deadline; the leader and its owned group are cleaned up."
+  - id: A2
+    text: "Normal, nonzero, interrupted, Unicode and bounded-output capture retain existing report/redaction semantics."
+  - id: A3
+    text: "The regression fails on the previous reader and the full scripts suite and make lint pass."
+tests:
+  - command: make test-audit-iterative-harness
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_*.py'"
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+verification:
+  date: "2026-12-01"
+  regression: >-
+    Before the fix, both detached-pipe cases hit the independent test safety
+    timeout. After the fix, injected deadline expiry joins the leader for
+    complete and partial lines, silent SIGTERM-resistant children and closed
+    output. UTF-8/CRLF/final-line, nonzero exit, cancellation, limits and
+    redaction checks pass. The original matrix-owned test identity is retained.
+  checks:
+    - "make test-audit-iterative-harness: 22 tests passed."
+    - "Release script suites: 29 tests passed."
+    - "Full scripts discovery through make lint: 238 tests, 4 declared skips; success."
+    - "make lint: passed, including release graph, task/spec checks and all language/layer checks."
+  boundary: "Detached sessions are outside capture's process-group authority; the test fixture cleans up its own detached process."

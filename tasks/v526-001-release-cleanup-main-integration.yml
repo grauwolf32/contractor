@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V526-001
+title: "Integrate verified release cleanup into local main"
+milestone: release-gate-test-dedup-2026-10
+epic: quality
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V526-002, V526-003, V526-004, V526-005]
+languages: [python, typescript, yaml, markdown]
+goal: "Local main contains the four verified release-review fixes and preserves independent changes."
+context:
+  authority: "User request 2026-12-01: merge the completed cleanup branch into main."
+  source: "codex/release-readiness-cleanup-20261130 at 4b48d97cbefe0a9de78221a06266892593408016"
+  finding: >-
+    main advanced independently and already owns V518-001 for Audit receipt
+    simplification. Only docs/spec/ui/ui.md and the generated backlog overlap
+    the cleanup branch's changed paths; its code files are unchanged on main.
+  decision: >-
+    Preserve the original four implementation commits and historical report
+    bytes. Map their tracker identities to V526-002 through V526-005 and retain
+    historical_id on each task. Reconcile current main into the cleanup branch,
+    regenerate the backlog, verify the combined source, and land with --no-ff
+    in main's clean existing worktree. No remote push is included.
+scope:
+  in:
+    - "Resolve task identity and generated-backlog integration without changing the four fixes."
+    - "Verify full affected script/UI suites, the TLS regression module and lint on the combined source."
+    - "Merge locally with --no-ff and retain source/check/delivery evidence."
+  out:
+    - "New functionality, unrelated fixes, deployment, live model calls and remote push."
+acceptance_criteria:
+  - id: A1
+    text: "Local main contains the original cleanup head and independent main changes through a no-fast-forward merge."
+  - id: A2
+    text: "Task IDs are unique, the original implementation hashes and historical report bytes are preserved, and the generated backlog is current."
+  - id: A3
+    text: "All listed checks pass on the combined source and delivery records actual verification limits."
+tests:
+  - command: make lint
+    covers: [A2, A3]
+  - command: make ui-verify
+    covers: [A3]
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_*.py'"
+    covers: [A2, A3]
+  - command: "cd runtime && uv run pytest -W error tests/test_grpc_tls.py"
+    covers: [A3]

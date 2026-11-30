@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 10 in progress, 47 pending, 1 partial, 13 deferred. 1897 finished: 1876 completed, 21 archived.
+72 open tasks: 11 in progress, 47 pending, 1 partial, 13 deferred. 1901 finished: 1880 completed, 21 archived.
 
 ## In progress
 
@@ -21,6 +21,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
+| [V526-001](v526-001-release-cleanup-main-integration.yml) | quality | chore | P1 | Integrate verified release cleanup into local main |
 
 ## Pending
 
@@ -169,7 +170,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 82 | 55 | 120 |
+| Run execution core (`execution-core`) | 3 | 55 | 82 | 55 | 121 |
 | Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 70 | 57 | 115 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
@@ -181,11 +182,11 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 37 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 25 | 84 |
-| Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
+| Audits (`audits`) | 10 | 79 | 107 | 46 | 187 |
 | Evaluations (`evals`) | 8 | 28 | 64 | 53 | 76 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 60 | 86 | 48 | 90 |
+| Web UI (`ui`) | 1 | 60 | 87 | 48 | 91 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 38 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |
-| Quality, CI and process (`quality`) | 11 | 2 | 38 | 163 | 32 |
+| Quality, CI and process (`quality`) | 12 | 2 | 40 | 165 | 33 |

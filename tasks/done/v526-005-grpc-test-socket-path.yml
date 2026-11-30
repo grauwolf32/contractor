@@ -1,0 +1,60 @@
+schema_version: "1.0"
+id: V526-005
+title: "Keep the gRPC backpressure fixture socket path portable"
+milestone: test-gate-cost-2026-10
+epic: quality
+kind: chore
+introduced_by: V507-006
+priority: P3
+status: completed
+implementation_commit: c6289f790a55cc4337f41a0ec5788bd4313cc589
+depends_on: []
+languages: [python]
+goal: "The real gRPC backpressure regression reaches its cleanup assertions under the default macOS temporary directory."
+context:
+  historical_id: V518-004
+  integration_identity: "Renumbered during the user-requested main merge on 2026-12-01 because main already owns V518-001; original implementation commits and historical review evidence remain exact."
+  authority: "User request 2026-11-30: review the project and improve code, bugs and hurried scripts before the next release."
+  finding: >-
+    runtime/tests/test_grpc_tls.py:263 puts blocked.sock under pytest tmp_path,
+    which exceeds the Unix-domain socket path limit under the default macOS
+    /private/var/folders temporary directory. The broad Runtime run on 2026-12-01
+    fails at bind before exercising transport cleanup.
+  siblings: >-
+    The other real Unix-socket fixtures in this module already use a short
+    owned TemporaryDirectory under /tmp. Reuse that existing convention for
+    this fixture; retain real sockets, backpressure and injected close expiry.
+  decision: >-
+    Only the test owns its short socket directory and removes it after asyncio
+    cleanup. A global TMPDIR override would hide the fixture defect and affect
+    unrelated tests. This is separate from the 17 installed-engine failures
+    caused by local ffuf 2.1.0-dev instead of the required 2.3.0.
+scope:
+  in:
+    - "Use the module's existing short owned directory convention for the remaining Unix-socket fixture."
+    - "Run the complete gRPC TLS module with the default macOS TMPDIR."
+  out:
+    - "Production transport behavior, scanner installation or version checks, global temporary-directory policy."
+acceptance_criteria:
+  - id: A1
+    text: "The previously failing test reaches all real backpressure/abort/join assertions without a socket-path error."
+  - id: A2
+    text: "All tests in the gRPC TLS module and make lint pass; the temporary socket directory is removed after cleanup."
+tests:
+  - command: "cd runtime && uv run pytest -W error tests/test_grpc_tls.py"
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+
+verification:
+  date: "2026-12-01"
+  regression: >-
+    The full Runtime run reproduced AF_UNIX path too long before the fixture
+    reached its assertions. With its own short directory and the unchanged
+    default macOS TMPDIR, the entire TLS test module passes: 10 tests. Existing
+    injected close expiry, real backpressure, joined connection shutdown and
+    temporary-directory cleanup remain in effect.
+  checks:
+    - "cd runtime && uv run pytest -W error tests/test_grpc_tls.py: 10 passed."
+    - "make lint: passed, including all script tests, language/layer checks and task/spec validation."
+  review_evidence: tasks/evidence/v518-release-review-20261201.json

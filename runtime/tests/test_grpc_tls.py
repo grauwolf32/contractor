@@ -253,15 +253,15 @@ def test_close_settles_peers_cancelled_before_forwarding_starts(pki, monkeypatch
     asyncio.run(scenario())
 
 
-def test_graceful_close_timeout_aborts_actual_backpressured_transport(tmp_path, monkeypatch):
+def test_graceful_close_timeout_aborts_actual_backpressured_transport(monkeypatch):
     async def scenario():
         accepted = asyncio.get_running_loop().create_future()
 
         def accept(_, writer):
             accepted.set_result(writer)
 
-        server = await asyncio.start_unix_server(accept, path=str(tmp_path / "blocked.sock"))
-        _, client = await asyncio.open_unix_connection(str(tmp_path / "blocked.sock"))
+        server = await asyncio.start_unix_server(accept, path=str(Path(local) / "blocked.sock"))
+        _, client = await asyncio.open_unix_connection(str(Path(local) / "blocked.sock"))
         writer = await accepted
         closing = None
         try:
@@ -288,4 +288,5 @@ def test_graceful_close_timeout_aborts_actual_backpressured_transport(tmp_path, 
             if closing is not None:
                 await closing
 
-    asyncio.run(scenario())
+    with tempfile.TemporaryDirectory(prefix="ct-grpc-", dir="/tmp") as local:
+        asyncio.run(scenario())
