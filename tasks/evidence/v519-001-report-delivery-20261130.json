@@ -1,0 +1,68 @@
+{
+  "at": "2026-11-30T08:53:40.208104+00:00",
+  "task": "V519-001",
+  "status": "archived after user output-budget revision",
+  "html": {
+    "at": "2026-11-30T08:53:39.542117+00:00",
+    "section": "R19 readable standalone report",
+    "htmlBeforeSHA256": "sha256:8d7586148cdf8fe8a7448d4d431551dd38f213961c3e832c8f97ce6a4f42e571",
+    "htmlAfterSHA256": "sha256:fde8df0b4e474e7446b35989ebc8ffba323ed4704984746c1cf9cd6fbc99cb08",
+    "sources": [
+      {
+        "source": "docs/research/planner-worker-main-rerun-20261130/README.md",
+        "copy": "evidence/r19-final-report-v2-20261130.md",
+        "sha256": "dea0fc01c95dd524715bb409a274214fc2986ef4472a0ab9895d6199bce348c1",
+        "bytes": 4418
+      }
+    ],
+    "priorSourceCount": 71,
+    "priorSnapshotsPreserved": true,
+    "originPush": false
+  },
+  "htmlQA": {
+    "status": "passed",
+    "viewports": [
+      {
+        "width": 1440,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 81
+      },
+      {
+        "width": 760,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 81
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 81
+      }
+    ],
+    "screenshots": [
+      "r19-1440.png",
+      "r19-760.png",
+      "r19-390.png"
+    ]
+  },
+  "taskCheck": {
+    "command": [
+      "python3",
+      "scripts/check_tasks.py"
+    ],
+    "exitCode": 0,
+    "logSHA256": "sha256:edc43ccde2fbcf8f9388ead9f5943a4b1fa56da2c6a68828c33fcb49c18aed12"
+  },
+  "retainedPrivateRoot": "/Users/ruslan/src/contractor/.local/eval-planner-worker-rerun-20261130",
+  "successorTask": "V519-002",
+  "originPush": false,
+  "localMainMerged": false
+}

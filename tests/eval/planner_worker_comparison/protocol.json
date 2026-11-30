@@ -1,6 +1,6 @@
 {
   "schemaVersion": "planner-worker-eval-protocol/v2",
-  "id": "planner-worker-comparison-20261130-v6",
+  "id": "planner-worker-comparison-20261130-v7",
   "arms": [
     "streamline-summary",
     "passthrough-compaction"
@@ -24,21 +24,21 @@
   "maxCompactions": 8,
   "maxWorkerDispatches": 8,
   "controlSource": "ordinary Runtime; no controlled callback",
-  "state": "unpublished_minimal_fixes_development_proof_required",
+  "state": "unpublished_output24k_development_gate_pending",
   "startAfter": "V500-021 finished/current/scored/released; readiness gate and separate development proof required",
   "costOwner": "native member.usage and ordinary Run llm-cost; phases are views, not addends",
   "quality": "actual required artifact and source-supported content; activation separate",
   "privateTruthUploaded": false,
   "defaultsChanged": false,
   "contextThresholdTokens": 175000,
-  "studyConfigVersion": "4",
+  "studyConfigVersion": "5",
   "workerMaxTotalTokens": 5000000,
   "developmentSeed": 507007,
   "maxInputBytes": 2097152,
   "maxOutputBytes": 131072,
   "maxTraceBytes": 134217728,
   "workerPolicyVersion": "2",
-  "scorerId": "planner-worker-domain@6",
+  "scorerId": "planner-worker-domain@7",
   "debugRuntimeLabel": "planner-worker-stress-debug",
   "completionPolicy": {
     "terminalPassthroughMetadataCorrectionCycles": 1,
@@ -46,12 +46,23 @@
     "originalDeadlinesAndBudgets": true,
     "domainQualityRepair": false
   },
-  "developmentGate": "New @4 candidates require fresh execution/activation/publication/debug/release proof; historical v5 proof is not approval",
+  "developmentGate": "New @5 policies need ordinary completion/publication, actual debug, cost/release; retain unfavorable content and summary/checkpoint outcomes",
   "developmentOriginalMaxRuns": 4,
   "developmentFollowupMaxRuns": 2,
   "concurrencyAuthority": "Direct user2026-11-30:raise this not-yet-started matrix to12",
   "maximumAllocationDemand": 24,
   "capacityPolicy": "Existing16slots;native Scheduler queues excess allocation demand;no new Runtime/stand",
   "responseRecovery": "document@1",
-  "history": "history/protocol-v5.json"
+  "history": "history/protocol-v6.json",
+  "outputTokenFloor": 24576,
+  "plannerPolicyVersion": "2",
+  "summarizerPolicy": "planner-worker-eval-summarizer@1",
+  "outputTokenAuthority": "Direct user2026-11-30:increase output tokens for all to24k;floor24576 preserves existing higher limits",
+  "roleMaxOutputTokens": {
+    "worker": 32768,
+    "planner": 24576,
+    "summarizer": 24576,
+    "compactor": 56000
+  },
+  "compactorPolicy": "planner-worker-eval-compactor@1"
 }

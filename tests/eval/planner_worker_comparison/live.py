@@ -54,7 +54,7 @@ def verify_shared_check(setup, manifest):
 
 def verify_remote(client, manifest, *, initial=False):
     if (
-        manifest["schemaVersion"] != "planner-worker-live/v6"
+        manifest["schemaVersion"] != "planner-worker-live/v7"
         or manifest["concurrency"] != h.load(ROOT / "protocol.json")["concurrency"]
         or manifest["expected"] != 40
     ):
