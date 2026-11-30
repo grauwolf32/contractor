@@ -133,10 +133,14 @@ tests:
   - command: go test -race -tags=integration -count=1 ./internal/runtimewire/... ./internal/contracts/... ./internal/controlplane/... ./internal/httpapi/privateartifacts/...
     covers: [A2, A3, A4]
     prerequisites: Reachable disposable CONTRACTOR_TEST_DATABASE_URL and locked Runtime; database skips are not acceptance.
-  - command: cd runtime && uv run --locked pytest -W error tests/test_grpc_wire.py tests/test_grpc_server.py tests/test_grpc_client.py tests/test_grpc_interop.py tests/test_allocation_rpc.py tests/test_planner_host.py tests/test_contracts.py
+  - command: cd runtime && uv run --locked pytest -W error tests/test_grpc_wire.py tests/test_grpc_server.py tests/test_grpc_client.py tests/test_grpc_interop.py tests/test_allocation_rpc.py tests/test_planner_host.py tests/test_contracts.py tests/test_private_projection.py
     covers: [A1, A2, A3, A4]
     note: Add deterministic conversion counters and a repeatable profiling recipe for identical before/after payloads; no wall-clock test assertions.
   - command: make test-runtime test-wire-cross-language test-control-integration
     covers: [A2, A3, A4]
+  - command: cd runtime && uv run --locked python scripts/measure_private_wire.py --baseline
+    covers: [A1]
+  - command: cd runtime && uv run --locked python scripts/measure_private_wire.py
+    covers: [A1]
   - command: make lint
     covers: [A2, A3, A4]
