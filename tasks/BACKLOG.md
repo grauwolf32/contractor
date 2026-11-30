@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 13 in progress, 42 pending, 1 partial, 13 deferred. 1872 finished: 1852 completed, 20 archived.
+68 open tasks: 12 in progress, 42 pending, 1 partial, 13 deferred. 1873 finished: 1853 completed, 20 archived.
 
 ## In progress
 
@@ -21,7 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V516-002](v516-002-document-recovery-config.yml) | evals | feature | P1 | Enable bounded document recovery and concise continuation in new study configurations |
 | [V516-003](v516-003-external-comparison-pins.yml) | evals | defect | P1 | Freeze supported native pin dimensions and verify the shared external scorer |
 | [V516-004](v516-004-demo-route-supervision.yml) | execution-core | feature | P1 | Supervise existing demo return routes and gate new eval admissions on readiness |
 
@@ -180,7 +179,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 36 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 43 | 24 | 83 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
-| Evaluations (`evals`) | 6 | 27 | 62 | 44 | 72 |
+| Evaluations (`evals`) | 5 | 27 | 62 | 44 | 72 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 90 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |
