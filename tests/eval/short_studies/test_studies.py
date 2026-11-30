@@ -2,9 +2,11 @@ import ast
 import copy
 import io
 import sys
+import tempfile
 import types
 import unittest
 import zipfile
+from pathlib import Path
 from unittest.mock import patch
 
 import fixtures as r
@@ -111,6 +113,16 @@ class ShortStudyTests(unittest.TestCase):
                     scope["entry"](actor, "other")
             else:
                 self.assertEqual(scope["entry"](actor, "other"), "value")
+
+    def test_collector_gap_stops_new_admission_before_other_stand_reads(self):
+        import live
+
+        with tempfile.TemporaryDirectory() as temporary:
+            (Path(temporary) / "collector-gap").write_text("preserved missing upload")
+            with patch.object(live.shared, "check_current") as downstream:
+                with self.assertRaisesRegex(ValueError, "stop new paid admission"):
+                    live.check_current(None, {"traceDirectory": temporary})
+                downstream.assert_not_called()
 
     def test_graph_chain_layouts_remain_separate_from_flow_ids(self):
         cases, truth, _ = r.cases(3)

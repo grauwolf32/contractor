@@ -32,6 +32,8 @@ def verify(client, manifest):
 
 
 def check_current(client, manifest):
+    if (Path(manifest["traceDirectory"]) / "collector-gap").exists():
+        raise ValueError("trace collector gap; stop new paid admission")
     shared.check_current(client, manifest)
     known = Decimal(0)
     root = Path(manifest["campaignRoot"])
@@ -149,15 +151,21 @@ def collect_domain(client, member, row, manifest, folder):
             )
         except ValueError:
             pass
-    spans = validation.trace_spans(
-        Path(manifest["traceDirectory"]),
-        rid,
-        {a["stageExecutionId"] for a in run["attempts"]},
-        max_bytes=128 * 1024 * 1024,
-    )
+    gap, spans = None, []
+    try:
+        spans = validation.trace_spans(
+            Path(manifest["traceDirectory"]),
+            rid,
+            {a["stageExecutionId"] for a in run["attempts"]},
+            max_bytes=128 * 1024 * 1024,
+        )
+    except ValueError as error:
+        # An observability gap must not discard an already-paid domain outcome.
+        gap = str(error)
     debug = {
         "status": "observed" if spans else "unavailable",
         "uniqueSpans": len(spans),
+        "gap": gap,
         "completeSDKCapture": False,
     }
     observed_validation = validation.validation_records(spans)
