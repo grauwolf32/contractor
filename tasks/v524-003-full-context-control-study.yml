@@ -1,0 +1,70 @@
+schema_version: '1.0'
+id: V524-003
+title: Compare context reduction against ordinary full context within each Planner scheme
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V524-001, V522-002]
+languages: [python, yaml, json, markdown]
+goal: Measure the quality and total-cost effect of compaction and terminal summary against a genuine no-context-management control rather than inferring value from activation.
+context:
+  authority: >-
+    User2026-11-30 asks for tasks from the recorded Eval conclusions. This shapes
+    a later study only; finish the active main-chat comparison first. No new live
+    campaign, deployment or model change is authorized by this task's creation.
+  specification:
+  - docs/spec/execution/worker.md#WRK-R184
+  - docs/spec/configuration/workflows.md
+  - docs/spec/evals/managed-evals.md
+  review: docs/research/eval-regression-corpus-20261130.md
+  finding: >-
+    R20 proved useful post-summary continuation10/10 and post-checkpoint9/10 on
+    long cases, but compared different orchestration compositions with no none
+    baseline. R6 off/on switches reasoning inclusion, not compaction off. Neither
+    experiment isolates savings or quality versus ordinary full context.
+  boundary: >-
+    Reuse ordinary Workflow configuration and native context-management owners.
+    Passthrough none versus compact is one paired study; Streamline none versus
+    terminal summary is another. Keep the Planner strategy constant within each
+    comparison. Cross-scheme totals remain descriptive and cannot identify the
+    causal effect of context reduction.
+  proposal: >-
+    Use three fresh cases per paired study: short overhead control, multi-step
+    long evidence and versioned long evidence. Three repeats by two arms by three
+    cases by two studies gives36expected Runs. This is a proposed finite matrix;
+    freeze feasibility and exact budgets before admission. Preserve175k trigger
+    for enabled arms and finite common cumulative budgets; none means genuinely
+    no summary/compaction/masking, not a threshold that happens not to fire.
+  decision_needed: >-
+    Confirm the ordinary Streamline no-summary candidate can complete under the
+    same finite call/token/Stage budgets. Failure is a measured outcome, not a
+    reason to grant extra budget. If configuration cannot express a candidate,
+    record an explicit prerequisite or narrow to the Passthrough pair; do not
+    add Runtime hooks or a new backend. Publish the exact chosen denominator
+    before dispatch and never alter it in response to observed results.
+scope:
+  in:
+  - Separate new immutable paired identities with the same model, sampling, instructions, tools, case bytes, required output contract and finite per-Stage/member/wall limits within each study.
+  - Existing demo only after the active campaign releases capacity; debug delivery checked and concurrency8or lower within capacity frozen before submission.
+  - Primary E2E exact output/content and full denominator; activation, coverage and execution separate; short nonactivation is an overhead control.
+  - Native complete/partial/unavailable usage and prices include Planner, finalizer, summarizer, compactor, repairs and repeated work once; cache and evaluator overhead remain explicit.
+  out:
+  - Reusing disclosed regression cases as held-out evidence, default/model promotion, treating not-triggered compact as none, broad production changes, separate stands, origin push.
+acceptance_criteria:
+- id: A1
+  text: Real no-management candidates are resolved and exact paired equality/differences, fresh inputs, sample order and source/config/model/scorer pins are frozen before dispatch.
+- id: A2
+  text: Each fixed expected member is retained through failure, cancellation or non-submission; no favorable replacement or in-flight budget change occurs.
+- id: A3
+  text: Report within-strategy quality, cost per expected and passing result, usage coverage and project/case uncertainty; nonactivation and useful continuation are separate observations.
+- id: A4
+  text: Live work uses the existing demo/debug and releases all owned executions; historical selections and business data remain intact, with actual local commit/merge/push status recorded.
+tests:
+- command: python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  covers: [A1, A2, A3]
+- command: go test -count=1 ./tests/eval/planner_worker_comparison
+  covers: [A1]
+- command: make lint
+  covers: [A1, A2, A3, A4]

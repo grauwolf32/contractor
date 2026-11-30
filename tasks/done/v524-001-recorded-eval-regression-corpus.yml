@@ -1,0 +1,65 @@
+schema_version: '1.0'
+id: V524-001
+title: Preserve recorded Eval failures as a small offline regression corpus
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: completed
+depends_on: []
+languages: [python, json, markdown]
+goal: Developers can replay representative recorded output failures and locate existing behavior regressions without rerunning paid Evals or duplicating fixes.
+context:
+  authority: >-
+    User2026-11-30 in the Eval-analysis side chat requests a regression set from
+    completed Evals and tasks for the conclusions, after checking the active main
+    chat to avoid duplication. This authorizes local corpus/task work only; no
+    live runs, deployment, edits to the active campaign, main merge or origin push.
+  review: docs/research/eval-regression-corpus-20261130.md
+  finding: >-
+    R20 recorded incomplete operation coverage, real but out-of-scope edges,
+    malformed finish arguments and a JSON tail fragment. R22 exposed separated
+    output limits and lost continuation feedback after compaction. Existing
+    production regressions cover many fixes but lack one incident-to-test index
+    and portable exact output replay. R11 shows source-free quality regression
+    hidden by a permissive binary gate.
+  boundary: >-
+    Keep original observed bytes and attributed review labels distinct from
+    synthetic control mutations and current expected behavior. Reuse existing
+    scorers and production tests; no new model, validator backend or generic
+    replay framework. Do not copy prompts, reasoning, credentials, trace payloads
+    or opaque invocation cursors into the corpus.
+scope:
+  in:
+  - Bounded local evidence projections with source file digests, Run/member identities, immutable input/output hashes, incident descriptions and existing regression selectors.
+  - Replay exact selected R20 outputs through existing API/long-case scorers; add explicitly derived positive controls without changing historical assessments.
+  - Preserve R11 metric counterexample and distinguish format, content, coverage, activation and execution; map fixed/in-progress/open owners.
+  - Document deduplication against main and prepare only missing bounded follow-up tasks.
+  out:
+  - Production behavior changes, historical rescoring, raw debug/model reasoning, another live stand, live inference, active campaign changes, main merge or origin push.
+acceptance_criteria:
+- id: A1
+  text: Every observed case carries provenance and exact hashes; derived controls are labelled and all records fit declared row/byte bounds without secrets or private model content.
+- id: A2
+  text: Offline replay reproduces missing-operation and extra-edge failures with existing scorers, while derived corrected controls pass the relevant checks; recorded malformed JSON still fails strict parsing.
+- id: A3
+  text: Incident mappings reference existing real behavior regressions and owning tasks rather than creating duplicate implementation tasks; current in-progress work is not presented as deployed/completed.
+- id: A4
+  text: Full new corpus tests and task/spec/Ruff checks pass; local branch status and remaining work are explicit, with no paid calls or stand mutation.
+tests:
+- command: python -m unittest discover -s tests/eval/recorded_regressions -p 'test_*.py'
+  covers: [A1, A2, A3, A4]
+- command: python scripts/check_tasks.py
+  covers: [A3, A4]
+- command: python scripts/check_spec.py
+  covers: [A4]
+- command: ruff check tests/eval/recorded_regressions
+  covers: [A4]
+implementation_commit: a5104923bb25413d0cb5e9cf7b2f16502043273b
+resolution:
+  evidence: tasks/evidence/v524-001-recorded-regressions-20261130.json
+  report: docs/research/eval-regression-corpus-20261130.md
+  validation: Nine new offline tests and53existing Runtime tests passed; task/spec/Ruff/diff checks passed. No database or live-model test claimed by this lane.
+  deduplication: V520-001/002/003 are complete; V522-003/004 were completed by the active main-chat owner during preparation. Existing V515-001 and V500-026/027 work is referenced rather than duplicated.
+  remaining: V524-002/003/004 are pending studies with explicit scope, decisions and fixed-denominator proposals; current main-chat campaign and release ownership remain unchanged.
+  delivery: User2026-11-30 requested local main integration; verified sourcebecadd70b253 and full lint/corpus checks are recorded in tasks/evidence/v524-001-main-integration-20261130.json. No origin push.

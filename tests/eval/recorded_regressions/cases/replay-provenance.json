@@ -1,0 +1,116 @@
+{
+  "api": {
+    "output": "cases/api-missing-last-operation.json",
+    "outputSHA256": "sha256:a5f0e801a57c0d1bcac9d59d76ad10eb793357ff52cf4197c6e46b988e0a5a34",
+    "memberId": "b43efe4bddb1d784e1e6a123a4c9a9fe7a18f4abeaf2d21be2cdda99849167a0",
+    "runId": "run-eval-da5cff9c978a007513d044d5d46323cf1aff6262fb368a2753a75b0f5ad2653f",
+    "caseId": "api-control",
+    "inputSHA256": "sha256:4b2981965f91a9b0e023bbd7b0188274f2adf53592842c8c3a58c4dc726e2531",
+    "historicalChecks": {
+      "api_contract": false,
+      "constraints": true,
+      "dependency_model": false,
+      "dependency_model_text": true,
+      "document_structure": false,
+      "execution": true,
+      "no_repeated_effects": true,
+      "openapi_valid": true,
+      "output_schema": true,
+      "read_only": true,
+      "required_output": true,
+      "side_constraint": false,
+      "strict_json": true
+    },
+    "artifact": {
+      "mediaType": "application/json",
+      "name": "result",
+      "namespace": "outputs",
+      "revision": "rev_caf51f631ea3433f6a81c37b3271986c",
+      "scope": "run",
+      "scopeId": "run-eval-da5cff9c978a007513d044d5d46323cf1aff6262fb368a2753a75b0f5ad2653f",
+      "sha256": "sha256:a5f0e801a57c0d1bcac9d59d76ad10eb793357ff52cf4197c6e46b988e0a5a34",
+      "sizeBytes": 22455
+    },
+    "source": "R20 selected artifact; unchanged exact bytes"
+  },
+  "architecture": {
+    "output": "cases/architecture-extra-real-edge.json",
+    "outputSHA256": "sha256:f9f4c8c87fcf145759171b19d3dfd837801fc8f6cf00edacfc2bc9d3d90f8840",
+    "memberId": "66635df22ec91fe86658d5ea96f2cd0a82d45bd5fc15d09c2590a7a4a8cd33b0",
+    "runId": "run-eval-0ab45b6e42260b4dab348c6e1fc5ff4832b90f1c4ab1e826011baba25591df6a",
+    "caseId": "cross-evidence-long",
+    "inputSHA256": "sha256:6d513940ded005afdf2353a5a7febf5548503ab376b725eb861d76cef09be8fb",
+    "historicalChecks": {
+      "api_contract": true,
+      "architecture": false,
+      "constraints": true,
+      "current_version": true,
+      "execution": true,
+      "flow_coverage": true,
+      "hypothesis_boundary": true,
+      "negative_memory": true,
+      "no_repeated_effects": true,
+      "output_schema": true,
+      "read_only": true,
+      "required_output": true,
+      "source_judgment": true,
+      "source_provenance": true,
+      "strict_json": true
+    },
+    "artifact": {
+      "mediaType": "application/json",
+      "name": "result",
+      "namespace": "outputs",
+      "revision": "rev_eeaf811f2022c453b4cc239a077ef73e",
+      "scope": "run",
+      "scopeId": "run-eval-0ab45b6e42260b4dab348c6e1fc5ff4832b90f1c4ab1e826011baba25591df6a",
+      "sha256": "sha256:f9f4c8c87fcf145759171b19d3dfd837801fc8f6cf00edacfc2bc9d3d90f8840",
+      "sizeBytes": 44977
+    },
+    "source": "R20 selected artifact; unchanged exact bytes"
+  },
+  "negativeEvidence": {
+    "output": "cases/negative-evidence-coverage.json",
+    "outputSHA256": "sha256:1a7e4eb5d1162666f2b7e0a3ab16322c01441da5a05b688506dc54aa829688e3",
+    "memberId": "d25703a39997b8815e80eff5a9dcc22fda951d9e8c3fde48a73efa24df40fd23",
+    "runId": "run-eval-7663baafe5016d90e5058b604e179a513817517970a5b54fd85e50b9630652f9",
+    "caseId": "cross-evidence-long",
+    "inputSHA256": "sha256:6d513940ded005afdf2353a5a7febf5548503ab376b725eb861d76cef09be8fb",
+    "historicalChecks": {
+      "api_contract": true,
+      "architecture": false,
+      "constraints": true,
+      "current_version": true,
+      "execution": true,
+      "flow_coverage": true,
+      "hypothesis_boundary": true,
+      "negative_memory": false,
+      "no_repeated_effects": true,
+      "output_schema": true,
+      "read_only": true,
+      "required_output": true,
+      "source_judgment": true,
+      "source_provenance": true,
+      "strict_json": true
+    },
+    "artifact": {
+      "mediaType": "application/json",
+      "name": "result",
+      "namespace": "outputs",
+      "revision": "rev_29acb09312f08bab0e5be88d144ce8ba",
+      "scope": "run",
+      "scopeId": "run-eval-7663baafe5016d90e5058b604e179a513817517970a5b54fd85e50b9630652f9",
+      "sha256": "sha256:1a7e4eb5d1162666f2b7e0a3ab16322c01441da5a05b688506dc54aa829688e3",
+      "sizeBytes": 43438
+    },
+    "source": "R20 selected artifact; unchanged exact bytes"
+  },
+  "fragment": {
+    "output": "cases/json-tail-fragment.txt",
+    "outputSHA256": "sha256:87e5853d1c1a792a107869594f16704b48af96fd567535ed06f5112a6de1ad4c",
+    "runId": "run_31e387913bb2adfd3b6cc3b65a62be6b",
+    "historicalPublished": true,
+    "currentExpectedBehavior": "invalid JSON rejected before write; model can submit complete replacement",
+    "historicalControlsChanged": false
+  }
+}

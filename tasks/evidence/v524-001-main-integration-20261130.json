@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "eval-regression-corpus-integration/v1",
+  "at": "2026-11-30T19:28:00.169955+00:00",
+  "task": "V524-001",
+  "authority": "User2026-11-30 explicitly requests merge into local main; origin push not requested",
+  "sourceCommit": "becadd70b2536b889f5c916b12dac14627b9b1f6",
+  "mainParentCommit": "4c541ba42e8d892d216f7264c93c67b3ddec6921",
+  "mergeMethod": "no-ff; this evidence is retained in the merge commit",
+  "checks": [
+    {
+      "name": "merge-ui-deps",
+      "command": [
+        "corepack",
+        "pnpm",
+        "install",
+        "--frozen-lockfile",
+        "--offline",
+        "--ignore-scripts"
+      ],
+      "exitCode": 0,
+      "atStart": "2026-11-30T19:23:53.286381+00:00",
+      "atEnd": "2026-11-30T19:23:53.758420+00:00",
+      "logSHA256": "sha256:4f1c0196914dc019f99a5d99c078a2f743c419c26c60359b7cfaf1696735f121"
+    },
+    {
+      "name": "merge-runtime-deps",
+      "command": [
+        "uv",
+        "sync",
+        "--locked",
+        "--offline"
+      ],
+      "exitCode": 0,
+      "atStart": "2026-11-30T19:23:53.764811+00:00",
+      "atEnd": "2026-11-30T19:23:53.780482+00:00",
+      "logSHA256": "sha256:92dc19e8f0151007945491e59017841eba32cd5b0079a44c65fa9ada2ddbea74"
+    },
+    {
+      "name": "merge-corpus",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/eval-regression-corpus-20261130/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/recorded_regressions",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "atStart": "2026-11-30T19:23:53.785702+00:00",
+      "atEnd": "2026-11-30T19:23:55.085478+00:00",
+      "logSHA256": "sha256:b7d74cf896604baa0dcf4c7aa3db80b805c78beafecee25ce57a865e3e67027a"
+    },
+    {
+      "name": "merge-lint",
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "atStart": "2026-11-30T19:23:55.091219+00:00",
+      "atEnd": "2026-11-30T19:27:46.817742+00:00",
+      "logSHA256": "sha256:9bf6c796887b54c11c866373349eef35a0f43d94a840398f3a85dc146240be6e"
+    }
+  ],
+  "outcome": "Local main integration; exact corpus payloads and original evidence retained; V524-002/003/004 remain pending",
+  "demoChanges": false,
+  "liveModelCalls": 0,
+  "originPush": false
+}
