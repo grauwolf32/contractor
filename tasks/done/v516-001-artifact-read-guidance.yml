@@ -1,0 +1,65 @@
+schema_version: '1.0'
+id: V516-001
+title: Make multi-namespace artifact reads and correction guidance unambiguous
+milestone: runtime-maintenance-2026-10
+epic: projects-artifacts
+kind: defect
+priority: P1
+status: completed
+depends_on: []
+languages:
+- python
+- yaml
+- markdown
+goal: Make multi-namespace artifact reads and correction guidance unambiguous.
+context:
+  authority: 'User2026-11-30 requests task shaping and minimal implementation of R17 proposals. User clarifies read_artifact:
+    omit namespace only for genuinely single-readable-namespace tools; retain explicit namespace and improve prompts
+    for multiple namespaces. Preserve configured models, historical eval identities and no origin push.'
+  review: docs/research/planner-worker-comparison-20261130/README.md
+  boundary: Current Run reader authority is ReadCurrentRun, not the single write namespace. No current single-readable-namespace
+    caller exists; do not add speculative grants/wire or default cross-namespace reads.
+  finding: runtime/src/contractor_runtime/toolsets/run_artifacts/tools.py:190; 43 missing selectors,45 cursor-window
+    errors and25 artifact_not_found in retained formal40.
+  siblings: Read/list/write descriptions and Runtime-authored not-found/cursor feedback; actual ADK function declaration/normal
+    invocation regression.
+scope:
+  in:
+  - runtime/src/contractor_runtime/toolsets/run_artifacts/tools.py:190; 43 missing selectors,45 cursor-window errors
+    and25 artifact_not_found in retained formal40.
+  - Current Run reader authority is ReadCurrentRun, not the single write namespace. No current single-readable-namespace
+    caller exists; do not add speculative grants/wire or default cross-namespace reads.
+  - Read/list/write descriptions and Runtime-authored not-found/cursor feedback; actual ADK function declaration/normal
+    invocation regression.
+  out:
+  - Generic JSON/append infrastructure, new model or retry backend, rewriting selected histories, origin push.
+acceptance_criteria:
+- id: A1
+  text: Current multi-namespace reader retains namespace; description names own write namespace and explains explicit
+    exact namespace/name or cursor-only continuation.
+- id: A2
+  text: Matching namespace/name+cursor stays valid; conflicting and expired cursor fail without current fallback;
+    not-found returns safe actionable guidance and original code.
+- id: A3
+  text: Factory/ADK tests and complete Runtime suite pass; no public/wire/store semantics change.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+introduced_by: V500-025
+implementation_commit: f43d9bf7932494fead9a5cacdbdbc48423b37f1b
+resolution:
+  evidence: tasks/evidence/v516-minimal-fixes-20261130.json
+  report: docs/research/planner-worker-minimal-fixes-20261130.md
+  validation: All listed commands passed; Runtime6939passed/136explicit skips,37offline eval tests,54deployment
+    tests. No PostgreSQL/live-model coverage claimed.
+  deployment: Only existing demo SSH route supervision applied; backend code and unpublished @4 candidates await
+    a later deployment/development proof.
+  origin_push: false
