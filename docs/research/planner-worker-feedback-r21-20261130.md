@@ -1,5 +1,14 @@
 # R21: comparison after finish, cursor and JSON feedback corrections
 
+Follow-up during V522-001: the immutable route gate stopped admission at37/40;
+35outcomes were collected and two accepted members still draining in the
+[retained snapshot](../../tasks/evidence/v521-002-deadlock-followup-20261130.json).
+The three unsubmitted members remain in the denominator. Both deadlock classes
+have a [verified local fix](planner-eval-deadlock-20261130.md), merged into
+local main at `c404ebbbe1969a2251b82b5ed6c5528a8aec6c6d`; it is not deployed
+over this running comparison. No replacement or origin push. The launch
+record below remains historical, not the current counters.
+
 Status at launch, 2026-11-30: development finished; the formal comparison is
 running on the existing demo. This is not a final quality result. V521-002 stays
 in progress. Nothing was pushed to origin.

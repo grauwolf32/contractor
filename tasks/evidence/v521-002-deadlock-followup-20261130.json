@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-30T16:58:53.247507+00:00",
+  "task": "V521-002",
+  "experimentId": "experiment-680e8d471840842bd9e9d1ad2fb72956",
+  "expected": 40,
+  "admitted": 37,
+  "collected": 35,
+  "active": 2,
+  "unsubmitted": 3,
+  "stopReason": "route_unavailable",
+  "outcomes": {
+    "succeeded/fail": 8,
+    "failed/fail": 9,
+    "succeeded/pass": 18
+  },
+  "pinsChanged": false,
+  "replacementMembers": 0,
+  "deployedSource": "ab9adb3459e8da2a719e667edef7cb0fd4e59d7d",
+  "fixTask": "V522-001",
+  "fixMergedLocally": "c404ebbbe1969a2251b82b5ed6c5528a8aec6c6d",
+  "fixDeployed": false,
+  "originPush": false,
+  "consumerSession": 91067,
+  "note": "Three initial Planner preparation failures remain original results; route gate stops new admission and existing members drain normally. Partial and unavailable native counters remain in each immutable member evidence."
+}
