@@ -984,5 +984,5 @@ func measurePlannerTurnOperations(t *testing.T, runtimes []*childProcess, label 
 	if counts["after_model"] == 0 {
 		t.Fatal("missing Planner coordination measurement")
 	}
-	t.Logf("%s Planner operations: counts=%v duration_ms=%v; after_model duration is an upper bound on the benefit of removing its RPC, since usage/event writes remain", label, counts, totals)
+	t.Logf("%s retained Planner turn sample: counts=%v duration_ms=%v; after_model duration is an upper bound on the benefit of removing its RPC, since usage/event writes remain", label, counts, totals)
 }

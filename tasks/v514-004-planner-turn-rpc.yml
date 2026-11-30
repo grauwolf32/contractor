@@ -41,7 +41,7 @@ context:
     Runtime retains the model/ADK loop and injected PlannerHost. Server retains
     plan, budgets, exact-result acceptance, Memory/State and Worker dispatch.
     Allocation/Stage claim ownership and one-last-operation replay remain unchanged.
-  decision_needed: >-
+  evaluated_options: >-
     Before changing the wire, compare (A) the current split callbacks and (B)
     one operation carrying completed-model usage plus selected tool name/arguments.
     Recommend B only if a narrow prototype preserves callback/event order and
@@ -49,6 +49,19 @@ context:
     more overall coordination code. A is the simpler viable alternative when the
     benefit is negligible. Record the evidence and chosen outcome in this task;
     changed authority, weaker replay or extra persistence requires a separate decision.
+  decision: >-
+    Agent decision within the task's conditional scope, 2026-11-30: retain A.
+    The native scripted final-turn sample has before_model 2 ms, after_model
+    4 ms and finish 6 ms. The 4 ms includes accounting and durable event work
+    that B must retain, so it overstates the removable transport cost. The bounded
+    process log retains only this complete final turn, not all turns; do not
+    extrapolate total Stage latency or production model performance. B would
+    require one cached tool result plus deferred failures/stop flags between the
+    after_model callback and SDK tool response to preserve event order. No
+    material benefit justifying that additional coordination was established.
+    The Planner owner should reopen this choice only with repeated complete
+    transport traces showing coordination dominates a concrete workload. Keep
+    the current operation/event/replay boundary and optimize adaptation in V514-005.
 scope:
   in:
     - Instrument and compare one turn on the current native transport with deterministic provider replies.
