@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 12 in progress, 46 pending, 1 partial, 13 deferred. 1861 finished: 1841 completed, 20 archived.
+73 open tasks: 12 in progress, 47 pending, 1 partial, 13 deferred. 1861 finished: 1841 completed, 20 archived.
 
 ## In progress
 
@@ -91,6 +91,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
+| [V515-001](v515-001-mechanical-flow-id-eval.yml) | chore | P2 | — | Evaluate deterministic flow IDs without model participation |
 | [V516-003](v516-003-external-comparison-pins.yml) | defect | P1 | V516-002 | Freeze supported native pin dimensions and verify the shared external scorer |
 
 ### Podman sandbox (`sandbox`)
@@ -183,7 +184,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 10 | 26 | 18 | 20 | 33 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 43 | 24 | 83 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
-| Evaluations (`evals`) | 5 | 27 | 62 | 43 | 72 |
+| Evaluations (`evals`) | 6 | 27 | 62 | 44 | 72 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 89 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |
