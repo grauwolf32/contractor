@@ -176,6 +176,31 @@ class ReportReuseTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reports.verify_go_report(report, {package: names})
 
+    def test_optional_skip_has_exactly_one_terminal_outcome(self) -> None:
+        from unittest import mock
+
+        package, name = "example/heavy", "TestOptional"
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(
+            reports.disk_heavy_policy, "optional", return_value=True,
+        ), contextlib.redirect_stdout(io.StringIO()) as output:
+            report = Path(directory) / "go.jsonl"
+
+            def write(outcomes):
+                events = [dict(Action=action, Package=package, Test=name)
+                          for action in ("run", *outcomes)]
+                events.append(dict(Action="pass", Package=package))
+                report.write_text("".join(json.dumps(event) + "\n" for event in events))
+
+            write(("skip",))
+            self.assertEqual(reports.verify_go_report(report, {package: [name]}), [])
+            self.assertIn("not passing coverage", output.getvalue())
+            for outcomes in (("skip", "pass"), ("pass", "skip"),
+                             ("skip", "skip"), ("pass", "pass")):
+                with self.subTest(outcomes=outcomes):
+                    write(outcomes)
+                    with self.assertRaises(reports.GateError):
+                        reports.verify_go_report(report, {package: [name]})
+
     def test_diagnostic_console_keeps_credentials_out_of_framework_identity(self) -> None:
         from unittest import mock
         for password in ("pass", "contractor"):

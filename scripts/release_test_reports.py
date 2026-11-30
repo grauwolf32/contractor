@@ -141,7 +141,7 @@ def verify_go_report(report: Path, required: dict[str, list[str]], *, root_patte
                 elif action == "pass":
                     descendants = {child for child in mandatory | started
                                    if child[0] == package and child[1].startswith(root + "/")} if case == root else set()
-                    if key not in started or key in passed or descendants - passed:
+                    if key not in started or key in passed | skipped or descendants - passed:
                         raise GateError("selected case pass is duplicated, premature or has no prior run")
                     passed.add(key)
             elif action == "pass":
