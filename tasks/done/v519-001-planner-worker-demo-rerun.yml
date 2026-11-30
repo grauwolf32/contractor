@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: archived
 introduced_by: V507-002
 depends_on: [V516-001, V516-002, V516-003, V516-004, V517-006]
 languages: [python, json, markdown, yaml]
@@ -41,3 +41,23 @@ tests:
     covers: [A4]
   - command: Existing demo deployment/readiness, disjoint debug development pair and frozen native40 public API collection
     covers: [A1, A2, A3, A4]
+
+archive:
+  date: '2026-11-30'
+  previous_status: in_progress
+  reason: >-
+    User changed output limits to24k during the frozen series. Preserve this
+    interrupted cohort:16admitted/selected/released and24unsubmitted, finished/current.
+    Three remaining old-budget Runs were operator-cancelled after a drain period;
+    partial usage and all costs/traces remain exact. The original40-execution
+    comparison is not claimed complete. V519-002 carries the user's updated
+    configuration and new40-member comparison forward with new immutable pins.
+results:
+  report: docs/research/planner-worker-main-rerun-20261130/README.md
+  evidence: tasks/evidence/v519-001-final-results-20261130.json
+  experiment: experiment-8741724f10b59df8eaf46b03abd30f12
+  formal_known_usd: '1.9269015123'
+  formal_coverage: partial;3cancelled calls unavailable,24unsubmitted retained
+  debug: 16of16executions
+  checks: 37offline,fullGoComparison,makeLint,HTML1440/760/390 passed
+  delivery: Existing demo updated and HTMLR19 finalized; local-main integration pending final successor delivery;nooriginpush
