@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-66 open tasks: 10 in progress, 42 pending, 1 partial, 13 deferred. 1875 finished: 1855 completed, 20 archived.
+67 open tasks: 10 in progress, 43 pending, 1 partial, 13 deferred. 1875 finished: 1855 completed, 20 archived.
 
 ## In progress
 
@@ -118,6 +118,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-005](v425-005-stored-size-bounds-agree.yml) | defect | P2 | — | Make Go validation, stored-size CHECKs and the limits registry agree on every remaining column |
 | [V425-015](v425-015-optional-filter-generic-plans.yml) | chore | P3 | — | Measure the generic plans of optional-filter predicates and bound the ones that scan |
+| [V518-001](v518-001-fold-audit-request-receipts.yml) | chore | P2 | — | Store one-time Audit request keys on the Audit without weakening replay |
 
 ### Quality, CI and process (`quality`)
 
@@ -182,5 +183,5 @@ tasks in `introduced_by`.
 | Web UI (`ui`) | 1 | 58 | 86 | 48 | 90 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 30 | 22 |
-| PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 22 |
+| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |
 | Quality, CI and process (`quality`) | 11 | 2 | 38 | 163 | 32 |
