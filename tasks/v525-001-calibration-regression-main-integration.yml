@@ -1,0 +1,51 @@
+schema_version: '1.0'
+id: V525-001
+title: Integrate calibration and recorded regression work into local main
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V510-001, V524-001]
+languages: [python, yaml, markdown, json]
+goal: Preserve completed calibration results and offline regression coverage on current local main with passing integration checks.
+context:
+  authority: User2026-11-30 explicitly requests merging calibration and regression corpus into main, running checks, no origin push and no live Eval execution.
+  specification: docs/testing/README.md
+  boundary: Existing offline harnesses, task tracker and local Git history own this integration. No Server/Runtime behavior, published config, native result, selected assessment, demo service or model is changed.
+  finding: Regression branch is already integrated through424039462;calibration remains unmerged and its historical V512-001 task ID collides with the existing workspace-grep task on main.
+  decision: Merge the full committed calibration branch, preserve historical evidence bytes and immutable published identities, and map only active task identities/links to V525-002/003. Preserve original IDs as historical provenance. Keep V524-002/003/004 and V522-002 pending; integration does not authorize or start their Evals.
+scope:
+  in:
+  - Verify current-main integration of recorded-regression branch and merge committed calibration results/harness using no-fast-forward history.
+  - Resolve tracker identity collision without rewriting historical evidence, regenerate backlog and preserve independent main changes.
+  - Run complete affected offline harness suites, linked existing Runtime regressions, catalog validation and lint on the combined source.
+  - Land the verified integration locally and retain exact source/check receipts and no-push/no-live status.
+  out:
+  - Live model or API calls, demo deployment, new studies, rewriting historical results, design prototype, old uncommitted feature drafts, origin push.
+acceptance_criteria:
+- id: A1
+  text: Local main includes both original branch heads; primary checkout and independent main changes are preserved, with no push or live execution.
+- id: A2
+  text: Task IDs are unique, imported tasks retain original implementation provenance, historical evidence/config bytes stay exact and new study tasks remain pending.
+- id: A3
+  text: All listed offline, linked Runtime, catalog and lint checks pass on the combined source; evidence records actual commands, outcomes, skips and integration commit.
+tests:
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/calibration_controls -p 'test_*.py'
+  covers: [A2, A3]
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'
+  covers: [A3]
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
+  covers: [A3]
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/recorded_regressions -p 'test_*.py'
+  covers: [A2, A3]
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  covers: [A3]
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/context_compaction -p 'test_*.py'
+  covers: [A3]
+- command: cd runtime && .venv/bin/python -m pytest tests/test_artifact_cursors.py tests/test_text_artifact_json.py tests/test_document_response_recovery.py
+  covers: [A3]
+- command: go run ./cmd/contractor server config validate --root ./configs --require-catalog-lock
+  covers: [A2, A3]
+- command: make lint
+  covers: [A2, A3]
