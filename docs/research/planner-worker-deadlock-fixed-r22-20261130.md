@@ -143,3 +143,72 @@ rejected admission after the network outage (two local owners idle, cloudru1
 fenced, cloudru2 absent). No formal metadata was registered by that attempt.
 
 [Safe recovery audit](../../tasks/evidence/v522-002-response-recovery-audit-20261130.json).
+
+
+## Consecutive recovery correction
+
+User2026-11-30 selected termination after consecutive unusable replies and
+renewed recovery after intervening useful work. V522-003 now keeps the shared
+empty/length allowance in the existing invocation instrumentation. A usable,
+nonpartial main-model response renews it; Runner restarts, tool callbacks and
+compactor/finalizer/summarizer replies do not. Existing usage, budgets, deadlines,
+joined cleanup and failure codes are preserved. No retry service or configuration
+was added. Planner terminal recovery is unchanged: it has no intervening ordinary
+main turn that could constitute this progress.
+
+V522-004 fixes a separate defect proved at the actual ADK request boundary:
+compaction projects history without the recovery user message, so a correction
+stored only there disappears. The existing pending-feedback channel now inserts
+it once after compaction and before the next main request. This is a two-line
+production correction, with no new history store. Earlier truncated live trace
+content alone did not establish this defect; the deterministic regression does.
+
+Both corrections are merged into local main at
+`866aec6728574dcfbdc14efdf955604972b03d82`. Verified Runtime source is
+`9bf76847bcd19afaa2d3272da839d563156c9a84`; subsequent commits contain only
+verification, task/protocol and generated documentation changes. The full Runtime
+gate passes7130tests with136declared skips; wire, lint and37offline comparison
+tests pass. The initial umask-sensitive test failure and stale generated graph
+are retained with their corrective verification in the evidence. The disposable
+test database was dropped.
+
+The successor is protocol v10/scorer@10, with unchanged models, instructions,
+cases, output ceilings and175kthresholds. It retains both original v9 pilots,
+including the failed Passthrough and content-failing Streamline outcomes. Two
+short disjoint delivery checks count as separate overhead. The formal denominator
+remains40at concurrency12; neither success filtering nor sample replacement is
+introduced. Local source integration is complete; deployment and formal dispatch
+are recorded below only after they are observed. No origin push.
+
+[Verification and implementation evidence](../../tasks/evidence/v522-worker-response-recovery-20261130.json).
+
+
+## Deployed, debug delivered, evaluation postponed by the user
+
+The four existing Runtime owners now run the verified9bf76847source; all16slots
+returned idle after deployment. Server remains50d20f8dwith the deadlock fix;
+UI, configured models, catalog and migration ledger1–5 are unchanged. No new
+stand, migration, business-data replacement or origin push occurred. Existing
+SSH routes were recovered after the user reconnected the network. Failed route
+checks are retained; the unchanged bounded health gate passed before admission.
+
+Two short disjoint delivery checks both succeeded and released, with current
+Worker/Planner debug and settled complete native cost:
+
+- Streamline: `run_716e0bb4f6bc0fcee2f6ae92e0f9bef9`,7priced calls,
+  USD0.00410918,20delivered spans.
+- Passthrough: `run_52f38fb2bb725569f925533e22d5f105`,4priced calls,
+  USD0.0026507175,12delivered spans.
+
+Their totalUSD0.0067598975is separate from original developmentUSD0.4876237225
+and the unstarted formal40. These short checks prove delivery, not activation
+of output-limit recovery or improved quality. The attempted cancellation after
+the user's pause request observed Streamline already succeeded; its actual
+terminal outcome remains unchanged.
+
+The user explicitly postponed evaluation. Formal v10 is **unregistered and
+0/40submitted**. No paid work or background admission remains; queue maintenance
+was released. V522-002 returns pending and requires a new user instruction;
+readiness and current source/config pins must be rechecked before a later freeze.
+
+[Deployment, preserved costs and pause evidence](../../tasks/evidence/v522-002-recovery-deployment-paused-20261130.json).
