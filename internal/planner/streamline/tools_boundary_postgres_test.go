@@ -59,7 +59,10 @@ func TestPostgresPlannerOperationsWithoutADKContext(t *testing.T) {
 				if !added.OK || added.Plan.CurrentSubtaskID != "0" {
 					t.Fatalf("add subtask = %+v", added)
 				}
-				finish := finishArgs{Outcome: stageresult.StageSucceeded, Summary: "Complete", Artifacts: map[string]materialSelection{}}
+				finish, err := json.Marshal(finishArgs{Outcome: stageresult.StageSucceeded, Summary: "Complete", Artifacts: map[string]materialSelection{}})
+				if err != nil {
+					t.Fatal(err)
+				}
 				if rejected := p.finish(ctx, state, identity, finish); rejected.Accepted {
 					t.Fatal("unfinished subtask authorized finish")
 				}

@@ -1397,7 +1397,12 @@ session event or compactor input. Repeated preparation replaces only its own
 object. Counters come from their existing owners; no parallel store is added.
 
 **PLN-R134.** Modeled finish.artifacts maps declared result slots to closed
-namespace/name selectors, rejecting nested revision fields. The deterministic Go
+namespace/name selectors, rejecting nested revision fields. After an authorized
+model selection, malformed `finish` arguments return nonterminal `finish_rejected`
+feedback and one rejected tool-call record, without coercion or raw parser text.
+The model may correct them within the original call, token and deadline budgets;
+ordered operation replay does not repeat accounting. Invalid operation authority
+or ordering remains a protocol failure. The deterministic Go
 adapter supplies exact versions from each logical Worker's latest accepted result
 refs, then trusted Stage inputs/continuation when no Worker produced that address.
 Sequential results from one Worker replace its prior selection; differing versions

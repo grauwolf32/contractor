@@ -248,11 +248,7 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 				value, reply.Stop = p.callWorker(ctx, state, identity, p.workers[0], args.SubtaskID)
 			}
 		case finishToolName:
-			var args finishArgs
-			if strictjson.DecodeNonNull(request.Arguments, &args) != nil {
-				return reply, invalidRuntimeOperation()
-			}
-			result := p.finish(ctx, state, identity, args)
+			result := p.finish(ctx, state, identity, request.Arguments)
 			value, reply.Stop, reply.Escalate = result, result.Accepted, result.Accepted
 		case readContextHistoryToolName:
 			if p.profile.routesWorkers {

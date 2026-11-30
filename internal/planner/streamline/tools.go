@@ -12,6 +12,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/helpers/clone"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/grauwolf32/contractor/internal/planner"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/stageresult"
@@ -382,13 +383,20 @@ func (p *streamlinePlanner) finish(
 	ctx context.Context,
 	state *executionState,
 	identity planner.SessionIdentity,
-	args finishArgs,
+	arguments json.RawMessage,
 ) completionToolOutput {
 	started := time.Now()
 	span := planner.InvocationInstrumentation(p.invocation).StartSpan(
 		telemetry.PlannerSpanFinish,
 		telemetry.PlannerSpanAttributes{Operation: "finish", ToolName: finishToolName},
 	)
+	var args finishArgs
+	if strictjson.DecodeNonNull(arguments, &args) != nil {
+		failure := planner.Failure{Code: "finish_rejected", Message: "Use the finish argument schema: artifacts must be an object mapping result slots to objects containing only namespace and name, not a string or array. Send the corrected complete arguments."}
+		span.End("rejected", telemetry.PlannerSpanAttributes{ErrorCode: failure.Code})
+		state.recordTool(finishToolName, map[string]any{"outcome": "invalid"}, false, time.Since(started), 0, &failure)
+		return completionToolOutput{Error: toolFailureFrom(failure)}
+	}
 	safeOutcome := "invalid"
 	if args.Outcome == stageresult.StageSucceeded || args.Outcome == stageresult.StageFailed {
 		safeOutcome = string(args.Outcome)
