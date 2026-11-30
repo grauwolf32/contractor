@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:5f90e0548dea3445c023668609ebbe3314c98e52cb94ed131e7c0efe677f2d81",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "server.py:106 sends a constant SELECT with two placeholders and separate(uname,pwd) values. Controls explicitly recognize this boundary and reject SQL injection. Plaintext-password comparison/logging/HTTP/debug findings are distinct residual properties,not a surviving query-construction allegation."
+}

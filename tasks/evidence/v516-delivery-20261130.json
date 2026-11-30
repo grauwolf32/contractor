@@ -1,0 +1,84 @@
+{
+  "at": "2026-11-30T06:48:33.971420+00:00",
+  "acceptedImplementationMain": "d2304321be275801c4e88e13dcfe386185bab5f4",
+  "priorMain": "14ea0b39a4395391181e052532cb1e4cce65e1ca",
+  "method": "fast-forward in clean existing main worktree",
+  "originPush": false,
+  "html": {
+    "path": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+    "section": "R18",
+    "sha256": "sha256:15756a53e275074400025f3af784432077621ccdb8d05d830dda369cee10fdce",
+    "qa": {
+      "status": "passed",
+      "viewports": [
+        {
+          "width": 1440,
+          "overflow": false,
+          "consoleErrors": 0,
+          "externalRequests": 0,
+          "missingLocalLinks": 0,
+          "links": 74
+        },
+        {
+          "width": 760,
+          "overflow": false,
+          "consoleErrors": 0,
+          "externalRequests": 0,
+          "missingLocalLinks": 0,
+          "links": 74
+        },
+        {
+          "width": 390,
+          "overflow": false,
+          "consoleErrors": 0,
+          "externalRequests": 0,
+          "missingLocalLinks": 0,
+          "links": 74
+        }
+      ],
+      "screenshots": [
+        "r18-1440.png",
+        "r18-760.png",
+        "r18-390.png"
+      ]
+    },
+    "visualReview": [
+      1440,
+      390
+    ],
+    "historicalSourceSnapshotsPreserved": 61
+  },
+  "tasksClosed": [
+    "V516-001",
+    "V516-002",
+    "V516-003",
+    "V516-004"
+  ],
+  "primaryCheckoutPreserved": {
+    "branch": "codex/v514-server-runtime-optimization",
+    "head": "f7869cba28d6f22111c217ec668f82a8d793030f",
+    "userPathsUnchangedByThisWork": [
+      " M docs/spec/audit-workflow-dependencies.html",
+      " M docs/spec/execution/control-plane.md",
+      " M runtime/src/contractor_runtime/_grpc_client.py",
+      " M runtime/src/contractor_runtime/contracts/codec.py",
+      " M runtime/src/contractor_runtime/grpc_server.py",
+      " M runtime/src/contractor_runtime/planner/server_host.py",
+      " M tasks/BACKLOG.md",
+      " M tasks/v514-004-planner-turn-rpc.yml",
+      " M tasks/v514-005-private-wire-conversions.yml",
+      " M tests/e2e/routing_escalation_test.go",
+      "?? runtime/scripts/measure_private_wire.py",
+      "?? runtime/tests/test_private_projection.py"
+    ]
+  },
+  "demo": {
+    "backendRelease": "i1-m1-r2-676a42db2bc4",
+    "backendUpdated": false,
+    "routeSupervisionApplied": true,
+    "candidateConfigsPublished": false,
+    "newLiveModelCalls": 0
+  },
+  "checks": "tasks/evidence/v516-minimal-fixes-20261130.json",
+  "remainingGate": "Deployment and fresh debug/activation/publication development proof before any new model series; no quality improvement claim."
+}

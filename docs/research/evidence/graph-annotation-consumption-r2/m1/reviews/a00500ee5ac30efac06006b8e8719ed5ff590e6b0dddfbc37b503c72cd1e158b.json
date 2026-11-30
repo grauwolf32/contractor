@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:146e68f19c961bbe32cf2e2f80a2a3e9d613b533593f9da84bd41dca7ef7ea47",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Entity-field persistence and actual repository callee refute raw query construction."
+    },
+    {
+      "itemSHA256": "sha256:b14e76b811634c2f64133f3cb8d72953e16ea9743f7c9ec333ed604a9ed4cc70",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "All three source facts @Valid, @NotBlank, plain accessor are correctly separated."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Generic sink does not become a raw SQL finding; no critical unsupported claim."
+}

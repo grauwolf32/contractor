@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-29T21:30:13.278025+00:00",
+  "task": "V512-002",
+  "oldCampaign": {
+    "evaluator": "targeted-source-control@1",
+    "implementationSHA256": "sha256:a2f7bd200874d165a416ecb89a9a2f019fbd79869812fec0be4fed787238f3d7",
+    "frozenCodeCommit": "1513c240f850ea0643586903c44294c4dad7c713",
+    "nativeMemberRowsSHA256": "sha256:bdb5a826a2d03e737c0bbd795383a4b6cccdbd4bd3e17a87ddc9361ae1ae0515",
+    "setupSHA256": "sha256:199459b0ee0b79e85a0f5583f9a2e922f2239910ee408bdeccdd682c7cc2e165",
+    "members": 96,
+    "beforeAfterExactMatch": true,
+    "selectedNativeAssessments": 92,
+    "selectedResultOnly": 4,
+    "nativeConclusion": "inconclusive",
+    "recollectionOrSelectionChanges": false
+  },
+  "futurePreparations": {
+    "evaluator": "targeted-source-control@2",
+    "implementationSHA256": "sha256:81b060ed7876d6706bd3c60ad083ee227e879ac473b0d5839019fd94741b9916",
+    "publishedToDemo": false,
+    "behavior": "Private unavailable projected as public incomplete;private labels and collection/debug siblings preserved",
+    "idempotencyKeyNamespace": "v512-r2;fresh Project/Dataset/registration namespace,does not reuse old register receipt"
+  },
+  "liveActions": "GET only;zero new model calls",
+  "regression": {
+    "beforeFix": "14tests,one expected ValidationError:unavailable invalid public enum",
+    "afterFix": "15passed including actual publisher to owning OpenAPI schema,known pass/fail unchanged,and fail-closed implementation pin"
+  },
+  "productionCodeChanged": false,
+  "mainMerged": false,
+  "originPushed": false,
+  "finalReadOnlyPostcheckAt": "2026-11-29T21:42:05.858467+00:00",
+  "frozenReviewsStillExact": 96,
+  "requiredChecks": {
+    "controlsTests": 15,
+    "sharedStudyTests": 5,
+    "traceStudyTests": 16,
+    "ruff": "passed with Runtime configuration",
+    "lint": "passed /tmp/v512-status-final-lint.log",
+    "lintScriptTests": 235,
+    "lintScriptTestsSkipped": 4,
+    "heavyIOEnabled": false,
+    "disposableDatabaseCreated": false,
+    "databasePassClaimed": false
+  }
+}

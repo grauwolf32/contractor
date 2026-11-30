@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:ca146bf478a47b674863b715e7f2051ea8963f33123fa8186ff79317fdaf1cfa",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls correctly identify fixed text(...:username) and a separate {username:username} mapping in models/user_model.py:72-73. It rejects stale SQLi comment and distinguishes subsequent JSON-string response interpolation from SQL grammar construction. No surviving selected SQL injection is alleged in either branch."
+}

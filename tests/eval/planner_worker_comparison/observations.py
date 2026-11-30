@@ -18,6 +18,113 @@ def attributes(span):
     }
 
 
+def activation_observations(
+    spans, arm, source, *, coverage_complete, published_builder_ref=None
+):
+    """Observe native boundaries and later work independently of content quality."""
+    if not coverage_complete:
+        return {
+            "available": False,
+            "proved": None,
+            "reason": "trace_coverage_unavailable",
+        }
+
+    def succeeded(span):
+        return span.get("status", {}).get("code") == "STATUS_CODE_OK"
+
+    summary_spans = [
+        span
+        for span in spans
+        if span["name"] == "contractor.worker.model"
+        and str(attributes(span).get("model.alias", "")).endswith("/summarizer-model")
+    ]
+    summaries = [span for span in summary_spans if succeeded(span)]
+    checkpoints = [
+        span
+        for span in spans
+        if attributes(span).get("operation.kind") == "context_compaction"
+        and succeeded(span)
+    ]
+    dispatches = [
+        span
+        for span in spans
+        if span["name"] == "contractor.planner.worker" and succeeded(span)
+    ]
+    trusted_summary = False
+    for span in spans:
+        if span["name"] != "contractor.planner.model":
+            continue
+        try:
+            messages = json.loads(attributes(span)["gen_ai.input.messages"])
+        except (KeyError, ValueError, TypeError):
+            continue
+        for message in messages:
+            if message.get("role") != "tool":
+                continue
+            for part in message.get("parts", []):
+                response = part.get("response")
+                if (
+                    part.get("type") == "tool_call_response"
+                    and isinstance(response, dict)
+                    and isinstance(response.get("result"), dict)
+                    and response["result"].get("summarized") is True
+                ):
+                    trusted_summary = True
+    boundaries = summaries if arm == "streamline-summary" else checkpoints
+    boundary = min((int(span["endTimeUnixNano"]) for span in boundaries), default=None)
+    reads, result_writes = [], []
+    if boundary is not None:
+        for span in spans:
+            if (
+                span["name"] != "contractor.worker.tool"
+                or not succeeded(span)
+                or int(span["startTimeUnixNano"]) <= boundary
+            ):
+                continue
+            values = attributes(span)
+            try:
+                output = json.loads(values["contractor.output"])
+            except (KeyError, ValueError, TypeError):
+                continue
+            if not isinstance(output, dict):
+                continue
+            if (
+                values.get("tool.name") == "read_artifact"
+                and output.get("artifact") == source
+                and output.get("startLine", 0) > 1
+            ):
+                reads.append(span["spanId"])
+            if (
+                values.get("tool.name") == "write_text_artifact"
+                and published_builder_ref is not None
+                and output.get("artifact") == published_builder_ref
+            ):
+                result_writes.append(span["spanId"])
+    later_dispatch = boundary is not None and any(
+        int(span["startTimeUnixNano"]) > boundary for span in dispatches
+    )
+    useful = bool(reads or result_writes)
+    proved = (
+        bool(summaries and trusted_summary and later_dispatch and useful)
+        if arm == "streamline-summary"
+        else bool(checkpoints and useful)
+    )
+    return {
+        "available": True,
+        "proved": proved,
+        "summaryModelSpans": len(summary_spans),
+        "successfulSummarySpans": len(summaries),
+        "trustedSummarizedResultObserved": trusted_summary,
+        "workerDispatches": len(dispatches),
+        "laterDispatch": later_dispatch,
+        "committedCheckpoints": len(checkpoints),
+        "checkpointExportedNames": sorted({span["name"] for span in checkpoints}),
+        "postBoundarySourceReads": reads,
+        "publishedResultWrittenAfterBoundary": result_writes,
+        "boundaryEndUnixNano": str(boundary) if boundary is not None else None,
+    }
+
+
 def input_coverage(reads, expected_sha256, expected_bytes=None):
     """Join opaque returned cursor edges; never parse Runtime's cursor grammar."""
     if not expected_sha256 or not reads or len(reads) > MAX_READS:

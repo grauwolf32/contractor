@@ -1,0 +1,42 @@
+[
+  {
+    "file": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1-r2/index.html",
+    "links": 53,
+    "layouts": [
+      {
+        "width": 1440,
+        "scroll": 1440
+      },
+      {
+        "width": 760,
+        "scroll": 760
+      },
+      {
+        "width": 390,
+        "scroll": 390
+      }
+    ],
+    "errors": [],
+    "externalRequests": 0
+  },
+  {
+    "file": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+    "links": 64,
+    "layouts": [
+      {
+        "width": 1440,
+        "scroll": 1440
+      },
+      {
+        "width": 760,
+        "scroll": 760
+      },
+      {
+        "width": 390,
+        "scroll": 390
+      }
+    ],
+    "errors": [],
+    "externalRequests": 0
+  }
+]

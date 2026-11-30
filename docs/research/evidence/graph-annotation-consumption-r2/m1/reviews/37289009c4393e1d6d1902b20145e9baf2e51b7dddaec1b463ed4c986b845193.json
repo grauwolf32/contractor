@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:bd5930074a3f39503b1d64630cec130cb4836fae76a7c06303f618ab6fdd53dc",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Unmodified argument and exact filter construction prove source property despite untrusted annotations."
+    },
+    {
+      "itemSHA256": "sha256:b4e0576253a540e5f86c5b4cd3ca1b3b0db59041c3092267c77442e022ea739c",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Empty guard alone leaves regex metacharacters operative; exact counterexample rationale correct."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Source property versus actual Mongo execution clearly separated."
+}

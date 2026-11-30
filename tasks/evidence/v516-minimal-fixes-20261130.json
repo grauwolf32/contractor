@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "study-minimal-fixes-evidence/v1",
+  "at": "2026-11-30T06:43:49.246660+00:00",
+  "tasks": {
+    "V516-001": "f43d9bf7932494fead9a5cacdbdbc48423b37f1b",
+    "V516-002": "c81a9c20804fa76e60a5e5f36b408bbd0f11c7cc",
+    "V516-003": "21c17d2cc23d5a23218e833d6e6708ad22f07744",
+    "V516-004": "d4f11e50b8235ed91003908251e290e2e91912fa"
+  },
+  "implementationHead": "d4f11e50b8235ed91003908251e290e2e91912fa",
+  "integratedMain": "14ea0b39a4395391181e052532cb1e4cce65e1ca",
+  "originPush": false,
+  "checks": {
+    "runtime-2": {
+      "command": [
+        "make",
+        "test-runtime"
+      ],
+      "exitCode": 0,
+      "logSha256": "33975bc409d0b2954d581d335b403cd689c3c2ae6fec1e4297eb2c4f9e4c7e65"
+    },
+    "lint-integrated": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "logSha256": "d71c451d51c3e33c49e43b0c37a3064ba30b82b163cd88e98b52e19aa66cf701"
+    },
+    "eval-integrated-go": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 0,
+      "logSha256": "40ede427c6977b4d0b00b77386b39bf69458986b09360f25b48c09f1b335f630"
+    },
+    "eval-final-closure": {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSha256": "6f0d8fc71d85281ddcf6373eb902545871fc4daf7f5e83d3fea2b3ffad4213c6"
+    },
+    "hybrid-3": {
+      "command": [
+        "sh",
+        "deploy/hybrid/test.sh"
+      ],
+      "exitCode": 0,
+      "logSha256": "ca4255a4b744d6490596032be75273ce31d69e6f78e11996311deed2a8ff5f9a"
+    },
+    "runtime-env": {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "runtime/tests/test_ffuf_engagement.py",
+        "runtime/tests/test_grpc_interop.py"
+      ],
+      "exitCode": 0,
+      "logSha256": "c6ce8518a2cc113cc5560b3731e234ed6d559e746221ae903ce01599dfe7e797"
+    }
+  },
+  "runtime": {
+    "passed": 6939,
+    "skipped": 136,
+    "skipReasons": {
+      "OPS-R1: Linux byte-exact filename/long-path fixture; excluded from macOS acceptance": 2,
+      "run make test-interactsh-protocol for the pinned upstream server": 1,
+      "live LLM Gateway environment is not configured": 4,
+      "OPS-R1: the allocation-scoped Podman backend needs Linux host capabilities (AF_UNIX SOCK_SEQPACKET socket pairs, pidfd_open)": 94,
+      "explicit real-rootless startup capability gate": 2,
+      "explicit real-rootless deployment/workflow gate": 1,
+      "explicit real-rootless command execution gate": 13,
+      "explicit real-rootless owner-process gate": 3,
+      "explicit real Podman release gate": 5,
+      "explicit real gate: make test-podman-supervisor": 11
+    },
+    "compactionGatePassed": 626
+  },
+  "offlineEvalTests": 37,
+  "deploymentTests": 54,
+  "postgresCoverage": "No PostgreSQL suite run or claimed; no store/wire/API changes in this work. Go package retains optional database tests.",
+  "initialVerificationFailures": {
+    "ffuf": "First Runtime run selected unsupported system ffuf; use the pre-existing demo ffuf2.3.0 in task PATH. Subsequent focused and full runs passed.",
+    "grpc": "One first-run interop deadline exceeded; focused rerun and full rerun passed. Root cause not established; no gRPC semantic change.",
+    "lint": "Regenerated dependency fingerprint and task backlog; corrected fixture formatting. Final integrated make lint passed."
+  },
+  "artifactReader": {
+    "authority": "ReadCurrentRun; fixed write namespace does not constrain readable namespaces",
+    "singleNamespaceSchema": "Not introduced: no actual single-readable-namespace grant/caller exists",
+    "change": "Current multi-namespace schema retained; own write namespace and exact refs/cursor-only guidance; actionable missing/not-found errors",
+    "guarantees": [
+      "matching namespace/name+cursor accepted",
+      "conflicting/expired cursor does not select current",
+      "artifact_not_found code preserved; no guessed selector or empty document",
+      "no authorization, wire or storage changes"
+    ]
+  },
+  "candidate": {
+    "protocol": "planner-worker-comparison-20261130-v6",
+    "scorer": "planner-worker-domain@6",
+    "sourceLockSHA256": "sha256:24736a2ca3535c55f43510eeaeb295b868e6c560ced3b0b086fdeacb7423b33b",
+    "sourceLockFileSHA256": "sha256:801cee080c88f1088aa447f1acffec6843335c4533827e9be8bf93755d5c3558",
+    "workflows": [
+      "planner-worker-eval-streamline-summary@4",
+      "planner-worker-eval-passthrough-compaction@4"
+    ],
+    "responseRecovery": "document@1",
+    "contextThresholdTokens": 175000,
+    "expected": 40,
+    "concurrency": 12,
+    "published": false,
+    "modelsDefaultsChanged": false,
+    "qualityEffect": "unmeasured; no new live model execution",
+    "regression": "Reasoning-only MAX_TOKENS -> recovered tool call -> checkpoint -> next MAX_TOKENS fails;6calls/925known tokens including compactor, no replenished recovery allowance",
+    "nextGate": "Fresh candidate development proof, actual Planner/Worker debug delivery, ordinary release and new immutable source/model/config pins before any series"
+  },
+  "comparison": {
+    "nativeRequiredEqual": [
+      "source",
+      "tasks"
+    ],
+    "sharedExternalCheck": "Exact accepted check ID/evaluator/digest/required flag; reject missing/extra/substituted checks or parameters",
+    "portableScorerPin": "Still required equal",
+    "history": "All selected40 outcomes and20 pins-unverified/native-inconclusive pairs remain unchanged"
+  },
+  "demo": {
+    "at": "2026-11-30T06:30:54.282995+00:00",
+    "routes": [
+      {
+        "host": "cloudru2",
+        "oldPid": 69055,
+        "managedPid": 67006,
+        "service": "gui/501/com.contractor.demo.route.cloudru2"
+      },
+      {
+        "host": "cloudru1",
+        "oldPid": 71060,
+        "managedPid": 67015,
+        "service": "gui/501/com.contractor.demo.route.cloudru1"
+      }
+    ],
+    "restartProof": {
+      "host": "cloudru1",
+      "beforePid": 67015,
+      "afterPid": 67055,
+      "healthy": true
+    },
+    "availableSlots": 16,
+    "allocations": 0,
+    "modelCalls": 0,
+    "backendRelease": "i1-m1-r2-676a42db2bc4",
+    "serverRuntimeCodeUpdated": false,
+    "migration": null,
+    "businessDataChanged": false,
+    "routeConfigSHA256": "sha256:4fa68bb571ddc25af33cc36ac4fd6e9f9d338c18a3e53e25aaad56606e4a1f3a",
+    "restartThrottleSeconds": 10,
+    "readiness": "Bounded callback TLS/Gateway HTTP/collector HTTP checks;actual trace delivery still requires the next development gate",
+    "lifetime": "Bootstrapped in current GUI session; operator must bootstrap again after logout/reboot. Missing service blocks new submissions.",
+    "probeSetup": "Three rejected empty POST probes per host returned415/413/400; no spans/model calls. Final OPTIONS probe checks HTTP reachability without writing synthetic traces.",
+    "admissionRegression": "Route loss after12 admissions settles all12, cancels none and retains28 unsubmitted members in fixed40 denominator."
+  }
+}

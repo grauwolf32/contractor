@@ -1,0 +1,421 @@
+{
+  "at": "2026-11-29T22:39:07.262650+00:00",
+  "task": "V507-002",
+  "experimentId": "experiment-c7ff054071fb5a88214b1c674202085d",
+  "status": "all40finished/current/selected/released",
+  "checks": [
+    {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": "post-study-python.log",
+      "sha256": "sha256:4b88f55b899dfc5d7900fb2b2b1a723bf8a2d039865965ad3382e6c94cbd8d4a"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 0,
+      "log": "post-study-go.log",
+      "sha256": "sha256:3cac3dcd5ea7b9e8b26a997ba3e8d71292723c57b689183d622fdc43a424fb68"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "log": "post-study-lint.log",
+      "sha256": "sha256:ac05e29a8ddea70396bd005d27d86cd2e275567a84e887b40090145b391ca59c"
+    }
+  ],
+  "pythonTests": 36,
+  "postgresURLSetForTheseCommands": false,
+  "postgresCoverageNote": "Ordinary Go package command passed. No new PostgreSQL coverage claimed here; early-feedback real-store/process evidence is retained in V507-009/V507-011. No disposable database created by this completion lane.",
+  "html": {
+    "path": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+    "section": "R16",
+    "sha256": "sha256:8a9800811cfe03e8c2dc64490aa4020257b1fea7f0cfb846ca0042d05b9d4704",
+    "sourceIndexSHA256": "sha256:92b70371f4a991f37c4e4399f3f353c2f0049fac895b32e6b3fb5c2c92e2177c",
+    "update": {
+      "at": "2026-11-29T22:35:37.273489+00:00",
+      "section": "R16",
+      "htmlBeforeSHA256": "sha256:9fc7031636460767b6231c1540b66c1c83311b71eba4a8e9f424a04ce980c11d",
+      "htmlAfterSHA256": "sha256:8a9800811cfe03e8c2dc64490aa4020257b1fea7f0cfb846ca0042d05b9d4704",
+      "sources": [
+        {
+          "source": "docs/research/planner-worker-comparison-20261130/README.md",
+          "copy": "evidence/r16-README.md",
+          "sha256": "3d1f5e606e25f1ce4685246e949c8b7c5f94d9fe65388657f04335074fa749b2",
+          "bytes": 6685
+        },
+        {
+          "source": "docs/research/planner-worker-comparison-20261130/summary.json",
+          "copy": "evidence/r16-summary.json",
+          "sha256": "db3f475128da120dfee262c528a4233f5567cecee90662600209b0278c6b61d3",
+          "bytes": 28403
+        },
+        {
+          "source": "docs/research/planner-worker-comparison-20261130/members.json",
+          "copy": "evidence/r16-members.json",
+          "sha256": "7e10aa89b5e2687e5ab1f84c3d17d40861d97573e467e605e4d59de1e43974e6",
+          "bytes": 586049
+        },
+        {
+          "source": "docs/research/planner-worker-comparison-20261130/native-current.json",
+          "copy": "evidence/r16-native-current.json",
+          "sha256": "f6589a14659e01eb0b31d0aa65ad8b5c805374595b3bb84b9e43de8e0699983f",
+          "bytes": 4487
+        },
+        {
+          "source": "docs/research/planner-worker-comparison-20261130/native-pairs.json",
+          "copy": "evidence/r16-native-pairs.json",
+          "sha256": "2053c6380f13e8d36f978f2f827e7a4a9491efdd689eba750c001e5b6e89d70a",
+          "bytes": 267757
+        },
+        {
+          "source": "docs/research/planner-worker-comparison-20261130/observations.json",
+          "copy": "evidence/r16-observations.json",
+          "sha256": "be2364a51ca7abb4b6b12d94578a5435137477c4a80b22e4a3506f8edfbf6016",
+          "bytes": 35011
+        },
+        {
+          "source": "tasks/evidence/v507-002-formal-results-20261130.json",
+          "copy": "evidence/r16-v507-002-formal-results-20261130.json",
+          "sha256": "be2364a51ca7abb4b6b12d94578a5435137477c4a80b22e4a3506f8edfbf6016",
+          "bytes": 35011
+        }
+      ],
+      "priorSnapshotsPreserved": true,
+      "expected": 40,
+      "submitted": 40,
+      "selected": 40,
+      "released": 40,
+      "concurrency": 12,
+      "nativeVerdict": "inconclusive",
+      "renderQA": "pending"
+    },
+    "qa": {
+      "status": "passed",
+      "viewports": [
+        {
+          "width": 1440,
+          "overflow": false,
+          "consoleErrors": 0,
+          "externalRequests": 0,
+          "missingLocalLinks": 0,
+          "links": 69
+        },
+        {
+          "width": 760,
+          "overflow": false,
+          "consoleErrors": 0,
+          "externalRequests": 0,
+          "missingLocalLinks": 0,
+          "links": 69
+        },
+        {
+          "width": 390,
+          "overflow": false,
+          "consoleErrors": 0,
+          "externalRequests": 0,
+          "missingLocalLinks": 0,
+          "links": 69
+        }
+      ],
+      "screenshots": [
+        "r16-1440.png",
+        "r16-760.png",
+        "r16-390.png"
+      ],
+      "visuallyChecked": [
+        1440,
+        390
+      ],
+      "visualResult": "Readable desktop/mobile layout; table scroll stays inside page; no clipped heading or page overflow"
+    },
+    "screenshots": [
+      {
+        "file": "r16-1440.png",
+        "sha256": "sha256:979dd3e9883dcdb59c520c49251891b1e20ac14f8e1a0af0e3ee243e2ea3b26f"
+      },
+      {
+        "file": "r16-760.png",
+        "sha256": "sha256:e8fabe049c2560d44b0ebae5ae3f55c2c24f1e2ac427dff946777b96fb921a84"
+      },
+      {
+        "file": "r16-390.png",
+        "sha256": "sha256:75162aec5ee6aa2dc8d91bfc2bc82de9a4f1422cde6ce4da3c53b8c47180fe86"
+      }
+    ]
+  },
+  "postStudyHealth": {
+    "at": "2026-11-29T22:37:26.909565+00:00",
+    "allocations": 0,
+    "runtimes": [
+      {
+        "instanceId": "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
+        "state": "idle",
+        "slots": 4,
+        "availableSlots": 4,
+        "pendingRelease": []
+      },
+      {
+        "instanceId": "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",
+        "state": "idle",
+        "slots": 4,
+        "availableSlots": 4,
+        "pendingRelease": []
+      },
+      {
+        "instanceId": "runtime-ce7faa85-18c4-4ce7-bd46-e8ef41caa509",
+        "state": "idle",
+        "slots": 4,
+        "availableSlots": 4,
+        "pendingRelease": []
+      },
+      {
+        "instanceId": "runtime-e467570b-d603-4794-b49a-f1d8a67ca9e6",
+        "state": "idle",
+        "slots": 4,
+        "availableSlots": 4,
+        "pendingRelease": []
+      }
+    ],
+    "modelsUnchanged": true,
+    "source": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "schema": 5,
+    "experimentComparison": {
+      "freshness": "current",
+      "experimentId": "experiment-c7ff054071fb5a88214b1c674202085d",
+      "portableExperimentId": "planner-worker-comparison-20261129-v5",
+      "projectId": "project_52bb31fc0d7a379cceecc43d23a6bd91",
+      "name": "Streamline summary versus Passthrough compaction",
+      "controlMode": "external",
+      "executionKind": "workflow",
+      "state": "finished",
+      "revision": 43,
+      "planSha256": "sha256:12a3dde23e51d618e8f80fb29f2c0038fd54b0f01bf3fa0778a336742985a310",
+      "viewSnapshot": "view-b8885676852dbd2e59a3bbb7c9e3af3e25ed2aa8eab05f51e957525d2257fd6f",
+      "summary": {
+        "counts": {
+          "passthrough-compaction": {
+            "expected": 20,
+            "eligible": 20,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 20,
+            "terminal": 20,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 15,
+            "scored": 20,
+            "qualityPassed": 13,
+            "executionSucceeded": 15,
+            "endToEndPassed": 13
+          },
+          "streamline-summary": {
+            "expected": 20,
+            "eligible": 20,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 20,
+            "terminal": 20,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 5,
+            "scored": 20,
+            "qualityPassed": 5,
+            "executionSucceeded": 5,
+            "endToEndPassed": 5
+          }
+        },
+        "quality": {
+          "passthrough-compaction": {
+            "executionSuccess": {
+              "numerator": 15,
+              "denominator": 20,
+              "value": 0.75
+            },
+            "endToEndPass": {
+              "numerator": 13,
+              "denominator": 20,
+              "value": 0.65
+            },
+            "conditionalQuality": {
+              "numerator": 13,
+              "denominator": 20,
+              "value": 0.65
+            }
+          },
+          "streamline-summary": {
+            "executionSuccess": {
+              "numerator": 5,
+              "denominator": 20,
+              "value": 0.25
+            },
+            "endToEndPass": {
+              "numerator": 5,
+              "denominator": 20,
+              "value": 0.25
+            },
+            "conditionalQuality": {
+              "numerator": 5,
+              "denominator": 20,
+              "value": 0.25
+            }
+          }
+        },
+        "terminalPairs": 20,
+        "completeQualityPairs": 4,
+        "completeTokenPairs": 0,
+        "conclusion": "inconclusive"
+      },
+      "updatedAt": "2026-11-29T22:16:59.733645Z",
+      "lastProducerActivityAt": "2026-11-29T22:16:59.73205Z",
+      "setup": {
+        "budgets": {
+          "maxMembers": 40,
+          "maxInFlight": 12,
+          "wallMs": 86400000,
+          "maxObservedTotalTokens": null
+        },
+        "checks": [
+          {
+            "id": "artifact-quality",
+            "evaluator": "planner-worker-domain@5",
+            "required": true,
+            "implementationSha256": "sha256:46befcda51ab429044955bdb2ff8ce99fd80aa7c3bf79e3cb047145149bd7adc"
+          }
+        ],
+        "comparison": {
+          "baseline": "streamline-summary",
+          "candidate": "passthrough-compaction",
+          "gates": {
+            "minCandidateEndToEndPass": 1,
+            "maxQualityDrop": 0,
+            "maxTotalTokensRatio": 1
+          },
+          "requiredEqual": [
+            "source",
+            "tasks",
+            "scorers"
+          ],
+          "allowedDifferences": [
+            "workflow",
+            "instructions",
+            "skill_refs"
+          ]
+        },
+        "source": {
+          "system": "security-playground",
+          "id": "planner-worker-comparison-20261129-v5",
+          "revision": "revision-43f0a8d7aac29dbb448b9ac526b94a33",
+          "sourceSha256": "sha256:37481ccb4ea6177f244200bcbd7d94fbe44cc8db1f4e01aa6a99ba4735928583"
+        },
+        "variants": [
+          {
+            "id": "streamline-summary",
+            "kind": "workflow",
+            "selector": "planner-worker-eval-streamline-summary@3",
+            "runtimeLabels": [
+              "planner-worker-stress-debug"
+            ],
+            "inputMapping": {
+              "source": "source"
+            },
+            "outputMapping": {
+              "report": "result"
+            }
+          },
+          {
+            "id": "passthrough-compaction",
+            "kind": "workflow",
+            "selector": "planner-worker-eval-passthrough-compaction@3",
+            "runtimeLabels": [
+              "planner-worker-stress-debug"
+            ],
+            "inputMapping": {
+              "source": "source"
+            },
+            "outputMapping": {
+              "report": "result"
+            }
+          }
+        ]
+      },
+      "expectedMembers": 40,
+      "allowedCommands": [],
+      "diagnostics": [],
+      "startedAt": "2026-11-29T21:47:12.014775Z",
+      "deadlineAt": "2026-11-30T21:47:12.014775Z",
+      "observedTokens": 32818284,
+      "deletionRequestedAt": null
+    },
+    "routes": [
+      {
+        "host": "cloudru2",
+        "pid": 69055,
+        "sshAlive": true
+      },
+      {
+        "host": "cloudru1",
+        "pid": 71060,
+        "sshAlive": true
+      }
+    ],
+    "remoteConnect": {
+      "cloudru1": [
+        {
+          "port": 8443,
+          "connect": true
+        },
+        {
+          "port": 4000,
+          "connect": true
+        },
+        {
+          "port": 16006,
+          "connect": true
+        }
+      ],
+      "cloudru2": [
+        {
+          "port": 8443,
+          "connect": true
+        },
+        {
+          "port": 4000,
+          "connect": true
+        },
+        {
+          "port": 16006,
+          "connect": true
+        }
+      ]
+    },
+    "newModelCalls": 0,
+    "originPush": false
+  },
+  "frozenProtocol": "planner-worker-comparison-20261129-v5",
+  "frozenPreparationLockSHA256": "sha256:c57d57a7fff06e7821585888b0fd7f73ab4ef7dc8e5583f5e699a1109d0fdd27",
+  "frozenSourceClosureUnchangedAfterMainIntegration": true,
+  "currentMainIntegrated": "0183ab0f555bbda5e107f2df06b9d2c0c1cea8d3",
+  "integrationBranchCommit": "92366aad6d9c00254ddb44e5d50334e301bbf9d1",
+  "localMainLanding": "next step after this reviewable delivery commit; acceptance task records observed landing",
+  "originPush": false,
+  "additionalModelCalls": 0,
+  "newStandCopies": 0,
+  "allHistoricalHTMLSourceCopiesVerified": true
+}

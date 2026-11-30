@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from fixtures import ROOT, digest
-from observations import input_coverage, tool_observations
+from observations import activation_observations, input_coverage, tool_observations
 
 sys.path.insert(0, str(ROOT.parent / "context_compaction"))
 from contractor_runtime.toolsets.common.artifact_read_cache import LineIndex
@@ -16,6 +16,122 @@ from validation_pilot import MAX_TRACE_BYTES, trace_spans
 
 
 class ObservationTests(unittest.TestCase):
+    def test_current_compaction_operation_and_later_work_are_required(self):
+        source = {"namespace": "inputs", "name": "source", "revision": "source-r1"}
+
+        def span(name, start, end, values):
+            return {
+                "name": name,
+                "spanId": str(start),
+                "startTimeUnixNano": str(start),
+                "endTimeUnixNano": str(end),
+                "status": {"code": "STATUS_CODE_OK"},
+                "attributes": [
+                    {"key": key, "value": {"stringValue": value}}
+                    for key, value in values.items()
+                ],
+            }
+
+        boundary = span(
+            "contractor.worker.error", 10, 20, {"operation.kind": "context_compaction"}
+        )
+        read = span(
+            "contractor.worker.tool",
+            21,
+            22,
+            {
+                "tool.name": "read_artifact",
+                "contractor.output": json.dumps({"artifact": source, "startLine": 8}),
+            },
+        )
+        observe = lambda rows, **kw: activation_observations(
+            rows, "passthrough-compaction", source, coverage_complete=True, **kw
+        )
+        self.assertTrue(observe([boundary, read])["proved"])
+        self.assertFalse(observe([boundary])["proved"])
+        self.assertIsNone(
+            activation_observations(
+                [], "passthrough-compaction", source, coverage_complete=False
+            )["proved"]
+        )
+        # An attractive span name alone does not establish the native operation.
+        boundary["attributes"] = []
+        boundary["name"] = "contractor.worker.context_compaction"
+        self.assertFalse(observe([boundary, read])["proved"])
+
+    def test_summary_requires_trusted_result_dispatch_and_later_publication(self):
+        source = {"namespace": "inputs", "name": "source", "revision": "source-r1"}
+        builder = {"namespace": "builder", "name": "result", "revision": "builder-r1"}
+
+        def span(name, start, end, values):
+            return {
+                "name": name,
+                "spanId": str(start),
+                "startTimeUnixNano": str(start),
+                "endTimeUnixNano": str(end),
+                "status": {"code": "STATUS_CODE_OK"},
+                "attributes": [
+                    {"key": key, "value": {"stringValue": value}}
+                    for key, value in values.items()
+                ],
+            }
+
+        summary = span(
+            "contractor.worker.model", 10, 20, {"model.alias": "role/summarizer-model"}
+        )
+        planner = span(
+            "contractor.planner.model",
+            21,
+            22,
+            {
+                "gen_ai.input.messages": json.dumps(
+                    [
+                        {
+                            "role": "tool",
+                            "parts": [
+                                {
+                                    "type": "tool_call_response",
+                                    "response": {"result": {"summarized": True}},
+                                }
+                            ],
+                        }
+                    ]
+                )
+            },
+        )
+        dispatch = span("contractor.planner.worker", 23, 40, {})
+        write = span(
+            "contractor.worker.tool",
+            25,
+            26,
+            {
+                "tool.name": "write_text_artifact",
+                "contractor.output": json.dumps({"artifact": builder}),
+            },
+        )
+        rows = [summary, planner, dispatch, write]
+        args = {"coverage_complete": True, "published_builder_ref": builder}
+        self.assertTrue(
+            activation_observations(rows, "streamline-summary", source, **args)[
+                "proved"
+            ]
+        )
+        self.assertFalse(
+            activation_observations(
+                rows, "streamline-summary", source, coverage_complete=True
+            )["proved"]
+        )
+        self.assertFalse(
+            activation_observations(
+                [summary, dispatch, write], "streamline-summary", source, **args
+            )["proved"]
+        )
+        self.assertFalse(
+            activation_observations(
+                [summary, planner, write], "streamline-summary", source, **args
+            )["proved"]
+        )
+
     def test_fresh_invocations_prove_same_pinned_line_coverage_with_new_cursors(self):
         raw = b"header\nflow-one\nflow-two\nend"
         reads = [

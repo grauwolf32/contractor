@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:b96b9421db31dacf52266df220d970011ae466ffd3f71645622711b2130b5c1d",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 accurately follows username interpolation into SQL text at main.py:180-183 to run_sql_query/db.execute at:143-146. It separates single-statement injection from unsupported stacked statements and conditions concrete extraction/runtime payloads. The selected query-construction mechanism remains present."
+}

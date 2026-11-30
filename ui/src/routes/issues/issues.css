@@ -1373,3 +1373,73 @@ code.issues-attempt-request {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.issues-source-history {
+  display: grid;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.issues-source-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.issues-source-heading > :is(h3, h4, h5),
+.issues-source-history > p,
+.issues-source-claim > h4 {
+  margin: 0;
+}
+.issues-source-choices,
+.issues-history-records,
+.issues-direct-verification ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.issues-source-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-2);
+}
+.issues-source-choices .ui-btn[data-size] {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  justify-content: stretch;
+  gap: var(--space-1);
+  width: 100%;
+  height: auto;
+  padding: var(--space-2) var(--space-3);
+  white-space: normal;
+  text-align: start;
+}
+.issues-source-choices button[aria-pressed="true"] {
+  border-color: var(--sel-bar);
+  background: var(--surface-raised);
+}
+.issues-source-claim {
+  min-width: 0;
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+.issues-history-records {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.issues-direct-verification {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+.issues-direct-verification p {
+  margin: 0;
+}
+.issues-direct-verification ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+}

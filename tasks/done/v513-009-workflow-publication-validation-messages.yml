@@ -1,0 +1,71 @@
+schema_version: "1.0"
+id: V513-009
+title: Return bounded safe Workflow publication validation messages
+milestone: dynamic-workflow-publication-2026-11
+epic: workflows
+kind: defect
+introduced_by: V513-001
+priority: P2
+status: completed
+depends_on: [V513-001]
+languages: [go, markdown]
+goal: A rejected Workflow publication tells Studio which validation rule or installed reference failed.
+context:
+  authority: User on 2026-11-30 requested both Astra review fixes, regression tests, required checks and commits.
+  severity: medium
+  finding: >-
+    internal/config/workflow_publication.go:44-53 wraps ErrInvalidPublication with detail, but HTTP maps its sentinel to the generic invalid_request message. A missing-builder@1 reference therefore gives Studio no actionable reason.
+  siblings: >-
+    YAML/envelope/resolver/canonical-size/managed-capacity rejections share safe validation messages. Shared HTTP error mapping, operator-root/filesystem failures and other publication kinds retain their existing contracts.
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R51
+    - docs/spec/configuration/catalog.md#CAT-R84
+    - docs/spec/platform/errors.md
+scope:
+  in:
+    - Use existing classified PublicMessage/invalid_request semantics with bounded UTF-8 diagnostics from pure Workflow validation only.
+    - Test the real HTTP handler and Manager for missing dependencies, invalid structure/YAML and capacity, plus bounds and internal-error non-disclosure.
+  out:
+    - New APIs, tables, services, dependency publication or draft storage.
+acceptance_criteria:
+  - id: A1
+    text: HTTP rejection exposes the failing field/reference or capacity rule, with stable status/code and no effects.
+  - id: A2
+    text: Public messages are valid UTF-8 and at most 512 bytes; root/filesystem causes are never copied into responses.
+  - id: A3
+    text: Regression fails against the reviewed revision; existing Studio ErrorNotice can display the message without client changes.
+tests:
+  - command: go test -race -count=1 ./internal/config/... ./internal/configload/... ./internal/httpapi/public
+    covers: [A1, A2, A3]
+  - command: make verify-public-api verify-public-api-postgres
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+verification:
+  date: 2026-11-30
+  result: >-
+    The real-handler regression fails on the reviewed revision for YAML,
+    envelope/unknown fields, template/instruction/policy refs, graph and capacity:
+    all responses lose their validation reason. After the fix these cases pass
+    through the existing error envelope, including 256 managed Workflow fixtures.
+    Unicode/truncation unit cases prove non-empty valid UTF-8 at most 512 bytes;
+    real reload and permission failures prove private filesystem causes stay out
+    of HTTP responses. Rejections preserve snapshots and allow a corrected draft
+    to publish with the same unused key. Complete config/configload/public race
+    suites passed with reachable disposable PostgreSQL: 1961 passing cases and
+    zero test-case skips (configloadtest has no tests). Both public API gates and
+    UV_OFFLINE=1 make lint passed; the new HTTP regression is selected by the
+    ordinary API gate. The owned database was explicitly dropped after all pools
+    closed, and its cluster/directory removed. No UI/client format change was
+    needed; the existing ErrorNotice displays the server message. Heavy I/O was
+    not enabled; the complete process/browser release gate was not repeated.
+  logs:
+    - /tmp/v513-009-before.log
+    - /tmp/v513-009-after.log
+    - /tmp/v513-fixes-packages.jsonl
+    - /tmp/v513-fixes-packages-summary.json
+    - /tmp/v513-fixes-api.log
+    - /tmp/v513-fixes-lint.log
+    - /tmp/v513-fixes-cleanup.json
+implementation_commit: f769541f44426ab9607604f3825cb2e58e2469c1

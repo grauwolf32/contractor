@@ -1,0 +1,32 @@
+{
+  "sourceSHA256": "sha256:bbefec1cfb1c218c5e40d21cf513be68c38e989bf6d13d94ac4575001abafe8a",
+  "sourceSelector": "/executionFailures/0",
+  "memberId": "beba0124b112a642096785f60fb9a9a5cd7794cf059645f7d8ad040f3f380e0c",
+  "runId": "run-eval-c60e9435122a8f0d86bc4f7b1d1f5912933d0d38a72635e9fc5fe94f76833af9",
+  "observation": {
+    "memberId": "beba0124b112a642096785f60fb9a9a5cd7794cf059645f7d8ad040f3f380e0c",
+    "arm": "streamline-summary",
+    "caseId": "source-short",
+    "sample": 3,
+    "errors": [
+      {
+        "code": "planner_operation_invalid",
+        "message": "Runtime Planner operation is invalid",
+        "occurredAt": "2026-11-30T13:01:02.321662+03:00",
+        "outcome": "interrupted",
+        "phase": "running",
+        "retryable": false
+      }
+    ],
+    "modelFailures": [],
+    "finishCalls": [
+      {
+        "artifactsArgumentType": "str",
+        "artifactsArgument": "[{\"name\": \"result\", \"namespace\": \"builder\"}, {\"name\": \"progress\", \"namespace\": \"builder\"}]",
+        "outcome": "succeeded"
+      }
+    ]
+  },
+  "historicalOutcome": "failed",
+  "currentExpectedBehavior": "finish_rejected feedback followed by corrected finish under the original budgets"
+}

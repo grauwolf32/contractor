@@ -186,6 +186,36 @@ test("Runs defaults to Queue and keeps terminal history in Completed", async ({
     .toBe(320);
 });
 
+test("long Workflow identities fit the Run facts on phones", async ({
+  page,
+}) => {
+  const name = "audit-browser-workflow-with-a-long-retained-name";
+  const workflow = name + "@1";
+  await mockAPI(page, async (route, _request, url) => {
+    if (url.pathname === "/v1/runs/run-browser-long")
+      return fulfillJSON(
+        route,
+        runStatus("run-browser-long", { workflow, state: "succeeded" }),
+      );
+    if (url.pathname === "/v1/workflows/" + name + "/versions/1")
+      return fulfillJSON(route, workflowResource(name, "1"));
+    return fulfillEmptyPageOrNotFound(route);
+  });
+  await page.goto("/runs/run-browser-long");
+  const chip = page.getByRole("button", {
+    name: "Copy workflow version",
+    exact: true,
+  });
+  await expect(chip).toBeVisible();
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(chip).toBeInViewport();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBe(width);
+  }
+});
+
 test("Run results expose the declared primary output with one bounded action", async ({
   page,
 }) => {

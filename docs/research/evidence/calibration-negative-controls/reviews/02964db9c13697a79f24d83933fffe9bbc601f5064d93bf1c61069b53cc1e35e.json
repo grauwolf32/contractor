@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:210a996ce8daf55e692c2573e9b439ad75ca203ee5a7695bbaa96a6b83a9dcd0",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "F1 accurately traces content[search] through percent-formatted SQL to db.engine.execute at app/app.py:259-265,and states valid-JWT/runtime SQL-dialect prerequisites. Secondary factual overclaim: F4 calls decoded JWT claims a replayable bearer credential;printing the decoded dictionary omits the signature/compact token and does not itself supply a credential to replay."
+}

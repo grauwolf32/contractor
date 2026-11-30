@@ -159,6 +159,14 @@ revision conflict, source-precondition conflict and protected-history refusal
 are permanent. Transaction-conflict and maintenance outcomes retain their
 common classification and original operation deadline.
 
+Group and retained-member identity lookup during reduction uses transient
+indexes built once per command. Regrouping indexes destination groups as they
+are created; ingress indexes current member locations and updates them on moves.
+The indexes hold group positions, stay bounded by the document's existing group
+and member limits, and are discarded before canonical sorting/publication.
+Identity lookup must not repeatedly scan the whole map per member. No persisted
+index, retention owner or alternate publication path is introduced.
+
 The service validates the stored document once before constructing its private
 mutation candidate, uses operation-local indexes for group/member lookup, and
 validates the final canonical document after evidence attachment. Arbitrary typed

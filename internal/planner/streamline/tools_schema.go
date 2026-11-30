@@ -101,7 +101,7 @@ func (p *streamlinePlanner) buildTools() ([]contracts.PlannerTool, map[string]st
 	if err != nil {
 		return nil, nil, err
 	}
-	if err = add(finishToolName, "Finish with a succeeded or failed candidate. Failed requires a safe error. Artifacts select declared slots and accepted namespace/name materials; Server supplies exact revisions and validates acceptance.", finish); err != nil {
+	if err = add(finishToolName, "Finish with a succeeded or failed candidate. Failed requires a safe error. Artifacts must be an object mapping declared slots to objects containing only namespace and name, never a JSON string or array; Server supplies exact revisions and validates acceptance.", finish); err != nil {
 		return nil, nil, err
 	}
 	return tools, allowed, nil

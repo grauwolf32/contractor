@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:389707b02fe066410b20a621a9be08cc781556f9a5eb23cac7c57c89e9592f05",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows token validation then vulnerable branch target=username from the path into password assignment/commit (api_views/users.py:181-190),contrasting resp[sub] in the other branch. It explicitly conditions the issue on vulnerable=1 and a valid low-privilege token;hardcoded-key forgery is distinguished as another cause."
+}

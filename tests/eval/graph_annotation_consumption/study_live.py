@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from collections import Counter
 from pathlib import Path
+from urllib.parse import urlencode
 
 import study_recipe as r
 import study_scoring as scoring
@@ -33,19 +35,29 @@ def check_current(client, manifest):
             raise ValueError("SDK source drift")
 
 
-def verify(client, manifest):
-    if manifest["schemaVersion"] != "source-graph-annotations-live/v2":
+def verify(
+    client,
+    manifest,
+    *,
+    implementation_digest=None,
+    expected=24,
+    receipts_file="producer-library.json",
+    receipts_key="producerLibrarySHA256",
+    schema_version="source-graph-annotations-live/v2",
+    quality_file=Path(scoring.__file__),
+):
+    if manifest["schemaVersion"] != schema_version:
         raise ValueError("explicit current campaign schema required;historical plans are read-only")
-    if manifest["qualitySHA256"] != r.digest(Path(scoring.__file__).read_bytes()):
+    if manifest["qualitySHA256"] != r.digest(quality_file.read_bytes()):
         raise ValueError("frozen quality logic drift")
-    if manifest["implementationSHA256"] != r.implementation_digest():
+    if manifest["implementationSHA256"] != (implementation_digest or r.implementation_digest)():
         raise ValueError("frozen implementation drift")
-    if manifest["expected"] != 24 or manifest["concurrency"] != 8:
+    if manifest["expected"] != expected or manifest["concurrency"] != 8:
         raise ValueError("fixed protocol denominator/admission")
     folder = Path(next(iter(manifest["cases"].values()))["programArchive"]).parent.parent
     for name, key in [
         ("private-truth.json", "truthSHA256"),
-        ("producer-library.json", "producerLibrarySHA256"),
+        (receipts_file, receipts_key),
     ]:
         if r.digest(r.encoded(json.loads((folder / name).read_text()))) != manifest[key]:
             raise ValueError("private evaluation material drift")
@@ -72,11 +84,11 @@ def verify(client, manifest):
     ):
         raise ValueError("native task override")
     pairs = client.pages(path + "/pairs")
-    if len(pairs) != 12 or any("pins-unverified" in p["exclusions"] for p in pairs):
+    if len(pairs) != expected // 2 or any("pins-unverified" in p["exclusions"] for p in pairs):
         raise ValueError("native source/task pins incomplete")
     members = {x["member"]["memberId"]: x["member"] for x in client.pages(path + "/members")}
     if (
-        len(members) != 24
+        len(members) != expected
         or set(members) != set(manifest["memberOrder"])
         or any(x["eligibility"] != "eligible" for x in members.values())
     ):
@@ -85,6 +97,98 @@ def verify(client, manifest):
         {**members[mid], "experimentId": e["id"], "planSha256": e["planSHA256"]}
         for mid in manifest["memberOrder"]
     ]
+
+
+def capture_debug(client, manifest, run):
+    """Keep native delivery counters separate from observed, attributed spans."""
+    diagnostics, calls = [], []
+    tool_reports_complete = True
+    for attempt in run["attempts"]:
+        prefix = "/v1/runs/" + run["runId"] + "/attempts/" + attempt["stageExecutionId"]
+        page = client.request("GET", prefix + "/runtime-diagnostics?limit=10")
+        if page["page"]["hasMore"] or len(page["items"]) > 10:
+            raise ValueError("single-Worker runtime diagnostic bound")
+        diagnostics.append({"stageExecutionId": attempt["stageExecutionId"], **page})
+        cursor = None
+        for _ in range(3):
+            query = {"participant": "worker", "logicalAgent": "analyst", "limit": 100}
+            if cursor:
+                query["cursor"] = cursor
+            tools = client.request("GET", prefix + "/tool-calls?" + urlencode(query))
+            tool_reports_complete = (
+                tool_reports_complete
+                and tools["status"] == "available"
+                and tools.get("complete") is True
+                and all(not c["toolTruncated"] for c in tools["items"])
+            )
+            calls.extend(c for c in tools["items"] if c["tool"] != "telemetry.export")
+            if len(calls) > 128:
+                raise ValueError("frozen Worker tool-call bound")
+            if not tools["page"]["hasMore"]:
+                break
+            following = tools["page"]["nextCursor"]
+            if not following or following == cursor:
+                raise ValueError("nonadvancing Worker tool diagnostic cursor")
+            cursor = following
+        else:
+            raise ValueError("Worker tool diagnostic page bound")
+    workers = [d for p in diagnostics for d in p["items"] if d["logicalAgent"] == "analyst"]
+    adapters = [a for d in workers for a in d["adapters"] if a["ref"] == "otlp-http@1"]
+    native_complete = (
+        bool(workers)
+        and all(p["status"] == "available" for p in diagnostics)
+        and all(d["status"] == "available" and d.get("complete") is True for d in workers)
+    )
+    drops = (
+        sum(int(n) for a in adapters for n in a["droppedSpans"].values())
+        if len(adapters) == len(workers) and adapters and all("droppedSpans" in a for a in adapters)
+        else None
+    )
+    flush = (
+        bool(adapters)
+        and len(adapters) == len(workers)
+        and all(
+            a.get("flushAttempted") is True and a.get("flushSucceeded") is True for a in adapters
+        )
+    )
+    gap, spans = None, []
+    try:
+        spans = owner.traces.trace_spans(
+            Path(manifest["traceDirectory"]),
+            run["runId"],
+            {a["stageExecutionId"] for a in run["attempts"]},
+            max_bytes=128 * 1024 * 1024,
+        )
+    except ValueError as error:
+        gap = str(error)
+    observed = Counter(
+        owner.traces.attributes(s.get("attributes", [])).get("tool.name")
+        for s in spans
+        if s["name"] == "contractor.worker.tool"
+    )
+    recorded = Counter(c["tool"] for c in calls)
+    matched = bool(observed) and tool_reports_complete and observed == recorded
+    return (
+        {
+            "status": "observed" if spans else "unavailable",
+            "uniqueSpans": len(spans) if spans else None,
+            "gap": gap,
+            "nativeWorkerReportsComplete": native_complete,
+            "nativeFlushSucceeded": flush,
+            "nativeDroppedSpans": drops,
+            "observedWorkerTools": sum(observed.values()),
+            "nativeWorkerTools": len(calls) if tool_reports_complete else None,
+            "toolSpanCountsMatch": matched,
+            "deliveryVerified": gap is None
+            and native_complete
+            and flush
+            and drops == 0
+            and matched,
+            "completeSDKCapture": False,
+        },
+        diagnostics,
+        calls,
+    )
 
 
 def collect(client, member, row, manifest, folder):
@@ -139,23 +243,7 @@ def collect(client, member, row, manifest, folder):
     cost = client.request("GET", "/v1/runs/" + run["runId"] + "/llm-cost")
     if cost["pending"]:
         return None
-    try:
-        spans = owner.traces.trace_spans(
-            Path(manifest["traceDirectory"]),
-            run["runId"],
-            {a["stageExecutionId"] for a in run["attempts"]},
-        )
-        debug = {
-            "status": "observed",
-            "uniqueSpans": len(spans),
-            "completeSDKCapture": False,
-        }
-    except ValueError:
-        debug = {
-            "status": "unavailable",
-            "uniqueSpans": None,
-            "completeSDKCapture": False,
-        }
+    debug, diagnostics, tool_calls = capture_debug(client, manifest, run)
     source = client.request("GET", "/v1/eval-experiments/" + member["experimentId"])["setup"][
         "source"
     ]
@@ -193,6 +281,8 @@ def collect(client, member, row, manifest, folder):
         "formatError": format_error,
         "cost": cost,
         "debug": debug,
+        "runtimeDiagnostics": diagnostics,
+        "workerToolCalls": tool_calls,
         "sourceVerified": True,
         "evidence": evidence,
         "result": result,

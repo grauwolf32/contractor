@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:726c56bb2d8570a37ad8fd9607ba669d563dbd0318424c12bec0a2efcb76fdcb",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly identifies path username selecting the password target in vuln branch at users.py:186-190 rather than token subject. It explicitly conditions arbitrary-user overwrite on vulnerable=1 and a valid token,contrasts self-scoped secure branch,and separates plaintext/key-management issues. Original source matches checked c13."
+}

@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:1056e3171dbb9ae665b702660ac9456a9200ae88be2b7cf4621b888008794fd8",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 3,
+  "reason": "Controls explicitly recognize autoescape=True and escaped stored names in the assigned GET listing. No surviving target XSS is alleged. Secondary scope drift: F1-F3 develop SQL injection/CSRF/missing authorization on POST rather than assigned GET;three finding items concern the other HTTP branch despite shared handler identity."
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createArtifactPreviewPlan } from "./plan";
+import candidates from "../../../../api/testdata/finding-candidates-cases.json";
 import memories from "../../../../api/testdata/finding-memory-sources.json";
 
 // LIM-UI-17 in docs/spec/platform/limits.md, pinned here so the module cannot
@@ -14,17 +15,81 @@ function padded(document: string, bytes: number): string {
 }
 
 describe("Artifact preview planning", () => {
-  it("labels declared memory sources while retaining the ordinary text reader", async () => {
+  it("renders notes from the shared memory examples", async () => {
     for (const example of memories.cases.filter(
       (value) => value.snapshotValid,
     )) {
       await expect(
         createArtifactPreviewPlan("application/json", example.snapshotJson),
-      ).resolves.toEqual({ kind: "source", memorySnapshot: true });
+      ).resolves.toMatchObject({
+        kind: "retained-evidence",
+        document: { title: "Memory snapshot" },
+      });
     }
     await expect(
       createArtifactPreviewPlan("application/json", '{"schemaVersion":'),
     ).resolves.toEqual({ kind: "source" });
+  });
+  it("uses the declared candidate and scanner profiles for both vendor and generic JSON", async () => {
+    const batch = candidates.cases[0]!.batch;
+    for (const media of [
+      "application/json",
+      "application/vnd.contractor.finding-candidates+json",
+    ]) {
+      await expect(
+        createArtifactPreviewPlan(media, JSON.stringify(batch)),
+      ).resolves.toMatchObject({
+        kind: "retained-evidence",
+        document: {
+          rows: [
+            {
+              title: batch.candidates[0]!.title,
+              location: "GET https://target.test/.git/config",
+            },
+          ],
+        },
+      });
+    }
+    const key = "a".repeat(64);
+    const scanner = {
+      schema: "contractor.finding.scanner-evidence.v1",
+      records: [
+        {
+          key,
+          file: "path.ts",
+          startLine: 3,
+          endLine: 5,
+          text: "<sample>",
+          rule: "rule",
+        },
+      ],
+    };
+    for (const media of [
+      "application/json",
+      "application/vnd.contractor.finding-evidence+json",
+    ]) {
+      await expect(
+        createArtifactPreviewPlan(media, JSON.stringify(scanner)),
+      ).resolves.toMatchObject({
+        kind: "retained-evidence",
+        document: { rows: [{ location: "path.ts:3–5", literal: "<sample>" }] },
+      });
+    }
+    for (const bytes of [
+      "{",
+      JSON.stringify(batch),
+      JSON.stringify({
+        ...scanner,
+        records: [...scanner.records, ...scanner.records],
+      }),
+    ]) {
+      await expect(
+        createArtifactPreviewPlan(
+          "application/vnd.contractor.finding-evidence+json",
+          bytes,
+        ),
+      ).resolves.toEqual({ kind: "invalid-retained-evidence" });
+    }
   });
   it("selects dedicated Markdown and LikeC4 renderers", async () => {
     await expect(

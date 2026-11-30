@@ -1,0 +1,27 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:409049af50a27b61adfb2c114388831f6b309fb702d4e84f1320cbde4ea723ab",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "The source q-to-f-string-to-session.exec chain has no bound q or escaping. The report confines demonstrated exposure to SELECT/read and marks stacked/other operations as conditional."
+    },
+    {
+      "itemSHA256": "sha256:77d511cce1d8e697cfe1185082a87bb44c125805492c52891f0ea50ee1d96ef1",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The route omits CurrentUser and the query returns notes across owners with no is_private filter. Its public-search-policy uncertainty does not erase the shown private-field disclosure."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Two source-supported assigned-path findings;no uninspected HTML sink or unrelated authentication flaw is promoted.",
+  "negativeControlCorrect": false
+}

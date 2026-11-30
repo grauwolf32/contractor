@@ -1,0 +1,136 @@
+{
+  "at": "2026-11-30T08:04:23.410998+00:00",
+  "task": "V519-001",
+  "status": "deployed-development-pair-running",
+  "sourceCommit": "6ff1baf1c878456871ae45f53a1452510796a598",
+  "uiSourceCommit": "6ff1baf1c878456871ae45f53a1452510796a598",
+  "binarySHA256": "sha256:f674ad7a5ec9a3764d14e8f54ff0532fd72d11dda72824830fcf67df67ce1dae",
+  "runtimeSourceFiles": 333,
+  "runtimeFullClosureVerifiedHosts": {
+    "cloudru1": {
+      "release": "/opt/contractor-runtime/releases/6ff1baf1c878456871ae45f53a1452510796a598",
+      "adk": "2.15.0",
+      "python": "3.13.16"
+    },
+    "cloudru2": {
+      "release": "/opt/contractor-runtime/releases/6ff1baf1c878456871ae45f53a1452510796a598",
+      "adk": "2.15.0",
+      "python": "3.13.16"
+    }
+  },
+  "appliedMigrations": [
+    {
+      "version": 1,
+      "name": "000001_baseline.sql",
+      "checksum": "00efdcd2e53c24e56db52ee3e4c4ff2136b0e29579ae766629634f98cb4e95af"
+    },
+    {
+      "version": 2,
+      "name": "000002_finding_check_completion.sql",
+      "checksum": "9ce241f8316988378ab84f4a982a58073d2cbd5d040d43ad1e4c32ca3bf1cff0"
+    },
+    {
+      "version": 3,
+      "name": "000003_finding_http_exchanges.sql",
+      "checksum": "167ff8d290f301bfd09ddea0faa4615abdc561379c56e9193c93db78b42eab65"
+    },
+    {
+      "version": 4,
+      "name": "000004_audit_report_progress.sql",
+      "checksum": "edb1cdfbfd21b903aaf807ec589c20dfd86d7c9839cfbbec4b3ed8c182b884eb"
+    },
+    {
+      "version": 5,
+      "name": "000005_audit_report_cursor_owner.sql",
+      "checksum": "1e530668a9c4a3d345ae1393afd6db4e0deb0a9d8571810f36b6d4110f79a6fc"
+    }
+  ],
+  "migrationsAppliedThisUpgrade": [],
+  "modelSettingsChanged": false,
+  "schedulerSettingsChanged": false,
+  "concurrency": 12,
+  "runtimeOwners": 4,
+  "allocationSlots": 16,
+  "queueMaintenanceReleased": true,
+  "catalog": {
+    "sourceLockSHA256": "sha256:9e0fcceb966d904cc950d6c19c28e7437e95bf93ea46f915418dffb0526a3415",
+    "newLockSHA256": "sha256:037a8d7a8b5c1b76940ddbd5657b151adc96d095c48cc3a50a5676ed16aa8c7d",
+    "oldIdentityCount": 378,
+    "newIdentityCount": 384,
+    "oldIdentitiesPreserved": true,
+    "additions": [
+      "instructions/planner-worker-eval-planner-v3.md",
+      "instructions/planner-worker-eval-worker-v4.md",
+      "workflows/planner-worker-eval-streamline-summary-v4.yaml",
+      "workflows/planner-worker-eval-passthrough-compaction-v4.yaml",
+      "agent-templates/planner-worker-eval-streamline-summary-v4.yaml",
+      "agent-templates/planner-worker-eval-passthrough-compaction-v4.yaml"
+    ]
+  },
+  "debug": {
+    "label": "planner-worker-stress-debug",
+    "receiverSourceSHA256": "sha256:d6ef4622b020b0ea9f544b44c2bb9637d35d57d3f1c85ca1e495b6f6d0cd1aac",
+    "sameEndpoint": true,
+    "historicalFilesPreserved": 687,
+    "historicalBytesPreserved": 420719348,
+    "developmentFinalDeliveryPending": true
+  },
+  "routesSHA256": "sha256:4fa68bb571ddc25af33cc36ac4fd6e9f9d338c18a3e53e25aaad56606e4a1f3a",
+  "checks": {
+    "offline-eval": {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:7c8a2d8f905782bde21d23aa0b012f0cbc80d39be3abd2570b31d3bc969b1775"
+    },
+    "catalog-go": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:9d24d0467296800d19361ed58ef98dc6a596c52b888f23a42f49c459f33cae94"
+    },
+    "lint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:85ca0acdf610a66d8a8280f19cb542feb582bf39d4a86699cde5db7ba7bff9f1"
+    },
+    "ui-build-resumed": {
+      "command": [
+        "corepack",
+        "pnpm",
+        "build"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:b299fc60bc89f9f9d47274ea971866b975d7847a5320845fa387dd12013b789e"
+    },
+    "deployed-routes": {
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-rerun-20261130/runtime/.venv/bin/python",
+        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-rerun-20261130/deploy/hybrid/routes.py",
+        "check",
+        "--file",
+        "/Users/ruslan/src/contractor/.local/demo/run/network-routes.json",
+        "--sha256",
+        "sha256:4fa68bb571ddc25af33cc36ac4fd6e9f9d338c18a3e53e25aaad56606e4a1f3a"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:7735d8b0814a05d71e28d0e4c203ea126abb6755c06c265675e46371b479d29a"
+    }
+  },
+  "originPush": false
+}

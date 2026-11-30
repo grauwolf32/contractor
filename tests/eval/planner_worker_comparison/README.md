@@ -1,7 +1,47 @@
+Current execution successor: protocol v10 after V522-001/003/004. The existing
+Server deadlock fix and the verified Runtime recovery correction must be deployed
+before admission. Worker recovery renews after a usable main reply; consecutive
+unusable replies still exhaust it. Corrective feedback is projected after
+compaction. Models, Workflow/Template@6, policies, cases, scoring and all role
+output ceilings are unchanged (Worker/finalizer32768; no65536increase).
+
+Archive v9 protocol/lock unchanged. Its two original pilots remain retained with
+all costs and failures. At most two short disjoint trace-delivery checks (one per
+arm) may verify the updated Runtime and existing debug receiver; their costs are
+separate overhead, not replacement pilots. Success/publication/content are not
+admission filters. Exact pins, delivered Planner/Worker debug, terminal release
+and settled native accounting remain mandatory. Freeze new native40identities
+at concurrency12on the existing16-slot demo. No origin push.
+
+Current authoring candidate: protocol v8, Workflow/Template @6. These unpublished
+instructions remove persisted cursor guidance and add explicit public inventory
+reconciliation and whole-document replacement. V520 adds early JSON syntax and
+finish-argument feedback; semantic quality still requires independent scoring.
+No new live series is started by this preparation. Executed v7 protocol/lock and
+all prior config bytes remain under history and the catalog. Models, role output
+budgets, 175k thresholds and the 40-member design are unchanged. A later execution
+must first pin its actual deployed code and prove debug delivery and completion.
+
 # Streamline + terminal summary versus Passthrough + Worker compaction
 
-Preparation task: V507-001. Live execution task: V507-002 (ordinary Planner fixes V507-004/V507-005/V507-006 completed; actual40-member execution pending).
+Preparation task: V507-001. Historical live execution: V507-002 completed (40/40). Minimal follow-ups: V516-001–004.
 User authority: 2026-11-29. No live execution is part of preparation.
+
+
+## Output budget successor (user2026-11-30)
+
+V519-002 raises the output-token floor to24,576 for this comparison. Planner
+16,384 and summarizer8,192 become24,576; Worker32,768 and compactor56,000
+remain higher. Finalizer follows Worker. Model aliases, sampling, reasoning,
+175kcontext thresholds, cumulative budgets, fixed cases/order and scoring rules
+remain unchanged. New Workflows/Templates@5 select Planner policy@2 and the
+task-owned planner-worker-eval-summarizer@1. The actual demo compactor56,000
+is pinned as planner-worker-eval-compactor@1 because the shipped default is8,192;
+this changes its identity, not its live budget. Old@4 identities remain exact.
+The v6 run stopped new admission at16of40 when the user changed this setting.
+Its16admitted Runs drain separately and its24unsubmitted members remain in its
+denominator. v7 starts only after the old owner is finished/current/released.
+No in-flight policy edit, replacement sample, new stand or origin push.
 
 ## Question and the two actual paths
 
@@ -31,10 +71,12 @@ prove it.
 
 Four cases × five repetitions × two arms = **40 expected members**, 20 per arm.
 One paired native experiment, seed **503001**, randomized frozen order.
-Proposed concurrency is **8**, frozen only when demo admission allows8 and
-at least16 eligible allocation slots are available. Streamline can require a
-Planner and a Worker allocation per active member. Queue time is not inference
-time and is reported separately when observable.
+User decision2026-11-30 raises this unstarted matrix to **12** concurrent Eval
+members, with demo admission at least12. The existing stand has16allocation
+slots. Streamline can require a Planner and a Worker allocation per member, so
+maximum demand is24slots; ordinary Scheduler queues excess demand. No extra
+Runtime or stand is created. Queue time is not inference time and is reported
+separately when observable. The previous8-member protocol remains archived.
 
 | Case | Purpose |
 | --- | --- |
@@ -138,7 +180,7 @@ fully comparable native pairs and state that denominator separately.
 | Ambiguous submission/selection | Reconcile the existing key/receipt; do not create another sample. |
 | Deadline/cancel/runtime loss | Stop admission if required, cancel/join owned work via existing API; record partial usage and safe debug evidence. Never suppress fencing/code70. |
 | Pin/model/debug drift | Refuse further submission; preserve already executed outcomes and costs. |
-| Development cannot complete ordinary execution | Keep its evidence/cost separately; fix the actual Planner failure before40. Nonactivation at this input volume is an observation, not a defect. |
+| Development execution or publication fails | Retain the original failure and full known cost separately. For v10, retain both v9 originals and permit the corrected-runtime comparison after exact deployed pins, current debug delivery, terminal release and settled accounting are verified. No favorable replacement; nonactivation remains a separate observation. |
 
 External evaluator/preparation overhead outside native Contractor accounting
 is separately stated as measured or unavailable; it is never inferred zero.
@@ -149,7 +191,7 @@ Preparation is local/read-only. Do not install the catalog or run development
 until V500-021 and its six experiments are finished, current, fully retained
 and released. `prior-studies.json` records their exact IDs/plans. An operational
 gate additionally requires no allocations, all Runtime agents ready, queue not
-paused by another owner and capacity/admission for8. A quiet moment while the
+paused by another owner and capacity/admission for12. A quiet moment while the
 current experiment is still running is not permission to start.
 
 1. Run offline verification, catalog resolution/lock validation and lint.
@@ -160,13 +202,16 @@ current experiment is still running is not permission to start.
 3. The existing demo owner publishes only the new task-owned identities. If an
    ordinary Server reload is needed, use its existing maintenance ownership and
    preserve business data/models. No separate Server/Runtime/PG/catalog stand.
-4. On a disjoint development fixture, run at most one member per arm with debug.
-   Verify ordinary Streamline completion and domain-correct required output.
-   Record any summary/checkpoint continuation actually observed; do not force
-   context reduction merely to satisfy an activation gate on this volume.
-   Require actual matching
-   Planner/Worker trace delivery, correct whole-Run accounting, joined release
-   and source/config/model pins. Retain development overhead separately.
+4. Retain both original v9 development outcomes, including execution and
+   publication failures, with their exact source and costs. After V522-003/004
+   deployment, use at most two short disjoint trace checks, one per arm. Record
+   their separate costs and observed outcomes; do not replace an unfavorable Run.
+   These checks establish current delivery, not live proof of forced recovery or
+   an improvement in quality. The deterministic ADK tests prove recovery mechanics.
+   Exact source/config/model pins, matching Planner/Worker trace delivery, settled
+   native accounting and joined release remain mandatory. Quality and activation
+   remain separate from admission. Historical development restrictions/decisions
+   below describe their earlier closures and are superseded for this v10 successor.
 5. Generate authoring files using `prepare.py --output <new directory>`.
    Use the ordinary Playground planner/Contractor adapter to resolve actual
    preflight pins and register **one new external Managed Eval**,40expected
@@ -175,7 +220,7 @@ current experiment is still running is not permission to start.
    normalizer/scorer, release/source/lock/model/Gateway/debug/runtime pins and
    capacity. Commit the safe actual freeze locally before first held-out dispatch. The
    latest direct user instruction forbids an origin push.
-6. Run the existing bounded external consumer pattern: at most8active members,
+6. Run the existing bounded external consumer pattern: at most12active members,
    native submit/receipt reconciliation, wait terminal+released+native usage,
    fetch exact output/diagnostics, score, ingest Result/Assessment, explicitly
    select hashes, finalize and wait current comparison. No native Result is
@@ -185,9 +230,45 @@ current experiment is still running is not permission to start.
    research selections unchanged. Restore only owned temporary debug settings
    after release and record final commit/push/merge status.
 
-The execution consumer and actual native registration/freeze belong to pending
-V507-002 after the prerequisite campaign; preparation does not start a watcher,
+The execution consumer and actual native registration/freeze belong to
+V507-002 after the prerequisite campaign. Preparation does not start a watcher,
 automation, publish a campaign or consume model tokens.
+
+The current consumer uses protocol/scorer v10, study configurations@6 and Worker
+policy@2. `freeze_native.py --folder <new-private-directory> --token-file
+<demo-token-file> --trace-directory <existing-receiver-epoch> --release-file
+<demo/current/manifest.json> --routes-file <demo/run/network-routes.json>` performs
+metadata writes only, after fresh candidate development/debug proof. It refuses a busy
+stand and retains preparation intent before registration; the release path must
+follow `current`, so a subsequent deployment cannot silently retain old pins.
+Commit its `safe-freeze.json` locally before `live.py --manifest
+<new-private-directory>/manifest.json`. The safe projection contains release
+identities and a digest of the private operational manifest, not its historical
+business-data inventory.
+
+The live CLI builds the existing local OpenAPI validator before any admission,
+uses it throughout collection, and removes its temporary executable on exit.
+A validator preparation failure therefore submits no paid member; restarting
+the same consumer rebuilds the same pinned deterministic source.
+
+Portable `output.report@1` names a provider output capability. The native recipe
+uses `output.artifact@1`, keeps the `report` role, and maps that role to the
+Workflow's `result`. These are distinct contracts. The initial metadata-only
+registration was rejected before experiment creation because its native recipe
+incorrectly copied the portable capability. Retain that dataset revision and
+request; the corrected revision and registration use new mutation keys.
+
+The consumer persists admission before submission and retains exact collection,
+Result, Assessment and selection intents before each keyed mutation. Resume the
+same manifest/directory after a lost response; never create a replacement
+experiment or change a retained assessment under an existing key. Native member
+usage remains authoritative, including partial measures and unavailable cache.
+After released terminal execution it waits up to30seconds for debug settlement;
+later gaps remain incomplete. A committed checkpoint is identified by canonical
+`operation.kind=context_compaction` and success, independently of exported span
+names. Useful publication additionally requires matching exact builder bytes to
+the materialized Run output. Finalize only after accepted work drains, then wait
+for the native experiment to become finished/current and verify all selections.
 
 ## First actual development gate
 
@@ -298,3 +379,76 @@ restored with native SSH compression. This profile does not guarantee full
 flush of an arbitrary large backlog. The next live development pair must
 prove actual matching delivery before formal dispatch; native loss or any
 collector gap remains visible and invalidates complete coverage.
+
+## Accepted feedback development gate
+
+V507-011completed on the same demo source643074ef267f, integrated main
+8c7b43e0, with new@3study identities and the task-owned debug profile. Both
+Runs succeeded, published exact schema-valid JSON and released. Actual
+summary→remaining dispatch and checkpoint→useful continuation are proven,
+with matching delivered Planner/Worker traces and complete tool observations.
+Streamline passed content checks; Passthrough covered all32actual flows but
+added one nonexistent33rd flow, failing coverage/provenance. That quality
+failure remains exact and is not replaced. A quality comparison must not be
+conditioned on the development candidate answering every private predicate
+correctly. The operational gate requires valid execution/output contract and
+observable continuation; content remains the measured dependent variable.
+
+The pair used3,880,692known tokens and USD0.370683314reported, complete.
+The separate summarizer contribution is added once to direct Stage metrics;
+other phase views are not added again. Ordinary cache aggregates are
+unavailable, not zero. The original four stress pilots and all earlier
+diagnostics remain separately retained. No further development Run is allowed
+under the exhausted original/followup allowances.
+
+The current native OTLP allowlist names its successful compaction operation
+`contractor.worker.error`; the retained `operation.kind=context_compaction`
+and post-commit success status identify it. Analysis uses that canonical
+operation attribute directly. It does not treat a missing trace as zero or
+introduce a legacy reader. Runtime OTLP adapter owns the naming defect; revisit
+before name-based dashboards or measurements. Publication materializes a
+separate `outputs/result` revision: a bounded exact read verifies bytes match
+the post-boundary `builder/result`, rather than equating their identities.
+
+The formal source is now protocol-v5/scorer@5, still40members, seed503001,
+five repetitions, concurrency12, equal175kboundaries, same models and@3study
+configs. V507-002must finish/test the actual native consumer, register/freeze
+new immutable identities and commit the safe freeze locally before dispatch.
+No formal member has been submitted and no origin push is allowed.
+
+## Unpublished v6 candidate (2026-11-30)
+
+The executed v5 protocol/lock and every @1–@3 config remain immutable in history.
+New @4 Workflows/Templates use document@1 equally in both arms, with one shared
+length/empty-response recovery per logical invocation, inside existing budgets.
+It does not renew after compaction; terminal summary ends the invocation. A fresh
+ordinary Worker dispatch has its own bounded budget and all calls remain in Run
+usage. Models, sampling,175k threshold and40-member denominator are unchanged.
+Worker and Planner instructions now carry exact multi-namespace reads, compact
+coverage/negative-evidence ledgers and bounded remaining-work guidance.
+
+This is an untested live candidate, not a repaired historical result. Fresh demo
+development/debug/release evidence is required before any repeated series.
+
+Future v6 native comparisons require the source/tasks pins that the external
+registration actually produces. Before dispatch the consumer checks the accepted
+shared check ID, scorer ID, digest and required flag exactly (no extra parameters
+or substituted check). The portable plan still requires equal scorer pins. The
+historical v5 twenty pins-unverified pairs remain inconclusive; this change does
+not reinterpret their native verdicts.
+
+The v6 freezer requires `--routes-file` pointing to the existing demo's supervised
+SSH route/probe configuration. Its exact semantic pin is retained in the manifest.
+The consumer checks bounded route readiness before each admission batch. Failure
+sets route_unavailable, stops new submissions and still collects/releases admitted
+work; all not-submitted members remain visible. It never restarts the stand itself.
+
+## New execution after V520 (user2026-11-30)
+
+V521-002 uses fresh protocol-derived Project, dataset and registration keys,
+retaining them for retries. The two development Runs precede40formal members
+with debug and concurrency12. Role budgets, case bytes and scoring rules stay
+exactly as in R20; production feedback/instructions change in both arms. The
+operator-only route probe has a30s joined budget; individual requests stay
+bounded. Server/Runtime source remains the deployed ab9adb3459e8 revision.
+Do not change or reuse R20 results or keys; no origin push.

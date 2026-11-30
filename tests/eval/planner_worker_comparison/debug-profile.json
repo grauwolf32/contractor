@@ -19,11 +19,11 @@
   "exporterFlushSeconds": 10,
   "minimumExpectedHostRemainingSeconds": 20,
   "nativeBatchBytes": 1048576,
-  "concurrency": 8,
+  "concurrency": 12,
   "modelsChanged": false,
   "stageSeconds": 3600,
   "memberCleanupMs": 60000,
-  "status": "background_capacity_verified_combined_native_release_pending",
+  "status": "existing_demo_ready_background8exporters_proved_requested_eval12",
   "route": "Existing manual reverse SSH return channels expose loopback16006 on cloudru1/cloudru2; localRuntime uses same host directly",
   "sshCompression": true,
   "cloudru2ReturnPath": "existing pinned-host SSH via cloudru1; direct public path measured slower and restored",
@@ -35,6 +35,7 @@
     "nativeDrops": 0,
     "persistedSpans": 256,
     "tailFlushMaxSeconds": 10,
-    "arbitraryBurstFlushGuaranteed": false
+    "arbitraryBurstFlushGuaranteed": false,
+    "interpretation": "Prior eight-exporter background proof;not proof of12exporters or arbitrary burst delivery"
   }
 }

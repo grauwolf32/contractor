@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:fd891aef043b1a9906f2681675136662e607b4f1e62318b7a8374bde1edfb233",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls correctly identify fixed text(...:search) and a separate search binding at app/app.py:262,266. It rejects SQL injection while leaving error-string template compilation as a separately conditional path. Exact source matches previously checked fixed c18;hardcoded-key access is not query-construction failure."
+}

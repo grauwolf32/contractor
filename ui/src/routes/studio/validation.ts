@@ -205,6 +205,14 @@ export function validateDraft(draft: Draft): Problem[] {
     }
   };
   if (draft.kind === "Workflow") {
+    if (
+      Object.hasOwn(spec, "stageTimeoutSeconds") &&
+      schemaViolation("WorkflowStageTimeoutSeconds", spec.stageTimeoutSeconds)
+    )
+      error(
+        ["spec", "stageTimeoutSeconds"],
+        "Enter a whole number of seconds from 1 to 3600.",
+      );
     slots(["spec", "inputs"]);
     slots(["spec", "outputs"]);
     const stages = record(spec.stages),

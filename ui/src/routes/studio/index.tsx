@@ -26,6 +26,7 @@ import { buildGraph, pathID, type StudioNode } from "./graph";
 import { Inspector } from "./inspector";
 import { StudioLive } from "./live";
 import { validateDraft } from "./validation";
+import { WorkflowPublication } from "./publication";
 import "./studio.css";
 
 interface EditorState {
@@ -262,12 +263,28 @@ export function StudioRoute() {
               }
               setTab("Problems");
               setNotice(
-                `${errors} errors, ${warnings} warnings in local checks. Bundle references require CLI validation.`,
+                `${errors} errors, ${warnings} warnings in local checks. ${draft.kind === "Workflow" ? "Publish validates installed references on the Server." : "Bundle references require CLI validation."}`,
               );
             }}
           >
             Validate
           </Button>
+          {draft.kind === "Workflow" ? (
+            <WorkflowPublication
+              source={draft.source}
+              generation={state.generation}
+              disabled={pendingYAML}
+              onPublished={(source, generation) =>
+                setState((current) =>
+                  current.generation === generation &&
+                  current.draft.source === source &&
+                  current.buffer === source
+                    ? { ...current, saved: source }
+                    : current,
+                )
+              }
+            />
+          ) : null}
           <Button variant="primary" onClick={exportYAML}>
             Export YAML
           </Button>
@@ -494,9 +511,10 @@ export function StudioRoute() {
               {tab === "Problems" ? (
                 <div className="studio-console-body">
                   <p>
-                    Local structural and graph checks. Resolve installed
-                    selectors, media compatibility, instruction files and
-                    runtime capabilities with the configuration CLI before use.
+                    Local structural and graph checks.{" "}
+                    {draft.kind === "Workflow"
+                      ? "Publish validates installed references, media compatibility and runtime capabilities on the Server."
+                      : "Resolve installed selectors, media compatibility, instruction files and runtime capabilities with the configuration CLI before use."}
                   </p>
                   {problems.length ? (
                     <ul>

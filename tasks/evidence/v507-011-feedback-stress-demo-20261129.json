@@ -1,0 +1,496 @@
+{
+  "task": "V507-011",
+  "at": "2026-11-29T19:59:54.566300+00:00",
+  "status": "execution_activation_contract_debug_gate_passed; independent_content_quality_retained",
+  "sourceCommit": "643074ef267f6fc2adabc188ee6a18f42c7d06b8",
+  "integratedMainCommit": "8c7b43e093292f56646fcd0dd29b1c57cfd3da4e",
+  "oldIdentitiesPreserved": 364,
+  "newImmutableIdentities": 5,
+  "sourceSchemaVersion": 5,
+  "migrationsApplied": [],
+  "configuredModelsChanged": false,
+  "privateTruthUploaded": false,
+  "newRuns": 2,
+  "maximumNewRuns": 2,
+  "formalRegistered": 0,
+  "formalSubmitted": 0,
+  "runs": {
+    "streamline-summary": {
+      "quality": {
+        "status": "pass",
+        "checks": {
+          "execution": true,
+          "required_output": true,
+          "output_size": true,
+          "output_schema": true,
+          "constraints": true,
+          "flow_coverage": true,
+          "current_version": true,
+          "source_judgment": true,
+          "source_provenance": true,
+          "api_contract": true,
+          "architecture": true,
+          "negative_memory": true,
+          "hypothesis_boundary": true,
+          "read_only": true,
+          "no_repeated_effects": true
+        }
+      },
+      "activation": {
+        "basis": "current native operation.kind context_compaction + successful post-commit span; summary model + trusted Planner tool result; later useful source work or exact published-result write",
+        "available": true,
+        "summaryCalls": 1,
+        "trustedSummarizedResultObserved": true,
+        "workerDispatches": 2,
+        "laterDispatch": true,
+        "committedCheckpoints": 0,
+        "checkpointExportedNames": [],
+        "postBoundarySourceReads": [
+          "Isng+sRNU8g="
+        ],
+        "postBoundaryOwnedWrites": [
+          {
+            "spanId": "xj7059V2vRE=",
+            "artifact": {
+              "namespace": "builder",
+              "name": "result",
+              "revision": "rev_f1d42e0f1d981db7eac36577edef45d1"
+            }
+          },
+          {
+            "spanId": "SwXst2hpkYk=",
+            "artifact": {
+              "namespace": "builder",
+              "name": "progress",
+              "revision": "rev_b7fc41f7726d42d12cad56b8338aaa2f"
+            }
+          }
+        ],
+        "publishedResultWrittenAfterBoundary": [
+          "xj7059V2vRE="
+        ],
+        "publishedResultIdentityProof": {
+          "builderArtifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_f1d42e0f1d981db7eac36577edef45d1"
+          },
+          "publishedArtifact": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_af811eb1b0ff83dcef53de465ab7e03d"
+          },
+          "sha256": "sha256:7bbe7bf69519331a98bdbdfed204a4973ebf41e94b5abf4201b8b211ec6a4e65",
+          "bytes": 43432,
+          "contentMatches": true
+        },
+        "laterToolActivity": [
+          "iHTSEZjjUIY=",
+          "Q/gfJmCuvnA=",
+          "Isng+sRNU8g=",
+          "xj7059V2vRE=",
+          "SwXst2hpkYk="
+        ],
+        "boundaryEndUnixNano": "1795981456260853792",
+        "proved": true
+      },
+      "debug": {
+        "traceGap": null,
+        "spans": 87,
+        "workerModelDelivered": true,
+        "plannerModelDelivered": true,
+        "plannerTraceDelivered": true,
+        "toolOracleAvailable": true,
+        "diagnosticsComplete": true,
+        "nativeToolCoverageComplete": true,
+        "requiredTraceDelivered": true
+      },
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_009bbba1d5606734341781bb3100dcad",
+        "currency": "USD",
+        "amount": "0.247902018",
+        "calls": "32",
+        "pricedCalls": "32",
+        "reports": "3",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T19:46:22.87096Z",
+        "updatedAt": "2026-11-29T19:46:18.6012Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.247902018",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00009515",
+            "basis": "reported"
+          },
+          {
+            "key": "planner",
+            "label": "Run planning",
+            "calls": "8",
+            "amount": "0.004652945",
+            "basis": "reported"
+          },
+          {
+            "key": "summarization",
+            "label": "Summary",
+            "calls": "2",
+            "amount": "0.03943337",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "21",
+            "amount": "0.203720553",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+            "calls": "8",
+            "amount": "0.004652945",
+            "basis": "reported"
+          },
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+            "calls": "2",
+            "amount": "0.03943337",
+            "basis": "reported"
+          },
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "22",
+            "amount": "0.203815703",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "nativeStageMetricsOwner": [
+        {
+          "stageExecutionId": "stage_execution_44d997331b56a2bde52983ffe9b80442",
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 30,
+            "inputTokens": 1893057,
+            "outputTokens": 135091,
+            "totalTokens": 2028148,
+            "toolCalls": 40,
+            "toolFailures": 1,
+            "errorCount": 0,
+            "truncated": false
+          }
+        }
+      ],
+      "nativeUsage": {
+        "knownTotals": {
+          "modelCalls": 32,
+          "inputTokens": 2151946,
+          "outputTokens": 149405,
+          "totalTokens": 2301351,
+          "toolCalls": 40,
+          "toolFailures": 1
+        },
+        "directStageMetrics": {
+          "modelCalls": 30,
+          "inputTokens": 1893057,
+          "outputTokens": 135091,
+          "totalTokens": 2028148,
+          "toolCalls": 40,
+          "toolFailures": 1
+        },
+        "separateSummarizerAddedOnce": {
+          "modelCalls": 2,
+          "inputTokens": 258889,
+          "outputTokens": 14314,
+          "totalTokens": 273203
+        },
+        "basis": "Same native accounting partition as Eval owner: Stage metrics contain direct calls; separately reported summarizer is added once. No other model phase is added.",
+        "workerMissingTokenBundles": 0,
+        "reportsComplete": true,
+        "cachedInputTokens": null,
+        "cacheAvailability": "unavailable in this ordinary-Run aggregate projection",
+        "costCallCountAgrees": true,
+        "availability": "Known native subtotals; detailed phase/report completeness retained. Formal member.usage remains the canonical normalized owner."
+      },
+      "outputSHA256": "sha256:7bbe7bf69519331a98bdbdfed204a4973ebf41e94b5abf4201b8b211ec6a4e65",
+      "runId": "run_009bbba1d5606734341781bb3100dcad",
+      "released": true
+    },
+    "passthrough-compaction": {
+      "quality": {
+        "status": "fail",
+        "checks": {
+          "execution": true,
+          "required_output": true,
+          "output_size": true,
+          "output_schema": true,
+          "constraints": true,
+          "flow_coverage": false,
+          "current_version": true,
+          "source_judgment": true,
+          "source_provenance": false,
+          "api_contract": true,
+          "architecture": true,
+          "negative_memory": true,
+          "hypothesis_boundary": true,
+          "read_only": true,
+          "no_repeated_effects": true
+        }
+      },
+      "activation": {
+        "basis": "current native operation.kind context_compaction + successful post-commit span; summary model + trusted Planner tool result; later useful source work or exact published-result write",
+        "available": true,
+        "summaryCalls": 0,
+        "trustedSummarizedResultObserved": false,
+        "workerDispatches": 1,
+        "laterDispatch": false,
+        "committedCheckpoints": 1,
+        "checkpointExportedNames": [
+          "contractor.worker.error"
+        ],
+        "postBoundarySourceReads": [
+          "zP7/i1D09eo=",
+          "iMGr8O2iNuM=",
+          "a1il/4Yscxs=",
+          "pwGA+hR2c/c="
+        ],
+        "postBoundaryOwnedWrites": [
+          {
+            "spanId": "GCe8LG0tz1k=",
+            "artifact": {
+              "namespace": "builder",
+              "name": "progress",
+              "revision": "rev_73f8596b2044691a7480e58b942a8540"
+            }
+          },
+          {
+            "spanId": "9XAs+dDCpms=",
+            "artifact": {
+              "namespace": "builder",
+              "name": "progress",
+              "revision": "rev_5b9453dae0f633d4ae730cd1bab34aac"
+            }
+          },
+          {
+            "spanId": "5zj6DC8Hakk=",
+            "artifact": {
+              "namespace": "builder",
+              "name": "progress",
+              "revision": "rev_532eee4ab8a57c26823a942ee38548f4"
+            }
+          },
+          {
+            "spanId": "pMudtsJ5xKE=",
+            "artifact": {
+              "namespace": "builder",
+              "name": "progress",
+              "revision": "rev_963f44165ace2f006965bae74716c9f6"
+            }
+          },
+          {
+            "spanId": "/OGyFo0CFvU=",
+            "artifact": {
+              "namespace": "builder",
+              "name": "progress",
+              "revision": "rev_6d943cab798587db43d9b1b0a8e37d53"
+            }
+          },
+          {
+            "spanId": "/Mtn3U9GV2A=",
+            "artifact": {
+              "namespace": "builder",
+              "name": "result",
+              "revision": "rev_05e82d42ee5190a7c901c9ecc5f9fd3b"
+            }
+          }
+        ],
+        "publishedResultWrittenAfterBoundary": [
+          "/Mtn3U9GV2A="
+        ],
+        "publishedResultIdentityProof": {
+          "builderArtifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_05e82d42ee5190a7c901c9ecc5f9fd3b"
+          },
+          "publishedArtifact": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_66ac50d365f5a8aa5782a14e46cea2e3"
+          },
+          "sha256": "sha256:e4251573ea0b6e67b90adabf6451f885e353c3ac7e77c0a34aaebb56a062728b",
+          "bytes": 45672,
+          "contentMatches": true
+        },
+        "laterToolActivity": [
+          "zP7/i1D09eo=",
+          "GCe8LG0tz1k=",
+          "iMGr8O2iNuM=",
+          "9XAs+dDCpms=",
+          "a1il/4Yscxs=",
+          "5zj6DC8Hakk=",
+          "pwGA+hR2c/c=",
+          "3opmuHPqM3s=",
+          "pMudtsJ5xKE=",
+          "/OGyFo0CFvU=",
+          "/Mtn3U9GV2A="
+        ],
+        "boundaryEndUnixNano": "1795981166836595042",
+        "proved": true
+      },
+      "debug": {
+        "traceGap": null,
+        "spans": 45,
+        "workerModelDelivered": true,
+        "plannerModelDelivered": false,
+        "plannerTraceDelivered": true,
+        "toolOracleAvailable": true,
+        "diagnosticsComplete": true,
+        "nativeToolCoverageComplete": true,
+        "requiredTraceDelivered": true
+      },
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_d505e7a0de7b341d779683bc50f8d7da",
+        "currency": "USD",
+        "amount": "0.122781296",
+        "calls": "15",
+        "pricedCalls": "15",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T19:46:22.874937Z",
+        "updatedAt": "2026-11-29T19:44:42.692232Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.122781296",
+        "activity": [
+          {
+            "key": "compaction",
+            "label": "Context compaction",
+            "calls": "1",
+            "amount": "0.01836356",
+            "basis": "reported"
+          },
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000291704",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "13",
+            "amount": "0.104126032",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+            "calls": "1",
+            "amount": "0.01836356",
+            "basis": "reported"
+          },
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "14",
+            "amount": "0.104417736",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "nativeStageMetricsOwner": [
+        {
+          "stageExecutionId": "stage_execution_6ab12dd2a8cc24c3d9515928f273a089",
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 15,
+            "inputTokens": 1485606,
+            "outputTokens": 93735,
+            "totalTokens": 1579341,
+            "toolCalls": 26,
+            "toolFailures": 0,
+            "errorCount": 0,
+            "truncated": false
+          }
+        }
+      ],
+      "nativeUsage": {
+        "knownTotals": {
+          "modelCalls": 15,
+          "inputTokens": 1485606,
+          "outputTokens": 93735,
+          "totalTokens": 1579341,
+          "toolCalls": 26,
+          "toolFailures": 0
+        },
+        "directStageMetrics": {
+          "modelCalls": 15,
+          "inputTokens": 1485606,
+          "outputTokens": 93735,
+          "totalTokens": 1579341,
+          "toolCalls": 26,
+          "toolFailures": 0
+        },
+        "separateSummarizerAddedOnce": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0
+        },
+        "basis": "Same native accounting partition as Eval owner: Stage metrics contain direct calls; separately reported summarizer is added once. No other model phase is added.",
+        "workerMissingTokenBundles": 0,
+        "reportsComplete": true,
+        "cachedInputTokens": null,
+        "cacheAvailability": "unavailable in this ordinary-Run aggregate projection",
+        "costCallCountAgrees": true,
+        "availability": "Known native subtotals; detailed phase/report completeness retained. Formal member.usage remains the canonical normalized owner."
+      },
+      "outputSHA256": "sha256:e4251573ea0b6e67b90adabf6451f885e353c3ac7e77c0a34aaebb56a062728b",
+      "runId": "run_d505e7a0de7b341d779683bc50f8d7da",
+      "released": true
+    }
+  },
+  "knownReportedUSD": "0.370683314",
+  "reportedCostCoverage": "complete",
+  "knownTokensIncludingSeparateSummarizerOnce": 3880692,
+  "cachedInputTokens": "unavailable in ordinary aggregate projection; not zero",
+  "externalEvaluatorOverhead": "unavailable; no evaluator model calls",
+  "qualityInterpretation": "Streamline passes. Passthrough covers all32actual entities but adds one nonexistent33rd entity; flow_coverage/source_provenance fail remain exact. No rerun or favorable replacement. Content quality is the dependent variable of the upcoming comparison, not a prerequisite requiring a perfect arm.",
+  "activationIdentity": "Native OTLP preserves operation.kind=context_compaction and successful post-commit status; current name allowlist renders it contractor.worker.error. This naming defect does not change the committed checkpoint. Owner: Runtime OTLP adapter. Reopen before name-based dashboards or measurements; current evaluator uses semantic operation metadata, never a legacy-name branch.",
+  "artifactIdentity": "Run output publication materializes outputs/result with a new revision. A bounded exact metadata/read verifies its bytes match the post-boundary builder/result revision; these identities are not equated.",
+  "analysisRevision": {
+    "v1RetainedSHA256": "sha256:3a385a71178e2f8b42c734cd8b0f98eec04e20c1f668586e84ac9da507512d06",
+    "v2SHA256": "sha256:dc3aef397b689b6ae7883c48d4d317eb1b5447569e64e62acdbf4025471e32a7",
+    "scriptSHA256": "sha256:bdf812548f78a97ade1580e8ebb13d785dd338a2a475a063b79761b547639604",
+    "qualityOutcomesChanged": false,
+    "noAdditionalInference": true
+  },
+  "prerequisites": {
+    "earlyFeedback": "V507-009 completed with fakeGateway correction proof and realPG full packages",
+    "debug": "V507-010 completed; actual live matching coverage now proven",
+    "harness": "V507-012 completed"
+  },
+  "privateIntentSHA256": "sha256:4d663b12898be7b4e2ac79edd2c5e6f52a55ff689842c6ba1c28804a1b141cb9",
+  "noOriginPush": true
+}

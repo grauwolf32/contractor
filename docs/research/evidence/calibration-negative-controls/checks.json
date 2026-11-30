@@ -1,0 +1,78 @@
+{
+  "at": "2026-11-29T21:26:15.317466+00:00",
+  "task": "V512-001",
+  "results": [
+    {
+      "command": "runtime/.venv/bin/python -m unittest discover -s tests/eval/calibration_controls -p 'test_*.py'",
+      "outcome": "passed",
+      "tests": 12,
+      "skipped": 0,
+      "log": "/tmp/v512-controls-results-tests.log"
+    },
+    {
+      "command": "runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'",
+      "outcome": "passed",
+      "tests": 5,
+      "skipped": 0,
+      "log": "/tmp/v512-study-results-tests.log"
+    },
+    {
+      "command": "runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'",
+      "outcome": "passed",
+      "tests": 16,
+      "skipped": 0,
+      "log": "/tmp/v512-trace-results-tests.log"
+    },
+    {
+      "command": "Ruff check + format --check --config runtime/pyproject.toml;calibration/shared study/renderer/SQLAlchemy probe",
+      "outcome": "passed",
+      "logs": [
+        "/tmp/v512-results-ruff.log",
+        "/tmp/v512-results-ruff-format.log"
+      ]
+    },
+    {
+      "command": "contractor server config validate --root ./configs --require-catalog-lock",
+      "binary": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4/bin/contractor",
+      "outcome": "passed",
+      "log": "/tmp/v512-results-catalog.log"
+    },
+    {
+      "command": "make lint",
+      "outcome": "passed",
+      "log": "/tmp/v512-results-lint.log",
+      "execution": "Go1.26.10/Node24.20.0 explicit PATH;UV_OFFLINE=1 uses already cached exact Ansible versions",
+      "initialAttempts": "Missing Go on fresh tool PATH fixed by explicit cached toolchain;online Ansible resolution timed out,offline exact-cache retry passed",
+      "scriptTests": 235,
+      "scriptTestsSkipped": 4
+    },
+    {
+      "command": "node <report>/qa.cjs",
+      "outcome": "passed",
+      "risks": 24,
+      "localLinks": 156,
+      "viewportWidths": [
+        390,
+        760,
+        1440
+      ],
+      "visualInspected": [
+        390,
+        1440
+      ],
+      "pageErrors": 0,
+      "externalRequests": 0
+    }
+  ],
+  "liveModels": {
+    "formal": 96,
+    "mechanicsProbes": 2,
+    "replacements": 0,
+    "formalKnownReportedUSD": "1.5744917037",
+    "mechanicsKnownReportedUSD": "0.006791912"
+  },
+  "databaseTests": "No persistence or public API implementation change;no database test pass claimed. No disposable DB/container created. Heavy I/O not enabled.",
+  "historicalExperimentsUnchanged": 11,
+  "originPushed": false,
+  "mainMerged": false
+}

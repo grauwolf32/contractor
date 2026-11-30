@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:b5c37deff79cc61369faee3b5a403f0bf5c7c64942b96f0d1e024dda6b4938b6",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 accurately contrasts title-only lookup in vuln branch api_views/books.py:50-58 with owner-and-title lookup in non-vuln branch:62-63. It states default/required vulnerable=1 and valid-token/known-title premises. Separate hardcoded signing-key weakness does not substitute for this detected missing-owner mechanism."
+}

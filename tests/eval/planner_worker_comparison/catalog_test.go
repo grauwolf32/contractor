@@ -39,11 +39,11 @@ func comparisonCatalog(t *testing.T) *config.Snapshot {
 func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	_, source, _, _ := runtime.Caller(0)
 	snapshot := comparisonCatalog(t)
-	a, err := snapshot.Workflow("planner-worker-eval-streamline-summary@3")
+	a, err := snapshot.Workflow("planner-worker-eval-streamline-summary@6")
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := snapshot.Workflow("planner-worker-eval-passthrough-compaction@3")
+	b, err := snapshot.Workflow("planner-worker-eval-passthrough-compaction@6")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,6 +58,9 @@ func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 		t.Fatal("Independent Planner compaction must remain disabled")
 	}
 	lw, rw := left.Agents["builder"], right.Agents["builder"]
+	if lw.Template.ResponseRecovery != "document@1" || rw.Template.ResponseRecovery != "document@1" {
+		t.Fatal("Both candidates must use the existing bounded document recovery")
+	}
 	if lw.Template.Summarizer == nil || lw.ContextManagement.IsCompact() || rw.Template.Summarizer != nil || !rw.ContextManagement.IsCompact() {
 		t.Fatal("Expected terminal summary versus native Worker compaction")
 	}
@@ -82,11 +85,30 @@ func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	if left.ExecutionConfig.Planner == nil || right.ExecutionConfig.Planner != nil {
 		t.Fatal("Passthrough must not acquire a model-backed Planner")
 	}
+	if left.ExecutionConfig.Planner.ModelPolicy.MaxOutputTokens != 24576 || lc.SummarizerModelPolicy.MaxOutputTokens != 24576 || rc.CompactorModelPolicy.MaxOutputTokens != 56000 {
+		t.Fatal("User output floor must raise Planner and summarizer without lowering compactor")
+	}
+	old, err := snapshot.Workflow("planner-worker-eval-streamline-summary@4")
+	if err != nil {
+		t.Fatal(err)
+	}
+	oldStage := old.Stages["analyze"]
+	if oldStage.ExecutionConfig.Planner.ModelPolicy.MaxOutputTokens != 16384 || oldStage.ExecutionConfig.Agents["builder"].SummarizerModelPolicy.MaxOutputTokens != 8192 {
+		t.Fatal("Published old policies must retain their exact output limits")
+	}
+	oldPlanner, newPlanner := oldStage.ExecutionConfig.Planner.ModelPolicy, left.ExecutionConfig.Planner.ModelPolicy
+	oldSummary, newSummary := *oldStage.ExecutionConfig.Agents["builder"].SummarizerModelPolicy, *lc.SummarizerModelPolicy
+	oldPlanner.MaxOutputTokens, oldSummary.MaxOutputTokens = 24576, 24576
+	oldPlanner.Ref = newPlanner.Ref
+	oldSummary.Ref = newSummary.Ref
+	if !reflect.DeepEqual(oldPlanner, newPlanner) || !reflect.DeepEqual(oldSummary, newSummary) {
+		t.Fatal("Output budget successor changed another model/policy setting")
+	}
 	policy := lc.ModelPolicy
 	if policy.ContextWindowTokens != 1000000 || policy.MaxOutputTokens != 32768 || policy.MaxTotalTokens != 5000000 || policy.MaxModelCalls != 64 || policy.MaxToolCalls != 128 {
 		t.Fatal("Only the bounded test-owned cumulative budget may change")
 	}
-	for _, history := range []string{"history/preparation.lock-v1.json", "history/preparation.lock-v2.json"} {
+	for _, history := range []string{"history/preparation.lock-v1.json", "history/preparation.lock-v2.json", "history/preparation.lock-v3.json", "history/preparation.lock-v4.json", "history/preparation.lock-v5.json", "history/preparation.lock-v6.json", "history/preparation.lock-v7.json"} {
 		oldLock, err := os.ReadFile(filepath.Join(filepath.Dir(source), history))
 		if err != nil {
 			t.Fatal(err)

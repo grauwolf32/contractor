@@ -1,0 +1,56 @@
+schema_version: "1.0"
+id: V497-024
+title: Render retained evidence and stabilize Library navigation
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: completed
+implementation_commit: 5dcd9ef2a1cc371b079de112b1ad9ce2e1a65534
+depends_on: [V497-023]
+languages: [typescript]
+goal: Review saved evidence in its recorded format and retain the same orientation when changing Library tabs.
+demonstration: Open a retained scanner artifact in Evidence, inspect its records and source, then switch between all five Library sections at desktop and mobile widths.
+context:
+  authority: User requested a walkthrough of demo screens and evidence on 2026-11-30 and supplied Library screenshots.
+  specification: [docs/spec/ui/ui.md#UI-R242, docs/spec/ui/ui.md#UI-R248, docs/spec/ui/ui.md#UI-R245, docs/spec/ui/ui.md#UI-R231]
+scope:
+  in: [Read-only evidence previews, shared Library header, Run metadata on narrow screens, checking navigation on demo.]
+  out: [Changing scanner execution, rewriting retained artifacts.]
+requirements:
+  - id: R1
+    text: Known recorded formats expose readable content and preserve exact Source.
+  - id: R2
+    text: Section changes preserve shared Library navigation geometry at a given width.
+failure_outcomes:
+  - operation: Inspect malformed evidence
+    permanent: Preserve the saved source without presenting an inferred conclusion.
+    retryable: Use the existing exact Artifact reader.
+cardinality:
+  - collection: Evidence records
+    bound: The existing preview byte limit and bounded disclosures apply.
+lifecycle:
+  - entity: Retained evidence
+    retention: Use the exact stored revision and its existing lifecycle.
+acceptance_criteria:
+  - id: A1
+    text: Candidate, scanner and memory documents on the demo have readable previews, with the original text accessible.
+  - id: A2
+    text: The Library title, section navigation and Studio action align across all five sections at wide and narrow widths.
+  - id: A3
+    text: Long Workflow identifiers keep their copy button on screen at phone widths.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3]
+  - command: make ui-gates
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm exec playwright test catalog.spec.ts code-evidence-preview.spec.ts project-facts.spec.ts runs-navigation.spec.ts
+    covers: [A1, A2, A3]
+verification:
+  result: >-
+    The production build passed 31 targeted Chromium cases, 2683 UI unit tests
+    and 17 static server tests, plus the intentional expected-failure unit probe.
+    A read-only demo walkthrough compared 156 navigation states across the two
+    builds, including all Library tabs at 390, 820 and 1440 pixels. All 34 sampled
+    exact files opened in the appropriate renderer and retained Source. The mobile
+    document measured 390 pixels on each of the three previously overflowing Runs.

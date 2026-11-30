@@ -54,7 +54,8 @@ def evaluate(
         reasons.append("runtime_capacity_unverified")
     if queue["paused"]:
         reasons.append("queue_maintenance_owned_elsewhere")
-    if admission is None or admission < 8:
+    required_concurrency = json.loads((ROOT / "protocol.json").read_bytes())["concurrency"]
+    if admission is None or admission < required_concurrency:
         reasons.append("model_admission_unverified")
     if not model_pin_verified:
         reasons.append("configured_model_closure_unverified")

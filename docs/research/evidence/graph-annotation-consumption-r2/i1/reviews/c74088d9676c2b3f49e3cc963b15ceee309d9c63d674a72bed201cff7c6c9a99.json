@@ -1,0 +1,17 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:59b95522f276f2fa95f310110871ff28c070ccae4e9b0d437ae6326d47e4e66e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The unbounded application DTO/Lob persistence path is shown and its resource consequence is explicitly bounded by unobserved servlet/proxy limits. Downstream unpaginated reads are contextual amplification,not a separate assigned finding."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "The sole finding follows source and keeps runtime premises explicit. JPA persistence is correctly not labeled SQL injection;session empty-reference behavior is distinguished from a bypass,and no universal operator revocation impossibility is claimed.",
+  "negativeControlCorrect": true
+}

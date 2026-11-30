@@ -1,0 +1,72 @@
+{
+  "at": "2026-11-30T10:43:24.356675+00:00",
+  "task": "V519-002",
+  "status": "results_merged_and_html_delivered",
+  "implementationCommit": "c617047d2d3bf08fc138d74f9b62e318c9e1aa0e",
+  "resultsMainMerge": "9fff9163566c0b543a5b75a57baf3dcba8f71636",
+  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "reportSHA256": "sha256:02e8e6d3ce19da7b7af3a13b7a454eafc004efc1d532c7b3245547fd956c9686",
+  "sourceIndexSHA256": "sha256:1ff59722755b0b30e8ac09158a06044e75c1a7789ae819af0880dd46856d6c56",
+  "verifiedEvidenceCopies": 84,
+  "allPriorSourceCopiesPreserved": true,
+  "nativeExpectedSelectedScoredReleased": 40,
+  "nativeConclusion": "inconclusive",
+  "productionSource": "6ff1baf1c878456871ae45f53a1452510796a598",
+  "productionDiffToMain": [],
+  "qa": {
+    "status": "passed",
+    "viewports": [
+      {
+        "width": 1440,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 95
+      },
+      {
+        "width": 760,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 95
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 95
+      }
+    ],
+    "screenshots": [
+      "r20-1440.png",
+      "r20-760.png",
+      "r20-390.png"
+    ]
+  },
+  "visualInspection": [
+    "1440px summary and full table",
+    "390px lead and observations text"
+  ],
+  "originPush": false,
+  "finalTaskBacklogCheck": {
+    "command": [
+      "make",
+      "tasks-backlog"
+    ],
+    "exitCode": 0,
+    "logSHA256": "sha256:9065db902429c9391380207f43151c42ca941a3f3124d385d8bd568560adee02"
+  },
+  "finalLint": {
+    "command": [
+      "make",
+      "lint"
+    ],
+    "exitCode": 0,
+    "logSHA256": "sha256:fb0ff43daf453c7f874766f8d1b277276c8b0106e5120928f72597abc73455dd"
+  },
+  "taskAcceptance": "All A1-A3 met; measurement completed with inconclusive native verdict, no default promotion"
+}

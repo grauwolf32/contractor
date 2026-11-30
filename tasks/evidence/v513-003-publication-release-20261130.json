@@ -1,0 +1,440 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-11-30",
+  "task": "V513-003",
+  "branch": "codex/workflow-publication",
+  "workspace": "/Users/ruslan/src/contractor-v513",
+  "delivery": {
+    "merged_to_main": false,
+    "deployed": false
+  },
+  "implementation_commits": {
+    "plan": "216ef27eaf342ed3de2856d7f43a6a44cba4702e",
+    "api": "fad9fab98f61463d81b0f2e6f878878c6ab75d09",
+    "studio": "13e8ddb84e2833e5b942477be8e8a23b2c766baf",
+    "yaml_presence": "25fb9bf1059cd2fc8e2cdfe69642fb73509e5b5d",
+    "browser_exact_selection": "8af573252376de441fc1d6fcbab9103cd1cc67f4",
+    "composed_proof": "ef882b3655e0cbdbd9c88f5407ba4cbfdf5b5ef4",
+    "result_feedback_fixture": "cd4b2523bf1aba019a328c190d0d8a205bb90bff",
+    "bounded_local_process_gate": "64c1c9232f77225de17624157ff7c640c3160d19"
+  },
+  "logs": [
+    {
+      "path": "/tmp/v513-001-packages-final.log",
+      "sha256": "6f115059897938ef9c3d6c14a28d46ccb24d042a27e3921e0d0a2e328f0d6da2"
+    },
+    {
+      "path": "/tmp/v513-003-api.log",
+      "sha256": "015e706286feef22313b56faed41042980fcddef62704bd34f01f634babbe507"
+    },
+    {
+      "path": "/tmp/v513-003-ui.log",
+      "sha256": "0ff2dd3ba38696f4b4ef12d86cf965bb40775f26a603f2dd562656fdeed352d7"
+    },
+    {
+      "path": "/tmp/v513-003-stack-final.log",
+      "sha256": "e1e288dac409a1719f36b6090edddb7b268c2a61ba460feff5302669bab8cefc"
+    },
+    {
+      "path": "/tmp/v513-002-browser.log",
+      "sha256": "ea0b898996bcf7b1a952f0a87754b54d4f08b74dc6b7573bcd865938b092dd48"
+    },
+    {
+      "path": "/tmp/v513-004-all-final.log",
+      "sha256": "7226fe44b501637b0c3acccd3a329c6b4f69c8ca405de03aeb1f1ebe962846c0"
+    },
+    {
+      "path": "/tmp/v513-004-process-final.log",
+      "sha256": "86e26c44ebc4837357fa6bf8f0678c96852d595c748144aa544799020f137563"
+    },
+    {
+      "path": "/tmp/v513-004-regression.log",
+      "sha256": "2f7de1fd63193bbd1e30a1d4939a3e35b05cef55494241b27d2ace2d5d57f6b2"
+    },
+    {
+      "path": "/tmp/v513-004-before.log",
+      "sha256": "984b584f8ef77ebd4b16c68d285370431e63a38a838816d6ebff3396e6f76c2d"
+    },
+    {
+      "path": "/tmp/v513-scale.log",
+      "sha256": "d27eafb6d02dbaca5f60531a712d8ab392a20527bb086c8df6f86f682cd1a50b"
+    },
+    {
+      "path": "/tmp/v513-006-file.log",
+      "sha256": "5721a09538f2b1f42eca09d0474a79f9471368d0a93ae923420e6581e8dda9d6"
+    },
+    {
+      "path": "/tmp/v513-006-lint.log",
+      "sha256": "30a410a59b958f553cd1247dc8ffe2aebd38464ebed022ec22e311edf4a8662c"
+    },
+    {
+      "path": "/tmp/v513-007-lint.log",
+      "sha256": "690e8994d12e421fdcc1a7f4457cb795ba11046789e6de57957df86639ea6719"
+    },
+    {
+      "path": "/tmp/v513-accepted-lint-offline.log",
+      "sha256": "aa8c13b682cedcb40000714640e7339faf1fb255a9c88ef5cc0c78c34d84bd3d"
+    },
+    {
+      "path": "/tmp/v513-accepted-e2e-shards.log",
+      "sha256": "451cfb957c5c301b3c1b44f36df5c86f8c757fbb2d71e1687f76ce660cb2fbe1"
+    },
+    {
+      "path": "/tmp/v513-003-e2e.log",
+      "sha256": "bd1f78173caf972441e1045e5f3e32d8878f227cb52491955072955fc798f180"
+    }
+  ],
+  "browser_reports": [
+    {
+      "path": "/tmp/v513-accepted-ui-evidence/run-3774435687/browser-report.json",
+      "sha256": "7f4d75dfca128f4ed98e3e5bdc8c71a44a364eb01d9312b6c779f8598d2baf41",
+      "stats": {
+        "startTime": "2026-11-29T21:08:26.589Z",
+        "duration": 1281.869,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "errors": []
+    },
+    {
+      "path": "/tmp/v513-accepted-ui-evidence/run-2385295213/browser-report.json",
+      "sha256": "4db49c8e1a9293790fa24222d0a1cb92b649db08f527df1a41316cb7263b50fc",
+      "stats": {
+        "startTime": "2026-11-29T21:07:08.793Z",
+        "duration": 66678.80200000001,
+        "expected": 178,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "errors": []
+    },
+    {
+      "path": "/tmp/v513-accepted-eval-evidence/browser/native-report.json",
+      "sha256": "2f72b5ffe8edc5696f6523745ca7ef3d89f7463dcf600f6dbf1b0f8eda056e8f",
+      "stats": {
+        "startTime": "2026-11-29T21:08:33.813Z",
+        "duration": 123078.923,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "errors": []
+    },
+    {
+      "path": "/tmp/v513-accepted-eval-evidence/browser/external-report.json",
+      "sha256": "a65b5bf97ead9a29224c2c75821821a09cbcf635b764a4b251c5ff19a03a7fb5",
+      "stats": {
+        "startTime": "2026-11-29T21:12:05.163Z",
+        "duration": 1087.322,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "errors": []
+    }
+  ],
+  "visual_check": {
+    "widths": [
+      390,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "black"
+    ],
+    "inspected": [
+      "publication-390-black.png",
+      "publication-390-dark.png",
+      "publication-1440-light.png"
+    ],
+    "screenshots": [
+      {
+        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-1440-light.png",
+        "sha256": "a3b6d1333b5f63ea6dff01fb6293e3792098819d7ce83c57d06fa2398bb6e04f"
+      },
+      {
+        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-390-light.png",
+        "sha256": "c82c735a9dc29e53ab188a6920d0a4882ba79d2d3e7e2f8b9d24ac45d050cb0f"
+      },
+      {
+        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-1440-dark.png",
+        "sha256": "e593963c61d52656ebb823b5c60841af9cccfeeeb9096d6c5af1f5a8be02c487"
+      },
+      {
+        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-390-black.png",
+        "sha256": "550c366aa4bc7d95f350aac15460de4fc8f67bdd46ecdd25bffb9c10a2b69422"
+      },
+      {
+        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-1440-black.png",
+        "sha256": "d27718e2dea89a2f0d6fa98ca0f707d52c043d5a2edffba0b91736dddf20b920"
+      },
+      {
+        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-390-dark.png",
+        "sha256": "e7990dbbd901ceca82114deed0ed46bd93817c50e128958d8012800395bd5126"
+      }
+    ]
+  },
+  "tested_source": {
+    "head_before_final_process_completion": "cd38bceb68b3061d60699c97acbf65b9f21409f6",
+    "make_release_patch_sha256": "34827cbc564efeb07815770023d4688a9d4c3cd9dd153a8071681dc1be4c7b73",
+    "tracked_runtime_api_ui_test_build_source_sha256": "64e290bf3dbe074cd6d9f65c4a4ea37ee1e8e60e080b0646d9dc9bfad419502c",
+    "scope": "Tracked cmd/internal/runtime/src/configs/api/ui/src/ui/server/tests/scripts/make plus Makefile/go.mod/go.sum; task metadata does not affect this fingerprint.",
+    "unchanged_during_final_process_acceptance": true,
+    "bounded_gate_implementation_commit": "64c1c9232f77225de17624157ff7c640c3160d19"
+  },
+  "original_failed_process_run": {
+    "report": "reports/go-process.jsonl",
+    "sha256": "75678661c5777ae10cea8afe570ebd6ec125b03bca21184455c060ad64253c24",
+    "root_counts": {
+      "pass": 72,
+      "fail": 1,
+      "skip": 0
+    },
+    "failed_roots": [
+      "TestArtifactFilePublicationAcrossProcesses"
+    ],
+    "passed_test_cases": 223,
+    "skipped_test_cases": [],
+    "reason": "Aggregate 75-minute package timeout; missing-source result-feedback fixture separately failed and was corrected by V513-006. This run is not passing acceptance evidence."
+  },
+  "checks": [
+    {
+      "command": "go test -race -count=1 ./internal/config/... ./internal/configload/... ./internal/httpapi/public ./internal/evalservice/... ./internal/runstore/...",
+      "result": "passed with reachable disposable PostgreSQL; config/configload/public full suites repeated after V513-004"
+    },
+    {
+      "command": "make verify-public-api verify-public-api-postgres",
+      "result": "passed"
+    },
+    {
+      "command": "make ui-verify",
+      "result": "passed",
+      "unit_files": 235,
+      "unit_passed": 2662,
+      "unit_existing_expected_failure": 1,
+      "static_server_passed": 17
+    },
+    {
+      "command": "make ui-browser-mocked",
+      "result": "passed",
+      "cases": 302,
+      "specs": 38,
+      "skipped": 0
+    },
+    {
+      "command": "make test-ui-stack",
+      "result": "passed",
+      "go_checks": 34,
+      "browser_cases": 181,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "command": "UV_OFFLINE=1 make lint",
+      "result": "passed after final gate composition; uses already cached pinned tools; ordinary online retry previously hit PyPI timeout"
+    },
+    {
+      "command": "go test -tags=e2e -count=1 -timeout=5m ./tests/e2e -run '^TestArtifactFilePublicationAcrossProcesses$'",
+      "result": "passed",
+      "seconds": 35.291
+    },
+    {
+      "command": "make -j2 test-e2e",
+      "result": "passed: all three existing CI selections and mandatory post-validators; 77 unique roots, 252 cases, zero failures/skips"
+    }
+  ],
+  "bounds_and_regressions": {
+    "containing_catalog_total_workflows": 1257,
+    "additional_operator_workflows": 1000,
+    "managed_workflow_versions": 256,
+    "managed_snapshot_bytes_cap": 67108864,
+    "replay_at_capacity": "passed",
+    "independent_byte_accounting_rejection": "passed",
+    "yaml_presence_regression": "passes corrected code and fails original code through Go overlay",
+    "old_run_snapshot": "exact bytes retained while publication occurs in-flight",
+    "restart_replay": "same persisted managed root replays and a new publication executes without another restart",
+    "prepared_eval_plan": "planSha256 unchanged after publication of later version; native Workflow/Audit scenarios execute over explicit restart",
+    "old_audit_authority": "existing exact Audit closure mechanisms and real process/Audit gate retained; no closure rewriting path added"
+  },
+  "scope": {
+    "manager_and_writer": "existing config.Manager and managed durable writer",
+    "runtime_wire_changed": false,
+    "database_schema_changed": false,
+    "new_dependency_publication": false,
+    "demo_mutated": false,
+    "model_selection_changed": false,
+    "heavy_io": "not enabled; optional/opt-in cases are not passing coverage",
+    "full_release_verify": "not run; required boundary gates are recorded individually",
+    "external_live_model_calls": false,
+    "gateway_fixtures": "Deterministic scripted/model-free fixtures on the disposable test lane."
+  },
+  "process_gate": {
+    "command": "UV_OFFLINE=1 make -j2 test-e2e",
+    "exit_code": 0,
+    "all_shards_passed": true,
+    "expected_root_count": 77,
+    "passed_root_count": 77,
+    "passed_test_cases": 252,
+    "skipped_cases": [],
+    "all_original_selections_retained": true,
+    "inventory_scope": "The full local process target has 77 roots; release graph total 78 additionally includes the separate AuditResearchUI browser-stage root, outside test-e2e and this boundary gate. Full release-verify is not claimed.",
+    "shards": {
+      "a": {
+        "command": "make test-release-process-e2e-a",
+        "report_path": "/Users/ruslan/src/contractor-v513/reports/go-process-a.jsonl",
+        "report_sha256": "eff73713104b49f0ba54bffac96e2b22cecde7650062c727cbd10b5a2831f83d",
+        "root_count": 26,
+        "passed_roots": [
+          "TestArtifactFilePublicationAcrossProcesses",
+          "TestArtifactHistoryAcrossProductionProcesses",
+          "TestArtifactImagesAcrossProcesses",
+          "TestAuditBasicExactHandoffAcrossProductionProcesses",
+          "TestAuditCommonObservationProfilesAcrossProductionProcesses",
+          "TestAuditCommonPrepared256PauseRestartAndCancelAcrossProcesses",
+          "TestAuditCompactionLeaseLossAcrossProcesses",
+          "TestAuditCompactionPreservesTrustedCompletionAcrossProcesses",
+          "TestAuditFixedHypothesesAcrossProductionProcesses",
+          "TestAuditHypothesisContinuationAcrossProductionProcesses",
+          "TestAuditIncrementalEvidenceAcrossProcesses",
+          "TestAuditPartialJudgmentsAcrossProcesses",
+          "TestAuditWorkspaceAcrossProductionProcesses",
+          "TestGatewayRecoveryKeepsThreeQueuedRunsAcrossProcesses",
+          "TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses",
+          "TestLocalGoToPythonArtifactCopy",
+          "TestMemoryMVPProcesses",
+          "TestOpenAPIPreparedWorkServerOperation",
+          "TestProjectSitemapHTTPCollectionAcrossProductionProcesses",
+          "TestProjectSitemapReportImportsAcrossProductionProcesses",
+          "TestProjectSitemapServerOperationsAcrossProductionProcesses",
+          "TestProjectSitemapToolsAcrossProductionProcesses",
+          "TestRuntimeManagedArtifactWritesAcrossProcesses",
+          "TestRuntimeManagedMaterialVersionsAcrossProcesses",
+          "TestRuntimeManagedSitemapEditsAcrossProcesses",
+          "TestWorkflowMaterialSetsAcrossProductionProcesses"
+        ],
+        "passed_test_cases": 45,
+        "failed_cases": [],
+        "skipped_cases": [],
+        "seconds": 1208.358,
+        "mandatory_post_validators": "passed in the successful full make command"
+      },
+      "b": {
+        "command": "make test-release-process-e2e-b",
+        "report_path": "/Users/ruslan/src/contractor-v513/reports/go-process-b.jsonl",
+        "report_sha256": "f19052651a0c17b1021cbc052456da00dbfa48700acbeb8a48cca924cdfe239c",
+        "root_count": 16,
+        "passed_roots": [
+          "TestAuditProgramCatalogReplacementRestartsServer",
+          "TestEngagementHTTPBoundsAcrossProcesses",
+          "TestEngagementHTTPFindingReusesSelectedEvidenceAcrossProcesses",
+          "TestEngagementHTTPLifecycleAcrossProcesses",
+          "TestEngagementHTTPRouteMatrixAcrossProcesses",
+          "TestEngagementHTTPSelectedEvidenceAcrossProcesses",
+          "TestEngagementIdentityLifecycleAcrossProcesses",
+          "TestEngagementIdentitySessionsAcrossProcesses",
+          "TestEngagementOrdinaryRunAcrossProcesses",
+          "TestLabelDrivenRuntimeConfigurationAcrossProcesses",
+          "TestRoutingAndEscalationProductionBoundaries",
+          "TestRunMetadataLabelsAcrossProcesses",
+          "TestRuntimeAdapterSelectionAllowsAdditionalCapabilities",
+          "TestSchedulerConcurrencyAcrossProductionProcesses",
+          "TestTaintAnnotationsAcrossRealRuntimeProcess",
+          "TestWorkerSummarizerProductionBoundaries"
+        ],
+        "passed_test_cases": 71,
+        "failed_cases": [],
+        "skipped_cases": [],
+        "seconds": 1078.763,
+        "mandatory_post_validators": "passed in the successful full make command"
+      },
+      "c": {
+        "command": "make test-release-process-e2e-c",
+        "report_path": "/Users/ruslan/src/contractor-v513/reports/go-process-c.jsonl",
+        "report_sha256": "4df0df7fead69a3c759e9226c7224f8001915ab58f9b7bf03a85d1592f5ff1cd",
+        "root_count": 35,
+        "passed_roots": [
+          "TestAgentSkillsMVPProcesses",
+          "TestCodeAnalysisAcrossHeterogeneousRuntimeProcesses",
+          "TestDiscoveryFactsAcrossProcesses",
+          "TestEvalFindingProjectNavigationAcrossProcesses",
+          "TestFactExtractionAcrossProcesses",
+          "TestFactExtractionAuditEvalAcrossProcesses",
+          "TestFindingHTTPRetestAfterFixAcrossProcesses",
+          "TestFindingLocationsAcrossProcesses",
+          "TestFindingSourceDiscoveryRetestAcrossProcesses",
+          "TestFindingSourceValidationAndRetestAcrossProcesses",
+          "TestFindingTargetValidationAcrossProcesses",
+          "TestFindingValidationUncertainAndCancelledAcrossProcesses",
+          "TestFindingsCollectionsRetainOrdinaryAndAuditReceipts",
+          "TestFindingsProducerAndReaderAcrossProcesses",
+          "TestFindingsReaderBoundariesAcrossProcesses",
+          "TestGatewayRecoveryCancellationAndPermanentErrorAcrossProcesses",
+          "TestHeterogeneousRuntimeCapabilityPlacement",
+          "TestIndependentFindingsServersAcrossProcesses",
+          "TestMemorySnapshotAcrossProcesses",
+          "TestNucleiWebWithDeterministicScannerAcrossProcesses",
+          "TestProcessDatabaseIsolation",
+          "TestProductionMemoryTemplatesAcrossProcesses",
+          "TestProjectDocumentOutputLimitRecoveryAcrossProcesses",
+          "TestProjectDocumentResponseRecoveryAcrossProcesses",
+          "TestProjectFactsAcrossProcesses",
+          "TestProjectFindingsReaderAcrossProcesses",
+          "TestProjectWorkspaceLifecycleAcrossProductionProcesses",
+          "TestRuntimeAllocationSlotsAcrossProductionProcesses",
+          "TestRuntimeGuidanceAcrossProductionProcesses",
+          "TestRuntimePlacementAcrossProductionProcesses",
+          "TestRuntimePlacementScannerFixture",
+          "TestTraceFindingCoordinatesAcrossProcesses",
+          "TestWorkerCompactionContinuesIsolatedWorker",
+          "TestWorkerResultFeedbackProductionBoundary",
+          "TestWorkerSessionModesAcrossProductionProcesses"
+        ],
+        "passed_test_cases": 136,
+        "failed_cases": [],
+        "skipped_cases": [],
+        "seconds": 2728.344,
+        "mandatory_post_validators": "passed in the successful full make command"
+      }
+    }
+  },
+  "cleanup": {
+    "at": "2026-11-29T23:27:59.672209+00:00",
+    "scope": "Task-owned PostgreSQL 17 cluster on port 55443; no shared or demo database",
+    "remaining_client_connections_before_drop": 0,
+    "databases_explicitly_dropped": [
+      "contractor_process_b776380d5115441b",
+      "contractor_v513_test"
+    ],
+    "cluster_stopped": true,
+    "owned_cluster_directory_removed": true,
+    "containers": "No manually provisioned task container/volume/network; native harness-owned processes are joined by successful test cleanup."
+  },
+  "skip_accounting": "Process and browser mandatory cases: zero skips. UI unit suite has one existing expected failure. Optional heavy I/O was not enabled and is not passing coverage. Plain non-verbose Go package logs do not enumerate every optional skip. This is boundary acceptance, not full release-verify.",
+  "metadata_checks": [
+    {
+      "command": "UV_OFFLINE=1 uv run --project runtime python scripts/check_tasks.py",
+      "exit_code": 0,
+      "log_path": "/tmp/v513-close-tasks.log",
+      "log_sha256": "1b655fb089f849c47320b143bb85d675c5b76bacbe4f13b2ddfff7514d474edb"
+    },
+    {
+      "command": "python3 scripts/check_spec.py",
+      "exit_code": 0,
+      "log_path": "/tmp/v513-close-spec.log",
+      "log_sha256": "af4aedbc081e94c6074a85c11832a8c1d225879ae75b5c0ff2054edf51f8ffdd"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "log_path": "/tmp/v513-close-diff.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

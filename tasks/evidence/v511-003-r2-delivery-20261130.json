@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "task": "V511-003",
+  "date": "2026-11-30",
+  "campaign": "2026-11-29",
+  "deployed_commit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+  "branch_integrated_main": "523d5c58ec1af7e4623494dbad08761f817e0786",
+  "same_existing_demo": true,
+  "models_unchanged": true,
+  "schema_version_deployed": 5,
+  "migrations": [],
+  "business_data_reset": false,
+  "formal_members": 48,
+  "selected": 48,
+  "released": 48,
+  "published_reports": 47,
+  "concurrency": 8,
+  "observed_global_scheduler_concurrency": 12,
+  "native_conclusions": {
+    "i1": "inconclusive",
+    "m1": "regressions"
+  },
+  "end_to_end": {
+    "i1": {
+      "control": 9,
+      "candidate": 10
+    },
+    "m1": {
+      "control": 10,
+      "candidate": 11
+    }
+  },
+  "accounting": {
+    "formalReportedUSD": "0.4985432600",
+    "developmentReportedUSD": "0.012686930",
+    "formalTotalTokens": 6803162,
+    "formalModelCalls": 533,
+    "formalToolCalls": 1006,
+    "formalNativeToolFailures": 8,
+    "i1NoGraphTokenReductionPercent": 26.79,
+    "i1NoGraphCostReductionPercent": 21.85,
+    "m1AnnotationCostChangePercent": 0.38,
+    "grepCalls": 103,
+    "grepRegex": 79,
+    "grepLiteral": 24,
+    "regexAlternation": 67,
+    "literalAlternation": 0,
+    "grepEmpty": 35,
+    "unknownTools": 0,
+    "missingRequiredArguments": 0
+  },
+  "development_runs": 4,
+  "historical_producer_double_counted": false,
+  "historical_unchanged": {
+    "experiments": 11,
+    "members": 178,
+    "byteProjection": "canonical full paginated member view",
+    "unchanged": true,
+    "at": "2026-11-29T21:39:44.152397+00:00"
+  },
+  "debug": {
+    "native_delivery_verified": 48,
+    "dropped_spans": 0,
+    "collector_gap": false,
+    "worker_model_phase_counts_match": 48,
+    "complete_sdk_capture_claimed": false
+  },
+  "checks": {
+    "deployed_full_runtime": {
+      "passed": 6915,
+      "skipped": 140,
+      "compaction_selected": 626,
+      "log": "/tmp/v511-runtime-combined.log"
+    },
+    "final_filesystem": {
+      "passed": 103,
+      "skipped": 0,
+      "log": "/tmp/v511-final-filesystem.log"
+    },
+    "eval_harness": {
+      "passed": 10,
+      "log": "/tmp/v511-final-harness.log"
+    },
+    "shared_annotation_harness": {
+      "passed": 16,
+      "log": "/tmp/v511-final-shared.log"
+    },
+    "lint": {
+      "status": "passed",
+      "log": "/tmp/v511-final-lint.log",
+      "initialEnvironmentFailure": "First invocation lacked Go in PATH and stopped before checks; rerun with required Go/Node24/tools PATH passed."
+    },
+    "html_widths": [
+      390,
+      760,
+      1440
+    ],
+    "html_page_errors": 0,
+    "external_requests": 0,
+    "portable_zip_crc": "passed",
+    "new_database_created": false,
+    "full_release_gate_run": false
+  },
+  "html": [
+    {
+      "file": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1-r2/index.html",
+      "links": 53,
+      "layouts": [
+        {
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "width": 760,
+          "scroll": 760
+        },
+        {
+          "width": 390,
+          "scroll": 390
+        }
+      ],
+      "errors": [],
+      "externalRequests": 0
+    },
+    {
+      "file": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+      "links": 64,
+      "layouts": [
+        {
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "width": 760,
+          "scroll": 760
+        },
+        {
+          "width": 390,
+          "scroll": 390
+        }
+      ],
+      "errors": [],
+      "externalRequests": 0
+    }
+  ],
+  "delivery": {
+    "archive": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29.zip",
+    "archiveSHA256": "788757db2cddad71a6b6412c9486d68e207d6631d9a34c2d2d71675b194e4193",
+    "archiveBytes": 5764821,
+    "archiveEntries": 162,
+    "crc": "passed",
+    "reportFiles": 47,
+    "expectedOutcomes": 48,
+    "rootHTMLSHA256": "3c8a4c22cd4dc4f78911148a50c6569e7316d14a2c40b111779d0706bd99c9f8",
+    "r2HTMLSHA256": "fd08c8d06553048623b6e4538b2d5858331dca77e08ee51775d3ab9db93a315a",
+    "mainEvidenceMerge": "pending",
+    "originPush": false
+  },
+  "metadata_only_landing": {
+    "search_prompt_merge": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "final_analysis_merge": "authorized local --no-ff after checks;actual hash recorded in operational CONTINUE and external delivery.json",
+    "origin_push": false
+  },
+  "evidence_manifest": "docs/research/evidence/graph-annotation-consumption-r2/checksums.json"
+}

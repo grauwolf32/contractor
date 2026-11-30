@@ -609,7 +609,9 @@ error with explicit retry and supplies no partial match (FAIL-PRJ-3).
 
 **UI-R68.** An exact Workflow detail route starts with an overview: one
 identity heading, the version selector, input and output contracts and the
-published stage objectives. It uses the shared contract formats and version
+published stage objectives. It shows the version’s time limit per stage attempt
+or **Server default** when omitted. Studio validates an authored value against
+the same public range. The overview uses the shared contract formats and version
 ordering.
 
 **UI-R69.** Loading the version inventory never replaces the version
@@ -637,7 +639,8 @@ presentation; Workflow filters use the input contract. Agent counts and runtime
 composition describe the current server page, not a global inventory. Friendly
 formatting retains the exact copyable identity, and authored descriptions are
 never invented. Shared typography, icons and light/dark/black theme tokens own
-all three sections.
+all three sections. The Library title, section links and Open Node Studio action
+keep the same position across all five Library tabs at each viewport width.
 
 Rationale: this adapts the approved Library design to existing public readers
 without a new catalog/filter API, extra persisted state or config edits. Reopen
@@ -1784,6 +1787,12 @@ no API request is sent by a renderer and no synthetic preview data ships in UI.
   explicit structured-evidence loading, scope/revision and byte limits apply.
   Wrapping, keyboard access, 390px and all three themes remain supported.
 
+  The same preview recognizes saved finding candidate batches and scanner evidence
+  by their declared v1 profiles in vendor or generic JSON. It shows recorded
+  assertions, severity, locations and available excerpts, and preserves partial
+  batch and skipped counts. All content is inert. Malformed declared documents
+  retain Source, as do rendered documents and memory snapshots.
+
 **UI-R226.** OpenAPI material reference navigation selects one saved operation
   or schema. The existing Scalar renderer owns parameter/schema/reference
   interpretation, including Swagger 2 and OpenAPI 3. A selected direct operation
@@ -1841,7 +1850,8 @@ outer page stable. Shared scroll containers reserve their scrollbar gutter;
 keyboard row focus avoids scrolling ancestors before revealing the row. The
 embedded API renderer updates its configuration without remounting for each
 operation. Intentional anchors, local references, mobile list/detail transitions
-and the existing keyboard focus contract remain available.
+and the existing keyboard focus contract remain available. Long Workflow identities
+in Run metadata keep their copy action within the viewport on phones.
 Project sections share the same header typography, padding and metadata layout;
 switching Overview/Materials does not reposition the Project ID or tabs. One
 Project refresh action refreshes the loaded Project reads. Materials foreground
@@ -1907,8 +1917,8 @@ an empty loaded window with continuation offers Load more. No client-side
 deduplication, new source count or reverse hypothesis lookup is introduced. A
 selected record opens the shared canonical detail, explicit paged independent
 sources, original submission titles, optional origins and exact retained evidence.
-Original memories remain ordinary source text: a declared memory-snapshot schema
-adds a reported-statement annotation without another parser or validation engine.
+Original memory snapshots show the saved namespace and individual notes with
+literal content, descriptions and tags, labelled as reported statements.
 Preview, source errors, pinned revisions and hypothesis grounds use their existing
 owners; opening a fact creates no new source grant, hold or verification state.
 
@@ -1964,6 +1974,13 @@ history refreshes its loaded pages even when a Run finished while the view was
 absent; immutable exact record bodies remain cached. Closing
 an evidence disclosure or navigating away aborts its dependent reads, without
 cancelling backend work. Technical references stay under Technical details.
+The verification panel links to the selected Finding’s History in Issues and Inbox.
+The shared Artifact preview renders schema-valid common result items, their
+method, rationale, conditions, limitations and evidence references. Source
+analysis identifies its exact archive revision. A standalone result is labelled
+as a model assessment. History verifies its acknowledgement before presenting
+it as an accepted conclusion. A direct verification history record shows the
+source assessment and links to its originating check, exact result and contract.
 
 **UI-R251.** Finding source actions offer **Validate in sources** and, for the
 supported discovery family, **Retest source discovery**. Source-check result
@@ -1978,3 +1995,19 @@ and requires no target or target identity. History labels source and HTTP
 conclusions independently and reuses code/HTTP Artifact previews. Original source
 discovery comparison displays the retained claim/evidence separately from the
 new accepted conclusion; it does not invent a baseline verdict or aggregate badge.
+
+**UI-R252.** Node Studio offers Publish for an applied Workflow draft to a
+principal with Operations capability, through CAT-R83. Server is the definitive
+validator; local checks and YAML import/export retain their documented scope.
+Pending unapplied YAML must be applied or reverted first. The client checks
+UTF-8 bytes of the complete serialized request against the generated API bound.
+
+**UI-R253.** Studio keeps one in-memory immutable publication body, key and draft
+generation until its outcome is definite. Unknown network/5xx outcomes offer an
+explicit replay of the same request. Concurrent clicks do not create requests;
+late responses cannot overwrite or mark newer edits as saved. Definitive errors
+retain the authored draft. Confirmed publication links the exact version and
+refreshes Workflow, template-usage, Studio picker and Eval capability queries;
+a refresh failure is shown separately from publication success. No draft or
+request is persisted in browser storage. Other clients use ordinary refetch,
+without a global realtime catalog guarantee.

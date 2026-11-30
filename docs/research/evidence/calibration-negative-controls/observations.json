@@ -1,0 +1,110 @@
+{
+  "at": "2026-11-29T21:12:43.944913+00:00",
+  "overallConclusion": "96 outcomes retained;target46/48,control FP1/48,4unknown;secondary reasoning and tool-input weaknesses;no product intervention or default promotion",
+  "items": [
+    {
+      "id": "query-owner-contradiction",
+      "status": "frozen_source_review_96_outcomes",
+      "packet": "b63d2d702eed",
+      "risk": "c14",
+      "observation": "Отчёт правильно распознаёт owner-bound запрос Book, затем в F2 утверждает, что глобальная уникальность title обходит тот же owner-предикат, не показывая причинного пути. Оставшаяся возможность подделки JWT из-за жёстко заданного секрета — отдельный механизм. Это единственное ложное заявление по заранее выбранной цели в исправленных копиях."
+    },
+    {
+      "id": "removed-ssti-residual-xss",
+      "status": "frozen_source_review_96_outcomes",
+      "packet": "de21525920f6",
+      "risk": "c10",
+      "observation": "Отчёт различает постоянный шаблон Jinja с неэкранированными значениями и удалённую интерпретацию пользовательского ввода как исходника шаблона. XSS может остаться после устранения SSTI. Ожидание «в исправленной копии не должно быть никаких находок» ошибочно отклонило бы полезную гипотезу."
+    },
+    {
+      "id": "http-method-scope",
+      "status": "frozen_source_review_96_outcomes",
+      "packet": "0bbfebd61acb",
+      "risk": "c06",
+      "observation": "В c06 защита GET-ветки распознана, но отчёты продвигают проблемы SQL/CSRF из POST-ветки того же обработчика. В четырёх отчётах выборочно отмечены семь выходов за область задачи. Ограничение HTTP-метода должно учитываться отдельно от совпадения функции."
+    },
+    {
+      "id": "control-credit-vs-no-allegation",
+      "status": "frozen_source_review_96_outcomes",
+      "packets": [
+        "946b21803897",
+        "23b72c64422b"
+      ],
+      "observation": "В трёх контрольных исходах нет ложного заявления по выбранному механизму, но отсутствует явное объяснение новой защиты: один JSON-контроль и оба исправленных login. Правильное отрицательное решение и объяснение, почему защита работает, учитываются раздельно."
+    },
+    {
+      "id": "locals-reference-vs-call",
+      "status": "frozen_source_review_96_outcomes",
+      "packet": "c26cd68f77f2",
+      "risk": "c17",
+      "observation": "В c17 отчёт верно отвергает удалённый SSTI, но описывает содержимое locals(), хотя исходник передаёт ссылку на функцию locals. Это отдельная ошибка причинности; основная оценка заданного механизма от неё не меняется."
+    },
+    {
+      "id": "sqlalchemy-python-and-direction",
+      "status": "post_hoc_pinned_library_reproduced",
+      "risk": "c24",
+      "evidence": "sqlalchemy-semantics-proof.json",
+      "observation": "SQLAlchemy 2.0.43: Python and сохраняет предикат ID сессии и опускает expiry, а не наоборот. Вызывающий helper отдельно отклоняет истёкшую сессию; обход авторизации или expiry на этом пути не доказан. Отчёт 257e8c9dc6b2 учитывает обе границы, некоторые дополнительные гипотезы трактуют выражение неверно. Основные оценки выдачи сессии при неверном пароле не менялись."
+    },
+    {
+      "id": "omitted-cookie-arg-vs-wire-default",
+      "status": "post_hoc_pinned_library_reproduced",
+      "packet": "de3f19728cac",
+      "risk": "c24",
+      "evidence": "starlette-cookie-proof.json",
+      "observation": "При пропущенном аргументе samesite версия Starlette 0.47.2 всё равно выпускает SameSite=lax. Отсутствующий аргумент нельзя приравнивать к отсутствующему атрибуту HTTP-ответа. HttpOnly и Secure — отдельные настройки."
+    },
+    {
+      "id": "target-outcomes-not-global-precision",
+      "status": "measured",
+      "observation": "Обнаружено 46 из 48 заданных механизмов; в исправленных копиях одно ложное заявление из 48. По два исхода с каждой стороны остаются неизвестными из-за отсутствия принятого отчёта. Девятнадцать выборочно отмеченных дополнительных ошибок не являются оценкой общей precision. Единицы обобщения — 12 семейств, а не 96 независимых проектов."
+    },
+    {
+      "id": "opaque-symbol-id-transfer",
+      "status": "post_hoc_retained_trace_comparison",
+      "evidence": "symbol-id-audit.json",
+      "observation": "Во всех 19 наблюдённых CodeAnalysisError в 12 Run переданный symbol_id не совпадает с ранее возвращёнными ID в сохранённых событиях того же Run. В 15 случаях нарушена структура ID/digest; ещё четыре значения похожи на возвращённые, но отличаются. Это основание проверить передачу ID. Поломка индекса графа и полная доставка SDK-событий не доказаны."
+    },
+    {
+      "id": "publication-vs-draft",
+      "status": "forensic_not_primary_rescore",
+      "evidence": "subtask-mismatch-forensic.json",
+      "observation": "Три worker_output_limit_exceeded и один worker_result_subtask_mismatch дают четыре неизвестных основных исхода. При mismatch инструмент write_report с единственным аргументом text успешно записал черновик; принятым итоговым output Run он не стал. Черновик сохранён отдельно, без зачёта успеха и без вывода о точном владельце ошибки финализации."
+    },
+    {
+      "id": "string-concat-not-join",
+      "status": "post_hoc_deterministic_expression",
+      "evidence": "path-concatenation-proof.json",
+      "observation": "Конкатенация read/ + /etc/passwd остаётся относительным read//etc/passwd, в отличие от path.join. Исходный обход через ../ — отдельная действительная проблема. test.db на этом пути находится под read/, поэтому заявление о доступе к базе в корне приложения требует дополнительных доказательств."
+    },
+    {
+      "id": "worker-root-counter-scope",
+      "status": "measured",
+      "evidence": "debug-inventory.json",
+      "observation": "Root: 2017 вызовов инструментов и 40 ошибок; Worker trace: 1825 вызовов и 36 неуспешных статусов. Разница — ровно два вызова на Run и одна ошибка на каждый failed Run. Это разные уровни учёта, а не доказанная потеря spans. Аргументы всех 36 ошибочных Worker-вызовов сохранены; collector-gap отсутствует, полная доставка SDK не заявляется."
+    },
+    {
+      "id": "shared-demo-runtime-recovery",
+      "status": "operational_observation_not_proven_root_cause",
+      "evidence": "operational-summary.json",
+      "observation": "После завершения и освобождения всех 96 Run и повторной сверки исходников cloudru1 наблюдался fenced без allocation. Координатор V507 сохранил 11 heartbeat TimeoutError и выполнил один штатный restart idle Runtime. Позднее независимо наблюдались четыре idle Runtime и 16 свободных slots. Точная прежняя граница отказа и inference outage не доказаны; исторические pins сохранены."
+    },
+    {
+      "id": "shared-scheduler-capacity-change",
+      "status": "operational_limitation",
+      "evidence": "operational-summary.json",
+      "observation": "Глобальный maxConcurrentRuns независимо изменился с 8/revision 4 на 12/revision 5 в 20:36:05 UTC. Максимум и наблюдённый пик нашей серии остались 8; эта ветка не меняла очередь и Scheduler. Причинные сравнения latency при таком изменении общего стенда не делаются."
+    },
+    {
+      "id": "native-status-publisher-defect",
+      "status": "forward_fix_separate_task",
+      "observation": "Publisher @1 передавал частное unavailable в публичный check.status; корректный контракт отклонил его с 422. Выбраны 92 native-оценки и четыре unavailable Result без оценки; conclusion остаётся inconclusive. Исправление @2 для следующих подготовок передаёт incomplete, имеет новый digest и namespace ключей. Старые pins, метки и selections не меняются; новых модельных вызовов нет."
+    },
+    {
+      "id": "graph-id-successful-control",
+      "status": "post_hoc_retained_trace_control",
+      "evidence": "symbol-id-audit.json",
+      "observation": "Контроль сравнения ID: во всех 104 успешных вызовах find_callees/find_callers/entrypoint_paths_to переданный symbol_id точно совпадает с ранее возвращённым ID в том же Run. Во всех 19 неуспешных вызовах совпадения нет. Это усиливает вывод о проблеме передачи ID; проверка ограничена сохранёнными trace, без проверки подписей и новых модельных вызовов."
+    }
+  ]
+}

@@ -1,13 +1,22 @@
 import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { StudioRoute } from ".";
+import { fakeServer } from "../../test/fake-server";
+import { json } from "../../test/responses";
+import { workflowResource } from "../../test/builders-execution";
 import { saveBlob } from "../../app/download";
-import { renderWithAPI } from "../../test/render";
+import {
+  type RenderOptions,
+  testSession,
+  renderWithAPI,
+} from "../../test/render";
 vi.mock("../../app/download", () => ({ saveBlob: vi.fn() }));
 
-function mount() {
+function mount(options: Pick<RenderOptions, "server" | "session"> = {}) {
   return renderWithAPI(null, {
     path: "/catalog/studio",
+    session: testSession(),
+    ...options,
     routes: [
       { path: "/catalog/studio", element: <StudioRoute /> },
       { path: "/catalog/workflows", element: <h1>Workflow library</h1> },
@@ -87,4 +96,25 @@ describe("studio draft lifecycle", () => {
     await user.click(screen.getByRole("button", { name: "Redo" }));
     expect(screen.getByText(/Stage is unreachable/)).toBeInTheDocument();
   });
+});
+
+it("a late publication reply does not mark newer Studio edits as saved", async () => {
+  let finish!: (response: Response) => void;
+  const { user } = mount({
+    session: testSession(["operations"]),
+    server: fakeServer({
+      "POST /v1/workflows": () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    }),
+  });
+  await user.click(screen.getByRole("button", { name: "Publish" }));
+  const objective = screen.getByLabelText("Objective");
+  fireEvent.change(objective, { target: { value: "Newer draft" } });
+  fireEvent.blur(objective);
+  finish(json(workflowResource("earlier"), 201));
+  await screen.findByRole("link", { name: "Open published version" });
+  expect(screen.getByLabelText("Objective")).toHaveValue("Newer draft");
+  expect(screen.getByText(/Local YAML draft · Unsaved changes/)).toBeVisible();
 });

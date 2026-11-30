@@ -1,0 +1,64 @@
+schema_version: "1.0"
+id: V513-004
+title: Preserve authored field presence when persisting published Workflows
+milestone: dynamic-workflow-publication-2026-11
+epic: workflows
+kind: defect
+introduced_by: V513-001
+priority: P1
+status: completed
+depends_on: [V513-001]
+languages: [go]
+goal: Publish valid continuation Workflows without changing absent fields to explicit nulls.
+context:
+  authority: User assigned V513-001/002/003 on 2026-11-29; this prerequisite is a local correction found by the assigned real-process gate, without broader feature scope.
+  finding: >-
+    internal/config/workflow_publication.go:55 marshals the source DTO, which
+    does not preserve presence tracked by UnmarshalYAML. A valid on.summarized
+    escalation acquires then:null and the restart resolver rejects it with
+    an unclassified error, producing HTTP 500. The real project Workflow process
+    fixture reproduced this after the simple publication fixture passed.
+  siblings: >-
+    Other Workflow source fields also distinguish omitted/null, including
+    execution selections, deadline overrides and server operation fields.
+    Persist the validated YAML syntax tree for all Workflows. Existing
+    ModelPolicy/Gateway encoders have explicit canonical DTO contracts and
+    do not use Workflow's presence flags; leave them unchanged.
+scope:
+  in:
+    - Serialize the validated YAML tree with the existing strict byte decoder, retaining the existing resolved-content round-trip check.
+    - Regression on real managed files and restart using continuation and omission/null fixtures, plus the existing process reproduction.
+  out:
+    - New formats, serializers, endpoints, dependency packaging or database changes.
+acceptance_criteria:
+  - id: A1
+    text: A continuation Workflow accepted at startup publishes successfully and restarts with identical resolved content; its omitted then field remains absent.
+  - id: A2
+    text: All presence-sensitive fields share the same tree persistence path; ordinary publication, strict validation, alias and replay tests still pass.
+  - id: A3
+    text: The regression fails against V513-001's typed marshal and the real process fixture completes with the fix.
+tests:
+  - command: go test -race -count=1 ./internal/config/... ./internal/configload/... ./internal/httpapi/public
+    covers: [A1, A2, A3]
+    prerequisites: Disposable CONTRACTOR_TEST_DATABASE_URL set for real PostgreSQL cases; publication persistence itself uses real filesystem storage.
+  - command: go test -tags=e2e -count=1 -timeout=8m ./tests/e2e -run '^TestProjectWorkspaceLifecycleAcrossProductionProcesses$'
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+verification:
+  date: 2026-11-30
+  result: >-
+    The continuation regression passes with tree serialization and fails against
+    the previous serializer through a Go overlay with the exact absent-then error.
+    Full race suites for config/configload/public passed with disposable PostgreSQL.
+    The real project Workflow process test passed in 166 seconds, including an
+    in-flight original Run, new Workflow execution, restart and replay. make lint
+    passed. No model, catalog, database or Runtime behavior changed.
+  logs:
+    - /tmp/v513-004-regression.log
+    - /tmp/v513-004-before.log
+    - /tmp/v513-004-all-final.log
+    - /tmp/v513-004-process-final.log
+    - /tmp/v513-004-lint.log
+implementation_commit: 25fb9bf1059cd2fc8e2cdfe69642fb73509e5b5d

@@ -1,0 +1,114 @@
+{
+  "at": "2026-11-30T16:04:58.081230+00:00",
+  "experimentId": "experiment-680e8d471840842bd9e9d1ad2fb72956",
+  "admitted": 17,
+  "accepted": 17,
+  "settled": 5,
+  "nativeStates": {
+    "not_submitted": 23,
+    "succeeded": 2,
+    "unknown": 5,
+    "failed": 3,
+    "running": 7
+  },
+  "stopReason": null,
+  "failures": [
+    {
+      "memberId": "bc20ff4d5b436eba4084c5078affb47cc804c3968618b8f9d2041cc03b6ebc03",
+      "runId": "run-eval-159e67ae9e533a8768b989c081fca48e46280377a0b3c16236e8c5408ba8e413",
+      "state": "failed",
+      "released": true,
+      "attempts": [
+        {
+          "id": "stage_execution_3ad3e6791d1d891b6f017628ab64dd50",
+          "termination": {
+            "outcome": "interrupted",
+            "code": "planner_session_unavailable",
+            "message": "Planner durable session is unavailable during start",
+            "retryable": true,
+            "phase": "preparing",
+            "occurredAt": "2026-11-30T19:03:20.571692+03:00"
+          },
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "toolCalls": 0,
+            "toolFailures": 0,
+            "errorCount": 1,
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "memberId": "6764657a1a03cf03a9eee9ff101186c53f9a526e8d2864a9ff8ffcf21af28286",
+      "runId": "run-eval-367102408639955db2837fc79438f2b9998d7f64a89f89f43fbd0353d5d5c1a4",
+      "state": "failed",
+      "released": true,
+      "attempts": [
+        {
+          "id": "stage_execution_213fbb35266d474a3cc25dcb02ecdafd",
+          "termination": {
+            "outcome": "interrupted",
+            "code": "planner_session_unavailable",
+            "message": "Planner durable session is unavailable during start",
+            "retryable": true,
+            "phase": "preparing",
+            "occurredAt": "2026-11-30T19:03:20.574394+03:00"
+          },
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "toolCalls": 0,
+            "toolFailures": 0,
+            "errorCount": 2,
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "memberId": "7ae202ae33f624b7e37acda72bb1f1300c6522a25f491c6de920c95c532517b0",
+      "runId": "run-eval-3798091b23b984fd4da358d4c8a0b7cfe15ba6440f57cb6f31e6cbe9102cfbff",
+      "state": "failed",
+      "released": true,
+      "attempts": [
+        {
+          "id": "stage_execution_3fd892534e3446f800ac99e16d544d2c",
+          "termination": {
+            "outcome": "interrupted",
+            "code": "planner_session_unavailable",
+            "message": "Planner durable session is unavailable during start",
+            "retryable": true,
+            "phase": "preparing",
+            "occurredAt": "2026-11-30T19:03:20.574486+03:00"
+          },
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "toolCalls": 0,
+            "toolFailures": 0,
+            "errorCount": 2,
+            "truncated": false
+          }
+        }
+      ]
+    }
+  ],
+  "source": "ab9adb3459e8da2a719e667edef7cb0fd4e59d7d",
+  "expected": 40,
+  "concurrency": 12,
+  "formalConsumerSession": 91067,
+  "submission503ReconciledThroughSameKey": true,
+  "noReplacement": true,
+  "originPush": false
+}

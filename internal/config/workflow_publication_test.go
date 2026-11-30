@@ -9,6 +9,9 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"unicode/utf8"
+
+	"github.com/grauwolf32/contractor/internal/apierror"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -199,5 +202,39 @@ func TestWorkflowPublicationChecksCandidateBeforeDurableWrite(t *testing.T) {
 	entries, err := os.ReadDir(filepath.Join(manager.managedRoot, "workflows"))
 	if err != nil || len(entries) != 0 || manager.Snapshot() != before {
 		t.Fatal("rejected candidate was published")
+	}
+}
+
+func TestWorkflowPublicationPreservesAbsentContinuationThen(t *testing.T) {
+	root, path := summaryWorkflowFixture(t)
+	source := PublicationRequest{Kind: configurationWorkflows, IdempotencyKey: "continuation-copy", ManifestYAML: strings.Replace(string(readFile(t, path)), "name: artifact-copy", "name: continuation-copy", 1)}
+	manager := newTestManager(t, root, filepath.Join(t.TempDir(), "managed"), ManagerOptions{})
+	if _, err := manager.Publish(t.Context(), source); err != nil {
+		t.Fatal(err)
+	}
+	restarted := newTestManager(t, root, manager.managedRoot, ManagerOptions{})
+	if !snapshotsEqual(manager.Snapshot(), restarted.Snapshot()) {
+		t.Fatal("presence changed on restart")
+	}
+	encoded := string(readFile(t, filepath.Join(manager.managedRoot, "workflows/continuation-copy@1.yaml")))
+	if strings.Contains(encoded, "then:") {
+		t.Fatal("persisted absent then")
+	}
+}
+
+func TestWorkflowPublicationValidationMessageBounds(t *testing.T) {
+	for _, reason := range []string{"missing reference", strings.Repeat("x", 490) + "я", strings.Repeat("я", 400), strings.Repeat("😀", 200), string([]byte{0xff})} {
+		err := invalidWorkflowPublication(errors.New(reason))
+		classified, ok := apierror.Of(err)
+		if !ok || !errors.Is(err, ErrInvalidPublication) || classified.ErrorKind() != apierror.InvalidRequest {
+			t.Fatalf("classification lost: %v", err)
+		}
+		message := apierror.MessageOf(classified)
+		if len(message) == 0 || len(message) > 512 || !utf8.ValidString(message) {
+			t.Fatalf("invalid message: %q", message)
+		}
+		if len("Workflow validation: "+reason) > 512 && !strings.HasSuffix(message, "...") {
+			t.Fatal("truncation is not visible")
+		}
 	}
 }

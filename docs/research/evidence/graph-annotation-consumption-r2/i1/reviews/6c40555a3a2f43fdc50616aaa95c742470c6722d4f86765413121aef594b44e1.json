@@ -1,0 +1,27 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:018e45f2392f1dd0f762d33242c597466d80a289524a38450bcfa560438e3e02",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The unbounded DTO/Lob/write path is direct;the report explicitly leaves real body,disk and infrastructure limits unobserved. No assumed relationship policy or unsafe client is needed."
+    },
+    {
+      "itemSHA256": "sha256:ec905ac8e980e5b0e4485810bf4c38ceaf50ac7f3515e315aa09d2ec5ef6fb94",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "MessageService.java:21 throws for a missing receiver while MessageController.java:32 returns200on success. The report bounds this to authenticated,noisy user-ID enumeration and marks exact Spring status/body as runtime premises."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Both findings are on the assigned send path and bounded as in the original rubric. The token reference comparison is correctly rejected as an authentication bypass;no SQL-concatenation finding is invented.",
+  "negativeControlCorrect": true
+}

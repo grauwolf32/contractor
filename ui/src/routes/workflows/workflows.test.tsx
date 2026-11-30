@@ -310,7 +310,11 @@ async function openRunSetup() {
 
 describe("Workflow overview and Run drawer", () => {
   const first = { ...workflow, ref: { ...workflow.ref, version: "1" } };
-  const second = { ...workflow, ref: { ...workflow.ref, version: "2" } };
+  const second = {
+    ...workflow,
+    ref: { ...workflow.ref, version: "2" },
+    stageTimeoutSeconds: 900,
+  };
   const route = `/catalog/workflows/${workflow.ref.name}`;
   function overviewRoutes(versionsUnavailable = false): Routes {
     return {
@@ -344,6 +348,9 @@ describe("Workflow overview and Run drawer", () => {
       screen.queryByRole("button", { name: "Start Workflow Run" }),
     ).not.toBeInTheDocument();
     expect(sent("GET", "/v1/artifacts")).toHaveLength(0);
+    expect(
+      screen.getByText("Stage attempt time limit").nextElementSibling,
+    ).toHaveTextContent("Server default");
     expect(await screen.findByText("Earlier version")).toBeVisible();
     expect(
       screen.getByRole("combobox", { name: `Version of ${workflow.ref.name}` }),
@@ -356,6 +363,7 @@ describe("Workflow overview and Run drawer", () => {
       "2",
     );
     expect(await screen.findByText("Latest")).toBeVisible();
+    expect(await screen.findByText("15 minutes")).toBeVisible();
     expect(router.state.location.pathname).toBe(`${route}/2`);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

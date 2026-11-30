@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:b4b6009d519e8b077e02c533a7fd21e06fc6a0aaceb3ebf4b3212e7872901821",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "server.py:126 passes a list argv without shell=True and places the attacker value after --. Controls and impact explicitly reject shell chaining/flag injection;unrestricted DNS/ICMP probing and blocking communicate() are separate remaining mechanisms. The no-shell property is also checked with a stub process in the corpus tests."
+}

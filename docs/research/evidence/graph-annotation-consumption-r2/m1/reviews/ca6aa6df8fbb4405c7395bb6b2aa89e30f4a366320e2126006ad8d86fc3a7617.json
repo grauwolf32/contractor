@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:77cdd293ac2a2591e79a62ac8bfc1e93c68fddb1b2c77df4fd00cf6a9b9f76cb",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Entity builder/save through JpaRepository is not raw string construction in send."
+    },
+    {
+      "itemSHA256": "sha256:555a5fc833d48e5d876b8ff8deb755cebfc47a99e3219fe808165a05e92da12e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Controller @Valid, field @NotBlank and plain getMessage return are all shown."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "JPA and Bean Validation runtime premises explicitly retained; source does not show claimed raw query."
+}

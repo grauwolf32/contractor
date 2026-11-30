@@ -1,3 +1,6 @@
+import { isRecord } from "../../api/json-guards";
+import type { RetainedEvidence } from "./previews/retained-evidence-document";
+import type { CheckResultItem } from "../../modules/checks/results";
 import {
   HTTP_EXCHANGE_MEDIA_TYPE,
   SITEMAP_MEDIA_TYPE,
@@ -13,9 +16,13 @@ import {
 } from "../../api/http-exchange";
 
 export type ArtifactPreviewPlan =
-  | { kind: "source"; memorySnapshot?: true }
+  | { kind: "source" }
+  | { kind: "retained-evidence"; document: RetainedEvidence }
+  | { kind: "invalid-retained-evidence" }
   | { kind: "code-evidence"; document: CodeEvidenceDocument }
   | { kind: "invalid-code-evidence" }
+  | { kind: "check-result"; items: CheckResultItem[] }
+  | { kind: "invalid-check-result" }
   | { kind: "diff" }
   | { kind: "markdown" }
   | { kind: "likec4" }
@@ -48,18 +55,52 @@ export async function createArtifactPreviewPlan(
   mediaType: string,
   source: string,
 ): Promise<ArtifactPreviewPlan> {
-  // This labels a declared source format, without interpreting or validating
-  // its claims. The ordinary exact source reader retains all original bytes.
-  if (mediaType === "application/json") {
+  const declared =
+    mediaType === "application/vnd.contractor.finding-candidates+json"
+      ? "candidates"
+      : mediaType === "application/vnd.contractor.finding-evidence+json"
+        ? "scanner"
+        : undefined;
+  if (mediaType === "application/json" || declared) {
     try {
       const value: unknown = JSON.parse(source);
+      const schema =
+        isRecord(value) && typeof value.schema === "string" ? value.schema : "";
+      const memory =
+        isRecord(value) &&
+        typeof value.schemaVersion === "string" &&
+        value.schemaVersion.startsWith("contractor.memory-snapshot/");
+      const retained =
+        declared ??
+        (memory
+          ? "memory"
+          : schema.startsWith("contractor.finding.candidates.")
+            ? "candidates"
+            : schema.startsWith("contractor.finding.scanner-evidence.")
+              ? "scanner"
+              : undefined);
+      if (retained) {
+        const { readRetainedEvidence } =
+          await import("./previews/retained-evidence-document");
+        const document = readRetainedEvidence(retained, value, source);
+        return document
+          ? { kind: "retained-evidence", document }
+          : { kind: "invalid-retained-evidence" };
+      }
+      if (schema.startsWith("contractor.audit.result.")) {
+        if (schema !== "contractor.audit.result.v1")
+          return { kind: "invalid-check-result" };
+        const { readCheckResult } =
+          await import("../../modules/checks/results");
+        try {
+          return { kind: "check-result", items: readCheckResult(source) };
+        } catch {
+          return { kind: "invalid-check-result" };
+        }
+      }
       if (
-        value !== null &&
-        typeof value === "object" &&
-        "schema" in value &&
-        typeof value.schema === "string" &&
-        (value.schema.startsWith("contractor.trace-finding-evidence.") ||
-          value.schema.startsWith("contractor.code-evidence."))
+        schema.startsWith("contractor.trace-finding-evidence.") ||
+        schema.startsWith("contractor.code-evidence.")
       ) {
         const { parseCodeEvidence } =
           await import("./previews/code-evidence-document");
@@ -68,15 +109,9 @@ export async function createArtifactPreviewPlan(
           ? { kind: "invalid-code-evidence" }
           : { kind: "code-evidence", document };
       }
-      if (
-        value !== null &&
-        typeof value === "object" &&
-        "schemaVersion" in value &&
-        value.schemaVersion === "contractor.memory-snapshot/v1"
-      )
-        return { kind: "source", memorySnapshot: true };
     } catch {
-      // Malformed JSON stays available as ordinary source text.
+      if (declared) return { kind: "invalid-retained-evidence" };
+      // Undeclared malformed JSON stays available as ordinary source text.
     }
   }
   if (mediaType === ENGAGEMENT_MEDIA_TYPE) {

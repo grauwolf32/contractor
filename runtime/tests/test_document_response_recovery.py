@@ -1,4 +1,5 @@
 import asyncio
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -6,6 +7,122 @@ from fakes.model import scripted_model, text_result, thought_result
 from fakes.worker_state import WorkerState
 from google.genai import types
 from test_adk_runtime import create_runtime, stage_request
+
+
+@pytest.mark.parametrize("checkpoint", [False, True])
+@pytest.mark.parametrize(
+    "reasons", [("length", "length"), ("length", "empty"), ("empty", "length"), ("empty", "empty")]
+)
+def test_usable_main_reply_renews_document_recovery(tmp_path, checkpoint, reasons):
+    from test_worker_compaction import (
+        COMPACTOR_MODEL,
+        compact_context,
+        recording_step,
+        step,
+        summary,
+        usage,
+    )
+
+    from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
+
+    async def scenario():
+        def rejected(reason):
+            reply = usage(thought_result("private reasoning"), 100)
+            reply.finish_reason = (
+                types.FinishReason.MAX_TOKENS if reason == "length" else types.FinishReason.STOP
+            )
+            return reply
+
+        effects = []
+        state = WorkerState()
+        context = replace(
+            compact_context(tmp_path, state, {"step": recording_step(effects)}),
+            response_recovery="document@1",
+        )
+        model = scripted_model(
+            [
+                step("one", 100),
+                step("two", 100),
+                rejected(reasons[0]),
+                step("three", 500 if checkpoint else 100),
+                rejected(reasons[1]),
+                text_result("Complete document"),
+            ]
+        )
+        compactor = scripted_model([summary("Three steps recorded.")], model=COMPACTOR_MODEL)
+        runtime = await AdkWorkerRuntimeFactory(
+            lambda build: compactor if build.model_policy.model == COMPACTOR_MODEL else model
+        ).create(context)
+        try:
+            result = await runtime.invoke(stage_request())
+            assert effects == ["one", "two", "three"]
+            assert len(compactor.requests) == int(checkpoint)
+            assert len(model.requests) == 7  # six main replies and the finalizer
+            assert result.failure is None
+            for index, reason in zip((3, 5), reasons, strict=True):
+                expected = (
+                    "complete shorter answer or complete tool call"
+                    if reason == "length"
+                    else "Provide a usable answer or complete tool call"
+                )
+                assert model.requests[index]["contentText"].count(expected) == 1
+            metrics = (await state.snapshot())["lastCompletedInvocation"]["metrics"]
+            assert metrics["modelCalls"] == 7 + int(checkpoint)
+            assert metrics["totalTokens"] == 535 + 410 * int(checkpoint)
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
+def test_compactor_alone_does_not_renew_response_recovery(tmp_path):
+    from test_worker_compaction import (
+        COMPACTOR_MODEL,
+        compact_context,
+        recording_step,
+        step,
+        summary,
+        usage,
+    )
+
+    from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
+
+    async def scenario():
+        def limited(prompt):
+            reply = usage(thought_result("private reasoning"), prompt)
+            reply.finish_reason = types.FinishReason.MAX_TOKENS
+            return reply
+
+        effects = []
+        state = WorkerState()
+        context = replace(
+            compact_context(tmp_path, state, {"step": recording_step(effects)}),
+            response_recovery="document@1",
+        )
+        model = scripted_model([step("one", 100), step("two", 100), limited(500), limited(100)])
+        compactor = scripted_model([summary("Two steps recorded.")], model=COMPACTOR_MODEL)
+        runtime = await AdkWorkerRuntimeFactory(
+            lambda build: compactor if build.model_policy.model == COMPACTOR_MODEL else model
+        ).create(context)
+        try:
+            result = await runtime.invoke(stage_request())
+            assert effects == ["one", "two"]
+            assert len(compactor.requests) == 1
+            assert len(model.requests) == 4
+            assert (
+                model.requests[3]["contentText"].count(
+                    "complete shorter answer or complete tool call"
+                )
+                == 1
+            )
+            assert result.failure.code == "worker_output_limit_exceeded"
+            metrics = (await state.snapshot())["lastCompletedInvocation"]["metrics"]
+            assert metrics["modelCalls"] == 5
+            assert metrics["totalTokens"] == 822
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("kind", ["empty", "space", "thought"])

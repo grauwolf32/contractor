@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: V519-002
+title: Raise comparison role output budgets to at least24k and rerun with new pins
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: feature
+priority: P1
+status: completed
+depends_on: [V516-002, V516-003, V516-004, V517-006]
+languages: [python, go, json, yaml, markdown]
+goal: Give every role in the requested comparison at least24576 output tokens while preserving already higher limits and the original model, then measure both compositions on new immutable identities.
+demonstration: Existing demo resolves new Workflow policies to Planner24576 and summarizer24576 while Worker32768 and compactor56000 remain unchanged; fresh debug development proves dispatch/publication/accounting before the frozen40-member comparison.
+context:
+  authority: User2026-11-30 during V519-001 explicitly requests increasing output tokens for all to24k. Interpret increasing as a24576 floor, without reducing current higher limits; this interpretation was reported before implementation. Retain no origin push, existing demo/debug, configured models and concurrency12.
+  specification: docs/spec/configuration/catalog.md#CAT-R74
+  design: tests/eval/planner_worker_comparison/README.md
+  decision: Existing model-policy/config owners resolve exact immutable versions. New Workflows/Templates@5 use Planner policy@2 and task-owned summarizer/compactor policies@1, with unchanged Worker@2 and a task-owned compactor@1 preserving the actual demo56000 limit. No Runtime/API mechanism or default model selection changes.
+  old_campaign: V519-001 stopped admission at16of40 by explicit user steering; same manifest/receipts drain all admitted work and retain24unsubmitted. Do not mix new budgets into that freeze or replace its outcomes.
+  dispatch_prerequisite: The old experiment must finish/current, all16admitted executions released and stand idle before publishing/reloading and issuing new model work. Preparation can proceed independently while the old owner drains.
+scope:
+  in:
+    - Append immutable ModelPolicy/Workflow/Template identities for a24576 output-token floor; retain existing higher budgets and all other model/sampling/context/tool/cumulative limits.
+    - Archive executed v6 protocol/lock and pin new v7 identity, same fixed cases/order/scoring rules, with current exact source and policy closure.
+    - Validate real catalog resolution, offline package and lint; stage on the existing demo after drain and verify model/config/debug/routes.
+    - At most2fresh disjoint development Runs, then40new frozen native members at concurrency12; retain all content failures, full usage/cost, debug, release, observations and HTML.
+  out:
+    - Changes to live v6 outcomes or immutable identities, default model/sampling/reasoning, old policies, domain quality repair, new backend/stand, origin push.
+requirements:
+  - id: R1
+    text: Every current role has maxOutputTokens at least24576; increase only Planner16384 and summarizer8192, preserve Worker32768 and compactor56000. Finalizer inherits the Worker policy.
+  - id: R2
+    text: The actual Workflow execution configuration and frozen external resources must reference the same exact new policies; any digest/model/route mismatch blocks dispatch.
+  - id: R3
+    text: Development requires ordinary completion, required publication, debug/cost/release coverage and separate content scoring; unfavorable model quality remains an outcome, never replaced by a favorable rerun.
+failure_outcomes:
+  - operation: Catalog publication and native Eval execution
+    permanent: Immutable identity collision or pin mismatch stops publication/dispatch; preserve the existing identity and diagnostic.
+    retryable: Existing API retry bounds and same retained keys own retryable operational responses; no new retry owner.
+    ambiguous: Reconcile existing native receipt and saved intents without creating another Run or sample.
+    cancelled: Stop admission, retain every expected member and join already admitted work through existing owners.
+    timeout: Stage3600s/member4500000ms/wall86400000ms remain unchanged; existing joined cancellation/cleanup60s applies.
+cardinality:
+  - collection: Comparison members
+    expected: '40formal plus2development'
+    maximum: '40formal plus2development,12activeformal'
+    bound: Existing16allocation slots; paged native reads and existing2MiBinput/128KiBoutput/128MiBtrace bounds.
+lifecycle:
+  - entity: Task-owned immutable configs, Project and Eval
+    delete: Ordinary owners; no deletion or historical rewrite in this task.
+    cascade: Existing Project/Eval lifecycle unchanged.
+    retention: Retain old and new frozen records, failures, cost, selection receipts, exact outputs and debug evidence.
+acceptance_criteria:
+  - id: A1
+    given: Existing four role output limits and old published identities
+    when: New catalog resolves the two compositions
+    then: All resolved roles meet24576floor, higher budgets/models/sampling/other limits unchanged, historical digests unchanged.
+  - id: A2
+    given: Old16admitted Runs and24unsubmitted outcomes
+    when: Their ordinary owner finishes and new configs are deployed
+    then: Old experiment is finished/current/released; same demo is healthy with new config pins and verified actual development debug/accounting/release.
+  - id: A3
+    given: New immutable40-member freeze committed before dispatch
+    when: The existing consumer executes with concurrency12
+    then: Full denominator, exact quality/activation, costs/completeness, debug/operational limitations and release are recorded; repo/HTML/CONTINUE and final local merge/no-push status agree.
+tests:
+  - command: go test -count=1 ./tests/eval/planner_worker_comparison
+    covers: [A1]
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A3]
+  - command: Existing demo drain, config publication,2development and40native frozen members with debug
+    covers: [A2, A3]
+
+implementation_commit: c617047d2d3bf08fc138d74f9b62e318c9e1aa0e
+resolution:
+  evidence: tasks/evidence/v519-002-final-results-20261130.json
+  report: docs/research/planner-worker-output24k-20261130/README.md
+  delivery: tasks/evidence/v519-002-report-delivery-20261130.json
+  outcome: All 40 frozen members executed, scored, explicitly selected and released; native finished/current and inconclusive. Streamline12/20 versus Passthrough11/20 end-to-end pass. Debug40/40, all66578051tokens and923priced calls complete; formal USD5.2834385749, development USD0.6195064779 separately.
+  acceptance: A1 exact immutable output floor verified; A2 old cohort retained and fresh development completion/debug/accounting/release proved; A3 full denominator and all failures/costs/limitations recorded in repository and HTML, final results merged locally.
+  validation: Full Go comparison package and37offline Python regressions passed; make lint passed. HTML QA1440/760/390 and exact hashes for37published outputs passed. No unrelated full-release or heavy-I/O coverage claimed.
+  release: Same existing demo, unchanged models/source,4idle Runtime owners,16available slots,no allocations or pending release. No migrations or new stand.
+  followups: Minimal finish-argument feedback, cursor/coverage guidance and model-authored JSON validation are labelled proposals in the report; no post-freeze implementation or quality rescoring.
+  origin_push: false

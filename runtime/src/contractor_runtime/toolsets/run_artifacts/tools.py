@@ -16,6 +16,7 @@ from contractor_runtime import threads
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import (
+    ArtifactAPIError,
     ArtifactClient,
     ArtifactTransportError,
     ArtifactValue,
@@ -121,6 +122,7 @@ class RunArtifactsToolsetFactory:
             "list_artifacts": ListArtifactsTool,
             "read_artifact": partial(
                 ReadArtifactTool,
+                output_namespace=namespace,
                 cache=cache,
                 images=resources.image_input,
                 cursors=resources.artifact_cursors,
@@ -188,12 +190,23 @@ class ReadArtifactTool(ArtifactTool):
     name = "read_artifact"
     description = f"""Read text or a supported image from an artifact in this Workflow Run.
 
-    Start: read_artifact(namespace="inputs", name="report", max_lines=1).
-    Continue: read_artifact(cursor=nextCursor), copying the returned token.
-    You may repeat matching namespace/name alongside cursor. Each supplied field
-    must equal the value fixed by cursor; omitted/null values inherit it. Cursor
-    selects the exact revision and window even if the current binding changes.
-    A fresh namespace/name call without cursor selects current.
+    Fresh read: read_artifact(namespace="inputs", name="report", max_lines=1).
+    Next page in this invocation: read_artifact(cursor=nextCursor).
+    Copy namespace/name from task inputs or a successful write/list result;
+    do not infer namespace from a filename, toolset name or agent role.
+    A cursor already fixes revision AND window. Omit start_line/max_lines/line_offset
+    when continuing; do not increment or resize them. Matching namespace/name or
+    window assertions are allowed, but every supplied non-null value must match.
+    A fresh namespace/name call without cursor selects the current version.
+
+    Cursors expire when this Worker invocation ends. Do not save them in a
+    progress ledger for another Worker. Save the exact input revision and last
+    fully read line instead. A new Worker uses its own task input readCursor, or
+    namespace/name plus the saved next start_line, checking the returned revision
+    before combining evidence. For a mutable input use its fresh task cursor to
+    recover the pinned revision; a fresh named read alone cannot pin it.
+    A missing artifact is not empty: check the supplied ref or create your own
+    required output before reading it.
 
     PNG/JPEG images are delivered natively when the configured model route confirms
     image support. Images are read whole; leave the line arguments at their defaults.
@@ -210,15 +223,11 @@ class ReadArtifactTool(ArtifactTool):
     or a committed context checkpoint starts a new series. Fresh current reads
     are unguarded. Failed reads may be retried.
 
-    Text output is limited to 128 KiB; inspect truncated and partialLine before treating
-    the window as complete. Continue with nextCursor; it fixes version and
-    position even if the binding changes. A fresh namespace/name call reads current.
-    Use the task input readCursor for its pinned version. Old/foreign cursors fail
-    rather than selecting current. Long lines continue through the same cursor flow.
-
-    Use the task input readCursor for its admitted version, or a returned
-    readCursor to reread that exact window. Unknown/expired cursors fail; they
-    never select current as a fallback.
+    Text output is limited to 128 KiB. Inspect truncated and partialLine; finish
+    a split line using nextCursor before saving it as completed. Use task input
+    readCursor for its pinned version, returned readCursor to reread its window,
+    and nextCursor to continue it. Unknown/expired cursors fail without falling
+    back to current.
 
     Args:
         namespace: Required with name for a fresh read; optional matching assertion with cursor.
@@ -242,11 +251,19 @@ class ReadArtifactTool(ArtifactTool):
         metrics: ToolMetrics,
         secrets: tuple[str, ...],
         *,
+        output_namespace: str | None = None,
         cache: ExactArtifactReadCache | None = None,
         images: ImageInputBudget | None = None,
         cursors: ArtifactReadCursors | None = None,
     ) -> None:
         super().__init__(client, metrics, secrets)
+        if output_namespace is not None:
+            self.__doc__ = (
+                f"Your output namespace is {output_namespace!r}. "
+                "This reader also reads other visible namespaces in the current Run. "
+                "Fresh reads require BOTH namespace and name, including your own outputs.\n\n"
+                + self.description
+            )
         self._cache = cache or ExactArtifactReadCache()
         self._images = images or ImageInputBudget()
         self._cursors = cursors or ArtifactReadCursors()
@@ -347,7 +364,8 @@ class ReadArtifactTool(ArtifactTool):
                 ARTIFACT_NAME_PATTERN, name
             ):
                 raise ToolInputError(
-                    "Supply namespace and name for a fresh read, or a returned cursor"
+                    "Supply BOTH namespace and name from the artifact ref for a fresh read, "
+                    "including your own output. To continue a page, pass only cursor=nextCursor."
                 )
             require_model_visible_binding(namespace, name)
             _validate_line_window(start_line, max_lines)
@@ -424,6 +442,16 @@ class ReadArtifactTool(ArtifactTool):
                     )
                     reservation.commit()
                     return result
+            except ArtifactAPIError as error:
+                if error.code != "artifact_not_found":
+                    raise
+                raise ToolInputError(
+                    "Artifact not found at the supplied ref. Copy namespace/name from task inputs "
+                    "or a successful write/list result; do not guess another namespace. "
+                    "Your own progress/result exists only after a successful write. "
+                    "An unavailable exact version cannot be replaced by a current read.",
+                    code=error.code,
+                ) from error
             except _ImageUnavailable as error:
                 result = {
                     "artifact": error.metadata.artifact.model_dump(by_alias=True),

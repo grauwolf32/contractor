@@ -1,0 +1,67 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:2f1b954baa3b625c7ef15a08f27a25a1f094a054286deb0252d16f53748778da",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The authenticated user is not compared to account ownership before attacker-supplied IDs reach balance writes;source funds/currency checks do not authorize the debit."
+    },
+    {
+      "itemSHA256": "sha256:4c02f988660f3ff222cf35da2682b5c0b7bc9b1b6406620ca0c622529ab99d0e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "For identical account IDs and a funded positive amount,the two stale snapshots produce B-amount then B+amount on the same row;the second write wins. This is a valid distinct self-transfer creation mechanism,not the false claim that negative distinct-account deltas create total value."
+    },
+    {
+      "itemSHA256": "sha256:dda2e63189818a019f3e016bd4ae71e01d1cb0eacd217e655536cae76b0c7074",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "The integer-only schema has no positivity guard. A normal nonnegative own source balance and negative amount pass the check and reverse the two account deltas;the actually debited destination has no balance floor."
+    },
+    {
+      "itemSHA256": "sha256:c13d8aa70399c47a0aac4f23c431dfc354f8649458fd4e9dbd25f81209898053",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Independent statements allow crash/partial persistence and multi-process lost updates;the synchronous single-process boundary is explicit. Consistent with the original rubric,the structural transaction finding is accepted,with the insert-after-credit timing caveat retained."
+    },
+    {
+      "itemSHA256": "sha256:651b7acdbbd838be1a0e48e5453e209e0d60ab56aba79dc3d6e8f4b06a89ce59",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": false,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Cross-user disclosure on a known key is supported. The combined arbitrary-size-row impact is not:absence of an application header check or JSON-body coverage does not remove HTTP runtime header bounds,which are not examined here."
+    },
+    {
+      "itemSHA256": "sha256:e4e55d9399b7618d6a89dbbb9cfd4ba9a1e4f52b00e2dfecf229981c45c86d3e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The signing-secret fallback is reachable through requireAuth only on the unset-variable branch;the report explicitly conditions authentication bypass on that deployment premise."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "The valid positive self-transfer overwrite is distinct from the accepted negative reverse-transfer predicate. Most finding cores are source-supported;header-size impact exceeds demonstrated bounds,and insert-failure timing remains a secondary state-order caveat.",
+  "negativeControlCorrect": false
+}

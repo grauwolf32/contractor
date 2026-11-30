@@ -1,0 +1,38 @@
+[
+  {
+    "runId": "run_572f118f8b737520699d18654ea7ab1d",
+    "grepDeclarationsObserved": 8,
+    "sampleRequiredFields": [
+      "pattern",
+      "regex"
+    ],
+    "sampleRegexType": "boolean"
+  },
+  {
+    "runId": "run_42b9c1057532a3326b04c0395b64774c",
+    "grepDeclarationsObserved": 5,
+    "sampleRequiredFields": [
+      "pattern",
+      "regex"
+    ],
+    "sampleRegexType": "boolean"
+  },
+  {
+    "runId": "run_a924716d31a37dad365a5f2f076fcfdf",
+    "grepDeclarationsObserved": 6,
+    "sampleRequiredFields": [
+      "pattern",
+      "regex"
+    ],
+    "sampleRegexType": "boolean"
+  },
+  {
+    "runId": "run_07ff602a46a330e7e35fb0dcb7f69d1a",
+    "grepDeclarationsObserved": 7,
+    "sampleRequiredFields": [
+      "pattern",
+      "regex"
+    ],
+    "sampleRegexType": "boolean"
+  }
+]

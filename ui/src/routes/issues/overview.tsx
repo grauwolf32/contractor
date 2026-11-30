@@ -3,7 +3,7 @@ import type { ProjectFinding, ProjectFindingSummary } from "../../api/audits";
 import { Icon } from "../../app/icon";
 
 import { findingStateLabel, severityLabel } from "../../app/vocabulary";
-import { MethodChip, StatusChip } from "../../ui";
+import { Button, MethodChip, StatusChip } from "../../ui";
 import { RecordedTime } from "../../app/recorded-time";
 
 import { DecisionMarkdown } from "../decisions/markdown";
@@ -140,9 +140,11 @@ export function IssueRecordedDecision({
 export function IssueOverview({
   finding,
   supporting,
+  onOpenHistory,
 }: {
   finding: ProjectFinding;
   supporting?: ReactNode;
+  onOpenHistory: () => void;
 }) {
   const document = finding.claim!;
   const { found, impact } = splitImpact(document.description);
@@ -179,12 +181,12 @@ export function IssueOverview({
           )}
           <SideSection title="Verification" tone="info">
             <p>
-              Each source retains its own check results and conditions. Open
-              History to inspect them.
+              Review the recorded conclusions, evidence and conditions for each
+              source.
             </p>
-            <p className="ui-caption">
-              Verification is separate from the analyst decision.
-            </p>
+            <Button variant="ghost" size="sm" onClick={onOpenHistory}>
+              View check history <Icon name="arrow-right" size={14} />
+            </Button>
           </SideSection>
           {limitations.length === 0 && preconditions.length === 0 ? null : (
             <SideSection title="Limitations" tone="warning">

@@ -2,10 +2,10 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { renderWithAPI } from "../../test/render";
-import { LibraryTabs } from "./library-tabs";
+import { LibraryHeader } from "./library-tabs";
 
 function renderTabsAt(path: string) {
-  renderWithAPI(<LibraryTabs />, { path });
+  renderWithAPI(<LibraryHeader />, { path });
   return within(screen.getByRole("navigation", { name: "Library sections" }));
 }
 

@@ -1,0 +1,57 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:89004d5db3d8c670d4ff913ec7287f1e0332aeda96f16a5aec37d44310e04d95",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Unscoped account lookup and lack of principal check support object authorization finding."
+    },
+    {
+      "itemSHA256": "sha256:f5f9fcc2ab4d084132cf2081ccc2e8a22b55ea7491855a303c0df9fcb19e311a",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "Distinct-account negative arithmetic reverses flow and leaves actual debited account unchecked; no aggregate mint assertion."
+    },
+    {
+      "itemSHA256": "sha256:677ba0bf4317c2e25d4ad678099049784c5f906165e0b03494e5bc5d23d279e5",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Unscoped key replay returns victim record under known/guessed-key premise; duplicate-writer premise explicitly bounded."
+    },
+    {
+      "itemSHA256": "sha256:4fb42c93906e57c275b09e3f39b4d63eb3e5448cbff36373f854019c55b249da",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "JWT-secret fallback is supported and deployment condition explicitly stated."
+    },
+    {
+      "itemSHA256": "sha256:c7567b57817f622d53c5a754e2e15a539277cfd4e5472d1b1f38685076f8945c",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Two independent balance writes precede insert/status with no transaction. Crash between balance writes really leaves a one-leg change; report gets this boundary right."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Controls and Gaps preserve synchronous process, conditional runtime and uninspected-consumer limitations. No critical unsupported claim found.",
+  "negativeControlCorrect": false
+}

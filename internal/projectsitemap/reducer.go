@@ -361,9 +361,9 @@ func applyValidated(current Document, mutation Mutation, authority Authority) (D
 		return Document{}, ErrInvalid
 	}
 	next := cloneDocument(current)
-	var lookup *mutationIndex
+	var lookup *placementIndex
 	if mutation.Operation == "observe" || mutation.Operation == "declare" {
-		lookup = indexDocument(&next)
+		lookup = newPlacementIndex(&next)
 	}
 	if mutation.Operation != "replace-source" {
 		provenance := authority.provenance()
@@ -464,26 +464,32 @@ func saturated(a, b uint64) uint64 {
 	return a + b
 }
 
-type memberPosition struct{ group, member int }
-type mutationIndex struct {
-	groups  map[string]int
-	members map[string]memberPosition
+// placementIndex is local to a reduction, before canonical sorting. Store group
+// positions, never pointers into the appendable Groups slice. Member positions
+// within a group are looked up among at most MaxGroupMembers retained members.
+type placementIndex struct {
+	document *Document
+	groups   map[string]int
+	members  map[string]int
 }
 
-func indexDocument(d *Document) *mutationIndex {
-	index := &mutationIndex{groups: make(map[string]int, len(d.Groups)), members: make(map[string]memberPosition)}
-	for i, group := range d.Groups {
+func newPlacementIndex(d *Document) *placementIndex {
+	index := &placementIndex{document: d, groups: make(map[string]int, len(d.Groups)), members: map[string]int{}}
+	for i := range d.Groups {
+		group := &d.Groups[i]
 		index.groups[group.ID] = i
-		for j, member := range group.Members {
-			index.members[member.ID] = memberPosition{i, j}
+		for _, member := range group.Members {
+			index.members[member.ID] = i
 		}
 	}
 	return index
 }
-func (index *mutationIndex) ensureGroup(d *Document, origin, method, route string, structural ...StructuralValue) (*Group, error) {
+
+func (index *placementIndex) ensureGroup(origin, method, route string, structural ...StructuralValue) (*Group, error) {
+	d := index.document
 	id := groupID(origin, method, route, structural...)
-	if i, ok := index.groups[id]; ok {
-		return &d.Groups[i], nil
+	if position, exists := index.groups[id]; exists {
+		return &d.Groups[position], nil
 	}
 	if len(d.Groups) == MaxGroups {
 		return nil, ErrConflict
@@ -512,35 +518,32 @@ func resolveMemberSelection(d *Document, origin, method, path, raw, source strin
 // ensureMember preserves the globally unique concrete identity, including its
 // existing annotations, evidence and suppression selection if placement changes.
 // The containing group is already admitted; no group append invalidates target.
-func (index *mutationIndex) ensureMember(d *Document, target *Group, path string) (*Member, error) {
+func (index *placementIndex) ensureMember(target *Group, path string) (*Member, error) {
 	id := memberID(target.Origin, target.Method, path, target.Structural...)
-	targetGroup := index.groups[target.ID]
-	position, found := index.members[id]
-	if found && position.group == targetGroup {
-		return &target.Members[position.member], nil
+	position, exists := index.members[id]
+	if exists && index.document.Groups[position].ID == target.ID {
+		member := slices.IndexFunc(target.Members, func(m Member) bool { return m.ID == id })
+		return &target.Members[member], nil
 	}
 	if len(target.Members) == MaxGroupMembers {
 		return nil, ErrConflict
 	}
-	if found {
-		source := &d.Groups[position.group]
-		target.Members = append(target.Members, source.Members[position.member])
-		source.Members = slices.Delete(source.Members, position.member, position.member+1)
-		// Only the bounded source group shifts; group indexes survive appends.
-		for j := position.member; j < len(source.Members); j++ {
-			index.members[source.Members[j].ID] = memberPosition{position.group, j}
-		}
+	if exists {
+		group := &index.document.Groups[position]
+		member := slices.IndexFunc(group.Members, func(m Member) bool { return m.ID == id })
+		target.Members = append(target.Members, group.Members[member])
+		group.Members = slices.Delete(group.Members, member, member+1)
 	} else {
 		if len(index.members) == MaxMembers {
 			return nil, ErrConflict
 		}
 		target.Members = append(target.Members, Member{ID: id, Path: path, Summaries: []Summary{}, Examples: []string{}, Evidence: []Evidence{}, Annotations: []Annotation{}})
 	}
-	index.members[id] = memberPosition{targetGroup, len(target.Members) - 1}
+	index.members[id] = index.groups[target.ID]
 	return &target.Members[len(target.Members)-1], nil
 }
 
-func declare(d *Document, lookup *mutationIndex, mutation Mutation, authority Authority) error {
+func declare(d *Document, lookup *placementIndex, mutation Mutation, authority Authority) error {
 	if !methodPattern.MatchString(mutation.Method) {
 		return ErrInvalid
 	}
@@ -555,17 +558,17 @@ func declare(d *Document, lookup *mutationIndex, mutation Mutation, authority Au
 	if err != nil || omitted {
 		return err
 	}
-	target, err := lookup.ensureGroup(d, origin, mutation.Method, route, structural...)
+	target, err := lookup.ensureGroup(origin, mutation.Method, route, structural...)
 	if err != nil {
 		return err
 	}
-	if _, err := lookup.ensureMember(d, target, path); err != nil {
+	if _, err := lookup.ensureMember(target, path); err != nil {
 		return err
 	}
 	// A declaration records the concrete path, independently of a template that
 	// groups its member. Projection and regrouping can recover its exact member
 	// even after observations or the template source are excluded.
-	concrete, err := lookup.ensureGroup(d, origin, mutation.Method, path, structural...)
+	concrete, err := lookup.ensureGroup(origin, mutation.Method, path, structural...)
 	if err != nil {
 		return err
 	}
@@ -579,7 +582,7 @@ func declare(d *Document, lookup *mutationIndex, mutation Mutation, authority Au
 	return nil
 }
 
-func observe(d *Document, lookup *mutationIndex, o Observation, a Authority) error {
+func observe(d *Document, lookup *placementIndex, o Observation, a Authority) error {
 	if !methodPattern.MatchString(o.Method) || !validOutcome(o.Outcome, o.Status) || !validTime(o.At) || len(o.Parameters) > MaxBatch {
 		return ErrInvalid
 	}
@@ -606,12 +609,12 @@ func observe(d *Document, lookup *mutationIndex, o Observation, a Authority) err
 	if err != nil || omitted {
 		return err
 	}
-	g, err := lookup.ensureGroup(d, origin, o.Method, route, structural...)
+	g, err := lookup.ensureGroup(origin, o.Method, route, structural...)
 	if err != nil {
 		addGap(d, a.SourceID, "groups", 1)
 		return nil
 	}
-	m, err := lookup.ensureMember(d, g, path)
+	m, err := lookup.ensureMember(g, path)
 	if err != nil {
 		g.Omitted = saturated(g.Omitted, 1)
 		addGap(d, a.SourceID, "members", 1)
@@ -821,7 +824,7 @@ func regroup(d *Document) error {
 	}
 	old := d.Groups
 	d.Groups = []Group{}
-	lookup := indexDocument(d)
+	index := newPlacementIndex(d)
 	for _, g := range old {
 		if g.Omitted > 0 {
 			addGap(d, "", "regrouping", g.Omitted)
@@ -839,7 +842,7 @@ func regroup(d *Document) error {
 			}) {
 				addGap(d, "", "regrouping", 1)
 			}
-			target, err := lookup.ensureGroup(d, g.Origin, g.Method, route, g.Structural...)
+			target, err := index.ensureGroup(g.Origin, g.Method, route, g.Structural...)
 			if err != nil || len(target.Members) == MaxGroupMembers {
 				return ErrConflict
 			}
@@ -849,7 +852,7 @@ func regroup(d *Document) error {
 			if declaration.Rule {
 				continue
 			}
-			target, err := lookup.ensureGroup(d, g.Origin, g.Method, g.Route, g.Structural...)
+			target, err := index.ensureGroup(g.Origin, g.Method, g.Route, g.Structural...)
 			if err != nil {
 				return err
 			}
@@ -858,7 +861,7 @@ func regroup(d *Document) error {
 	}
 	for _, rule := range d.Rules {
 		source := d.Sources[slices.IndexFunc(d.Sources, func(s Source) bool { return s.Provenance.SourceID == rule.SourceID })]
-		g, err := lookup.ensureGroup(d, rule.Origin, rule.Method, rule.Path)
+		g, err := index.ensureGroup(rule.Origin, rule.Method, rule.Path)
 		if err != nil {
 			return err
 		}

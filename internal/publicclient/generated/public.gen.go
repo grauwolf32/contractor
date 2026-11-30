@@ -10900,6 +10900,11 @@ type PublishFindingExportRequestFormat string
 // PublishFindingExportRequestProfile defines model for PublishFindingExportRequest.Profile.
 type PublishFindingExportRequestProfile string
 
+// PublishWorkflowRequest defines model for PublishWorkflowRequest.
+type PublishWorkflowRequest struct {
+	ManifestYaml string `json:"manifestYaml"`
+}
+
 // PublishedFindingCollection defines model for PublishedFindingCollection.
 type PublishedFindingCollection struct {
 	Artifact   FindingExactArtifact `json:"artifact"`
@@ -13803,11 +13808,6 @@ type ListWorkflowsParams struct {
 	Name *CatalogExactName `form:"name,omitempty" json:"name,omitempty"`
 }
 
-// PublishWorkflowJSONBody defines parameters for PublishWorkflow.
-type PublishWorkflowJSONBody struct {
-	ManifestYaml string `json:"manifestYaml"`
-}
-
 // PublishWorkflowParams defines parameters for PublishWorkflow.
 type PublishWorkflowParams struct {
 	// IdempotencyKey Binds this exact request. Repeating it with the same key replays the original result; sending a different request with the key is the permanent 409 `idempotency_conflict` (retryable false), and only a new key can carry the changed request.
@@ -13944,7 +13944,7 @@ type RetryRunGatewayJSONRequestBody = RetryRunGatewayJSONBody
 type ReplaceGitKeyJSONRequestBody ReplaceGitKeyJSONBody
 
 // PublishWorkflowJSONRequestBody defines body for PublishWorkflow for application/json ContentType.
-type PublishWorkflowJSONRequestBody PublishWorkflowJSONBody
+type PublishWorkflowJSONRequestBody = PublishWorkflowRequest
 
 // AsArgumentBinding0 returns the union data inside the ArgumentBinding as a ArgumentBinding0
 func (t ArgumentBinding) AsArgumentBinding0() (ArgumentBinding0, error) {

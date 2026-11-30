@@ -1,0 +1,45 @@
+schema_version: '1.0'
+id: V521-002
+title: Run a new fixed-denominator comparison after finish cursor and JSON feedback fixes
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+introduced_by: V519-002
+priority: P1
+status: completed
+implementation_commit: b4eeb14ae3e2b9bb7df0b28e0b17cf7274abf8c0
+depends_on: [V521-001, V520-001, V520-002, V520-003]
+languages: [python, json, markdown]
+goal: Measure the two ordinary execution schemes on the updated existing demo with fresh identities, preserving failures, complete costs and debug evidence.
+context:
+  authority: User2026-11-30 asks to resolve demo route health and start a new eval. Preserve previously selected concurrency12, minimum24576output tokens, configured models, debug, same demo, no origin push.
+  design: tests/eval/planner_worker_comparison/README.md
+  finding: freeze_native.py:145,191,197,290 still hardcodes the executed v7 Project/dataset/registration identities; using that code with v8 would replay R20 mutations. Derive these identities from the existing unique protocol.id before metadata writes.
+  boundary: Existing Playground authoring, native registration/receipt/selection, release manifest, route owner and deterministic scorer own their current responsibilities. No new backend or inference retry.
+  decision: Two disjoint development Runs first; require ordinary succeeded execution, required output, exact code/config/model pins, delivered Planner/Worker traces, cost settlement and release. Content failure is retained separately and does not cause favorable reruns. Then exactly40formal members,12active maximum. Use the deployed ab9adb3459e8 source plus separately pinned operator-only route fix; do not redeploy unchanged Server/Runtime solely for operator scripts.
+  comparison: Keep R20 fixed cases/order, role models/budgets and175kthresholds; both new arms use the new feedback/instructions. Differences from historical R20 are descriptive, not an isolated randomized treatment effect.
+  progress: Finalized finished/current with all 40 expected outcomes retained, 37 selected and released plus three unsubmitted. End-to-end passes9/20Streamline and10/20Passthrough; native inconclusive. Last Streamline Run cancelled through the ordinary API for the user-requested fixed-demo restart. Known formalUSD4.1289124092 and51,850,130tokens are partial. See final evidence and report; original selections unchanged, no origin push.
+
+scope:
+  in:
+  - Replace stale native metadata identity literals with protocol-derived stable identities; exercise exact registration boundary and refresh unpublished v8 closure.
+  - Two new disjoint development Runs and one immutable40member native comparison, with explicit selections and complete denominator.
+  - Record end-to-end quality, activation, finish/cursor/JSON errors, missing or extra coverage, cost/completeness and release in repository evidence, private CONTINUE and existing HTML report.
+  out:
+  - New model/defaults, fixture/rubric changes, extra repairs or replacement samples, new stand, historical rewrites, origin push.
+acceptance_criteria:
+- id: A1
+  text: Protocolv8 metadata uses new deterministic Project/dataset/registration identities, retries keep the same keys, and old R20 stays finished/current with its original selections.
+- id: A2
+  text: Development proves execution/publication, both-role debug delivery, exact output floor/model pins, native cost accounting and joined release; all unfavorable quality and overhead are retained separately.
+- id: A3
+  text: All40expected outcomes are accounted for without replacement, selected/finalized/current where executed, with quality/activation/coverage/cost separated and known partial usage never called complete.
+- id: A4
+  text: Full offline comparison package and lint pass; safe freeze is committed before formal admission; report, HTML and CONTINUE record actual state, limits and local merge/no-push status.
+tests:
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  covers: [A1, A4]
+- command: make lint
+  covers: [A1, A4]
+- command: Existing demo two development Runs followed by40frozen native members with debug and concurrency12
+  covers: [A1, A2, A3, A4]

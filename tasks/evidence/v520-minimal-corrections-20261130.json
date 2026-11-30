@@ -1,0 +1,132 @@
+{
+  "at": "2026-11-30T13:19:09.289950+00:00",
+  "tasks": [
+    "V520-001",
+    "V520-002",
+    "V520-003"
+  ],
+  "baseMain": "5cdcec53901115fac254d538ef8c8b47b3963910",
+  "implementationCommits": {
+    "V520-001": "750411f865abc61e35430a158a92ce223feb7e70",
+    "V520-002": "d872d790f2e5781e54a80c10b8246a143de1ff88",
+    "V520-003": "4dd5d76d81c0dcb7ea263d1abb6f1e60b144c742"
+  },
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-parallel=2",
+        "./internal/planner/streamline"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:7389faa54a84bfc1a48c511e880aaab157e6254ad10b3b09020913337350baab"
+    },
+    {
+      "command": [
+        "make",
+        "test-runtime"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:edab43ce4cb0dba710bba5f0cb94fd25a9abe8448f0d91757167235dda206ee7"
+    },
+    {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:aa72f656b22b3463a384eaa4ad407f676561bc5d232fb55f7a5048b076d99a52"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:754f814385eec972d99926472efa37f0f87dbf4ca32257e0fa84b0997053fb52"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:ec962290a8a868ede1228db7f4484e890204367dbe7ee9bbdf49e72a3afa8fe8"
+    },
+    {
+      "command": [
+        "uv",
+        "run",
+        "--project",
+        "runtime",
+        "python",
+        "scripts/check_tasks.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:8c0df400c404e71d6e80835ec50d70d65059562f9b6d08be932db8390b0c660a"
+    }
+  ],
+  "coverage": {
+    "streamlineGoPassedIncludingSubtests": 149,
+    "streamlineGoSkipped": 0,
+    "evalGoPassedIncludingSubtests": 5,
+    "evalGoSkipped": 0,
+    "offlinePythonTests": 37,
+    "runtimePassed": 7122,
+    "runtimeSkipped": 136,
+    "runtimeSkipReasons": {
+      "OPS-R1: Linux byte-exact filename/long-path fixture; excluded from macOS acceptance": 2,
+      "run make test-interactsh-protocol for the pinned upstream server": 1,
+      "live LLM Gateway environment is not configured": 4,
+      "OPS-R1: the allocation-scoped Podman backend needs Linux host capabilities (AF_UNIX SOCK_SEQPACKET socket pairs, pidfd_open)": 94,
+      "explicit real-rootless startup capability gate": 2,
+      "explicit real-rootless deployment/workflow gate": 1,
+      "explicit real-rootless command execution gate": 13,
+      "explicit real-rootless owner-process gate": 3,
+      "explicit real Podman release gate": 5,
+      "explicit real gate: make test-podman-supervisor": 11
+    },
+    "compactionSelectedCasesPassed": 627,
+    "postgres": "owned disposable database used for both Go packages"
+  },
+  "databaseCleanup": {
+    "name": "contractor_v520_20261130",
+    "connections": 0,
+    "dropped": true
+  },
+  "scope": {
+    "newBackendOwners": 0,
+    "newPublicOrWireFields": 0,
+    "newLiveModelCalls": 0,
+    "newStandCopies": 0,
+    "demoUpdated": false,
+    "configsPublished": false,
+    "originPush": false,
+    "semanticCompleteness": "public inventory/schema guidance; not a deterministic semantic guarantee"
+  },
+  "candidate": {
+    "protocol": "planner-worker-comparison-20261130-v8",
+    "workflowTemplateVersion": "6",
+    "priorProtocolArchived": "history/protocol-v7.json",
+    "priorLockArchived": "history/preparation.lock-v7.json",
+    "configuredModelsAndBudgetsPreserved": true,
+    "liveQualityGain": "unproven; development/debug proof before a later formal series"
+  },
+  "localMainIntegration": {
+    "status": "merged locally",
+    "commit": "7b7d426d730d6b37d10237cfa6fd356afd2bdf10",
+    "originPush": false
+  }
+}

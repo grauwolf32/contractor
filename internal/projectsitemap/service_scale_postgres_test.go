@@ -42,9 +42,10 @@ func TestPostgresSitemapSingleRunExceedsRemovedPublicationCaps(t *testing.T) {
 	owner := Authority{SourceID: "owner", Kind: "manual"}
 	d.Sources = append(d.Sources, Source{Provenance: owner.provenance(), Generation: 1, PolicyDigest: key(Projection)})
 	note := strings.Repeat("A public route description. ", 140)
+	index := newPlacementIndex(&d)
 	for i := range 300 {
 		path := fmt.Sprintf("/seed/%d", i)
-		group, err := indexDocument(&d).ensureGroup(&d, "https://example.test", "GET", path)
+		group, err := index.ensureGroup("https://example.test", "GET", path)
 		if err != nil {
 			t.Fatal(err)
 		}

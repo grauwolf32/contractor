@@ -110,6 +110,50 @@ def test_read_artifact_pages_large_payloads() -> None:
     asyncio.run(scenario())
 
 
+def test_multi_namespace_read_declaration_and_actionable_errors() -> None:
+    from types import SimpleNamespace
+
+    from contractor_runtime.worker.function_tools import ContractorFunctionTool
+    from contractor_runtime.worker.instrumentation import _safe_tool_response
+
+    class MissingClient(FakeArtifactClient):
+        async def read_artifact_metadata(self, ref):
+            self.metadata_calls += 1
+            raise ArtifactAPIError(grpc.StatusCode.NOT_FOUND, "artifact_not_found", False, SECRET)
+
+    async def scenario():
+        client = MissingClient()
+        state = WorkerState()
+        read = (
+            await create_tools(
+                RunArtifactsToolsetFactory(lambda *_: client), state, ["read_artifact"]
+            )
+        )["read_artifact"]
+        tool = ContractorFunctionTool(read, logical_invocation_id=lambda _: "logical")
+        declaration = tool._get_declaration()
+        assert "namespace" in declaration.parameters_json_schema["properties"]
+        assert "output namespace is 'builder'" in declaration.description
+        assert "other visible namespaces" in declaration.description
+        context = SimpleNamespace(invocation_id="sdk")
+        with pytest.raises(ToolInputError, match="BOTH namespace and name"):
+            await tool.run_async(args={"name": "progress"}, tool_context=context)
+        assert client.metadata_calls == 0
+        for namespace, name in (("inputs", "source"), ("builder", "progress")):
+            with pytest.raises(ToolInputError) as rejected:
+                await tool.run_async(
+                    args={"namespace": namespace, "name": name}, tool_context=context
+                )
+            response = _safe_tool_response("read_artifact", rejected.value)
+            assert response["error"]["code"] == "artifact_not_found"
+            assert response["error"]["retryable"] is False
+            assert "successful write" in response["error"]["message"]
+            assert SECRET not in str(response)
+        assert client.metadata_calls == 2
+        assert state.metrics.counters["tool_calls"] == 3
+
+    asyncio.run(scenario())
+
+
 def test_text_pages_of_a_32_mib_artifact_validate_utf8_once(monkeypatch) -> None:
     async def scenario() -> None:
         line = "äöü € 😀 0123456789\n".encode()

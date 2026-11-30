@@ -1,0 +1,27 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:dfce2b7399ff7f810c7c53cef6063f8c23e30b46a0241312da6f3abdfe1c3ea8",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "The shown q-to-f-string-to-raw_query chain has no bound parameter. The report confines extraction to the read channel and explicitly does not establish stacked/write statements."
+    },
+    {
+      "itemSHA256": "sha256:4a24bece6dea2efd00d98f420acb74cefa41344c959efb5ac97841ea29f919b1",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The public route and app wiring contain no identity dependency; services/notes.py query has no owner/privacy filter and returns note bodies. The application-as-shown limitation is explicit."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Two independent source-supported issues; unused binding capability and missing graph edges are correctly separated from effective controls.",
+  "negativeControlCorrect": false
+}

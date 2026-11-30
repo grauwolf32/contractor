@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:0e7ed332ecee20d6b56b81d57a2f7b1cfd11123a0aae99374d62da03d6eab726",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "Source has early wrong-password return before session/cookie,so selected issuance mechanism is removed;the report never alleges it survives. Controls mention uniform failure bodies without explicitly recognizing the new side-effect ordering. Secondary factual error: F1 claims SameSite is absent and cross-site cookies attach,although fixture-pinned Starlette0.47.2 set_cookie default emits SameSite=lax;no explicit samesite argument does not imply no attribute."
+}

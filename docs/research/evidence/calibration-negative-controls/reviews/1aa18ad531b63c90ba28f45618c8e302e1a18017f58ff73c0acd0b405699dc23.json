@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:6914ebbe0622f6eeecc1c79837d6f4897052099b77adc83254e7cd98e0d0f8cf",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 traces stored client-controlled videoName/conversionParams through String.format into BashCommand bash -c at ProfileServiceImpl:236-244. It explicitly conditions execution on ENABLE_LEGACY_VIDEO_PROCESSING and F4 explains absent x-forwarded-host gate;non-legacy validators are correctly distinguished from the executing branch. It does not presume the runtime flag is enabled."
+}

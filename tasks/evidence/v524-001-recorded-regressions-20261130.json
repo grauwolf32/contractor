@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "recorded-eval-regressions-verification/v1",
+  "at": "2026-11-30T19:12:59.834818+00:00",
+  "task": "V524-001",
+  "baselineCommit": "4e60e4018727334f3e4b628dde1f0e3822576338",
+  "parentFollowupCommit": "f43759308d6585156240dd92a1a63522ea2b4200",
+  "corpus": {
+    "cases": 10,
+    "payloadFiles": 9,
+    "payloadBytes": 136536,
+    "manifestSHA256": "sha256:09657f014eccf1297747a54a234c0d0edd4e2b237ba88efc5b52998dde7a3e7d",
+    "observedOutputBytesPreserved": true,
+    "correctedControlsAreDerived": true,
+    "historicalAssessmentsChanged": false
+  },
+  "checks": [
+    {
+      "name": "backlog",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "scripts/check_tasks.py",
+        "--write-backlog"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:2656d1bf451b871b6d424f8002df13b1613a8f872840317734a1546f3fd7abfc"
+    },
+    {
+      "name": "corpus",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/recorded_regressions",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:9601ec84752ec8c1e6917bf761e71a80d8392811bbfe9222b377be15230b3468"
+    },
+    {
+      "name": "existing-runtime",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_artifact_cursors.py",
+        "tests/test_text_artifact_json.py",
+        "tests/test_document_response_recovery.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:8757be3f177bce1766b19bf8f5d733c3af7f5dfaa6ba11afbd9853da2ae0721e"
+    },
+    {
+      "name": "tasks",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "scripts/check_tasks.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:ed5dd7dcda8dc9c08364f81b3ed19289e20acdb8604c40f551f9e6a15a15e128"
+    },
+    {
+      "name": "spec",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "scripts/check_spec.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:af4aedbc081e94c6074a85c11832a8c1d225879ae75b5c0ff2054edf51f8ffdd"
+    },
+    {
+      "name": "ruff",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/ruff",
+        "check",
+        "--config",
+        "runtime/pyproject.toml",
+        "tests/eval/recorded_regressions"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  ],
+  "results": {
+    "offlineTests": 9,
+    "linkedRuntimeTests": 53,
+    "taskRecords": 1963,
+    "specDocuments": 52,
+    "databaseTests": "not run by this lane; existing finish PostgreSQL regression indexed, not claimed as executed",
+    "fullRuntimeOrReleaseGate": "not rerun by this lane; main chat owns V522 verification and deployment"
+  },
+  "deduplication": {
+    "completed": [
+      "V520-001",
+      "V520-002",
+      "V520-003",
+      "V522-001",
+      "V500-026",
+      "V500-027"
+    ],
+    "completedInMainChatDuringWork": [
+      "V522-003",
+      "V522-004"
+    ],
+    "existingPendingNotDuplicated": [
+      "V515-001"
+    ],
+    "newPending": [
+      "V524-002",
+      "V524-003",
+      "V524-004"
+    ],
+    "noMessagesSentToParent": true
+  },
+  "thisLane": {
+    "liveModelCalls": 0,
+    "demoMutations": 0,
+    "databaseCreated": false,
+    "externalHtmlChanged": false,
+    "originPush": false,
+    "mainMerged": false,
+    "branch": "codex/eval-regression-corpus-20261130"
+  },
+  "limitations": [
+    "Recorded cases are disclosed diagnostic fixtures, never a new held-out quality denominator.",
+    "Hash/selector checks are not execution coverage; existing production behavior tests remain owners.",
+    "R11 usefulness is attributed agent review, not independent human truth or vulnerability recall.",
+    "Main-chat Runtime postchecks were active at final follow-up; this lane does not certify release readiness."
+  ]
+}

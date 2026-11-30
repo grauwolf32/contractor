@@ -12,7 +12,7 @@ from pathlib import Path
 
 import live
 import playground_evals
-from fixtures import ROOT, cases, digest, encoded, verify_lock
+from fixtures import ROOT, case_bytes, cases, digest, encoded, verify_lock
 from playground_evals.adapters.bindings import CONTRACTOR_REGISTRATION
 from playground_evals.adapters.contractor import ContractorAdapter
 from playground_evals.experiments import freeze_plan, write_bundle
@@ -25,15 +25,22 @@ from playground_evals.managed import ManagedClient
 from prepare import authoring
 
 
-def prepare(api, token_file, folder, trace_directory, release_file):
+def prepare(api, token_file, folder, trace_directory, release_file, routes_file):
     if (folder / "manifest.json").exists():
         raise ValueError(
             "reconcile existing immutable experiment before preparing again"
         )
     if api.rstrip("/") != "http://127.0.0.1:8080":
         raise ValueError("existing demo required")
+    route_rows = live.route_services.route_config(routes_file)
+    if not live.route_services.check(route_rows):
+        raise ValueError("healthy supervised demo routes required")
+    route_pin = live.route_services.route_pin(route_rows)
     lock = verify_lock()
     scorer = digest(encoded(lock))
+    protocol = json.loads((ROOT / "protocol.json").read_bytes())
+    version = protocol["studyConfigVersion"]
+    debug_label = protocol["debugRuntimeLabel"]
     token = token_file.read_text().strip()
     client = live.h.Client(api, token)
     snapshot = client.request("GET", "/v1/operations/snapshot")
@@ -43,9 +50,9 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     if (
         queue["paused"]
         or snapshot["allocations"]
-        or scheduler["maxConcurrentRuns"] != 8
+        or scheduler["maxConcurrentRuns"] < protocol["concurrency"]
     ):
-        raise ValueError("idle demo/open queue/admission8 required")
+        raise ValueError("idle demo/open queue/admission at least12 required")
     if (
         len(snapshot["runtimeAgents"]) != 4
         or sum(a["availableSlots"] for a in snapshot["runtimeAgents"]) != 16
@@ -60,11 +67,23 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             "createdAt": datetime.now(UTC).isoformat(),
             "scorerSha256": scorer,
             "sourceLockSha256": digest(encoded(lock)),
+            "models": models,
+            "scheduler": scheduler,
+            "debugBinding": client.request(
+                "GET", "/v1/operations/runtime-labels/" + debug_label
+            ),
         }
     )
     if intent["scorerSha256"] != scorer:
         raise ValueError("retained preparation source changed")
-    live.save(intent_path, intent)
+    if (
+        intent["models"] != models
+        or intent["scheduler"] != scheduler
+        or intent["debugBinding"]
+        != client.request("GET", "/v1/operations/runtime-labels/" + debug_label)
+    ):
+        raise ValueError("retained preparation model/admission/debug selection changed")
+    live.save_immutable(intent_path, intent)
     package = folder / "authoring"
     if not package.exists():
         from playground_evals import formats
@@ -79,47 +98,56 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     }
     resources = {}
     paths = ["/v1/configurations/llm-gateways/local-litellm/versions/1"]
-    for policy in [
-        "planner-worker-eval-worker",
-        "planner-worker-eval-planner",
-        "summarizer",
-        "compactor",
+    for policy, policy_version in [
+        ("planner-worker-eval-worker", protocol["workerPolicyVersion"]),
+        ("planner-worker-eval-planner", protocol["plannerPolicyVersion"]),
+        tuple(protocol["summarizerPolicy"].split("@")),
+        tuple(protocol["compactorPolicy"].split("@")),
     ]:
-        paths.append("/v1/configurations/model-policies/" + policy + "/versions/1")
+        paths.append(
+            "/v1/configurations/model-policies/"
+            + policy
+            + "/versions/"
+            + policy_version
+        )
     for arm in protocol["arms"]:
         name = "planner-worker-eval-" + arm
         paths += [
-            "/v1/workflows/" + name + "/versions/1",
-            "/v1/configurations/agent-templates/" + name + "/versions/1",
-            "/v1/configurations/agent-templates/" + name + "/versions/1/instructions",
+            "/v1/workflows/" + name + "/versions/" + version,
+            "/v1/configurations/agent-templates/" + name + "/versions/" + version,
+            "/v1/configurations/agent-templates/"
+            + name
+            + "/versions/"
+            + version
+            + "/instructions",
         ]
     for path in paths:
         resources[path] = client.request("GET", path)
     for arm in protocol["arms"]:
         if (
-            resources["/v1/workflows/planner-worker-eval-" + arm + "/versions/1"][
-                "stageTimeoutSeconds"
-            ]
+            resources[
+                "/v1/workflows/planner-worker-eval-" + arm + "/versions/" + version
+            ]["stageTimeoutSeconds"]
             != 3600
         ):
             raise ValueError("Workflow Stage pin changed")
     public_source = {
         "system": "security-playground",
         "id": protocol["id"],
-        "revision": "1",
+        "revision": protocol["id"],
         "sourceSha256": digest(encoded(lock["cases"])),
     }
     fixtures = cases()
     with ManagedClient(api, token) as managed:
         project = managed.create_evaluation_project(
-            name="Planner Worker comparison 20261129",
-            description="Forty frozen ordinary Workflow members; debug; unchanged model; no controlled callbacks or repair",
-            idempotency_key="v507002-main-project-v1",
+            name="Planner Worker comparison 20261130",
+            description="Forty frozen ordinary Workflow members; debug; unchanged models; native early metadata feedback",
+            idempotency_key=protocol["id"] + "-project",
         )
         pid = project["projectId"]
         native_cases = {}
         for case_id, fixture in fixtures.items():
-            raw = encoded(fixture["case"])
+            raw = case_bytes(fixture["case"])
             ref_path = folder / ("input-" + case_id + ".json")
             if ref_path.exists():
                 ref = live.h.load(ref_path)
@@ -149,7 +177,9 @@ def prepare(api, token_file, folder, trace_directory, release_file):
                         "sizeBytes": len(raw),
                     }
                 },
-                "requires": ["output.report@1"],
+                # Native execution capabilities describe artifact access;
+                # `report` remains the portable output role mapped below.
+                "requires": ["output.artifact@1"],
                 "outputs": {
                     "report": {"required": True, "mediaTypes": ["application/json"]}
                 },
@@ -158,13 +188,13 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         dataset = managed.import_dataset(
             pid,
             {
-                "datasetId": "planner-worker-comparison-v1",
+                "datasetId": protocol["id"],
                 "name": "Planner Worker four fixed cases",
                 "source": public_source,
                 "privateChecks": [],
                 "cases": list(native_cases.values()),
             },
-            key="v507002-main-dataset-v1",
+            key=protocol["id"] + "-dataset",
         )
         live.save(folder / "dataset.json", dataset)
         frozen = freeze_plan(
@@ -173,7 +203,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             registrations=Registrations(
                 providers={"contractor@1": CONTRACTOR_REGISTRATION},
                 scorers={
-                    "planner-worker-domain@1": ScorerRegistration(
+                    protocol["scorerId"]: ScorerRegistration(
                         scorer,
                         {
                             "type": "object",
@@ -204,7 +234,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             raise ValueError("immutable plan changed")
         check = {
             "id": "artifact-quality",
-            "evaluator": "planner-worker-domain@1",
+            "evaluator": protocol["scorerId"],
             "implementationSha256": scorer,
             "required": True,
         }
@@ -217,8 +247,8 @@ def prepare(api, token_file, folder, trace_directory, release_file):
                 {
                     "id": arm,
                     "kind": "workflow",
-                    "selector": "planner-worker-eval-" + arm + "@1",
-                    "runtimeLabels": ["facts-ab-debug"],
+                    "selector": "planner-worker-eval-" + arm + "@" + version,
+                    "runtimeLabels": [debug_label],
                     "inputMapping": {"source": "source"},
                     "outputMapping": {"report": "result"},
                 }
@@ -242,7 +272,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             },
             "budgets": {
                 "maxMembers": 40,
-                "maxInFlight": 8,
+                "maxInFlight": protocol["concurrency"],
                 "wallMs": protocol["wallMs"],
                 "maxObservedTotalTokens": None,
             },
@@ -257,7 +287,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
             client,
             "/v1/projects/" + pid + "/eval-experiments",
             create,
-            key="v507002-main-registration-v1",
+            key=protocol["id"] + "-registration",
         )
         live.save(folder / "registration.json", receipt)
     current = client.request("GET", "/v1/eval-experiments/" + receipt["experimentId"])
@@ -271,10 +301,17 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     if len(sdk_files) > 1000 or sum(p.stat().st_size for p in sdk_files) > 16 << 20:
         raise ValueError("SDK closure bound")
     manifest = {
-        "schemaVersion": "planner-worker-live/v1",
+        "schemaVersion": "planner-worker-live/v7",
+        "concurrency": protocol["concurrency"],
+        "expected": protocol["expected"],
+        "debugLabel": debug_label,
+        "contextThresholdTokens": protocol["contextThresholdTokens"],
+        "completionPolicy": protocol["completionPolicy"],
         "api": api,
         "tokenFile": str(token_file),
         "traceDirectory": str(trace_directory),
+        "routesFile": str(routes_file.resolve()),
+        "routesSha256": route_pin,
         "experimentId": receipt["experimentId"],
         "projectId": pid,
         "planSha256": current["planSha256"],
@@ -284,7 +321,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         "models": models,
         "scheduler": scheduler,
         "debugBinding": client.request(
-            "GET", "/v1/operations/runtime-labels/facts-ab-debug"
+            "GET", "/v1/operations/runtime-labels/" + debug_label
         ),
         "resources": [
             {"path": path, "sha256": digest(encoded(value))}
@@ -292,6 +329,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         ],
         "sdkFiles": {str(p): digest(p.read_bytes()) for p in sdk_files},
         "release": live.h.load(release_file),
+        "releaseManifestPath": str(release_file),
         "memberOrder": plan["execution_order"],
         "memberMs": protocol["memberMs"],
         "wallMs": protocol["wallMs"],
@@ -309,7 +347,7 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     if len(pairs) != 20 or any(
         "pins-unverified" in pair["exclusions"] for pair in pairs
     ):
-        raise ValueError("native equal source/task/check pin coverage")
+        raise ValueError("native equal source/task pin coverage")
     live.save(folder / "manifest.json", manifest)
     safe = {
         k: manifest[k]
@@ -328,19 +366,31 @@ def prepare(api, token_file, folder, trace_directory, release_file):
     }
     safe.update(
         expected=40,
-        concurrency=8,
+        concurrency=protocol["concurrency"],
         eligible=len(rows),
         modelSelectionSHA256=digest(encoded(models)),
         debugBindingSHA256=digest(encoded(manifest["debugBinding"])),
         resources=manifest["resources"],
-        release=manifest["release"],
+        release={
+            key: manifest["release"][key]
+            for key in [
+                "source_commit",
+                "runtime_source_commit",
+                "cloud_runtime_revision",
+                "integrated_main_commit",
+                "server_binary_sha256",
+                "schema_version",
+                "ui_version",
+            ]
+        },
+        releaseManifestSHA256=digest(encoded(manifest["release"])),
         privateTruthUploaded=False,
         submissions=0,
         originPush=False,
     )
     live.save(folder / "safe-freeze.json", safe)
     print(
-        "One external Managed Eval frozen:40eligible members,20verified pairs,concurrency8,zero submissions",
+        "One external Managed Eval frozen:40eligible members,20verified pairs,concurrency12,zero submissions",
         flush=True,
     )
 
@@ -350,9 +400,15 @@ def main():
     for name in ["token-file", "folder", "trace-directory", "release-file"]:
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--api", default="http://127.0.0.1:8080")
+    parser.add_argument("--routes-file", type=Path, required=True)
     args = parser.parse_args()
     prepare(
-        args.api, args.token_file, args.folder, args.trace_directory, args.release_file
+        args.api,
+        args.token_file,
+        args.folder,
+        args.trace_directory,
+        args.release_file,
+        args.routes_file,
     )
 
 

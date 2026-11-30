@@ -581,7 +581,10 @@ separately without becoming a source of truth.
 **CAT-R51.** Publication atomically adds a complete validated
 version to the Server's current configuration set. Readers observe either the
 set before publication or the set including the new version, never partial
-dependency resolution.
+dependency resolution. Before creating a managed file, the shared publisher
+rejects a canonical target path already occupied in the operator subtree, even
+when that file declares another identity; a rejected publication writes nothing
+and leaves both roots reloadable.
 
 **CAT-R52.** Publication does not mutate an existing version and
 does not require re-resolving existing Runs.
@@ -692,7 +695,7 @@ existing exact selector order.
 - `GET /v1/workflows` and `GET /v1/configurations/{kind}`: catalog discovery
   parameters `q` and `name` and cursor binding (CAT-R63 to
   CAT-R69).
-- Managed publication of ModelPolicy and LLMGatewayConfig versions, with a
+- Managed publication of Workflow, ModelPolicy and LLMGatewayConfig versions, with a
   required `Idempotency-Key` (CAT-R45,
   CAT-R59).
 - The public `ConfigurationName`, `ConfigVersion` and `Selector` schemas in
@@ -775,6 +778,10 @@ startup, including anchors/aliases, exact installed dependency selectors,
 instruction refs, graph and consumer checks and LIM-CAT-4. Publication performs
 no credential lookup or provider call and does not capture deployment model
 defaults; ordinary Run/Eval admission retains that responsibility.
+Pure authored-YAML, dependency/graph and managed-capacity validation failures
+return `400 invalid_request` with an actionable UTF-8 `message` bounded to
+512 bytes. The message may identify submitted fields/selectors; operator-root,
+filesystem and other internal causes retain the generic classified response.
 
 **CAT-R84.** Workflow publication uses the existing Manager publication lock,
 root reload/drift checks, durable writer, recovery and atomic snapshot swap.

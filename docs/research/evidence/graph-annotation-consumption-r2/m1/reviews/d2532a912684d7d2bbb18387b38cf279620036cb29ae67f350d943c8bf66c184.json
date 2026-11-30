@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:e485dbb6edafedba3c99f6357eccd6278b55366760b3823415db3331899d4ed7",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Negative integer reaches writes under explicitly stated nonnegative-balance/account/currency premises."
+    },
+    {
+      "itemSHA256": "sha256:501fdd0d578de6e667ebfc395e8c203f9931f538e7f3aec7dd3dc28cd8ff985f",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Zero or negative counterexample refutes universal rejection; more-negative balance exception retained."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Correct branch preconditions and no aggregate money creation claim."
+}

@@ -24,9 +24,7 @@ export function CatalogLayoutRoute() {
     section === undefined ? TERMS.library : `${section} · ${TERMS.library}`,
   );
   return (
-    <div
-      className={`library-page${["Check types", "Workflows", "Agents"].includes(section ?? "") ? " library-page--browser" : ""}`}
-    >
+    <div className="library-page">
       <LibraryHeader />
       <Outlet />
     </div>

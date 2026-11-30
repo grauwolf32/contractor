@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-74 open tasks: 15 in progress, 45 pending, 1 partial, 13 deferred. 1863 finished: 1843 completed, 20 archived.
+72 open tasks: 11 in progress, 47 pending, 1 partial, 13 deferred. 1901 finished: 1880 completed, 21 archived.
 
 ## In progress
 
@@ -20,11 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
-| [V507-011](v507-011-feedback-stress-demo-followup.yml) | evals | chore | P1 | Prove feedback-enabled context stress on the existing demo |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
-| [V513-001](v513-001-workflow-publication-api.yml) | workflows | feature | P1 | Publish one immutable Workflow through the running Server |
-| [V517-006](v517-006-server-runtime-main-integration.yml) | execution-core | chore | P2 | Merge measured Server Runtime optimizations into current main |
 | [V526-001](v526-001-release-cleanup-main-integration.yml) | quality | chore | P1 | Integrate verified release cleanup into local main |
 
 ## Pending
@@ -69,8 +65,6 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V425-043](v425-043-resolve-historical-run-model-policy-snapshots.yml) | defect | P2 | — | Resolve historical Run snapshots after Workflow-owned model selection |
-| [V513-002](v513-002-studio-workflow-publication.yml) | feature | P1 | V513-001 | Publish a Workflow draft from the existing Node Studio |
-| [V513-003](v513-003-workflow-publication-release.yml) | chore | P1 | V513-001, V513-002 | Verify Workflow publication without Server restart through the real stack |
 
 ### Audits (`audits`)
 
@@ -92,8 +86,11 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | feature | P1 | V40-002 | Evaluate instruction candidates and record evidence-based adoption decisions |
 | [V411-021](v411-021-pentest-frozen-live-quality-evaluation.yml) | chore | P2 | V411-020 | Evaluate HTTP investigation quality with frozen repeated comparisons |
-| [V507-002](v507-002-planner-worker-demo-evaluation.yml) | chore | P2 | V507-007 | Evaluate Streamline summaries versus Passthrough compaction after current research |
-| [V507-007](v507-007-equal-context-stress-preparation.yml) | chore | P1 | V507-011 | Prepare equal175k native context stress with complex source evidence |
+| [V515-001](v515-001-mechanical-flow-id-eval.yml) | chore | P2 | — | Evaluate deterministic flow IDs without model participation |
+| [V522-002](v522-002-deadlock-fixed-demo-comparison.yml) | chore | P1 | — | Rerun the Planner Worker comparison after deploying the deadlock fix |
+| [V524-002](v524-002-public-inventory-validation-pilot.yml) | chore | P1 | — | Pilot exact public inventory checks at the existing domain validation boundary |
+| [V524-003](v524-003-full-context-control-study.yml) | chore | P2 | V522-002 | Compare context reduction against ordinary full context within each Planner scheme |
+| [V524-004](v524-004-hypothesis-stratified-transfer-study.yml) | chore | P2 | V522-002 | Reassess grounded hypothesis guidance on fresh projects with source-stratified quality |
 
 ### Podman sandbox (`sandbox`)
 
@@ -126,6 +123,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-005](v425-005-stored-size-bounds-agree.yml) | defect | P2 | — | Make Go validation, stored-size CHECKs and the limits registry agree on every remaining column |
 | [V425-015](v425-015-optional-filter-generic-plans.yml) | chore | P3 | — | Measure the generic plans of optional-filter predicates and bound the ones that scan |
+| [V518-001](v518-001-fold-audit-request-receipts.yml) | chore | P2 | — | Store one-time Audit request keys on the Audit without weakening replay |
 
 ### Quality, CI and process (`quality`)
 
@@ -172,23 +170,23 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 4 | 54 | 81 | 55 | 120 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 67 | 57 | 111 |
+| Run execution core (`execution-core`) | 3 | 55 | 82 | 55 | 121 |
+| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 70 | 57 | 115 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
-| Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 18 | 7 | 19 |
+| Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 19 | 8 | 20 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 40 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 26 | 18 | 20 | 33 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 24 | 81 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 37 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 25 | 84 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 187 |
-| Evaluations (`evals`) | 7 | 26 | 61 | 43 | 71 |
+| Evaluations (`evals`) | 8 | 28 | 64 | 53 | 76 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 58 | 87 | 48 | 90 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 37 |
+| Web UI (`ui`) | 1 | 60 | 87 | 48 | 91 |
+| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 38 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
-| PostgreSQL persistence and schema (`persistence`) | 3 | 0 | 29 | 54 | 22 |
-| Quality, CI and process (`quality`) | 12 | 2 | 40 | 162 | 33 |
+| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |
+| Quality, CI and process (`quality`) | 12 | 2 | 40 | 165 | 33 |

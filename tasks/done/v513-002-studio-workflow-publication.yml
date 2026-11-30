@@ -1,0 +1,147 @@
+schema_version: "1.0"
+id: V513-002
+title: Publish a Workflow draft from the existing Node Studio
+milestone: dynamic-workflow-publication-2026-11
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: [V513-001]
+languages: [typescript, markdown]
+goal: >-
+  Import/edit a Workflow in Node Studio, publish a new immutable version and
+  select it in ordinary Run/Eval setup without exporting and restarting Server.
+demonstration: >-
+  An Operations-capable user imports a test Workflow, changes its version and
+  policy, publishes it, opens its detail and selects it in Run/Eval setup. A
+  rejected publication keeps the complete draft and reports the Server reason.
+context:
+  authority: >-
+    User on 2026-11-29 chose Workflow plus existing dependencies after requesting
+    a minimal implementation plan. Reuse of Node Studio with the single publish
+    operation is the agent proposal; user approved the plan and assigned V513-001/002/003 in order on 2026-11-29.
+  proposal: docs/proposals/0051-dynamic-workflow-publication.md
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R51
+    - docs/spec/ui/ui.md#UI-R28
+    - docs/spec/ui/journeys.md
+    - docs/spec/api/public-api.md
+  design:
+    - docs/design/ui/README.md
+    - docs/design/ui/editor-studio.md
+    - ui/src/ui/README.md
+  boundary: >-
+    Studio owns only the in-memory authored draft and mutation feedback. Server
+    owns definitive validation/publication; published WorkflowResource remains
+    a read projection, never the source for reconstructing editable YAML.
+scope:
+  in:
+    - Publish action for Workflow drafts using the existing API/client and capability.
+    - Body/key retention, stale-response protection, truthful errors and catalog query invalidation.
+    - Existing browser/unit journeys, 390px themes, UI release version and documentation.
+  out:
+    - New editor, server drafts, browser persistent storage, separate validation API or source-export API.
+    - Alias editor changes, publication of other Studio kinds, automatic versioning or latest selectors.
+    - A global realtime catalog subscription or changes to running executions.
+requirements:
+  - id: R1
+    text: >-
+      Add Publish only for Workflow and the existing Operations capability.
+      Keep import/export and local checks. Require applying or reverting pending
+      YAML before publishing so the submitted document is explicit. Preserve the
+      existing visual-editor alias restriction and explain that local validation
+      is not a Server publication guarantee.
+  - id: R2
+    text: >-
+      Use the generated publication type/client. Measure UTF-8 bytes of the
+      complete serialized JSON body against the API's existing bound. Do not
+      duplicate name/version outside the YAML or add a second Workflow schema.
+      New identity is an explicit author choice, never an automatic version bump.
+  - id: R3
+    text: >-
+      Keep one immutable in-flight body/key and draft generation. Repeated clicks
+      do not create parallel publications. On an ambiguous network/5xx outcome,
+      offer explicit replay of that same request; do not silently generate a key
+      or report failure as rollback. A late response cannot mark newer edits as
+      published or replace them; a definitive error preserves the draft.
+  - id: R4
+    text: >-
+      After confirmed success show the published exact version and detail link,
+      and invalidate existing Workflow inventory, relevant template-binding,
+      Studio picker and Eval capability queries in the current application cache.
+      Reuse their normal paging/stale-cursor recovery; no new polling loop or
+      websocket channel. Other clients use normal refetch, not a realtime guarantee.
+  - id: R5
+    text: >-
+      Keep local checks and export available for all current kinds; AgentTemplate
+      and AuditProfile remain unpublished. Update obsolete Studio copy/design
+      notes and the UI specification only where Workflow publication changes
+      behavior. Use shared controls/themes and bump the UI release version.
+failure_outcomes:
+  - operation: Submit the current Workflow draft
+    permanent: Show auth, validation, capacity, identity conflict or drift reason; retain YAML and do not overwrite any published version.
+    retryable: Explicit user retry with retained body/key; reuse existing CSRF handling, no unbounded retry loop.
+    ambiguous: Treat as unknown outcome, retain same request for replay and show success only after confirmation.
+    cancelled: Abort/join client work under existing navigation lifecycle; late responses cannot affect another draft and cancellation does not imply server rollback.
+    timeout: Existing API-client timeout owns the request; preserve draft and replay identity for the mounted session.
+  - operation: Refresh catalogs after confirmed publication
+    permanent: Show refresh failure separately from the already successful publication.
+    retryable: Existing query retry/refetch policy and paging bounds.
+    ambiguous: Exact published detail link remains valid; never republish to repair a failed list read.
+    cancelled: Existing query cancellation/generation protection.
+    timeout: Existing read timeout; no indefinite publishing indicator.
+cardinality:
+  - collection: Drafts and pending publication requests
+    expected: One active draft and at most one submitted body/key
+    maximum: Existing Studio 1 MiB source, 20000 syntax entries, 256 blocks and bounded undo history
+    bound: Enforce the separate full JSON wire limit before submission; do not persist drafts or payloads to browser storage.
+  - collection: Catalog choices
+    expected: Published version in existing lists/pickers
+    maximum: Existing 50-row picker pages and 20-page view ceiling
+    bound: Invalidate/refetch current queries; preserve search and continuation rules instead of downloading the complete catalog.
+lifecycle:
+  - entity: Studio publication request state
+    delete: Discard with the in-memory editor session under existing unsaved-draft navigation behavior.
+    cascade: None; closing the editor never deletes a published version.
+    retention: No localStorage/sessionStorage; lost session can re-import the same YAML and use identity/content replay.
+acceptance_criteria:
+  - id: A1
+    given: A valid imported Workflow and Operations permission
+    when: Edit identity/policy, publish and open ordinary Run/Eval setup
+    then: The exact new version is selectable without page or Server restart; only Server-confirmed publication is shown as successful.
+  - id: A2
+    given: Invalid YAML/refs, a duplicate identity, capacity, drift or wire overflow
+    when: Attempt publication
+    then: Honest actionable feedback preserves the whole draft, with no silent edits, overwrite or false success.
+  - id: A3
+    given: Double click, lost response, a late response after an edit/replacement or failed catalog refresh
+    when: Retry or finish the request
+    then: Body/key and draft generation remain correct; one publication, no newer-draft overwrite and no republishing to refresh lists.
+  - id: A4
+    given: All Studio kinds, read-only users, existing alias fixtures and light/dark/black themes at 390px and desktop
+    when: Run complete UI checks and browser journeys
+    then: Existing authoring/export remains usable; the new action respects permission, focus and layout; documentation and UI version agree.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3, A4]
+  - command: make ui-browser-mocked
+    covers: [A1, A2, A3, A4]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+
+verification:
+  date: 2026-11-29
+  result: >-
+    make ui-verify passed: 235 unit files, 2662 passing tests and one existing
+    expected failure; 17 static-server tests passed. make ui-browser-mocked
+    verified 302 passing cases across 38 specs with no skips, including new
+    publication cases at 390/1440px across light/dark/black. New focused tests
+    cover unknown-outcome replay, same body/key, late editor responses, permission,
+    byte overflow, conflict and refresh failure. API gates and make lint passed.
+  logs:
+    - /tmp/v513-002-ui-final.log
+    - /tmp/v513-002-browser.log
+    - /tmp/v513-002-unit-final.log
+    - /tmp/v513-002-api.log
+    - /tmp/v513-002-lint.log
+implementation_commit: 13e8ddb84e2833e5b942477be8e8a23b2c766baf

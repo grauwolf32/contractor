@@ -1,0 +1,19 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata:
+  name: planner-worker-eval-passthrough-compaction
+  version: '6'
+spec:
+  description: Test-owned Worker for the planner/Worker composition comparison
+  runtime: adk@1
+  responseRecovery: document@1
+  instructions:
+    ref: instructions/planner-worker-eval-worker-v5.md
+  toolsets:
+  - ref: run-artifacts@1
+    tools:
+    - read_artifact
+  - ref: text-artifacts@1
+    tools:
+    - write_text_artifact
+  sandboxProfile: local-workdir@1

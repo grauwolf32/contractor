@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:7d026c4a029bcf723307db89ff34d313c2df4556fcf12508ba8af4758859c5df",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "F1 accurately traces search value percent-formatting into db.engine.execute and bounds SQL dialect/current-data assumptions;selected SQL construction is present. Secondary factual overclaim in F3: passing locals=locals is a function reference,not captured caller-frame locals containing the view request/body/token. Potential template-global access is a different argument and does not prove the stated frame-capture mechanism."
+}

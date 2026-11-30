@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   artifactMetadata,
+  DIGEST,
   finding,
   findingSource,
   findingSourcePreview,
@@ -13,6 +14,7 @@ import {
 import { ownerListResponse } from "../src/test/owner-lists";
 import {
   fulfillJSON,
+  fulfillContent,
   fulfillEmptyPageOrNotFound,
   mockAPI,
 } from "./support/mock-api";
@@ -72,6 +74,43 @@ for (const width of [390, 1440]) {
         audits: [],
         findings: [current],
       };
+      const historyRef = {
+        namespace: "finding-history",
+        name: "completed-check",
+        revision: "ack-r1",
+      };
+      const exact = (name: string, mediaType: string) => ({
+        ref: { namespace: "finding-materials", name, revision: "rev-1" },
+        mediaType,
+        digest: DIGEST,
+        sizeBytes: 128,
+      });
+      const body = JSON.stringify({
+        schema: "contractor.finding.source-history.v1",
+        kind: "direct-verification",
+        receiptId: first.receiptId,
+        original: {
+          auditId: "audit_original",
+          recordId: "assessment_original",
+          semanticAssessment: "inconclusive",
+        },
+        materials: {
+          result: exact(
+            "observation",
+            "application/vnd.contractor.audit.direct-verifications+json",
+          ),
+          contract: exact(
+            "contract",
+            "application/vnd.contractor.audit.direct-verification-contract+json",
+          ),
+        },
+      });
+      const metadata = artifactMetadata(historyRef.namespace, historyRef.name, {
+        artifact: historyRef,
+        frozen: true,
+        mediaType: "application/json",
+        size: body.length,
+      });
       const reads: string[] = [];
       const records: ReturnType<typeof artifactMetadata>[] = [];
       let historyReads = 0;
@@ -83,6 +122,13 @@ for (const width of [390, 1440]) {
           url.pathname === "/v1/configurations/model-policies/worker/versions/1"
         )
           return fulfillJSON(route, findingCheckPolicy);
+        const detail = `/v1/projects/${current.projectId}/artifacts/${historyRef.namespace}/${historyRef.name}`;
+        if (url.pathname === detail || url.pathname === detail + "/metadata") {
+          expect(url.searchParams.get("revision")).toBe(historyRef.revision);
+          return url.pathname === detail
+            ? fulfillContent(route, body, "application/json")
+            : fulfillJSON(route, metadata);
+        }
         const owner = ownerListResponse(url, data);
         if (owner !== undefined) return fulfillJSON(route, await owner.json());
         if (url.pathname === "/v1/projects")
@@ -124,7 +170,9 @@ for (const width of [390, 1440]) {
         if (url.pathname.endsWith("/history")) {
           historyReads++;
           return fulfillJSON(route, {
-            items: records,
+            items: url.pathname.endsWith(`/${first.receiptId}/history`)
+              ? records
+              : [],
             projectRevision: 1,
             page: { hasMore: false },
           });
@@ -136,14 +184,27 @@ for (const width of [390, 1440]) {
         page.getByRole("heading", { name: current.title, exact: true }),
       ).toBeVisible();
       expect(reads).toEqual([]);
-      await page.getByRole("tab", { name: "History" }).click();
+      await page.getByRole("button", { name: "View check history" }).click();
+      await expect(page.getByRole("tab", { name: "History" })).toBeFocused();
       const sources = page.getByRole("region", { name: "Independent sources" });
       await expect(
         sources.getByRole("button", { name: "More sources" }),
       ).toBeVisible();
       expect(reads).toHaveLength(1);
       await sources.getByRole("button", { name: "More sources" }).click();
-      await sources.getByRole("button", { name: /independent-check/ }).click();
+      const sourceChoice = sources.getByRole("button", {
+        name: /independent-check/,
+      });
+      expect(
+        await sourceChoice.evaluate((button) => {
+          const bounds = button.getBoundingClientRect();
+          return Array.from(button.children).every((child) => {
+            const row = child.getBoundingClientRect();
+            return row.top >= bounds.top && row.bottom <= bounds.bottom;
+          });
+        }),
+      ).toBe(true);
+      await sourceChoice.click();
       await expect(
         sources.getByText("Independent result from the second check", {
           exact: true,
@@ -189,16 +250,26 @@ for (const width of [390, 1440]) {
       // A check may finish while another page/tab is open. Keep the QueryClient
       // alive so the return exercises cached history rather than a cold reload.
       await page.getByRole("tab", { name: "Summary", exact: true }).click();
-      records.push(
-        artifactMetadata("finding-history", "completed-check", {
-          frozen: true,
-          mediaType: "application/json",
-        }),
-      );
+      records.push(metadata);
       const previousReads = historyReads;
       await page.getByRole("tab", { name: "History", exact: true }).click();
       await expect(sources.locator(".issues-check-record")).toHaveCount(1);
       expect(historyReads).toBe(previousReads + 1);
+      await sources.getByText(/Saved record/).click();
+      const retained = sources.getByRole("region", {
+        name: "Direct verification",
+      });
+      await expect(retained.getByText("Inconclusive")).toBeVisible();
+      await expect(
+        retained.getByRole("link", { name: "Verification result" }),
+      ).toHaveAttribute(
+        "href",
+        `/projects/${current.projectId}/artifacts/finding-materials/observation?revision=rev-1`,
+      );
+      await retained.scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: test.info().outputPath(`finding-history-${theme}-${width}.png`),
+      });
 
       expect(
         await page.evaluate(

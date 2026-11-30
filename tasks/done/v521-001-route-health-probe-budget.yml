@@ -1,0 +1,49 @@
+schema_version: '1.0'
+id: V521-001
+title: Allow bounded SSH setup time in demo route health probes
+milestone: runtime-host-provisioning-2026-10
+epic: execution-core
+kind: defect
+introduced_by: V516-004
+priority: P1
+status: completed
+depends_on: []
+languages: [python, markdown]
+goal: Healthy demo return routes pass readiness despite bounded jump-host setup latency, while failed probes still stop new eval admission.
+context:
+  authority: User2026-11-30 asks to resolve the documented demo route-check failure and start a new eval; no origin push.
+  finding: deploy/hybrid/routes.py:111 gives the entire SSH and four endpoint probe only10seconds; observed successful cloudru2 probe took10.481seconds and was rejected. Earlier per-endpoint2s and SSH3s private settings also produced false negatives.
+  siblings: Both cloud hosts share routes.check; local2s launchd lookup stays separate. Eval live.py consumes this owner directly. Runtime heartbeat, request, Stage and cleanup timeouts are unaffected.
+  decision: Increase the existing fixed joined probe bound to30seconds; retain up to4concurrent routes and fail-closed outcomes. Simpler alternative of retrying the10s probe would repeatedly reject healthy latency and conceal outages. Do not add retries, watchdogs or another transport owner.
+  boundary: Route supervision and probe execution stay with deploy.hybrid.routes; native eval admission remains the existing consumer owner.
+scope:
+  in:
+  - Change the joined probe deadline from10to30seconds; document it and verify all outcomes.
+  - Adopt private concurrent endpoint8s and SSH8s probe configuration only after repeated actual checks succeed; keep exact existing transport argv.
+  - Refresh only the unpublished v8 route source pin; historical executed locks stay exact.
+  - Record source/config pins and actual demo checks before new model calls.
+  out:
+  - Runtime or Server protocol changes, model selection, inference retries, new stand, historical result rewrites, origin push.
+acceptance_criteria:
+- id: A1
+  text: The real check function permits a simulated11second successful probe, keeps launchd lookup2seconds and bounds the SSH probe at30seconds without wall-clock sleeps.
+- id: A2
+  text: Nonzero supervisor/probe exits and probe timeout remain false; successful real local probe and both actual demo host probes pass; route transport commands stay identical.
+- id: A3
+  text: Full deployment package, full comparison offline package and lint pass; actual route evidence and no-push status are retained.
+tests:
+- command: runtime/.venv/bin/python -m unittest discover -s deploy/hybrid/tests
+  covers: [A1, A2, A3]
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  covers: [A2, A3]
+- command: make lint
+  covers: [A3]
+- command: Existing demo pinned routes.check repeated three times without inference
+  covers: [A2, A3]
+
+implementation_commit: fe4a2ca0e5a856bd7d8a119cd0faab6c1f3942d1
+resolution:
+  evidence: tasks/evidence/v521-001-route-health-20261130.json
+  validation: Full deployment56tests and offline comparison37tests passed without skips; make lint passed. Same actual demo route check passed three times with unchanged transport argv.
+  deployment: Existing private endpoint8s and SSH8s probes adopted with the corrected30s joined owner; no Server or Runtime code change or restart.
+  origin_push: false

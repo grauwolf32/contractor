@@ -74,7 +74,8 @@ matrix and flow views), the node studio was chosen on 2026-10-04.
   the current catalog roles are not attached to that historical execution.
   Item cells cover all loaded rounds and name their round; counts do not imply
   that an unloaded page was read. Design edits are kept separate from execution.
-  Studio makes no mutation requests and introduces no API or publishing flow.
+  Workflow drafts can be published through the ordinary managed publication API;
+  AuditProfile and AgentTemplate remain local import/export drafts.
 
 ## Composition and rounds: proposed next direction
 
@@ -100,8 +101,8 @@ core while retaining Audit's check, evidence and review semantics.
 ## Scope decisions
 
 - **Draft locally, export YAML.** The editor shows a graph and keeps a local
-  draft in the browser; the user exports YAML. There is no server publish and
-  no new API.
+  draft in the browser; the user exports YAML. Operations users may also publish a Workflow referencing installed dependencies
+  through POST /v1/workflows; publication performs definitive Server validation.
 - **Audits: definition and live state.** Audits show both the AuditProfile
   definition and a live overlay of a running Audit.
 - **Authored YAML is the source.** The public `WorkflowResource` is a lossy

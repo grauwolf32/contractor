@@ -198,3 +198,37 @@ def test_matching_cursor_preserves_partial_utf8_line_and_checks_values_before_io
         assert "".join(pieces) == text.splitlines(keepends=True)[0]
 
     asyncio.run(scenario())
+
+
+def test_new_worker_resumes_complete_line_without_persisting_cursor(tmp_path):
+    async def scenario():
+        client = MemoryArtifactClient()
+        original = client.seed("inputs", "report", "text/plain", b"one\ntwo\nthree\n")
+        first_state = WorkerState()
+        first_tools = await make_tools(tmp_path, client, first_state)
+        first = await FunctionTool(first_tools["read_artifact"]).run_async(
+            args=dict(namespace="inputs", name="report", max_lines=1), tool_context=None
+        )
+        first_state.resources.artifact_cursors.reset()
+        next_tools = await make_tools(tmp_path, client, WorkerState())
+        reader = FunctionTool(next_tools["read_artifact"])
+        before = client.read_calls
+        with pytest.raises(ToolInputError, match="expired"):
+            await reader.run_async(args=dict(cursor=first["nextCursor"]), tool_context=None)
+        assert client.read_calls == before
+        resumed = await reader.run_async(
+            args=dict(
+                namespace="inputs", name="report", start_line=first["endLine"] + 1, max_lines=1
+            ),
+            tool_context=None,
+        )
+        assert resumed["artifact"]["revision"] == original.revision
+        assert resumed["text"] == "two\n"
+        last = await reader.run_async(
+            args=dict(namespace="inputs", name="report", cursor=resumed["nextCursor"]),
+            tool_context=None,
+        )
+        assert last["text"] == "three\n" and last["nextCursor"] is None
+        assert last["artifact"]["revision"] == original.revision
+
+    asyncio.run(scenario())
