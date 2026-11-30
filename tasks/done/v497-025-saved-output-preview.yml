@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: bf2c9071401094efeea824ebfda9da8555bfc3f7
 depends_on: [V497-024]
 languages: [typescript]
 goal: Read the content of saved results directly from their existing preview controls.
@@ -37,3 +38,15 @@ tests:
     covers: [A1]
   - command: make ui-gates
     covers: [A1]
+  - command: cd ui && corepack pnpm exec playwright test code-evidence-preview.spec.ts runs-navigation.spec.ts
+    covers: [A1]
+verification:
+  result: >-
+    The production build passed 2687 UI unit tests and 17 static server tests,
+    with one additional expected-failure unit probe. All 21 selected Chromium
+    tests and the UI gates passed. Among 197 saved outputs from 180 sampled
+    successful demo Runs, 196 resolved to a renderer and one mislabeled JSON
+    file retained its source. Chromium opened six different Run outputs at
+    390 and 1440 pixels and one Recent results card using the demo API. All
+    structured samples exposed Source; no page errors or horizontal overflow
+    appeared in the Run walkthrough.
