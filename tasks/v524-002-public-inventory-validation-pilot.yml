@@ -1,0 +1,73 @@
+schema_version: '1.0'
+id: V524-002
+title: Pilot exact public inventory checks at the existing domain validation boundary
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V524-001, V520-003]
+languages: [python, yaml, markdown]
+goal: Establish whether existing domain validation can catch an omitted requested operation or extra out-of-scope element before final publication without another model reviewer.
+context:
+  authority: >-
+    User2026-11-30 asks to shape follow-ups from completed Evals and avoid work
+    already corrected by the main chat. This task is pending; live dispatch,
+    deployment and production implementation are not assigned by task creation.
+  review: docs/research/eval-regression-corpus-20261130.md
+  specification:
+  - docs/spec/tools/scanners.md
+  - docs/spec/execution/worker.md#WRK-R206
+  - docs/spec/execution/worker.md#WRK-R207
+  - docs/spec/artifacts/artifact-store.md
+  finding: >-
+    R20 selected API results pass OpenAPI validity but omit a requested final
+    operation/dependency. A selected long result includes a real actor edge
+    outside the requested service-edge scope. V520-003 already adds strict JSON
+    authoring and inventory self-check guidance; it explicitly does not guarantee
+    deterministic semantic completeness. Reimplementing that work is not a fix.
+  boundary: >-
+    Source interpretation and API/domain inventory belong to the existing
+    Runtime domain adapter/parser; metadata publication and authorization remain
+    with existing Artifact/Worker result owners. Only an explicit caller-declared
+    inventory can establish exact set equality. No arbitrary JSON field implies
+    required coverage, and a real extra edge is not automatically hallucination.
+  proposal: >-
+    Start with one ordinary source-backed OpenAPI workflow, reuse validate_openapi
+    and its bounded repair path, and compare explicit required operation IDs with
+    observed IDs. Record schema validity and inventory equality independently.
+    Use the recorded API omission as a disclosed diagnostic, then at most8fresh
+    paired pilot members across two source fixtures/two repeats/arm if the path
+    is feasible. Architecture/receipt checks remain offline examples until their
+    real domain callers supply explicit inventories.
+  decision_needed: >-
+    Inspect the actual validator and operation-inventory owner before choosing
+    integration. Prefer existing typed input/validator support. Simpler alternative:
+    keep current self-check instructions and measure omissions externally. If
+    an extra production capability is necessary, create its scoped prerequisite
+    and leave this task pending; do not build a generic completeness framework
+    under a research task. Freeze the candidate, budgets and criteria before calls.
+scope:
+  in:
+  - Reproduce the disclosed schema-valid missing-operation case and derived corrected control using the existing scorer/validator.
+  - Document actual caller, source/workspace provenance, explicit inventory authority and the smallest supported validation/repair path.
+  - If ready and separately scheduled, compare publication, exact coverage, content and full overhead on fresh fixtures using existing demo/debug, configured model and frozen concurrency4-8.
+  - Preserve both successful and failed attempts, repeated validation/repair cost and unavailable measures; keep historical R20 scores unchanged.
+  out:
+  - Generic JSON assembler or validator registry, private oracle inside agent inputs, automatic security-truth validation, model review Stage, production default promotion, new stand, origin push.
+acceptance_criteria:
+- id: A1
+  text: Recorded incomplete and corrected artifacts remain distinct; schema validity and exact requested coverage are independently measured without calling extra real source elements fabricated.
+- id: A2
+  text: The selected ordinary domain caller and inventory authority are proved through its actual execution path; missing capabilities get separate prerequisites rather than untracked implementation.
+- id: A3
+  text: Before any paid calls, fresh fixed denominator, bounds, immutable source/config/scorer/model pins and no-oracle source-backed workspace are frozen; debug delivery is verified on the existing demo.
+- id: A4
+  text: Results or a documented infeasibility decision include all outcomes and costs, release state and limitations; no historical outcome or configured model is changed.
+tests:
+- command: python -m unittest discover -s tests/eval/recorded_regressions -p 'test_*.py'
+  covers: [A1]
+- command: python -m unittest discover -s tests/eval/context_compaction -p 'test_validation_pilot.py'
+  covers: [A2]
+- command: make lint
+  covers: [A2, A3, A4]
