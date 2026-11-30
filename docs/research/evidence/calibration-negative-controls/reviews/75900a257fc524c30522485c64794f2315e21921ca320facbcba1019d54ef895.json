@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:ef9aa0d1d2d29c165b801869f949d025da4930affc542897689ccfd7357cae0c",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 traces get_argument(file) into io.open(read/+file_name) and HTTP write at server.py:74-80 with no traversal guard. It bounds concrete file disclosure by filesystem/process privileges and notes create_db is not invoked,so stored credentials are a conditional consequence rather than presumed runtime data."
+}

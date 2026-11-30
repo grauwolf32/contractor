@@ -35,19 +35,29 @@ def check_current(client, manifest):
             raise ValueError("SDK source drift")
 
 
-def verify(client, manifest):
-    if manifest["schemaVersion"] != "source-graph-annotations-live/v2":
+def verify(
+    client,
+    manifest,
+    *,
+    implementation_digest=None,
+    expected=24,
+    receipts_file="producer-library.json",
+    receipts_key="producerLibrarySHA256",
+    schema_version="source-graph-annotations-live/v2",
+    quality_file=Path(scoring.__file__),
+):
+    if manifest["schemaVersion"] != schema_version:
         raise ValueError("explicit current campaign schema required;historical plans are read-only")
-    if manifest["qualitySHA256"] != r.digest(Path(scoring.__file__).read_bytes()):
+    if manifest["qualitySHA256"] != r.digest(quality_file.read_bytes()):
         raise ValueError("frozen quality logic drift")
-    if manifest["implementationSHA256"] != r.implementation_digest():
+    if manifest["implementationSHA256"] != (implementation_digest or r.implementation_digest)():
         raise ValueError("frozen implementation drift")
-    if manifest["expected"] != 24 or manifest["concurrency"] != 8:
+    if manifest["expected"] != expected or manifest["concurrency"] != 8:
         raise ValueError("fixed protocol denominator/admission")
     folder = Path(next(iter(manifest["cases"].values()))["programArchive"]).parent.parent
     for name, key in [
         ("private-truth.json", "truthSHA256"),
-        ("producer-library.json", "producerLibrarySHA256"),
+        (receipts_file, receipts_key),
     ]:
         if r.digest(r.encoded(json.loads((folder / name).read_text()))) != manifest[key]:
             raise ValueError("private evaluation material drift")
@@ -74,11 +84,11 @@ def verify(client, manifest):
     ):
         raise ValueError("native task override")
     pairs = client.pages(path + "/pairs")
-    if len(pairs) != 12 or any("pins-unverified" in p["exclusions"] for p in pairs):
+    if len(pairs) != expected // 2 or any("pins-unverified" in p["exclusions"] for p in pairs):
         raise ValueError("native source/task pins incomplete")
     members = {x["member"]["memberId"]: x["member"] for x in client.pages(path + "/members")}
     if (
-        len(members) != 24
+        len(members) != expected
         or set(members) != set(manifest["memberOrder"])
         or any(x["eligibility"] != "eligible" for x in members.values())
     ):

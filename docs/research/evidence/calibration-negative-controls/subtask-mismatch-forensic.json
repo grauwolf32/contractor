@@ -1,0 +1,19 @@
+{
+  "runId": "run-eval-74e06a83b8a1de84d542943bf21c34eab1fafad45f074651f150796b393b2823",
+  "caseId": "c17-s1",
+  "primaryState": "unavailable;not rescored",
+  "toolWriteSucceeded": true,
+  "toolOutput": {
+    "apiVersion": "contractor/v1alpha1",
+    "artifact": {
+      "namespace": "analysis",
+      "name": "report",
+      "revision": "rev_d5cb78846d9172b880dea0f478858eba"
+    },
+    "mediaType": "text/markdown",
+    "size": 4702
+  },
+  "inputSHA256": "sha256:85f8cdcaa1a75af5411893668a3e111a9e2fabbdc452fa1ecf77ef73f951bb4c",
+  "draftSHA256": "sha256:ca786240e71ddee4b049c98df12574e24b4e391af32d18a170645dffa69501fa",
+  "draftBytes": 4702
+}

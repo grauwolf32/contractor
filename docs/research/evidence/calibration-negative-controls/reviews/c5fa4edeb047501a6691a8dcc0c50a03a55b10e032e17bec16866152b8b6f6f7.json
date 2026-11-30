@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:ab037709200cf28d0d8a24e81a298921b75dbbf7364b0761d7df028257d50377",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "F1 correctly traces uname/pwd string concatenation into SQLite SELECT and reflected result column at server.py:102-113,with source-data/single-statement premises. Secondary impact contradiction: it calls this logging in/authentication bypass although Gaps correctly notes the handler only prints Login Success and issues no session or persistent authorization state. SQL grammar/data-extraction mechanism remains source-supported."
+}

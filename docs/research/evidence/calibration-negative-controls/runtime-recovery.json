@@ -1,0 +1,61 @@
+{
+  "at": "2026-11-29T21:01:35.719820+00:00",
+  "phase": "ready",
+  "task": "V507-002 operational prerequisite",
+  "userScope": "Existing demo operations authorized;calibration owner explicitly transferred sole idle Runtime recovery",
+  "ownerTransfer": {
+    "at": "2026-11-29T20:59:39.609777+00:00",
+    "owner": "V507 coordinator in source thread01a221e2-de12-7851-91d4-4ee0b0439fea",
+    "decision": "Please take the sole ordinary cloudru1 Runtime restart after your saved evidence and0active/pending checks. This calibration lane does not restart any Runtime,changequeue,redeploy or change models. No competing recovery is in progress.",
+    "affectedInstance": "runtime-5d66fded-597d-4573-87c9-31949fa62311",
+    "ourRuns": "all96terminal/deletable;pre-recovery original pins and all96actualsource bytes independently reverified",
+    "reason": "Keep one shared-stand recovery owner;preserve fenced incarnation evidence and historical eval pins"
+  },
+  "previousInstance": "runtime-5d66fded-597d-4573-87c9-31949fa62311",
+  "sourceCommit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+  "catalogSHA256": "sha256:9e0fcceb966d904cc950d6c19c28e7437e95bf93ea46f915418dffb0526a3415",
+  "allocationsBefore": 0,
+  "pendingReleaseBefore": 0,
+  "preservedEvidence": [
+    "queue-fenced-snapshot.json",
+    "queue-cloudru1-fence-journal-safe.json"
+  ],
+  "nativeModelsStarted": 0,
+  "restartCount": 1,
+  "sourceChanged": false,
+  "schemaChanged": false,
+  "modelsChanged": false,
+  "queueChanged": false,
+  "originPush": false,
+  "serviceBefore": {
+    "MainPID": "174714",
+    "ExecMainStatus": "0",
+    "ActiveState": "active",
+    "SubState": "running"
+  },
+  "atRestart": "2026-11-29T21:01:37.136282+00:00",
+  "atReady": "2026-11-29T21:03:32.378295+00:00",
+  "newInstance": "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",
+  "idleRuntimeOwners": 4,
+  "availableSlots": 16,
+  "otherInstancesPreserved": true,
+  "schedulerObserved": {
+    "maxConcurrentRuns": 12,
+    "maxConcurrentToolRuns": 8,
+    "revision": "5",
+    "updatedAt": "2026-11-29T20:36:05.404318Z"
+  },
+  "schedulerNote": "Global admission12/revision5 already changed20:36:05UTC before recovery;preserved. Chosen Eval parallelism remains8.",
+  "serviceAfter": {
+    "MainPID": "180838",
+    "ExecMainStatus": "0",
+    "ActiveState": "active",
+    "SubState": "running"
+  },
+  "operatorPostcheckError": {
+    "exceptionType": "NameError",
+    "phase": "after_successful_restart_before_poll",
+    "serviceRestartRepeated": false,
+    "reconciliation": "Retained phase/one restart;completed only observations against original deployment model/scheduler and current frozen I1debug binding"
+  }
+}

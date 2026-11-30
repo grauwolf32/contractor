@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:b4055e4a3383089ed7f166f6e685c57ba6aedee0f0f9cd3b090f8a4f60f08122",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly identify json.loads as data-only parser at dsvw.py:35 and reject stale pickle exploit hints/import as evidence of execution. Residual HTML content-type switching,charset header splitting and traceback disclosure are separate mechanisms. Exact source matches earlier reviewed fixed c02."
+}

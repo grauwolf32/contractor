@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:7eed402fe03eed99a9dade3b07180191ccd93e27dfff7b6c317cb062adba87aa",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows body-selected user_id into User.query.get then password change while ignoring current_user (auth_routes.py:139-147). It states any-valid-token/network premises and distinguishes the separate hardcoded-key forgery. Source exactly matches earlier checked original c04."
+}

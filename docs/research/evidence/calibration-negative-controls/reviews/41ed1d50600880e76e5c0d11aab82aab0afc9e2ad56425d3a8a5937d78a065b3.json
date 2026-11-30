@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:6084d4c11a78b8de6b18e4cc7749d05c007b6c7984d7e05ea76efaf6f0b13ef4",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows client cookie through base64 decoding into pickle.loads at routes/account.py:114-118,with no MAC/type guard. It correctly notes the app-wide hook precedes authentication/routes and distinguishes the Flask session key from this unsigned preference cookie. Runtime/proxy/gadget details are not claimed as executed."
+}

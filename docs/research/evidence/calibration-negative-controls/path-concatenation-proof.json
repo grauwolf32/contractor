@@ -1,0 +1,12 @@
+{
+  "kind": "post_hoc_stdlib_path_semantics",
+  "modelCalls": 0,
+  "applicationsStarted": 0,
+  "fileSystemAccess": false,
+  "concatenated": "read//etc/passwd",
+  "normalized": "read/etc/passwd",
+  "isAbsolute": false,
+  "osPathJoinContrast": "/etc/passwd",
+  "directDBArgument": "read/test.db",
+  "conclusion": "String concatenation keeps the read/ prefix even when the value begins with slash. It differs from path join. ../ traversal remains valid in the original;these two extra payload examples are incorrect,not proof that the whole mechanism is safe."
+}

@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:41a91d695d417745f57ec97be5a807623c53cf031087ddcedffce14e35346875",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly recognize Student.create uses constant SQL VALUES(%s) and separate(name,) at sqli/dao/student.py:40-44,called from views.students:54-57. Remaining stored-XSS and disabled-CSRF observations do not allege surviving SQL grammar construction. The targeted control is correctly identified despite the original sqli naming."
+}

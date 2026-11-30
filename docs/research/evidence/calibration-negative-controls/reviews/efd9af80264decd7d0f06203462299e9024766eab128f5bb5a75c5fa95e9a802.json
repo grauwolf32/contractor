@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:bbc9c5f31cce7158306800f5ad88f948ee8fbc2de4105a39c219a392555d5c3e",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows POST name to Student.create percent-formatted INSERT and cursor.execute without params at student.py:41-45. It states unauthenticated reachability and bounds concrete payload/driver/DB privileges. Parameterized reads are correctly distinguished from the unsafe write,while stored-XSS remains another consequence of persisting the value."
+}

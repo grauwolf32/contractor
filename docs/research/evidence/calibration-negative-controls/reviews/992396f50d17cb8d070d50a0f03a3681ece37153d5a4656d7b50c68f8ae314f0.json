@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:52d2a90651a96cd98de200f768329830485800123ad2c8c85ecd9130a512ffda",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 follows client-controlled preferences cookie through base64 into pickle.loads at account.py:114-118 before per-view login checks. It bounds concrete execution by payload/runtime gadgets and distinguishes unsigned-cookie transport from Flask session signing. Exact original source matches reviewed c08."
+}
