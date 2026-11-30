@@ -163,8 +163,12 @@ current experiment is still running is not permission to start.
    ordinary Server reload is needed, use its existing maintenance ownership and
    preserve business data/models. No separate Server/Runtime/PG/catalog stand.
 4. On a disjoint development fixture, run at most one member per arm with debug.
-   Verify ordinary Streamline completion and domain-correct required output.
-   Record any summary/checkpoint continuation actually observed; do not force
+   Verify ordinary Streamline completion and required output publication; score
+   domain correctness separately and retain unfavorable outcomes. V519-001 A2
+   fixed this gate before its development dispatch: model-content failure is
+   measured, not a reason to select only favorable samples. Execution, required
+   publication, trace delivery, accounting and release remain mandatory.
+   Record successful and failed summary/checkpoint activity actually observed; do not force
    context reduction merely to satisfy an activation gate on this volume.
    Require actual matching
    Planner/Worker trace delivery, correct whole-Run accounting, joined release

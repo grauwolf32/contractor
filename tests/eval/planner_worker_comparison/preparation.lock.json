@@ -13,7 +13,7 @@
     "../context_compaction/harness.py": "sha256:830ba6247b15dba062d1c9c93622e31aa4fd556361e733e8faaeb053628d4f45",
     "../context_compaction/openapivalidator/main.go": "sha256:9f8d5b388ee2977556c656a37a95a6d94bae74c5980e59caba2f52f52538fdf2",
     "../context_compaction/validation_pilot.py": "sha256:70d18b8824c6569a78472eed00eeddb0b4c30c3072b539b68ad2c39969152cba",
-    "README.md": "sha256:0585d6f2107d6a8a9cbd76877abab99bcc03aadff86c77f343f5adf9b53a713e",
+    "README.md": "sha256:10b73435cfbffc65384badbfc1c55a3765f89a83d258ecf44ffd407910bdd691",
     "catalog/agent-templates/planner-worker-eval-passthrough-compaction-v2.yaml": "sha256:afd5b5678daf85ebebd11a1faa49a06d345b8c2125f1fcf49f3ec66cc808a6d6",
     "catalog/agent-templates/planner-worker-eval-passthrough-compaction-v3.yaml": "sha256:5681835b57907fea9bbcd1a2e6eb7ba980ae116ae1148c28ece1909495dd7959",
     "catalog/agent-templates/planner-worker-eval-passthrough-compaction-v4.yaml": "sha256:b5c61946f14142e226517b0c9d4562472a80c8fea98ead3bdc806dfc99aeb879",
@@ -99,6 +99,6 @@
     }
   },
   "expected": 40,
-  "state": "v6_current_main_development_gate_pending",
+  "state": "v6_current_main_development_complete_content_failures_retained",
   "historicalLock": "history/preparation.lock-v1.json"
 }
