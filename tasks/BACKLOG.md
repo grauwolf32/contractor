@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-77 open tasks: 15 in progress, 48 pending, 1 partial, 13 deferred. 1854 finished: 1834 completed, 20 archived.
+76 open tasks: 14 in progress, 48 pending, 1 partial, 13 deferred. 1855 finished: 1835 completed, 20 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V511-003](v511-003-repeat-graph-annotation-evals.yml) | evals | chore | P2 | Diagnose trace loss and repeat I1 M1 after the coordinated demo update |
 | [V513-001](v513-001-workflow-publication-api.yml) | workflows | feature | P1 | Publish one immutable Workflow through the running Server |
-| [V514-001](v514-001-sitemap-mutation-work.yml) | projects-artifacts | chore | P2 | Reduce remaining whole-document work in sitemap mutations |
 | [V514-002](v514-002-parallel-allocation-prepare.yml) | execution-core | chore | P2 | Prepare reserved Stage allocations with bounded concurrency |
 
 ## Pending
@@ -186,7 +185,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 10 | 26 | 18 | 20 | 33 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 42 | 24 | 81 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 42 | 24 | 81 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 186 |
 | Evaluations (`evals`) | 7 | 26 | 61 | 43 | 71 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |

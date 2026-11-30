@@ -1,0 +1,295 @@
+{
+  "date": "2026-11-30",
+  "toolchain": "Go 1.26.10, macOS arm64 Apple M5 Max",
+  "samples": {
+    "before": {
+      "BenchmarkSitemapDocumentMutation/10000/annotate-18": [
+        {
+          "ns": 119419236,
+          "allocated_bytes": 118285810
+        },
+        {
+          "ns": 116314361,
+          "allocated_bytes": 118285901
+        },
+        {
+          "ns": 116300139,
+          "allocated_bytes": 118276845
+        },
+        {
+          "ns": 116715681,
+          "allocated_bytes": 118281669
+        },
+        {
+          "ns": 117915472,
+          "allocated_bytes": 118281656
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/10000/observe-18": [
+        {
+          "ns": 119586111,
+          "allocated_bytes": 118421509
+        },
+        {
+          "ns": 118558847,
+          "allocated_bytes": 118438650
+        },
+        {
+          "ns": 118248819,
+          "allocated_bytes": 118440325
+        },
+        {
+          "ns": 120584278,
+          "allocated_bytes": 118439488
+        },
+        {
+          "ns": 121399556,
+          "allocated_bytes": 118431157
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/10000/regroup-conflict-18": [
+        {
+          "ns": 258666236,
+          "allocated_bytes": 153167450
+        },
+        {
+          "ns": 256124875,
+          "allocated_bytes": 153163277
+        },
+        {
+          "ns": 250479139,
+          "allocated_bytes": 153170298
+        },
+        {
+          "ns": 249720250,
+          "allocated_bytes": 153168296
+        },
+        {
+          "ns": 261243361,
+          "allocated_bytes": 153169048
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/annotate-18": [
+        {
+          "ns": 772593180,
+          "allocated_bytes": 418793597
+        },
+        {
+          "ns": 547792070,
+          "allocated_bytes": 418799352
+        },
+        {
+          "ns": 455919694,
+          "allocated_bytes": 418802445
+        },
+        {
+          "ns": 453044555,
+          "allocated_bytes": 418794376
+        },
+        {
+          "ns": 472438319,
+          "allocated_bytes": 418801421
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/observe-18": [
+        {
+          "ns": 495451278,
+          "allocated_bytes": 418952509
+        },
+        {
+          "ns": 440312250,
+          "allocated_bytes": 418956954
+        },
+        {
+          "ns": 428809055,
+          "allocated_bytes": 418949802
+        },
+        {
+          "ns": 424320472,
+          "allocated_bytes": 418952946
+        },
+        {
+          "ns": 423605042,
+          "allocated_bytes": 418949856
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/regroup-conflict-18": [
+        {
+          "ns": 419632055,
+          "allocated_bytes": 253823917
+        },
+        {
+          "ns": 437257056,
+          "allocated_bytes": 253824848
+        },
+        {
+          "ns": 439220889,
+          "allocated_bytes": 253823266
+        },
+        {
+          "ns": 434384333,
+          "allocated_bytes": 253824485
+        },
+        {
+          "ns": 431219083,
+          "allocated_bytes": 253823186
+        }
+      ]
+    },
+    "after": {
+      "BenchmarkSitemapDocumentMutation/10000/annotate-18": [
+        {
+          "ns": 97032250,
+          "allocated_bytes": 86775840
+        },
+        {
+          "ns": 91999486,
+          "allocated_bytes": 86771421
+        },
+        {
+          "ns": 94716097,
+          "allocated_bytes": 86776205
+        },
+        {
+          "ns": 94856611,
+          "allocated_bytes": 86769288
+        },
+        {
+          "ns": 93083333,
+          "allocated_bytes": 86766754
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/10000/observe-18": [
+        {
+          "ns": 93088403,
+          "allocated_bytes": 88674917
+        },
+        {
+          "ns": 94119014,
+          "allocated_bytes": 88663546
+        },
+        {
+          "ns": 94626320,
+          "allocated_bytes": 88677621
+        },
+        {
+          "ns": 96168945,
+          "allocated_bytes": 88677002
+        },
+        {
+          "ns": 91697944,
+          "allocated_bytes": 88654429
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/10000/regroup-conflict-18": [
+        {
+          "ns": 124171403,
+          "allocated_bytes": 119968016
+        },
+        {
+          "ns": 119645361,
+          "allocated_bytes": 114374832
+        },
+        {
+          "ns": 118665708,
+          "allocated_bytes": 119970162
+        },
+        {
+          "ns": 119797292,
+          "allocated_bytes": 119967189
+        },
+        {
+          "ns": 117434500,
+          "allocated_bytes": 119968378
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/annotate-18": [
+        {
+          "ns": 323618389,
+          "allocated_bytes": 303133269
+        },
+        {
+          "ns": 324620833,
+          "allocated_bytes": 303131925
+        },
+        {
+          "ns": 362877653,
+          "allocated_bytes": 303138768
+        },
+        {
+          "ns": 363652292,
+          "allocated_bytes": 303133093
+        },
+        {
+          "ns": 359851472,
+          "allocated_bytes": 303132490
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/observe-18": [
+        {
+          "ns": 353805278,
+          "allocated_bytes": 308955562
+        },
+        {
+          "ns": 326782056,
+          "allocated_bytes": 308966445
+        },
+        {
+          "ns": 314703208,
+          "allocated_bytes": 308971450
+        },
+        {
+          "ns": 312961625,
+          "allocated_bytes": 308972504
+        },
+        {
+          "ns": 316617903,
+          "allocated_bytes": 308964274
+        }
+      ],
+      "BenchmarkSitemapDocumentMutation/50000/regroup-conflict-18": [
+        {
+          "ns": 213652625,
+          "allocated_bytes": 151828578
+        },
+        {
+          "ns": 214640375,
+          "allocated_bytes": 151832280
+        },
+        {
+          "ns": 215161222,
+          "allocated_bytes": 151828474
+        },
+        {
+          "ns": 213115347,
+          "allocated_bytes": 151829861
+        },
+        {
+          "ns": 213175583,
+          "allocated_bytes": 151829021
+        }
+      ]
+    }
+  },
+  "peak_rss_bytes": {
+    "before": 237584384,
+    "after": 280510464
+  },
+  "limitations": [
+    "Allocated bytes decrease; one peak-RSS sample increases. No peak-memory improvement claimed.",
+    "observe at maximum group capacity exercises bounded omission; regroup-conflict measures a rejected regroup, not successful reclassification.",
+    "No live model or demo measurement."
+  ],
+  "postgres_maximum_map": {
+    "members": 50000,
+    "document_bytes": 18603618,
+    "mutation_ns": 475394292,
+    "replay": "exact revision",
+    "stale_revision": "conflict"
+  },
+  "checks": [
+    "17 complete sitemap-owner packages; 38 mandatory PostgreSQL cases passed; 1 optional heavy-I/O skip",
+    "projectsitemap full race suite passed",
+    "make lint passed"
+  ]
+}

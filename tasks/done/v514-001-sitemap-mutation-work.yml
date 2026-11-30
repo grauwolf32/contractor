@@ -6,7 +6,7 @@ epic: projects-artifacts
 kind: chore
 introduced_by: V410-017
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: >-
@@ -137,3 +137,21 @@ tests:
     note: Extend the existing benchmark family to full batches and regrouping; compare identical fixtures against the parent revision.
   - command: make lint
     covers: [A1, A2, A3, A4]
+
+implementation_commit: 0b16b32640193c88e0d91f8e45f1a093d279e1c3
+verification:
+  date: '2026-11-30'
+  evidence: tasks/evidence/v514-001-measurements.json
+  result: >-
+    Full projectsitemap race suite, 17-package sitemap PostgreSQL gate (38
+    mandatory cases), maximum-map real-store replay/CAS regression and make lint
+    passed. One explicitly optional disk-heavy case remained disabled. Five
+    same-fixture samples reduce 50000-member annotation median 472.44 to
+    359.85 ms and 399.40 to 289.09 MiB allocated. Peak RSS in one standalone
+    process sample increased 237584384 to 280510464 bytes; no peak-memory
+    improvement is claimed. Index relocation and compute-once sort-key tests
+    supplement existing strict typed/stored, canonical-copy, concurrent writer,
+    evidence, receipt-loss and Project deletion regressions. Transaction SQL and
+    authority/receipt ownership are unchanged. The bounded full-batch benchmark
+    at group capacity measures omission; regroup benchmark measures a guarded
+    conflict. Successful regrouping remains covered by the owning test suite.
