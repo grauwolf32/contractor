@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V473-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown]
 goal: A retried document Worker receives the requested shorter or usable response instruction even after a context checkpoint.
@@ -59,3 +59,8 @@ tests:
   covers: [A1, A2, A3, A4]
 - command: make lint
   covers: [A1, A2, A3, A4]
+
+implementation_commit: 9bf76847bcd19afaa2d3272da839d563156c9a84
+verification:
+  evidence: tasks/evidence/v522-worker-response-recovery-20261130.json
+  result: Provider-request regression failed before correction and passes afterward; full Runtime7130passed/136declared skips and full lint passed. Existing pending feedback reused in two production lines.
