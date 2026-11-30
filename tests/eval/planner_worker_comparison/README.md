@@ -392,3 +392,9 @@ shared check ID, scorer ID, digest and required flag exactly (no extra parameter
 or substituted check). The portable plan still requires equal scorer pins. The
 historical v5 twenty pins-unverified pairs remain inconclusive; this change does
 not reinterpret their native verdicts.
+
+The v6 freezer requires `--routes-file` pointing to the existing demo's supervised
+SSH route/probe configuration. Its exact semantic pin is retained in the manifest.
+The consumer checks bounded route readiness before each admission batch. Failure
+sets route_unavailable, stops new submissions and still collects/releases admitted
+work; all not-submitted members remain visible. It never restarts the stand itself.

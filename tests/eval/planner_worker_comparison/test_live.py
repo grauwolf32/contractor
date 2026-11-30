@@ -173,6 +173,8 @@ class LiveTests(unittest.TestCase):
                         return {}
 
                 with (
+                    patch("live.route_services.route_config", return_value=[]),
+                    patch("live.route_services.check", return_value=True),
                     patch("freeze_native.verify_lock", return_value={}),
                     patch("live.h.Client", return_value=Client(admission)),
                     patch(
@@ -182,7 +184,12 @@ class LiveTests(unittest.TestCase):
                     expected = ValueError if admission < 12 else PreparationReached
                     with self.assertRaises(expected):
                         freeze_native.prepare(
-                            "http://127.0.0.1:8080", token, folder, folder, folder
+                            "http://127.0.0.1:8080",
+                            token,
+                            folder,
+                            folder,
+                            folder,
+                            folder,
                         )
                     self.assertEqual(save.call_count, 0 if admission < 12 else 1)
                 self.assertEqual(
@@ -242,6 +249,8 @@ class LiveTests(unittest.TestCase):
                 raise DatasetReached
 
             with (
+                patch("live.route_services.route_config", return_value=[]),
+                patch("live.route_services.check", return_value=True),
                 patch("freeze_native.verify_lock", return_value=lock),
                 patch("live.h.Client", return_value=Client()),
                 patch("freeze_native.ManagedClient") as managed,
@@ -258,7 +267,7 @@ class LiveTests(unittest.TestCase):
                 native.import_dataset.side_effect = dataset
                 with self.assertRaises(DatasetReached):
                     freeze_native.prepare(
-                        "http://127.0.0.1:8080", token, folder, folder, folder
+                        "http://127.0.0.1:8080", token, folder, folder, folder, folder
                     )
                 self.assertEqual(native.put_exact_project_artifact.call_count, 4)
 
@@ -452,6 +461,7 @@ class LiveTests(unittest.TestCase):
             }
             with (
                 patch("live.verify_remote", return_value={}),
+                patch("live.routes_ready", return_value=True),
                 patch("live.h.submit_member") as submit,
                 patch("live.h.finalize_experiment") as finalize,
             ):
@@ -537,6 +547,7 @@ class LiveTests(unittest.TestCase):
 
             with (
                 patch("live.verify_remote", return_value=rows),
+                patch("live.routes_ready", return_value=True),
                 patch("live.h.submit_member", side_effect=submit),
                 patch("live.collect", side_effect=collect),
                 patch("live.publish", side_effect=publish),
@@ -561,7 +572,7 @@ class LiveTests(unittest.TestCase):
                 finalize.assert_called_once()
 
     def test_member_deadline_rejection_and_late_trace_settlement(self):
-        for mode in ["deadline", "rejected", "late_trace"]:
+        for mode in ["deadline", "rejected", "late_trace", "route_lost"]:
             with self.subTest(mode=mode):
                 self._dispatch_scenario(mode)
 
@@ -583,6 +594,9 @@ class LiveTests(unittest.TestCase):
                 "memberMs": 1000 if mode == "deadline" else 4500000,
                 "wallMs": 86400000,
             }
+
+            def route_ready(_manifest):
+                return mode != "route_lost" or not admitted
 
             def submit(_client, member):
                 admitted.add(member["memberId"])
@@ -648,6 +662,7 @@ class LiveTests(unittest.TestCase):
             with (
                 patch("live.verify_remote", return_value=rows),
                 patch("live.h.submit_member", side_effect=submit),
+                patch("live.routes_ready", side_effect=route_ready),
                 patch("live.h.cancel_and_join", side_effect=cancel),
                 patch("live.collect", side_effect=collect),
                 patch("live.publish", side_effect=publish),
@@ -659,6 +674,12 @@ class LiveTests(unittest.TestCase):
                 self.assertEqual(final["stopReason"], "member_deadline")
                 self.assertEqual(len(cancelled), 12)
                 self.assertEqual(len(settled), 12)
+                self.assertEqual(len(final["unsubmitted"]), 28)
+            elif mode == "route_lost":
+                self.assertEqual(final["stopReason"], "route_unavailable")
+                self.assertEqual(len(admitted), 12)
+                self.assertEqual(len(settled), 12)
+                self.assertFalse(cancelled)
                 self.assertEqual(len(final["unsubmitted"]), 28)
             elif mode == "rejected":
                 self.assertEqual(final["stopReason"], "submission_rejected")

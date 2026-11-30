@@ -25,13 +25,17 @@ from playground_evals.managed import ManagedClient
 from prepare import authoring
 
 
-def prepare(api, token_file, folder, trace_directory, release_file):
+def prepare(api, token_file, folder, trace_directory, release_file, routes_file):
     if (folder / "manifest.json").exists():
         raise ValueError(
             "reconcile existing immutable experiment before preparing again"
         )
     if api.rstrip("/") != "http://127.0.0.1:8080":
         raise ValueError("existing demo required")
+    route_rows = live.route_services.route_config(routes_file)
+    if not live.route_services.check(route_rows):
+        raise ValueError("healthy supervised demo routes required")
+    route_pin = live.route_services.route_pin(route_rows)
     lock = verify_lock()
     scorer = digest(encoded(lock))
     protocol = json.loads((ROOT / "protocol.json").read_bytes())
@@ -306,6 +310,8 @@ def prepare(api, token_file, folder, trace_directory, release_file):
         "api": api,
         "tokenFile": str(token_file),
         "traceDirectory": str(trace_directory),
+        "routesFile": str(routes_file.resolve()),
+        "routesSha256": route_pin,
         "experimentId": receipt["experimentId"],
         "projectId": pid,
         "planSha256": current["planSha256"],
@@ -394,9 +400,15 @@ def main():
     for name in ["token-file", "folder", "trace-directory", "release-file"]:
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--api", default="http://127.0.0.1:8080")
+    parser.add_argument("--routes-file", type=Path, required=True)
     args = parser.parse_args()
     prepare(
-        args.api, args.token_file, args.folder, args.trace_directory, args.release_file
+        args.api,
+        args.token_file,
+        args.folder,
+        args.trace_directory,
+        args.release_file,
+        args.routes_file,
     )
 
 

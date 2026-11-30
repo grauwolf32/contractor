@@ -319,3 +319,24 @@ make test-ansible
 
 The deployment tests use fixture keys and a temporary Vault password, never the
 live `.local/` state. The Vault round trip requires `uvx` and ansible-core 2.21.5.
+
+## Existing demo SSH route supervision (macOS controller)
+
+Keep concrete route argv and end-to-end probe argv in the private route file.
+`routes.py prepare --file <routes.json> --output <absolute-private-directory>`
+writes one launchd plist per existing route; it does not stop or start anything.
+With the stand idle, verify the old PID/argv, stop only that owned SSH process,
+and `launchctl bootstrap gui/$(id -u) <plist>`. KeepAlive restarts it with a10s
+throttle, preserving ExitOnForwardFailure and SSH keepalives. Stderr stays in
+the private service directory. `launchctl bootout gui/$(id -u)/<label>` removes
+only that service; rollback uses the saved exact previous SSH argv.
+
+Each operator probe must exercise remote callback TLS with the Runtime identity,
+Gateway liveness and OTLP HTTP reachability through the actual route, without inference.
+Trace delivery remains a separate debug preflight; a liveness probe cannot prove it.
+`routes.py check --file <routes.json> --sha256 <pin>` requires the launchd owner
+and all probes. Up to4routes run concurrently; each probe has a10s joined timeout.
+The pin covers host/SSH/probe argv, not mutable PIDs. Eval admission checks this
+pin and health before each new batch; route loss stops further submissions while
+already admitted members continue ordinary collection/release. Unsubmitted members
+remain in the fixed denominator. No Scheduler heartbeat or Runtime lifecycle changes.

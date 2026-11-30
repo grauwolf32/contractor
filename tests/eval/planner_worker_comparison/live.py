@@ -17,6 +17,10 @@ sys.path.insert(0, str(ROOT.parent / "context_compaction"))
 from validation_pilot import trace_spans
 
 
+sys.path.insert(0, str(ROOT.parents[2]))
+from deploy.hybrid import routes as route_services
+
+
 def save(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -411,6 +415,16 @@ def publish(client, manifest, record, folder):
     )
 
 
+def routes_ready(manifest):
+    try:
+        rows = route_services.route_config(Path(manifest["routesFile"]))
+        return route_services.route_pin(rows) == manifest[
+            "routesSha256"
+        ] and route_services.check(rows)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
     rows = verify_remote(
         client, manifest, initial=not (folder / "dispatch-state.json").exists()
@@ -437,7 +451,19 @@ def run(client, manifest, folder, *, clock=time.time, pause=time.sleep):
         pending = [
             mid for mid in manifest["memberOrder"] if mid not in state["admitted"]
         ]
-        while pending and not state["stopReason"] and len(active) < manifest["concurrency"]:
+        if (
+            pending
+            and not state["stopReason"]
+            and len(active) < manifest["concurrency"]
+        ):
+            if not routes_ready(manifest):
+                state["stopReason"] = "route_unavailable"
+                save(state_path, state)
+        while (
+            pending
+            and not state["stopReason"]
+            and len(active) < manifest["concurrency"]
+        ):
             if (
                 clock() + manifest["memberMs"] / 1000
                 > state["startedAt"] + manifest["wallMs"] / 1000
