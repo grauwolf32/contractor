@@ -190,17 +190,23 @@ class ReadArtifactTool(ArtifactTool):
     name = "read_artifact"
     description = f"""Read text or a supported image from an artifact in this Workflow Run.
 
-    Start: read_artifact(namespace="inputs", name="report", max_lines=1).
-    Continue: read_artifact(cursor=nextCursor), copying the returned token.
-    Copy namespace/name from the task input or a successful write/list result;
+    Fresh read: read_artifact(namespace="inputs", name="report", max_lines=1).
+    Next page in this invocation: read_artifact(cursor=nextCursor).
+    Copy namespace/name from task inputs or a successful write/list result;
     do not infer namespace from a filename, toolset name or agent role.
-    For pagination, pass only cursor: do not advance start_line yourself or change
-    max_lines. A missing artifact is not an empty document; use the supplied ref
-    or create your own required output before trying to read it.
-    You may repeat matching namespace/name alongside cursor. Each supplied field
-    must equal the value fixed by cursor; omitted/null values inherit it. Cursor
-    selects the exact revision and window even if the current binding changes.
-    A fresh namespace/name call without cursor selects current.
+    A cursor already fixes revision AND window. Omit start_line/max_lines/line_offset
+    when continuing; do not increment or resize them. Matching namespace/name or
+    window assertions are allowed, but every supplied non-null value must match.
+    A fresh namespace/name call without cursor selects the current version.
+
+    Cursors expire when this Worker invocation ends. Do not save them in a
+    progress ledger for another Worker. Save the exact input revision and last
+    fully read line instead. A new Worker uses its own task input readCursor, or
+    namespace/name plus the saved next start_line, checking the returned revision
+    before combining evidence. For a mutable input use its fresh task cursor to
+    recover the pinned revision; a fresh named read alone cannot pin it.
+    A missing artifact is not empty: check the supplied ref or create your own
+    required output before reading it.
 
     PNG/JPEG images are delivered natively when the configured model route confirms
     image support. Images are read whole; leave the line arguments at their defaults.
@@ -217,15 +223,11 @@ class ReadArtifactTool(ArtifactTool):
     or a committed context checkpoint starts a new series. Fresh current reads
     are unguarded. Failed reads may be retried.
 
-    Text output is limited to 128 KiB; inspect truncated and partialLine before treating
-    the window as complete. Continue with nextCursor; it fixes version and
-    position even if the binding changes. A fresh namespace/name call reads current.
-    Use the task input readCursor for its pinned version. Old/foreign cursors fail
-    rather than selecting current. Long lines continue through the same cursor flow.
-
-    Use the task input readCursor for its admitted version, or a returned
-    readCursor to reread that exact window. Unknown/expired cursors fail; they
-    never select current as a fallback.
+    Text output is limited to 128 KiB. Inspect truncated and partialLine; finish
+    a split line using nextCursor before saving it as completed. Use task input
+    readCursor for its pinned version, returned readCursor to reread its window,
+    and nextCursor to continue it. Unknown/expired cursors fail without falling
+    back to current.
 
     Args:
         namespace: Required with name for a fresh read; optional matching assertion with cursor.
