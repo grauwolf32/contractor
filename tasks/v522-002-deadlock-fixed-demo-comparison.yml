@@ -15,7 +15,8 @@ context:
   design: tests/eval/planner_worker_comparison/README.md
   boundary: Existing release management, Playground authoring, native Eval receipts/selections, deterministic scoring and debug collector remain the owners. No production code or new retry mechanism.
   decision: Retain and finalize all 40 R21 outcomes, including three unsubmitted and the final Run cancelled for this requested deployment. Deploy only changed Server code; verify unchanged Runtime, UI, schema, models and catalog. Create a fresh protocol identity and lock, one separate development member per arm, then exactly 40 formal members on the same demo.
-  progress: Server fix deployed on the existing demo; unchanged Runtime/UI/models/catalog and ledger verified. R21 finalized and retained. The two original development Runs are observing with debug; formal dispatch awaits their execution/publication/trace/accounting/release gate. Offline package and lint passed. No origin push.
+  progress: Server fix deployed and preservation verified. R21 finalized. Original Passthrough development failed with worker_output_limit_exceeded after two32768tokenresponses; native bounded recovery allowed continuation after the first, and the second stopped execution. Complete debug/cost/release retained; Streamline still running. Formal0/40; user choice pending on measuring unchanged settings despite this failed execution versus addressing output limit first. No replacement, model/budget change or origin push.
+
   comparison: Keep R21 case bytes, order, configuration identities, instructions, output budgets, 175k thresholds and scorer logic. A new scorer identity pins the new protocol closure; no historical result is rewritten. Compare observed quality separately from infrastructure failures.
 scope:
   in:

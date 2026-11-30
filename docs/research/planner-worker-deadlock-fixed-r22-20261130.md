@@ -64,3 +64,23 @@ The private operational journal is `.local/eval-v522-20261130/CONTINUE.json`.
 The existing HTML report now preserves the final R21 denominator and a separate
 R22 deployment/development section. Historical source copies are hash-verified;
 1440/760/390px QA passed without overflow, missing links or page errors.
+
+## Original Passthrough development failure
+
+The original Passthrough development Run failed with
+`worker_output_limit_exceeded`, released, and settled complete native cost:
+USD0.1767103395, 19 model calls, 2,242,451 tokens, 26 tool calls and nine tool
+failures. Trace coverage is complete with50spans and no gap; the ordinary
+compaction checkpoint and useful continuation are proved.
+
+Two Worker responses each consumed exactly32768output tokens and raised
+`OutputTokenLimitExceeded`. The first was followed by further model/tool work
+through the existing bounded response recovery; the second ended the Run.
+This is not a PostgreSQL preparation deadlock or missing trace delivery. The
+original outcome remains failed and is not replaced. Streamline continues.
+The earlier successful-development execution gate is therefore unmet; the user
+was asked whether to measure all40on unchanged settings retaining this failure
+class, or address output-limit handling before formal admission. No formal
+member has been submitted and no code/model/budget change was made.
+
+[Retained output-limit evidence](../../tasks/evidence/v522-002-development-output-limit-20261130.json).
