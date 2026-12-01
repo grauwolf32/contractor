@@ -6,7 +6,7 @@ epic: code-analysis
 kind: defect
 introduced_by: V15-004
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -71,3 +71,11 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 28def96cb4b02934eb6ac0ea220d8a3d413ea856
+delivery:
+  evidence: tasks/evidence/v529-003-verified-20261201.json
+  result: Bounded graph-handle guidance reaches the next real ADK Worker SDK request; opaque IDs and retry
+    semantics unchanged.
+  tests: All named owning suites passed; full Runtime7131passed/136declaredskips, lint and database-backed
+    cross-language gate pass. No heavy IO enabled. Real-store DB dropped after joined checks.
+  live_quality: Not claimed; V529-006 owns subsequent paired demo evidence.
