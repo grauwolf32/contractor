@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V64-009
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: a5538954fbfbfc1a99a7ef48d35074ab3baf785a
 depends_on: []
 languages: [typescript]
 goal: Keep the full objective and scope readable at every detail pane width.
@@ -27,3 +28,9 @@ tests:
     covers: [A1, A2]
   - command: make ui-verify
     covers: [A1, A2]
+verification:
+  result: >-
+    Both browser regressions failed on the previous UI with the objective width shrinking to zero.
+    The audit research browser suite, make ui-verify and make ui-gates passed on the corrected layout.
+    On the reported demo check, toggling Scope preserved the objective width at 1440, 1024, 820,
+    640, 390 and 320 px. At 1440 px the text retained 862 px and at 390 px it retained 324 px.
