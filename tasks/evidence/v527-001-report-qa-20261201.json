@@ -1,0 +1,105 @@
+{
+  "html-qa.json": {
+    "viewports": [
+      {
+        "width": 1440,
+        "body": 1440,
+        "viewport": 1440,
+        "rows": 100,
+        "headings": 9,
+        "filtered": 24,
+        "consoleErrors": [],
+        "externalRequests": []
+      },
+      {
+        "width": 760,
+        "body": 760,
+        "viewport": 760,
+        "rows": 100,
+        "headings": 9,
+        "filtered": 24,
+        "consoleErrors": [],
+        "externalRequests": []
+      },
+      {
+        "width": 390,
+        "body": 390,
+        "viewport": 390,
+        "rows": 100,
+        "headings": 9,
+        "filtered": 24,
+        "consoleErrors": [],
+        "externalRequests": []
+      }
+    ],
+    "aggregateSectionPresent": true
+  },
+  "html-links-qa.json": {
+    "htmlLinks": 210,
+    "sourceHashes": 106,
+    "missing": [],
+    "hashMismatches": []
+  },
+  "html-publication.json": {
+    "at": "2026-12-01T00:16:33.645754+00:00",
+    "htmlBeforeSHA256": "sha256:fe93277cec3f0e189525d270e3e3d832f5863a619edb613da6f37a3c152c6922",
+    "htmlAfterSHA256": "sha256:cec6c46bb543623c1d3467055da9becf7da00c89149e8ce86ba789e6a69f8b45",
+    "existingHTML": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+    "newHTML": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-short-studies-2026-12-01/index.html",
+    "newHTMLSHA256": "sha256:c38f40716bb5166e20b6eb1680736bd9f5fe2d2a81342b11b090315bf8a0070f",
+    "historicalSectionsPreserved": true,
+    "sourceIndexSHA256": "sha256:c703b225f8cf7e200755234aa75a66578345118012fea708043bbc79854882ff"
+  },
+  "accounting-reconciliation.json": {
+    "logicalModelCalls": 865,
+    "observedTransportCalls": 876,
+    "pricedTransportCalls": 876,
+    "costBasisByRun": {
+      "reported": 96,
+      "mixed": 4
+    },
+    "contract": [
+      "docs/spec/execution/worker.md#WRK-R15",
+      "docs/spec/platform/observability.md#OBS-R120",
+      "docs/spec/platform/observability.md#OBS-R122"
+    ],
+    "interpretation": "Logical ModelPolicy calls and observed physical transport calls have distinct owners and denominators. A difference alone is not a usage defect. Cost includes observed retried/error transport attempts; token counters are native received-usage sums, not a reconstruction of all Gateway billing. Reported/mixed pricing is operational metadata, not an invoice. No phase subtotals added again.",
+    "externalReviewAndPreparation": "unmetered",
+    "cache": "unavailable, not zero",
+    "nativeScoresChanged": false
+  },
+  "runtimeRelease": {
+    "runtimeStates": [
+      {
+        "instanceId": "runtime-2797dfe2-cb33-4803-92c0-dfc37fbc8a62",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      },
+      {
+        "instanceId": "runtime-8277da0f-45f4-4757-9eef-c1ba966cb036",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      },
+      {
+        "instanceId": "runtime-f2615757-0001-41f9-bf33-d96755b3d6a0",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      },
+      {
+        "instanceId": "runtime-f61905ce-f947-47f0-8ced-eabba50a8b4c",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      }
+    ],
+    "allocationCount": 0
+  },
+  "finalHTML": {
+    "path": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-short-studies-2026-12-01/index.html",
+    "sha256": "sha256:6bae4d4b818580d2a0d0f6b7c7b5c6fcac752c7ba6effa138a5078c73fc29b13",
+    "resultsSHA256": "sha256:7edb98db9d677ecc28064e9a867ef20ec750942e03b248c62f620e02e2be981b",
+    "sourceIndexSHA256": "sha256:f5214e9d9fee440632efb21a78774279cb70ef1f93f49f68d3828ac1918caaef"
+  },
+  "at": "2026-12-01T00:18:43.143614+00:00",
+  "originPush": false,
+  "productionChanges": false
+}
