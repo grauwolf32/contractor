@@ -5,7 +5,7 @@ milestone: skills-vuln-finding-2026-11
 epic: agent-skills
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -26,7 +26,8 @@ context:
   specification:
   - docs/spec/tools/skills.md
   - docs/spec/configuration/catalog.md#CAT-R74
-  authoring_order: Skill and caller authoring can proceed independently; V529-006 remains the release gate for the combined report contract and Skill.
+  authoring_order: Skill and caller authoring can proceed independently; V529-006 remains the release
+    gate for the combined report contract and Skill.
   decision: Use a compact self-contained Skill with concrete callers rather than cloning the long annotation
     taxonomy or adding a model reviewer. Existing trace-evidence/stride packages remain immutable.
 scope:
@@ -69,3 +70,10 @@ tests:
 demonstration: Load and validate the new selected caller and Skill package through ordinary catalog/native
   Skill tooling; generic reviewed control/counterexample pairs demonstrate intended reasoning. V529-006
   owns subsequent live quality evidence.
+implementation_commit: bda5c0514b16529839f9c12108537058d04d1c62
+delivery:
+  evidence: tasks/evidence/v529-002-verified-20261201.json
+  result: Opt-in short evidence Skill and exact caller versions; no semantic quality claim.
+  tests: All named owning suites passed; full Runtime7131passed/136declaredskips, lint and database-backed
+    cross-language gate pass. No heavy IO enabled. Real-store DB dropped after joined checks.
+  live_quality: Not claimed; V529-006 owns subsequent paired demo evidence.

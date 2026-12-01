@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-74 open tasks: 14 in progress, 46 pending, 1 partial, 13 deferred. 1911 finished: 1890 completed, 21 archived.
+73 open tasks: 13 in progress, 46 pending, 1 partial, 13 deferred. 1912 finished: 1891 completed, 21 archived.
 
 ## In progress
 
@@ -21,7 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V529-002](v529-002-source-review-evidence-skill.yml) | agent-skills | feature | P2 | Teach source review to separate demonstrated findings controls and open premises |
 | [V529-003](v529-003-graph-handle-feedback.yml) | code-analysis | defect | P2 | Return safe corrective guidance after rejected graph handles |
 | [V529-005](v529-005-grounded-real-project-transfer.yml) | evals | chore | P2 | Evaluate grounded-v2 on heterogeneous real project materials |
 | [V529-006](v529-006-review-followups-demo-proof.yml) | evals | chore | P2 | Verify the combined source-review improvements on the existing demo |
@@ -176,7 +175,7 @@ tasks in `introduced_by`.
 | Planners and the Worker model boundary (`planner-worker`) | 6 | 53 | 70 | 57 | 115 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
-| Agent Skills (`agent-skills`) | 1 | 15 | 5 | 2 | 6 |
+| Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 19 | 8 | 20 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 40 |
