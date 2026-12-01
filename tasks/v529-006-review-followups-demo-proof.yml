@@ -5,12 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: pending
-depends_on:
-- V529-001
-- V529-002
-- V529-003
-- V529-004
+status: in_progress
+depends_on: []
 languages:
 - python
 - markdown
@@ -23,6 +19,7 @@ context:
     and excludes 1 (ordinary result finalizer) and 6 (OpenAPI validation composition). Keep configured
     models, existing demo/debug, finite concurrency8, immutable identities and historical scores. No origin
     push; the separately paused V522 campaign remains paused.
+  live_preconditions: V529-001,V529-002,V529-003 and V529-004 must pass and be delivered before formal model dispatch. Offline fixture/scorer/consumer authoring is independent and can proceed while these checks or the recovery eligibility choice are pending.
   boundary: Existing config/Skill owners carry general instructions; existing eval scorer owns report
     grammar, Runtime code-analysis owns safe argument feedback, existing response-recovery owner retains
     all budgets/receipt/cleanup semantics. No new backend, semantic security-truth filter, handle registry
