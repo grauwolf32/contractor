@@ -1,0 +1,71 @@
+schema_version: '1.0'
+id: V529-002
+title: Teach source review to separate demonstrated findings controls and open premises
+milestone: skills-vuln-finding-2026-11
+epic: agent-skills
+kind: feature
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- python
+- markdown
+- yaml
+goal: A compact reusable source-review Skill guides causal findings and root-cause grouping through real
+  opt-in callers.
+context:
+  review: docs/research/short-studies-20261201/README.md
+  authority: User decision 2026-12-01 explicitly approves improvements 2,3,4,5,7 from the six-study review
+    and excludes 1 (ordinary result finalizer) and 6 (OpenAPI validation composition). Keep configured
+    models, existing demo/debug, finite concurrency8, immutable identities and historical scores. No origin
+    push; the separately paused V522 campaign remains paused.
+  boundary: Existing config/Skill owners carry general instructions; existing eval scorer owns report
+    grammar, Runtime code-analysis owns safe argument feedback, existing response-recovery owner retains
+    all budgets/receipt/cleanup semantics. No new backend, semantic security-truth filter, handle registry
+    or active target execution.
+  specification:
+  - docs/spec/tools/skills.md
+  - docs/spec/configuration/catalog.md#CAT-R74
+  authoring_order: Skill and caller authoring can proceed independently; V529-006 remains the release gate for the combined report contract and Skill.
+  decision: Use a compact self-contained Skill with concrete callers rather than cloning the long annotation
+    taxonomy or adding a model reviewer. Existing trace-evidence/stride packages remain immutable.
+scope:
+  in:
+  - Create one short immutable source-review-evidence Skill; general examples cover unknown callee/policy,
+    source-vs-doc discrepancy, positive controls and same-root-cause variants.
+  - New I1 and ordinary source-findings-review template/Workflow versions load this Skill; caller instructions
+    retain their own output contract.
+  - Use actual package validation/config resolution and reviewed general control pairs; keep private cases/oracles
+    out of instructions.
+  out:
+  - User-excluded result-finalizer and OpenAPI changes; changed models/defaults, active targets, separate
+    demo copies, rewritten historical selections, origin push.
+acceptance_criteria:
+- id: A1
+  text: The Skill identifies supported actor/input/control/effect and distinct findings without requiring
+    executed exploitation or suppressing shown missing-control vulnerabilities.
+- id: A2
+  text: Unknown runtime/callee/policy stays an explicit gap; a declared trust premise is preserved; same
+    guard/sink/invariant variants are grouped.
+- id: A3
+  text: New callers resolve exact immutable packages and ordinary tool authority; existing callers and
+    historical Skill packages stay exact. No semantic quality claim comes from keyword tests.
+tests:
+- command: python /Users/ruslan/.codex/skills/.system/skill-creator/scripts/quick_validate.py configs/skills/source-review-evidence
+  covers:
+  - A1
+  - A2
+  - A3
+- command: contractor server config validate --root ./configs
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+demonstration: Load and validate the new selected caller and Skill package through ordinary catalog/native
+  Skill tooling; generic reviewed control/counterexample pairs demonstrate intended reasoning. V529-006
+  owns subsequent live quality evidence.

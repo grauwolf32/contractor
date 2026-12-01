@@ -1,0 +1,73 @@
+schema_version: '1.0'
+id: V529-001
+title: Align new review report instructions and unambiguous source citations
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- python
+- markdown
+- yaml
+goal: New review candidates have one explicit empty-Findings and citation contract without changing old
+  scorer results.
+context:
+  review: docs/research/short-studies-20261201/README.md
+  authority: User decision 2026-12-01 explicitly approves improvements 2,3,4,5,7 from the six-study review
+    and excludes 1 (ordinary result finalizer) and 6 (OpenAPI validation composition). Keep configured
+    models, existing demo/debug, finite concurrency8, immutable identities and historical scores. No origin
+    push; the separately paused V522 campaign remains paused.
+  boundary: Existing config/Skill owners carry general instructions; existing eval scorer owns report
+    grammar, Runtime code-analysis owns safe argument feedback, existing response-recovery owner retains
+    all budgets/receipt/cleanup semantics. No new backend, semantic security-truth filter, handle registry
+    or active target execution.
+  finding: tests/eval/graph_annotation_consumption/prompt_candidates.py:62 leaves empty-Findings explanation
+    unspecified while study_scoring.py:82 rejects it; 29/68 short-study reports failed this mismatch.
+    study_scoring.py:9 confuses qualified symbol:line labels with file locations.
+  siblings: Preserve old I1/M1 readers and R10/R12/six-study selections. New schema/scorer is opt-in;
+    source and symbol labels have an explicit disjoint grammar.
+  specification:
+  - docs/spec/evals/format.md
+  - docs/spec/configuration/catalog.md#CAT-R74
+scope:
+  in:
+  - New immutable I1 instruction/template/Workflow versions explicitly require standalone None or None.
+    and route explanations to Controls/Gaps.
+  - Add a separately versioned scorer using explicit source:path:line and symbol:name code spans; reuse
+    existing strict section parser, reject malformed/unknown source references rather than silently ignoring
+    them.
+  - Exercise empty/nonempty source reports, symbol labels, unknown paths, invalid ranges, missing headings
+    and legacy historical parser behavior.
+  out:
+  - User-excluded result-finalizer and OpenAPI changes; changed models/defaults, active targets, separate
+    demo copies, rewritten historical selections, origin push.
+acceptance_criteria:
+- id: A1
+  text: A new I1 candidate can publish an empty Findings report with valid source citations; explanatory
+    prose in Findings remains a format rejection under the declared contract.
+- id: A2
+  text: Symbol labels are distinct from source references; unknown explicit file citations stay invalid,
+    coordinates are checked against exact public source bytes.
+- id: A3
+  text: Historical instructions, catalog digests, scorer semantics and selected results remain unchanged;
+    full affected offline suites and lint pass.
+tests:
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/review_followups -p 'test_*.py'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p
+    test_*.py
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+introduced_by: V511-002

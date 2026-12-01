@@ -1,0 +1,68 @@
+schema_version: '1.0'
+id: V529-006
+title: Verify the combined source-review improvements on the existing demo
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on:
+- V529-001
+- V529-002
+- V529-003
+- V529-004
+languages:
+- python
+- markdown
+- yaml
+goal: Prove the delivered review candidate executes the approved changes and reports their quality/overhead
+  honestly.
+context:
+  review: docs/research/short-studies-20261201/README.md
+  authority: User decision 2026-12-01 explicitly approves improvements 2,3,4,5,7 from the six-study review
+    and excludes 1 (ordinary result finalizer) and 6 (OpenAPI validation composition). Keep configured
+    models, existing demo/debug, finite concurrency8, immutable identities and historical scores. No origin
+    push; the separately paused V522 campaign remains paused.
+  boundary: Existing config/Skill owners carry general instructions; existing eval scorer owns report
+    grammar, Runtime code-analysis owns safe argument feedback, existing response-recovery owner retains
+    all budgets/receipt/cleanup semantics. No new backend, semantic security-truth filter, handle registry
+    or active target execution.
+scope:
+  in:
+  - After implementation checks deploy only required current-source Server/Runtime changes to the existing
+    demo, preserving data, models and unrelated UI; record source closure for all4 Runtime processes.
+  - Freeze24short paired source reviews across six positive/protected/unknown cases,two repeats/arm;control
+    has new format contract,candidate adds evidence Skill and any authorized response recovery.
+  - Use exact new scorer,debug delivery gate,max concurrency8 and full failure denominator. Runtime tool
+    feedback is common to both arms,not an isolated randomized effect.
+  - Publish analysis/proposals,remaining failures,all known/missing costs,cleanup and local Git status
+    into repo evidence/HTML; historical six-study results and paused V522 stay exact.
+  out:
+  - User-excluded result-finalizer and OpenAPI changes; changed models/defaults, active targets, separate
+    demo copies, rewritten historical selections, origin push.
+acceptance_criteria:
+- id: A1
+  text: Deployment and frozen pins prove the fixed Runtime/config path is actually used before any new
+    formal dispatch; source and private expectations are separated.
+- id: A2
+  text: All24expected outcomes are selected or honestly incomplete; format/content/citation/activation/recovery/publication/duplicates
+    and cost are separately attributed without replacing failures.
+- id: A3
+  text: The report distinguishes common Runtime changes from the randomized Skill/recovery bundle; no
+    source security-accuracy or production-default claim follows from format pass.
+tests:
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/review_followups -p 'test_*.py'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+- command: Existing demo frozen24-member review comparison with debug and concurrency8
+  covers:
+  - A1
+  - A2
+  - A3
