@@ -275,6 +275,13 @@ export function ResearchMaterialCard({
           <QueryView query={read}>
             {(data) => (
               <LoadedArtifactPreview
+                result={[
+                  "evidence",
+                  "evidence-source",
+                  "execution",
+                  "judgment",
+                  "report",
+                ].includes(entry.key.split("/")[0] ?? "")}
                 mediaType={data.mediaType}
                 source={data.source}
               />

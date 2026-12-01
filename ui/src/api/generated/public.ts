@@ -313,6 +313,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/eval-experiments/{id}/llm-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getEvalCost */
+        get: operations["getEvalCost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/eval-experiments/{id}/report": {
         parameters: {
             query?: never;
@@ -3380,6 +3397,22 @@ export interface components {
             completeTokenPairs: number;
             /** @enum {string} */
             conclusion: "pass" | "regressions" | "inconclusive";
+        };
+        EvalSpend: {
+            amount: string | null;
+            /** @enum {string} */
+            basis: "none" | "reported" | "mixed" | "estimated";
+            /** @enum {string} */
+            coverage: "complete" | "pending" | "unavailable" | "partial";
+            pending: boolean;
+            executions: number;
+            priced: number;
+        };
+        EvalExperimentCost: {
+            total: components["schemas"]["EvalSpend"];
+            variants: {
+                [key: string]: components["schemas"]["EvalSpend"];
+            };
         };
         EvalExperiment: {
             experimentId: components["schemas"]["EvalOpaque"];
@@ -9082,6 +9115,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvalChart"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            /** @description Method is not allowed */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            409: components["responses"]["Error409"];
+            412: components["responses"]["Error412"];
+            422: components["responses"]["Error422"];
+            /** @description Evaluation revision precondition is required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["Error500"];
+            /** @description Evaluation service is unavailable or a database transaction conflict requires retry */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getEvalCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["EvalOpaque"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner-scoped evaluation response */
+            200: {
+                headers: {
+                    "X-Contractor-API-Version": components["headers"]["ContractorAPIVersion"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "Idempotency-Replayed": components["headers"]["IdempotencyReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalExperimentCost"];
                 };
             };
             400: components["responses"]["Error400"];

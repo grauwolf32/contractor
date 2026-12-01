@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { taskResultPreview } from "./task-result";
 
 describe("saved batch result", () => {
+  it("preserves complete non-batch JSON within the admitted byte limit", () => {
+    const source = JSON.stringify({ summary: "x".repeat(40000) });
+    expect(taskResultPreview(source, "a")).toBe(source);
+  });
   it("shows only the trusted Task member, preserving independent verdicts", () => {
     const text = JSON.stringify({
       schema: "contractor.audit.result.v1",

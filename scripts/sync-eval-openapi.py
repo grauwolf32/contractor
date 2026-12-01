@@ -254,6 +254,7 @@ routes = [
         200,
         False,
     ),
+    ("get", "/v1/eval-experiments/{id}/llm-cost", "getEvalCost", None, "ExperimentCost", 200, False),
     (
         "get",
         "/v1/eval-experiments/{id}/report",

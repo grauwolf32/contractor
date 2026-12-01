@@ -444,6 +444,7 @@ export const queryKeys = {
       ["evals", "cases", projectId, datasetId, revision] as const,
     lists: ["evals", "list"] as const,
     list: (query: unknown) => ["evals", "list", query] as const,
+    cost: (id: string) => ["evals", "cost", id] as const,
     experiment: (experimentId: string | undefined) =>
       ["evals", "experiment", experimentId] as const,
     /** Prefix of one experiment's member, pair or chart projections. */

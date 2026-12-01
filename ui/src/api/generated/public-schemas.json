@@ -2668,6 +2668,57 @@
       ],
       "additionalProperties": false
     },
+    "EvalSpend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "basis",
+        "coverage",
+        "pending",
+        "executions",
+        "priced"
+      ],
+      "properties": {
+        "amount": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,42})(\\.[0-9]{0,17}[1-9])?$"
+            },
+            { "type": "null" }
+          ]
+        },
+        "basis": {
+          "enum": ["none", "reported", "mixed", "estimated"],
+          "type": "string"
+        },
+        "coverage": {
+          "enum": ["complete", "pending", "unavailable", "partial"],
+          "type": "string"
+        },
+        "pending": { "type": "boolean" },
+        "executions": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "priced": { "type": "integer", "minimum": 0, "maximum": 10000 }
+      }
+    },
+    "EvalExperimentCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "variants"],
+      "properties": {
+        "total": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalSpend"
+        },
+        "variants": {
+          "type": "object",
+          "maxProperties": 2,
+          "additionalProperties": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalSpend"
+          }
+        }
+      }
+    },
     "EvalExperiment": {
       "type": "object",
       "properties": {

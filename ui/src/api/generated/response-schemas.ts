@@ -96,6 +96,8 @@ export type PublicSchemaName =
   | "EvalRatio"
   | "EvalQuality"
   | "EvalSummary"
+  | "EvalSpend"
+  | "EvalExperimentCost"
   | "EvalExperiment"
   | "EvalCapabilities"
   | "EvalMemberView"
@@ -899,6 +901,20 @@ export const RESPONSE_SCHEMAS = {
   },
   "GET /v1/eval-experiments/{id}/charts/{chart}": {
     "200": "EvalChart",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "405": "Error",
+    "409": "Error",
+    "412": "Error",
+    "422": "Error",
+    "428": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/eval-experiments/{id}/llm-cost": {
+    "200": "EvalExperimentCost",
     "400": "Error",
     "401": "Error",
     "403": "Error",

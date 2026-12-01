@@ -1,7 +1,6 @@
-import { DIGEST } from "../../api/contract";
-import { isRecord } from "../../api/json-guards";
-import { scanReportWidget, type ScanReportWidget } from "./registry";
+import { type readScanReport, type ScanReportWidget } from "./registry";
 import { Facts } from "../../ui";
+import { ResultFields } from "../artifact-preview/previews/result-fields";
 import "./report.css";
 
 type WorkerErrorOutcome = "unavailable" | "incomplete" | "failed";
@@ -124,27 +123,12 @@ function executionStatus(
   return "Unknown";
 }
 
-export function ScanReportSummary({ source }: { source: string }) {
-  let report: unknown;
-  try {
-    report = JSON.parse(source);
-  } catch {
-    return null;
-  }
-  if (
-    !isRecord(report) ||
-    report.schemaVersion !== 1 ||
-    typeof report.tool !== "string" ||
-    typeof report.inputDigest !== "string" ||
-    !DIGEST.test(report.inputDigest) ||
-    !isRecord(report.inputArtifacts) ||
-    !isRecord(report.observation)
-  ) {
-    return null;
-  }
-  const widget = scanReportWidget(report.tool);
-  if (widget === undefined) return null;
-  const observation = report.observation;
+export default function ScanReportSummary({
+  report,
+}: {
+  report: NonNullable<ReturnType<typeof readScanReport>>;
+}) {
+  const { observation, widget } = report;
   return (
     <section className="materials-scan" aria-label="Scanner execution">
       <h3 className="materials-scan-title">Scanner execution</h3>
@@ -176,6 +160,12 @@ export function ScanReportSummary({ source }: { source: string }) {
           },
         ]}
       />
+      {Array.isArray(observation.results) && observation.results.length > 0 && (
+        <details>
+          <summary>Reported items ({observation.results.length})</summary>
+          <ResultFields value={observation.results} />
+        </details>
+      )}
       <p className="ui-caption">
         This describes scanner execution. A completed scan or an empty report
         does not establish that the target is free of vulnerabilities.

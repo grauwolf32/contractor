@@ -2977,6 +2977,54 @@ func (e EvalResultInputSchemaVersion) Valid() bool {
 	}
 }
 
+// Defines values for EvalSpendBasis.
+const (
+	EvalSpendPropertiesBasisEstimated EvalSpendBasis = "estimated"
+	EvalSpendPropertiesBasisMixed     EvalSpendBasis = "mixed"
+	EvalSpendPropertiesBasisNone      EvalSpendBasis = "none"
+	EvalSpendPropertiesBasisReported  EvalSpendBasis = "reported"
+)
+
+// Valid indicates whether the value is a known member of the EvalSpendBasis enum.
+func (e EvalSpendBasis) Valid() bool {
+	switch e {
+	case EvalSpendPropertiesBasisEstimated:
+		return true
+	case EvalSpendPropertiesBasisMixed:
+		return true
+	case EvalSpendPropertiesBasisNone:
+		return true
+	case EvalSpendPropertiesBasisReported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EvalSpendCoverage.
+const (
+	EvalSpendPropertiesCoverageComplete    EvalSpendCoverage = "complete"
+	EvalSpendPropertiesCoveragePartial     EvalSpendCoverage = "partial"
+	EvalSpendPropertiesCoveragePending     EvalSpendCoverage = "pending"
+	EvalSpendPropertiesCoverageUnavailable EvalSpendCoverage = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the EvalSpendCoverage enum.
+func (e EvalSpendCoverage) Valid() bool {
+	switch e {
+	case EvalSpendPropertiesCoverageComplete:
+		return true
+	case EvalSpendPropertiesCoveragePartial:
+		return true
+	case EvalSpendPropertiesCoveragePending:
+		return true
+	case EvalSpendPropertiesCoverageUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EvalSubmissionReceiptState.
 const (
 	EvalSubmissionReceiptPropertiesStateAccepted  EvalSubmissionReceiptState = "accepted"
@@ -8823,6 +8871,12 @@ type EvalExperimentFreshness string
 // EvalExperimentState defines model for EvalExperiment.State.
 type EvalExperimentState string
 
+// EvalExperimentCost defines model for EvalExperimentCost.
+type EvalExperimentCost struct {
+	Total    EvalSpend            `json:"total"`
+	Variants map[string]EvalSpend `json:"variants"`
+}
+
 // EvalExperimentPage defines model for EvalExperimentPage.
 type EvalExperimentPage struct {
 	Items []EvalExperimentSummary `json:"items"`
@@ -9259,6 +9313,22 @@ type EvalSource struct {
 	SourceSha256 nullable.Nullable[EvalDigest] `json:"sourceSha256"`
 	System       EvalId                        `json:"system"`
 }
+
+// EvalSpend defines model for EvalSpend.
+type EvalSpend struct {
+	Amount     nullable.Nullable[string] `json:"amount"`
+	Basis      EvalSpendBasis            `json:"basis"`
+	Coverage   EvalSpendCoverage         `json:"coverage"`
+	Executions int                       `json:"executions"`
+	Pending    bool                      `json:"pending"`
+	Priced     int                       `json:"priced"`
+}
+
+// EvalSpendBasis defines model for EvalSpend.Basis.
+type EvalSpendBasis string
+
+// EvalSpendCoverage defines model for EvalSpend.Coverage.
+type EvalSpendCoverage string
 
 // EvalSubmission defines model for EvalSubmission.
 type EvalSubmission struct {
@@ -18829,6 +18899,11 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/eval-experiments/{id}/commands/{commandId} (the `GetEvalCommand` operationId).
 	GetEvalCommand(ctx context.Context, id EvalOpaque, commandId EvalOpaque, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetEvalCost getEvalCost
+	//
+	// Corresponds with GET /v1/eval-experiments/{id}/llm-cost (the `GetEvalCost` operationId).
+	GetEvalCost(ctx context.Context, id EvalOpaque, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListEvalMembers listEvalMembers
 	//
 	// Corresponds with GET /v1/eval-experiments/{id}/members (the `ListEvalMembers` operationId).
@@ -20970,6 +21045,21 @@ func (c *Client) CommandEvalExperiment(ctx context.Context, id EvalOpaque, param
 // Corresponds with GET /v1/eval-experiments/{id}/commands/{commandId} (the `GetEvalCommand` operationId).
 func (c *Client) GetEvalCommand(ctx context.Context, id EvalOpaque, commandId EvalOpaque, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetEvalCommandRequest(c.Server, id, commandId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetEvalCost getEvalCost
+//
+// Corresponds with GET /v1/eval-experiments/{id}/llm-cost (the `GetEvalCost` operationId).
+func (c *Client) GetEvalCost(ctx context.Context, id EvalOpaque, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetEvalCostRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -27293,6 +27383,40 @@ func NewGetEvalCommandRequest(server string, id EvalOpaque, commandId EvalOpaque
 	}
 
 	operationPath := fmt.Sprintf("/v1/eval-experiments/%s/commands/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetEvalCostRequest constructs an http.Request for the GetEvalCost method
+func NewGetEvalCostRequest(server string, id EvalOpaque) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/eval-experiments/%s/llm-cost", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -35243,6 +35367,13 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/eval-experiments/{id}/commands/{commandId} (the `GetEvalCommand` operationId).
 	GetEvalCommandWithResponse(ctx context.Context, id EvalOpaque, commandId EvalOpaque, reqEditors ...RequestEditorFn) (*GetEvalCommandResponse, error)
+
+	// GetEvalCostWithResponse getEvalCost
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/eval-experiments/{id}/llm-cost (the `GetEvalCost` operationId).
+	GetEvalCostWithResponse(ctx context.Context, id EvalOpaque, reqEditors ...RequestEditorFn) (*GetEvalCostResponse, error)
 
 	// ListEvalMembersWithResponse listEvalMembers
 	//
@@ -44791,6 +44922,192 @@ func (r GetEvalCommandResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetEvalCommandResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetEvalCostResponse200Headers the declared response headers of an HTTP 200 response for GetEvalCost
+type GetEvalCostResponse200Headers struct {
+	CacheControl          string
+	IdempotencyReplayed   *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// GetEvalCostResponse400Headers the declared response headers of an HTTP 400 response for GetEvalCost
+type GetEvalCostResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// GetEvalCostResponse401Headers the declared response headers of an HTTP 401 response for GetEvalCost
+type GetEvalCostResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// GetEvalCostResponse403Headers the declared response headers of an HTTP 403 response for GetEvalCost
+type GetEvalCostResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// GetEvalCostResponse404Headers the declared response headers of an HTTP 404 response for GetEvalCost
+type GetEvalCostResponse404Headers struct {
+	XRequestID RequestId
+}
+
+// GetEvalCostResponse409Headers the declared response headers of an HTTP 409 response for GetEvalCost
+type GetEvalCostResponse409Headers struct {
+	XRequestID RequestId
+}
+
+// GetEvalCostResponse412Headers the declared response headers of an HTTP 412 response for GetEvalCost
+type GetEvalCostResponse412Headers struct {
+	XRequestID RequestId
+}
+
+// GetEvalCostResponse422Headers the declared response headers of an HTTP 422 response for GetEvalCost
+type GetEvalCostResponse422Headers struct {
+	XRequestID RequestId
+}
+
+// GetEvalCostResponse500Headers the declared response headers of an HTTP 500 response for GetEvalCost
+type GetEvalCostResponse500Headers struct {
+	XRequestID RequestId
+}
+
+type GetEvalCostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EvalExperimentCost
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Error401
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404
+	// JSON405 the response for an HTTP 405 `application/json` response
+	JSON405 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error409
+	// JSON412 the response for an HTTP 412 `application/json` response
+	JSON412 *Error412
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON428 the response for an HTTP 428 `application/json` response
+	JSON428 *Error
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetEvalCostResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetEvalCostResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetEvalCostResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetEvalCostResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetEvalCostResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *GetEvalCostResponse409Headers
+	// Headers412 the parsed response headers for an HTTP 412 response
+	Headers412 *GetEvalCostResponse412Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *GetEvalCostResponse422Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetEvalCostResponse500Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetEvalCostResponse) GetJSON200() *EvalExperimentCost {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetEvalCostResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetEvalCostResponse) GetJSON401() *Error401 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetEvalCostResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetEvalCostResponse) GetJSON404() *Error404 {
+	return r.JSON404
+}
+
+// GetJSON405 returns the response for an HTTP 405 `application/json` response
+func (r GetEvalCostResponse) GetJSON405() *Error {
+	return r.JSON405
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetEvalCostResponse) GetJSON409() *Error409 {
+	return r.JSON409
+}
+
+// GetJSON412 returns the response for an HTTP 412 `application/json` response
+func (r GetEvalCostResponse) GetJSON412() *Error412 {
+	return r.JSON412
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetEvalCostResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON428 returns the response for an HTTP 428 `application/json` response
+func (r GetEvalCostResponse) GetJSON428() *Error {
+	return r.JSON428
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetEvalCostResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetEvalCostResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetEvalCostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetEvalCostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetEvalCostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetEvalCostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -60549,6 +60866,19 @@ func (c *ClientWithResponses) GetEvalCommandWithResponse(ctx context.Context, id
 	return ParseGetEvalCommandResponse(rsp)
 }
 
+// GetEvalCostWithResponse getEvalCost
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/eval-experiments/{id}/llm-cost (the `GetEvalCost` operationId).
+func (c *ClientWithResponses) GetEvalCostWithResponse(ctx context.Context, id EvalOpaque, reqEditors ...RequestEditorFn) (*GetEvalCostResponse, error) {
+	rsp, err := c.GetEvalCost(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetEvalCostResponse(rsp)
+}
+
 // ListEvalMembersWithResponse listEvalMembers
 //
 // Returns a wrapper object for the known response body format(s).
@@ -72923,6 +73253,237 @@ func ParseGetEvalCommandResponse(rsp *http.Response) (*GetEvalCommandResponse, e
 		response.Headers422 = &headers
 	case rsp.StatusCode == 500:
 		var headers GetEvalCommandResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetEvalCostResponse parses an HTTP response from a GetEvalCostWithResponse call
+func ParseGetEvalCostResponse(rsp *http.Response) (*GetEvalCostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetEvalCostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EvalExperimentCost
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error401
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 405:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON405 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error409
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest Error412
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 428:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON428 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetEvalCostResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = value
+		}
+		if values := rsp.Header.Values("Idempotency-Replayed"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Idempotency-Replayed", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.IdempotencyReplayed = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetEvalCostResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetEvalCostResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetEvalCostResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetEvalCostResponse404Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers GetEvalCostResponse409Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 412:
+		var headers GetEvalCostResponse412Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers412 = &headers
+	case rsp.StatusCode == 422:
+		var headers GetEvalCostResponse422Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetEvalCostResponse500Headers
 		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
 			var value RequestId
 			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {

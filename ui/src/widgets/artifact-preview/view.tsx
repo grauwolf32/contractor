@@ -14,7 +14,6 @@ import {
 } from "./plan";
 import { Button } from "../../ui";
 import { SourcePreview } from "./source-preview";
-import { ScanReportSummary } from "../scan-reports/view";
 import { PanelTabs } from "./tabs";
 import "./preview.css";
 
@@ -27,12 +26,22 @@ const SitemapPreview = lazy(() => import("./previews/sitemap"));
 const EngagementPreview = lazy(() => import("./previews/engagement"));
 const CodeEvidencePreview = lazy(() => import("./previews/code-evidence"));
 
+const ScanReportSummary = lazy(() => import("../scan-reports/view"));
+const EvidenceNotePreview = lazy(() => import("./previews/evidence-note"));
+const AuditOutput = lazy(() => import("./previews/audit-output"));
+const StructuredOutput = lazy(() => import("./previews/result-fields"));
 const RetainedEvidencePreview = lazy(
   () => import("./previews/retained-evidence"),
 );
 const CheckResultPreview = lazy(() => import("./previews/check-result"));
 
 const RENDERER_LABELS = {
+  "evidence-note": "Evidence",
+  "result-fields": "Structured output",
+  "scan-report": "Scanner report",
+  "audit-proposals": "Proposals",
+  "audit-conclusions": "Conclusions",
+  "invalid-audit-output": "Audit output",
   "retained-evidence": "Evidence",
   "invalid-retained-evidence": "Evidence",
   "check-result": "Check result",
@@ -56,6 +65,23 @@ type RenderedPlan = Exclude<ArtifactPreviewPlan, { kind: "source" }>;
 
 function Renderer({ plan, source }: { plan: RenderedPlan; source: string }) {
   switch (plan.kind) {
+    case "result-fields":
+      return <StructuredOutput value={plan.value} />;
+    case "scan-report":
+      return <ScanReportSummary report={plan.report} />;
+    case "audit-proposals":
+      return <AuditOutput proposals={plan.document} />;
+    case "audit-conclusions":
+      return <AuditOutput items={plan.items} />;
+    case "invalid-audit-output":
+      return (
+        <p className="artifact-renderer-error" role="alert">
+          This audit output format is invalid or unsupported. Open Source to
+          inspect the saved document.
+        </p>
+      );
+    case "evidence-note":
+      return <EvidenceNotePreview note={plan.note} />;
     case "retained-evidence":
       return <RetainedEvidencePreview document={plan.document} />;
     case "invalid-retained-evidence":
@@ -223,39 +249,44 @@ class RendererErrorBoundary extends Component<
 }
 
 export function LoadedArtifactPreview({
+  result = false,
   mediaType,
   source,
 }: {
   mediaType: string;
+  result?: boolean | undefined;
   source: string;
 }) {
   const [resolved, setResolved] = useState<{
     mediaType: string;
     source: string;
+    result: boolean;
     plan: ArtifactPreviewPlan;
   }>();
   const plan =
-    resolved?.source === source && resolved.mediaType === mediaType
+    resolved?.source === source &&
+    resolved.mediaType === mediaType &&
+    resolved.result === result
       ? resolved.plan
       : undefined;
 
   useEffect(() => {
     let active = true;
-    void createArtifactPreviewPlan(mediaType, source)
+    void createArtifactPreviewPlan(mediaType, source, result)
       .then((nextPlan) => {
         if (active) {
-          setResolved({ mediaType, source, plan: nextPlan });
+          setResolved({ mediaType, source, result, plan: nextPlan });
         }
       })
       .catch(() => {
         if (active) {
-          setResolved({ mediaType, source, plan: { kind: "source" } });
+          setResolved({ mediaType, source, result, plan: { kind: "source" } });
         }
       });
     return () => {
       active = false;
     };
-  }, [mediaType, source]);
+  }, [mediaType, source, result]);
 
   if (plan === undefined) {
     return <p className="artifact-renderer-loading">Preparing preview…</p>;
@@ -263,9 +294,6 @@ export function LoadedArtifactPreview({
   if (plan.kind === "source") {
     return (
       <div className="materials-preview-source">
-        {mediaType === "application/json" ? (
-          <ScanReportSummary source={source} />
-        ) : null}
         <SourcePreview source={source} />
       </div>
     );

@@ -2783,6 +2783,105 @@ paths:
       }
     }
   }
+  /v1/eval-experiments/{id}/llm-cost: {
+    "get": {
+      "operationId": "getEvalCost",
+      "tags": [
+        "Evals"
+      ],
+      "summary": "getEvalCost",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/EvalOpaque"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Owner-scoped evaluation response",
+          "headers": {
+            "X-Contractor-API-Version": {
+              "$ref": "#/components/headers/ContractorAPIVersion"
+            },
+            "X-Request-ID": {
+              "$ref": "#/components/headers/RequestId"
+            },
+            "Cache-Control": {
+              "$ref": "#/components/headers/NoStore"
+            },
+            "Idempotency-Replayed": {
+              "$ref": "#/components/headers/IdempotencyReplayed"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvalExperimentCost"
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/Error400"
+        },
+        "401": {
+          "$ref": "#/components/responses/Error401"
+        },
+        "403": {
+          "$ref": "#/components/responses/Error403"
+        },
+        "404": {
+          "$ref": "#/components/responses/Error404"
+        },
+        "409": {
+          "$ref": "#/components/responses/Error409"
+        },
+        "412": {
+          "$ref": "#/components/responses/Error412"
+        },
+        "422": {
+          "$ref": "#/components/responses/Error422"
+        },
+        "500": {
+          "$ref": "#/components/responses/Error500"
+        },
+        "405": {
+          "description": "Method is not allowed",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "428": {
+          "description": "Evaluation revision precondition is required",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Evaluation service is unavailable or a database transaction conflict requires retry",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
   /v1/eval-experiments/{id}/report: {
     "get": {
       "operationId": "getEvalReport",
@@ -8927,6 +9026,7 @@ components:
           maxItems: 100
         page:
           $ref: '#/components/schemas/FindingCorrelationPageInfo'
+    # BEGIN GENERATED MANAGED EVAL SCHEMAS
     EvalId: {
       "type": "string",
       "minLength": 1,
@@ -11029,6 +11129,94 @@ components:
         "conclusion"
       ],
       "additionalProperties": false
+    }
+    EvalSpend: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "basis",
+        "coverage",
+        "pending",
+        "executions",
+        "priced"
+      ],
+      "properties": {
+        "amount": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,42})(\\.[0-9]{0,17}[1-9])?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "enum": [
+            "none",
+            "reported",
+            "mixed",
+            "estimated"
+          ],
+          "type": "string",
+          "x-enum-varnames": [
+            "EvalSpendPropertiesBasisNone",
+            "EvalSpendPropertiesBasisReported",
+            "EvalSpendPropertiesBasisMixed",
+            "EvalSpendPropertiesBasisEstimated"
+          ]
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "pending",
+            "unavailable",
+            "partial"
+          ],
+          "type": "string",
+          "x-enum-varnames": [
+            "EvalSpendPropertiesCoverageComplete",
+            "EvalSpendPropertiesCoveragePending",
+            "EvalSpendPropertiesCoverageUnavailable",
+            "EvalSpendPropertiesCoveragePartial"
+          ]
+        },
+        "pending": {
+          "type": "boolean"
+        },
+        "executions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "priced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      }
+    }
+    EvalExperimentCost: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "variants"
+      ],
+      "properties": {
+        "total": {
+          "$ref": "#/components/schemas/EvalSpend"
+        },
+        "variants": {
+          "type": "object",
+          "maxProperties": 2,
+          "additionalProperties": {
+            "$ref": "#/components/schemas/EvalSpend"
+          }
+        }
+      }
     }
     EvalExperiment: {
       "type": "object",
