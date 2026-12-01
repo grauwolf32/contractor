@@ -40,6 +40,12 @@ class _ProposalArgumentError(ToolInputError, ToolResultDiagnostic):
         self.model_details = argument_details(field, expected_type=expected, actual_type=actual)
 
 
+class _ProposalBindingError(ToolInputError, ToolResultDiagnostic):
+    def __init__(self, field, message):
+        super().__init__(message)
+        self.model_details = argument_details(field)
+
+
 def _proposal_schema_error(error):
     """Project one owning-validator failure; never copy supplied keys or native text.
 
@@ -60,6 +66,23 @@ def _proposal_schema_error(error):
         if tuple(issue.absolute_schema_path)[:2] != ("oneOf", branch):
             continue
         path = tuple(issue.absolute_path)
+        if len(path) == 2 and path[0] == "hypotheses" and issue.validator == "additionalProperties":
+            return _ProposalBindingError(
+                "hypotheses_json[<name>]",
+                "A hypothesis accepts only statement, scope, grounds and optional sources. "
+                "Remove extra properties; place checking instructions in work_json.",
+            )
+        handle_field = None
+        if len(path) == 4 and path[0] == "hypotheses" and path[2] == "sources":
+            handle_field = "hypotheses_json[<name>].sources[<item>]"
+        elif len(path) == 4 and path[0] == "work" and path[2] == "inputs":
+            handle_field = "work_json[<item>].inputs[<slot>]"
+        if handle_field and issue.validator in {"type", "pattern", "not", "maxLength"}:
+            return _ProposalBindingError(
+                handle_field,
+                "Use one exact opaque material handle from the proposal context or your "
+                "selected_materials_json map. Do not supply a path, Artifact object or array.",
+            )
         field = expected = None
         if path == ("hypotheses",):
             field, expected = "hypotheses_json", "object"
@@ -110,6 +133,10 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
     work_json is a JSON-encoded array (use [] when no checks are proposed),
     whose entries contain key/workflow/objective,
     optional hypothesis alias and inputs mapping checking slots to handles.
+    Use a local hypothesis name from hypotheses_json or a pinned program alias.
+    Choose a checking workflow from the context program. Omit system-owned inputs
+    such as task-context: the Server binds them. Override only declared audit-input
+    or task-input slots, with one exact material handle per slot, not a path/object.
     selected_materials_json is a JSON-encoded object mapping optional new handles
     to selected own-Run namespace/name materials,
     such as snapshots selected with the Project Findings reader. Existing context
@@ -269,7 +296,11 @@ def assemble_proposals(
         raise ValueError("cumulative material limit")
     for seed in seeds.values():
         if any(handle not in materials for handle in seed.get("sources", [])):
-            raise ValueError("unknown grounds")
+            raise _ProposalBindingError(
+                "hypotheses_json[<name>].sources",
+                "Copy exact material handles from the proposal context or your "
+                "selected_materials_json map; every source must be selected.",
+            )
     program = trusted["program"]
     if (
         len(data) > 1 << 20
@@ -284,21 +315,48 @@ def assemble_proposals(
         if item["key"] in keys:
             raise ValueError("duplicate work key")
         keys.add(item["key"])
-        binding = program["workflows"][item["workflow"]]
+        binding = program["workflows"].get(item["workflow"])
+        if binding is None:
+            raise _ProposalBindingError(
+                "work_json[<item>].workflow",
+                "Use an exact workflow alias declared in the context program.",
+            )
         if "proposals" in binding["outputs"]:
-            raise ValueError("producer response cannot call another producer")
+            raise _ProposalBindingError(
+                "work_json[<item>].workflow",
+                "Proposed work cannot call a hypothesis producer. Choose a checking or "
+                "supporting workflow from the context program.",
+            )
         if "hypothesis" in item and (
             item["hypothesis"] not in aliases
             or "result" not in binding["outputs"]
             or not any(source["source"] == "task-context" for source in binding["inputs"].values())
         ):
-            raise ValueError("checking binding")
+            raise _ProposalBindingError(
+                "work_json[<item>].hypothesis",
+                "Use a local hypothesis name from hypotheses_json or a pinned program "
+                "alias, with a workflow declaring result output and task-context input.",
+            )
         for slot, handle in item.get("inputs", {}).items():
-            if binding["inputs"][slot]["source"] not in {"audit-input", "task-input"}:
-                raise ValueError("system input")
+            mapping = binding["inputs"].get(slot)
+            if mapping is None:
+                raise _ProposalBindingError(
+                    "work_json[<item>].inputs[<slot>]",
+                    "Use only input slots declared by the selected workflow "
+                    "in the context program.",
+                )
+            if mapping["source"] not in {"audit-input", "task-input"}:
+                raise _ProposalBindingError(
+                    "work_json[<item>].inputs[<slot>]",
+                    "Remove this system-owned input override. The Server binds task-context "
+                    "and other system inputs; override only audit-input or task-input slots.",
+                )
             if handle not in materials:
-                raise ValueError("foreign material")
-            mapping = binding["inputs"][slot]
+                raise _ProposalBindingError(
+                    "work_json[<item>].inputs[<slot>]",
+                    "Copy an exact material handle from the proposal context or your "
+                    "selected_materials_json map; this input must be selected.",
+                )
             if mapping["source"] == "audit-input":
                 media = materials[handle]["media_type"]
                 allowed = program["inputs"][mapping["name"]]["media_types"]
@@ -307,7 +365,11 @@ def assemble_proposals(
                     and "*/*" not in allowed
                     and media.split("/")[0] + "/*" not in allowed
                 ):
-                    raise ValueError("incompatible material")
+                    raise _ProposalBindingError(
+                        "work_json[<item>].inputs[<slot>]",
+                        "Select a material whose media type is allowed by this audit input "
+                        "in the context program.",
+                    )
     return data
 
 
