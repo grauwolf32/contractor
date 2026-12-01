@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V524-001, V500-027]
 languages: [python, yaml, json, markdown]
 goal: Determine whether the cheaper grounded hypothesis configuration transfers to fresh projects without hiding lower source-free usefulness behind a permissive binary pass.
@@ -82,3 +82,17 @@ tests:
   covers: [A1, A3, A4]
 - command: make lint
   covers: [A1, A2, A3, A4]
+
+implementation_commit: b108eb72a935413f84dcc6b3e9967f7b2a897113
+completion: >-
+  24/24 collected, item-reviewed, hash-frozen, selected, current; 23 published, 91 proposed, 60 useful. Candidate 33/47 useful versus control 27/44; source 12 vs 9 / docs 21 vs 18; observed cost 35.4 percent lower. Failed publication stays zero; three near-isomorphic synthetic projects/common reviewer prevent population non-regression, equivalence, recall or default promotion.
+  All own allocations released; debug delivery verified for all 100 members.
+  Full affected offline suites: 135 latest tests, configured Ruff, make lint and HTML
+  1440/760/390/link QA passed. Common reviewer, unknown cache/external review cost
+  and all failed denominators retained. No origin push, production/default change
+  or paused V522 continuation. Local landing tracked in operational CONTINUE.
+evidence:
+- tasks/evidence/v524-004-results-20261201.json
+- tasks/evidence/v527-001-campaign-final-20261201.json
+- tasks/evidence/v527-001-report-qa-20261201.json
+- docs/research/short-studies-20261201/README.md
