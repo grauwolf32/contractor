@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: defect
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -71,3 +71,10 @@ tests:
   - A2
   - A3
 introduced_by: V511-002
+implementation_commit: bda265330eb95fd73440d9d549eddca4e8b8aad8
+delivery:
+  evidence: tasks/evidence/v529-001-verified-20261201.json
+  result: 'Report contract@2 with source:/symbol: citations; historical scorer retained.'
+  tests: All named owning suites passed; full Runtime7131passed/136declaredskips, lint and database-backed
+    cross-language gate pass. No heavy IO enabled. Real-store DB dropped after joined checks.
+  live_quality: Not claimed; V529-006 owns subsequent paired demo evidence.
