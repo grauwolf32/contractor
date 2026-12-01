@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-74 open tasks: 15 in progress, 45 pending, 1 partial, 13 deferred. 1903 finished: 1882 completed, 21 archived.
+73 open tasks: 14 in progress, 45 pending, 1 partial, 13 deferred. 1904 finished: 1883 completed, 21 archived.
 
 ## In progress
 
@@ -23,7 +23,6 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
 | [V524-002](v524-002-public-inventory-validation-pilot.yml) | evals | chore | P1 | Pilot exact public inventory checks at the existing domain validation boundary |
 | [V524-004](v524-004-hypothesis-stratified-transfer-study.yml) | evals | chore | P2 | Reassess grounded hypothesis guidance on fresh projects with source-stratified quality |
-| [V527-002](v527-002-conflicting-materials.yml) | evals | chore | P2 | Measure source judgment under conflicting and outdated materials |
 | [V527-003](v527-003-graph-tool-chains.yml) | evals | chore | P2 | Measure graph handle transfer and useful tool-chain completion |
 | [V527-004](v527-004-semantic-invariance.yml) | evals | chore | P2 | Measure semantic invariance under renaming order and distractors |
 
@@ -185,7 +184,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 37 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 25 | 84 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 187 |
-| Evaluations (`evals`) | 11 | 28 | 64 | 57 | 76 |
+| Evaluations (`evals`) | 10 | 28 | 64 | 57 | 76 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 60 | 87 | 48 | 91 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 38 |

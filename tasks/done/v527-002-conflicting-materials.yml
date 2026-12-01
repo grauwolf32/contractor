@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, yaml, json, markdown]
 goal: Obtain bounded reproducible evidence for study conflicting-materials with every expected outcome and full known cost retained.
@@ -35,3 +35,17 @@ tests:
   covers: [A1, A3]
 - command: Existing demo frozen native series with debug and concurrency8
   covers: [A1, A2, A3]
+
+implementation_commit: 5cb82f489fee5a1ad5f1d43f0a34304b287e3a6b
+completion: >-
+  16/16 collected, published, selected, current; all 8 misleading OpenAPI descriptions resolved against source; 13 content / 7 strict pass. Native absolute-gate regressions is not an unchanged A/A Workflow regression. Independent false LikeC4 edge effect not measured.
+  All own allocations released; debug delivery verified for all 100 members.
+  Full affected offline suites: 135 latest tests, configured Ruff, make lint and HTML
+  1440/760/390/link QA passed. Common reviewer, unknown cache/external review cost
+  and all failed denominators retained. No origin push, production/default change
+  or paused V522 continuation. Local landing tracked in operational CONTINUE.
+evidence:
+- tasks/evidence/v527-002-results-20261201.json
+- tasks/evidence/v527-001-campaign-final-20261201.json
+- tasks/evidence/v527-001-report-qa-20261201.json
+- docs/research/short-studies-20261201/README.md
