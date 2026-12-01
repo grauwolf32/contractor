@@ -1,0 +1,3731 @@
+{
+  "task": "V528-005",
+  "experimentId": "experiment-b2305cf692c5ebb79df16aec1ec2696c",
+  "state": "finished",
+  "freshness": "current",
+  "allOriginalMembers": 8,
+  "allChildrenReleased": true,
+  "nativeHumanReview": "unscored",
+  "formal": {
+    "runs": 89,
+    "runOutcomes": {
+      "succeeded": 84,
+      "failed": 5
+    },
+    "runErrors": {
+      "worker_budget_exhausted": 3,
+      "worker_output_limit_exceeded": 2
+    },
+    "hypotheses": 57,
+    "generations": 32,
+    "checks": 57,
+    "acceptedCheckingResults": 52,
+    "tokens": 19797058,
+    "costUSD": "1.4225250694",
+    "costCoverage": "complete",
+    "observations": 95,
+    "acceptedResultObservations": 87,
+    "gapObservations": 8,
+    "exactResultSummariesRead": 81,
+    "retainedAllEarlierChecksContinuations": 24,
+    "allSelectedReadContinuations": 21
+  },
+  "trace": {
+    "runs": 89,
+    "completeRunCounts": 84,
+    "modelSpans": 758,
+    "nativeModelCalls": 803,
+    "workerSpans": 1130,
+    "nativeWorkerCalls": 1201,
+    "collectorGap": {
+      "code": "incomplete_body",
+      "declaredBytes": 803183,
+      "elapsedMs": 13204,
+      "phase": "receive",
+      "receivedBytes": 760544,
+      "requestId": "3251dde33c07a9c7",
+      "status": 400
+    },
+    "incompleteRuns": [
+      "run_6398a6fd44dcd6ab8d36f29a124704cd",
+      "run_2b731073e5905292baaf24a1373eff09",
+      "run_1381235039e051e17f0a856f16db1fdd",
+      "run_93af349c2da816e1725e352d27d9ac5e",
+      "run_ac9c89bceb255236de0a1b198b227604"
+    ]
+  },
+  "flow": {
+    "rows": [
+      {
+        "auditId": "audit-eval-119a68ebc20ace4c5c5b8dcfa3d99450df32422110f9d9956e0f94cd1853da06",
+        "state": "completed",
+        "stopReason": null,
+        "tasks": 10,
+        "taskRoles": {
+          "generate": 4,
+          "check": 6
+        },
+        "taskOrigins": {
+          "initial": 1,
+          "prepared": 6,
+          "continuation": 3
+        },
+        "hypotheses": 6,
+        "runs": 10,
+        "runOutcomes": {
+          "succeeded": 9,
+          "failed": 1
+        },
+        "cost": "0.154240933",
+        "costCoverage": "complete",
+        "memberId": "38c56d7ae3153439be1848cb8b9ac3c22a53d38082d45ceb64e74f1e7e17e37d",
+        "caseId": "case-vault-source-only",
+        "variantId": "repeat-a",
+        "tokens": 2156561,
+        "tokenCompleteness": "complete",
+        "condition": "source-only",
+        "generations": [
+          {
+            "taskId": "task-4e3c58c35d5c5e681a36e647bcec09e61b9f2086827c8888b7869f74e9c9bc67",
+            "ordinal": 1,
+            "runId": "run_8759f2b8885d6127a3a636972d3d0375",
+            "runState": "succeeded",
+            "source": "initial",
+            "observations": [],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 0,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-98363d0c3d51f25c25fa5a256e1aecdd423adb694e5033cb274df8e1496f4335",
+            "ordinal": 4,
+            "runId": "run_f98e3ded790c67bcd5683b757433596f",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-d2e0bdd9a688bef96b048b4de98a6ae15a18a18f1b63b0c7876fde37e0964ff7",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-aa38f6a60589792d96de3876f49eca7bf8d35115f067a7a8255253de8bd68ab9",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-20357cbf7653618765c1966bc116b2ba957df39026520a414b90e576b14a4a65",
+            "ordinal": 7,
+            "runId": "run_1334fdc47030e34538286ce60943fab7",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-d2e0bdd9a688bef96b048b4de98a6ae15a18a18f1b63b0c7876fde37e0964ff7",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-aa38f6a60589792d96de3876f49eca7bf8d35115f067a7a8255253de8bd68ab9",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-9d7fbf07bc8ed9eaf6d2ba4a38079c008baf5be321a0fa891f59c00b3ea8f640",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions",
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-da0bb8ee8a9eddef6c7054be7ba10d371052eb1dde83675d8ecaf64876fc6b23",
+                "ordinal": 6,
+                "gap": "execution-failed",
+                "resultAccepted": false,
+                "readBySummaryTool": true,
+                "directRead": false
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-4c1f5e3f2bec9a55f4f37e9cc6a056b66e24272118a869ad995607527dbc279b",
+            "ordinal": 10,
+            "runId": "run_076175527d3c14b6b3f1207204da1a8f",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-d2e0bdd9a688bef96b048b4de98a6ae15a18a18f1b63b0c7876fde37e0964ff7",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-aa38f6a60589792d96de3876f49eca7bf8d35115f067a7a8255253de8bd68ab9",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-9d7fbf07bc8ed9eaf6d2ba4a38079c008baf5be321a0fa891f59c00b3ea8f640",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions",
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-da0bb8ee8a9eddef6c7054be7ba10d371052eb1dde83675d8ecaf64876fc6b23",
+                "ordinal": 6,
+                "gap": "execution-failed",
+                "resultAccepted": false,
+                "readBySummaryTool": true,
+                "directRead": false
+              },
+              {
+                "taskId": "task-1ec30594d352b412b8094fd19b78551f0730e86d8e6ee06d79098acd599de50f",
+                "ordinal": 8,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-9882a37066d8b9dee4e724345cbf012813beaaa38fd900fce938bcd88f95260d",
+                "ordinal": 9,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 0,
+            "proposedChecks": 0,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          }
+        ],
+        "checks": [
+          {
+            "taskId": "task-d2e0bdd9a688bef96b048b4de98a6ae15a18a18f1b63b0c7876fde37e0964ff7",
+            "ordinal": 2,
+            "runId": "run_fb602cd659eca479929e48c555b422e4",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-a885407d705e7df2e10128f2198c53fb8682c975e5d78f78b4aa9036bce0c63c",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-aa38f6a60589792d96de3876f49eca7bf8d35115f067a7a8255253de8bd68ab9",
+            "ordinal": 3,
+            "runId": "run_7d06fae5e511ca6631b732a783ec07fc",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-8eb5d437b93a8b5f3512211dec9c4ec75cb06e40509336ace461759a84abd081",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-9d7fbf07bc8ed9eaf6d2ba4a38079c008baf5be321a0fa891f59c00b3ea8f640",
+            "ordinal": 5,
+            "runId": "run_bb54f28f0602dba1a2d2db4c45bb1bc4",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-b797ba33d2211b06045e95256a61224d49878921595d4626e386cbead3a25f13",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-da0bb8ee8a9eddef6c7054be7ba10d371052eb1dde83675d8ecaf64876fc6b23",
+            "ordinal": 6,
+            "runId": "run_0da2811c54d95e680013fb9eacf211a4",
+            "runState": "failed",
+            "hypothesisId": "hypothesis-5f8e72b791d73b405c1a87492a31c3ef53878ec977fa05de8c168f885932ee25",
+            "gap": "execution-failed",
+            "resultAccepted": false,
+            "verdicts": [],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-1ec30594d352b412b8094fd19b78551f0730e86d8e6ee06d79098acd599de50f",
+            "ordinal": 8,
+            "runId": "run_9dcfd18315c29cce587bb07c92c0da52",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-39c17fede4b45c466dbeef9acae5b5b6ee949e82cbc0be14d2de9c06107f5ecb",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-9882a37066d8b9dee4e724345cbf012813beaaa38fd900fce938bcd88f95260d",
+            "ordinal": 9,
+            "runId": "run_07ac21877d5ed436dd5ba5a04c92f361",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-bc7a7029253a0668e6b0382f25b9a7f59a976fcd97969abdc0838121c8ccd4c4",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          }
+        ],
+        "childTokens": 2156561,
+        "hypothesesWithDocumentSources": 0,
+        "wholeCycleSucceeded": true,
+        "allChildRunsSucceeded": false,
+        "nativeMetrics": {
+          "modelCalls": 96,
+          "toolCalls": 156,
+          "toolFailures": 17,
+          "errorCount": 17
+        },
+        "runErrors": {
+          "worker_budget_exhausted": 1
+        },
+        "effectivePolicies": [
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "policyId": "worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "1",
+            "digest": "sha256:7025f43e7d7aa3fa179b09be118b2d04c26248a0cb8b1a9cc77e7360c4e03c27",
+            "stages": 4
+          },
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+            "policyId": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "2",
+            "digest": "sha256:373be6c3f37848a87efaedcb98db726c0c520f497ac4f10808768767940178f5",
+            "stages": 6
+          }
+        ],
+        "taskGaps": [
+          {
+            "ordinal": 6,
+            "kind": "check",
+            "gap": "execution-failed"
+          }
+        ],
+        "minutes": 32.18,
+        "tokensMatchNativeMember": true
+      },
+      {
+        "auditId": "audit-eval-6450de7e8124fd0c8a880b3df0776d68d646c57742f3843d7c0fd3f1e37e0107",
+        "state": "completed",
+        "stopReason": null,
+        "tasks": 12,
+        "taskRoles": {
+          "generate": 5,
+          "check": 7
+        },
+        "taskOrigins": {
+          "initial": 1,
+          "prepared": 7,
+          "continuation": 4
+        },
+        "hypotheses": 7,
+        "runs": 12,
+        "runOutcomes": {
+          "succeeded": 12
+        },
+        "cost": "0.216908112",
+        "costCoverage": "complete",
+        "memberId": "2ce93ae1a9b7c612977fd7fb4a433336094813ba40c153621b4855b124ed56fc",
+        "caseId": "case-vault-source-only",
+        "variantId": "repeat-b",
+        "tokens": 3096386,
+        "tokenCompleteness": "complete",
+        "condition": "source-only",
+        "generations": [
+          {
+            "taskId": "task-2cd4e426708bc1bd16863e2cf3f9adee7bac42681fcf1f150c215543e248d264",
+            "ordinal": 1,
+            "runId": "run_13eea033f45b80f242ae3d1b26252532",
+            "runState": "succeeded",
+            "source": "initial",
+            "observations": [],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 0,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-e7daa95381197f3e89b250f86e302a0cab4f86688acee7cb026618b3e54ebbfe",
+            "ordinal": 4,
+            "runId": "run_8db6f53691e6f0c30a9a646a8da4cefc",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-9f44eea37c01b1c06530a30f47bca6c2263fd241f956c85fdb05a635133f0240",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-e369661bc6fbde16c05468169d753dc93758909d482b49e770727ee894a38fdc",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 1,
+            "proposedChecks": 1,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-0f88d0f9928ad4ebdfb79027e32ab62ec870c764e81c68decba85e30f50b4b13",
+            "ordinal": 6,
+            "runId": "run_1fc713f77e3cdf01338a69f5735a0a9d",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-9f44eea37c01b1c06530a30f47bca6c2263fd241f956c85fdb05a635133f0240",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-e369661bc6fbde16c05468169d753dc93758909d482b49e770727ee894a38fdc",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-40691dc2792044c9a2c1aae244ebc2e7c862b01cfc9d86559e6e754e9af400b6",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions",
+                  "limitations"
+                ]
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 3,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-3f64b3c60cd8f17ba8b08b82bae48ea242da9faa825257f14657dad5c2427a26",
+            "ordinal": 9,
+            "runId": "run_feb72c01be8ba9639bd58166fa4062ad",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-9f44eea37c01b1c06530a30f47bca6c2263fd241f956c85fdb05a635133f0240",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-e369661bc6fbde16c05468169d753dc93758909d482b49e770727ee894a38fdc",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-40691dc2792044c9a2c1aae244ebc2e7c862b01cfc9d86559e6e754e9af400b6",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions",
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-6197f15ee2f521f48e4c6c807ca13af8b907779dabb98cd37b67a85e5303e7a6",
+                "ordinal": 7,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions"
+                ]
+              },
+              {
+                "taskId": "task-410721eba5f725cd5af07fe4156e54e4162a74f284fc275f4a0c3003e8b40d75",
+                "ordinal": 8,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions",
+                  "limitations"
+                ]
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 1,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-190480f2860c8cd3d807910b1f306ea80e13754dfe87b07d17df3e9ce5ede279",
+            "ordinal": 12,
+            "runId": "run_c611c61f16ba9489dee1394a66221920",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-9f44eea37c01b1c06530a30f47bca6c2263fd241f956c85fdb05a635133f0240",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-e369661bc6fbde16c05468169d753dc93758909d482b49e770727ee894a38fdc",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-40691dc2792044c9a2c1aae244ebc2e7c862b01cfc9d86559e6e754e9af400b6",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions",
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-6197f15ee2f521f48e4c6c807ca13af8b907779dabb98cd37b67a85e5303e7a6",
+                "ordinal": 7,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions"
+                ]
+              },
+              {
+                "taskId": "task-410721eba5f725cd5af07fe4156e54e4162a74f284fc275f4a0c3003e8b40d75",
+                "ordinal": 8,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": false,
+                "directRead": false
+              },
+              {
+                "taskId": "task-455e979d3f718a2480466d90f4313c2f6cea4be038fb265c3be05bc723dc9c44",
+                "ordinal": 10,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": false,
+                "directRead": false
+              },
+              {
+                "taskId": "task-19a62cf8b1d43ee90bb602af8e0f5a97fb90aeec93b0f7def191f75fad8cb0ff",
+                "ordinal": 11,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": false,
+                "directRead": false
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": false,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 1,
+                "nextOffset": 1
+              }
+            ],
+            "proposedHypotheses": 0,
+            "proposedChecks": 0,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          }
+        ],
+        "checks": [
+          {
+            "taskId": "task-9f44eea37c01b1c06530a30f47bca6c2263fd241f956c85fdb05a635133f0240",
+            "ordinal": 2,
+            "runId": "run_f3e33bed63d48b69ac01b78d29765eea",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-c81ed70f2152d46e508963870eee6af99175c417744f3dbcccc2c6a8b730017c",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-e369661bc6fbde16c05468169d753dc93758909d482b49e770727ee894a38fdc",
+            "ordinal": 3,
+            "runId": "run_a776d1f2c1f8d9f8b36c8caac58a2030",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-25c47ba57ed88dc844ebb4fb79747f165d2c9a40a6a4d1974ba15624eaf7af6b",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-40691dc2792044c9a2c1aae244ebc2e7c862b01cfc9d86559e6e754e9af400b6",
+            "ordinal": 5,
+            "runId": "run_b85288bab0d5f136a97b60cc9f24ae18",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-c7fdae5f23d1e339630ef7f70a935dda4ae853b64f82eba704584528fba14f75",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-6197f15ee2f521f48e4c6c807ca13af8b907779dabb98cd37b67a85e5303e7a6",
+            "ordinal": 7,
+            "runId": "run_846c7d7453869c448309d6973e528e2f",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-f024a76973eda93854ccd3422ca32c5954a5dc2c20a6b4add5e7a77d3cd442a0",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:178ab3769d890bac5a6c80ca46c6aeecb987af72526aa3b6d9b2db6499637831",
+            "priorResultAsMaterial": [
+              "task-e369661bc6fbde16c05468169d753dc93758909d482b49e770727ee894a38fdc"
+            ]
+          },
+          {
+            "taskId": "task-410721eba5f725cd5af07fe4156e54e4162a74f284fc275f4a0c3003e8b40d75",
+            "ordinal": 8,
+            "runId": "run_bb3147f58818d582cf8feb7761f0b6f2",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-337d7c025ef08c779b610a3acacb64aaa1565c9fddf7f4c484a1c0bcc6c70547",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:5c35e5a098a7396dd43239a8e60a5c8bb6ffc1337fe7952d8ced2e9b0b834aa6",
+            "priorResultAsMaterial": [
+              "task-40691dc2792044c9a2c1aae244ebc2e7c862b01cfc9d86559e6e754e9af400b6"
+            ]
+          },
+          {
+            "taskId": "task-455e979d3f718a2480466d90f4313c2f6cea4be038fb265c3be05bc723dc9c44",
+            "ordinal": 10,
+            "runId": "run_5a744aa71c2313156a7663483fb30ae8",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-990e653ad15ef25aafd3015f54fe1e73984316bba81967a5a2d3f9247ec6f46f",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-19a62cf8b1d43ee90bb602af8e0f5a97fb90aeec93b0f7def191f75fad8cb0ff",
+            "ordinal": 11,
+            "runId": "run_7b3f8f35780e8f1e3938cc44a812111d",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-20710ab5fb655d04ed9ded6406d440495f89fc1669f15fb8d8be2696328f7160",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          }
+        ],
+        "childTokens": 3096386,
+        "hypothesesWithDocumentSources": 0,
+        "wholeCycleSucceeded": true,
+        "allChildRunsSucceeded": true,
+        "nativeMetrics": {
+          "modelCalls": 110,
+          "toolCalls": 181,
+          "toolFailures": 7,
+          "errorCount": 7
+        },
+        "runErrors": {},
+        "effectivePolicies": [
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "policyId": "worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "1",
+            "digest": "sha256:7025f43e7d7aa3fa179b09be118b2d04c26248a0cb8b1a9cc77e7360c4e03c27",
+            "stages": 5
+          },
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+            "policyId": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "2",
+            "digest": "sha256:373be6c3f37848a87efaedcb98db726c0c520f497ac4f10808768767940178f5",
+            "stages": 7
+          }
+        ],
+        "taskGaps": [],
+        "minutes": 33.846,
+        "tokensMatchNativeMember": true
+      },
+      {
+        "auditId": "audit-eval-01c46ab2d5ab94d5178c09423c48e2d597013c458f10c7e29a21b02fb674bf0c",
+        "state": "completed",
+        "stopReason": null,
+        "tasks": 7,
+        "taskRoles": {
+          "generate": 3,
+          "check": 4
+        },
+        "taskOrigins": {
+          "initial": 1,
+          "prepared": 4,
+          "continuation": 2
+        },
+        "hypotheses": 4,
+        "runs": 7,
+        "runOutcomes": {
+          "succeeded": 7
+        },
+        "cost": "0.0797207128",
+        "costCoverage": "complete",
+        "memberId": "7f4f5f8c011db8202b6d9742cd301bb3b4dae4ace1c88099161a02f7801d67d0",
+        "caseId": "case-vault-with-materials",
+        "variantId": "repeat-a",
+        "tokens": 1171565,
+        "tokenCompleteness": "complete",
+        "condition": "with-materials",
+        "generations": [
+          {
+            "taskId": "task-d11f5b8b55459ddedccd344ae79a6f3c096ca204efdbca12b26754ea4dd72dc0",
+            "ordinal": 1,
+            "runId": "run_3dd993cad71d631a789902885681e5f0",
+            "runState": "succeeded",
+            "source": "initial",
+            "observations": [],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 0,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-0c5ce589890fe031db76133e90107ce96e5f72d135e291ed06838f19a82f97f7",
+            "ordinal": 4,
+            "runId": "run_65a3067c265ad080905464ed0312f1d1",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-93e7042673d15fa66ea9c1c03fbebdab3fc9bfa957130f7edd004fc78d8ad344",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-885ad0075aa0b1083adf01e040df1074d81e8fe184e5bd3dc2d449990d2bfe73",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-eafb8957c70852856e8446b6ed0a866853b705aa7ae534943288edbfce572ef8",
+            "ordinal": 7,
+            "runId": "run_32f0d3b385bb8be55204b327389912a1",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-93e7042673d15fa66ea9c1c03fbebdab3fc9bfa957130f7edd004fc78d8ad344",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-885ad0075aa0b1083adf01e040df1074d81e8fe184e5bd3dc2d449990d2bfe73",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-bfb61353977cde3c29b29ff0af1190ce6251fb7c2e6a4ebd9b2418835fde52c5",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions"
+                ]
+              },
+              {
+                "taskId": "task-9baece82b7037692eff6ca68bd7a02afa3463226affdd3057f392e462f28cc5a",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 0,
+            "proposedChecks": 0,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          }
+        ],
+        "checks": [
+          {
+            "taskId": "task-93e7042673d15fa66ea9c1c03fbebdab3fc9bfa957130f7edd004fc78d8ad344",
+            "ordinal": 2,
+            "runId": "run_9944409eae4788312d4994da021bd41c",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-68b4a08e0116462052fde7d98e161624659893b03bc910151e85e4749ac47235",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          },
+          {
+            "taskId": "task-885ad0075aa0b1083adf01e040df1074d81e8fe184e5bd3dc2d449990d2bfe73",
+            "ordinal": 3,
+            "runId": "run_bf6687d0fb32aadc33b77e87ab8574c8",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-f9a5950929b565125ddd56926f08d512d00ca383df8affff1f47cb36c178949d",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          },
+          {
+            "taskId": "task-bfb61353977cde3c29b29ff0af1190ce6251fb7c2e6a4ebd9b2418835fde52c5",
+            "ordinal": 5,
+            "runId": "run_856e6cc3a56197adc421ed16366b75b2",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-04d9c937b61f2e1a71212aff3da0f5d840a6be34636a647355057bdf1340a55d",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          },
+          {
+            "taskId": "task-9baece82b7037692eff6ca68bd7a02afa3463226affdd3057f392e462f28cc5a",
+            "ordinal": 6,
+            "runId": "run_3b45fce495aeca2b4ab006d5c90591b0",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-e36d9ec142aaa1a2bfd796f427cfa5e25939e540b7e419ef023ef0154f34f1e8",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          }
+        ],
+        "childTokens": 1171565,
+        "hypothesesWithDocumentSources": 4,
+        "wholeCycleSucceeded": true,
+        "allChildRunsSucceeded": true,
+        "nativeMetrics": {
+          "modelCalls": 59,
+          "toolCalls": 100,
+          "toolFailures": 4,
+          "errorCount": 4
+        },
+        "runErrors": {},
+        "effectivePolicies": [
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "policyId": "worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "1",
+            "digest": "sha256:7025f43e7d7aa3fa179b09be118b2d04c26248a0cb8b1a9cc77e7360c4e03c27",
+            "stages": 3
+          },
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+            "policyId": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "2",
+            "digest": "sha256:373be6c3f37848a87efaedcb98db726c0c520f497ac4f10808768767940178f5",
+            "stages": 4
+          }
+        ],
+        "taskGaps": [],
+        "minutes": 16.096,
+        "tokensMatchNativeMember": true
+      },
+      {
+        "auditId": "audit-eval-d719f3502df936582c440419a2e167c5c26d636ede1e59169c3628df381703f1",
+        "state": "completed",
+        "stopReason": {
+          "code": "task-budget-exhausted",
+          "message": "The continuation budget was exhausted."
+        },
+        "tasks": 12,
+        "taskRoles": {
+          "generate": 4,
+          "check": 8
+        },
+        "taskOrigins": {
+          "initial": 1,
+          "prepared": 8,
+          "continuation": 3
+        },
+        "hypotheses": 8,
+        "runs": 12,
+        "runOutcomes": {
+          "succeeded": 11,
+          "failed": 1
+        },
+        "cost": "0.2399989368",
+        "costCoverage": "complete",
+        "memberId": "ddc9ad04f12f72dd6820315e54114663b39f6587e6413f62e2815a5d4424f049",
+        "caseId": "case-vault-with-materials",
+        "variantId": "repeat-b",
+        "tokens": 3871443,
+        "tokenCompleteness": "complete",
+        "condition": "with-materials",
+        "generations": [
+          {
+            "taskId": "task-59332482e60f446abe175d9e51b97503fdf80467963d019b9e4c2f57b69cede8",
+            "ordinal": 1,
+            "runId": "run_68915e3c7078edd410e823054f35bd43",
+            "runState": "succeeded",
+            "source": "initial",
+            "observations": [],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 0,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-3ac2cb786b033e3905a67a367760cc6ee96c7cdf2c7598c301d95cca2529ea0f",
+            "ordinal": 4,
+            "runId": "run_193c30e08ed6d45623f4ec122ad69f6b",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-b2de2dcbfccbdd9e2a5cc81f61784569aec1389782ba5ffba7f7589b48a65b0b",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": true,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-1d261730b00ba39af2b14f4c81fe5ccee34477830c2e4fc258a9a494ff7c3b6a",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": true,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-58891615e77f15334f2b4c060647152285e8cc1876c20abd7232836be0a04251",
+            "ordinal": 7,
+            "runId": "run_adca8a4287aa4fd344d9dd69bfa41f19",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-b2de2dcbfccbdd9e2a5cc81f61784569aec1389782ba5ffba7f7589b48a65b0b",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-1d261730b00ba39af2b14f4c81fe5ccee34477830c2e4fc258a9a494ff7c3b6a",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-4e31e43231dd864b087d2b884b6f10afc7c4bf45b4e9a9a5eef7cddffa454af4",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-aa695822d7ec76e02538f5b0b99354a2d84544181c402a89a3a678d48734eabf",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-fcd24a23d7f04f96951174d8f7e24d9a767a5603906caf586b507f32546ea40c",
+            "ordinal": 10,
+            "runId": "run_8145230f765b0beb188da8f60569f622",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-b2de2dcbfccbdd9e2a5cc81f61784569aec1389782ba5ffba7f7589b48a65b0b",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-1d261730b00ba39af2b14f4c81fe5ccee34477830c2e4fc258a9a494ff7c3b6a",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-4e31e43231dd864b087d2b884b6f10afc7c4bf45b4e9a9a5eef7cddffa454af4",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-aa695822d7ec76e02538f5b0b99354a2d84544181c402a89a3a678d48734eabf",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-63be12119e6ba64c2479095f58cf1af4e4c45964a8db4edec86b0c3e0d620203",
+                "ordinal": 8,
+                "gap": "execution-failed",
+                "resultAccepted": false,
+                "readBySummaryTool": false,
+                "directRead": false
+              },
+              {
+                "taskId": "task-dd8b6b774e26e069315ed6d98b292db0d6f8450154c50566bcbfa23005ed4a92",
+                "ordinal": 9,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": false,
+                "directRead": false
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": false,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              },
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          }
+        ],
+        "checks": [
+          {
+            "taskId": "task-b2de2dcbfccbdd9e2a5cc81f61784569aec1389782ba5ffba7f7589b48a65b0b",
+            "ordinal": 2,
+            "runId": "run_d5368113d297e749f7732b05bb4f1e86",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-7c7cf0d2ef2466fba09baa75af4a832b8b61b035336cc13f758429044fb310bb",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          },
+          {
+            "taskId": "task-1d261730b00ba39af2b14f4c81fe5ccee34477830c2e4fc258a9a494ff7c3b6a",
+            "ordinal": 3,
+            "runId": "run_d26e0122f6b3fa3812703952b4e59931",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-e86126a9fa0893e8ac531adb22cf6e79710fda29f78fa1daa409d26426183d83",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          },
+          {
+            "taskId": "task-4e31e43231dd864b087d2b884b6f10afc7c4bf45b4e9a9a5eef7cddffa454af4",
+            "ordinal": 5,
+            "runId": "run_4b953f0cc6b009afa4af0972c8224cb5",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-7c21d99f4171efae889250f9ca91733a2df5d91f97b498ad359d0d354bf86c34",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          },
+          {
+            "taskId": "task-aa695822d7ec76e02538f5b0b99354a2d84544181c402a89a3a678d48734eabf",
+            "ordinal": 6,
+            "runId": "run_f1d47fbce8c5e943541ee1eccd7e5f8b",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-0b85ae6b3cdfabc94d73774201f30307922fc56135d40c18d024e8e73c1e2dd1",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          },
+          {
+            "taskId": "task-63be12119e6ba64c2479095f58cf1af4e4c45964a8db4edec86b0c3e0d620203",
+            "ordinal": 8,
+            "runId": "run_9ba82a5e89fa3ff7f902b8330135ba70",
+            "runState": "failed",
+            "hypothesisId": "hypothesis-54eccfe48a0dcb346b0ba0e6ab809f050e07f196748044643e85b1b7bdefe9cf",
+            "gap": "execution-failed",
+            "resultAccepted": false,
+            "verdicts": [],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          },
+          {
+            "taskId": "task-dd8b6b774e26e069315ed6d98b292db0d6f8450154c50566bcbfa23005ed4a92",
+            "ordinal": 9,
+            "runId": "run_37ac2e78475346e369495bf7318b90c3",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-b8d0bd04f27a2bd0b932e890dca880c19e81b0cf809c540ec873119458c02807",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          },
+          {
+            "taskId": "task-59142ed410a5ad851f310ac9e33c0afc51b6589d7b06ee10c650b49593f67426",
+            "ordinal": 11,
+            "runId": "run_6ea01219400a86f620b4a1d0b3d8a1f4",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-32c2f566b4bfdd5305e9bfd129410e639ac52ce950cef303355fb4b4cc4e6ed4",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          },
+          {
+            "taskId": "task-f032039698ce2b353ec7f4714761c98cd1a4b3dac28898e6566199fbac98340b",
+            "ordinal": 12,
+            "runId": "run_cb55fe8c743101ae64d663c06f5d381f",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-4b8d66c9aa9ca7f1ab7a47d64870f0da65559a1aaa1bfc43b8c8d5c1b3dc431c",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+          }
+        ],
+        "childTokens": 3871443,
+        "hypothesesWithDocumentSources": 6,
+        "wholeCycleSucceeded": true,
+        "allChildRunsSucceeded": false,
+        "nativeMetrics": {
+          "modelCalls": 129,
+          "toolCalls": 210,
+          "toolFailures": 21,
+          "errorCount": 22
+        },
+        "runErrors": {
+          "worker_budget_exhausted": 1
+        },
+        "effectivePolicies": [
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "policyId": "worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "1",
+            "digest": "sha256:7025f43e7d7aa3fa179b09be118b2d04c26248a0cb8b1a9cc77e7360c4e03c27",
+            "stages": 4
+          },
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+            "policyId": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "2",
+            "digest": "sha256:373be6c3f37848a87efaedcb98db726c0c520f497ac4f10808768767940178f5",
+            "stages": 8
+          }
+        ],
+        "taskGaps": [
+          {
+            "ordinal": 8,
+            "kind": "check",
+            "gap": "execution-failed"
+          }
+        ],
+        "minutes": 42.564,
+        "tokensMatchNativeMember": true
+      },
+      {
+        "auditId": "audit-eval-7618f43d00c5dda9c678be33ac525131fbda2475271240007f4c652bb5e5cfd4",
+        "state": "completed",
+        "stopReason": {
+          "code": "task-budget-exhausted",
+          "message": "The continuation budget was exhausted."
+        },
+        "tasks": 12,
+        "taskRoles": {
+          "generate": 4,
+          "check": 8
+        },
+        "taskOrigins": {
+          "initial": 1,
+          "prepared": 8,
+          "continuation": 3
+        },
+        "hypotheses": 8,
+        "runs": 12,
+        "runOutcomes": {
+          "succeeded": 11,
+          "failed": 1
+        },
+        "cost": "0.18328538",
+        "costCoverage": "complete",
+        "memberId": "24e61967c33958194cec09ba89d7dad0c397ef5d90664eca8218b5d40f640eab",
+        "caseId": "expense-desk-source-only",
+        "variantId": "repeat-a",
+        "tokens": 2447730,
+        "tokenCompleteness": "complete",
+        "condition": "source-only",
+        "generations": [
+          {
+            "taskId": "task-51200f4f349957282a8e42cea376f4265f253565af85ddd47175726352d6f480",
+            "ordinal": 1,
+            "runId": "run_7c563313736ae5ba714d22be2dc7f43c",
+            "runState": "succeeded",
+            "source": "initial",
+            "observations": [],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 0,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-61cd12dc835935070b0c2b1d94d9d589a95e96be78b25a56503f618d5fb0239e",
+            "ordinal": 4,
+            "runId": "run_11a94382a5eecffbadae61340909d96d",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-07307f45d254e846f4ca9f40a3c2197b54d332f9e8f9491b0d9e40afb23b102d",
+                "ordinal": 2,
+                "gap": "execution-failed",
+                "resultAccepted": false,
+                "readBySummaryTool": true,
+                "directRead": false
+              },
+              {
+                "taskId": "task-7d242bc51e9ea4cd8fec19418b28832c4407b0f43d0bec2981949fecaaaa16d6",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions"
+                ]
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-81a6578ce83aa4fa491030ce4f10816a35949a91d2e1f7b61240c5232edff2d7",
+            "ordinal": 7,
+            "runId": "run_1db639861ea7098fd2f1acb3821cf40a",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-07307f45d254e846f4ca9f40a3c2197b54d332f9e8f9491b0d9e40afb23b102d",
+                "ordinal": 2,
+                "gap": "execution-failed",
+                "resultAccepted": false,
+                "readBySummaryTool": true,
+                "directRead": false
+              },
+              {
+                "taskId": "task-7d242bc51e9ea4cd8fec19418b28832c4407b0f43d0bec2981949fecaaaa16d6",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions"
+                ]
+              },
+              {
+                "taskId": "task-51125c9c125ac8b9d3f9c3d200bbde7283829fca0d0f793044beb3ae143fd0bd",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-ab8f690923169143ad4b9bce2418c4a4b25301781b14209c4eea7d843a21d489",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-1563e2c27c033aebf003a6e34bdfea1bf9b0e16dca6d17723ab5a952a6ac066a",
+            "ordinal": 10,
+            "runId": "run_0da4b310c9c9cda8928c80ce3aef433d",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-07307f45d254e846f4ca9f40a3c2197b54d332f9e8f9491b0d9e40afb23b102d",
+                "ordinal": 2,
+                "gap": "execution-failed",
+                "resultAccepted": false,
+                "readBySummaryTool": true,
+                "directRead": false
+              },
+              {
+                "taskId": "task-7d242bc51e9ea4cd8fec19418b28832c4407b0f43d0bec2981949fecaaaa16d6",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions"
+                ]
+              },
+              {
+                "taskId": "task-51125c9c125ac8b9d3f9c3d200bbde7283829fca0d0f793044beb3ae143fd0bd",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-ab8f690923169143ad4b9bce2418c4a4b25301781b14209c4eea7d843a21d489",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-292f2f526613e8448088c653f3cb02b2427113551ca18f247515256a052db48d",
+                "ordinal": 8,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-e3adc3408287ecaffae301d6d2e39c671c3ec29ecec45074318a678403ee253a",
+                "ordinal": 9,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          }
+        ],
+        "checks": [
+          {
+            "taskId": "task-07307f45d254e846f4ca9f40a3c2197b54d332f9e8f9491b0d9e40afb23b102d",
+            "ordinal": 2,
+            "runId": "run_b9473e152f446f0692ed2a375e597bcf",
+            "runState": "failed",
+            "hypothesisId": "hypothesis-45c9fa78c558d672c32b3a804d2622f29a07b535dbb8e4101ca98dc6fa2180b7",
+            "gap": "execution-failed",
+            "resultAccepted": false,
+            "verdicts": [],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-7d242bc51e9ea4cd8fec19418b28832c4407b0f43d0bec2981949fecaaaa16d6",
+            "ordinal": 3,
+            "runId": "run_056577b060b2449b433282e595eee180",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-9ef040715693f29a4a9cc23f4b31c124966981cee8736ce17480381763fb5dd8",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-51125c9c125ac8b9d3f9c3d200bbde7283829fca0d0f793044beb3ae143fd0bd",
+            "ordinal": 5,
+            "runId": "run_731703c9181c8a0f29ba0a4ee67001b4",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-725b4600be7fa53f6a530e86400650e5b3c772c7bccc7a8e466845d765eaa018",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-ab8f690923169143ad4b9bce2418c4a4b25301781b14209c4eea7d843a21d489",
+            "ordinal": 6,
+            "runId": "run_a2b0e1e8d832f1b673d0337f06c4273b",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-d533705614ab9f2f2a8fcf5bae55a38e8ed514089e897762750ed96e811327b8",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-292f2f526613e8448088c653f3cb02b2427113551ca18f247515256a052db48d",
+            "ordinal": 8,
+            "runId": "run_1cc03d16a3bd36f288b640ce3caa528a",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-41db85334b5700732e8f2050403b295019d899e93fbffbe4083bf0daef579598",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-e3adc3408287ecaffae301d6d2e39c671c3ec29ecec45074318a678403ee253a",
+            "ordinal": 9,
+            "runId": "run_886a42982c32b1e3a5e0e0f76ec9d34a",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-84ab067ac01f9a6b1080bb3c0b35f603529e2c2d81dd8562081b0a77b62cfe00",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-344afff46fd5cbbede7f8d33275665ac93f47dc8454d63ba4f5a0a995b0d8d39",
+            "ordinal": 11,
+            "runId": "run_7f61ac523a0a30b343be95e53e83f970",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-a13acca53712d2d9f554f9a0b9a68f08d169595f9d6c1fe1184ec333ee95848f",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-ed464869bdb1bf5d598855903108e777afa0a98d99f6ba2f5d1c14e0d5c1f9bf",
+            "ordinal": 12,
+            "runId": "run_c5ff7b283929820acb9d5434081eaf18",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-81a7db30fcba7b63f8d3e591b3a7dc8f0f67670c56d9c043efcfed2b942ea579",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          }
+        ],
+        "childTokens": 2447730,
+        "hypothesesWithDocumentSources": 0,
+        "wholeCycleSucceeded": true,
+        "allChildRunsSucceeded": false,
+        "nativeMetrics": {
+          "modelCalls": 105,
+          "toolCalls": 181,
+          "toolFailures": 17,
+          "errorCount": 17
+        },
+        "runErrors": {
+          "worker_budget_exhausted": 1
+        },
+        "effectivePolicies": [
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "policyId": "worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "1",
+            "digest": "sha256:7025f43e7d7aa3fa179b09be118b2d04c26248a0cb8b1a9cc77e7360c4e03c27",
+            "stages": 4
+          },
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+            "policyId": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "2",
+            "digest": "sha256:373be6c3f37848a87efaedcb98db726c0c520f497ac4f10808768767940178f5",
+            "stages": 8
+          }
+        ],
+        "taskGaps": [
+          {
+            "ordinal": 2,
+            "kind": "check",
+            "gap": "execution-failed"
+          }
+        ],
+        "minutes": 26.777,
+        "tokensMatchNativeMember": true
+      },
+      {
+        "auditId": "audit-eval-703a3d1546655f9461af70b6f99f8df7b70ffd783315a74a1ffbe52355418b1c",
+        "state": "completed",
+        "stopReason": {
+          "code": "task-budget-exhausted",
+          "message": "The continuation budget was exhausted."
+        },
+        "tasks": 12,
+        "taskRoles": {
+          "generate": 4,
+          "check": 8
+        },
+        "taskOrigins": {
+          "initial": 1,
+          "prepared": 8,
+          "continuation": 3
+        },
+        "hypotheses": 8,
+        "runs": 12,
+        "runOutcomes": {
+          "succeeded": 10,
+          "failed": 2
+        },
+        "cost": "0.180177987",
+        "costCoverage": "complete",
+        "memberId": "7f97718e2b7e900c155afe2738475e7d336467f8f8a3dca16706d800d4a49018",
+        "caseId": "expense-desk-source-only",
+        "variantId": "repeat-b",
+        "tokens": 2084286,
+        "tokenCompleteness": "complete",
+        "condition": "source-only",
+        "generations": [
+          {
+            "taskId": "task-f736b3b2d42044c671215e300e4af0c116d3d3fb196381aa5f18b9c83a955f73",
+            "ordinal": 1,
+            "runId": "run_5599f4106c0d4e562b50fd534c99ebf0",
+            "runState": "succeeded",
+            "source": "initial",
+            "observations": [],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 0,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-ff1a941410c267b6e1e0586bcdba6d064ddb15daad3acee7085c62fa942d9784",
+            "ordinal": 4,
+            "runId": "run_5e60fb2dd14bab22f10599885e7ca772",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-2e1e634b35fec71778492002f4feb2b10ae77cd94f9f1f407ba1520cf4b3d8ee",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-5db2b04a27ca7b6e687331d8d1080d0f731c68c154fcbde64ee750f7347640c8",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-787251af4e5e9e1ade938db997243187a78d31c68cc148a1e574f4aa1b0b8457",
+            "ordinal": 7,
+            "runId": "run_222d98579098552628bc87921564c99e",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-2e1e634b35fec71778492002f4feb2b10ae77cd94f9f1f407ba1520cf4b3d8ee",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-5db2b04a27ca7b6e687331d8d1080d0f731c68c154fcbde64ee750f7347640c8",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-da298381006c06889c40a6fe40979d9700199f837b06a4eac3e9b247680de3ab",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions",
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-8925343589012a28d574fb2cb7fd245bd2a63ecadf9b534e4012e57bd82c1090",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions"
+                ]
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          },
+          {
+            "taskId": "task-66584221d67bd3fd084f3d3b2c1903bafcd9bfeb2f9772c503ae66fb83263b9b",
+            "ordinal": 10,
+            "runId": "run_ff977a9c2ed83e0ffaf204563f61b7ba",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-2e1e634b35fec71778492002f4feb2b10ae77cd94f9f1f407ba1520cf4b3d8ee",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-5db2b04a27ca7b6e687331d8d1080d0f731c68c154fcbde64ee750f7347640c8",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-da298381006c06889c40a6fe40979d9700199f837b06a4eac3e9b247680de3ab",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions",
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-8925343589012a28d574fb2cb7fd245bd2a63ecadf9b534e4012e57bd82c1090",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions"
+                ]
+              },
+              {
+                "taskId": "task-d9723e0fc2b871b1a2753ac237ee483cee5587194c2abf06b81de2de7ee009b7",
+                "ordinal": 8,
+                "gap": "execution-failed",
+                "resultAccepted": false,
+                "readBySummaryTool": true,
+                "directRead": false
+              },
+              {
+                "taskId": "task-10d95785321e4fbfc208eb2935bf24f7d98d009a53f26fd4b3e9d0c209a3fa49",
+                "ordinal": 9,
+                "gap": "execution-failed",
+                "resultAccepted": false,
+                "readBySummaryTool": true,
+                "directRead": false
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": false,
+            "documentRead": false
+          }
+        ],
+        "checks": [
+          {
+            "taskId": "task-2e1e634b35fec71778492002f4feb2b10ae77cd94f9f1f407ba1520cf4b3d8ee",
+            "ordinal": 2,
+            "runId": "run_44d7ec0e601b555754b254e1fb7581d5",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-293fd2ef975285fb69320bd93fd3ed12a0a6d2ec94c6214241c56f0b7985ee06",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-5db2b04a27ca7b6e687331d8d1080d0f731c68c154fcbde64ee750f7347640c8",
+            "ordinal": 3,
+            "runId": "run_1face9cd105e516bb157ceb858c589eb",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-79d7d03c887daf4ed5b5c71c032a5cb1257537b6140ae33640435b0a404b406d",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-da298381006c06889c40a6fe40979d9700199f837b06a4eac3e9b247680de3ab",
+            "ordinal": 5,
+            "runId": "run_cab37e29111ab2af06a5e2fc02c2b17a",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-9c432c9416ea4300072da7bdbdcc614c601e7f2a68b73130ac9614dfee5b71c7",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-8925343589012a28d574fb2cb7fd245bd2a63ecadf9b534e4012e57bd82c1090",
+            "ordinal": 6,
+            "runId": "run_ab59cdcfd59822960cb811e97b7085bb",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-48f8b1cf5782e35d73cd8f52ef5a4b07a7a5b876f9feb8440d3d23851f758948",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-d9723e0fc2b871b1a2753ac237ee483cee5587194c2abf06b81de2de7ee009b7",
+            "ordinal": 8,
+            "runId": "run_60f0b93a1f598338322501b48f8d0002",
+            "runState": "failed",
+            "hypothesisId": "hypothesis-581446a71a36db780d0670152010e17d95b50837f93112d936774013caf35f33",
+            "gap": "execution-failed",
+            "resultAccepted": false,
+            "verdicts": [],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-10d95785321e4fbfc208eb2935bf24f7d98d009a53f26fd4b3e9d0c209a3fa49",
+            "ordinal": 9,
+            "runId": "run_30bd582229021bca5a3c0a4d40ddf6ec",
+            "runState": "failed",
+            "hypothesisId": "hypothesis-5dd922ccc1283137f6076ac8bf4746e48b2ade9f79035d77f48467f1e532a77e",
+            "gap": "execution-failed",
+            "resultAccepted": false,
+            "verdicts": [],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-b2678091cd01f8ffc66bed9741f48d371e5b6f30fdb22dde3cb017d0f251f57b",
+            "ordinal": 11,
+            "runId": "run_988f1ab575730a1010583e6fe2d51afd",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-0b808b76c690b4763753b7e77c6efb12e036ed63e38cca1f51d1f4428f29d7ff",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          },
+          {
+            "taskId": "task-747ad4865b4fb714bb037a474f828f129e4322423c5180a03332faa00e25ce60",
+            "ordinal": 12,
+            "runId": "run_93af349c2da816e1725e352d27d9ac5e",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-e7aa28146dc63d4ba6a339d1199c626116b697b9edb5aeea9eebd232c5b370be",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": false,
+            "documentRead": false,
+            "documentSHA256": null,
+            "materialSelected": false,
+            "materialRead": false,
+            "materialSHA256": null
+          }
+        ],
+        "childTokens": 2084286,
+        "hypothesesWithDocumentSources": 0,
+        "wholeCycleSucceeded": true,
+        "allChildRunsSucceeded": false,
+        "nativeMetrics": {
+          "modelCalls": 95,
+          "toolCalls": 174,
+          "toolFailures": 7,
+          "errorCount": 5
+        },
+        "runErrors": {
+          "worker_output_limit_exceeded": 2
+        },
+        "effectivePolicies": [
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "policyId": "worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "1",
+            "digest": "sha256:7025f43e7d7aa3fa179b09be118b2d04c26248a0cb8b1a9cc77e7360c4e03c27",
+            "stages": 4
+          },
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+            "policyId": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "2",
+            "digest": "sha256:373be6c3f37848a87efaedcb98db726c0c520f497ac4f10808768767940178f5",
+            "stages": 8
+          }
+        ],
+        "taskGaps": [
+          {
+            "ordinal": 8,
+            "kind": "check",
+            "gap": "execution-failed"
+          },
+          {
+            "ordinal": 9,
+            "kind": "check",
+            "gap": "execution-failed"
+          }
+        ],
+        "minutes": 21.549,
+        "tokensMatchNativeMember": true
+      },
+      {
+        "auditId": "audit-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "state": "completed",
+        "stopReason": {
+          "code": "task-budget-exhausted",
+          "message": "The continuation budget was exhausted."
+        },
+        "tasks": 12,
+        "taskRoles": {
+          "generate": 4,
+          "check": 8
+        },
+        "taskOrigins": {
+          "initial": 1,
+          "prepared": 8,
+          "continuation": 3
+        },
+        "hypotheses": 8,
+        "runs": 12,
+        "runOutcomes": {
+          "succeeded": 12
+        },
+        "cost": "0.1778744575",
+        "costCoverage": "complete",
+        "memberId": "709f74f64eaee276be87ce59c3569335aaca71fb4cf01fc54018b23bb6de91c0",
+        "caseId": "expense-desk-with-materials",
+        "variantId": "repeat-a",
+        "tokens": 2466432,
+        "tokenCompleteness": "complete",
+        "condition": "with-materials",
+        "generations": [
+          {
+            "taskId": "task-c8642af783517e527be750d22a3c9b5fc236475fb6c1db86627144940dc60b85",
+            "ordinal": 1,
+            "runId": "run_f38b0e0b2728b3dbbecd5f8d515d0ae1",
+            "runState": "succeeded",
+            "source": "initial",
+            "observations": [],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 0,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-bd333a42522d48d01e5a2b12c1e81bd256cd209cfa7d14fe0b1ee7d6bee6272e",
+            "ordinal": 4,
+            "runId": "run_ad9bdeff2a161e4bba5132826a685244",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-c27624f05966cc8b19a4962e22d8423d381dd45919b1828cfd5df73b1951104f",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-1aa4de2e0766378593f1f8d83f4cf5f1124f4efb721a67a93031e721062ac5aa",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-1a3ef888bf02b0be3cfe29a290254ac80fe80774306e6972f6d2c4cc13474b5e",
+            "ordinal": 7,
+            "runId": "run_055bd378304cb24a20ce1bc52276b6dc",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-c27624f05966cc8b19a4962e22d8423d381dd45919b1828cfd5df73b1951104f",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-1aa4de2e0766378593f1f8d83f4cf5f1124f4efb721a67a93031e721062ac5aa",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-b676dbdd484bcb34dedaf49d4bb131c5d171124657030add25010200d25b2f23",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions",
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-3f454250c1e130bcb09bd5ce1047c788db6fe339cd07ea9470ab676d7f94f58a",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-58e307786babedf0721c18f0880a982ec0282b87ca67ea5a20beb605a21cffcd",
+            "ordinal": 10,
+            "runId": "run_88b4c5d140df24656d56c15a440efac9",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-c27624f05966cc8b19a4962e22d8423d381dd45919b1828cfd5df73b1951104f",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-1aa4de2e0766378593f1f8d83f4cf5f1124f4efb721a67a93031e721062ac5aa",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-b676dbdd484bcb34dedaf49d4bb131c5d171124657030add25010200d25b2f23",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions",
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-3f454250c1e130bcb09bd5ce1047c788db6fe339cd07ea9470ab676d7f94f58a",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "limitations"
+                ]
+              },
+              {
+                "taskId": "task-3fa74f0470422c4fa8d703702f78e48df0d8364e63d5cd2fafe8cd189bf11b93",
+                "ordinal": 8,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": false,
+                "directRead": false
+              },
+              {
+                "taskId": "task-3463c2a0b7c64e6697d1134c612099ad8fff855e48da4bb55d084baf8edaec45",
+                "ordinal": 9,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": false,
+                "directRead": false
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": false,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              },
+              {
+                "observations": 2,
+                "nextOffset": 2
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          }
+        ],
+        "checks": [
+          {
+            "taskId": "task-c27624f05966cc8b19a4962e22d8423d381dd45919b1828cfd5df73b1951104f",
+            "ordinal": 2,
+            "runId": "run_6398a6fd44dcd6ab8d36f29a124704cd",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-bdd0576fc78842de37d4daf6d59ed8454e4d1b7f3e35258fc20473bd7dad8362",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-1aa4de2e0766378593f1f8d83f4cf5f1124f4efb721a67a93031e721062ac5aa",
+            "ordinal": 3,
+            "runId": "run_2b731073e5905292baaf24a1373eff09",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-fa05fe7cadfc074683ab9bcee848206de81e4f45a61573b1198c463afb2e4567",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-b676dbdd484bcb34dedaf49d4bb131c5d171124657030add25010200d25b2f23",
+            "ordinal": 5,
+            "runId": "run_d35f22dee47232a28e5179f65f0abadf",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-192ada4d2ff0e1d501875c4bd33fa100f0348c157dfdc6712b7375f97a10d8d5",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-3f454250c1e130bcb09bd5ce1047c788db6fe339cd07ea9470ab676d7f94f58a",
+            "ordinal": 6,
+            "runId": "run_c461f0d31cd8dc0e0963c81518cce647",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-3688a8d6e93fa91540df42bcc721f2cf2336016af6a57bdd04b234219837ef4d",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-3fa74f0470422c4fa8d703702f78e48df0d8364e63d5cd2fafe8cd189bf11b93",
+            "ordinal": 8,
+            "runId": "run_47a27d6d7344c153baa6bc0356cf4757",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-1cdb3822cd7fa86aa772e26860e1a4825a4729f682712650b62f841edfc46e3c",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-3463c2a0b7c64e6697d1134c612099ad8fff855e48da4bb55d084baf8edaec45",
+            "ordinal": 9,
+            "runId": "run_6e2dc1ebd7830b24fc5d694db912dd20",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-2eac87cb50a91c77a8c86042eabf0991003e4c32698fd47fc341719d46e0cdb8",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-030a9afdbeb4bbbdf8abff182265390010542d089943308a4a9292ccfd827b9d",
+            "ordinal": 11,
+            "runId": "run_f41bd552cf5243def6bf4dda32a726ac",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-f7e7fa86eab43693c51b1db92a710e86a137de67b151396f2cdd6327eeedf376",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-bd8cb0a67ba3e8ab6796f1bec53297d7547d4a31a90570be2ca39a3ec63c56fc",
+            "ordinal": 12,
+            "runId": "run_1381235039e051e17f0a856f16db1fdd",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-3f8ba9bb3364daac1af0f7e5dda911bcf8413a8af94ce90bb2994d4e2abac5fb",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          }
+        ],
+        "childTokens": 2466432,
+        "hypothesesWithDocumentSources": 6,
+        "wholeCycleSucceeded": true,
+        "allChildRunsSucceeded": true,
+        "nativeMetrics": {
+          "modelCalls": 105,
+          "toolCalls": 187,
+          "toolFailures": 9,
+          "errorCount": 9
+        },
+        "runErrors": {},
+        "effectivePolicies": [
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "policyId": "worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "1",
+            "digest": "sha256:7025f43e7d7aa3fa179b09be118b2d04c26248a0cb8b1a9cc77e7360c4e03c27",
+            "stages": 4
+          },
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+            "policyId": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "2",
+            "digest": "sha256:373be6c3f37848a87efaedcb98db726c0c520f497ac4f10808768767940178f5",
+            "stages": 8
+          }
+        ],
+        "taskGaps": [],
+        "minutes": 17.209,
+        "tokensMatchNativeMember": true
+      },
+      {
+        "auditId": "audit-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+        "state": "completed",
+        "stopReason": {
+          "code": "task-budget-exhausted",
+          "message": "The continuation budget was exhausted."
+        },
+        "tasks": 12,
+        "taskRoles": {
+          "generate": 4,
+          "check": 8
+        },
+        "taskOrigins": {
+          "initial": 1,
+          "prepared": 8,
+          "continuation": 3
+        },
+        "hypotheses": 8,
+        "runs": 12,
+        "runOutcomes": {
+          "succeeded": 12
+        },
+        "cost": "0.1903185503",
+        "costCoverage": "complete",
+        "memberId": "a80db4a4e67dda4fc24506729198d20c40bc82a396547b9a85ffa2546c505c81",
+        "caseId": "expense-desk-with-materials",
+        "variantId": "repeat-b",
+        "tokens": 2502655,
+        "tokenCompleteness": "complete",
+        "condition": "with-materials",
+        "generations": [
+          {
+            "taskId": "task-b4f8a592ddc8f58af6e041cc70f6e7fbabb5348fca28387a5d6a7c723508127a",
+            "ordinal": 1,
+            "runId": "run_b1cb9cac26eaa303ddea37fbcb061935",
+            "runState": "succeeded",
+            "source": "initial",
+            "observations": [],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 0,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-9967221cf4af42b254ec690ac29a3f3d95b01e9ca0b989ada718ded25770e7eb",
+            "ordinal": 4,
+            "runId": "run_9adf5f5825a4da8c4b53422dc82cb5d2",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-389370dd6fc493de0ce81ce0a75e1448786dd2556840ed0861af9d5be98bd8b7",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-1eea499c35bbf7b24881034b008ff2a78f60c73df24b176bbfef956c8721ecb6",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-36eba58a675cda56d0c5f1b14ae95500f03229d9a4fa7ecfa4e2035c710d4c3f",
+            "ordinal": 7,
+            "runId": "run_57f1425d1268c1d20231d69269a5466f",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-389370dd6fc493de0ce81ce0a75e1448786dd2556840ed0861af9d5be98bd8b7",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-1eea499c35bbf7b24881034b008ff2a78f60c73df24b176bbfef956c8721ecb6",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-18c92e8a65179d9de459df60a16928370ccc1107570086e6f5817057c37301ef",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-4865cd4063b32c84946ec2f3f1fe2849905a44845124d6d8fc08b61a9d5e34e0",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          },
+          {
+            "taskId": "task-118aa540d94487eaedb1a6c125734f5978764f38dcc166516b6d559aec3436ae",
+            "ordinal": 10,
+            "runId": "run_b312f61b59771512f337aed658e18118",
+            "runState": "succeeded",
+            "source": "continuation",
+            "observations": [
+              {
+                "taskId": "task-389370dd6fc493de0ce81ce0a75e1448786dd2556840ed0861af9d5be98bd8b7",
+                "ordinal": 2,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-1eea499c35bbf7b24881034b008ff2a78f60c73df24b176bbfef956c8721ecb6",
+                "ordinal": 3,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-18c92e8a65179d9de459df60a16928370ccc1107570086e6f5817057c37301ef",
+                "ordinal": 5,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-4865cd4063b32c84946ec2f3f1fe2849905a44845124d6d8fc08b61a9d5e34e0",
+                "ordinal": 6,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-41483b783aace19aa6260a6016aa4032555148740060a31cd951f05bdcb69270",
+                "ordinal": 8,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": []
+              },
+              {
+                "taskId": "task-dd1d434f45383b21ff55b5925f6d80140056e63042da808372f3e8f662750ea2",
+                "ordinal": 9,
+                "gap": null,
+                "resultAccepted": true,
+                "readBySummaryTool": true,
+                "directRead": false,
+                "exactConclusionReturned": true,
+                "truncatedFields": [
+                  "tested_conditions"
+                ]
+              }
+            ],
+            "allEarlierChecksSelected": true,
+            "allSelectedObservationsReadBySummary": true,
+            "summaryPages": [
+              {
+                "observations": 4,
+                "nextOffset": 4
+              },
+              {
+                "observations": 2,
+                "nextOffset": null
+              }
+            ],
+            "proposedHypotheses": 2,
+            "proposedChecks": 2,
+            "sourceRead": true,
+            "documentSelected": true,
+            "documentRead": true
+          }
+        ],
+        "checks": [
+          {
+            "taskId": "task-389370dd6fc493de0ce81ce0a75e1448786dd2556840ed0861af9d5be98bd8b7",
+            "ordinal": 2,
+            "runId": "run_3739a20cf2e2b6277f6fe65f6a7ca89f",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-c8a7e3b002f3dc6addc31b51104c8d2b6370f462bda5b51f92135a917941a263",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-1eea499c35bbf7b24881034b008ff2a78f60c73df24b176bbfef956c8721ecb6",
+            "ordinal": 3,
+            "runId": "run_ac9c89bceb255236de0a1b198b227604",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-e0a4dd7788d845a99b4e899fbdefe4fe1135598bd9a864f7ac669c771e5919aa",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-18c92e8a65179d9de459df60a16928370ccc1107570086e6f5817057c37301ef",
+            "ordinal": 5,
+            "runId": "run_fce94a72c12b148e9025301c92c74d4e",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-5987c42a83180f32f712031067839b7f615d4bf30880a744026e96b9c402a3d3",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-4865cd4063b32c84946ec2f3f1fe2849905a44845124d6d8fc08b61a9d5e34e0",
+            "ordinal": 6,
+            "runId": "run_5e0039dfa716ecc06a9619d19dd0a50a",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-96e45c6f527c25d9cf7232c16c9f2f1436a7f6f7ae21586bafe70d0f7f4b53f4",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-41483b783aace19aa6260a6016aa4032555148740060a31cd951f05bdcb69270",
+            "ordinal": 8,
+            "runId": "run_63b64eb9f9cebeb3eaf86dc7c1d88a72",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-44a2ab02868a2c1aee9cfd396341f3ed2ac8cd219d16236a8d4946862df7dc1e",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-dd1d434f45383b21ff55b5925f6d80140056e63042da808372f3e8f662750ea2",
+            "ordinal": 9,
+            "runId": "run_dd233107017049fc1f24659143d44f49",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-cd354c05a58d82e2f39954634a6fcff525fededb36c099163903cd72b51be640",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-52cdaeaab898c20107b61f550ba08143c22160ef3281123d501edc9e6b12a222",
+            "ordinal": 11,
+            "runId": "run_62cd0389f63fef7981a788d15294b752",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-5fb99ac06dd4e4468edc0038068f1e94d57327f03a0ce26606d948043c662609",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          },
+          {
+            "taskId": "task-4f0f1b786e3b8493eb87663d13ca21955451d46d68d31195f995b9d8c0b84ced",
+            "ordinal": 12,
+            "runId": "run_302caa9d956804a1b30b81ed465a51a3",
+            "runState": "succeeded",
+            "hypothesisId": "hypothesis-fa2dbb999b52c09edcce752dfec4b61661c180e9c711c706a8f017a970b14784",
+            "gap": null,
+            "resultAccepted": true,
+            "verdicts": [
+              "supported"
+            ],
+            "documentSelected": true,
+            "documentRead": true,
+            "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+            "materialSelected": true,
+            "materialRead": true,
+            "materialSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+          }
+        ],
+        "childTokens": 2502655,
+        "hypothesesWithDocumentSources": 6,
+        "wholeCycleSucceeded": true,
+        "allChildRunsSucceeded": true,
+        "nativeMetrics": {
+          "modelCalls": 104,
+          "toolCalls": 190,
+          "toolFailures": 7,
+          "errorCount": 7
+        },
+        "runErrors": {},
+        "effectivePolicies": [
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "policyId": "worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "1",
+            "digest": "sha256:7025f43e7d7aa3fa179b09be118b2d04c26248a0cb8b1a9cc77e7360c4e03c27",
+            "stages": 4
+          },
+          {
+            "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+            "policyId": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7",
+            "version": "2",
+            "digest": "sha256:373be6c3f37848a87efaedcb98db726c0c520f497ac4f10808768767940178f5",
+            "stages": 8
+          }
+        ],
+        "taskGaps": [],
+        "minutes": 15.245,
+        "tokensMatchNativeMember": true
+      }
+    ],
+    "workerFailures": [
+      {
+        "tool": "finding",
+        "code": "tool_input_invalid",
+        "count": 36
+      },
+      {
+        "tool": "submit_hypothesis_proposals",
+        "code": "tool_input_invalid",
+        "count": 9
+      },
+      {
+        "tool": "submit_result",
+        "code": "audit_result_invalid",
+        "count": 31
+      },
+      {
+        "tool": "read_source",
+        "code": "source_path_not_found",
+        "count": 1
+      },
+      {
+        "tool": "read_artifact",
+        "code": "tool_input_invalid",
+        "count": 4
+      },
+      {
+        "tool": "fact",
+        "code": "tool_call_failed",
+        "count": 1
+      },
+      {
+        "tool": "append_memory",
+        "code": "memory_invalid",
+        "count": 1
+      },
+      {
+        "tool": "finding",
+        "code": "tool_call_failed",
+        "count": 1
+      }
+    ],
+    "verdicts": {
+      "supported": 52
+    },
+    "totals": {
+      "workerCalls": 1201
+    },
+    "identityChecks": "passed",
+    "cursorScope": "Only observed successful named/cursor selectors used for read attribution; no claim to authenticate cursor signatures."
+  },
+  "reviewers": {
+    "runs": [
+      {
+        "packet": "packet-001",
+        "runId": "run_b0f14bbab18d33781cbfa5ae90c44aec",
+        "state": "succeeded",
+        "errors": [],
+        "report": {
+          "sha256": "sha256:2827f30ddca71746a0dd6ec5ed06a1c75da66097d7862520246fdee1b556ae3f",
+          "bytes": 10614,
+          "ref": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_298fd97cb5129108db7c3cb826138f68"
+          }
+        },
+        "inputSHA256": "sha256:9ea444cbfda97becd4f243229845f9ba156df9229e0ac0c0ed21630d21c48bea",
+        "tokens": 72192,
+        "cost": "0.00392492",
+        "coverage": "complete",
+        "basis": "reported",
+        "traceCountsComplete": true,
+        "modelCalls": 7,
+        "workerToolCalls": 5
+      },
+      {
+        "packet": "packet-002",
+        "runId": "run_afe104c9b6b3e217dd420fe3e5f27d27",
+        "state": "succeeded",
+        "errors": [],
+        "report": {
+          "sha256": "sha256:3dc329dc264d360d65e8d280314c640fa82138935d3a0e763fa450e49513aa2d",
+          "bytes": 11679,
+          "ref": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_6af6875944a96ba108d0cbb0f9a33f42"
+          }
+        },
+        "inputSHA256": "sha256:382f43d7c47029184e5e68f3174104613dac6af42e3e00b54281a7a7345dd9fc",
+        "tokens": 70853,
+        "cost": "0.005108095",
+        "coverage": "complete",
+        "basis": "reported",
+        "traceCountsComplete": true,
+        "modelCalls": 7,
+        "workerToolCalls": 5
+      },
+      {
+        "packet": "packet-003",
+        "runId": "run_770138dc376882adb1ea0394d0d635d2",
+        "state": "succeeded",
+        "errors": [],
+        "report": {
+          "sha256": "sha256:64d556ed2ad8b0f7ce077c3175e23bdf0e73dccdaf2f22f318a0c1547ac025ec",
+          "bytes": 9466,
+          "ref": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_363f5d3e040bf542e70700a82bdff9c0"
+          }
+        },
+        "inputSHA256": "sha256:3f57beec57a22a3e4e29c85236ebdbd37f4f1003021d73029b1b213a0fe7bddf",
+        "tokens": 50896,
+        "cost": "0.004526796",
+        "coverage": "complete",
+        "basis": "reported",
+        "traceCountsComplete": true,
+        "modelCalls": 6,
+        "workerToolCalls": 4
+      },
+      {
+        "packet": "packet-004",
+        "runId": "run_3feafeee631b25f7b80518a1afadbb95",
+        "state": "succeeded",
+        "errors": [],
+        "report": {
+          "sha256": "sha256:386fb8f3080f34ef95033acca12182dcd6ed6ee3c5f1547c89d5d6b767f85b0b",
+          "bytes": 11840,
+          "ref": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_739d839dc3d9ecdf6dce2cac19093cdd"
+          }
+        },
+        "inputSHA256": "sha256:f57e2f9bf10825ea9966de7e075f0ed839c4bce8e9b8f6df4535eb98ed4d7968",
+        "tokens": 73439,
+        "cost": "0.004606445",
+        "coverage": "complete",
+        "basis": "reported",
+        "traceCountsComplete": true,
+        "modelCalls": 7,
+        "workerToolCalls": 5
+      },
+      {
+        "packet": "packet-005",
+        "runId": "run_e3f3484a0710775c7265411484aa2642",
+        "state": "succeeded",
+        "errors": [],
+        "report": {
+          "sha256": "sha256:eca506fdccf4fc18346d63a2646e5e18670a5dbea1efce852a6ffc61f9cf1a27",
+          "bytes": 10108,
+          "ref": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_754f0eb075a2a4dfaafca44512610b2d"
+          }
+        },
+        "inputSHA256": "sha256:2aec9727966b2fbdc970b87e618061c66fee2c8a9f613d0b098b6e9c3e2e98ba",
+        "tokens": 73837,
+        "cost": "0.004617125",
+        "coverage": "complete",
+        "basis": "reported",
+        "traceCountsComplete": true,
+        "modelCalls": 7,
+        "workerToolCalls": 5
+      },
+      {
+        "packet": "packet-006",
+        "runId": "run_0c8cfb127b3682f1ad52ee8e7c57db7e",
+        "state": "succeeded",
+        "errors": [],
+        "report": {
+          "sha256": "sha256:706b80c49cfa684ae0f1149e96fc151460463e2379932ab7698de3dedb1d5e6c",
+          "bytes": 12103,
+          "ref": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_a7f0a7398da50a33b79e2b423d8841af"
+          }
+        },
+        "inputSHA256": "sha256:efaa89b03f9a091293459569607a684dee053665a23a6ef455d7cbfd63b3da8b",
+        "tokens": 78657,
+        "cost": "0.005438002",
+        "coverage": "complete",
+        "basis": "reported",
+        "traceCountsComplete": true,
+        "modelCalls": 7,
+        "workerToolCalls": 5
+      },
+      {
+        "packet": "packet-007",
+        "runId": "run_52a53de4061478d50e9e9bee3172911f",
+        "state": "succeeded",
+        "errors": [],
+        "report": {
+          "sha256": "sha256:5c7bd0e5e880a6289c84d03bb819a9f1f5467af9edbbfbfc96299b08e424b264",
+          "bytes": 10540,
+          "ref": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_b274487fdcee98e85bccfccc886378d2"
+          }
+        },
+        "inputSHA256": "sha256:121e9f80b0f078c30b1ae43338ec4126100ad6ccb6af1aa47878b2745553f12a",
+        "tokens": 64178,
+        "cost": "0.005230916",
+        "coverage": "complete",
+        "basis": "reported",
+        "traceCountsComplete": true,
+        "modelCalls": 6,
+        "workerToolCalls": 4
+      },
+      {
+        "packet": "packet-008",
+        "runId": "run_e8cf2f5497799b1d812aa9b9a6838f22",
+        "state": "succeeded",
+        "errors": [],
+        "report": {
+          "sha256": "sha256:a8771c2fb032a9d2e99740172fb2286b7aacbf48477bce2a4324f076e88c2bbc",
+          "bytes": 8374,
+          "ref": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_2af470d166524494fa6a66cfff1814cc"
+          }
+        },
+        "inputSHA256": "sha256:a5bf507464cdd9ab8ce19ba120833eed3ece1f87f6bbde500c1ff2a9994a4579",
+        "tokens": 49219,
+        "cost": "0.003540368",
+        "coverage": "complete",
+        "basis": "reported",
+        "traceCountsComplete": true,
+        "modelCalls": 6,
+        "workerToolCalls": 4
+      }
+    ],
+    "totalCost": "0.036992667",
+    "totalTokens": 533271,
+    "allCostsComplete": true,
+    "allTraceCountsComplete": true,
+    "collectorGap": "{\"code\":\"incomplete_body\",\"declaredBytes\":803183,\"elapsedMs\":13204,\"phase\":\"receive\",\"receivedBytes\":760544,\"requestId\":\"3251dde33c07a9c7\",\"status\":400}\n",
+    "humanReviewChanged": false
+  },
+  "analysisCorrections": [
+    "The optional material slot held earlier exact result artifacts in two source-only checks. They matched earlier same-Audit results; they were not external OpenAPI.",
+    "The first reviewer request used inputs instead of public artifacts and was rejected with HTTP400 before Run creation. Corrected request used the original idempotency key; exactly eight reviewer Runs were created."
+  ],
+  "rawEvidenceSHA256": {
+    "flow-analysis.json": "sha256:6dcbf6938f8b05a849bf56cb53095e1c9e66f95f19ae9b6d2164c4e055ae0175",
+    "trace-analysis.json": "sha256:e28c2e448ebd6ef8ab4e62e258da327e6c56304d7ce9cbf858dc5e978ad4e567",
+    "review-analysis.json": "sha256:b16b2f4212a8da943e54d8dd9ede0bf4d1d810cc04dc2983f7f6a18bdc9966eb",
+    "review-packet-mapping.json": "sha256:fccad2c5e17a8d708a508fed92935c47b44cecad0c16cfd63239d60e7f3d0037",
+    "finished/summary.json": "sha256:5f4b616d9909d98cbc77d5611be33f508a11a52e1419d80bec32900e46c9515c",
+    "finished/experiment.json": "sha256:19ec72c91515f05378288fe0ed7dc44f7e2e644b6762ebb509413af24bb9c541"
+  }
+}

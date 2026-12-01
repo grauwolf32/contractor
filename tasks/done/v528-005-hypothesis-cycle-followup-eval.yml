@@ -1,0 +1,113 @@
+schema_version: '1.0'
+id: V528-005
+title: Evaluate improved hypothesis feedback and exact documents on fresh demo applications
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 5707d75b645a6ef6d311d5ccb26d44c01c156b41
+depends_on: [V528-002, V528-003, V528-004]
+languages: [python, yaml, json, markdown]
+goal: >-
+  Establish whether the improved complete hypothesis cycle finishes checks,
+  retains earlier conclusions and gains useful unique checked claims from
+  optional documents at the same model and Audit budgets.
+demonstration: >-
+  On the existing demo, run two new static applications with and without their
+  selected OpenAPI, two repeats per condition (eight native Eval members), at
+  frozen concurrency four. Wait for every member and child Run to settle; verify
+  exact document/result delivery and separately review unique useful claims.
+context:
+  authority: >-
+    User2026-12-01 accepts proposal6 (repeat full-cycle Eval on fresh applications
+    with a separate reviewer and useful unique checking metrics). User chooses
+    test applications on the demo, asks to wait and analyze all outcomes, and
+    requires frequent intermediate commits. Keep configured models; raise only
+    the checker response ceiling to 16384 under V528-002. No proposal5 policy.
+  specification:
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/audits/hypotheses.md
+  boundary: >-
+    Reuse native evaluation Projects, exact dataset/variant pins, Audit members,
+    artifacts, debug delivery and cost records. Tests/eval owns authored visible
+    applications, private reference claims and the descriptive evidence protocol.
+    A separate ordinary reviewer Run uses frozen blinded packets and the same
+    configured model; this is agent review, never authenticated human scoring.
+    Native human-review stays unscored and native inconclusive remains visible.
+  alternatives: >-
+    Eight members preserve the original pilot size and limit live cost. This
+    cannot establish statistical superiority. The first experiment remains the
+    historical operational baseline; simultaneous feedback, guidance and response
+    ceiling changes prevent assigning gains to any one change. The material
+    contrast within the new series uses identical source and budgets.
+  deployment: >-
+    The demo received newer shared code after this branch fork. Incorporate
+    current local main into this owned feature branch before preparing its
+    release, retaining all intermediate commits. Do not merge this branch into
+    main, push, replace business data or revert the installed shared changes.
+    Deploy one combined revision on the existing stand only after verification.
+    Record migration versions; take and verify a recoverable backup before any
+    needed migration. No migration is currently expected.
+scope:
+  in:
+    - Fresh small static applications, private reference assertions and frozen descriptive analysis protocol.
+    - Existing-stand combined Server/Runtime/catalog update preserving models, business data and trace evidence.
+    - Debug preflight followed by eight immutable native Eval members at concurrency four.
+    - Independent blinded reviewer Runs and complete outcome, delivery, usefulness and cost report.
+  out:
+    - Model selection changes, automatic quality promotion, human-review impersonation or policy5 changes.
+requirements:
+  - id: R1
+    text: Freeze dataset, profile, budgets, reviewer rubric and concurrency before dispatch; preserve all failures and prior experiment records.
+  - id: R2
+    text: Verify actual debug delivery before the series and measure completeness afterward; trace gaps limit conclusions without removing outcomes.
+  - id: R3
+    text: Compare useful unique checked claims, correctness of prior-result use, document-grounded claims and whole-series tokens/cost, not raw hypothesis counts alone.
+  - id: R4
+    text: Reviewer packets omit arm identity and private operational traces; judgments cite source/result evidence and separate policy uncertainty from supported defects.
+failure_outcomes:
+  - operation: Native setup and dispatch
+    permanent: Preserve failed setup/member with native reason; do not silently replace members.
+    retryable: Existing API classifications and bounded retries with original request identity.
+    ambiguous: Reconcile existing idempotency receipts before repeating a mutation.
+    cancelled: Native cancellation and child allocation release must settle before cleanup.
+    timeout: Frozen native wall budget and existing Run deadlines; unchanged model.
+cardinality:
+  - collection: Formal members and child work
+    expected: Eight members, each at most twelve Audit Tasks.
+    maximum: Eight formal members, four in flight; at most 96 Tasks plus separate debug/reviewer Runs.
+    bound: Native Audit/profile/Eval limits; paged API reads and bounded evidence packets.
+lifecycle:
+  - entity: Demo research records
+    delete: Retain native Projects, Evals, Runs and exact artifacts for user review.
+    cascade: Existing Project owner rules only; no bulk deletion.
+    retention: Prior experiment and all costs remain; dispose only owned deterministic test resources.
+acceptance_criteria:
+  - id: A1
+    text: Fresh visible fixtures and private rubric are frozen, valid, isolated from audit inputs and exercised by deterministic tests.
+  - id: A2
+    text: Existing demo runs the verified combined revision, exact new profile, original configured models and 16384 checker ceiling with debug delivery proven before the series.
+  - id: A3
+    text: All eight members and children settle with exact input/result delivery, errors, stop reasons and complete available usage preserved.
+  - id: A4
+    text: Separate reviewer judgments and material-condition report cover every member, include limitations and account for preflight/reviewer cost separately.
+tests:
+  - command: python3 -m unittest discover -s tests/eval/hypothesis_cycle_followup -p 'test_*.py'
+    covers: [A1]
+  - command: go test ./tests/eval/hypothesis_cycle_followup
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1]
+  - command: Existing-demo native eight-member follow-up Eval and retained evidence analysis
+    covers: [A2, A3, A4]
+
+verification:
+  evidence: tasks/evidence/v528-005-verification-20261201.json
+  report: docs/research/hypothesis-cycle-followup-evaluation-20261201.md
+  outcome: >-
+    All eight original native members and 89 child Runs settled; all eight separate
+    reviewer Runs succeeded and were reconciled with exact packets and native costs.
+    Full touched suites and final lint passed. Partial checker traces, five child
+    failures, incomplete pagination and reviewer limitations remain explicit;
+    native human review is unscored and no quality promotion is claimed.

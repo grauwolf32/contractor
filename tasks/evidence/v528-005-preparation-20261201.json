@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "sourceCommit": "49412298c6526718d2ae5ada4ab7fa7e4ce2c8ee",
+  "verifiedCheckout": "d72485d1d883842f96fec2ce659f8820ad317b2b",
+  "checks": {
+    "fixtureUnittest": {
+      "passed": 3
+    },
+    "GoTouchedProductionPackagesWithPostgreSQL": {
+      "passed": 807,
+      "optionalHeavyIOSkipped": 4
+    },
+    "evalCatalogSuite": "passed after correcting test-only overlay README collision",
+    "joinedRuntimeGraphAndHypothesisSuites": {
+      "passed": 116,
+      "macOSLongPathSkipped": 1
+    },
+    "wire": "passed",
+    "make lint": "passed"
+  },
+  "earlierFullRuntime": {
+    "passed": 7145,
+    "skipped": 140,
+    "evidence": "tasks/evidence/v528-003-verification-20261201.json"
+  },
+  "retainedPreparationFailures": [
+    "Catalog integration test initially copied two README.md files; fixed to copy only executable overlay directories.",
+    "Operational staging initially omitted nested model-specific policy; corrected staging selection to include nested generated policy. No live service was changed."
+  ],
+  "logs": {
+    "v528-005-fixtures.log": "sha256:199ba496f288116d36c62f29346d4fbf0bd75745a1c893abfcbdaa4c6d5b1033",
+    "v528-005-go.jsonl": "sha256:bb0ce7d758b851f7a493f7866cbc5c02938241c7d75f6500244d395bfb30844c",
+    "v528-005-catalog-final-combined.log": "sha256:c0b1cf1d8d9fbdf58e0b64b417a4fa1281cd0673afa8c4ae4a87e2e0ea5101ca",
+    "v528-005-runtime-joined-combined.log": "sha256:e377b8954dc3f121332bfdab3e5c2ace64ed61e306b42d265313898e1174c2d7",
+    "v528-005-wire-combined.log": "sha256:45edd0f6f8bd07b0c2353439bb5ffc3704f479eb015d508935c18e950b57e9a1",
+    "v528-005-lint-combined.log": "sha256:6ef9ae9802669a5ee72c9da5ef4981bd725e0f30ab920b0eccc3c1b594e292e4"
+  },
+  "runtimePackagePreparedOn": "two local slots owners and two existing cloud Runtime hosts",
+  "migrationChanges": false,
+  "liveDeployment": "not started",
+  "mergedIntoMain": false
+}
