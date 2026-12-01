@@ -1,0 +1,275 @@
+{
+  "task": "V528-001",
+  "phase": "finished",
+  "profile": "hypothesis-source-cycle@1",
+  "configurationCommit": "60333a621f92f70ef02ceb36548a7e1de16a124f",
+  "configurationFiles": {
+    "agent-templates/audit_hypothesis_source_generator.yaml": "sha256:9b7777485d3768294ac155953f246d6d3d4cf0c8a6b271798c4119a67bbedfc3",
+    "instructions/audit-hypothesis-source-generator.md": "sha256:ced38bcc7f0f9c24f8a3c0646aaae43b106375e5aa7d8169e6de42a27fc4d348",
+    "workflows/audit_hypothesis_source_generation.yaml": "sha256:bfb639770e415959711efc1db1517cea5d3e8968b5325016ae77b6bbef977074",
+    "audit-profiles/hypothesis_source_cycle.yaml": "sha256:b784ba562ac01b9854e37d27ee8a1abc8ac7c9e81f89790c85c96db1ed50382c"
+  },
+  "unchangedModel": {
+    "defaultModel": "glm-5.3-flash",
+    "roles": {}
+  },
+  "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+  "serverBinarySHA256": "sha256:ae6749b0b6bd0932334d910c47d529d2c86786e281320d195d6103cde433c599",
+  "existingDemo": true,
+  "serverRestart": "same binary; additive catalog only; queue restored",
+  "migrationsApplied": [],
+  "projectId": "project_6a375993774b0c500d77a2e649be950c",
+  "experimentId": "experiment-f950857a073c1e458ddc21a950170d77",
+  "expectedMembers": 8,
+  "concurrency": 4,
+  "planSha256": "sha256:d4a8628aa6275715c80170c75a0010efda8d1855e468ac7e4e730343b49ab483",
+  "diagnostics": [],
+  "smokeAuditId": "audit_626fc58b2b4a14d536bffbaaadfe0e70",
+  "humanReview": "unscored until authenticated human assessment",
+  "comparison": "Four cases (two applications x source-only/with-OpenAPI); two identical native replicate arms. Material effects are descriptive across cases, not the native A/B treatment.",
+  "sourceScope": "Known static repository fixtures, not a held-out quality benchmark; no application or active target is started.",
+  "startedAt": "2026-11-30T22:19:24.548177+00:00",
+  "startReceipt": {
+    "commandId": "command-9004cc987762833c6ecfba7d91b834fd",
+    "diagnostics": [],
+    "experimentId": "experiment-f950857a073c1e458ddc21a950170d77",
+    "experimentRevision": 3,
+    "kind": "start",
+    "planSha256": "sha256:d4a8628aa6275715c80170c75a0010efda8d1855e468ac7e4e730343b49ab483",
+    "state": "accepted"
+  },
+  "debugProof": {
+    "runId": "run_1001a4c786961c35d9370099305eccf3",
+    "uniqueSpans": 24,
+    "names": {
+      "contractor.planner.session": 2,
+      "contractor.planner.worker": 1,
+      "contractor.planner.invocation": 1,
+      "contractor.worker.model": 7,
+      "contractor.worker.tool": 11,
+      "contractor.worker.error": 1,
+      "contractor.worker.a2a_task": 1
+    },
+    "source": "/Users/ruslan/src/contractor/.local/eval-planner-worker-rerun-20261130/trace-evidence-v6",
+    "sourceFiles": {
+      "c45f8b94f31ce82910b9c9ddadda216d213971e3d5d715d0ce78c2a4a4f2c328.json": "sha256:c45f8b94f31ce82910b9c9ddadda216d213971e3d5d715d0ce78c2a4a4f2c328",
+      "8f299f196f257d55f98b6d69bd6588e419aa6304a83089012cfc932ac54fd550.json": "sha256:8f299f196f257d55f98b6d69bd6588e419aa6304a83089012cfc932ac54fd550"
+    },
+    "verifiedBeforeSeries": true,
+    "scope": "Retained OTLP collector delivery for the exact smoke Run/stage, not complete SDK capture",
+    "smokeOutcome": "failed",
+    "errorCode": "worker_output_limit_exceeded",
+    "totalTokens": 133761
+  },
+  "smokeFailure": {
+    "code": "worker_output_limit_exceeded",
+    "outcome": "failed before publication",
+    "nativeToolCalls": 13,
+    "nativeToolFailures": 1,
+    "observedToolSpans": 11,
+    "notIncludedInEvalMembers": true
+  },
+  "verification": {
+    "catalog": "passed: contractor server config validate --root ./configs --require-catalog-lock",
+    "dependencies": "passed: make docs-dependencies",
+    "lint": "passed: make lint with installed Go 1.26.10, Node 24.20.0 and Corepack on PATH",
+    "earlierAttempts": [
+      "go unavailable on initial PATH",
+      "corepack unavailable on initial PATH",
+      "generated dependency graph stale after additive config; regenerated and final lint passed"
+    ],
+    "databaseTests": "not run: no persistence or application-code changes",
+    "liveQuality": "All 8 executions collected; all native human reviews unscored; native conclusion inconclusive. Retrospective agent analysis only.",
+    "finalChecks": [
+      {
+        "command": "make lint",
+        "exitCode": 0,
+        "log": "final-lint.log",
+        "sha256": "sha256:d21f25c7cec74f7f18c622da1cbfabd9274ae1287a3719a865e37a6d5cce3bfc"
+      },
+      {
+        "command": "contractor server config validate --root ./configs --require-catalog-lock",
+        "exitCode": 0,
+        "log": "final-catalog-validation.log",
+        "sha256": "sha256:53c5795dc1f787411f4f169cf124701dc471eb3770425ce0f1cc2d9cb34881d4"
+      }
+    ]
+  },
+  "delivery": {
+    "profileInstalled": true,
+    "nativeEvalStarted": true,
+    "finalEvalOutcomesPending": false,
+    "merged": false,
+    "squashed": false,
+    "nativeEvalFinished": true,
+    "resultsReviewed": true
+  },
+  "launchObservation": {
+    "at": "2026-11-30T22:17:10.461157+00:00",
+    "observedAt": "2026-11-30T22:23:01.015505+00:00",
+    "experimentState": "running",
+    "members": [
+      {
+        "memberId": "d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1",
+        "caseId": "team-notes-source-only",
+        "variantId": "repeat-a",
+        "execution": {
+          "ref": {
+            "kind": "audit",
+            "id": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d"
+          },
+          "state": "running",
+          "startedAt": "2026-11-30T22:19:25.589826Z",
+          "finishedAt": null,
+          "reason": null
+        },
+        "assessment": "unscored",
+        "auditState": "active",
+        "stopReason": null,
+        "tasks": [
+          {
+            "taskId": "task-09423511f36c8a47de8f3295b96b2d984b27760bb5542675d018b3901f652cbc",
+            "workflow": "generate",
+            "state": "selected",
+            "sourceKind": "initial"
+          }
+        ]
+      },
+      {
+        "memberId": "b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96",
+        "caseId": "team-notes-source-only",
+        "variantId": "repeat-b",
+        "execution": {
+          "ref": {
+            "kind": "audit",
+            "id": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5"
+          },
+          "state": "running",
+          "startedAt": "2026-11-30T22:19:25.626291Z",
+          "finishedAt": null,
+          "reason": null
+        },
+        "assessment": "unscored",
+        "auditState": "active",
+        "stopReason": null,
+        "tasks": [
+          {
+            "taskId": "task-fe80850998f67128c556ca355040423ee1a7c47bbdec2141b78718eaec6a1075",
+            "workflow": "generate",
+            "state": "selected",
+            "sourceKind": "initial"
+          }
+        ]
+      },
+      {
+        "memberId": "41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e",
+        "caseId": "team-notes-with-materials",
+        "variantId": "repeat-a",
+        "execution": {
+          "ref": {
+            "kind": "audit",
+            "id": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27"
+          },
+          "state": "running",
+          "startedAt": "2026-11-30T22:19:25.657723Z",
+          "finishedAt": null,
+          "reason": null
+        },
+        "assessment": "unscored",
+        "auditState": "active",
+        "stopReason": null,
+        "tasks": [
+          {
+            "taskId": "task-e7ad6ac986e454a6fd31cdb456f6ee47bf7948a36ccc6cb932f1e8c2395cebaf",
+            "workflow": "generate",
+            "state": "selected",
+            "sourceKind": "initial"
+          }
+        ]
+      },
+      {
+        "memberId": "ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65",
+        "caseId": "team-notes-with-materials",
+        "variantId": "repeat-b",
+        "execution": {
+          "ref": {
+            "kind": "audit",
+            "id": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574"
+          },
+          "state": "running",
+          "startedAt": "2026-11-30T22:19:25.6898Z",
+          "finishedAt": null,
+          "reason": null
+        },
+        "assessment": "unscored",
+        "auditState": "active",
+        "stopReason": null,
+        "tasks": [
+          {
+            "taskId": "task-edd5e58ea02bc51fe992f7c80385299f93095013465f9be136401f7160b1b84f",
+            "workflow": "generate",
+            "state": "selected",
+            "sourceKind": "initial"
+          }
+        ]
+      },
+      {
+        "memberId": "defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4",
+        "caseId": "dispatch-queue-source-only",
+        "variantId": "repeat-a",
+        "execution": {
+          "ref": null,
+          "state": "not_submitted",
+          "startedAt": null,
+          "finishedAt": null,
+          "reason": null
+        },
+        "assessment": "unscored"
+      },
+      {
+        "memberId": "4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113",
+        "caseId": "dispatch-queue-source-only",
+        "variantId": "repeat-b",
+        "execution": {
+          "ref": null,
+          "state": "not_submitted",
+          "startedAt": null,
+          "finishedAt": null,
+          "reason": null
+        },
+        "assessment": "unscored"
+      },
+      {
+        "memberId": "8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6",
+        "caseId": "dispatch-queue-with-materials",
+        "variantId": "repeat-a",
+        "execution": {
+          "ref": null,
+          "state": "not_submitted",
+          "startedAt": null,
+          "finishedAt": null,
+          "reason": null
+        },
+        "assessment": "unscored"
+      },
+      {
+        "memberId": "b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba",
+        "caseId": "dispatch-queue-with-materials",
+        "variantId": "repeat-b",
+        "execution": {
+          "ref": null,
+          "state": "not_submitted",
+          "startedAt": null,
+          "finishedAt": null,
+          "reason": null
+        },
+        "assessment": "unscored"
+      }
+    ]
+  },
+  "experimentState": "finished",
+  "freshness": "current",
+  "observedAt": "2026-12-01T06:16:21.648615+00:00",
+  "terminalEvidence": "tasks/evidence/v528-001-results-20261201.json",
+  "report": "docs/research/hypothesis-source-cycle-evaluation-20261201.md"
+}

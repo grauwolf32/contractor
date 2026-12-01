@@ -45,6 +45,7 @@ type ProposalContext struct {
 
 type ProposalObservation struct {
 	TaskID     string      `json:"task_id"`
+	Workflow   string      `json:"workflow"`
 	Key        string      `json:"key"`
 	Gap        string      `json:"gap,omitempty"`
 	Hypothesis *Hypothesis `json:"hypothesis,omitempty"`

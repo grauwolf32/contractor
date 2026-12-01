@@ -233,6 +233,7 @@ class ReadArtifactTool(ArtifactTool):
         namespace: Required with name for a fresh read; optional matching assertion with cursor.
         name: Required binding name for a fresh read; optional matching assertion with cursor.
         cursor: Returned readCursor/nextCursor or task input readCursor. Fixes revision and window.
+            Omit or pass JSON null for a fresh read. An empty string is invalid.
         start_line: First line, 1-based. Omitted/null uses cursor value or fresh default 1.
         max_lines: Maximum 1 to 400 lines. Omitted/null uses cursor value or fresh default 200.
         line_offset: UTF-8 byte offset into start_line. Omitted/null uses cursor value or 0.

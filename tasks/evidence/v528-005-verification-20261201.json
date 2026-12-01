@@ -1,0 +1,47 @@
+{
+  "task": "V528-005",
+  "passed": true,
+  "implementationCommit": "5707d75b645a6ef6d311d5ccb26d44c01c156b41",
+  "finalMakeLint": {
+    "exitCode": 0,
+    "logSHA256": "sha256:0b0faff6169f0ab6d5127236d5e8e8390fa73c24f4c701dd06dc5521cae0d3ac",
+    "runtimeFormattingFiles": 684,
+    "importContractsKept": 4,
+    "importContractsBroken": 0
+  },
+  "preparationEvidence": "tasks/evidence/v528-005-preparation-20261201.json",
+  "liveEvidence": "tasks/evidence/v528-005-results-20261201.json",
+  "reviewEvidence": "tasks/evidence/v528-005-review-adjudication-20261201.json",
+  "diagnosticEvidence": "tasks/evidence/v528-005-diagnostics-20261201.json",
+  "artifactQA": {
+    "originalMembers": 8,
+    "originalReviewers": 8,
+    "exactRawReviewerReportsVerified": 8,
+    "assertionsWithExactNativeAttemptBindings": 57,
+    "reviewerModelsAndPolicyUnchanged": true,
+    "reportLinksExist": true,
+    "parentCostsMatchNativeEvalTotal": true
+  },
+  "outcome": "Evaluation and analysis complete. Native human review remains unscored/inconclusive; five failed checks, five incomplete checker trace archives, pagination/model-repair and review-packet limitations are retained, not converted into a quality pass.",
+  "testResourceCleanup": {
+    "database": "contractor_test_v528_cycle_20261201",
+    "ownedBy": "V528-003",
+    "activeSessionsBefore": 0,
+    "dropped": true,
+    "verifiedAbsent": true,
+    "demoBusinessDatabaseChanged": false,
+    "at": "2026-12-01T10:36:39.120629+00:00"
+  },
+  "mergedIntoMain": false,
+  "pushed": false,
+  "intermediateCommitsSquashed": false,
+  "finalTaskRegistry": {
+    "records": 1990,
+    "consistent": true,
+    "backlogRegenerated": true,
+    "logs": {
+      "v528-005-final-backlog.log": "sha256:25b01110d83c15ec41c92f16d7c492baa60c203a40364963739f59fd70c3ba07",
+      "v528-005-final-check-tasks.log": "sha256:3c9dc4cf8490034edbca3afede2923b06178e959d6ef1bdeb0293b26775413d4"
+    }
+  }
+}

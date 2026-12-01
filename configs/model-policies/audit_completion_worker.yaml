@@ -3,11 +3,11 @@ apiVersion: contractor/v1alpha1
 kind: ModelPolicy
 metadata:
   name: audit_completion_worker
-  version: '1'
+  version: '2'
 spec:
   model: openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model
   contextWindowTokens: 1000000
-  maxOutputTokens: 4096
+  maxOutputTokens: 16384
   maxModelCalls: 16
   maxToolCalls: 32
   maxTotalTokens: 25000000

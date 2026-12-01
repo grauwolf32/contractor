@@ -3,6 +3,7 @@
   "toolsets": {
     "audit-proposals@1": {
       "tools": [
+        "read_hypothesis_results",
         "submit_hypothesis_proposals"
       ],
       "infrastructureChannels": {},

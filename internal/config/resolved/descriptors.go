@@ -143,7 +143,7 @@ func builtInDescriptors() descriptorTable {
 				},
 			},
 			"audit-proposals@1": {
-				Tools: []string{"submit_hypothesis_proposals"},
+				Tools: []string{"read_hypothesis_results", "submit_hypothesis_proposals"},
 			},
 			AuditResultsToolsetID + "@" + AuditResultsToolsetVersion: {
 				Tools: []string{ReadAuditTaskTool, SubmitResultTool, SubmitResultsTool, EvidenceTool},

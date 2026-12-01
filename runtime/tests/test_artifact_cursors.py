@@ -86,6 +86,30 @@ def test_fresh_reads_observe_current_and_cursors_preserve_exact_windows(tmp_path
     asyncio.run(scenario())
 
 
+def test_empty_cursor_explains_fresh_or_exact_read_without_fallback(tmp_path):
+    async def scenario():
+        state, client = WorkerState(), MemoryArtifactClient()
+        client.seed("inputs", "report", "text/plain", b"content\n")
+        tools = await make_tools(tmp_path, client, state)
+        read = FunctionTool(tools["read_artifact"])
+        before = client.read_calls
+        with pytest.raises(ToolInputError, match="omit cursor or pass JSON null"):
+            await read.run_async(
+                args={"namespace": "inputs", "name": "report", "cursor": ""},
+                tool_context=None,
+            )
+        assert client.read_calls == before
+        for args in ({}, {"cursor": None}):
+            result = await read.run_async(
+                args={"namespace": "inputs", "name": "report", **args}, tool_context=None
+            )
+            assert result["text"] == "content\n"
+        exact = await read.run_async(args={"cursor": result["readCursor"]}, tool_context=None)
+        assert exact["artifact"] == result["artifact"]
+
+    asyncio.run(scenario())
+
+
 def test_worker_completion_revokes_previous_invocation_cursors(tmp_path):
     async def scenario():
         state, client = WorkerState(), MemoryArtifactClient()

@@ -40,6 +40,12 @@ class ArtifactReadCursors:
         )
 
     def decode(self, value: str) -> dict:
+        if value == "":
+            raise ToolInputError(
+                "Empty artifact cursor. For a fresh read, omit cursor or pass JSON null "
+                "and supply namespace/name. For an exact read, copy the returned "
+                "readCursor/nextCursor or task input readCursor unchanged."
+            )
         try:
             result = decode_cursor(self._key, value, _FIELDS)
             ArtifactRef(

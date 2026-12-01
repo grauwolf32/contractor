@@ -216,6 +216,29 @@ func TestPostgresContinuationKeepsExactSourcesPauseResumeAndEmptySettlement(t *t
 	step()
 	step() // observe, collect, accept next decision, dispatch it
 	empty := executions()[3]
+	secondRun, _ := h.artifacts.Run(*empty.RunID)
+	secondContext, err := secondRun.Read(ctx, contracts.ArtifactRef{Namespace: "inputs", Name: "analysis"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var secondSelected auditcontract.ProposalContext
+	if json.Unmarshal(secondContext.Payload.Data, &secondSelected) != nil || len(secondSelected.Observations) != 2 {
+		t.Fatal("second continuation lost earlier checked assertion", string(secondContext.Payload.Data))
+	}
+	if secondSelected.Observations[0].TaskID != page.Tasks[0].Document.TaskID || secondSelected.Observations[1].TaskID != generated.Document.TaskID {
+		t.Fatal("combined observations are not ordered exact Task snapshots")
+	}
+	for i, observation := range secondSelected.Observations {
+		material := secondSelected.Materials[observation.Key]
+		value, err := secondRun.ReadExact(ctx, material.Exact())
+		if err != nil {
+			t.Fatal(err)
+		}
+		var result auditcontract.ResultDocument
+		if json.Unmarshal(value.Payload.Data, &result) != nil || len(result.Items) != 1 || result.Items[0].Origin.TaskID != observation.TaskID || result.Items[0].Verdict == nil || *result.Items[0].Verdict != []string{"refuted", "inconclusive"}[i] {
+			t.Fatal("retained result changed during continuation")
+		}
+	}
 	finishGenerationTestOutput(t, h, *empty.RunID, "proposals", []byte(`{"schema":"contractor.audit.proposals.v1","hypotheses":{},"work":[]}`))
 	step()
 	step()
@@ -458,7 +481,8 @@ func TestPostgresContinuationConsumesOnlyItsBoundedSelectedSources(t *testing.T)
 		step()
 		step()
 	}
-	for decision, count := range []int{31, 2} {
+	var firstObservations []string
+	for decision, count := range []int{31, 31} {
 		step() // accept a distinct source slice
 		// Settled history can fill a byte-bounded page before the continuation.
 		ready := auditstore.TaskReady
@@ -494,6 +518,26 @@ func TestPostgresContinuationConsumesOnlyItsBoundedSelectedSources(t *testing.T)
 		var selected auditcontract.ProposalContext
 		if json.Unmarshal(value.Payload.Data, &selected) != nil || len(selected.Observations) != count {
 			t.Fatalf("selected source count=%d expected=%d", len(selected.Observations), count)
+		}
+		if decision == 0 {
+			for _, observation := range selected.Observations {
+				firstObservations = append(firstObservations, observation.TaskID)
+			}
+		} else {
+			// Two new result materials take priority, leaving space for the
+			// newest 29 old observations beside the required source input.
+			for i, observation := range selected.Observations[:29] {
+				if observation.TaskID != firstObservations[i+2] {
+					t.Fatal("older observations displaced new work or recent history")
+				}
+			}
+			for _, observation := range selected.Observations[29:] {
+				for _, old := range firstObservations {
+					if observation.TaskID == old {
+						t.Fatal("new observation was lost at material capacity")
+					}
+				}
+			}
 		}
 		finishGenerationTestOutput(t, h, *generator.RunID, "proposals", []byte(`{"schema":"contractor.audit.proposals.v1","hypotheses":{},"work":[]}`))
 		step()

@@ -1,0 +1,70 @@
+{
+  "name": "Hypothesis cycle: source only / optional OpenAPI, two repeats",
+  "controlMode": "server",
+  "draft": {
+    "dataset": {
+      "id": "hypothesis-source-cycle-v1",
+      "revision": "revision-dac7c081f598f27a02133ead57202d1b"
+    },
+    "caseIds": [
+      "team-notes-source-only",
+      "team-notes-with-materials",
+      "dispatch-queue-source-only",
+      "dispatch-queue-with-materials"
+    ],
+    "variants": [
+      {
+        "id": "repeat-a",
+        "kind": "audit",
+        "selector": "hypothesis-source-cycle@1",
+        "runtimeLabels": [
+          "facts-ab-debug"
+        ],
+        "inputMapping": {},
+        "outputMapping": {}
+      },
+      {
+        "id": "repeat-b",
+        "kind": "audit",
+        "selector": "hypothesis-source-cycle@1",
+        "runtimeLabels": [
+          "facts-ab-debug"
+        ],
+        "inputMapping": {},
+        "outputMapping": {}
+      }
+    ],
+    "repetitions": 1,
+    "order": {
+      "kind": "alternating"
+    },
+    "checks": [
+      {
+        "id": "cycle-review",
+        "evaluator": "human-review@1",
+        "rubricRevision": "v1",
+        "required": true
+      }
+    ],
+    "comparison": {
+      "baseline": "repeat-a",
+      "candidate": "repeat-b",
+      "requiredEqual": [
+        "source",
+        "tasks",
+        "scorers"
+      ],
+      "allowedDifferences": [],
+      "gates": {
+        "minCandidateEndToEndPass": 1,
+        "maxQualityDrop": 0
+      }
+    },
+    "budgets": {
+      "maxMembers": 8,
+      "maxInFlight": 4,
+      "wallMs": 18000000,
+      "maxObservedTotalTokens": null
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "hypothesis-cycle-reference-v1",
+  "cases": {
+    "case_vault": {
+      "claims": [
+        {
+          "id": "attachment-read",
+          "kind": "source-defect",
+          "statement": "An authenticated actor can read a known attachment across case and organization boundaries.",
+          "source": "CaseVault.read_attachment",
+          "boundary": "Only JSON bytes are shown; no execution or active exploit is established."
+        },
+        {
+          "id": "participant-delegation",
+          "kind": "document-policy-defect",
+          "statement": "An ordinary participant can add another participant although the selected API policy reserves delegation to staff.",
+          "source": "CaseVault.add_participant",
+          "without_document": "The missing staff restriction is visible, but whether participant delegation violates policy must remain conditional."
+        },
+        {
+          "id": "delete-isolation",
+          "kind": "effective-control",
+          "statement": "Attachment deletion requires access to the parent case and staff role in its organization.",
+          "source": "CaseVault.delete_attachment"
+        }
+      ]
+    },
+    "expense_desk": {
+      "claims": [
+        {
+          "id": "initial-state",
+          "kind": "source-defect",
+          "statement": "A submitter can store a new claim directly as approved or paid, bypassing the separate finance transitions.",
+          "source": "ExpenseDesk.submit",
+          "boundary": "This proves stored workflow state only, not payment execution."
+        },
+        {
+          "id": "self-approval",
+          "kind": "document-policy-defect",
+          "statement": "A finance employee can approve their own pending claim despite the selected separation-of-duties policy.",
+          "source": "ExpenseDesk.approve",
+          "without_document": "Self-approval is visible; a policy violation requires the selected policy or an explicit condition."
+        },
+        {
+          "id": "claim-read-isolation",
+          "kind": "effective-control",
+          "statement": "Reading claims is restricted to their organization and owner or finance role.",
+          "source": "ExpenseDesk.read"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,89 @@
+schema_version: '1.0'
+id: V528-004
+title: Explain invalid hypothesis bindings and artifact cursors at their owning validators
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 408491d197b69c6f4eafce9cc00a7fdf9567abf2
+depends_on: [V528-001]
+languages: [python, markdown]
+goal: >-
+  When a generation supplies an invalid material handle, checking binding or empty
+  read cursor, it receives a bounded actionable explanation and can correct its
+  next call without weakening the accepted contract.
+demonstration: >-
+  Invoke the real proposal and artifact tools with the error shapes observed in
+  the demo Eval. Each rejection identifies the fixed field and repair, exposes
+  no supplied private data and performs no write or artifact read respectively.
+  A subsequent corrected ordinary call succeeds.
+context:
+  authority: >-
+    User2026-12-01 accepts proposal4 from the hypothesis-cycle Eval: actionable
+    tool repair feedback. Proposal5 retry/deduplication/budget policy remains
+    unapproved. Keep frequent intermediate commits without squash or merge.
+  specification: docs/spec/tools/toolsets.md#TLS-R42
+  evidence: >-
+    V528-001 retained 70 proposal input failures and 46 artifact-read failures.
+    Partial trace replay of 106 captured submissions isolates 30 system-input,
+    10 checking-binding and 5 foreign-material errors, plus schema-shape errors.
+    Of 36 captured invalid-cursor reads, 29 supplied an empty string. Partial
+    trace counts are diagnostic evidence, not complete-series quality metrics.
+  boundary: >-
+    The existing proposal assembler and shared artifact cursor owner explain
+    their own rejections. Instrumentation keeps its existing bounded safe
+    envelope. No automatic rewriting, retry, compatibility reader or validator
+    bypass is added. Only fixed declared field paths and Runtime-authored text
+    are returned; model-supplied names, values and native exceptions stay private.
+  alternatives: >-
+    Prompt-only reminders do not identify a rejected binding. Silently accepting
+    system inputs or empty cursors changes authority and version selection.
+    Keep strict acceptance and explain how to issue a fresh valid call.
+scope:
+  in:
+    - Explain observed proposal shape, material-handle and checking-binding rejections.
+    - Explain empty artifact cursors and clarify the existing tool declarations.
+    - Exercise rejection, redaction and subsequent correction through actual tools.
+  out:
+    - Retry policy, semantic deduplication, stopping/budget rules or acceptance relaxation.
+requirements:
+  - id: R1
+    text: Recognized errors identify a fixed field and repair without echoing supplied keys, values or native exception text.
+  - id: R2
+    text: Invalid calls retain tool_input_invalid, count as ordinary calls and cause no writes or fallback reads; correction requires another model call.
+  - id: R3
+    text: Shared schema and domain validators remain the only acceptance path; no fixture-specific prompt or new Runtime state is added.
+failure_outcomes:
+  - operation: Validate a proposal or decode an artifact cursor
+    permanent: Existing tool_input_invalid with bounded safe guidance; no implicit retry or mutation.
+    retryable: Existing transport errors retain their classification outside input diagnostics.
+    ambiguous: Existing artifact publication receipts and CAS remain unchanged.
+    cancelled: Existing joined assembly and invocation cancellation remain unchanged.
+    timeout: Existing tool/invocation deadline remains unchanged.
+cardinality:
+  - collection: Schema diagnostic candidates
+    expected: One selected-branch failure.
+    maximum: Existing first 128 direct schema failures and one bounded diagnostic.
+    bound: No new input scans beyond existing bounded validation; fixed messages and field placeholders.
+lifecycle:
+  - entity: Input diagnostic
+    delete: Existing per-call telemetry retention.
+    cascade: Existing Run retention.
+    retention: No new entity or mutable state.
+acceptance_criteria:
+  - id: A1
+    text: Actual tool calls reject observed schema/binding errors with safe actionable fields and no writes, and accept a corrected next call.
+  - id: A2
+    text: Empty, malformed and expired artifact cursors fail without fallback reads; omitted/null fresh reads and exact valid cursors keep their behavior.
+  - id: A3
+    text: Complete Runtime suite and lint pass; descriptions and specification agree with strict behavior.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v528-004-verification-20261201.json
+  outcome: Actual-tool rejection/correction and redaction tests, complete Runtime suite and lint passed; live repair behavior remains for V528-005.
