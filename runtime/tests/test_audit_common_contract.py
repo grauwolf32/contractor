@@ -247,6 +247,9 @@ def _validate_case(case):
             raise ValueError("local material authority")
         tasks = set()
         for item in value.get("observations", []):
+            binding = value["program"]["workflows"].get(item["workflow"])
+            if binding is None or ("hypothesis" in item and "result" not in binding["outputs"]):
+                raise ValueError("observation Workflow")
             if item["task_id"] in tasks:
                 raise ValueError("observation membership")
             tasks.add(item["task_id"])

@@ -546,3 +546,9 @@ claims against the selected exact documents and source, preserving missing
 policy as uncertainty. `audit_completion_worker@2` raises only the response
 ceiling from 4096 to 16384 tokens; the upstream model, temperature and other
 budgets are unchanged. Existing checker/profile/policy identities remain pinned.
+
+`hypothesis-source-cycle@3` selects `audit-hypothesis-source-generation@2`.
+Its generator reads selected checking conclusions through `read_hypothesis_results`,
+including bounded earlier observations retained by continuation. Technical gaps,
+accepted judgments and truncated excerpts remain distinct. This version does not
+add semantic deduplication, retry or stopping rules.

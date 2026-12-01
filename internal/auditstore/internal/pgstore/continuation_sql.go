@@ -20,12 +20,12 @@ WITH candidates AS MATERIALIZED (
  SELECT * FROM candidates ORDER BY ordinal LIMIT $4
 )
 SELECT source.* FROM selected CROSS JOIN LATERAL (
- SELECT task_id,ordinal,hypothesis_snapshot,result,gap_code FROM audit_tasks
+ SELECT task_id,ordinal,workflow_alias,hypothesis_snapshot,result,gap_code FROM audit_tasks
  WHERE task_id=selected.task_id AND ordinal=selected.ordinal AND state='settled'
  LIMIT 1
 ) AS source ORDER BY source.ordinal`
 
 // GetRunCreationIntent resolves only IDs durably selected on its accepted Task.
-const taskObservationsSQL = `SELECT task_id,ordinal,hypothesis_snapshot,result,gap_code
+const taskObservationsSQL = `SELECT task_id,ordinal,workflow_alias,hypothesis_snapshot,result,gap_code
  FROM audit_tasks WHERE audit_id=$1 AND task_id=ANY($2::text[])
  AND state='settled' AND source->>'kind'<>'continuation' ORDER BY ordinal`

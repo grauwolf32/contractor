@@ -171,8 +171,16 @@ func RemainingTaskCapacity(audit Audit) int {
 // Payloads remain exact ordinary Artifacts; this is not another result store.
 type ContinuationSource struct {
 	TaskID     string
+	Workflow   string
 	Ordinal    int
 	Hypothesis *auditcontract.Hypothesis
 	Result     *auditcontract.Material
 	GapCode    *string
+}
+
+// ContinuationSources separates the new-work trigger from previously retained
+// observations. Both are bounded immutable Task projections, not result copies.
+type ContinuationSources struct {
+	New      []ContinuationSource
+	Previous []ContinuationSource
 }

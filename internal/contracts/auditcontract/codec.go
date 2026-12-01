@@ -443,6 +443,16 @@ func validProposalContext(value map[string]any) bool {
 	if observations, ok := value["observations"].([]any); ok {
 		for _, raw := range observations {
 			item := raw.(map[string]any)
+			bindings := value["program"].(map[string]any)["workflows"].(map[string]any)
+			binding, found := bindings[item["workflow"].(string)].(map[string]any)
+			if !found {
+				return false
+			}
+			if _, hypothesis := item["hypothesis"]; hypothesis {
+				if _, result := binding["outputs"].(map[string]any)["result"]; !result {
+					return false
+				}
+			}
 			key, task := item["key"].(string), item["task_id"].(string)
 			if tasks[task] {
 				return false

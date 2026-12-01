@@ -15,6 +15,10 @@ from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.redaction import runtime_secrets
 from contractor_runtime.strict_json import strict_json_loads
+from contractor_runtime.toolsets.audit_results.proposal_context import (
+    ReadHypothesisResultsTool,
+    read_proposal_context,
+)
 from contractor_runtime.toolsets.common.argument_diagnostics import argument_details, json_type
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
 from contractor_runtime.toolsets.common.artifact_write import (
@@ -129,28 +133,10 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
         selected_materials_json: str = "{}",
     ) -> dict:
         with self._recorded({}) as call:
-            roles_value = await self._client.read_artifact(
-                ArtifactRef(namespace=AUDIT_CONTEXT_NAMESPACE, name="hypothesis-proposals"),
-                max_bytes=8192,
+            roles, target, context, trusted = await read_proposal_context(
+                self._client, self._namespace, self._run_id
             )
-            try:
-                roles = decode_audit_document(
-                    roles_value.data, schema="contractor.audit.proposal-binding.v1"
-                )
-                target = ArtifactRef.model_validate(roles["result"])
-                if (
-                    roles["run_id"] != self._run_id
-                    or target.namespace != self._namespace
-                    or target.revision is not None
-                    or roles["context"]["namespace"] != "inputs"
-                ):
-                    raise ValueError("proposal role")
-            except (ValueError, TypeError, KeyError, ValidationError):
-                raise ToolInputError("Invalid configured proposal role.") from None
             expected_revision = self._versions.base(target.namespace, target.name)
-            context = await self._client.read_artifact(
-                ArtifactRef.model_validate(roles["context"]), max_bytes=8 << 20
-            )
             prior = None
             try:
                 prior = await self._client.read_artifact(target, max_bytes=1 << 20)
@@ -175,12 +161,6 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
                     selected = previous | selected
                 if len(selected) > 32:
                     raise ValueError("selection bound")
-                trusted = await threads.to_thread_until_done(
-                    lambda: decode_audit_document(
-                        context.data, schema="contractor.audit.proposal-context.v1"
-                    ),
-                    name="audit-proposal-context",
-                )
                 known_inputs = {jcs.canonicalize(m["ref"]) for m in trusted["materials"].values()}
                 metadata = {}
                 for handle, value in selected.items():
@@ -333,7 +313,7 @@ def assemble_proposals(
 
 class AuditProposalsToolsetFactory:
     ref = "audit-proposals@1"
-    exported_tools = frozenset({"submit_hypothesis_proposals"})
+    exported_tools = frozenset({"submit_hypothesis_proposals", "read_hypothesis_results"})
     infrastructure_channels = MappingProxyType({})
 
     def __init__(self, client_factory):
@@ -346,13 +326,23 @@ class AuditProposalsToolsetFactory:
         self, *, selected, allocation_id, namespace, runtime_settings, resources, **kwargs
     ):
         require_selected_tools(selected, self.exported_tools)
+        classes = {
+            "submit_hypothesis_proposals": SubmitHypothesisProposalsTool,
+            "read_hypothesis_results": ReadHypothesisResultsTool,
+        }
         return {
-            "submit_hypothesis_proposals": SubmitHypothesisProposalsTool(
+            name: classes[name](
                 self._client_factory(allocation_id, runtime_settings),
                 resources.metrics,
                 runtime_secrets(runtime_settings),
                 namespace,
                 kwargs["run_id"],
                 resources.selected_versions,
+                **(
+                    {"cursors": resources.artifact_cursors}
+                    if name == "read_hypothesis_results"
+                    else {}
+                ),
             )
+            for name in selected
         }

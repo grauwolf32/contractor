@@ -41,7 +41,7 @@ func materializeProposalContext(ctx context.Context, service *artifacts.Service,
 				return ErrInvalid
 			}
 		}
-		item := auditcontract.ProposalObservation{TaskID: source.TaskID, Key: key, Hypothesis: source.Hypothesis}
+		item := auditcontract.ProposalObservation{TaskID: source.TaskID, Workflow: source.Workflow, Key: key, Hypothesis: source.Hypothesis}
 		if source.GapCode != nil {
 			item.Gap = *source.GapCode
 		}

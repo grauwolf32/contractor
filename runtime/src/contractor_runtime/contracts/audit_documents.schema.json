@@ -435,6 +435,24 @@
       "type": "object",
       "x-maxEncodedBytes": 32768
     },
+    "hypothesis_ref": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/resource_id"
+        },
+        "revision": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "type": "object"
+    },
     "initial": {
       "additionalProperties": false,
       "properties": {
@@ -730,6 +748,67 @@
       ],
       "type": "object"
     },
+    "origin": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "not": {
+            "required": [
+              "finding"
+            ]
+          },
+          "required": [
+            "audit_id",
+            "task_id"
+          ]
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "audit_id"
+                ]
+              },
+              {
+                "required": [
+                  "task_id"
+                ]
+              },
+              {
+                "required": [
+                  "hypothesis"
+                ]
+              }
+            ]
+          },
+          "required": [
+            "finding"
+          ]
+        }
+      ],
+      "properties": {
+        "audit_id": {
+          "$ref": "#/$defs/resource_id"
+        },
+        "finding": {
+          "$ref": "#/$defs/finding_check"
+        },
+        "hypothesis": {
+          "$ref": "#/$defs/hypothesis_ref"
+        },
+        "run_id": {
+          "$ref": "#/$defs/resource_id"
+        },
+        "task_id": {
+          "$ref": "#/$defs/resource_id"
+        }
+      },
+      "required": [
+        "run_id"
+      ],
+      "type": "object"
+    },
     "parameter": {
       "additionalProperties": false,
       "properties": {
@@ -924,11 +1003,15 @@
               },
               "task_id": {
                 "$ref": "#/$defs/resource_id"
+              },
+              "workflow": {
+                "$ref": "#/$defs/key"
               }
             },
             "required": [
               "key",
-              "task_id"
+              "task_id",
+              "workflow"
             ],
             "type": "object"
           },
@@ -1032,6 +1115,97 @@
     },
     "resource_id": {
       "$ref": "#/$defs/common_resourceId"
+    },
+    "result": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/result_item"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "type": "array"
+        },
+        "schema": {
+          "const": "contractor.audit.result.v1"
+        }
+      },
+      "required": [
+        "schema",
+        "items"
+      ],
+      "type": "object"
+    },
+    "result_item": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "const": "model"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/artifact"
+          },
+          "maxItems": 256,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "finding_receipts": {
+          "items": {
+            "$ref": "#/$defs/resource_id"
+          },
+          "maxItems": 128,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "item_key": {
+          "$ref": "#/$defs/key"
+        },
+        "limitations": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "[^\t\n\u000b\f\r                  　]",
+            "type": "string",
+            "x-maxUtf8Bytes": 512
+          },
+          "maxItems": 512,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "rationale": {
+          "$ref": "#/$defs/text"
+        },
+        "tested_conditions": {
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "maxItems": 512,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "verdict": {
+          "enum": [
+            "supported",
+            "refuted",
+            "inconclusive"
+          ]
+        }
+      },
+      "required": [
+        "item_key",
+        "rationale",
+        "tested_conditions",
+        "evidence",
+        "limitations",
+        "origin",
+        "author"
+      ],
+      "type": "object"
     },
     "seed": {
       "additionalProperties": false,
@@ -1212,6 +1386,9 @@
     },
     {
       "$ref": "#/$defs/conclusions"
+    },
+    {
+      "$ref": "#/$defs/result"
     },
     {
       "$ref": "#/$defs/hypothesis"
