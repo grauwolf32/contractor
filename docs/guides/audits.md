@@ -16,6 +16,7 @@ The current shipped programs are:
 | `openapi-nuclei-scan@1` | OpenAPI, engagement and execution parameters | Separate selected URL/template checks using Nuclei |
 | `source-openapi-sqlmap-scan@1` | Source ZIP, engagement and execution parameters | Ordinary source-to-OpenAPI Run, preparation and request checks |
 | `web-scan@1` | Target, engagement and optional rulepack | One Task for the selected target |
+| `hypothesis-source-cycle@1` | Source ZIP; optional text/JSON document or material set | Generate hypotheses, check source, then generate follow-ups from settled results |
 
 Fixed assertions also run through this same path: `source-checklist`,
 `owasp-top10-2025-source-risk`, ASVS 5.0 L1 pilot/full source review, and WSTG 4.2
@@ -45,6 +46,27 @@ work. Common intake validates that list in slices and assigns Task identities.
 A model or a Runtime Worker is not involved in deterministic preparation.
 Each selected operation becomes a separate Task and can retry independently.
 Compatible Tasks can share an ordinary checking Run.
+
+## Generate and check hypotheses from source
+
+Select `hypothesis-source-cycle@1` and provide `source` as a ZIP. If available,
+select `material` for one text/JSON document, such as OpenAPI, or `materials`
+for an ordinary exact material-set descriptor. These supplementary inputs are
+optional: leave them absent for source-only generation. Selection is explicit;
+unselected Project documents are not automatically attached.
+
+The first ordinary Run reads source and relevant selected documents and proposes
+up to two scoped hypotheses with static checks. Successful proposals become
+checks. Once those checks settle, another generation Run receives their exact
+results, including refuted or inconclusive outcomes, and can propose follow-ups.
+An empty decision ends the cycle. Documents describe declared behavior;
+observed source and checking evidence determine what is supported.
+
+The profile permits at most 12 Tasks and 12 submitted Runs, eight hypotheses,
+one attempt per Task and two hours. Reaching a bound is an explicit stop and
+is not exhaustive coverage. Active operations are prohibited. The Project's
+configured model remains in use. Pause, Resume and cancellation use the ordinary
+Audit controls described below.
 
 ## Check an assertion
 

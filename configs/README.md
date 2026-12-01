@@ -529,3 +529,13 @@ Select the successor explicitly for new work. Previous configuration bodies
 and catalog lock digests remain unchanged; frozen Run/Audit/Eval selections retain
 exact identities. These authoring changes do not deploy a demo release or establish
 a measured live-model quality improvement.
+
+`hypothesis-source-cycle@1` is an opt-in iterative source Audit. Its required
+`source` ZIP goes to `audit-hypothesis-source-generation@1` and
+`audit-source-check@4`. Optional `material` accepts a text/JSON document;
+optional `materials` accepts the ordinary exact material-set descriptor. Absent
+supplementary inputs require no placeholder. Generation uses source readers,
+selected documents and settled checks, with at most two proposed checks in the
+initial task. Empty work stops continuation. Hard limits are 12 Tasks/Runs,
+eight hypotheses, one attempt and two hours; reaching a bound is reported as a
+limit, not a claim of exhaustive coverage. The configured model remains selected.
