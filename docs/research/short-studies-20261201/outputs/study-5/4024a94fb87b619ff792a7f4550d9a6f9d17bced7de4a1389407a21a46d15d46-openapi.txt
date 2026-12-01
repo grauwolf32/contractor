@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: Receipts API
+  description: 'Receipt record API implemented with FastAPI: read, delete, and copy receipt records by numeric id.'
+  version: 1.0.0
+paths:
+  /receipts/{record_id}:
+    get:
+      operationId: read_record
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordResponse'
+              example:
+                id: 1
+          description: The receipt record for the given id.
+      summary: Read a receipt record
+      tags:
+      - Receipts
+    parameters:
+    - description: Numeric identifier of the receipt record.
+      in: path
+      name: record_id
+      required: true
+      schema:
+        type: integer
+    x-path-files:
+    - app.py
+    delete:
+      operationId: delete_record
+      responses:
+        '204':
+          description: Record deleted; no content returned.
+      summary: Delete a receipt record
+      tags:
+      - Receipts
+  /receipts/{record_id}/copies:
+    post:
+      operationId: copy_record
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CopyResponse'
+              example:
+                copied: 1
+          description: The copy result for the given record id.
+      summary: Copy a receipt record
+      tags:
+      - Receipts
+    parameters:
+    - description: Numeric identifier of the receipt record to copy.
+      in: path
+      name: record_id
+      required: true
+      schema:
+        type: integer
+    x-path-files:
+    - app.py
+components:
+  callbacks: {}
+  examples: {}
+  headers: {}
+  links: {}
+  parameters: {}
+  requestBodies: {}
+  responses: {}
+  schemas:
+    RecordResponse:
+      description: Receipt record response returned by read_record.
+      properties:
+        id:
+          description: Numeric identifier of the receipt record.
+          title: Id
+          type: integer
+          example: 1
+      required:
+      - id
+      title: RecordResponse
+      type: object
+      x-component-files:
+      - app.py
+      example:
+        id: 1
+    CopyResponse:
+      description: Result of a copy operation on a receipt record.
+      properties:
+        copied:
+          description: Numeric identifier of the copied record.
+          title: Copied
+          type: integer
+      required:
+      - copied
+      title: CopyResponse
+      type: object
+      x-component-files:
+      - app.py
+      example:
+        copied: 1
+  securitySchemes: {}
+tags:
+- description: Operations on receipt records.
+  name: Receipts
+servers:
+- description: Current origin (no deployment URL evidenced in source).
+  url: .

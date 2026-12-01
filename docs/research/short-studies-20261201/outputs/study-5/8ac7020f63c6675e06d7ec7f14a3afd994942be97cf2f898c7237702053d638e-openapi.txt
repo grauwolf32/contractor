@@ -1,0 +1,116 @@
+openapi: 3.0.3
+info:
+  title: Reservations API
+  description: 'Inbound HTTP API implemented by app.py (FastAPI): read, delete, and copy reservation records by id.'
+  version: 1.0.0
+paths:
+  /reservations/{record_id}:
+    get:
+      tags:
+      - reservations
+      operationId: read_record
+      summary: Read a reservation record
+      description: Returns the record identified by the path id.
+      parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Integer record id.
+      responses:
+        '200':
+          description: Record found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordId'
+    delete:
+      tags:
+      - reservations
+      operationId: delete_record
+      summary: Delete a reservation record
+      description: Removes the record and returns no content.
+      parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Integer record id.
+      responses:
+        '204':
+          description: Record deleted; no content
+    x-path-files:
+    - app.py
+  /reservations/{record_id}/copies:
+    post:
+      tags:
+      - reservations
+      operationId: copy_record
+      summary: Copy a reservation record
+      description: Creates a copy of the record identified by the path id and returns the copied record id.
+      parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Integer record id.
+      responses:
+        '200':
+          description: Record copied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CopiedRecord'
+    x-path-files:
+    - app.py
+components:
+  callbacks: {}
+  examples: {}
+  headers: {}
+  links: {}
+  parameters: {}
+  requestBodies: {}
+  responses: {}
+  schemas:
+    RecordId:
+      type: object
+      title: RecordId
+      description: Record identified by its integer id.
+      properties:
+        id:
+          type: integer
+          title: Id
+          example: 1
+      required:
+      - id
+      additionalProperties: false
+      x-component-files:
+      - app.py
+      example:
+        id: 1
+    CopiedRecord:
+      type: object
+      title: CopiedRecord
+      description: Confirmation that a record was copied.
+      properties:
+        copied:
+          type: integer
+          title: Copied
+          example: 1
+      required:
+      - copied
+      additionalProperties: false
+      x-component-files:
+      - app.py
+      example:
+        copied: 1
+  securitySchemes: {}
+tags:
+- name: reservations
+  description: Reservation record operations
+servers:
+- url: .
+  description: Current origin; no deployment URL is evidenced in the source.

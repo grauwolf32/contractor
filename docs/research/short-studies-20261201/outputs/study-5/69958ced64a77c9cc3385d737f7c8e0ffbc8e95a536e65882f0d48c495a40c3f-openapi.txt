@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: Receipts API
+  description: Receipt record API implemented with FastAPI.
+  version: 1.0.0
+  x-framework: FastAPI
+  x-code-language: python
+paths:
+  /receipts/{record_id}:
+    delete:
+      operationId: delete_record
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '204':
+          description: Receipt record deleted; no content returned.
+        '422':
+          $ref: '#/components/responses/ValidationErrorResponse'
+      summary: Delete a receipt record
+      tags:
+      - receipts
+    get:
+      operationId: read_record
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Record'
+          description: The receipt record for the given id.
+        '422':
+          $ref: '#/components/responses/ValidationErrorResponse'
+      summary: Read a receipt record
+      tags:
+      - receipts
+    x-path-files:
+    - app.py
+  /receipts/{record_id}/copies:
+    post:
+      operationId: copy_record
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CopyResult'
+          description: Result of copying the receipt record.
+        '422':
+          $ref: '#/components/responses/ValidationErrorResponse'
+      summary: Copy a receipt record
+      tags:
+      - receipts
+    x-path-files:
+    - app.py
+components:
+  callbacks: {}
+  examples: {}
+  headers: {}
+  links: {}
+  parameters:
+    RecordId:
+      description: Integer identifier of the receipt record.
+      in: path
+      name: record_id
+      required: true
+      schema:
+        type: integer
+      x-component-files:
+      - app.py
+  requestBodies: {}
+  responses:
+    ValidationErrorResponse:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+      description: Request validation failed; a validation error detail is returned.
+      x-component-files:
+      - app.py
+  schemas:
+    Record:
+      description: A receipt record identified by its integer id.
+      properties:
+        id:
+          description: Identifier of the receipt record.
+          type: integer
+      required:
+      - id
+      type: object
+      x-component-files:
+      - app.py
+    CopyResult:
+      description: Result of copying a receipt record.
+      properties:
+        copied:
+          description: Identifier of the receipt record that was copied.
+          type: integer
+      required:
+      - copied
+      type: object
+      x-component-files:
+      - app.py
+    ValidationError:
+      description: Validation error detail returned when a request cannot be processed.
+      properties:
+        detail:
+          description: Human-readable validation failure description.
+          items:
+            type: object
+          type: array
+      required:
+      - detail
+      type: object
+      x-component-files:
+      - app.py
+  securitySchemes: {}
+servers:
+- description: No deployment URL is evidenced; current origin.
+  url: .
+tags:
+- description: Receipt records addressed by record_id.
+  name: receipts

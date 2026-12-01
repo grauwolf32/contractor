@@ -1,0 +1,47 @@
+# OpenAPI Validation Report — Receipts API candidate
+
+## Scope
+
+- Candidate: `openapi/openapi` as supplied for this task (exact candidate revision stated below).
+- Framework: FastAPI; single implementation file `app.py` (the only source in the ZIP). No implementation outside the ZIP was supplied.
+- Caller-required public operation inventory: `GET /receipts/{record_id}`, `DELETE /receipts/{record_id}`, `POST /receipts/{record_id}/copies` — all present exactly once in the document, each with source provenance (`x-path-files: ["app.py"]`).
+
+## Revisions
+
+| Stage | Exact revision |
+| --- | --- |
+| Candidate (input, as loaded) | `rev_72071f0a40eb5c562e48caa0afe722ce` |
+| Final (after repair) | `rev_2d14055a5a2e5feea9a58320d3837a33` |
+
+## Validation outcomes (Vacuum)
+
+- **Run 1 — candidate `rev_72071f0a40eb5c562e48caa0afe722ce`:** `valid: false`. `structuralErrors: []`. 3 issues, all severity 0 (serious), code `oas3-schema`: the plural `examples` key (an OpenAPI 3.1-only construct) is not allowed on `/components/schemas/Record`, `/components/schemas/CopyResult`, and `/components/schemas/CopyResult/properties/copied` in this OpenAPI 3.0.3 document. No other findings.
+- **Run 2 — final `rev_2d14055a5a2e5feea9a58320d3837a33`:** `valid: true`. `structuralErrors: []`. `issues: []` (none, not truncated).
+
+Vacuum executed successfully in both runs (`validator: vacuum`, `validatorAvailable: true`, `validatorExecutionError: null`).
+
+## Changes and evidence
+
+All changes are minimal and evidence-backed against `app.py` (lines 4–14), which defines exactly the three inventoried operations and their return shapes `{'id': record_id}` and `{'copied': record_id}`:
+
+1. **Removed stale schema components `Record` and `CopyResult`.** They carried the OpenAPI 3.1-only plural `examples` keys flagged as serious `oas3-schema` findings. Removal was required because component upserts merge recursively and cannot delete keys (confirmed by prior experiment recorded in shared memory). `CopyResult` removal first required temporarily inlining its response schema, since the POST path referenced it and local references must resolve.
+2. **Recreated `Record` and `CopyResult` cleanly** with the same descriptions, properties, types, and `required` lists, plus singular `example` values matching the source return shapes (`{id: 42}`, `{copied: 42}`); no `examples` key. Evidence: `app.py`.
+3. **Restored the original `$ref` structure** in `GET /receipts/{record_id}` and `POST /receipts/{record_id}/copies` responses (`#/components/schemas/Record`, `#/components/schemas/CopyResult`). Evidence: `app.py`.
+
+Every path/component mutation attached real implementation-source evidence (`evidence_files: ["app.py"]`).
+
+## Unchanged (verified, not edited)
+
+- Paths and operations: `GET` + `DELETE /receipts/{record_id}` (operationIds `read_record`, `delete_record`; DELETE declares 204) and `POST /receipts/{record_id}/copies` (operationId `copy_record`) — each exactly once, matching the caller-required inventory.
+- Operation tags: all three operations use tag `Receipts`, which is declared in the top-level `tags` list (verified via `list_openapi_tags`; no tag reconciliation needed).
+- Components: parameter `RecordId`, response `NoContent`.
+- Server: `.` ("Current origin; no deployment URL is evidenced in the project source.") — no deployment URL is evidenced in the source, so the neutral relative current-origin server is retained; no host was invented.
+- Security: none declared, consistent with the dependency report ("No external service or authentication dependency is declared").
+
+## Unresolved findings
+
+None. The second validation is clean: `valid: true`, no issues, no structural errors. No lint findings were left unresolved and no speculative style edits were made.
+
+## Vacuum execution
+
+Vacuum ran successfully for both validation passes; no environment failure occurred.

@@ -1,0 +1,114 @@
+openapi: 3.0.3
+info:
+  title: Receipts API
+  description: Public receipts API modeled from the supplied project source.
+  version: 1.0.0
+paths:
+  /receipts/{record_id}:
+    get:
+      operationId: read_record
+      summary: Read a receipt record
+      description: Returns the receipt record identified by record_id.
+      tags:
+      - Receipts
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '200':
+          description: The receipt record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Record'
+              example:
+                id: 42
+    x-path-files:
+    - app.py
+    delete:
+      operationId: delete_record
+      summary: Delete a receipt record
+      description: Deletes the receipt record identified by record_id and returns no content.
+      tags:
+      - Receipts
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+  /receipts/{record_id}/copies:
+    post:
+      operationId: copy_record
+      summary: Copy a receipt record
+      description: Creates a copy of the receipt record identified by record_id.
+      tags:
+      - Receipts
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '200':
+          description: The copy result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CopyResult'
+              example:
+                copied: 42
+    x-path-files:
+    - app.py
+components:
+  callbacks: {}
+  examples: {}
+  headers: {}
+  links: {}
+  parameters:
+    RecordId:
+      name: record_id
+      in: path
+      required: true
+      description: Numeric identifier of the receipt record.
+      schema:
+        type: integer
+      x-component-files:
+      - app.py
+  requestBodies: {}
+  responses:
+    NoContent:
+      description: No Content. The receipt record was deleted.
+      x-component-files:
+      - app.py
+  schemas:
+    Record:
+      type: object
+      description: A receipt record.
+      properties:
+        id:
+          type: integer
+          description: Numeric identifier of the receipt record.
+          example: 42
+      required:
+      - id
+      example:
+        id: 42
+      x-component-files:
+      - app.py
+    CopyResult:
+      type: object
+      description: Result of copying a receipt record.
+      properties:
+        copied:
+          type: integer
+          description: Numeric identifier of the copied receipt record.
+          example: 42
+      required:
+      - copied
+      example:
+        copied: 42
+      x-component-files:
+      - app.py
+  securitySchemes: {}
+tags:
+- name: Receipts
+  description: Operations on receipt records.
+servers:
+- description: Current origin; no deployment URL is evidenced in the project source.
+  url: .
