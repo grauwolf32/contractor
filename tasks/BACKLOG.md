@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-69 open tasks: 10 in progress, 45 pending, 1 partial, 13 deferred. 1910 finished: 1889 completed, 21 archived.
+72 open tasks: 12 in progress, 46 pending, 1 partial, 13 deferred. 1913 finished: 1892 completed, 21 archived.
 
 ## In progress
 
@@ -21,6 +21,8 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
+| [V529-005](v529-005-grounded-real-project-transfer.yml) | evals | chore | P2 | Evaluate grounded-v2 on heterogeneous real project materials |
+| [V529-006](v529-006-review-followups-demo-proof.yml) | evals | chore | P2 | Verify the combined source-review improvements on the existing demo |
 
 ## Pending
 
@@ -38,6 +40,7 @@ the epics are in [epics.yml](epics.yml).
 | [V420-003](v420-003-planner-compaction-fault-scale-conformance.yml) | chore | P1 | — | Verify Planner compaction persistence cancellation and scale boundaries |
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
+| [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 
 ### HTTP and Caido tools (`http-tools`)
 
@@ -168,19 +171,19 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 82 | 55 | 121 |
-| Planners and the Worker model boundary (`planner-worker`) | 5 | 52 | 70 | 57 | 115 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 53 | 70 | 57 | 115 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
-| Agent Skills (`agent-skills`) | 0 | 14 | 5 | 2 | 6 |
+| Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 19 | 8 | 20 |
-| Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 15 | 2 | 20 |
+| Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 4 | 27 | 38 | 19 | 40 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 37 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 25 | 84 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 187 |
-| Evaluations (`evals`) | 6 | 28 | 64 | 57 | 76 |
+| Evaluations (`evals`) | 8 | 28 | 65 | 59 | 77 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 87 | 48 | 91 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 38 |

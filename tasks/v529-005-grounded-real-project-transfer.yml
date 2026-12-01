@@ -1,0 +1,79 @@
+schema_version: '1.0'
+id: V529-005
+title: Evaluate grounded-v2 on heterogeneous real project materials
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- python
+- markdown
+- yaml
+goal: Measure whether the existing grounded-v2 candidate retains usefulness and price benefits beyond
+  near-isomorphic synthetic projects.
+context:
+  review: docs/research/short-studies-20261201/README.md
+  authority: User decision 2026-12-01 explicitly approves improvements 2,3,4,5,7 from the six-study review
+    and excludes 1 (ordinary result finalizer) and 6 (OpenAPI validation composition). Keep configured
+    models, existing demo/debug, finite concurrency8, immutable identities and historical scores. No origin
+    push; the separately paused V522 campaign remains paused.
+  boundary: Existing config/Skill owners carry general instructions; existing eval scorer owns report
+    grammar, Runtime code-analysis owns safe argument feedback, existing response-recovery owner retains
+    all budgets/receipt/cleanup semantics. No new backend, semantic security-truth filter, handle registry
+    or active target execution.
+  specification:
+  - docs/spec/audits/hypotheses.md#HG-R6
+  - docs/spec/audits/hypotheses.md#HG-R12
+  - docs/spec/evals/managed-evals.md
+  source_selection: OWASP crAPI community (Go), VAmPI (Flask/Connexion) and DSVW (Python HTTP server) are heterogeneous actual upstream training applications. They are intentionally vulnerable public benchmarks, not production customer repositories. Existing source familiarity and public inline vulnerability documentation are disclosed; no private oracle or expected bug count enters inputs. Source selections and licenses stay in the task-owned evidence package, not duplicated into product code.
+  decision: Use the already-published grounded-v2 unchanged as the candidate basis. Fresh real-material
+    Eval identities establish transfer evidence; no duplicate Skill identity or automatic default change
+    is needed.
+scope:
+  in:
+  - Reuse existing control/candidate ordinary hypothesis Workflows, immutable stride/stride-grounded-v2,
+    native Audit consumer and exact item-review rubric.
+  - Freeze three heterogeneous real public source snapshots, each with source-backed and documentation-only
+    selected material, two repeats/arm:24expected members,concurrency8.
+  - Pin provenance/licensing, bounded source selection and evidence modality; keep private oracle/advisory/test
+    labels out of model inputs. No application services are run.
+  - On the existing demo/debug after checks and deployment, retain all failures/proposals/complete-partial-unavailable
+    usage and model cost, freeze attributed review before arm/cost unmask, disclose project familiarity
+    and common reviewer.
+  out:
+  - User-excluded result-finalizer and OpenAPI changes; changed models/defaults, active targets, separate
+    demo copies, rewritten historical selections, origin push.
+acceptance_criteria:
+- id: A1
+  text: All24fixed identities and actual model/config/Skill/source/scorer/release/normalizer pins are
+    frozen before calls and exact public input disclosure excludes private truth.
+- id: A2
+  text: Report useful unique per expected Run and proposed fraction by project/source stratum, unknowns,
+    duplicates, unsupported proof, publication and native cost separately; no default promotion or population
+    non-regression claim.
+- id: A3
+  text: Native selections/current finalization, trace delivery and joined release are verified; report/evidence
+    and existing HTML updated, old results preserved.
+tests:
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_real_transfer -p 'test_*.py'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_harness -p 'test_*.py'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+- command: Existing demo frozen24-member transfer with debug and concurrency8
+  covers:
+  - A1
+  - A2
+  - A3

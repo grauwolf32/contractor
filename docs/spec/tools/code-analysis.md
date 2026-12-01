@@ -1160,7 +1160,11 @@ retryable engine failure.
 **CAN-R138.** Code-analysis errors contain a stable code,
 retryability and bounded structural counts. They never contain source text,
 query strings, relative or host paths, raw child stderr or arbitrary
-exceptions.
+exceptions. Not-found and stale-symbol errors additionally carry bounded static
+argument-repair guidance: re-resolve the name with a selected `find_symbol`, copy
+an exact returned ID, or inspect source through a granted reading tool. These
+hints contain no supplied argument or path, add no tool authority and do not
+change retryability or automatically repeat a rejected call.
 
 **CAN-R139.** The closed model-visible error vocabulary of
 `taint-annotations@1`, including which codes are retryable, is

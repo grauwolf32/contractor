@@ -1,0 +1,142 @@
+{
+  "at": "2026-12-01T07:22:10.686309+00:00",
+  "task": "V529-002",
+  "implementationCommit": "bda5c0514b16529839f9c12108537058d04d1c62",
+  "outcome": "Opt-in short evidence Skill and exact caller versions; no semantic quality claim.",
+  "checks": {
+    "review-contract": {
+      "at": "2026-12-01T06:49:10.615588+00:00",
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/review_followups",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:c4739a0fee2940b3298a9d7b18e684891c235b11e0f4e87921d82b7315f3333b",
+      "summary": "----------------------------------------------------------------------\nRan 10 tests in 0.112s\n\nOK"
+    },
+    "prior-graph": {
+      "at": "2026-12-01T06:49:10.975680+00:00",
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/graph_annotation_consumption",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:9d5cbf50af2b5d43b53292e22efa8ffa4ca03168aabba92fa0d3e90b2ff6a317",
+      "summary": "----------------------------------------------------------------------\nRan 10 tests in 0.012s\n\nOK"
+    },
+    "catalog-validate": {
+      "at": "2026-12-01T06:24:57.757613+00:00",
+      "command": [
+        "/Users/ruslan/src/contractor/.local/eval-followups-20261201/contractor",
+        "server",
+        "config",
+        "validate",
+        "--root",
+        "/Users/ruslan/src/contractor/.local/worktrees/eval-followups-20261201/configs"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:32930798116f60d011b2d0811c2618fee2837f9a3ae95a8cddbfa1b50651db2a",
+      "summary": "{\"time\":\"2026-12-01T09:24:57.756002+03:00\",\"level\":\"INFO\",\"msg\":\"configuration valid\",\"root\":\"/Users/ruslan/src/contractor/.local/worktrees/eval-followups-20261201/configs\",\"managed_root\":\"/Users/ruslan/src/contractor/.local/worktrees/eval-followups-20261201/managed-configs\",\"workflows\":59,\"agent_templates\":54,\"model_policies\":10,\"llm_gateways\":1,\"audit_profiles\":30,\"instructions\":65}\n"
+    },
+    "review-catalog": {
+      "at": "2026-12-01T06:24:31.181571+00:00",
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/review_followups"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:2c36570a5f9bdf9368e9fd8b440252ee3d0a4710de02ff432b85fa881c577f50",
+      "summary": "ok  \tgithub.com/grauwolf32/contractor/tests/eval/review_followups\t0.770s"
+    },
+    "contract-ruff": {
+      "at": "2026-12-01T06:49:11.011623+00:00",
+      "command": [
+        "runtime/.venv/bin/ruff",
+        "check",
+        "--config",
+        "runtime/pyproject.toml",
+        "tests/eval/review_followups"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "summary": "All checks passed!"
+    },
+    "graph-green": {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "runtime/tests/test_code_analysis_child_lifecycle.py",
+        "runtime/tests/test_code_analysis_concurrency.py",
+        "runtime/tests/test_code_analysis_faults.py",
+        "runtime/tests/test_code_analysis_graph.py",
+        "runtime/tests/test_code_analysis_redaction.py",
+        "runtime/tests/test_code_analysis_shallow.py",
+        "runtime/tests/test_code_analysis_traversal.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:4e265895c5d4cc32f7fc9416b942d0bb6902456f40244577016fd72c8d0358db",
+      "summary": "...........................................................s............ [ 44%]\n........................................................................ [ 88%]\n...................                                                      [100%]"
+    },
+    "feedback-final": {
+      "exitCode": 0,
+      "logSHA256": "sha256:f1365f7115a9ac1fb07f2f123fbad1fef0b20ad57c4b51c3bf0e38f334766de9",
+      "summary": ".                                                                        [100%]\n1 passed in 2.13s"
+    },
+    "full-runtime-final": {
+      "at": "2026-12-01T06:54:28.434016+00:00",
+      "command": [
+        "make",
+        "test-runtime"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:d2cf248b44c74d1e5bf208a3b5e54c9210d9ad9efb54c45e8061bc95757eee30",
+      "summary": {
+        "tests": 7267,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 136
+      },
+      "heavyIOExplicitlyEnabled": false
+    },
+    "full-lint-final": {
+      "at": "2026-12-01T07:11:20.499735+00:00",
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:8dd38182b04cfc82e62192372b3fd6f0796f1e922290a04b66f749355d387d68",
+      "summary": "toolsets.common KEPT\nDeclared chain: only taint_annotations builds on code_analysis KEPT\n\nContracts: 4 kept, 0 broken."
+    },
+    "wire-database": {
+      "atStart": "2026-12-01T07:18:57.409086+00:00",
+      "atEnd": "2026-12-01T07:21:33.537173+00:00",
+      "command": "make test-wire-cross-language",
+      "exitCode": 0,
+      "childUmask": "022",
+      "logSHA256": "sha256:dee4d1d35b44bf18f2573b31002046bcfc1b333ff7342b19880870e3048039e4"
+    }
+  },
+  "knownRedRegression": null,
+  "historicalCatalogEntriesPreserved": 254,
+  "liveModelCallsInTheseChecks": 0,
+  "pendingLiveProof": "V529-006",
+  "noOriginPush": true,
+  "excludedFinalizerAndOpenapiUnchanged": true
+}
