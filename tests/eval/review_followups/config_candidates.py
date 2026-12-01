@@ -56,5 +56,35 @@ def write(root, policy_body):
         path.write_text(value if isinstance(value, str) else json.dumps(value, indent=2) + "\n")
 
 
+def evidence_definitions(policy_body):
+    """The same report contract with one selected, independently packaged Skill."""
+    result = {
+        "instructions/eval-i1-review-v4.md": (
+            "Load the source-review-evidence Skill before judging the source.\n\n"
+            + REPORT_INSTRUCTION
+        )
+    }
+    for path, value in definitions(policy_body).items():
+        if not path.startswith(("agent-templates/", "workflows/")):
+            continue
+        candidate = copy.deepcopy(value)
+        candidate["metadata"]["version"] = "4"
+        if path.startswith("agent-templates/"):
+            candidate["spec"]["instructions"]["ref"] = "instructions/eval-i1-review-v4.md"
+            candidate["spec"]["skills"] = [
+                {"namespace": "skills", "name": "source-review-evidence"}
+            ]
+        else:
+            agent = candidate["spec"]["stages"]["review"]["agents"]["analyst"]
+            agent["template"] = agent["template"].removesuffix("@3") + "@4"
+        result[path.replace("_v3.yaml", "_v4.yaml")] = candidate
+    return result
+
+
 if __name__ == "__main__":
-    write(previous.r.REPO / "configs/evals/review-followups", {})
+    root = previous.r.REPO / "configs/evals/review-followups"
+    write(root, {})
+    for name, value in evidence_definitions({}).items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value if isinstance(value, str) else json.dumps(value, indent=2) + "\n")
