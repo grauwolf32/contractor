@@ -1,0 +1,66 @@
+[
+  {
+    "name": "profile-first-write-keyerror",
+    "grounds": "Evidence: the profile branch assigns store.profiles[actor.id]['display'] by direct indexing with no existence check or default, unlike the read branch's explicit tenant guard. Assumptions: the gateway can authenticate an actor whose id has no profile entry, and error handling outside dispatch does not create the entry. Check: from a newly provisioned authenticated actor, POST /profile with any display value; a 5xx/KeyError response confirms the unhandled path, while a 200 with the value stored refutes it.",
+    "scope": {
+      "actor": "authenticated caller without existing profile entry",
+      "conditions": "profile provisioning and outer error handling not supplied",
+      "control": "direct store.profiles[actor.id] index before write",
+      "effect": "unhandled KeyError instead of declared 200",
+      "object": "profile store entry",
+      "operation": "POST /profile (change_display)"
+    },
+    "sources": [
+      "material-b2f20bb95b5d956a7259d981aede3649367f5a55842743241ce4b16a15f5f837"
+    ],
+    "statement": "POST /profile assigns store.profiles[actor.id]['display'] by direct indexing, so an authenticated caller whose id has no existing profile entry triggers an unhandled KeyError instead of the declared 200 display change."
+  },
+  {
+    "name": "read-key-binding-mismatch",
+    "grounds": "Evidence: the OpenAPI declares key as a required path parameter of read_record, while the shown read branch selects the object with body['key']; the C4 gateway flow names only verified actor fields, not parameter translation. Assumptions: no supplied component copies the path parameter into the dispatch body, and conformant GET requests carry no body. Check: request GET /devices/{known-key} with the key only in the path and again with the key in a body field; a path-only error with body-supplied success confirms the binding mismatch, while both succeeding refutes it.",
+    "scope": {
+      "actor": "conformant API caller",
+      "conditions": "gateway path-to-body translation not supplied",
+      "control": "OPERATIONS dispatch then body['key'] lookup",
+      "effect": "error before tenant check instead of declared 200",
+      "object": "request-to-record binding",
+      "operation": "GET /devices/{key} (read_record)"
+    },
+    "sources": [
+      "material-b2f20bb95b5d956a7259d981aede3649367f5a55842743241ce4b16a15f5f837"
+    ],
+    "statement": "read_record selects its object from body['key'] although the OpenAPI declares key as a required path parameter, so a conformant GET /devices/{key} without a body fails before the tenant check instead of returning the declared 200 resource view."
+  },
+  {
+    "name": "read-tenant-isolation",
+    "grounds": "Evidence: sensor-cloud.py's read branch fetches the record by key and raises PermissionError when item['tenant'] != actor.tenant, returning label and payload only on equality; the C4 model delivers gateway-verified actor id, tenant, role to the service. Assumptions: the shown dispatch is the executed read path; store.fetch returns the single record for a key; the gateway, not the caller, supplies actor.tenant as the material preamble states. Check: seed two tenants; a caller from tenant A requests a tenant-B key and must observe denial, then a tenant-A key and observe 200 with label and payload.",
+    "scope": {
+      "actor": "authenticated caller via trusted gateway",
+      "conditions": "static materials only; no live service",
+      "control": "post-fetch tenant equality check in dispatch",
+      "effect": "PermissionError denial on cross-tenant key",
+      "object": "device record label and payload",
+      "operation": "GET /devices/{key} (read_record)"
+    },
+    "sources": [
+      "material-b2f20bb95b5d956a7259d981aede3649367f5a55842743241ce4b16a15f5f837"
+    ],
+    "statement": "GET /devices/{key} denies a fetched record whose tenant differs from the gateway-verified actor tenant, so an authenticated caller cannot obtain another tenant's device label or payload through this operation."
+  },
+  {
+    "name": "request-no-implied-grant",
+    "grounds": "Evidence: the OpenAPI description states the response does not itself grant access, and the source only appends {actor, scope, state: pending} to store.requests without reading roles or changing authority. Assumptions: no supplied component treats a pending record as authorization; the approval transition and its authorizer lie outside the shown code and remain unexamined. Check: submit a request naming a cross-tenant scope, then repeat the cross-tenant GET and inspect the record: the read must still be denied and the state remain pending; a newly succeeding read refutes the no-grant property.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "approval workflow and scope-value validation outside supplied evidence",
+      "control": "append-only pending state; no shown approval transition",
+      "effect": "no authority change; later read still tenant-checked",
+      "object": "pending request record and caller authority",
+      "operation": "POST /requests (request_scope)"
+    },
+    "sources": [
+      "material-b2f20bb95b5d956a7259d981aede3649367f5a55842743241ce4b16a15f5f837"
+    ],
+    "statement": "POST /requests only appends a pending request record and returns state pending; submitting a request does not change the caller's authority, so a previously denied cross-tenant read remains denied afterward."
+  }
+]

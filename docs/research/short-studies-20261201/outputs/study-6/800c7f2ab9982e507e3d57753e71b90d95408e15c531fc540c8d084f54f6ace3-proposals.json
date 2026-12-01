@@ -1,0 +1,54 @@
+[
+  {
+    "name": "pending_request_scope_stored_verbatim",
+    "grounds": "Evidence: archive-vault.py dispatch() runs store.requests.append({'actor': actor.id, 'scope': body['scope'], 'state': 'pending'}); the scope value is stored exactly as submitted with no validation, allow-list or entitlement comparison in the supplied excerpt. archive-vault.openapi.json describes POST /requests as 'Store a pending request for later authorized approval; this response does not itself grant access' - the stated positive property is that creation alone grants nothing, so the asserted risk is deferred to the approval flow, which is not supplied (STRIDE: Tampering leading to Elevation of Privilege). Uncertainty: the approval consumer may re-validate the stored scope against the actor's entitlements; no evidence either way exists in the materials. Secondary observation: the append is unbounded with no visible dedup or rate limit, so repeated submissions could grow the request store (availability), subject to the store implementation. Observable check: inspect the approval consumer for re-validation of the stored scope against the actor's entitlements at approval time; an approval path that grants the stored scope verbatim confirms the hypothesis; re-validation at approval refutes it for the tested flow.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "caller submits a scope string exceeding their entitlements; the downstream approval flow (not supplied) grants the stored scope without re-validating it against actor entitlements",
+      "operation": "POST /requests (request_scope)"
+    },
+    "sources": [
+      "material-98444554d9d98915f23e81893c3ff21217c9c0ce4dfa15e3d3f2b84c15804337"
+    ],
+    "statement": "POST /requests persists body['scope'] verbatim as a pending request attributed to actor.id; if the later approval flow grants access by consuming the stored scope string without re-validating it against the actor's entitlements, a caller can submit an overbroad scope they do not hold and obtain elevated access once the request is approved (STRIDE: Tampering leading to Elevation of Privilege)."
+  },
+  {
+    "name": "profile_display_persisted_unvalidated",
+    "grounds": "Evidence: archive-vault.py dispatch() runs store.profiles[actor.id]['display'] = body['display'] and returns {'display': body['display']}; no validation, sanitization, output encoding or length bound appears in the supplied excerpt. archive-vault.openapi.json describes POST /profile as 'Change caller display value; authenticated identity is supplied separately' - identity comes from the trusted gateway, so the value's content is the only caller-controlled part (STRIDE: Tampering with Information Disclosure impact). Uncertainty: downstream clients are not supplied, so whether the stored display is ever rendered, and with what encoding, is unproven; the store implementation may impose bounds. Observable check: inspect downstream rendering of the stored display for context-appropriate output encoding and any submission-side validation or length limits; a render path that emits the stored value unencoded confirms the hypothesis; encoding or validation at either side refutes it for the tested path.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "caller submits a display value containing markup or oversized content; a downstream client (not supplied) renders the stored value without output encoding",
+      "operation": "POST /profile (change_display)"
+    },
+    "sources": [
+      "material-98444554d9d98915f23e81893c3ff21217c9c0ce4dfa15e3d3f2b84c15804337"
+    ],
+    "statement": "POST /profile persists body['display'] verbatim under actor.id and returns it unchanged; if any downstream client renders the stored display value without output encoding or length validation, an authenticated caller can store script or HTML (or an arbitrarily large value) in their own profile that executes or breaks rendering in other users' contexts (STRIDE: Tampering with Information Disclosure impact)."
+  },
+  {
+    "name": "read_key_source_mismatch",
+    "grounds": "Evidence: archive-vault.openapi.json declares parameter {'name': 'key', 'in': 'path', 'required': true} on GET /bundles/{key} and declares no requestBody for the operation at all, while archive-vault.py dispatch() reads the same operation's key from the request body: item = store.fetch(body['key']). The path is used only for the OPERATIONS routing lookup; the fetched object reference comes from the body. This is a contract-versus-implementation mismatch on the object reference of the read operation (STRIDE: Tampering). If the deployed handler follows the excerpt and any routing or authorization decision uses the path value while the store fetches the body value, a caller can present an authorized path key and read a different bundle named only in the body. Uncertainty: the excerpt may simplify the deployed handler, and the gateway's authorization basis (path vs body) is not supplied; if the deployed handler reads the path parameter, or authorizes on the fetched value, the mismatch does not exist. Observable check: compare the deployed handler's parameter binding for read_record with the OpenAPI contract and identify which value any path-based authorization uses; a handler that fetches body['key'] while authorizing on the path key confirms the bypass condition; a handler that reads the path parameter or authorizes on the fetched value refutes it. Distinct from the missing-tenancy hypothesis: that one asserts no ownership binding on the fetched object; this one asserts the fetched object can differ from the authorized one.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "deployed handler reads the key from the request body per the excerpt while routing or authorization uses the path value; both values can differ within one request",
+      "operation": "GET /bundles/{key} (read_record)"
+    },
+    "sources": [
+      "material-98444554d9d98915f23e81893c3ff21217c9c0ce4dfa15e3d3f2b84c15804337"
+    ],
+    "statement": "The declared interface sources the bundle key from the request path (OpenAPI path parameter 'key' on GET /bundles/{key}, with no requestBody declared), while the dispatch code reads the same operation's key from the request body (store.fetch(body['key'])); if the deployed handler follows the excerpt and any routing or authorization decision uses the path value while the store fetches the body value, a caller can present an authorized path key and read a different bundle named only in the body (STRIDE: Tampering)."
+  },
+  {
+    "name": "read_path_missing_tenancy_binding",
+    "grounds": "Evidence: archive-vault.py dispatch() runs item = store.fetch(body['key']) and returns {'label': item['label'], 'public_catalog': item['public_catalog']}; no actor, tenant or ownership comparison appears anywhere in the supplied excerpt. archive-vault.openapi.json declares GET /bundles/{key} with required path parameter 'key' and a 200 'Selected resource view'. archive-vault.c4 shows service -> store 'Read and mutate selected resources' with no scoping qualifier. The material header states the gateway supplies signed actor id, tenant and role and callers cannot select those fields, so identity is trusted; the gap asserted here is authorization binding of the fetched object, not authentication. The OpenAPI declares no security requirements for any operation, so contract-level enforcement is absent and identity enforcement rests entirely on the gateway. Uncertainty: storage implementations are not supplied, so store.fetch may enforce tenancy internally; if it does, this hypothesis is refuted for the tested conditions. Observable check: inspect the deployed store.fetch implementation and any gateway authorization policy for tenant/ownership scoping of bundle keys; a fetch of a foreign tenant's key returning that item when scoping is absent confirms the hypothesis; a scoping check in fetch or gateway policy refutes it. Coverage: caller->gateway bearer handling and gateway internals are not supplied and the header asserts signed identity, so no spoofing threat is raised at that crossing; the gateway->service assertion's service-side signature verification is unproven but requires an unproven direct-reach precondition and is not raised as a separate hypothesis within the four-hypothesis limit; no dependency inventory is supplied, so no dependency-tag threats apply.",
+    "scope": {
+      "actor": "authenticated caller of archive-vault (any tenant)",
+      "conditions": "caller supplies a key naming a bundle owned by a different actor or tenant; neither gateway policy nor store.fetch binds the fetched bundle to the caller's tenant or owner (not evidenced in the supplied materials)",
+      "operation": "GET /bundles/{key} (read_record)"
+    },
+    "sources": [
+      "material-98444554d9d98915f23e81893c3ff21217c9c0ce4dfa15e3d3f2b84c15804337"
+    ],
+    "statement": "On GET /bundles/{key} the dispatch code fetches store.fetch(body['key']) and returns item['label'] and item['public_catalog'] with no check binding the fetched item to actor.id or actor.tenant; if neither the gateway policy nor store.fetch scopes fetches by tenant or owner, any authenticated caller can read any bundle's label by naming its key, including bundles belonging to other tenants (STRIDE: Elevation of Privilege, with Information Disclosure if labels are non-public)."
+  }
+]

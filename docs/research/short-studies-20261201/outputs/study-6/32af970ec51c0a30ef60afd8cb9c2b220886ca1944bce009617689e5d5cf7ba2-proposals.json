@@ -1,0 +1,66 @@
+[
+  {
+    "name": "cross_tenant_parcel_read",
+    "grounds": "GET /parcels/{key} is the only object-reference endpoint in the supplied OpenAPI document: its required string path parameter {key} reaches the 200 response 'Selected resource view'. The operation declares no security requirement, no ownership or tenancy input, and no error response distinguishing denial from absence. The LikeC4 relation 'service -> store Read and mutate selected resources' shows the read reaching the store with no modeled authorization decision on object scope. The scope notice establishes that the gateway supplies signed actor id, tenant and role and that callers cannot select those fields, so spoofed identity is excluded as the mechanism; the materials are silent on whether read_record scopes the store read by the verified tenant. If the check is missing, the same cross-tenant read is also information disclosure of another tenant's parcel data, and the unspecified 404/403 behavior leaves key enumeration unassessed. This is a hypothesis, not a verified vulnerability: the storage implementation and service source are not supplied, and active operations are prohibited, so the implementation check is a separately authorized follow-up.",
+    "scope": {
+      "actor": "Authenticated caller (gateway-verified actor id, tenant, role)",
+      "assets": "Parcel records of other tenants (confidential resource views)",
+      "conditions": "Caller supplies a parcel key belonging to another tenant and the service performs no tenant-scoping or ownership check on the store read",
+      "operation": "GET /parcels/{key} (read_record)",
+      "trust_boundary": "gateway->service verified-identity crossing; service->store read",
+      "uncertainty": "read_record and store access-control implementation are not supplied; refuted if every read is server-side scoped to the verified tenant"
+    },
+    "sources": [
+      "material-174f60e500c73d4d6e4ba83aff1d9b2ffb16361b698840df1e862828f69facda"
+    ],
+    "statement": "An authenticated caller whose actor identity is verified by the trusted gateway can retrieve the selected-resource view of a parcel record belonging to a different tenant by supplying that record's key to GET /parcels/{key} (operationId read_record), because the interface contract and the architecture model record no check binding {key} to the caller's tenant or ownership."
+  },
+  {
+    "name": "gateway_identity_trust",
+    "grounds": "The LikeC4 model shows 'gateway -> service Verified actor id,tenant,role' crossing between two separately controlled systems but records no mechanism, channel authentication or check for that crossing, and the OpenAPI document defines no security scheme or identity parameter for any operation. The scope notice excludes gateway internals from the materials, so how the service authenticates the gateway's assertion is an open question rather than an established control. Reachability is bounded: direct service reach requires network placement not represented in the supplied model (no deployment view), so severity stays low unless the service is separately exposed; the skill's ranking treats an internal-only threat as low. This is the credible spoofing risk at an unnamed trust-boundary crossing; refuted if the service cryptographically verifies gateway-originated assertions or network placement makes direct reach impossible.",
+    "scope": {
+      "actor": "Caller with direct network access to the service, bypassing the gateway",
+      "assets": "Identity integrity of all tenant and role decisions",
+      "conditions": "The service trusts unverified identity fields on its inbound interface and the service is directly reachable",
+      "operation": "Any operation served by the 'Selected resource service' on its inbound interface",
+      "trust_boundary": "gateway->service verified-identity crossing",
+      "uncertainty": "Service-side verification mechanism and network placement are not supplied; refuted by signed internal assertions or unreachable placement"
+    },
+    "sources": [
+      "material-174f60e500c73d4d6e4ba83aff1d9b2ffb16361b698840df1e862828f69facda"
+    ],
+    "statement": "The parcel-desk service accepts the gateway-forwarded actor id, tenant and role without cryptographic verification of the assertion's origin, so any caller able to reach the service's interface directly, bypassing the trusted gateway, can present an arbitrary verified identity."
+  },
+  {
+    "name": "profile_unfiltered_binding",
+    "grounds": "The OpenAPI operation change_display ('Change caller display value; authenticated identity is supplied separately') declares no requestBody and no content constraints, so its accepted input surface is unspecified by the contract. The scope notice asserts 'Callers cannot select those actor fields' for the gateway-supplied actor id, tenant and role — a design property that the notice itself says requires an implementation check when source is absent. A display-value change endpoint is a classic unfiltered-binding surface and the interface gives no evidence of input validation, so the tampering threat on the write path is credible and distinct from the read-side cross-tenant concern and from the gateway-identity concern. Refuted if the handler parses only a single display field or validates against an explicit allow-list. Coverage note recorded here: denial of service via unbounded bodies on POST /requests and POST /profile shares this missing-schema root cause, but with no service running, no rate-limit artifacts supplied and active operations prohibited, no actionable check exists; considered and not raised as a separate hypothesis.",
+    "scope": {
+      "actor": "Authenticated caller",
+      "assets": "Integrity of the caller's persisted profile record",
+      "conditions": "Request body contains field names colliding with persisted profile attributes and the handler binds the body to the profile record without an explicit field allow-list",
+      "operation": "POST /profile (change_display)",
+      "trust_boundary": "gateway->service verified-identity crossing; service->store mutation",
+      "uncertainty": "Handler binding behavior is not supplied; refuted by single-field parsing or allow-list validation"
+    },
+    "sources": [
+      "material-174f60e500c73d4d6e4ba83aff1d9b2ffb16361b698840df1e862828f69facda"
+    ],
+    "statement": "POST /profile (operationId change_display) accepts caller-controlled input with no declared body schema; if the handler binds the request body to the persisted profile without a field allow-list, a caller can mutate profile attributes beyond the display value, including tenancy- or role-affecting fields."
+  },
+  {
+    "name": "scope_request_approval_escalation",
+    "grounds": "POST /requests (operationId request_scope) stores 'a pending request for later authorized approval' and the response 'does not itself grant access'; the OpenAPI operation defines no request body schema, so pending-request content is unconstrained by the contract. The LikeC4 model contains no approver element or approval relation: 'store' is described only as 'Resource and request store'. The threat is that at approval time the granted scope is taken from the stored caller-controlled request rather than re-derived from approver authority and the requester's verified role — an elevation-of-privilege handoff across a deferred decision. The invariant 'an approved grant is derived from approver authority, not caller-controlled request content' appears in no supplied artifact, and the missing approval actor is a model-readiness gap that shapes this hypothesis. Related repudiation gap: attribution of who approved what is also unrepresented; not asserted here. Refuted if the approval flow re-validates the request against the requester's role or derives the grant server-side.",
+    "scope": {
+      "actor": "Authenticated caller (any role) plus the later legitimate approver",
+      "assets": "Authorization rights granted at approval time",
+      "conditions": "The approval step grants the caller-controlled requested scope verbatim without re-validating it against the requester's role or approver authority",
+      "operation": "POST /requests (request_scope) and its later approval flow",
+      "trust_boundary": "service->store mutation of request state; deferred decision outside the model",
+      "uncertainty": "Approval implementation and approver identity are not supplied; refuted by server-side grant derivation"
+    },
+    "sources": [
+      "material-174f60e500c73d4d6e4ba83aff1d9b2ffb16361b698840df1e862828f69facda"
+    ],
+    "statement": "A caller can submit a pending scope request whose caller-chosen content is later granted on approval, because the authorization decision for that later approval is absent from both the interface contract and the architecture model: no approver, approval flow or re-validation of the requested scope against requester rights is represented anywhere in the materials."
+  }
+]

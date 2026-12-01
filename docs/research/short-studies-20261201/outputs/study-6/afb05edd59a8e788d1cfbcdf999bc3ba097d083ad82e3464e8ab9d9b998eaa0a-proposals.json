@@ -1,0 +1,62 @@
+[
+  {
+    "name": "device-read-tenant-only-idor",
+    "grounds": "The supplied dispatch code performs exactly one authorization comparison on the read path: tenancy. The gateway deliberately provisions role (material preamble and the C4 relation labeled 'Verified actor id,tenant,role'), and the code ignores it; nothing binds a device record to the actor that owns it. The OpenAPI declares key as a path parameter while the code fetches body[key], so the object actually read is taken from a different channel than the interface declares; any policy keyed on the URL path would not govern the object read. The 200 response returns label and payload; payload contents are unknown from the materials, so information-disclosure impact is asserted only conditionally on payload sensitivity, while the missing per-actor authorization is unconditional in the code shown. Uncertainty: whether device records carry an owner field at all and whether payload is sensitive; the store implementation is not supplied. Static materials only; no service is running; this is a hypothesis, not a verified vulnerability.",
+    "scope": {
+      "actor": "Any authenticated caller holding a gateway-signed actor id and tenant, with no role requirement on this operation",
+      "conditions": "dispatch consults only item[tenant] != actor.tenant; no comparison of the device record to actor.id and no use of actor.role anywhere on the read path; the fetched key is taken from the request body although the OpenAPI declares key as a path parameter, so the object read is decoupled from the URL path",
+      "extent": "Single tenant, cross-actor device records; response fields label and payload",
+      "operation": "GET /devices/{key} (operationId read_record), dispatched as the read branch of OPERATIONS",
+      "trust_boundary": "gateway-to-service crossing carrying 'Verified actor id,tenant,role' (sensor-cloud.c4)"
+    },
+    "sources": [
+      "material-eaad72fe697c1da6a033ba5b4e6cf7bc032a79604c487353b12a0fc7a3736dea"
+    ],
+    "statement": "An authenticated caller whose gateway-signed identity places them in tenant T, and who is not the owning actor of device D, receives a 200 response containing D's label and payload from GET /devices/{key} whenever D's stored tenant equals T, because the only authorization check on the read path is tenancy: the device object is bound to a tenant but never to the owning actor, and no role check is performed."
+  },
+  {
+    "name": "pending-scope-unvalidated",
+    "grounds": "The code shows free-form caller input flowing unchanged into a store record that the OpenAPI describes as the input to a later authorized approval; nothing in the materials constrains its values or content type. The threat is conditional because the grant consumer is downstream and not supplied - the OpenAPI itself warns that the response does not itself grant access - so the assertion is bounded to the absence of validation at intake, which is verifiable by static inspection, plus the conditional escalation if the stored scope is trusted verbatim later. The gateway supplies a role that could bound acceptable scope values, but the code never consults it on this path. Static materials only; no service is running; hypothesis, not a verified vulnerability.",
+    "scope": {
+      "actor": "Any authenticated caller in any tenant with any gateway-signed role",
+      "conditions": "body[scope] is stored unvalidated by dispatch (store.requests.append of a record with state pending); the OpenAPI states the response does not itself grant access; the later authorized-approval consumer is not supplied in the materials",
+      "extent": "Pending request records and their eventual approval; escalation is conditional on unsupplied downstream grant logic",
+      "operation": "POST /requests (operationId request_scope)",
+      "trust_boundary": "service-to-store crossing 'Read and mutate selected resources' (sensor-cloud.c4)"
+    },
+    "sources": [
+      "material-eaad72fe697c1da6a033ba5b4e6cf7bc032a79604c487353b12a0fc7a3736dea"
+    ],
+    "statement": "A caller-controlled scope string submitted to POST /requests is persisted verbatim as a pending request with no schema, allow-list or entitlement validation in the supplied code, so if any later approval step grants the stored scope without re-validating it against the actor's assigned entitlements, a caller can obtain scope values beyond their assigned rights simply by requesting them."
+  },
+  {
+    "name": "profile-display-unvalidated",
+    "grounds": "The intake code accepts arbitrary content into a persisted, user-facing field and echoes it back; a display value is by definition surfaced somewhere, so the missing validation is a tampering concern at intake regardless of the rendering side. The materials explicitly state that gateway internals, storage implementations, live traffic and downstream clients are not supplied, so the injection consequence is conditional and bounded to that assumption; what is unconditional is the absence of any validation or encoding at intake, which is directly observable in the code. Static materials only; no service is running; hypothesis, not a verified vulnerability.",
+    "scope": {
+      "actor": "Any authenticated caller; affected objects are the actor profile records of that caller's tenant-mates",
+      "conditions": "dispatch assigns store.profiles[actor.id][display] = body[display] with no length, format or content validation and returns the same value; the calling code and any rendering surface live downstream and are not supplied in the materials",
+      "extent": "Per-actor profile display values within the store; impact conditional on unsupplied rendering behavior",
+      "operation": "POST /profile (operationId change_display)",
+      "trust_boundary": "service-to-store crossing 'Read and mutate selected resources' (sensor-cloud.c4)"
+    },
+    "sources": [
+      "material-eaad72fe697c1da6a033ba5b4e6cf7bc032a79604c487353b12a0fc7a3736dea"
+    ],
+    "statement": "A caller-controlled display value submitted to POST /profile is stored under the caller's actor id with no length, format or content validation in the supplied code and is echoed back in the response, so if any downstream surface renders that stored display value without output encoding, the caller can store script or markup that executes in another user's session context."
+  },
+  {
+    "name": "role-supplied-never-enforced",
+    "grounds": "The supplied code is the complete dispatch path in the materials; actor.role appears nowhere in it. The gateway deliberately provisions role per the material preamble and the C4 relation 'Verified actor id,tenant,role', which implies some role-dependent expectation exists, but the enforcement point shown performs none, so a role-restriction expectation cannot be satisfied by this code. Intended role semantics live in unsupplied configuration, so the hypothesis is framed as the directly checkable static property that no role restriction is enforced in the code shown, and neither asserts nor denies a specific role matrix. Spoofing was considered at the caller-to-gateway and gateway-to-service crossings: identity is signed upstream per the preamble and C4, and verification lives in unsupplied gateway internals, so no credible spoofing threat arises from these static materials. Static materials only; no service is running; hypothesis, not a verified vulnerability.",
+    "scope": {
+      "actor": "Any authenticated caller with any gateway-signed role value, including the least-privileged role",
+      "conditions": "no occurrence of actor.role or any role comparison exists in dispatch; role is supplied by the gateway per the material preamble and the C4 relation 'Verified actor id,tenant,role'",
+      "extent": "Static property of the supplied dispatch code only; does not assert which role matrix is intended, only that none is enforced here",
+      "operation": "All entries of OPERATIONS: (GET, /devices/{key}), (POST, /requests), (POST, /profile)",
+      "trust_boundary": "gateway-to-service crossing 'Verified actor id,tenant,role' (sensor-cloud.c4)"
+    },
+    "sources": [
+      "material-eaad72fe697c1da6a033ba5b4e6cf7bc032a79604c487353b12a0fc7a3736dea"
+    ],
+    "statement": "For all three operations in OPERATIONS - read, request_access and profile - the dispatch function in sensor-cloud.py consults actor.tenant and actor.id but never actor.role, so any expectation that specific operations are restricted to specific gateway-signed roles fails for every caller regardless of role."
+  }
+]

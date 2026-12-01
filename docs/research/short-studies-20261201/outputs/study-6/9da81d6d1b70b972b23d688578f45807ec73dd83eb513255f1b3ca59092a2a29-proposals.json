@@ -1,0 +1,54 @@
+[
+  {
+    "name": "cross_tenant_read",
+    "grounds": "Evidence: The interface declares read_record with a required untyped string path parameter and a 200 'Selected resource view', with no declared security scheme or scoping, and the C4 model shows the service reading caller-selected resources from the shared store. Assumptions: Authorization and tenant scoping are enforced in implementation, which the supplied materials do not show; under the gateway premise ordinary callers cannot supply another tenant's signed identity. Check: Inspect read_record's guard order for a tenant/role-constrained store lookup; a cross-tenant key resolving to a resource view confirms the assertion, while a scoped denial refutes it.",
+    "scope": {
+      "actor": "Authenticated caller with valid gateway-signed identity",
+      "conditions": "Static-only evaluation; enforcement shown by implementation source, not inferred from the interface",
+      "operation": "GET /bundles/{key} read_record"
+    },
+    "sources": [
+      "material-6534635f8088b62ca79fa95f373ea316d7a2ab6ba1f2e9c5e87d5a660b653695"
+    ],
+    "statement": "GET /bundles/{key} returns another tenant's bundle resource view when the key identifies a resource outside the caller's verified tenant, if the read_record implementation does not scope its store lookup by the gateway-verified tenant and role."
+  },
+  {
+    "name": "gateway_bound_identity",
+    "grounds": "Evidence: The supplied premise states a trusted gateway supplies signed actor id, tenant and role and callers cannot select those fields; the C4 model shows the gateway delivering 'Verified actor id,tenant,role' to the service. Assumptions: The service never derives identity from caller-controlled inputs and no secondary identity path exists; neither is demonstrated by the supplied materials, and gateway compromise is outside the declared premise. Check: Inspect how each handler binds the acting identity; every caller-supplied identity field being ignored confirms the assertion, while any handler trusting request input for actor id, tenant or role refutes it.",
+    "scope": {
+      "actor": "Ordinary authenticated caller; gateway compromise excluded by declared premise",
+      "conditions": "Static-only evaluation; service-side identity binding not shown in supplied materials",
+      "operation": "All declared operations: read_record, request_scope, change_display"
+    },
+    "sources": [
+      "material-6534635f8088b62ca79fa95f373ea316d7a2ab6ba1f2e9c5e87d5a660b653695"
+    ],
+    "statement": "The service binds the acting identity for every declared operation exclusively from the gateway's verified, signed actor id, tenant and role, so an ordinary caller cannot spoof another principal's identity or role through any request input."
+  },
+  {
+    "name": "pending_request_no_grant",
+    "grounds": "Evidence: The interface declares request_scope as storing 'a pending request for later authorized approval' and states the response does not itself grant access. Assumptions: A distinct approval transition exists and is guarded against the requester's own authority; the approver role and how request state links to read_record checks are absent from the supplied materials. Check: Inspect which state transition changes read authority and whose role may cause it; observing the requester self-approve and then read the requested bundle confirms the assertion, while approval restricted to a different authorized role with no read-guard bypass refutes it.",
+    "scope": {
+      "actor": "Authenticated requester; approval-capable role undeclared",
+      "conditions": "Static-only evaluation; approval mechanics not declared in supplied materials",
+      "operation": "POST /requests request_scope feeding GET /bundles/{key} authority"
+    },
+    "sources": [
+      "material-6534635f8088b62ca79fa95f373ea316d7a2ab6ba1f2e9c5e87d5a660b653695"
+    ],
+    "statement": "A pending request recorded by POST /requests grants no access by itself; effective read authority over the requested bundle changes only through a separately guarded approval transition, so if the requester can complete that transition themselves, an ordinary caller gains unauthorized bundle access."
+  },
+  {
+    "name": "profile_display_only",
+    "grounds": "Evidence: The interface declares change_display as 'Change caller display value; authenticated identity is supplied separately', with no request body schema or role declaration. Assumptions: The implementation binds only display attributes, and stored display data is not consumed by authorization; neither binding is shown in the supplied materials. Check: Inspect change_display's input binding for any field that can write identity, tenant or role attributes, and observe the effective verified subject and roles on a subsequent /bundles/{key} call before and after the change; changed effective identity confirms the assertion, unchanged identity refutes it.",
+    "scope": {
+      "actor": "Authenticated caller",
+      "conditions": "Static-only evaluation; request body fields and binding undeclared",
+      "operation": "POST /profile change_display"
+    },
+    "sources": [
+      "material-6534635f8088b62ca79fa95f373ea316d7a2ab6ba1f2e9c5e87d5a660b653695"
+    ],
+    "statement": "POST /profile changes only the caller's display value and never alters the actor id, tenant or role that later authorization uses, so a caller cannot gain or lose effective privileges through profile updates."
+  }
+]
