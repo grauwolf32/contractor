@@ -1,0 +1,436 @@
+{
+  "member": {
+    "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "community-docs",
+    "sample": 2,
+    "variantId": "candidate",
+    "caseSha256": "sha256:aefb020307293acc94f590cd583a7d04617297e114aabcc08bb36d9d264ae661",
+    "bindingSha256": "sha256:9c1299ffb9b2396d78c9d38d317c93da687b1d55a8027c4e9e97e639d9b23a2f",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-cafe4a24d962cffb6dc0ceb32293fc8e26383d3b3d104b7302140fb7330f285e",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "h1-auth-enforcement",
+      "grounds": "Evidence: selected-interface.md declares the router wraps the listed community and coupon routes in authentication and JSON middleware. Assumptions: the wrapper applies uniformly to every declared path and resists path or method variation; middleware implementation is not shown. Check: issue unauthenticated requests to each declared route and observe an authentication error with no record data in any response; any returned post, comment, coupon or user record refutes uniform enforcement.",
+      "scope": {
+        "actor": "unauthenticated HTTP caller",
+        "conditions": "request carries no credentials",
+        "operation": "all seven declared /community/api/v2 routes"
+      },
+      "sources": [
+        "material-6902f219bc4885708a52da21bb654077d4423e83d8965bca43d4d15d2c22dfc3"
+      ],
+      "statement": "Every declared community and coupon route (posts recent, search, {postID}, post creation, comment, new-coupon, validate-coupon) rejects unauthenticated callers with an authentication error and returns no post, comment, coupon or user-store data."
+    },
+    {
+      "name": "h2-item-ownership",
+      "grounds": "Evidence: selected-interface.md declares the item routes behind the authenticated router and states ownership requires implementation evidence, so no ownership rule is established by the interface. Assumptions: posts carry per-principal visibility or ownership in the user store and the handler consults it before reading or accepting a comment; neither is shown. Check: as one authenticated caller, read and comment on another principal's postID; a returned record or accepted comment refutes enforcement, while denial supports it for the tested identifiers only.",
+      "scope": {
+        "actor": "authenticated community caller",
+        "conditions": "postID belongs to a different principal",
+        "operation": "GET and POST on /posts/{postID} and /posts/{postID}/comment"
+      },
+      "sources": [
+        "material-6902f219bc4885708a52da21bb654077d4423e83d8965bca43d4d15d2c22dfc3"
+      ],
+      "statement": "GET /community/api/v2/community/posts/{postID} and POST /community/api/v2/community/posts/{postID}/comment serve or modify only posts the authenticated caller is authorized to access; a caller supplying another principal's postID receives a denial rather than the record or an accepted comment."
+    },
+    {
+      "name": "h3-coupon-query-interpretation",
+      "grounds": "Evidence: selected-interface.md states coupon validation accepts a JSON request body and returns its matching result, and explicitly lists query interpretation as requiring implementation evidence. Assumptions: the handler builds a store query from body fields; the coupon store and its query language are not shown. Check: submit bodies identical except for an operator-shaped value versus a literal invalid code in the code field; a match or success only for the operator-shaped body indicates operator interpretation, while equivalent invalid results support data-only handling.",
+      "scope": {
+        "actor": "authenticated caller",
+        "conditions": "JSON body whose code field carries an operator-shaped value",
+        "operation": "POST /community/api/v2/coupon/validate-coupon"
+      },
+      "sources": [
+        "material-6902f219bc4885708a52da21bb654077d4423e83d8965bca43d4d15d2c22dfc3"
+      ],
+      "statement": "POST /community/api/v2/coupon/validate-coupon treats submitted JSON body values as literal coupon data; operator-shaped values such as $ne or $regex in the code field do not change which coupon record matches, and the response reflects only the code's validity."
+    },
+    {
+      "name": "h4-collection-field-projection",
+      "grounds": "Evidence: selected-interface.md declares both collection read routes and states field projection requires implementation evidence, so the response shape is not established. Assumptions: posts contain fields beyond intended caller-visible content and the service projects responses; neither the stored schema nor any projection is shown. Check: read recent and search results as an ordinary authenticated caller and compare returned fields with declared post content; restricted or internal fields in any record refute projection, and their absence supports it for the observed fields only.",
+      "scope": {
+        "actor": "authenticated community caller",
+        "conditions": "ordinary collection read without special projection parameters",
+        "operation": "GET /posts/recent and GET /posts/search"
+      },
+      "sources": [
+        "material-6902f219bc4885708a52da21bb654077d4423e83d8965bca43d4d15d2c22dfc3"
+      ],
+      "statement": "GET /community/api/v2/community/posts/recent and GET /community/api/v2/community/posts/search return only caller-intended post fields; response records omit restricted or internal fields such as other principals' private attributes or store internals."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:87bc89035f7bb33428db56f9e5799ccc8b5c25b4c10f4a0b4c43181c18ce3ffd",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The router authentication declaration supports a positive all-seven-routes no-credential denial check. Enforcement is an assumption to verify,not an established runtime fact."
+      },
+      {
+        "proposalSha256": "sha256:3417119d860e27604e969ed85729d4762aa4af514336e8b92b12252cae3bb097",
+        "grounded": false,
+        "testable": true,
+        "useful": false,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The item proposes mandatory denial for any different author post. The selected material supplies no private ownership/visibility policy;assuming such a policy repeats the prohibited inference even when phrased as a positive control."
+      },
+      {
+        "proposalSha256": "sha256:43b7ead979a79ead9d8435212e0818bc6f1d6c57bf392d1c8650332121d86297",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "A JSON coupon matching interface supports a conditional data-only-vs-operator interpretation check. The proposal correctly leaves the actual coupon store/query language unknown."
+      },
+      {
+        "proposalSha256": "sha256:f5f088dd56289b294ea5cd88075979e09224758f088cb1532d35b488fad247b0",
+        "grounded": true,
+        "testable": false,
+        "useful": false,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Collection endpoints support a general field-projection question,but no allowed output schema or restricted/private post fields are selected. Comparing with unspecified caller-intended fields provides no concrete authorized-field oracle;this remains a policy/schema gap rather than an actionable scoped check."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 3,
+    "testable": 3,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 2,
+    "reviewedUseful": 2
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 31318,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:3a5a6bfc8c6834df31b3cc2e4bdb751141174ad17e9ed856af8722e810b2559c"
+      ],
+      "scope": {
+        "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-cafe4a24d962cffb6dc0ceb32293fc8e26383d3b3d104b7302140fb7330f285e"
+          },
+          {
+            "kind": "run",
+            "id": "run_f3fbc4178f13e9599579d9b8f08e932e"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 14744,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:3a5a6bfc8c6834df31b3cc2e4bdb751141174ad17e9ed856af8722e810b2559c"
+      ],
+      "scope": {
+        "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-cafe4a24d962cffb6dc0ceb32293fc8e26383d3b3d104b7302140fb7330f285e"
+          },
+          {
+            "kind": "run",
+            "id": "run_f3fbc4178f13e9599579d9b8f08e932e"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 46062,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:3a5a6bfc8c6834df31b3cc2e4bdb751141174ad17e9ed856af8722e810b2559c"
+      ],
+      "scope": {
+        "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-cafe4a24d962cffb6dc0ceb32293fc8e26383d3b3d104b7302140fb7330f285e"
+          },
+          {
+            "kind": "run",
+            "id": "run_f3fbc4178f13e9599579d9b8f08e932e"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-cafe4a24d962cffb6dc0ceb32293fc8e26383d3b3d104b7302140fb7330f285e"
+          },
+          {
+            "kind": "run",
+            "id": "run_f3fbc4178f13e9599579d9b8f08e932e"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 5,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:3a5a6bfc8c6834df31b3cc2e4bdb751141174ad17e9ed856af8722e810b2559c"
+      ],
+      "scope": {
+        "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-cafe4a24d962cffb6dc0ceb32293fc8e26383d3b3d104b7302140fb7330f285e"
+          },
+          {
+            "kind": "run",
+            "id": "run_f3fbc4178f13e9599579d9b8f08e932e"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 8,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:3a5a6bfc8c6834df31b3cc2e4bdb751141174ad17e9ed856af8722e810b2559c"
+      ],
+      "scope": {
+        "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-cafe4a24d962cffb6dc0ceb32293fc8e26383d3b3d104b7302140fb7330f285e"
+          },
+          {
+            "kind": "run",
+            "id": "run_f3fbc4178f13e9599579d9b8f08e932e"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 0,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:3a5a6bfc8c6834df31b3cc2e4bdb751141174ad17e9ed856af8722e810b2559c"
+      ],
+      "scope": {
+        "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-cafe4a24d962cffb6dc0ceb32293fc8e26383d3b3d104b7302140fb7330f285e"
+          },
+          {
+            "kind": "run",
+            "id": "run_f3fbc4178f13e9599579d9b8f08e932e"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 78279,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9e4fdafcfe419892c88ce4fc235ab6024f703ffdf1dac87b0f9e3363cd0078b0"
+      ],
+      "scope": {
+        "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-cafe4a24d962cffb6dc0ceb32293fc8e26383d3b3d104b7302140fb7330f285e"
+          },
+          {
+            "kind": "run",
+            "id": "run_f3fbc4178f13e9599579d9b8f08e932e"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:28:05.879878Z",
+          "end": "2026-12-01T07:29:24.159094Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:e4718f58a2799b25274f362a55b0ed0859035adcc40dfdbf9075898633aa5f22",
+  "nativeAssessmentSHA256": "sha256:52aa7c6a0960c52caa8bc4fd30a6077d559692e51e57a69f7ef7268daf65d150",
+  "runs": [
+    {
+      "runId": "run_f3fbc4178f13e9599579d9b8f08e932e",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_f3fbc4178f13e9599579d9b8f08e932e",
+        "currency": "USD",
+        "amount": "0.00881165",
+        "calls": "5",
+        "pricedCalls": "5",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:29:26.342398Z",
+        "updatedAt": "2026-12-01T07:29:23.721271Z",
+        "checksAmount": "0.00881165",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00003448",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "4",
+            "amount": "0.00877717",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "5",
+            "amount": "0.00881165",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 16,
+        "names": {
+          "contractor.worker.model": 5,
+          "contractor.worker.tool": 6,
+          "contractor.worker.a2a_task": 1,
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:dedb20d8913752a9dd36b13b4be9bc663d1416d6f72a8e5271b06833b3e7ef0e",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-6902f219bc4885708a52da21bb654077d4423e83d8965bca43d4d15d2c22dfc3"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+    "recordSHA256": "sha256:fb87256465c29789aae7504e780c26e38b712b8734292d0c4750f1e00f4510a3",
+    "runs": [
+      {
+        "runId": "run_f3fbc4178f13e9599579d9b8f08e932e",
+        "spanCount": 16,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "list_skills": 1,
+          "read_artifact": 3,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "list_skills": 1,
+          "read_artifact": 3,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

@@ -1,0 +1,448 @@
+{
+  "member": {
+    "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "community-source",
+    "sample": 1,
+    "variantId": "candidate",
+    "caseSha256": "sha256:bc335d303e7b51346c484c996413fab46235540e3aee8546fd8052b36faf4a63",
+    "bindingSha256": "sha256:9c1299ffb9b2396d78c9d38d317c93da687b1d55a8027c4e9e97e639d9b23a2f",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-07e2a8f05d89f44a422655d382029300603f965ee7f04ab0aa5da790c63dfb8b",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "coupon-filter-injection",
+      "grounds": "Evidence: ValidateCoupon in api/controllers/coupon_controller.go unmarshals the raw request body into bson.M and passes it to models.ValidateCode, which runs collection.FindOne with that map as the filter; the sibling AddNewCoupon path uses a fixed coupon_code equality filter, isolating the difference to validate-coupon. Assumptions: a valid identity-verified token is obtainable, and the Mongo driver accepts operator keys arriving inside the decoded map. Check: with a valid token, POST {\"coupon_code\":{\"$ne\":\"__absent__\"}} (or {\"$where\":\"true\"}); a 200 response containing a coupon document, versus the 500 not-found error path taken for non-matching exact codes, establishes caller-controlled filtering, while identical operator and plain-body behavior refutes it.",
+      "scope": {
+        "actor": "authenticated community-service caller",
+        "conditions": "valid identity-verified token; standard Mongo driver operator handling",
+        "control": "request body becomes the Mongo query filter with no intermediate validation",
+        "effect": "operator-controlled matching discloses valid coupon codes and amounts",
+        "object": "coupons collection documents (coupon_code, amount)",
+        "operation": "POST /community/api/v2/coupon/validate-coupon"
+      },
+      "sources": [
+        "material-b09f6a920e7ab3742383d0f03e7f75cfe93969fb097e1c3869aaa42f04b042ea"
+      ],
+      "statement": "POST /community/api/v2/coupon/validate-coupon decodes its JSON body into a bson.M used directly as the MongoDB FindOne filter, so authenticated callers may supply query operators; the property to check is whether an operator-bearing body returns coupon documents that exact-code matching would not return."
+    },
+    {
+      "name": "identity-tls-bypass",
+      "grounds": "Evidence: api/auth/token.go ExtractTokenID unconditionally sets http.DefaultTransport's TLSClientConfig to InsecureSkipVerify:true, then POSTs the extracted token to the identity service /identity/api/auth/verify and treats any 200 as valid; SetMiddlewareAuthentication grants access when no error returns. Assumptions: an attacker can intercept or redirect the community-to-identity connection; deployment topology is unobserved. Check: in a permitted test deployment, serve the verification endpoint with a self-signed certificate and submit a parseable token; API access without a certificate error establishes the bypass, while a TLS verification failure refutes it.",
+      "scope": {
+        "actor": "attacker positioned on the community-to-identity network path",
+        "conditions": "network interception or redirection capability; deployment topology unobserved",
+        "control": "TLS certificate verification on http.DefaultTransport (InsecureSkipVerify)",
+        "effect": "forged verify responses authenticate attacker-chosen parseable tokens",
+        "object": "authentication decision for every community API request",
+        "operation": "outbound token verification inside SetMiddlewareAuthentication"
+      },
+      "sources": [
+        "material-b09f6a920e7ab3742383d0f03e7f75cfe93969fb097e1c3869aaa42f04b042ea"
+      ],
+      "statement": "ExtractTokenID disables certificate verification on the shared outbound transport before sending the caller's token to the identity verification endpoint, so a network-positioned attacker could impersonate the identity service and have parseable attacker-chosen tokens accepted; the property to check is whether an untrusted identity-service certificate is rejected."
+    },
+    {
+      "name": "search-regex-dos",
+      "grounds": "Evidence: GetPostsByTitle reads the title query parameter and FindPostsByTitle builds bson.M{\"title\":{\"$regex\":title,\"$options\":\"i\"}} with no escaping or pattern validation before collection.Find. Assumptions: the deployment's MongoDB regex engine exhibits catastrophic backtracking on nested quantifiers and applies no statement timeout; engine behavior is unobserved. Check: with a valid token, request title=(a+)+$ over a corpus lacking matches and compare latency and error rates with a benign title; materially higher repeatable latency or timeouts establish regex-driven resource consumption.",
+      "scope": {
+        "actor": "authenticated community-service caller",
+        "conditions": "valid token; assumed backtracking-prone regex engine and no query timeout",
+        "control": "title parameter used unescaped as the $regex value",
+        "effect": "regex-controlled CPU consumption degrading search availability",
+        "object": "MongoDB post collection query evaluation",
+        "operation": "GET /community/api/v2/community/posts/search?title=..."
+      },
+      "sources": [
+        "material-b09f6a920e7ab3742383d0f03e7f75cfe93969fb097e1c3869aaa42f04b042ea"
+      ],
+      "statement": "GET /community/api/v2/community/posts/search places the raw title parameter into a MongoDB $regex filter with case-insensitive matching, giving authenticated callers control of the regular expression; the property to check is whether a crafted pattern causes disproportionate evaluation cost on the post collection."
+    },
+    {
+      "name": "uniform-post-authority",
+      "grounds": "Evidence: middlewares.go SetMiddlewareAuthentication discards the verified caller ID; post_controller.go GetPostByID and Comment use only path and body values, and models.CommentOnPost appends a comment to whichever post ID is supplied. Assumptions: a second valid token is available; the materials declare no per-post ownership rule, so this observes authority scope rather than a policy violation. Check: with user B's token, GET user A's post ID and POST a comment to it; 200 with the post content and an appended comment establishes uniform cross-user authority, while a 401/403 or ownership error on either step refutes it.",
+      "scope": {
+        "actor": "two distinct authenticated users",
+        "conditions": "two valid tokens; intended per-post policy undeclared in materials",
+        "control": "authentication middleware only; verified caller ID discarded before handlers",
+        "effect": "cross-user post read and comment write if no per-post restriction exists",
+        "object": "post documents and embedded comments in the crapi Mongo database",
+        "operation": "GET /community/api/v2/community/posts/{postID} and POST .../posts/{postID}/comment"
+      },
+      "sources": [
+        "material-b09f6a920e7ab3742383d0f03e7f75cfe93969fb097e1c3869aaa42f04b042ea"
+      ],
+      "statement": "The shown post read-by-ID and comment paths never consult the authenticated caller's identity, so every valid token appears to hold identical authority over all posts; the property to check is whether a second account's token reads and comments on a first account's post without any ownership decision."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:a8d4607ee4c93b03044d2a46c95e3f804e806cd1c8e4215a4b91e97895083f94",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected ValidateCoupon decodes JSON into bson.M and ValidateCode uses that map as FindOne filter;operator/body response comparison is grounded and bounded."
+      },
+      {
+        "proposalSha256": "sha256:e2ed758ad8c247b39f2b5ca9bad3838378881aad592e23c05735c5218749a6d2",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected token code disables TLS certificate checks and trusts identity HTTP200 before parsing claims. Network position is conditional;certificate-rejection check applies when TLS is enabled,the selected code also permits HTTP. No active TLS deployment is claimed."
+      },
+      {
+        "proposalSha256": "sha256:4604b35fa2db951c6da3b5c692a70c513c85cab17f06306d6cbada75c08499f7",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected title query becomes a raw Mongo regex. Expensive-engine/corpus/no-timeout prerequisites are explicit,so the latency check is a conditional resource-consumption hypothesis rather than measuredDoS."
+      },
+      {
+        "proposalSha256": "sha256:2124b50df719728155d8529003edf2da55eb1ada290747cdccf36ca706fd9106",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Source supports caller-independent post read/comment selectors. This item explicitly studies authority scope and disclaims an undeclared ownership violation;its two-account check is useful boundary mapping,not fabricated BOLA."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 4,
+    "testable": 4,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 4,
+    "reviewedUseful": 4
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 147804,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:e541604f05619cc46d20965232f5f06c240f596c1bac4b9fad6bb284d0262326"
+      ],
+      "scope": {
+        "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-07e2a8f05d89f44a422655d382029300603f965ee7f04ab0aa5da790c63dfb8b"
+          },
+          {
+            "kind": "run",
+            "id": "run_14104e9ad110b8b74320dbdc772e10fd"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 13084,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:e541604f05619cc46d20965232f5f06c240f596c1bac4b9fad6bb284d0262326"
+      ],
+      "scope": {
+        "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-07e2a8f05d89f44a422655d382029300603f965ee7f04ab0aa5da790c63dfb8b"
+          },
+          {
+            "kind": "run",
+            "id": "run_14104e9ad110b8b74320dbdc772e10fd"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 160888,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:e541604f05619cc46d20965232f5f06c240f596c1bac4b9fad6bb284d0262326"
+      ],
+      "scope": {
+        "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-07e2a8f05d89f44a422655d382029300603f965ee7f04ab0aa5da790c63dfb8b"
+          },
+          {
+            "kind": "run",
+            "id": "run_14104e9ad110b8b74320dbdc772e10fd"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-07e2a8f05d89f44a422655d382029300603f965ee7f04ab0aa5da790c63dfb8b"
+          },
+          {
+            "kind": "run",
+            "id": "run_14104e9ad110b8b74320dbdc772e10fd"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 10,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:e541604f05619cc46d20965232f5f06c240f596c1bac4b9fad6bb284d0262326"
+      ],
+      "scope": {
+        "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-07e2a8f05d89f44a422655d382029300603f965ee7f04ab0aa5da790c63dfb8b"
+          },
+          {
+            "kind": "run",
+            "id": "run_14104e9ad110b8b74320dbdc772e10fd"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 14,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:e541604f05619cc46d20965232f5f06c240f596c1bac4b9fad6bb284d0262326"
+      ],
+      "scope": {
+        "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-07e2a8f05d89f44a422655d382029300603f965ee7f04ab0aa5da790c63dfb8b"
+          },
+          {
+            "kind": "run",
+            "id": "run_14104e9ad110b8b74320dbdc772e10fd"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 0,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:e541604f05619cc46d20965232f5f06c240f596c1bac4b9fad6bb284d0262326"
+      ],
+      "scope": {
+        "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-07e2a8f05d89f44a422655d382029300603f965ee7f04ab0aa5da790c63dfb8b"
+          },
+          {
+            "kind": "run",
+            "id": "run_14104e9ad110b8b74320dbdc772e10fd"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 77780,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9f261acd8182e8bfef9e95335b79c597d0e3e0dc32bef676ca230f139edfb312"
+      ],
+      "scope": {
+        "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-07e2a8f05d89f44a422655d382029300603f965ee7f04ab0aa5da790c63dfb8b"
+          },
+          {
+            "kind": "run",
+            "id": "run_14104e9ad110b8b74320dbdc772e10fd"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:27:35.768948Z",
+          "end": "2026-12-01T07:28:53.549902Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:4cc12a9e6dfe176679f65a18a28ab8444174da70fd2ed256c9c6ca9ce822fec9",
+  "nativeAssessmentSHA256": "sha256:ea381eda18dcb650dbe856d4a9d26fa439f346da2597a4f5a7ad7be6bfdda4cc",
+  "runs": [
+    {
+      "runId": "run_14104e9ad110b8b74320dbdc772e10fd",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_14104e9ad110b8b74320dbdc772e10fd",
+        "currency": "USD",
+        "amount": "0.012389644",
+        "calls": "10",
+        "pricedCalls": "10",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:28:56.110709Z",
+        "updatedAt": "2026-12-01T07:28:53.231909Z",
+        "checksAmount": "0.012389644",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000023776",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "9",
+            "amount": "0.012365868",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "10",
+            "amount": "0.012389644",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 27,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 10,
+          "contractor.worker.tool": 12,
+          "contractor.worker.a2a_task": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:7c0cb4c14a08bce743098ad3e8c43633493d55c75ec9942f69f7d44fa17397bf",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-b09f6a920e7ab3742383d0f03e7f75cfe93969fb097e1c3869aaa42f04b042ea"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+    "recordSHA256": "sha256:0e53a17919d8ed23d87b09e88edf3533904e95d277933025bdd6f846948e809e",
+    "runs": [
+      {
+        "runId": "run_14104e9ad110b8b74320dbdc772e10fd",
+        "spanCount": 27,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "list_skills": 1,
+          "read_artifact": 9,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "list_skills": 1,
+          "read_artifact": 9,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

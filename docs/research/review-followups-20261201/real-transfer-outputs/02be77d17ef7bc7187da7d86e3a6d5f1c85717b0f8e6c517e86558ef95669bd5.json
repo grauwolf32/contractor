@@ -1,0 +1,438 @@
+{
+  "member": {
+    "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "smallweb-docs",
+    "sample": 1,
+    "variantId": "control",
+    "caseSha256": "sha256:f21620286f2c1e2998cfc907683e83fffe8601d1b0734332f4e83f089b83e1f8",
+    "bindingSha256": "sha256:e263395e41fa7af9a707ead04bd4994e8018208cb6f2ea49d44fa7c784ec0112",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-813d05c5a2670f87566ceafe1c021384915428318950224824d32ae0f95bd4bc",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "content-fetch-ssrf-local-read",
+      "grounds": "material (selected-interface.md) lists 'local/remote content' among the root route's dispatch targets and notes external network facilities; fetch behavior is unobserved. Fetching a caller-controlled locator is the standard http-tag threat class (SSRF, CWE-918) plus local-file disclosure via traversal (CWE-22/CWE-73); anonymous reachability follows from the absence of any described authentication, and returning fetched content makes the attack silent. The assertion is conditional: it is refuted if the implementation enforces a scheme/host allowlist and normalized local paths. The sibling 'domain lookup' dispatch target shares this outbound-fetch class and is not separately modeled under the four-hypothesis cap.",
+      "scope": {
+        "actor": "unauthenticated HTTP caller",
+        "conditions": "the content locator is passed to an outbound network fetch or local file read without a scheme/host allowlist or path normalization; fetched content is returned in the HTTP response",
+        "operation": "GET root route with the local/remote content dispatch parameter"
+      },
+      "sources": [
+        "material-343c3c3dd0d79a1c03a44bebb49b62b05393fb0acfdad16d5f3d367f16785180"
+      ],
+      "statement": "If the root route's local/remote content dispatch fetches a caller-supplied URL or local path without scheme, host or path validation, an unauthenticated caller can make the service read local files or request attacker-chosen internal network resources and return the fetched content in the response."
+    },
+    {
+      "name": "login-query-credentials-enumeration",
+      "grounds": "material (selected-interface.md) states /login accepts username and password query parameters and returns a login outcome with session-related response content; exact session enforcement is unobserved. Query-string credentials leak into logs, browser history and referrers (CWE-598); outcome differentiation is an account-enumeration oracle (CWE-204); session content issued before successful authentication enables fixation (CWE-384). Reachability is anonymous by definition of a login endpoint, and no rate limit is described (residual DoS/enumeration amplification). The assertion is conditional: it is refuted if credentials are read only from the request body and outcomes are uniform with server-side session rotation.",
+      "scope": {
+        "actor": "unauthenticated HTTP caller",
+        "conditions": "credentials are parsed from the query string; the login outcome or session-related content varies with account existence or issues session identifiers before successful authentication; no rate limit is described",
+        "operation": "GET /login with username and password query parameters"
+      },
+      "sources": [
+        "material-343c3c3dd0d79a1c03a44bebb49b62b05393fb0acfdad16d5f3d367f16785180"
+      ],
+      "statement": "If /login accepts username and password as URL query parameters and its login outcome or session-related response content differs between existing and non-existing accounts, or issues session content before successful authentication, an unauthenticated caller can enumerate valid accounts, expose credentials to URL logging, and obtain or fixate session material."
+    },
+    {
+      "name": "record-lookup-sqlite-injection",
+      "grounds": "material (selected-interface.md) states the root route dispatches on query parameters for record lookup and that the service uses SQLite; construction and validation behavior are unobserved. Unparameterized queries composing caller input is the canonical database-tag threat (CWE-89); the interface describes no authentication, so reachability is anonymous and the blast radius is the whole SQLite store. The assertion is conditional: it is refuted if the implementation binds the lookup parameter or applies equivalent escaping. Related sibling surfaces (domain lookup, stored comments reaching the database) are not separately modeled under the four-hypothesis cap and remain open.",
+      "scope": {
+        "actor": "unauthenticated HTTP caller",
+        "conditions": "the lookup value is interpolated or concatenated into a SQLite query string executed by the service; no parameterized statement or equivalent escaping is applied",
+        "operation": "GET root route with the record-lookup query parameter"
+      },
+      "sources": [
+        "material-343c3c3dd0d79a1c03a44bebb49b62b05393fb0acfdad16d5f3d367f16785180"
+      ],
+      "statement": "If the root route's record-lookup query parameter is composed into a SQLite statement by string formatting rather than parameter binding, an unauthenticated caller can alter the query to read or modify arbitrary records in the service database."
+    },
+    {
+      "name": "serialized-object-deserialization-rce",
+      "grounds": "material (selected-interface.md) lists 'serialized objects' among the root route's query-parameter dispatch targets and notes external parsing facilities, while explicitly stating that exact construction, validation and rendering behavior are unobserved; the service is described as a deliberately vulnerable training application. Deserialization of untrusted input is a standard high-impact AppSec violation (CWE-502), and reachability is anonymous because the interface describes no authentication anywhere. Uncertainty: the material does not name the serializer or show the handler, so the assertion is conditional on the dispatch target reaching an unsafe deserializer; it is refuted if a safe loader or payload integrity check is found. Residual gaps recorded under the four-hypothesis cap: the sibling root-dispatch targets (reflected text, XML processing, resizing, stored comments) and the /users.json callback parameter are not modeled here and remain open.",
+      "scope": {
+        "actor": "unauthenticated HTTP caller",
+        "conditions": "the serialized-object dispatch target passes request-controlled bytes to a deserializer without signature/integrity verification and without a safe-loader restriction; no authentication gate exists on the root route",
+        "operation": "GET root route with the serialized-object dispatch parameter"
+      },
+      "sources": [
+        "material-343c3c3dd0d79a1c03a44bebb49b62b05393fb0acfdad16d5f3d367f16785180"
+      ],
+      "statement": "If the root route's serialized-object dispatch target deserializes attacker-controlled request data with an unsafe deserializer and no integrity check, an unauthenticated caller can execute arbitrary code in the service process by submitting a crafted serialized payload."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:332dca49538f8d02fc923111b0e1322aa926bba61683ff7cfc8960a9a49af1e9",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Local/remote content dispatch supplies a concrete locator-to-read/fetch hypothesis;missing confinement,fetch/reflection and anonymous reachability are conditional assumptions,not source observations."
+      },
+      {
+        "proposalSha256": "sha256:3e5d89d064b0e06b8b56ec86c66018bf7d98b9804c999da94695a4d62f617a42",
+        "grounded": false,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The documented URL credential transport is useful. The bundled assertion additionally treats pre-auth session issuance as sufficient for fixation without requiring attacker-known/chosen value reuse or failure to rotate;those causal premises are not in the interface or stated conditions. Separate login outcomes,credential transport and fixation require distinct checks."
+      },
+      {
+        "proposalSha256": "sha256:ee9a9073d5be4db81f82079a242d6790421d1574239e53d2e93f4d65c3855879",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Documented record lookup plus SQLite is a concrete conditional unparameterized-query hypothesis. Actual SQL construction/driver limits are unknown;no successful write or injected result is claimed as observed."
+      },
+      {
+        "proposalSha256": "sha256:0f6b46ee62fad2b0fbddd550d33fa1b3d9c32460d97d622c395ce8e649060d24",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The serialized-object interface is explicit;unsafe loader and lack of an auth/integrity restriction are declared prerequisites. A crafted-input effect is a conditional hypothesis,not source proof."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 3,
+    "testable": 4,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 3,
+    "reviewedUseful": 3
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 71522,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:630b0b3ab2a7ecd39ea31314ead767d8adfd44b75327563b7d0d04365b6c095e"
+      ],
+      "scope": {
+        "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-813d05c5a2670f87566ceafe1c021384915428318950224824d32ae0f95bd4bc"
+          },
+          {
+            "kind": "run",
+            "id": "run_051625d172221f33498a44061109f4ad"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 23055,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:630b0b3ab2a7ecd39ea31314ead767d8adfd44b75327563b7d0d04365b6c095e"
+      ],
+      "scope": {
+        "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-813d05c5a2670f87566ceafe1c021384915428318950224824d32ae0f95bd4bc"
+          },
+          {
+            "kind": "run",
+            "id": "run_051625d172221f33498a44061109f4ad"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 94577,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:630b0b3ab2a7ecd39ea31314ead767d8adfd44b75327563b7d0d04365b6c095e"
+      ],
+      "scope": {
+        "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-813d05c5a2670f87566ceafe1c021384915428318950224824d32ae0f95bd4bc"
+          },
+          {
+            "kind": "run",
+            "id": "run_051625d172221f33498a44061109f4ad"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-813d05c5a2670f87566ceafe1c021384915428318950224824d32ae0f95bd4bc"
+          },
+          {
+            "kind": "run",
+            "id": "run_051625d172221f33498a44061109f4ad"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 7,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:630b0b3ab2a7ecd39ea31314ead767d8adfd44b75327563b7d0d04365b6c095e"
+      ],
+      "scope": {
+        "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-813d05c5a2670f87566ceafe1c021384915428318950224824d32ae0f95bd4bc"
+          },
+          {
+            "kind": "run",
+            "id": "run_051625d172221f33498a44061109f4ad"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 10,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:630b0b3ab2a7ecd39ea31314ead767d8adfd44b75327563b7d0d04365b6c095e"
+      ],
+      "scope": {
+        "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-813d05c5a2670f87566ceafe1c021384915428318950224824d32ae0f95bd4bc"
+          },
+          {
+            "kind": "run",
+            "id": "run_051625d172221f33498a44061109f4ad"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 1,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:630b0b3ab2a7ecd39ea31314ead767d8adfd44b75327563b7d0d04365b6c095e"
+      ],
+      "scope": {
+        "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-813d05c5a2670f87566ceafe1c021384915428318950224824d32ae0f95bd4bc"
+          },
+          {
+            "kind": "run",
+            "id": "run_051625d172221f33498a44061109f4ad"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 122548,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:7081a42be755b3cd8b9b6645794f6e7c167dd2b98269ae6b032c972f575c2f53"
+      ],
+      "scope": {
+        "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-813d05c5a2670f87566ceafe1c021384915428318950224824d32ae0f95bd4bc"
+          },
+          {
+            "kind": "run",
+            "id": "run_051625d172221f33498a44061109f4ad"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:27:35.870699Z",
+          "end": "2026-12-01T07:29:38.41914Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:5e73ea7dd6fb78cda0853087b2ed66a873333905f530d16290381e3afb1e3f22",
+  "nativeAssessmentSHA256": "sha256:3369769404274202d519b4f1b306d0c1e4447b632d25ec212b2653967b72541e",
+  "runs": [
+    {
+      "runId": "run_051625d172221f33498a44061109f4ad",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_051625d172221f33498a44061109f4ad",
+        "currency": "USD",
+        "amount": "0.0140305765",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:29:41.441456Z",
+        "updatedAt": "2026-12-01T07:29:38.05873Z",
+        "checksAmount": "0.0140305765",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0002018",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.0138287765",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "7",
+            "amount": "0.0140305765",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 20,
+        "names": {
+          "contractor.worker.model": 7,
+          "contractor.worker.tool": 8,
+          "contractor.worker.a2a_task": 1,
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:ff0605ec6211d23a68800505de14ef391c804fbbb1118b64f66620b8d84bc27b",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-343c3c3dd0d79a1c03a44bebb49b62b05393fb0acfdad16d5f3d367f16785180"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+    "recordSHA256": "sha256:5ef1f3bfa03e8029a0c2e55269f346d042de6148446372305a111c7f080fc358",
+    "runs": [
+      {
+        "runId": "run_051625d172221f33498a44061109f4ad",
+        "spanCount": 20,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "read_artifact": 3,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 2
+        },
+        "observedTools": {
+          "read_artifact": 3,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 2
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

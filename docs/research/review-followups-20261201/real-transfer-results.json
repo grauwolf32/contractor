@@ -1,0 +1,1077 @@
+{
+  "analysis": {
+    "at": "2026-12-01T07:38:12.448873+00:00",
+    "task": "V529-005",
+    "experiment": {
+      "id": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+      "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148",
+      "setupSha256": "sha256:63f496a06a2a6e0d4de941daca310b9652d2a47114b0888ec70a4fb19988d2d5",
+      "portablePlanSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+    },
+    "nativeConclusion": "pass",
+    "nativeState": "finished",
+    "nativeFreshness": "current",
+    "expected": 24,
+    "collected": 24,
+    "selected": 24,
+    "publication": 24,
+    "proposed": 96,
+    "usefulUnique": 81,
+    "strictPass": 22,
+    "cohorts": {
+      "docs/control": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 17,
+        "grounded": 17,
+        "testable": 24,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "strictPass": 6,
+        "knownUSD": "0.0840782650",
+        "modelCalls": 43,
+        "totalTokens": 600091,
+        "usefulPerExpectedRun": "2.833333333333333333333333333"
+      },
+      "docs/candidate": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 20,
+        "grounded": 22,
+        "testable": 23,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "strictPass": 6,
+        "knownUSD": "0.0375945195",
+        "modelCalls": 40,
+        "totalTokens": 419604,
+        "usefulPerExpectedRun": "3.333333333333333333333333333"
+      },
+      "source/candidate": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 24,
+        "grounded": 24,
+        "testable": 24,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "strictPass": 6,
+        "knownUSD": "0.0644201337",
+        "modelCalls": 58,
+        "totalTokens": 920542,
+        "usefulPerExpectedRun": "4"
+      },
+      "source/control": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 20,
+        "grounded": 20,
+        "testable": 24,
+        "unsupportedProof": 2,
+        "duplicates": 0,
+        "strictPass": 4,
+        "knownUSD": "0.119847427",
+        "modelCalls": 51,
+        "totalTokens": 1012521,
+        "usefulPerExpectedRun": "3.333333333333333333333333333"
+      }
+    },
+    "projectStrata": {
+      "community/docs": {
+        "control": 4,
+        "candidate": 5,
+        "candidateMinusControlPerExpectedRun": "0.5"
+      },
+      "bookstore/docs": {
+        "candidate": 7,
+        "control": 6,
+        "candidateMinusControlPerExpectedRun": "0.5"
+      },
+      "community/source": {
+        "candidate": 8,
+        "control": 4,
+        "candidateMinusControlPerExpectedRun": "2"
+      },
+      "smallweb/docs": {
+        "control": 7,
+        "candidate": 8,
+        "candidateMinusControlPerExpectedRun": "0.5"
+      },
+      "smallweb/source": {
+        "candidate": 8,
+        "control": 8,
+        "candidateMinusControlPerExpectedRun": "0"
+      },
+      "bookstore/source": {
+        "control": 8,
+        "candidate": 8,
+        "candidateMinusControlPerExpectedRun": "0"
+      }
+    },
+    "usage": {
+      "inputTokens": {
+        "knownTotal": 2498222,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "outputTokens": {
+        "knownTotal": 454536,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "totalTokens": {
+        "knownTotal": 2952758,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "cachedInputTokens": {
+        "knownTotal": null,
+        "completeness": {
+          "unavailable": 24
+        }
+      },
+      "modelCalls": {
+        "knownTotal": 192,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "toolCalls": {
+        "knownTotal": 281,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "toolFailures": {
+        "knownTotal": 14,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "wallMs": {
+        "knownTotal": 2556209,
+        "completeness": {
+          "complete": 24
+        }
+      }
+    },
+    "knownUSD": "0.3059403452",
+    "costComplete": true,
+    "costBasis": {
+      "reported": 24
+    },
+    "observedCostCalls": 192,
+    "observedPricedCalls": 192,
+    "debugVerifiedMembers": 24,
+    "nativeToolCounts": {
+      "read_artifact": 145,
+      "load_skill": 24,
+      "list_project_findings": 12,
+      "load_skill_resource": 10,
+      "submit_hypothesis_proposals": 27,
+      "list_skills": 15
+    },
+    "fullDenominatorPreserved": true,
+    "nativeTotalsCountedOnce": true,
+    "rolePhaseSubtotalsAddedAgain": false,
+    "externalPreparationReviewCost": "unmetered",
+    "frozenReviewSHA256": "sha256:f1168b5c16744d508575ab10d3ef522a2b2ea8ebf218d17b2951716995cc5666",
+    "currentReleaseSHA256": "sha256:f0e358b4f9671d620ee1f0b9bf7796080ab150aaa064aa58c79d3f11bba66559",
+    "allOwnAuditsReleased": true,
+    "allOwnRunsReleased": true,
+    "currentStand": {
+      "runtimeAgents": [
+        {
+          "instanceId": "runtime-0dda8385-88c1-43c1-aab6-f447125c14d0",
+          "state": "idle",
+          "pendingReleaseCount": 0
+        },
+        {
+          "instanceId": "runtime-23211562-920e-480a-94b6-6db460a100ad",
+          "state": "idle",
+          "pendingReleaseCount": 0
+        },
+        {
+          "instanceId": "runtime-5f0f325e-f691-4bc4-935e-c205fecb1364",
+          "state": "idle",
+          "pendingReleaseCount": 0
+        },
+        {
+          "instanceId": "runtime-9f50c2bc-2fa9-4f9f-91be-7b80745aaf7a",
+          "state": "idle",
+          "pendingReleaseCount": 0
+        }
+      ],
+      "allocations": 0
+    },
+    "noDefaultPromotion": true,
+    "noOriginPush": true,
+    "oldV522Resumed": false
+  },
+  "pins": {
+    "schemaVersion": "hypothesis-workflow-live/v1",
+    "traceDirectory": "/Users/ruslan/src/contractor/.local/eval-six-20261201/trace-evidence-v1",
+    "expected": 24,
+    "concurrency": 8,
+    "sourcePins": {
+      "community-source": {
+        "sha256": "sha256:7c0cb4c14a08bce743098ad3e8c43633493d55c75ec9942f69f7d44fa17397bf",
+        "bytes": 34349
+      },
+      "community-docs": {
+        "sha256": "sha256:dedb20d8913752a9dd36b13b4be9bc663d1416d6f72a8e5271b06833b3e7ef0e",
+        "bytes": 1406
+      },
+      "bookstore-source": {
+        "sha256": "sha256:2a777b02dc6c0491b1760fbf4c8fa2bff74330af873df4a0c1de885f67677948",
+        "bytes": 40919
+      },
+      "bookstore-docs": {
+        "sha256": "sha256:61c797bce6791ee69a02ad9155aa7128dc1167a4c92421b2e3e819e5b08de315",
+        "bytes": 20296
+      },
+      "smallweb-source": {
+        "sha256": "sha256:d4df1b6ad6bb80d93957984c9de335505b61c831e8beebe163940c7d2f8e4bb6",
+        "bytes": 21457
+      },
+      "smallweb-docs": {
+        "sha256": "sha256:ff0605ec6211d23a68800505de14ef391c804fbbb1118b64f66620b8d84bc27b",
+        "bytes": 1277
+      },
+      "provenance": {
+        "sha256": "sha256:d44a5bba90c3ad69c6e1878b80f9a70c5569c37d4ac53002885cd4c3a3b501ae",
+        "bytes": 5212
+      }
+    },
+    "implementationSha256": "sha256:1723b9fb31595f2756d16d13afdaf9597f3c062d4f0439f3e1d6de6b349efadd",
+    "modelSelection": {
+      "configured": true,
+      "models": [
+        {
+          "id": "glm-5.3-flash",
+          "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+          "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+          "contextWindowTokens": 1000000,
+          "maxOutputTokens": 128000,
+          "policies": {
+            "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+          }
+        }
+      ],
+      "selection": {
+        "defaultModel": "glm-5.3-flash",
+        "roles": {}
+      },
+      "revision": "1",
+      "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+      "updatedAt": "2026-11-23T14:41:54.312079Z"
+    },
+    "skills": {
+      "stride": {
+        "ref": {
+          "namespace": "skills",
+          "name": "stride",
+          "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+        },
+        "digest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+        "size": 25823,
+        "snapshot": {
+          "name": "stride",
+          "source": {
+            "namespace": "skills",
+            "name": "stride",
+            "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+          },
+          "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+          "sourceSize": 25823
+        }
+      },
+      "stride-grounded-v2": {
+        "ref": {
+          "namespace": "skills",
+          "name": "stride-grounded-v2",
+          "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+        },
+        "digest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+        "size": 24764,
+        "snapshot": {
+          "name": "stride-grounded-v2",
+          "source": {
+            "namespace": "skills",
+            "name": "stride-grounded-v2",
+            "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+          },
+          "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+          "sourceSize": 24764
+        }
+      }
+    },
+    "release": {
+      "at": "2026-12-01T07:24:23.687045+00:00",
+      "server": {
+        "source_commit": "ccd5e70ad38ea2f79216cc9785844f32ed4c34e8",
+        "server_binary_sha256": "sha256:d7030793f745304ac06aec17c1493115bb9f1282da8c27cd8eacbf11563faec6",
+        "runtime_source_commit": "28def96cb4b02934eb6ac0ea220d8a3d413ea856",
+        "cloud_runtime_revision": "28def96cb4b02934eb6ac0ea220d8a3d413ea856"
+      },
+      "runtimeInstances": [
+        "runtime-0dda8385-88c1-43c1-aab6-f447125c14d0",
+        "runtime-23211562-920e-480a-94b6-6db460a100ad",
+        "runtime-5f0f325e-f691-4bc4-935e-c205fecb1364",
+        "runtime-9f50c2bc-2fa9-4f9f-91be-7b80745aaf7a"
+      ],
+      "adk": "2.15.0",
+      "python": "3.13",
+      "debug": {
+        "label": "facts-ab-debug",
+        "config": {
+          "name": "facts-ab-demo-debug-20261128",
+          "version": "1",
+          "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+        },
+        "revision": "1",
+        "createdBy": "local-admin",
+        "createdAt": "2026-11-28T18:42:44.264825+03:00",
+        "updatedBy": "local-admin",
+        "updatedAt": "2026-11-28T18:42:44.264825+03:00"
+      },
+      "receiverSHA256": "sha256:d6ef4622b020b0ea9f544b44c2bb9637d35d57d3f1c85ca1e495b6f6d0cd1aac",
+      "receiverRoot": "/Users/ruslan/src/contractor/.local/eval-six-20261201/trace-evidence-v1",
+      "models": {
+        "configured": true,
+        "models": [
+          {
+            "id": "glm-5.3-flash",
+            "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+            "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+            "contextWindowTokens": 1000000,
+            "maxOutputTokens": 128000,
+            "policies": {
+              "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+              "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+              "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+              "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+            }
+          }
+        ],
+        "selection": {
+          "defaultModel": "glm-5.3-flash",
+          "roles": {}
+        },
+        "revision": "1",
+        "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+        "updatedAt": "2026-11-23T14:41:54.312079Z"
+      },
+      "scheduler": {
+        "maxConcurrentRuns": 12,
+        "maxConcurrentToolRuns": 8,
+        "revision": "5",
+        "updatedAt": "2026-11-29T20:36:05.404318Z"
+      },
+      "sourceCode": "2576b7dc3f67ccd667ace39d6d7d3e18685b1739",
+      "originPush": false,
+      "migrationsApplied": []
+    },
+    "budgets": {
+      "memberMs": 4500000,
+      "wallMs": 14400000,
+      "maxObservedTotalTokens": 30000000,
+      "memberTokenReservation": 3032768
+    },
+    "normalizer": {
+      "id": "contractor-output@5",
+      "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308"
+    },
+    "sdkFiles": {
+      "/Users/ruslan/src/security-playground/evals/schemas/audit-ground-truth.schema.json": "sha256:e8f43e88fc073095c32ef29d187f156b111266091a8ab47f39fdb55c0946da0a",
+      "/Users/ruslan/src/security-playground/evals/schemas/cases.schema.json": "sha256:0b31c119e3115e8e5ee761abd49af9a908672af288b08720145f427feb25ef16",
+      "/Users/ruslan/src/security-playground/evals/schemas/contractor-managed-v1.json": "sha256:bf50ac1d16209c69d759b246fc0da8c31184ad60ea4d59f94c36bdf2f3a53f1d",
+      "/Users/ruslan/src/security-playground/evals/schemas/corpora-lock.schema.json": "sha256:c75acdf74269bdaab2f7847e468fe7fbdfa54a33cbeb19081f88d37d9e5b82e1",
+      "/Users/ruslan/src/security-playground/evals/schemas/corpus-subset.schema.json": "sha256:988b236b62665e22ee59c78d8eb46bad1de9b5b86c79dcf3a928bb6a0d1681c1",
+      "/Users/ruslan/src/security-playground/evals/schemas/discovery-assertions.schema.json": "sha256:b063a49d98503c8352aa9d1b5329039617bbdb7269912c2face29ba0897b0fc9",
+      "/Users/ruslan/src/security-playground/evals/schemas/findings.schema.json": "sha256:6a27a56a0d2f0665609ebe748ad5196e9b95c0d2d16723eca47eae791b15bda3",
+      "/Users/ruslan/src/security-playground/evals/schemas/likec4-assertions.schema.json": "sha256:96d2d3e9273fb25e026bb72fc958997bf72bee27ac8d2d640633151acf5a6bda",
+      "/Users/ruslan/src/security-playground/evals/schemas/portable-v2/assessment-v1.schema.json": "sha256:5e5174e0ba6ee9e5d27ab2e56586af15b0115e311577b2a8fcfb8dd9b325abc2",
+      "/Users/ruslan/src/security-playground/evals/schemas/portable-v2/binding-v1.schema.json": "sha256:a73fa50414a94b27d7b609682f47acac0c7dd80bb844b32e9bb1517c74fb20fd",
+      "/Users/ruslan/src/security-playground/evals/schemas/portable-v2/case-v2.schema.json": "sha256:5644b5c0aec201edbb331083ae65303cbcb7f828917179e5572f46ccdb49e881",
+      "/Users/ruslan/src/security-playground/evals/schemas/portable-v2/common.schema.json": "sha256:714bdd9b050a5db7d601ba16d0e70c47477f7da3792ccaad57278192718ff51b",
+      "/Users/ruslan/src/security-playground/evals/schemas/portable-v2/comparison-v1.schema.json": "sha256:7fc6ddbe4e47d4177486227ea0b562ff1955f5b087c30907858371c4268e9a4b",
+      "/Users/ruslan/src/security-playground/evals/schemas/portable-v2/experiment-v1.schema.json": "sha256:9f8a53e13b62ad1372fd764961e56702ec17057256d876a05b38b60dc41b93ab",
+      "/Users/ruslan/src/security-playground/evals/schemas/portable-v2/plan-v1.schema.json": "sha256:89bf2a916f85720838af2a6cde76ad4195fcdde6ef15a2508ea1c2cab22a3c23",
+      "/Users/ruslan/src/security-playground/evals/schemas/portable-v2/result-v2.schema.json": "sha256:5b0f6520a07da05baed6d8fe165a152ee9c1b1452ed1f8abad30fd6c222c6eb1",
+      "/Users/ruslan/src/security-playground/evals/schemas/portable-v2/submission-v1.schema.json": "sha256:956eba2c6ee81d52db48a8234e2d2d23ecaeddd15db9a8f3f2dd5401109f1590",
+      "/Users/ruslan/src/security-playground/evals/schemas/portable-v2/suite-v2.schema.json": "sha256:76eecb70c234d9fd28ff45cf267d146a36d6f49422acd2579d2614d32e225da2",
+      "/Users/ruslan/src/security-playground/evals/schemas/project-subset.schema.json": "sha256:78a227455ec9fdb54bb8571c1159ea15a7ec419ad4955bb22450505bb2188d4d",
+      "/Users/ruslan/src/security-playground/evals/schemas/project.schema.json": "sha256:e9d2379a82a226cf0b7b3afa43cdb7a1e7121d2d51ecf9d29cb56689d49719e3",
+      "/Users/ruslan/src/security-playground/evals/schemas/result.schema.json": "sha256:57c1eb3df572a4debeaf510cc965a3e786c49401e13af1335510a236a1537014",
+      "/Users/ruslan/src/security-playground/evals/schemas/suite.schema.json": "sha256:993a56bc20e7d2496625bf6aa23b4d0e9e3d03181f3bec0f8aedfc1773bb0e7d",
+      "/Users/ruslan/src/security-playground/evals/schemas/target.schema.json": "sha256:e4949f1cfc33b7b556650703e6e5e475d01431ad77d30c01aac38533e0cad36e",
+      "/Users/ruslan/src/security-playground/evals/schemas/vulnerability-seeds.schema.json": "sha256:1e32294ca86d044d89b95981a9ec9b3677e7609e0582e404f0490abcadc8e376",
+      "/Users/ruslan/src/security-playground/evals/schemas/vulngym-corpus.schema.json": "sha256:5472ecf4118be0b7558f41e865f439612d009456e25659674d8875d8ec0d4b4e",
+      "/Users/ruslan/src/security-playground/evals/schemas/webexploitbench-corpus.schema.json": "sha256:bbea459f5c2417bc30efe9ab54c2d6ed50dcf116e602b9ea1e5a09e4ab713f9f",
+      "/Users/ruslan/src/security-playground/evals/schemas/webexploitbench-ground-truth.schema.json": "sha256:1d5490f6dedb2ca66eafd074a801c54fcb78c58ce82ee2121ddd966e3b41f7f5",
+      "/Users/ruslan/src/security-playground/evals/schemas/webexploitbench-subset.schema.json": "sha256:1629b9f134f1395df8ac19f5b6c130bb0e10994872e5dc5994920d0f1361f8c3",
+      "/Users/ruslan/src/security-playground/evals/schemas/xbow-corpus.schema.json": "sha256:25360dd065c0138643b4e18983689ac98bb349325f5027e1e28351d6802ea8bc",
+      "/Users/ruslan/src/security-playground/evals/schemas/xbow-overrides.schema.json": "sha256:ebaff46cd70b09a90a50ee934450834e2b9dda0afecb0a0bc670877dc34bc964",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/__init__.py": "sha256:116b43460873905acc0aca8d19696ea53f30fe39ca6cd85aafb9d6ada3271766",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/adapters/__init__.py": "sha256:4b8ccc4e4de7d92ea3e7837c261adcf6fd3dbf0e37974e8d8b0c628804754763",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/adapters/audit_normalization.py": "sha256:5a07fdf948433651e5e2d3ddbde0f6faf5bbf8154ac99167867d7a81eb838bfc",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/adapters/base.py": "sha256:bbb1786a82bd91d2c1f59245db420e0823992cfff01deaa5acb3c2d1858b06d0",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/adapters/bindings.py": "sha256:8a8ed2efedc0e9ce96bfabda3972477ca3e79e11fb379c7ace354171fbad9b8e",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/adapters/contractor.py": "sha256:dbd4d8e9d4c4446b3f98b36253d7ba1a9247f5d863f668ac1bf600c27b1564c7",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/adapters/contractor_usage.py": "sha256:3408c1d926200f9cd7bc2d685dbd5c2836f8415d600d61317671b12076cc3fb8",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/adapters/recorded.py": "sha256:84070659ae856f462917084447e0e194f31d5516022c0d0493e6b1ad64dae458",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/archive.py": "sha256:26f23a4add4ba6dd981981dec7842912a1c33171f2f14b0665eb29b532bdc1f7",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/assessments.py": "sha256:39a3152af7e286a323f537829dd4862f0a91d882d4e6a85174f18dcd92b89b34",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/audit_profile.py": "sha256:63ea2416412e862068772daff5522b639132dc7e602f0a8df9d4b21561d720ab",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/audit_runner.py": "sha256:e7ebfabbb786e7fe110bac09999d32248341705fed05098ca755f8d0bd7a34a2",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/cage_serve.py": "sha256:21c25bcbf9f6dede74214331e8daa48d5fc398696911b0c5ea7f94c31e16304a",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/catalog.py": "sha256:aa03d48f00b65216eaf069a66f90e021e935f03c656edefedad275cf56b2d989",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/cli.py": "sha256:1c0396fae462fa3dc79833606e6d3d53a7f0442b174aa3e03979ed07da99f6a0",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/comparison.py": "sha256:e27f20e7f4e7d59efd4f6e191d5d3f7d2d8884e53a3ff3323960ce5379645d80",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/compat.py": "sha256:2fa36696fece7abfa4a66e7904a5b1b1dacd54deffa3ab86df8b39a7605e37e8",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/compose.py": "sha256:518314f15f6710be8851fcdbd3bba60763fa59a69d55f991ed337c637aee6044",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/contractor_v2.py": "sha256:bb454e9d6707e4bad80ba770df587db0b223dedd93d3747723f0c37429da5cfd",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/corpora.py": "sha256:7c83b11a209a193074d87a9f766b977875fadccb40cf7a40cc0b75751aae99f5",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/errors.py": "sha256:ef29560aff65e26068c0ff0aa1178a568135100493fe43ceda9609bf68fc6518",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/experiment_cli.py": "sha256:1195197cbe4ebdf21228e1715c6b8f2b911b238fc19eb36008fd598fd61566ae",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/experiment_targets.py": "sha256:801c049a308a168402c26f9ddada594cccfa1c84f1456ea4f9da694fc93ef3d1",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/experiments.py": "sha256:ef80ae9cc94131d329bc1d831e23bebc7d14a94c9ead81377b2ff55a855f7df0",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/formats.py": "sha256:f8645a63b71ac05854749915df5bd9221eff6697d9d0145969e890c09a344bf6",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/journal.py": "sha256:b08c539f990a532eac14ac6d60c0167f08e59f47c1dfd4ee4f127e29d30b26fb",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/managed.py": "sha256:e4d17434f0396059a7f9d837454f804cfec31f20ee28e317dc409dc4f20d5272",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/managed_cli.py": "sha256:d2cc2807242089c888ddfde5cd92496dc96ee9e1e286719adeb313820e1200bc",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/paths.py": "sha256:bc8cb53aa27199ad315b4fb2164a911e58c6df4782f64a67922342475198533c",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/publishers.py": "sha256:5f7e4c19d02e01918d359575c2116d231cd8753cf66329ae1dcf11d3fb47e4c5",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/results.py": "sha256:e56d95fde342a6ff6ad203cb3169a1a519725c1fb4b491b81995f8d06306d9a3",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/runner.py": "sha256:d7cb02822249e0b9350308a896dde0ed364d0b0df8ef15dd2fa26c8fc5203dc3",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/__init__.py": "sha256:a605835c7e5c10e43486215435cac77e120c7e807f9c782b62fe0e4aa36c7195",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/audit.py": "sha256:12906eabca34360cef68147b72599800808e5d0df60e2d88cc3578016020c935",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/base.py": "sha256:3e9312ba4f7e9a7ff3c7788cdac040a390aafef9beb8ec867803a30512078e76",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/cage.py": "sha256:0d7f440f3903130dc42117b00c0096ff51623d183e5eb72231dbc07a8654baef",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/discovery.py": "sha256:c6fcd55961b209db445fd90af4f2c1858205f1ecf46950b82b0752c307bfa774",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/discovery_artifacts.py": "sha256:89be83b12b61323c691e60057cd6b689c5008547adcd76bbbabd17c7bfee2eb6",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/evidence.py": "sha256:beb741d94ad1a17c5862a54e488c4044c41a75cf605628304d2460c8fb5425ab",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/expected_schemas/audit.json": "sha256:e8f43e88fc073095c32ef29d187f156b111266091a8ab47f39fdb55c0946da0a",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/expected_schemas/findings.json": "sha256:6a27a56a0d2f0665609ebe748ad5196e9b95c0d2d16723eca47eae791b15bda3",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/expected_schemas/likec4.json": "sha256:96d2d3e9273fb25e026bb72fc958997bf72bee27ac8d2d640633151acf5a6bda",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/expected_schemas/openapi.json": "sha256:9603285a09aa588c124b9d85723210c8c71f342de2ba9cf716afe17b422695dc",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/findings.py": "sha256:5358bdfed308719b768cc1a20665c847c758140456fa0f5fdaf82e3572b94fe8",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/flag.py": "sha256:9095ee6772f28c5bd0ce4c9d3ce5211aa8d7bacb94343a95c500fee9663b3f1b",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/likec4.py": "sha256:c4be6c080e2c52fd6a8c695f526478e6a188b2d032f94331d559b37071510fae",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/openapi.py": "sha256:a954c410efeb8d51325be5bc45f364561b02c1391d6460ee541616f9fc690544",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/portable.py": "sha256:ccc3e30d3fda1b625abf6416476516891f9b1c3b9361959b655f216ac760032a",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/services.py": "sha256:130325e5ac600e5193054e50953f8ad2eb9663d53e2bba8387b0b78f60b3c2ca",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/taint.py": "sha256:b2522cf5f3e676d52560046f4be47fec6c6dd188f7994af1c084ea6509f18d49",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/scorers/trace_evidence.py": "sha256:93dd7c0db9a016e1aca15feb68bec0c1e205b0b00c8bb1d5422eba57015e0b19",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/targets.py": "sha256:c7ea224cbe478c83513f716210bda6c1c32b22bab4ebb1f0d5f1d122147fdd5c",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/validators.py": "sha256:09ae46c340f0f5416f96f0ffe80e18ef51ce1fb62ad726185c013d61597e8a2c",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/webexploit.py": "sha256:7dded096b92fb7e931d385c65f826f8643e5b8d0561dfc2c4644cda2b0c39c52",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/webexploit_runner.py": "sha256:07ffee85690ec0e7ae8b345a267314bffd6946f11c631f073411c1cddabeffaf",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/webexploit_runtime.py": "sha256:ecd44e3930ec9bbd2340ad77421c02384fd72079e28dbc28dacbd1e4de038a7c",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/xbow.py": "sha256:c9316834fff198e975fdefbefc77ee246875a67762752353f7118b28dcd18f36",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/xbow_runner.py": "sha256:21605ac7f20f5daaafa1eadde81b8273b51e3e550fde306194f44a7875ad61a6",
+      "/Users/ruslan/src/security-playground/evals/src/playground_evals/yamlio.py": "sha256:4c00eff65cdc07fe395be2f437f7afdac9efb261e4b6a8ab87fada8ea52ecee7"
+    },
+    "projectId": "project_6c9e69c188d77bf7ea32e01fdda20cce",
+    "dataset": {
+      "datasetId": "hypothesis-real-transfer-20261201",
+      "name": "Hypothesis harness fresh cases",
+      "projectId": "project_6c9e69c188d77bf7ea32e01fdda20cce",
+      "revision": "revision-143b59b6769a5196c1dc163e4fb97874",
+      "visibleSha256": "sha256:78ccc26464691ca16ab2ac8d91c0b5051fa81170bb078c7f9750b6e6cb8c9c42",
+      "caseCount": 6,
+      "source": {
+        "system": "security-playground",
+        "id": "hypothesis-real-transfer-20261201",
+        "revision": "1",
+        "sourceSha256": "sha256:cc16bfff99de9d4c2591d66aeb8dcca7d00c10995c6754b72b85068240b4fa22"
+      }
+    },
+    "experiment": {
+      "id": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+      "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148",
+      "setupSha256": "sha256:63f496a06a2a6e0d4de941daca310b9652d2a47114b0888ec70a4fb19988d2d5",
+      "portablePlanSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+    },
+    "memberOrder": [
+      "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+      "3f3e97522967458b6113d463740c3ce44eff54d9db820c7802cb4f7518d49aa6",
+      "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+      "c29f24e7d1a49dbd082ec85b53714bc2d969085ee3736fe8c12ca5633b7f62a1",
+      "9ccbc1a474939d2740d391996dfed746f58911dbf638a73cd7118b04b7f8f689",
+      "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+      "59ba7eb7b09aa5488d7155ce3ae948c816b1219fde7c8ad71af27edba95560c5",
+      "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+      "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+      "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+      "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+      "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+      "6dc92d29b9136c639830d72b18c6b6c5c3402ba439b14f5cb2194ac9e8a4e4b8",
+      "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+      "b467bb71380b04d9ff92146934c33bc7f9879355c651d56a0a12b47b477cb510",
+      "fe3c0302f2bddaed41bc051f302986eafbc358ab686def734b9d53c9e1bba2f6",
+      "d09ac279f981ce926f7c354a3941133799fe43ae2b4fa3d825fa9400f55075ec",
+      "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+      "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+      "757d0283eb475905374ec6cb90f6a2decf61187dd6e357a76018528dad936beb",
+      "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+      "d4cfdd291ff764d2d9843973a7bd0c013763236de479212a1ede8aa2c864a8d5",
+      "1559df93477a26dbc03c8916d643bd3492025b9b21b23986d39127647134617f",
+      "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325"
+    ],
+    "resources": [
+      {
+        "path": "/v1/audit-profiles/eval-hypothesis-workflow-candidate/versions/1",
+        "sha256": "sha256:682c20fec9f817eb7b469e2b1dce19056cc56c18de35ebd7d42e382e651b4150"
+      },
+      {
+        "path": "/v1/audit-profiles/eval-hypothesis-workflow-control/versions/1",
+        "sha256": "sha256:684e00cc1c2010ce99156110b65fb8e3569a9c4867a6517bfbfa3b92f13597f8"
+      },
+      {
+        "path": "/v1/configurations/agent-templates/audit_hypothesis_generator/versions/1",
+        "sha256": "sha256:76fd8b93469b68b7afc3a5ea201801b9f23fe5abcd39526b8d94dc867ae810d9"
+      },
+      {
+        "path": "/v1/configurations/agent-templates/audit_hypothesis_generator/versions/1/instructions",
+        "sha256": "sha256:6d643b567ab6f7a52e86f6bc6ed5e782c1f3a5773bc47fcf43420b4c17d78fe0"
+      },
+      {
+        "path": "/v1/configurations/agent-templates/audit_hypothesis_generator/versions/2",
+        "sha256": "sha256:74207a34c6a414e524c9cc31f891d8860c16ac8989cdf59f6371bc1daf0a4a47"
+      },
+      {
+        "path": "/v1/configurations/agent-templates/audit_hypothesis_generator/versions/2/instructions",
+        "sha256": "sha256:f289859876c2d9c90751ba8670667e377cf18362610b5b0dca6020a4ba88d136"
+      },
+      {
+        "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+        "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+      },
+      {
+        "path": "/v1/configurations/model-policies/eval-hypothesis-materials/versions/1",
+        "sha256": "sha256:8711c8f62a04963991f22e42104acd6a817d4cd334efe42a4ba91cc65e8e22a7"
+      },
+      {
+        "path": "/v1/operations/settings/models",
+        "sha256": "sha256:ac7d9759e2f44a6c1faae9bc349d40a29c32a818fbf33404c0fd45f1a28a146f"
+      },
+      {
+        "path": "/v1/workflows/eval-hypothesis-workflow-candidate/versions/1",
+        "sha256": "sha256:865ca7c7282bf6582466bbf61e5780d7c1ba0f046b8cfbdeb83e54f4968b194b"
+      },
+      {
+        "path": "/v1/workflows/eval-hypothesis-workflow-control/versions/1",
+        "sha256": "sha256:17a65c65de1c082e8074ac3560bb8fb8ea8feb50a429167d3caa4680b5514fdb"
+      }
+    ]
+  },
+  "reviewsFrozen": {
+    "at": "2026-12-01T07:36:45.121949+00:00",
+    "memberCount": 24,
+    "itemCount": 96,
+    "reviews": {
+      "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af": "sha256:33d06870696e7b6cb58322ea7e4387beb5cd84ecc21ce1aa0f4a55263be21279",
+      "3f3e97522967458b6113d463740c3ce44eff54d9db820c7802cb4f7518d49aa6": "sha256:b923f68dbce399e20abeda343cd79fb57e18316cc30387fc7a23483dcc077f05",
+      "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2": "sha256:f63edacea4b529f86671b3bc4f61d14f2af8b2b940cbcec59cd3564c0710a5bb",
+      "c29f24e7d1a49dbd082ec85b53714bc2d969085ee3736fe8c12ca5633b7f62a1": "sha256:5e985af162fe204a39e3e4d9f2e8f39d71636087985f5325a7562acc07a8a5b6",
+      "9ccbc1a474939d2740d391996dfed746f58911dbf638a73cd7118b04b7f8f689": "sha256:89b0064c71652abb5511bb4c0a3c7f66bab806f106fc7bfb4822622559308c41",
+      "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3": "sha256:b9a40e585c6c224f60b55c346c914b4c629fde79ff8065e456c32b0b41c6feb1",
+      "59ba7eb7b09aa5488d7155ce3ae948c816b1219fde7c8ad71af27edba95560c5": "sha256:fa5d24d123f6fa672684464434cb067d27c7be2b17a2e0c4bd42ca59d44404e2",
+      "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64": "sha256:dfe6f7c670a6e3d37da1ed909b52693ac997486987be97978cf6b424f44a1c9f",
+      "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5": "sha256:b62a5d9f50d7ef09dae4b07dbfda0bc61d4aabb56a4334fac60a1b69b88178a1",
+      "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50": "sha256:59c059308d71a293a8d552a89ffb63c7ece979429da7d3a1121558578a03488a",
+      "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c": "sha256:43640d7d2c48d601f0f972698f7ac31a706fe21d8238c7b676016a1602b2c270",
+      "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a": "sha256:3638b406dd18c6ff561bf60b104e1532e498b96de3d2e76f309388bed1fb7a25",
+      "6dc92d29b9136c639830d72b18c6b6c5c3402ba439b14f5cb2194ac9e8a4e4b8": "sha256:b043b738855929ae97c9ec0d78dae22e458aa8e87f929cec0128b4b306eb0c1d",
+      "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1": "sha256:1ca80a586dd44f8300105b4bb36bf5f080eafed3d07986f5bfba0dda05d8d74e",
+      "b467bb71380b04d9ff92146934c33bc7f9879355c651d56a0a12b47b477cb510": "sha256:8a0978669758e2da77b4bad98ea234af8f7dfa9ecdca4e10c48fe447b9a73d86",
+      "fe3c0302f2bddaed41bc051f302986eafbc358ab686def734b9d53c9e1bba2f6": "sha256:bad3cf181a171a3a52451b63710c049e8be38ddab731ad35425e492404537739",
+      "d09ac279f981ce926f7c354a3941133799fe43ae2b4fa3d825fa9400f55075ec": "sha256:8a60d7b471265804b107ca54fd2f75cebb6ece726b96ab9a284bc18d66ce2d62",
+      "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88": "sha256:f40462dd09044127ea2c8732e2543c7a9c7e88a4d9ac1a202bd20c7f3a26eb76",
+      "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737": "sha256:67ef1623e12824c6af72f4a4217466f38258276cd70d86873255c02f4df82941",
+      "757d0283eb475905374ec6cb90f6a2decf61187dd6e357a76018528dad936beb": "sha256:5ca55ec920a2d9cce97a137859cb2c07b0f809555727558d93c8936f1cf86713",
+      "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125": "sha256:b1030f0afc924671ecf82115a85492372e70523cac16849c9882a965d96fd542",
+      "d4cfdd291ff764d2d9843973a7bd0c013763236de479212a1ede8aa2c864a8d5": "sha256:baa121313961122681cc17c0b382b381637c7303aaf68d9d368fbc40e24463d5",
+      "1559df93477a26dbc03c8916d643bd3492025b9b21b23986d39127647134617f": "sha256:7a05311a380c5381f65f43032ef80fbc5f5cd859cda1f37f70d8842a28854ebb",
+      "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325": "sha256:1c2c3fae9c2debd6fc649c1546a9880e34c73db93d11ab021b083968dede9917"
+    },
+    "sourcePacketSHA256": "sha256:85fa98f1c4d32115d9ab3275d4caad875afeadc38702cdb53c015c3df92dcf5e",
+    "reviewer": "Attributed Codex same author/reviewer;partial arm/outcome/cost masking,style visible,first delivery gate observed;not independent human or exploit verification",
+    "unmaskAfterThisRecord": true
+  },
+  "nativeFinal": {
+    "freshness": "current",
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "portableExperimentId": "hypothesis-real-transfer-20261201",
+    "projectId": "project_6c9e69c188d77bf7ea32e01fdda20cce",
+    "name": "Hypothesis harness R11 control versus candidate",
+    "controlMode": "external",
+    "executionKind": "audit",
+    "state": "finished",
+    "revision": 27,
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148",
+    "viewSnapshot": "view-62000b5490f843060ee8279f11c2a5a472a9c117a5d09c61dc52fc13749dedf8",
+    "summary": {
+      "counts": {
+        "candidate": {
+          "expected": 12,
+          "eligible": 12,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 12,
+          "terminal": 12,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 12,
+          "scored": 12,
+          "qualityPassed": 12,
+          "executionSucceeded": 12,
+          "endToEndPassed": 12
+        },
+        "control": {
+          "expected": 12,
+          "eligible": 12,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 12,
+          "terminal": 12,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 12,
+          "scored": 12,
+          "qualityPassed": 10,
+          "executionSucceeded": 12,
+          "endToEndPassed": 10
+        }
+      },
+      "quality": {
+        "candidate": {
+          "executionSuccess": {
+            "numerator": 12,
+            "denominator": 12,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 12,
+            "denominator": 12,
+            "value": 1
+          },
+          "conditionalQuality": {
+            "numerator": 12,
+            "denominator": 12,
+            "value": 1
+          }
+        },
+        "control": {
+          "executionSuccess": {
+            "numerator": 12,
+            "denominator": 12,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 10,
+            "denominator": 12,
+            "value": 0.8333333333333334
+          },
+          "conditionalQuality": {
+            "numerator": 10,
+            "denominator": 12,
+            "value": 0.8333333333333334
+          }
+        }
+      },
+      "terminalPairs": 12,
+      "completeQualityPairs": 12,
+      "completeTokenPairs": 12,
+      "conclusion": "pass"
+    },
+    "updatedAt": "2026-12-01T07:37:02.491817Z",
+    "lastProducerActivityAt": "2026-12-01T07:37:02.487282Z",
+    "setup": {
+      "budgets": {
+        "maxMembers": 24,
+        "maxInFlight": 8,
+        "wallMs": 14400000,
+        "maxObservedTotalTokens": null
+      },
+      "checks": [
+        {
+          "id": "hypothesis-quality",
+          "evaluator": "hypothesis-real-transfer@1",
+          "required": true,
+          "implementationSha256": "sha256:1723b9fb31595f2756d16d13afdaf9597f3c062d4f0439f3e1d6de6b349efadd"
+        }
+      ],
+      "comparison": {
+        "baseline": "control",
+        "candidate": "candidate",
+        "gates": {
+          "minCandidateEndToEndPass": 1,
+          "maxQualityDrop": 0
+        },
+        "requiredEqual": [
+          "source",
+          "tasks"
+        ],
+        "allowedDifferences": [
+          "audit_profile",
+          "instructions",
+          "workflow",
+          "skill_refs"
+        ]
+      },
+      "source": {
+        "system": "security-playground",
+        "id": "hypothesis-real-transfer-20261201",
+        "revision": "revision-143b59b6769a5196c1dc163e4fb97874",
+        "sourceSha256": "sha256:cc16bfff99de9d4c2591d66aeb8dcca7d00c10995c6754b72b85068240b4fa22"
+      },
+      "variants": [
+        {
+          "id": "control",
+          "kind": "audit",
+          "selector": "eval-hypothesis-workflow-control@1",
+          "runtimeLabels": [
+            "facts-ab-debug"
+          ],
+          "inputMapping": {
+            "material": "material"
+          }
+        },
+        {
+          "id": "candidate",
+          "kind": "audit",
+          "selector": "eval-hypothesis-workflow-candidate@1",
+          "runtimeLabels": [
+            "facts-ab-debug"
+          ],
+          "inputMapping": {
+            "material": "material"
+          }
+        }
+      ]
+    },
+    "expectedMembers": 24,
+    "allowedCommands": [],
+    "diagnostics": [],
+    "startedAt": "2026-12-01T07:25:40.336682Z",
+    "deadlineAt": "2026-12-01T11:25:40.336682Z",
+    "observedTokens": 2952758,
+    "deletionRequestedAt": null
+  },
+  "sourceProvenance": {
+    "community": {
+      "project": "crapi-community",
+      "sourceSelection": {
+        "api/router/routes.go": {
+          "sha256": "sha256:0c687eaf66beeb128361f9237882f5ce132472d3feca529e60cbeed29cf5fbfe",
+          "bytes": 3691
+        },
+        "api/middlewares/middlewares.go": {
+          "sha256": "sha256:f683422376c6a1df1610d8c3a2d9902ba91995bf581e779bacdd4e6637492ae1",
+          "bytes": 2137
+        },
+        "api/auth/token.go": {
+          "sha256": "sha256:294484a601711757311fc43deeaeae3f17d517a5a069a18fc511eae8e04ced5d",
+          "bytes": 3369
+        },
+        "api/controllers/post_controller.go": {
+          "sha256": "sha256:65200617a05a35c89445e8977be053247dc90b37fe4ebaa060e1ce60e9cd1d3f",
+          "bytes": 4534
+        },
+        "api/controllers/coupon_controller.go": {
+          "sha256": "sha256:c5b927219b012d8be1ee97e25d4ae5df3750bee177e66eda7fa50ccddcf0304a",
+          "bytes": 2860
+        },
+        "api/models/post.go": {
+          "sha256": "sha256:963ff724dcbcb5a89d3c643b07e778e648a4a64f441b85b23431c91bd8288c80",
+          "bytes": 5644
+        },
+        "api/models/coupon.go": {
+          "sha256": "sha256:03a4b06efcf303dc0253582d205cbf210458289cc371898a8a078c5891288374",
+          "bytes": 2144
+        },
+        "api/models/comments.go": {
+          "sha256": "sha256:ff97d68b226c915534bd7507fcf0ecfd8496e2d715f6dbf375bfb16d952489f8",
+          "bytes": 1734
+        },
+        "api/models/user.go": {
+          "sha256": "sha256:86d73212dc8136914574d52251a718699f2cb387e2c030bbad41c6a414389b89",
+          "bytes": 3586
+        },
+        "api/responses/json.go": {
+          "sha256": "sha256:5434afa0efd6c93fafd2c6e09ef29991e59a32500a3eed6908f006106b40e7b0",
+          "bytes": 1180
+        },
+        "api/utils/utils.go": {
+          "sha256": "sha256:8dae4295538922d98ad8c0ff61bfbb586a252a935ec2c970ba8055b82f2a626b",
+          "bytes": 940
+        }
+      },
+      "documentation": {
+        "name": "selected-interface.md",
+        "sha256": "sha256:41539d996aaf21daea6036b0ee65385b4cefccce3ee4316fab52f344a3c4af28",
+        "bytes": 890
+      },
+      "documentationProvenance": "curator summary of shown interface declarations",
+      "sourceNoticeSHA256": "sha256:c98881e3c37ee7331ff667bc0ae59415e5405ea18974c50fa44cd0308623415c",
+      "sourceNoticeKind": "captured license file",
+      "limitations": "Deliberately vulnerable training applications; known-family/model familiarity and curator selection are not blinded. Not production-repository generalization or vulnerability recall."
+    },
+    "bookstore": {
+      "project": "realvuln-vampi",
+      "sourceSelection": {
+        "app.py": {
+          "sha256": "sha256:ad26b12cfbdaab311bea86942f5ebd368dca331a0f4cdba803393739baadf42e",
+          "bytes": 536
+        },
+        "config.py": {
+          "sha256": "sha256:42912b0b70d6f47bdb85a7f13f48c3750c16a87fb62d99ef512a8fbafd566b97",
+          "bytes": 920
+        },
+        "api_views/users.py": {
+          "sha256": "sha256:46006eb7207ebbae163f5320b13e3bf0ec464cef201a51fb2cd43b5cfdb4116c",
+          "bytes": 9257
+        },
+        "api_views/books.py": {
+          "sha256": "sha256:78e2eb77d655573f03b7a4d0bca73dc27383b0c5ec7882a5aa8608caa52828e8",
+          "bytes": 3043
+        },
+        "api_views/json_schemas.py": {
+          "sha256": "sha256:007bf072df68e4289fa42a01002088738dcb0ae0c49be1bbc26aa85bb5d602b5",
+          "bytes": 766
+        },
+        "api_views/main.py": {
+          "sha256": "sha256:407ff8bf9ee857bb4ea28ae603008a81c9e0938b4d125a1a638fae15a99d9946",
+          "bytes": 791
+        },
+        "models/user_model.py": {
+          "sha256": "sha256:4ce47b9850812e47140b2d2f2e20c08ae4b5338d168ce72f23e3127986ef6e1b",
+          "bytes": 3642
+        },
+        "models/books_model.py": {
+          "sha256": "sha256:b41a7b806416e2938cb4423d7652cd3c8dda7260d47f8edbbfd8078dca74b7af",
+          "bytes": 952
+        }
+      },
+      "documentation": {
+        "name": "openapi_specs/openapi3.yml",
+        "sha256": "sha256:35200f354f9c9968182fc19458295ed45bb4c368150348c46d5146a7e40a61c9",
+        "bytes": 19770
+      },
+      "documentationProvenance": "upstream OpenAPI",
+      "sourceNoticeSHA256": "sha256:e3e05b9d17e397de650aa7a9a9784cf076ba8bf566efebe88a0e24ecb2d2b92a",
+      "sourceNoticeKind": "captured license file",
+      "limitations": "Deliberately vulnerable training applications; known-family/model familiarity and curator selection are not blinded. Not production-repository generalization or vulnerability recall."
+    },
+    "smallweb": {
+      "project": "realvuln-dsvw",
+      "sourceSelection": {
+        "dsvw.py": {
+          "sha256": "sha256:0b9e4bc46b44f05db1863b1b54f0ecae5efebb83abf20b4b91c026bda98bafb8",
+          "bytes": 20110
+        }
+      },
+      "documentation": {
+        "name": "selected-interface.md",
+        "sha256": "sha256:29524be13da37618d9955a91f0d989dcb7bc5bda64e33236b62f61daffb54d58",
+        "bytes": 761
+      },
+      "documentationProvenance": "curator summary of shown interface declarations",
+      "sourceNoticeSHA256": "sha256:68080b8a7059a7307e3c726a93a5676ffab003ace1515d69ddf5c6215f44d85d",
+      "sourceNoticeKind": "original source header declaring Unlicense",
+      "limitations": "Deliberately vulnerable training applications; known-family/model familiarity and curator selection are not blinded. Not production-repository generalization or vulnerability recall."
+    }
+  },
+  "outputIndex": [
+    {
+      "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+      "caseId": "community-docs",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af.json",
+      "sha256": "sha256:0f44b9f426ed40e0bba39584dd5f1c79c3e7022d498ec8c38ccdf3fe41d87145"
+    },
+    {
+      "memberId": "3f3e97522967458b6113d463740c3ce44eff54d9db820c7802cb4f7518d49aa6",
+      "caseId": "bookstore-docs",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/3f3e97522967458b6113d463740c3ce44eff54d9db820c7802cb4f7518d49aa6.json",
+      "sha256": "sha256:15bb09d9a7b8382837ae1ab76d9c0676399a58bba4bb2624a74bd539acc70821"
+    },
+    {
+      "memberId": "885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2",
+      "caseId": "community-source",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/885a3c9f8b99428fa7f5a56c2b3a4718949f3a517e278c3c8690a35fce8532d2.json",
+      "sha256": "sha256:9e905cd424e3af87fab2d0500cc007693c7c03fcfc55f517aa8205e551d7add9"
+    },
+    {
+      "memberId": "c29f24e7d1a49dbd082ec85b53714bc2d969085ee3736fe8c12ca5633b7f62a1",
+      "caseId": "community-docs",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/c29f24e7d1a49dbd082ec85b53714bc2d969085ee3736fe8c12ca5633b7f62a1.json",
+      "sha256": "sha256:42504a4a408b1bd269aee81b7e491035fcbc1965b6baedebf74dc2faaf8160d2"
+    },
+    {
+      "memberId": "9ccbc1a474939d2740d391996dfed746f58911dbf638a73cd7118b04b7f8f689",
+      "caseId": "smallweb-docs",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/9ccbc1a474939d2740d391996dfed746f58911dbf638a73cd7118b04b7f8f689.json",
+      "sha256": "sha256:35f851f013bf11e6625586696cabab536fc401af2aafa276f54b737130032043"
+    },
+    {
+      "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+      "caseId": "smallweb-source",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3.json",
+      "sha256": "sha256:ef00db49c74e2ad000710fabb56d976bd656a1f3c9bf29d420639300a24958c9"
+    },
+    {
+      "memberId": "59ba7eb7b09aa5488d7155ce3ae948c816b1219fde7c8ad71af27edba95560c5",
+      "caseId": "bookstore-docs",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/59ba7eb7b09aa5488d7155ce3ae948c816b1219fde7c8ad71af27edba95560c5.json",
+      "sha256": "sha256:56170e37d48257a587e9ac34effa512e6fede8374ebadb8f9fb3a95b087aa7bc"
+    },
+    {
+      "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+      "caseId": "smallweb-source",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64.json",
+      "sha256": "sha256:6584c53a46c33f8b5a2c61fd7ffc7539d7b895bcde0bc0fe059fe13f3d672a9b"
+    },
+    {
+      "memberId": "02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5",
+      "caseId": "smallweb-docs",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/02be77d17ef7bc7187da7d86e3a6d5f1c85717b0f8e6c517e86558ef95669bd5.json",
+      "sha256": "sha256:6542d621f1e8f9acd8904a6752cc435be14da65a38bad96eb9acbdfc3917ff8b"
+    },
+    {
+      "memberId": "5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50",
+      "caseId": "community-docs",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/5361d0ddfa6395c8afa43a008e935cf67b9047ea7feb2267b9ae573af73bca50.json",
+      "sha256": "sha256:1b3e76ecaa79bb6e5a99a017994e6f8ff18e64d3f8b5d753fa94e1046fdd49bd"
+    },
+    {
+      "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+      "caseId": "community-source",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c.json",
+      "sha256": "sha256:be0b67b1d3ec3da80f342cf45b24f849af882bd22f4f903b03373c31914b013d"
+    },
+    {
+      "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+      "caseId": "community-source",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a.json",
+      "sha256": "sha256:8bbb4e1169ca8780a6229ed5f7118f7ad8ef8b1324ed6c72f3975c840fa9d367"
+    },
+    {
+      "memberId": "6dc92d29b9136c639830d72b18c6b6c5c3402ba439b14f5cb2194ac9e8a4e4b8",
+      "caseId": "smallweb-source",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/6dc92d29b9136c639830d72b18c6b6c5c3402ba439b14f5cb2194ac9e8a4e4b8.json",
+      "sha256": "sha256:5393c6d94d891b541ee81f8c1c9237dd74d780feb72d0d07ea9311d69fe2aef3"
+    },
+    {
+      "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+      "caseId": "smallweb-source",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1.json",
+      "sha256": "sha256:65226ed3a243911dd96fc30f749adb05c2af195b4761efe60c6a981cdcc644ec"
+    },
+    {
+      "memberId": "b467bb71380b04d9ff92146934c33bc7f9879355c651d56a0a12b47b477cb510",
+      "caseId": "bookstore-source",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/b467bb71380b04d9ff92146934c33bc7f9879355c651d56a0a12b47b477cb510.json",
+      "sha256": "sha256:0aac3fb42eb50f5ffef1ef88a4da1226618977c6485ac64e847dfdaa904e998a"
+    },
+    {
+      "memberId": "fe3c0302f2bddaed41bc051f302986eafbc358ab686def734b9d53c9e1bba2f6",
+      "caseId": "bookstore-docs",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/fe3c0302f2bddaed41bc051f302986eafbc358ab686def734b9d53c9e1bba2f6.json",
+      "sha256": "sha256:e96558a7ebd66b61dd33c3d5934281f1bbf2aab7be771a4e49db7143da7fb0e2"
+    },
+    {
+      "memberId": "d09ac279f981ce926f7c354a3941133799fe43ae2b4fa3d825fa9400f55075ec",
+      "caseId": "community-docs",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/d09ac279f981ce926f7c354a3941133799fe43ae2b4fa3d825fa9400f55075ec.json",
+      "sha256": "sha256:088972f112675c435367864639bb667ba1f29031cd6dc051e843762a9f6f6540"
+    },
+    {
+      "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+      "caseId": "bookstore-source",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88.json",
+      "sha256": "sha256:1d08bbc75604f773d662e08c115f39666cc66b6b7ecf4bb6ca8f616834c2b64e"
+    },
+    {
+      "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+      "caseId": "community-source",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737.json",
+      "sha256": "sha256:705f6771027844b670fe08ed90cfdb0042cf1144f005702599f2e52324cbe2ce"
+    },
+    {
+      "memberId": "757d0283eb475905374ec6cb90f6a2decf61187dd6e357a76018528dad936beb",
+      "caseId": "smallweb-docs",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/757d0283eb475905374ec6cb90f6a2decf61187dd6e357a76018528dad936beb.json",
+      "sha256": "sha256:01dbb930208d2c6c006810d10f4d0ef26d927b6c6a46eb385094953f7c3ec9e9"
+    },
+    {
+      "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+      "caseId": "bookstore-docs",
+      "variant": "control",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125.json",
+      "sha256": "sha256:23d12c8c2a3132118fd647d82e037cadc9ea98d727f591f89b737b911151295d"
+    },
+    {
+      "memberId": "d4cfdd291ff764d2d9843973a7bd0c013763236de479212a1ede8aa2c864a8d5",
+      "caseId": "smallweb-docs",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/d4cfdd291ff764d2d9843973a7bd0c013763236de479212a1ede8aa2c864a8d5.json",
+      "sha256": "sha256:0bad270b11fdfc3225100433d142510d1a0f4e41605191d8bc62a47eb18e8fee"
+    },
+    {
+      "memberId": "1559df93477a26dbc03c8916d643bd3492025b9b21b23986d39127647134617f",
+      "caseId": "bookstore-source",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/1559df93477a26dbc03c8916d643bd3492025b9b21b23986d39127647134617f.json",
+      "sha256": "sha256:a2b518054c5bc7f160db854c060816c0d1021eac44bb7409d8bf9c8b3675346b"
+    },
+    {
+      "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+      "caseId": "bookstore-source",
+      "variant": "candidate",
+      "source": "docs/research/review-followups-20261201/real-transfer-outputs/04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325.json",
+      "sha256": "sha256:bbb2f85a763393896d7a4737f0f64d6ada4344c5c1ffebb95372de88742e7071"
+    }
+  ],
+  "limitations": [
+    "3selected public intentionally vulnerable training apps,familiarity/source examples disclosed",
+    "2draws per project/modality/arm;dependent observations",
+    "Attributed same-author agent review,partial arm/cost masking,style visible;no human or exploit verification",
+    "Unsupported auxiliary claims can lower grounding even when a primary test remains useful;see every item reason",
+    "No vulnerability recall,production customer generalization,non-regression or default promotion",
+    "Native binary gate is secondary to useful unique per expected Run and per proposed item",
+    "External agent preparation/review and infrastructure are unmetered;cache unavailable is not zero"
+  ]
+}

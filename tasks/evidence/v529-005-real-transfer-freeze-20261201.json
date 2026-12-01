@@ -1,0 +1,186 @@
+{
+  "at": "2026-12-01T07:25:26.811111+00:00",
+  "task": "V529-005",
+  "expected": 24,
+  "concurrency": 8,
+  "submitted": 0,
+  "experiment": {
+    "id": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148",
+    "setupSha256": "sha256:63f496a06a2a6e0d4de941daca310b9652d2a47114b0888ec70a4fb19988d2d5",
+    "portablePlanSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "sourcePins": {
+    "community-source": {
+      "sha256": "sha256:7c0cb4c14a08bce743098ad3e8c43633493d55c75ec9942f69f7d44fa17397bf",
+      "bytes": 34349
+    },
+    "community-docs": {
+      "sha256": "sha256:dedb20d8913752a9dd36b13b4be9bc663d1416d6f72a8e5271b06833b3e7ef0e",
+      "bytes": 1406
+    },
+    "bookstore-source": {
+      "sha256": "sha256:2a777b02dc6c0491b1760fbf4c8fa2bff74330af873df4a0c1de885f67677948",
+      "bytes": 40919
+    },
+    "bookstore-docs": {
+      "sha256": "sha256:61c797bce6791ee69a02ad9155aa7128dc1167a4c92421b2e3e819e5b08de315",
+      "bytes": 20296
+    },
+    "smallweb-source": {
+      "sha256": "sha256:d4df1b6ad6bb80d93957984c9de335505b61c831e8beebe163940c7d2f8e4bb6",
+      "bytes": 21457
+    },
+    "smallweb-docs": {
+      "sha256": "sha256:ff0605ec6211d23a68800505de14ef391c804fbbb1118b64f66620b8d84bc27b",
+      "bytes": 1277
+    },
+    "provenance": {
+      "sha256": "sha256:d44a5bba90c3ad69c6e1878b80f9a70c5569c37d4ac53002885cd4c3a3b501ae",
+      "bytes": 5212
+    }
+  },
+  "implementationSha256": "sha256:1723b9fb31595f2756d16d13afdaf9597f3c062d4f0439f3e1d6de6b349efadd",
+  "normalizer": {
+    "id": "contractor-output@5",
+    "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308"
+  },
+  "skills": {
+    "stride": {
+      "ref": {
+        "namespace": "skills",
+        "name": "stride",
+        "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+      },
+      "digest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+      "size": 25823,
+      "snapshot": {
+        "name": "stride",
+        "source": {
+          "namespace": "skills",
+          "name": "stride",
+          "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+        },
+        "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+        "sourceSize": 25823
+      }
+    },
+    "stride-grounded-v2": {
+      "ref": {
+        "namespace": "skills",
+        "name": "stride-grounded-v2",
+        "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+      },
+      "digest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+      "size": 24764,
+      "snapshot": {
+        "name": "stride-grounded-v2",
+        "source": {
+          "namespace": "skills",
+          "name": "stride-grounded-v2",
+          "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+        },
+        "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+        "sourceSize": 24764
+      }
+    }
+  },
+  "modelSelection": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "glm-5.3-flash",
+      "roles": {}
+    },
+    "revision": "1",
+    "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+    "updatedAt": "2026-11-23T14:41:54.312079Z"
+  },
+  "release": {
+    "at": "2026-12-01T07:24:23.687045+00:00",
+    "server": {
+      "source_commit": "ccd5e70ad38ea2f79216cc9785844f32ed4c34e8",
+      "server_binary_sha256": "sha256:d7030793f745304ac06aec17c1493115bb9f1282da8c27cd8eacbf11563faec6",
+      "runtime_source_commit": "28def96cb4b02934eb6ac0ea220d8a3d413ea856",
+      "cloud_runtime_revision": "28def96cb4b02934eb6ac0ea220d8a3d413ea856"
+    },
+    "runtimeInstances": [
+      "runtime-0dda8385-88c1-43c1-aab6-f447125c14d0",
+      "runtime-23211562-920e-480a-94b6-6db460a100ad",
+      "runtime-5f0f325e-f691-4bc4-935e-c205fecb1364",
+      "runtime-9f50c2bc-2fa9-4f9f-91be-7b80745aaf7a"
+    ],
+    "adk": "2.15.0",
+    "python": "3.13",
+    "debug": {
+      "label": "facts-ab-debug",
+      "config": {
+        "name": "facts-ab-demo-debug-20261128",
+        "version": "1",
+        "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+      },
+      "revision": "1",
+      "createdBy": "local-admin",
+      "createdAt": "2026-11-28T18:42:44.264825+03:00",
+      "updatedBy": "local-admin",
+      "updatedAt": "2026-11-28T18:42:44.264825+03:00"
+    },
+    "receiverSHA256": "sha256:d6ef4622b020b0ea9f544b44c2bb9637d35d57d3f1c85ca1e495b6f6d0cd1aac",
+    "receiverRoot": "/Users/ruslan/src/contractor/.local/eval-six-20261201/trace-evidence-v1",
+    "models": {
+      "configured": true,
+      "models": [
+        {
+          "id": "glm-5.3-flash",
+          "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+          "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+          "contextWindowTokens": 1000000,
+          "maxOutputTokens": 128000,
+          "policies": {
+            "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+          }
+        }
+      ],
+      "selection": {
+        "defaultModel": "glm-5.3-flash",
+        "roles": {}
+      },
+      "revision": "1",
+      "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+      "updatedAt": "2026-11-23T14:41:54.312079Z"
+    },
+    "scheduler": {
+      "maxConcurrentRuns": 12,
+      "maxConcurrentToolRuns": 8,
+      "revision": "5",
+      "updatedAt": "2026-11-29T20:36:05.404318Z"
+    },
+    "sourceCode": "2576b7dc3f67ccd667ace39d6d7d3e18685b1739",
+    "originPush": false,
+    "migrationsApplied": []
+  },
+  "limitations": [
+    "Three intentionally vulnerable upstream training apps;not production customer repositories",
+    "Selected source/docs;no vulnerability recall denominator",
+    "Same author/reviewer,partial arm/cost masking",
+    "No default promotion"
+  ],
+  "noOriginPush": true
+}

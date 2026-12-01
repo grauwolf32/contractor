@@ -1,0 +1,211 @@
+{
+  "at": "2026-12-01T07:40:18.201121+00:00",
+  "phase": "ready",
+  "tasks": [
+    "V529-001",
+    "V529-002",
+    "V529-006"
+  ],
+  "serverBinaryUnchanged": true,
+  "serverSourceCommit": "ccd5e70ad38ea2f79216cc9785844f32ed4c34e8",
+  "runtimeSourceCommit": "28def96cb4b02934eb6ac0ea220d8a3d413ea856",
+  "UIUnchanged": true,
+  "modelsBefore": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "glm-5.3-flash",
+      "roles": {}
+    },
+    "revision": "1",
+    "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+    "updatedAt": "2026-11-23T14:41:54.312079Z"
+  },
+  "schedulerBefore": {
+    "maxConcurrentRuns": 12,
+    "maxConcurrentToolRuns": 8,
+    "revision": "5",
+    "updatedAt": "2026-11-29T20:36:05.404318Z"
+  },
+  "debugBefore": {
+    "facts-ab-debug": {
+      "label": "facts-ab-debug",
+      "config": {
+        "name": "facts-ab-demo-debug-20261128",
+        "version": "1",
+        "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+      },
+      "revision": "1",
+      "createdBy": "local-admin",
+      "createdAt": "2026-11-28T18:42:44.264825+03:00",
+      "updatedBy": "local-admin",
+      "updatedAt": "2026-11-28T18:42:44.264825+03:00"
+    },
+    "planner-worker-stress-debug": {
+      "label": "planner-worker-stress-debug",
+      "config": {
+        "name": "planner-worker-stress-debug-20261129",
+        "version": "1",
+        "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+      },
+      "revision": "1",
+      "createdBy": "local-admin",
+      "createdAt": "2026-11-29T22:00:08.205981+03:00",
+      "updatedBy": "local-admin",
+      "updatedAt": "2026-11-29T22:00:08.205981+03:00"
+    }
+  },
+  "businessCountsBefore": {
+    "projects": 289,
+    "workflow_runs": 984,
+    "audits": 223,
+    "eval_experiments": 51
+  },
+  "migrationVersions": [
+    {
+      "version": 1,
+      "name": "000001_baseline.sql",
+      "checksum": "\\x00efdcd2e53c24e56db52ee3e4c4ff2136b0e29579ae766629634f98cb4e95af",
+      "applied_at": "2026-11-23T17:41:53.480242+03:00"
+    },
+    {
+      "version": 2,
+      "name": "000002_finding_check_completion.sql",
+      "checksum": "\\x9ce241f8316988378ab84f4a982a58073d2cbd5d040d43ad1e4c32ca3bf1cff0",
+      "applied_at": "2026-11-28T19:52:05.978014+03:00"
+    },
+    {
+      "version": 3,
+      "name": "000003_finding_http_exchanges.sql",
+      "checksum": "\\x167ff8d290f301bfd09ddea0faa4615abdc561379c56e9193c93db78b42eab65",
+      "applied_at": "2026-11-28T19:52:06.529673+03:00"
+    },
+    {
+      "version": 4,
+      "name": "000004_audit_report_progress.sql",
+      "checksum": "\\xedb1cdfbfd21b903aaf807ec589c20dfd86d7c9839cfbbec4b3ed8c182b884eb",
+      "applied_at": "2026-11-28T22:53:03.704725+03:00"
+    },
+    {
+      "version": 5,
+      "name": "000005_audit_report_cursor_owner.sql",
+      "checksum": "\\x1e530668a9c4a3d345ae1393afd6db4e0deb0a9d8571810f36b6d4110f79a6fc",
+      "applied_at": "2026-11-29T13:59:42.292594+03:00"
+    }
+  ],
+  "migrationsApplied": [],
+  "oldLockSHA256": "sha256:d414e8871e2a97c69ba8c547ebab9780722c7c5383b68de3cf3e81d253e83d7a",
+  "newLockSHA256": "sha256:a154e3bd7b882156de8a33fe903f43be9e8ce10e78988c9843ef6cbc954f427e",
+  "additions": [
+    {
+      "path": "agent-templates/source_findings_reviewer_v5.yaml",
+      "sha256": "sha256:054b96983fce2aa23b5b62eadca8e5dd2d85073c6eca102b67f5999ecc1709e1"
+    },
+    {
+      "path": "instructions/source-findings-reviewer-v5.md",
+      "sha256": "sha256:d449a3f7f4aa835ce2d560c9bff030b46d73c71d44d3ff19ed4b8d314af5496b"
+    },
+    {
+      "path": "workflows/source_findings_review_v3.yaml",
+      "sha256": "sha256:9046550d83e2216d1b90772f793d4f0602be808cc1321d669806337e85f3e3f6"
+    },
+    {
+      "path": "skills/source-review-evidence/SKILL.md",
+      "sha256": "sha256:e3f9ce2d260a524197ab5030e44b47197cae64b8e40d0a509936e1eab2f679c8"
+    },
+    {
+      "path": "instructions/eval-i1-review-v3.md",
+      "sha256": "sha256:36174aa39a7263520b27801858cf187ffd62d9605e1ddfd1cf79e23dcaa47ff6"
+    },
+    {
+      "path": "instructions/eval-i1-review-v4.md",
+      "sha256": "sha256:9073568131b812ac3529fc6cb739c4b67e57643f94bf7f4e382b12eefeb78611"
+    },
+    {
+      "path": "workflows/eval_i1_graph_v4.yaml",
+      "sha256": "sha256:850bf20879793eed5b36717edfc6b555b97346f29806741aa86d9740ba44dffe"
+    },
+    {
+      "path": "workflows/eval_i1_graph_v3.yaml",
+      "sha256": "sha256:055b736ef39d011109bfd2ad3b9683a0fa352aee9d64c6b20a1410b07d0069d4"
+    },
+    {
+      "path": "workflows/eval_i1_shallow_v4.yaml",
+      "sha256": "sha256:742b0913cdbbd0cc3ecbde151bd0481c08020048b188349b7ad2ecd6b6f3e304"
+    },
+    {
+      "path": "workflows/eval_i1_shallow_v3.yaml",
+      "sha256": "sha256:300f279f260ac5fd492e726703e1316675792c08f0ecdfc342e22b12593a04c9"
+    },
+    {
+      "path": "agent-templates/eval_i1_graph_v4.yaml",
+      "sha256": "sha256:c1f4f6e3e1439fb7e8fb9b53c25d886908d404b5ba373c727907d820127a6bd6"
+    },
+    {
+      "path": "agent-templates/eval_i1_graph_v3.yaml",
+      "sha256": "sha256:44200e4a51f768350c7188cf7f7f47b3dd91cb89ce5303e2b793135fcbb268ac"
+    },
+    {
+      "path": "agent-templates/eval_i1_shallow_v4.yaml",
+      "sha256": "sha256:00718a5affbc5859cc15f2d52ab35e50f6b5e42ab2a9d8a98c926abe5a8758af"
+    },
+    {
+      "path": "agent-templates/eval_i1_shallow_v3.yaml",
+      "sha256": "sha256:435e5acc7566e41481acdd12cb3ca18ced6ccfed032a17167de0b3acd162e489"
+    }
+  ],
+  "queueBefore": {
+    "paused": false,
+    "revision": "104",
+    "updatedAt": "2026-12-01T07:23:51.375661Z"
+  },
+  "sourcePreparationSHA256": "sha256:f8e864a31f0bfc46c92baf239430498e87574f2b16461068f39768c5972203f2",
+  "noOriginPush": true,
+  "queueOwned": {
+    "paused": true,
+    "revision": "105",
+    "updatedAt": "2026-12-01T07:40:18.202413Z"
+  },
+  "pid": 63634,
+  "atReady": "2026-12-01T07:40:30.590237+00:00",
+  "publicReaderDigests": {
+    "/v1/workflows/eval-i1-graph/versions/3": "sha256:40e0c5e3e4d5a2448acb88a935e683414b7b538e10ff937c8b389e4a3cce356d",
+    "/v1/workflows/eval-i1-graph/versions/4": "sha256:e6032b3479688ccef65d76f00169fcff62710eb1258bdb545fed707623a8daa4",
+    "/v1/workflows/source-findings-review/versions/3": "sha256:993ac04328e932a8a0ed4a634daf9149f51b7fc578d2d54be963f7e251541882",
+    "/v1/configurations/agent-templates/source_findings_reviewer/versions/5": "sha256:ea59e44c310c29e7040bb29c56ecd1572a7c616867c4caa192a097426f7a1a6e",
+    "/v1/artifacts/skills/source-review-evidence/metadata": "sha256:78dd2c119c93ba2aac11a25a86c38e346bf36654f17364b9b30a6c60f1d4fde4"
+  },
+  "skillSource": {
+    "namespace": "skills",
+    "name": "source-review-evidence",
+    "revision": "rev_aa851d9b733d32ff143b8df86bfee1f1"
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "106",
+    "updatedAt": "2026-12-01T07:40:30.587918Z"
+  },
+  "businessCountsAfter": {
+    "projects": 289,
+    "workflow_runs": 984,
+    "audits": 223,
+    "eval_experiments": 51
+  },
+  "idleSlots": 16,
+  "settingsPreserved": true,
+  "previousIdentitiesPreserved": true
+}

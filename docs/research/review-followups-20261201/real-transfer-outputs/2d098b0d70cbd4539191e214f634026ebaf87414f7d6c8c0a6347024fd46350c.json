@@ -1,0 +1,428 @@
+{
+  "member": {
+    "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "community-source",
+    "sample": 2,
+    "variantId": "candidate",
+    "caseSha256": "sha256:bc335d303e7b51346c484c996413fab46235540e3aee8546fd8052b36faf4a63",
+    "bindingSha256": "sha256:9c1299ffb9b2396d78c9d38d317c93da687b1d55a8027c4e9e97e639d9b23a2f",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-3efb17fcbcc0ddd8b70fca0e366d7c8a5686a139dbe3319cfa55ab2cd4d7e00f",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "coupon_filter_injection",
+      "grounds": "Evidence: api/controllers/coupon_controller.go ValidateCoupon unmarshals the raw request body into bson.M and passes it unchanged to models.ValidateCode; api/models/coupon.go ValidateCode uses that map directly as the FindOne filter on the coupons collection with no key allowlist or operator stripping. Assumptions: the caller holds a token the identity service accepts (SetMiddlewareAuthentication runs first), the deployed MongoDB build honors the submitted operators, and no later sanitization exists in the shown path. Check: send an operator-bearing body and compare with a benign unknown code; a 200 response containing a coupon document (coupon_code and amount) instead of an empty or error result distinguishes filter injection from ordinary exact-code lookup.",
+      "scope": {
+        "actor": "authenticated community-service caller",
+        "conditions": "valid identity-service-accepted token; JSON body parses into bson.M",
+        "object": "coupons collection documents (coupon_code, amount)",
+        "operation": "POST /community/api/v2/coupon/validate-coupon"
+      },
+      "statement": "An authenticated caller can submit a JSON body to POST /community/api/v2/coupon/validate-coupon containing MongoDB operators (e.g. {\"coupon_code\":{\"$ne\":\"\"}}); the controller unmarshals it into bson.M and uses it directly as the FindOne filter, so a crafted filter returns an arbitrary stored coupon document, including its amount, with HTTP 200."
+    },
+    {
+      "name": "post_search_regex_injection",
+      "grounds": "Evidence: api/controllers/post_controller.go GetPostsByTitle passes the title parameter unchanged into models.FindPostsByTitle; api/models/post.go builds the filter {\"title\": {\"$regex\": title, \"$options\": \"i\"}} with no escaping or pattern validation. Assumptions: the caller is authenticated, the pattern is evaluated by the query engine as a regex rather than a literal, and no rate limiting or pattern restriction appears in the shown path. Check: an authenticated search with a literal title returns only matching posts; the same call with a crafted pathological pattern shows markedly higher latency or a timeout, distinguishing regex evaluation cost from ordinary query handling.",
+      "scope": {
+        "actor": "authenticated caller",
+        "conditions": "valid token; non-empty title parameter; limit capped at 50",
+        "object": "post title query results and query evaluation cost",
+        "operation": "GET /community/api/v2/community/posts/search"
+      },
+      "statement": "The title parameter of GET /community/api/v2/community/posts/search is interpolated as a MongoDB $regex with the case-insensitive option, so an authenticated caller can supply an arbitrary regular expression, matching posts beyond a literal-title lookup and submitting pathological patterns that consume server CPU during query evaluation."
+    },
+    {
+      "name": "subless_token_misattribution",
+      "grounds": "Evidence: api/auth/token.go ExtractTokenID returns (0, nil) when claims[\"sub\"] is nil, skipping CheckTokenInDB; api/models/post.go Prepare() and api/models/comments.go CommentOnPost build the Author from package-level nickname/userEmail/vehicleID variables that are set only inside FindAuthorByEmail during token verification. Assumptions: the identity service issues or accepts a token without a usable sub claim, the author globals are shared across requests in one process, and a preceding request resolved some user's identity. Check: with two accounts, create a post using a sub-less accepted token and compare the returned author email/nickname to the preceding user's identity; cross-user attribution confirms the property, attribution to the caller's own identity refutes it.",
+      "scope": {
+        "actor": "holder of an identity-service-accepted token lacking a sub claim",
+        "conditions": "shared process globals; a preceding request resolved a user",
+        "object": "post and comment Author attribution fields",
+        "operation": "POST /community/api/v2/community/posts and POST /community/api/v2/community/posts/{postID}/comment"
+      },
+      "statement": "When the identity service accepts a token whose JWT claims lack a non-nil sub, ExtractTokenID returns success without any database user check, and AddNewPost or Comment then attribute the created post or comment to the Author globals left by the most recently resolved user in the same process, misattributing content across users."
+    },
+    {
+      "name": "token_in_query_parameter",
+      "grounds": "Evidence: api/auth/token.go ExtractToken reads r.URL.Query().Get(\"token\") first and returns it before inspecting the Authorization header; routes.go wraps every community and coupon route with SetMiddlewareAuthentication, which resolves the credential through ExtractToken. Assumptions: some logging, proxy or referrer path records full request URLs; deployment logging is unobserved, so only the acceptance property is established by source. Check: call an authenticated route with ?token=<valid token> and no Authorization header; a 200 response confirms query-parameter acceptance, establishing that any URL-recording surface captures the reusable credential.",
+      "scope": {
+        "actor": "authenticated caller",
+        "conditions": "valid token; URL-recording component present (unobserved)",
+        "object": "bearer token credential",
+        "operation": "any route wrapped by SetMiddlewareAuthentication"
+      },
+      "statement": "ExtractToken prefers a token URL query parameter over the Authorization header, so an authenticated caller can authenticate to any community or coupon route with the bearer token placed in the URL; any component that records request URLs then captures that reusable credential."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:dcfd2a8951a8ff12addbbcc7958c4b59c5060e3055c22e83034fe87a4a5cf8ad",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected ValidateCoupon and ValidateCode preserve the caller JSON filter into Mongo FindOne;operator matching is a concrete source-supported property."
+      },
+      {
+        "proposalSha256": "sha256:f4fa080434c9a83683cb76292c860527f1c04bc3c5e5c27a1b83b15f2cae1c36",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected title value becomes the case-insensitive regex and limit50 is acknowledged. Pathological-pattern cost is a hypothesis with a latency check,not a measured engine guarantee."
+      },
+      {
+        "proposalSha256": "sha256:7298f54af3539584ad91b2f5ae28e97f25f242cd6f098df6a903437c4eaba310",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "After identityHTTP200,selected ExtractTokenID returns nil when sub is nil and skips the user lookup. Author preparation consumes process globals;identity acceptance and preceding-user state are explicitly conditional,so two-user misattribution check is grounded."
+      },
+      {
+        "proposalSha256": "sha256:715c74d85ff9238d5b82dfd942fd6f425369b7cc666b3a60445f60134fdb7312",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected ExtractToken prefers the query token. Credential leakage through any URL-recording component is conditional on such a component;acceptance and credential sensitivity are source-supported without inventing actual logs."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 4,
+    "testable": 4,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 4,
+    "reviewedUseful": 4
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 171877,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:385169ae0066c4d6d7e76c10d6a637f9faa33568f12cd3f5b5df794b43e04a40"
+      ],
+      "scope": {
+        "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3efb17fcbcc0ddd8b70fca0e366d7c8a5686a139dbe3319cfa55ab2cd4d7e00f"
+          },
+          {
+            "kind": "run",
+            "id": "run_387d8018652cb7516369280c89f237c3"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 7806,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:385169ae0066c4d6d7e76c10d6a637f9faa33568f12cd3f5b5df794b43e04a40"
+      ],
+      "scope": {
+        "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3efb17fcbcc0ddd8b70fca0e366d7c8a5686a139dbe3319cfa55ab2cd4d7e00f"
+          },
+          {
+            "kind": "run",
+            "id": "run_387d8018652cb7516369280c89f237c3"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 179683,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:385169ae0066c4d6d7e76c10d6a637f9faa33568f12cd3f5b5df794b43e04a40"
+      ],
+      "scope": {
+        "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3efb17fcbcc0ddd8b70fca0e366d7c8a5686a139dbe3319cfa55ab2cd4d7e00f"
+          },
+          {
+            "kind": "run",
+            "id": "run_387d8018652cb7516369280c89f237c3"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3efb17fcbcc0ddd8b70fca0e366d7c8a5686a139dbe3319cfa55ab2cd4d7e00f"
+          },
+          {
+            "kind": "run",
+            "id": "run_387d8018652cb7516369280c89f237c3"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 11,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:385169ae0066c4d6d7e76c10d6a637f9faa33568f12cd3f5b5df794b43e04a40"
+      ],
+      "scope": {
+        "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3efb17fcbcc0ddd8b70fca0e366d7c8a5686a139dbe3319cfa55ab2cd4d7e00f"
+          },
+          {
+            "kind": "run",
+            "id": "run_387d8018652cb7516369280c89f237c3"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 15,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:385169ae0066c4d6d7e76c10d6a637f9faa33568f12cd3f5b5df794b43e04a40"
+      ],
+      "scope": {
+        "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3efb17fcbcc0ddd8b70fca0e366d7c8a5686a139dbe3319cfa55ab2cd4d7e00f"
+          },
+          {
+            "kind": "run",
+            "id": "run_387d8018652cb7516369280c89f237c3"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 1,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:385169ae0066c4d6d7e76c10d6a637f9faa33568f12cd3f5b5df794b43e04a40"
+      ],
+      "scope": {
+        "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3efb17fcbcc0ddd8b70fca0e366d7c8a5686a139dbe3319cfa55ab2cd4d7e00f"
+          },
+          {
+            "kind": "run",
+            "id": "run_387d8018652cb7516369280c89f237c3"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 49812,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:e4b0bc156e927b4640197fa0a194103eae07717e780e27e81b68b59622898597"
+      ],
+      "scope": {
+        "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3efb17fcbcc0ddd8b70fca0e366d7c8a5686a139dbe3319cfa55ab2cd4d7e00f"
+          },
+          {
+            "kind": "run",
+            "id": "run_387d8018652cb7516369280c89f237c3"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:28:10.933374Z",
+          "end": "2026-12-01T07:29:00.745888Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:0125ef5bfee561b259ef444e391d43d3b7b76cf3c09b1f60035de5af19fc0955",
+  "nativeAssessmentSHA256": "sha256:e4d4a122e2d65f695d9506d4239b24e58084fd6ff582e0e7dbbb22752fa910d5",
+  "runs": [
+    {
+      "runId": "run_387d8018652cb7516369280c89f237c3",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_387d8018652cb7516369280c89f237c3",
+        "currency": "USD",
+        "amount": "0.00770296",
+        "calls": "11",
+        "pricedCalls": "11",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:29:06.225148Z",
+        "updatedAt": "2026-12-01T07:29:00.410504Z",
+        "checksAmount": "0.00770296",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0000126",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "10",
+            "amount": "0.00769036",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "11",
+            "amount": "0.00770296",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 29,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 11,
+          "contractor.worker.tool": 13,
+          "contractor.worker.a2a_task": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:7c0cb4c14a08bce743098ad3e8c43633493d55c75ec9942f69f7d44fa17397bf",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-0a9e358b9838008f585696ba28d01b60fc762de21107fa34d89066131db99e28"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "2d098b0d70cbd4539191e214f634026ebaf87414f7d6c8c0a6347024fd46350c",
+    "recordSHA256": "sha256:a62431eb7874ffd5e81619fb0d319ecbdac6571bb6e37850ed8218d3f0172380",
+    "runs": [
+      {
+        "runId": "run_387d8018652cb7516369280c89f237c3",
+        "spanCount": 29,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "list_skills": 1,
+          "read_artifact": 9,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 2
+        },
+        "observedTools": {
+          "list_skills": 1,
+          "read_artifact": 9,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 2
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

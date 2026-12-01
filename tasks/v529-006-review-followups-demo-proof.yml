@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: pending
 depends_on: []
 languages:
 - python
@@ -19,11 +19,17 @@ context:
     and excludes 1 (ordinary result finalizer) and 6 (OpenAPI validation composition). Keep configured
     models, existing demo/debug, finite concurrency8, immutable identities and historical scores. No origin
     push; the separately paused V522 campaign remains paused.
-  live_preconditions: V529-001,V529-002,V529-003 and V529-004 must pass and be delivered before formal model dispatch. Offline fixture/scorer/consumer authoring is independent and can proceed while these checks or the recovery eligibility choice are pending.
+  live_preconditions: V529-001,V529-002,V529-003 and V529-004 must pass and be delivered before formal
+    model dispatch. Offline fixture/scorer/consumer authoring is independent and can proceed while these
+    checks or the recovery eligibility choice are pending.
   boundary: Existing config/Skill owners carry general instructions; existing eval scorer owns report
     grammar, Runtime code-analysis owns safe argument feedback, existing response-recovery owner retains
     all budgets/receipt/cleanup semantics. No new backend, semantic security-truth filter, handle registry
     or active target execution.
+  decision_needed: V529-004 eligibility choice is still unanswered. Offline comparison authoring, full
+    core verification and actual Runtime/catalog delivery are complete; the planned24paired review quality
+    members remain unsubmitted until that choice is recorded. Do not silently treat the independent24real-application
+    transfer as the new review Skill/recovery comparison.
 scope:
   in:
   - After implementation checks deploy only required current-source Server/Runtime changes to the existing
@@ -63,3 +69,10 @@ tests:
   - A1
   - A2
   - A3
+progress:
+  offline_preparation: 5b4c3e1cf87e3ffb4149b4fc6f88d812cbb6478a
+  delivered: tasks/evidence/v529-006-catalog-deployment-20261201.json
+  formal_members_submitted: 0
+  remaining: Record recovery scope,create any authorized new immutable candidate and run the24paired source-review
+    quality proof. New catalog readers are available; semantic quality of source-review-evidence remains
+    unproven.

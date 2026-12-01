@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 12 in progress, 46 pending, 1 partial, 13 deferred. 1913 finished: 1892 completed, 21 archived.
+71 open tasks: 10 in progress, 47 pending, 1 partial, 13 deferred. 1914 finished: 1893 completed, 21 archived.
 
 ## In progress
 
@@ -21,8 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V529-005](v529-005-grounded-real-project-transfer.yml) | evals | chore | P2 | Evaluate grounded-v2 on heterogeneous real project materials |
-| [V529-006](v529-006-review-followups-demo-proof.yml) | evals | chore | P2 | Verify the combined source-review improvements on the existing demo |
 
 ## Pending
 
@@ -91,6 +89,7 @@ the epics are in [epics.yml](epics.yml).
 | [V515-001](v515-001-mechanical-flow-id-eval.yml) | chore | P2 | — | Evaluate deterministic flow IDs without model participation |
 | [V522-002](v522-002-deadlock-fixed-demo-comparison.yml) | chore | P1 | — | Rerun the Planner Worker comparison after deploying the deadlock fix |
 | [V524-003](v524-003-full-context-control-study.yml) | chore | P2 | V522-002 | Compare context reduction against ordinary full context within each Planner scheme |
+| [V529-006](v529-006-review-followups-demo-proof.yml) | chore | P2 | — | Verify the combined source-review improvements on the existing demo |
 
 ### Podman sandbox (`sandbox`)
 
@@ -183,7 +182,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 37 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 25 | 84 |
 | Audits (`audits`) | 10 | 79 | 107 | 46 | 187 |
-| Evaluations (`evals`) | 8 | 28 | 65 | 59 | 77 |
+| Evaluations (`evals`) | 7 | 28 | 65 | 59 | 77 |
 | Podman sandbox (`sandbox`) | 2 | 11 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 87 | 48 | 91 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 38 |
