@@ -1,0 +1,29 @@
+schema_version: "1.0"
+id: V497-027
+title: Keep the check objective readable when opening Scope
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V64-009
+priority: P2
+status: in_progress
+depends_on: []
+languages: [typescript]
+goal: Keep the full objective and scope readable at every detail pane width.
+context:
+  severity: medium
+  finding: Opening Scope lets long authorization text squeeze the objective into a few pixels in the shared research card.
+  siblings: Global Checks and project Audit detail use the same research card, including draft checks with Scope expanded on entry.
+scope:
+  in: [Objective layout, keyboard disclosure, browser geometry regression]
+  out: [Changes to stored scope and audit execution]
+acceptance_criteria:
+  - id: A1
+    text: Opening or closing Scope leaves the objective at its original width and position.
+  - id: A2
+    text: Long objective, target and authorization values fit the shared card on desktop and mobile, including draft checks.
+tests:
+  - command: cd ui && corepack pnpm exec playwright test e2e/audit-research.spec.ts --grep "objective"
+    covers: [A1, A2]
+  - command: make ui-verify
+    covers: [A1, A2]
