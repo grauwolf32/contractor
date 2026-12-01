@@ -21,6 +21,7 @@ import contractor_runtime.toolsets.common.source_languages as source_support
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,
     ToolMetrics,
@@ -107,7 +108,7 @@ def dependency_versions_match(
         return False
 
 
-class CodeAnalysisError(RuntimeError):
+class CodeAnalysisError(RuntimeError, ToolResultDiagnostic):
     """Stable model-facing failure without source, query, or physical path detail."""
 
     def __init__(self, code: str, *, retryable: bool = False) -> None:
@@ -125,7 +126,9 @@ class CodeAnalysisError(RuntimeError):
                 "with a granted reading tool. Do not reuse the stale symbolId."
             ),
         }.get(code, "")
-        super().__init__(f"Code analysis operation failed ({code}){guidance}")
+        self.diagnostic_message = f"Code analysis operation failed ({code}){guidance}"
+        self.model_details = {}
+        super().__init__(self.diagnostic_message)
 
 
 class CodeAnalysisToolsetFactory:
