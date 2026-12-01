@@ -297,7 +297,7 @@ def main():
         publish(client, manifest, folder)
     else:
         verify_remote(client, manifest)
-        print("All16 frozen bindings and source/model/config/Skill/SDK pins verified")
+        print("All", r.EXPECTED, "frozen bindings and source/model/config/Skill/SDK pins verified")
 
 
 if __name__ == "__main__":
