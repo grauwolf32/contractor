@@ -113,7 +113,19 @@ class CodeAnalysisError(RuntimeError):
     def __init__(self, code: str, *, retryable: bool = False) -> None:
         self.code = code
         self.retryable = retryable
-        super().__init__(f"Code analysis operation failed ({code})")
+        guidance = {
+            "code_analysis_symbol_not_found": (
+                " Do not repeat or edit this symbolId. Resolve the name with find_symbol "
+                "if selected, then copy an exact returned symbolId. If resolution is "
+                "unavailable, inspect the relevant source with a granted reading tool."
+            ),
+            "code_analysis_stale_symbol": (
+                " The workspace snapshot changed. Resolve the name again with find_symbol "
+                "if selected and use its new symbolId; otherwise inspect current source "
+                "with a granted reading tool. Do not reuse the stale symbolId."
+            ),
+        }.get(code, "")
+        super().__init__(f"Code analysis operation failed ({code}){guidance}")
 
 
 class CodeAnalysisToolsetFactory:
