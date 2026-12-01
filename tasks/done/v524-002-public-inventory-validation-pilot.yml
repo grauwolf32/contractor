@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V524-001, V520-003]
 languages: [python, yaml, markdown]
 goal: Measure exact requested inventory under the existing builder self-validation path and its existing additional bounded validation/repair Stage, identifying which guarantees remain external and the full cost of that Stage.
@@ -84,3 +84,17 @@ tests:
   covers: [A2]
 - command: make lint
   covers: [A2, A3, A4]
+
+implementation_commit: aa63c5709abb61413251a4c73e866b60d7704b2d
+completion: >-
+  8/8 published, selected, current and pass all four frozen checks. Both builders self-validate; extra existing validator Stage costs 3.61 times, no inventory gain. Last actual validation passes 3/4 control, 2/4 candidate; final false lint warnings and intermediate schema errors reported independently. Explicit required inventory remains external;no new production capability claimed.
+  All own allocations released; debug delivery verified for all 100 members.
+  Full affected offline suites: 135 latest tests, configured Ruff, make lint and HTML
+  1440/760/390/link QA passed. Common reviewer, unknown cache/external review cost
+  and all failed denominators retained. No origin push, production/default change
+  or paused V522 continuation. Local landing tracked in operational CONTINUE.
+evidence:
+- tasks/evidence/v524-002-results-20261201.json
+- tasks/evidence/v527-001-campaign-final-20261201.json
+- tasks/evidence/v527-001-report-qa-20261201.json
+- docs/research/short-studies-20261201/README.md
