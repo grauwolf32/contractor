@@ -32,9 +32,11 @@ The core is integrated into local main through
 ff8ce5f67824b51a324b4bbf2f8e4614ccb92841. Existing demo Runtime processes were
 updated to28def96cb4b02934eb6ac0ea220d8a3d413ea856; all4 registered with16idle
 slots before model execution. Server/UI/catalog/model/scheduler/debug and business
-data were preserved. No migrations. New review catalog additions are staged and
-validated create-only, with all old digests preserved; they have not been loaded
-into the running Server. Offline packaging is not live semantic-quality evidence.
+data were preserved. No migrations. New review catalog additions were validated and loaded create-only on the existing
+Server after the transfer study released. Public Workflow/template/Skill readers
+resolve the new versions;all old digests and business counts were preserved.
+The same Server binary/environment and all4 Runtime processes were retained.
+Packaging/publication is not live semantic-quality evidence for the new review Skill.
 
 ## Recovery scope and pending review proof
 
@@ -74,5 +76,7 @@ All failures, unknown usage and price measurements remain in the denominator.
 Native usage and Run llm-cost own totals; role/phase subtotals are not added again.
 External agent review/preparation and infrastructure are unmetered.
 
-Results, item-review attribution and final release are recorded separately after
-all24outcomes settle; no incomplete series is represented as a successful result.
+All24outcomes are now collected,reviewed,selected and native finalized/current.
+Grounded-v2 produced44/48useful items versus37/48control at$0.3059403452total formal
+observed model cost. Debug/release verified24/24. See [the full result](real-transfer.md)
+and [exact pins/labels/metrics](real-transfer-results.json). No default promotion.
