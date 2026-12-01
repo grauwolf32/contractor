@@ -539,3 +539,10 @@ selected documents and settled checks, with at most two proposed checks in the
 initial task. Empty work stops continuation. Hard limits are 12 Tasks/Runs,
 eight hypotheses, one attempt and two hours; reaching a bound is reported as a
 limit, not a claim of exhaustive coverage. The configured model remains selected.
+
+`hypothesis-source-cycle@2` selects `audit-source-check@5`, which also receives
+optional `material` and `materials` inputs. The checker verifies documentary
+claims against the selected exact documents and source, preserving missing
+policy as uncertainty. `audit_completion_worker@2` raises only the response
+ceiling from 4096 to 16384 tokens; the upstream model, temperature and other
+budgets are unchanged. Existing checker/profile/policy identities remain pinned.
