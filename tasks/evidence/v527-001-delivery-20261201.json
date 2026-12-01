@@ -1,0 +1,165 @@
+{
+  "at": "2026-12-01T00:24:53.470507+00:00",
+  "integratedMainCommit": "dd20901a99798c17793a334c8851d0b3605fd482",
+  "researchBranch": "codex/eval-six-studies-20261201",
+  "localMainMerged": true,
+  "originPush": false,
+  "formalExpected": 100,
+  "collectedReviewedSelected": 100,
+  "requiredPublished": 97,
+  "allSixNativeFinishedCurrent": true,
+  "knownFormalUSD": "0.6691102421",
+  "debugProbeUSD": "0.0073093597",
+  "combinedKnownUSD": "0.6764196018",
+  "externalPreparationReviewAndInfrastructure": "unmetered",
+  "productionCodeOrDefaultsChanged": false,
+  "pausedV522Resumed": false,
+  "finalLint": {
+    "at": "2026-12-01T00:22:55.869744+00:00",
+    "command": [
+      "make",
+      "lint"
+    ],
+    "exitCode": 0,
+    "logSHA256": "sha256:68b06a07387c8a59be3ba58c18c439838f749e31e2bf3693cef9cdb16886d855"
+  },
+  "taskMetadata": "Six individual closure commits;make tasks-backlog and scripts/check_tasks.py passed after each move to done.",
+  "nativeReadback": {
+    "at": "2026-12-01T00:21:03.284195+00:00",
+    "experiments": [
+      {
+        "study": 1,
+        "experimentId": "experiment-d2f833054cf69a88c0affab5da5612e0",
+        "state": "finished",
+        "freshness": "current",
+        "planSHA256": "sha256:b714d71748b230e9d4688c7f86ccd498bcbc8f7fe0e231e6312b69c07b6c5063",
+        "revision": 27,
+        "conclusion": "inconclusive",
+        "frozenEvidenceUnchanged": "sha256:00ddedfab5e4ac14b5af5a343c5f388089594e780fb5527ca03a475488b58775"
+      },
+      {
+        "study": 2,
+        "experimentId": "experiment-d08db999be0586e0e7fd6c4717e9e700",
+        "state": "finished",
+        "freshness": "current",
+        "planSHA256": "sha256:05bd8d6d714fe9304603f90782fbc6c7b333e61e79dcddab174c629a0321eb52",
+        "revision": 19,
+        "conclusion": "regressions",
+        "frozenEvidenceUnchanged": "sha256:be9b53e288f15bc290d167f38bf922799aaef2907a66057c1d5ee3e423546eb7"
+      },
+      {
+        "study": 3,
+        "experimentId": "experiment-67cad18c6b6ac7705045271ab9a230d3",
+        "state": "finished",
+        "freshness": "current",
+        "planSHA256": "sha256:a5e9f8aa0d1d4f17eacb080d932eef414eae20f738b6616dafae2151f250dcb1",
+        "revision": 15,
+        "conclusion": "inconclusive",
+        "frozenEvidenceUnchanged": "sha256:7a771b85c92d34d54e4d8a1890b8c34da7e2db47d1d912eff2c4d9cb568fe74c"
+      },
+      {
+        "study": 4,
+        "experimentId": "experiment-e57d695fdbc7ad412130e42d494c02af",
+        "state": "finished",
+        "freshness": "current",
+        "planSHA256": "sha256:2d426e41e77d1688175279264fd1de9dd2bbdd2abddfc3c403f91291f070e210",
+        "revision": 19,
+        "conclusion": "regressions",
+        "frozenEvidenceUnchanged": "sha256:6d6b568df968632b28c0e163e7a7ee45eac1ec7d6d913fa971a35e5d0d9a8e2b"
+      },
+      {
+        "study": 5,
+        "experimentId": "experiment-cd3d1433e227ed7845de1a6ebcbdba1f",
+        "state": "finished",
+        "freshness": "current",
+        "planSHA256": "sha256:cc176a3630e8774b3bc7e39509db9421e24427d79ff3a019042e55d4aca2e824",
+        "revision": 11,
+        "conclusion": "pass",
+        "frozenEvidenceUnchanged": "sha256:2da87d250ca42a05adb47f4100fc8d32cc0a1c9d716c87c06936393d54b82001"
+      },
+      {
+        "study": 6,
+        "experimentId": "experiment-ba41f07b4d6a820c63ebee2c3aa9a7dc",
+        "state": "finished",
+        "freshness": "current",
+        "planSHA256": "sha256:7109bd9f5037154c472606bf02e393d4fc1ca2d6ae64745a7cb7cf1cda6a202b",
+        "revision": 27,
+        "conclusion": "inconclusive",
+        "frozenEvidenceUnchanged": "sha256:23979cba3b1e83ab2b2ffbd666f6c0301fbd834c86c115ce6748017f736dbd17"
+      }
+    ],
+    "runtimeAgents": [
+      {
+        "instanceId": "runtime-2797dfe2-cb33-4803-92c0-dfc37fbc8a62",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      },
+      {
+        "instanceId": "runtime-8277da0f-45f4-4757-9eef-c1ba966cb036",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      },
+      {
+        "instanceId": "runtime-f2615757-0001-41f9-bf33-d96755b3d6a0",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      },
+      {
+        "instanceId": "runtime-f61905ce-f947-47f0-8ced-eabba50a8b4c",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      }
+    ],
+    "allocationCount": 0,
+    "releaseManifestSHA256": "sha256:66e85d880954eda1b9789591d41a6ca7590c90c1a3210ab534e439988677ba4f",
+    "ownExecutionFinished": true,
+    "originPush": false,
+    "oldLongCampaignResumed": false,
+    "modelSelectionFrozenRevision": "1"
+  },
+  "htmlQA": {
+    "viewports": [
+      {
+        "width": 1440,
+        "body": 1440,
+        "viewport": 1440,
+        "rows": 100,
+        "headings": 9,
+        "filtered": 24,
+        "consoleErrors": [],
+        "externalRequests": []
+      },
+      {
+        "width": 760,
+        "body": 760,
+        "viewport": 760,
+        "rows": 100,
+        "headings": 9,
+        "filtered": 24,
+        "consoleErrors": [],
+        "externalRequests": []
+      },
+      {
+        "width": 390,
+        "body": 390,
+        "viewport": 390,
+        "rows": 100,
+        "headings": 9,
+        "filtered": 24,
+        "consoleErrors": [],
+        "externalRequests": []
+      }
+    ],
+    "aggregateSectionPresent": true
+  },
+  "htmlLinksQA": {
+    "htmlLinks": 210,
+    "sourceHashes": 106,
+    "missing": [],
+    "hashMismatches": []
+  },
+  "finalRuntimeReceiverLeftRunning": true,
+  "databasesCreated": 0,
+  "databaseMigrations": 0,
+  "separateStandCreated": false
+}

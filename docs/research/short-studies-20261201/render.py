@@ -204,6 +204,10 @@ def render(root, target):
     page += '</tbody></table></div><p>Один Source control Run без результата остаётся нулём в знаменателе. Source project deltas: 0, 0, +1.5; docs: +0.5, +0.5, +0.5. Это три близких синтетических проекта, общий автор/рецензент; статистического вывода о non-regression и автоматического продвижения defaults нет.</p></section>'
     page += "".join(cards)
     page += '<section><h2>Все участники</h2><label>Исследование <select id="filter"><option value="">Все</option>' + "".join('<option>' + str(i) + '</option>' for i in range(1, 7)) + '</select></label><div class="scroll"><table><thead><tr><th>№</th><th>Кейс</th><th>Вариант</th><th>Исполнение</th><th>Качество</th><th>USD</th><th>Точный результат</th></tr></thead><tbody>' + "".join(table) + '</tbody></table></div></section><script>document.getElementById("filter").addEventListener("change",e=>{document.querySelectorAll("tr[data-study]").forEach(r=>r.hidden=!!e.target.value&&r.dataset.study!==e.target.value)})</script></main></body></html>'
+    delivery = load(root.parent / "delivery-final.json")
+    if delivery:
+        shutil.copyfile(root.parent / "delivery-final.json", target / "delivery.json")
+        page = page.replace("</main>", '<section><h2>Локальная доставка</h2><p>Исследовательский пакет влит в локальный main: <code>' + esc(delivery["integratedMainCommit"]) + '</code>. В origin не пушили. Production-код и defaults не менялись; V522 остаётся на паузе.</p><p><a href="delivery.json">Commit, release, проверки и итоговый статус</a></p></section></main>', 1)
     (target / "index.html").write_text(page)
 
 
