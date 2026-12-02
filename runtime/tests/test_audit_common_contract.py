@@ -293,6 +293,21 @@ def _validate_case(case):
             raise ValueError("seed collision")
         if len(value["hypotheses"]) + len(value["work"]) > 128:
             raise ValueError("proposal slice")
+        content = [
+            jcs.canonicalize(
+                [
+                    task["workflow"],
+                    task["objective"],
+                    task.get("inputs", {}),
+                    ["local", value["hypotheses"][task["hypothesis"]]]
+                    if task.get("hypothesis") in value["hypotheses"]
+                    else task.get("hypothesis"),
+                ]
+            )
+            for task in value["work"]
+        ]
+        if len(content) != len(set(content)):
+            raise ValueError("identical proposed work")
         seen = set()
         for task in value["work"]:
             if task["key"] in seen or task["workflow"] not in program["workflows"]:

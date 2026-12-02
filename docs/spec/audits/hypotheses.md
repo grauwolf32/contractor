@@ -113,6 +113,13 @@ local or pinned hypothesis alias, and permitted input handles. Server binds the
 full exact assertion automatically. System inputs cannot be overwritten. A
 producer response cannot invoke another proposal producer; further work remains
 ordinary accepted Tasks dispatched by existing RunService and Scheduler.
+Within one proposal batch, the canonical tuple of workflow alias, objective,
+input handles (omitted means empty), and assertion must be distinct. Local
+hypothesis aliases resolve to their complete authored content; pinned aliases
+retain their identity. Work keys do not distinguish otherwise identical checks.
+Runtime explains the rejection before publication; Server rejects the whole
+batch before membership admission. Separate batches and changed conditions,
+objectives or inputs remain permitted; this is not semantic deduplication.
 
 **HG-R11.** All original inputs and explicit in-Run selections share LIM-ART-14.
 Distinct descriptors count cumulatively across sets, singletons, aliases and

@@ -1,0 +1,59 @@
+schema_version: '1.0'
+id: V530-003
+title: Reject exact duplicate work within one hypothesis proposal batch
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: defect
+introduced_by: V64-034
+priority: P1
+status: completed
+implementation_commit: f4c387b740eff48647cfd6b524eb1de90a1ba0ad
+depends_on: []
+languages: [go, python, json, markdown]
+goal: One generation cannot spend two Tasks on literally identical checking work under different local names.
+context:
+  authority: User2026-12-02 approves only the narrow duplicate step, preserving technical retries and postponing semantic merging or new stopping rules; keep implementation compact.
+  review: docs/research/hypothesis-cycle-followup-evaluation-20261201.md
+  specification: docs/spec/audits/hypotheses.md#HG-R10
+  finding: internal/contracts/auditcontract/codec.go validProposals and runtime/toolsets/audit_results/proposals.py assemble_proposals reject duplicate keys but admit identical work under different keys.
+  siblings: Server common proposal decoder and Runtime assembler must agree through shared fixtures; unchanged manual initial work and later batches intentionally permit repetition.
+  boundary: Compare canonical workflow, objective, input-handle mapping and hypothesis content within the current bounded batch, ignoring only work keys and local hypothesis names. Pinned hypotheses keep their alias identity. Existing atomic admission rejects the batch; no silent drop or new registry.
+scope:
+  in:
+    - Reject exact duplicate projection before proposal write and before Server membership admission.
+    - Resolve local hypothesis aliases to their complete content; preserve different objectives, inputs, scope, grounds and later attempts.
+    - Shared contract cases, actual Runtime correction and existing real-PostgreSQL collection rejection test.
+    - Diagnose retained duplicate Finding examples through existing correlation evidence; do not change Finding equality.
+  out:
+    - Semantic equivalence, cross-generation suppression, automatic retry, semantic Finding merge, new identity or receipt mechanisms.
+cardinality:
+  - collection: Proposal work
+    maximum: Existing128 combined hypotheses/work and1MiB batch.
+    bound: One canonical projection per work item and a batch-local set; no history query.
+failure_outcomes:
+  - operation: Validate proposal batch
+    permanent: Duplicate returns ordinary invalid-input failure before writes; Server rejects the complete batch with its existing collection gap.
+    retryable: Existing storage conflicts and receipts unchanged.
+    ambiguous: Existing proposal and Task receipts reconcile accepted calls.
+    cancelled: Existing owner fences and joined Runtime assembly.
+    timeout: Existing operation deadlines.
+acceptance_criteria:
+  - id: A1
+    text: Renamed identical work and identical local assertions fail consistently in Go/Python; changed scope/input/objective and separate batches remain valid.
+  - id: A2
+    text: Runtime reports a safe corrective message, and real-store collection creates neither partial Tasks nor hypotheses for a duplicate batch.
+  - id: A3
+    text: Complete touched Go/PostgreSQL and Runtime suites, shared wire fixtures and lint pass.
+tests:
+  - command: go test -tags=integration -count=1 ./internal/contracts/auditcontract ./internal/auditcontroller
+    covers: [A1, A2, A3]
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make test-wire-cross-language
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v530-003-verification-20261202.json
+  outcome: Required deterministic gates passed; native live evaluation remains in V530-005.

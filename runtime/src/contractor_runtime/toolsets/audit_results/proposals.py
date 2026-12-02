@@ -310,7 +310,7 @@ def assemble_proposals(
     ):
         raise ValueError("proposal bounds or alias collision")
     aliases = set(seeds) | set(program["hypotheses"])
-    keys = set()
+    keys, contents = set(), set()
     for item in proposed["work"]:
         if item["key"] in keys:
             raise ValueError("duplicate work key")
@@ -370,6 +370,18 @@ def assemble_proposals(
                         "Select a material whose media type is allowed by this audit input "
                         "in the context program.",
                     )
+        hypothesis = item.get("hypothesis")
+        assertion = ["local", seeds[hypothesis]] if hypothesis in seeds else hypothesis
+        content = jcs.canonicalize(
+            [item["workflow"], item["objective"], item.get("inputs", {}), assertion]
+        )
+        if content in contents:
+            raise _ProposalBindingError(
+                "work_json[<item>]",
+                "Remove identical work from this batch. Renaming a work key or local "
+                "hypothesis does not create a new check; retain distinct conditions explicitly.",
+            )
+        contents.add(content)
     return data
 
 
