@@ -72,6 +72,12 @@ class HTTPRoutePolicy:
                 addresses = await self._resolve(host, port)
             self._protected_addresses.update((address, port) for address in addresses)
 
+    def require_source(self, address):
+        # Assigning a protected destination as a local TUN source would hijack
+        # all ports of that address through Linux's local routing table.
+        if address in {value for value, _port in self._protected_addresses}:
+            raise TargetDenied
+
     def for_url(self, url: str, identity, method="GET") -> _RequestPolicy:
         if canonical_url(url) != url:
             raise TargetDenied

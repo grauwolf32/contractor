@@ -1657,7 +1657,11 @@ Sandbox profiles do not inherit this capability.
 allocation-owned startup with a separate bounded deadline clipped by the
 confirmed lease. One caller cancellation does not detach or stop the shared
 startup. Readiness requires OpenVPN management state, the owned interface/address,
-source route and output fence; no target request is a readiness probe. Native
+source route and output fence; no target request is a readiness probe.
+Before assigning the proposed source, the HTTP policy rejects any protected
+infrastructure address regardless of port; the helper also rejects existing
+host interface subnets and peers. This prevents a local-address route from
+redirecting ordinary infrastructure traffic. Native
 engine sockets bind the verified IPv4 source before connecting; canonical
 URL/Host/SNI, TLS verification, engagement scope and protected-service checks
 remain authoritative. Alias resolution is target-only and cannot replace

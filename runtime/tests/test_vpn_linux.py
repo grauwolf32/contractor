@@ -34,7 +34,12 @@ def receive(process, seconds=45):
     line = process.stdout.readline(65537)
     if len(line) > 65536 or not line:
         raise RuntimeError("VPN control ended before confirmation")
-    return json.loads(line)
+    value = json.loads(line)
+    if value.get("state") == "address":
+        process.stdin.write((json.dumps({"acceptAddress": value["address"]}) + "\n").encode())
+        process.stdin.flush()
+        return receive(process, seconds)
+    return value
 
 
 def http(address, *, source=None, port=18080):
@@ -112,9 +117,11 @@ def lab():
             )
             ext = root / (name + ".ext")
             ext.write_text(
-                "basicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage="
+                "basicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyEncipherment\n"
+                "extendedKeyUsage="
                 + usage
                 + "\n"
+                + ("subjectAltName=DNS:lab.test\n" if name == "server" else "")
             )
             run(
                 "/usr/bin/openssl",
@@ -159,11 +166,17 @@ def lab():
         for name, marker in ((server, "VPN"), (trap, "TRAP")):
             observed = root / (marker + ".observed")
             script = (
-                "import http.server,pathlib\n"
+                "import http.server,pathlib,time\n"
                 "class H(http.server.BaseHTTPRequestHandler):\n"
+                ' protocol_version="HTTP/1.1"\n'
                 " def do_GET(self):\n"
                 f"  pathlib.Path({str(observed)!r}).touch()\n"
-                "  self.send_response(200);self.end_headers();"
+                '  while self.path.startswith("/hold") and not '
+                f"pathlib.Path({str(root / 'hold-release')!r}).exists():\n"
+                "   time.sleep(.005)\n"
+                "  self.send_response(200)\n"
+                f'  self.send_header("Content-Length","{len(marker)}")\n'
+                "  self.end_headers();"
                 f"self.wfile.write({marker.encode()!r})\n"
                 " def log_message(self,*a):pass\n"
                 f"http.server.HTTPServer(({target!r},18080),H).serve_forever()\n"

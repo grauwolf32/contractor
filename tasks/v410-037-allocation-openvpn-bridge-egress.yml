@@ -5,7 +5,7 @@ milestone: project-sitemap-2026-10
 epic: http-tools
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V410-035, V410-036, V527-001]
 languages: [python, yaml, markdown]
 goal: >-
@@ -91,6 +91,9 @@ context:
     startup config selects exact HTTP origins, allowed IPv4 prefixes and bounded
     aliases; other allocations retain ordinary controlled HTTP. No public API,
     catalog identity, VPN database or host-wide route/DNS change is introduced.
+    Before assigning a proposed VPN source, HTTP policy rejects protected service
+    IPs irrespective of port; the helper rejects existing host subnets/peers.
+    This keeps dynamic infrastructure interpretation with HTTP, not root code.
     Tunnel loss is terminal fail-closed. IPv6 VPN targets are unsupported.
     V527-002 owns controlled sandbox ingress and its separate conformance gate.
   implementation_entry: >-

@@ -210,7 +210,6 @@ class Config:
             not isinstance(value, dict)
             or set(value) != keys
             or type(value["version"]) is not int
-            or type(value["version"]) is not int
             or value["version"] != 1
         ):
             raise VPNError
@@ -414,8 +413,12 @@ class Network:
         if ip.is_loopback or ip.is_unspecified or ip.is_link_local or ip.is_multicast:
             raise VPNError
         for link in decode(command(IP, "-j", "address", "show")[1]):
-            if any(row.get("local") == str(ip) for row in link.get("addr_info", [])):
-                raise VPNError
+            for row in link.get("addr_info", []):
+                if row.get("family") != "inet":
+                    continue
+                network = ipaddress.IPv4Network(f"{row['local']}/{row['prefixlen']}", strict=False)
+                if ip in network or row.get("peer", "").split("/")[0] == str(ip):
+                    raise VPNError
         self.address = str(ip)
         self.fence_attempted = True
         self.save()
@@ -539,6 +542,7 @@ class Owner:
         self.buffer = bytearray()
         self.total = 0
         self.connected = False
+        self.proposed_address = None
 
     def prepare(self):
         self.directory.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -620,11 +624,13 @@ class Owner:
             if line.startswith(b">STATE:"):
                 fields = line.removeprefix(b">STATE:").decode("ascii").strip().split(",")
                 if len(fields) >= 4 and fields[1] == "CONNECTED" and fields[2] == "SUCCESS":
-                    if self.connected:
+                    if self.proposed_address is not None:
                         raise VPNError  # A second generation never reuses old HTTP pools.
-                    self.network.activate(fields[3], self.config.ranges)
-                    self.connected = True
-                elif self.connected:
+                    proposed = ipaddress.IPv4Address(fields[3])
+                    if len(fields) > 4 and str(proposed) == fields[4]:
+                        raise VPNError
+                    self.proposed_address = str(proposed)
+                elif self.proposed_address is not None:
                     raise VPNError
             elif line.startswith((b">FATAL:", b">PASSWORD:", b">NEED-")):
                 raise VPNError
@@ -703,7 +709,7 @@ def serve(owner, *, probe=False):
             emit({"state": "closed"})
             return 0
         lease = time.monotonic() + 2  # No VPN dial until an allocation lease arrives.
-        started = published = False
+        started = published = offered = False
         next_check = 0
         control = bytearray()
         while not stopping:
@@ -737,12 +743,30 @@ def serve(owner, *, probe=False):
                         if not started and not stopping:
                             owner.start()
                             started = True
+                    elif isinstance(message, dict) and set(message) == {"acceptAddress"}:
+                        if (
+                            owner.connected
+                            or owner.proposed_address is None
+                            or message["acceptAddress"] != owner.proposed_address
+                        ):
+                            raise VPNError
+                        owner.network.activate(owner.proposed_address, owner.config.ranges)
+                        owner.connected = True
                     else:
                         raise VPNError
             if stopping:
                 break
             if started:
                 owner.poll()
+            if owner.proposed_address is not None and not offered:
+                emit(
+                    {
+                        "state": "address",
+                        "address": owner.proposed_address,
+                        "interface": owner.network.interface,
+                    }
+                )
+                offered = True
             if owner.connected and not published:
                 _operation_deadline = lease
                 owner.network.published = True
@@ -801,6 +825,9 @@ def main():
             info = Path(binary).stat()
             if info.st_uid != 0 or info.st_mode & 0o022 or not os.access(binary, os.X_OK):
                 raise VPNError
+        version = command(OPENVPN, "--version")[1].splitlines()
+        if not version or re.match(rb"OpenVPN 2\.6\.[0-9]+(?: |$)", version[0]) is None:
+            raise VPNError
         # Both location and ownership are fixed; no root path supplied by stdin.
         ROOT.mkdir(mode=0o700, exist_ok=True)
         if ROOT.stat().st_uid != 0 or ROOT.stat().st_mode & 0o077:
@@ -849,7 +876,11 @@ def recover(uid, *, retiring=None):
     directory = ROOT / str(uid)
     if not directory.exists():
         return
-    entries = list(itertools.islice(directory.iterdir(), MAX_PREFIXES + 1))
+    entries = (
+        ([directory / retiring] if (directory / retiring).exists() else [])
+        if retiring is not None
+        else list(itertools.islice(directory.iterdir(), MAX_PREFIXES + 1))
+    )
     if len(entries) > MAX_PREFIXES:
         raise VPNError
     for entry in entries:

@@ -141,6 +141,37 @@ def test_unknown_config_member_is_not_ignored():
         Config(json.loads(json.dumps(data)))
 
 
+@pytest.mark.parametrize("address", ["10.77.0.10", "10.78.0.1"])
+def test_vpn_source_cannot_claim_an_existing_host_subnet_or_peer(tmp_path, monkeypatch, address):
+    from contractor_runtime.vpn import owner
+
+    commands = []
+
+    def command(*args):
+        commands.append(args)
+        return 0, json.dumps(
+            [
+                {
+                    "addr_info": [
+                        {
+                            "family": "inet",
+                            "local": "10.77.0.11",
+                            "prefixlen": 24,
+                            "peer": "10.78.0.1/32",
+                        }
+                    ]
+                }
+            ]
+        ).encode()
+
+    monkeypatch.setattr(owner, "command", command)
+    network = Network("e" * 32, tmp_path)
+    with pytest.raises(VPNError):
+        network.activate(address, (ipaddress.IPv4Network("10.129.1.2/32"),))
+    assert commands == [(owner.IP, "-j", "address", "show")]
+    assert network.address is None and not (tmp_path / "record.json").exists()
+
+
 def test_inline_static_key_comments_remain_data_without_loosening_directives():
     data = PROFILE + b"<tls-auth>\n# 2048 bit OpenVPN static key\nTEST-STATIC-KEY\n</tls-auth>\n"
     result = validate_profile(data)

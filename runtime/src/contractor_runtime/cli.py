@@ -303,6 +303,7 @@ async def _serve(
             enabled_runtime_adapters=settings.enabled_runtime_adapters,
             workspace_settings=settings.workspace,
             target_policy=_target_policy(settings),
+            http_vpn_config=settings.http_vpn_config,
             execution_lifecycle=lifecycle,
         )
         allocation_service = AllocationService(

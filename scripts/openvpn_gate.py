@@ -12,12 +12,13 @@ if sys.platform != 'linux' or os.geteuid() != 0:
 report = root / '.local/openvpn-linux.xml'
 report.parent.mkdir(mode=0o700, exist_ok=True)
 result = subprocess.run([sys.executable, '-m', 'pytest', '-q',
-                         'runtime/tests/test_vpn_linux.py', '--junitxml=' + str(report)],
+                         'runtime/tests/test_vpn_linux.py', 'runtime/tests/test_vpn_controlled_linux.py',
+                         '--junitxml=' + str(report)],
                         cwd=root, check=False)
 if result.returncode:
     raise SystemExit(result.returncode)
 cases = list(ET.parse(report).getroot().iter('testcase'))
-if len(cases) < 3 or any(c.find(tag) is not None for c in cases
+if len(cases) < 14 or any(c.find(tag) is not None for c in cases
                          for tag in ('skipped', 'failure', 'error')):
     raise SystemExit('OpenVPN gate needs a nonempty complete selection with zero skips')
 print(f'OpenVPN Linux conformance: {len(cases)} passed, 0 skipped')
