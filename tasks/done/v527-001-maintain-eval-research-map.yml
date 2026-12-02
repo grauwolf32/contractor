@@ -5,7 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P3
-status: in_progress
+status: completed
+implementation_commit: 52e269e5f3f93707c97f08d2f7d44dd21ae15334
 depends_on: []
 languages: [python, html, json, markdown]
 goal: "Make the existing HTML map of evaluation relationships and lessons portable and maintainable with the research documentation."
@@ -60,3 +61,7 @@ verification:
     rejected. Ruff, exact generated-output checks, task validation and
     git diff --check pass. No application suite, database or live Eval ran.
   evidence: tasks/evidence/v527-001-eval-map-docs-20261202.json
+delivery:
+  branch: codex/release-readiness-cleanup-20261130
+  merged_into_main: false
+  origin_push: false
