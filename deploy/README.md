@@ -15,6 +15,7 @@ Do not edit reusable scripts to set an address, a provider mirror or a password.
 The GLM/OpenRouter profiles in [models](models/) are a shared catalog; this
 separation does not change model selections or generated policy identities.
 
+- [Optional allocation-owned HTTP OpenVPN](openvpn/README.md)
 - [Ansible Runtime provisioning](ansible/README.md)
 - [Hybrid controller, Runtime, Gateway and WireGuard tooling](hybrid/README.md)
 - [LiteLLM local launcher](../docs/deployment.md#llm-gateway)

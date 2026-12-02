@@ -6,18 +6,17 @@ epic: http-tools
 kind: feature
 priority: P2
 status: pending
-depends_on: [V410-035, V410-036]
+depends_on: [V410-035, V410-036, V527-001]
 languages: [python, yaml, markdown]
 goal: >-
   Contractor может выполнять разрешённые HTTP-проверки HTB через предоставленный
-  оператором OpenVPN-профиль. HTTP tools, scanners и подключённый к controlled
-  bridge sandbox используют один VPN-выход своей allocation. Подъём туннеля,
+  оператором OpenVPN-профиль. HTTP tools и scanners используют один VPN-выход своей allocation. Подъём туннеля,
   маршрутизация и очистка автоматизированы; VPN не меняет engagement authority,
   credentials и HTTP limits и не направляет Server/Gateway через лабораторную сеть.
 demonstration: >-
   На поддерживаемом Linux локальный настоящий OpenVPN server предоставляет сеть
   с HTTP/1.1 и HTTP/2 targets, недоступными обычным маршрутом. В одной allocation
-  HTTP tool и команда реального Podman sandbox обращаются через production bridge
+  HTTP tool и реальный scanner обращаются через production bridge
   к этим targets; VPN server фиксирует реальные соединения. Параллельный контрольный
   Server/Gateway endpoint остаётся на обычной сети. Обрыв VPN блокирует новые и
   активные target exchanges без прямого обхода. Finalize удаляет workload, bridge,
@@ -26,6 +25,10 @@ demonstration: >-
   остаётся отдельной ручной проверкой с пользовательским .ovpn, без HTB secrets в CI.
 context:
   authority:
+  - >-
+    User decision 2026-12-02: implement VPN and run Cap in the existing project.
+    First deliver HTTP tools and scanners; explicitly postpone sandbox to V527-002.
+    The separately required privileged Linux owner is V527-001.
   - >-
     User decision 2026-11-04: тестировать Contractor на Hack The Box, автоматически
     используя предоставляемый HTB .ovpn; настраивать VPN-выход именно для bridge,
@@ -82,27 +85,17 @@ context:
     DNS pinning, identity, quotas и result assembly. Sandbox не получает NET_ADMIN,
     VPN-профиль или прямой VPN-выход. Нового lifecycle framework, Server request
     permit, таблицы VPN-сессий или распределённой lease не требуется.
-  decision_needed:
-  - >-
-    Перед началом реализации нужно назвать и поставить в depends_on отдельную
-    задачу controlled sandbox-to-bridge ingress: готовой предпосылки сейчас нет.
-    Рекомендация для полного пользовательского сценария — доверенная закрытая
-    сеть и transparent HTTP/HTTPS ingress с original destination и CA trust.
-    Более простой первый демонстратор — proxy-aware команда в закрытой сети,
-    имеющей доступ только к explicit bridge. Он доказывает VPN-выход, но не
-    считается доказательством прозрачного контроля произвольного sandbox-кода.
-    Изменения EXE-R24/R124/R125 и SEC-R89 принадлежат этой отдельной предпосылке.
-  - >-
-    На реальном целевом Linux нужно подтвердить, кто предоставляет /dev/net/tun
-    и права на собственные routing/firewall objects при текущем Podman deployment.
-    Рекомендация — существующая доверенная deployment/network boundary без
-    повышения привилегий workload и всего Runtime. Если такой boundary нет,
-    выделить отдельную предпосылку для минимального network owner; не строить
-    привилегированный сетевой сервис незаметно внутри этой VPN-задачи.
+  boundary_update_20261202: >-
+    V527-001 provides a sealed root-owned Linux helper for exact allocation-owned
+    TUN/source-routing/firewall operations. Runtime remains unprivileged. Operator
+    startup config selects exact HTTP origins, allowed IPv4 prefixes and bounded
+    aliases; other allocations retain ordinary controlled HTTP. No public API,
+    catalog identity, VPN database or host-wide route/DNS change is introduced.
+    Tunnel loss is terminal fail-closed. IPv6 VPN targets are unsupported.
+    V527-002 owns controlled sandbox ingress and its separate conformance gate.
   implementation_entry: >-
-    Задача остаётся pending до разрешения перечисленных предпосылок и завершения
-    depends_on. Первый deliverable после этого — узкая реальная VPN/bridge
-    демонстрация; её результат определяет оставшиеся platform details.
+    Start after V527-001 and completed V410-035/V410-036. The newer user decision
+    removes sandbox from this delivery and its acceptance, not from future work.
   delivery_boundary: >-
     Это опциональное расширение общей HTTP lane. Оно не добавляет VPN в exit
     criteria V410-007 или обязательный базовый pentest Workflow. Создание задачи
@@ -113,7 +106,7 @@ scope:
   - Выбор VPN-выхода для исходящих target sockets bridge без изменения обычной сети Server, Gateway и других Runtime clients.
   - Fail-closed policy routing, отсутствие прямого обхода при разрыве, истечении lease и ошибках cleanup.
   - Согласованные DNS/alias resolution, Host/SNI и TLS verification для лабораторных целей.
-  - Реальные HTTP/scanner и sandbox callers через существующий controlled bridge после завершения отдельной sandbox предпосылки.
+  - Реальные HTTP/scanner callers через controlled bridge; sandbox отдельно в V527-002.
   - Нормативные изменения в owning specs и Linux integration gate с реальным OpenVPN server/client и доказательством маршрута.
   out:
   - Реализация transparent sandbox ingress, новый sandbox profile или привилегированный network manager под видом вспомогательного кода этой задачи.
@@ -125,7 +118,7 @@ scope:
 requirements:
 - id: R1
   text: >-
-    Пользовательская цепочка — sandbox/scanner/HTTP tool -> controlled bridge /
+    Пользовательская цепочка — scanner/HTTP tool -> controlled bridge /
     HTTPTransport -> target socket с выбранным VPN egress -> TUN -> HTB target.
     VPN даёт сетевую достижимость, но не расширяет разрешённые origin/path/method,
     CIDRs, credentials или HTTP limits. Native target peer, Host, SNI и TLS
@@ -133,7 +126,7 @@ requirements:
 - id: R2
   text: >-
     Prepare сохраняет только приватную конфигурацию и ownership, без target DNS,
-    target probe и VPN dial. Первый реальный HTTP/sandbox caller запускает один
+    target probe и VPN dial. Первый реальный HTTP/scanner caller запускает один
     общий bounded startup. Конкурентные callers используют один allocation-owned
     startup task; отмена отдельного caller не уничтожает туннель других callers.
     Startup task остаётся под lease и отдельным startup budget до результата
@@ -168,11 +161,9 @@ requirements:
     обычного маршрута. Конфликт адресов/namespace/CIDRs отклоняется до target I/O.
 - id: R6
   text: >-
-    VPN egress недоступен sandbox напрямую. Его сеть допускает только доверенный
-    путь к bridge и явно необходимую инфраструктуру, с проверкой обхода по IP,
-    IPv6, UDP и альтернативным портам в задаче sandbox boundary. OpenVPN/TUN,
-    host routing и secret mounts не передаются исполняемому коду. Запросы bridge
-    исключаются из повторного redirect, чтобы не возникал proxy loop.
+    This slice does not expose VPN to sandbox profiles. V527-002 owns controlled
+    sandbox ingress and direct IP/IPv6/UDP/alternate-port bypass conformance.
+    No VPN profile, routing rights or secret mounts reach executed code.
 - id: R7
   text: >-
     Target DNS выполняется владельцем controlled HTTP. Для machine.htb допустим
@@ -195,7 +186,7 @@ requirements:
   text: >-
     Все stop paths (finalize, abort, lease loss, failed startup/prepare, release,
     Runtime shutdown/recovery) используют существующий owned-resource cleanup.
-    Сначала закрывается admission; затем отменяются и join sandbox/scanner work,
+    Сначала закрывается admission; затем отменяются и join scanner work,
     bridge handlers, native exchanges, streams, callbacks и keepalive timers;
     затем останавливается и join OpenVPN; затем удаляются только собственные
     маршруты/rules/interface и private copies. Fail-closed fence сохраняется до
@@ -282,9 +273,9 @@ acceptance_criteria:
   when: A controlled HTTP caller makes the first request and later callers reuse the connection
   then: Exactly one VPN client is started; actual HTTP/1.1 and HTTP/2 target bytes traverse VPN, Host/SNI/TLS and engagement policy remain enforced, and Server/Gateway traffic stays on the ordinary route.
 - id: A2
-  given: The separately delivered controlled sandbox-to-bridge path and a real Podman workload
-  when: A sandbox command and a scanner access the lab target and attempt a direct bypass
-  then: Both legitimate HTTP paths use the same bridge authority and allocation VPN; direct target access bypassing bridge fails, and the workload cannot read profile material or alter routing. Proxy-aware-only evidence cannot be reported as transparent arbitrary-command enforcement.
+  given: A real scanner integrated with the allocation controlled HTTP bridge
+  when: The scanner and HTTP tools access the lab target in one allocation
+  then: Both use the same allocation VPN and HTTP authority; rejected scope never reaches the target. Sandbox integration is postponed to V527-002.
 - id: A3
   given: Concurrent first callers, cancellation of one caller, malformed profiles, absent TUN permissions and bounded startup failures
   when: Startup is shared or interrupted at each side-effect boundary
@@ -294,7 +285,7 @@ acceptance_criteria:
   when: VPN drops, the route disappears, or the lease expires
   then: No target bytes reach a non-VPN fallback, no possibly sent write is replayed, old pools and timers are joined/retired, and content-free failures distinguish unavailable egress from successful execution.
 - id: A5
-  given: A populated allocation with sandbox descendants, scanner, bridge, active requests and VPN secrets/network objects
+  given: A populated allocation with scanner, bridge, active requests and VPN secrets/network objects
   when: Finalize, abort, failed startup, release, Runtime shutdown or lease-loss cleanup runs, including repeated cancellation and injected deletion failures
   then: Teardown follows the documented order and the common deadline; success leaves no child/socket/TUN/route/rule/private copy, while failure retains ownership and fencing. A fresh next allocation cannot inherit the prior tunnel or pools.
 - id: A6
@@ -302,7 +293,7 @@ acceptance_criteria:
   when: The configured allocation starts and stops or receives ambiguous network-owner replies
   then: Only exact owned objects change, conflicts fail before target I/O, DNS answers still pass target policy, and no secrets appear in argv/env, diagnostics, model state or artifacts.
 - id: A7
-  given: The supported Linux fixture and the selected real Runtime/bridge/sandbox execution path
+  given: The supported Linux fixture and the selected real Runtime/bridge/scanner execution path
   when: The dedicated integration gate, affected complete suites and report verifiers run
   then: Real VPN/target/control-plane observers prove the path and cleanup with zero selected skips; missing privileges fail setup. Register the gate in release verification or explicitly allowlist the opt-in prerequisite with its reason; a fake OpenVPN process alone cannot satisfy conformance.
 tests:
@@ -324,7 +315,7 @@ validation_plan:
     задаёт необходимые TUN/network prerequisites; чужие host routes не меняются.
     Точные test identities и проверка непустой выборки включаются в gate.
   ordinary_suites: >-
-    Выполнить полные пакеты реально изменённых Runtime/HTTP/sandbox модулей;
+    Выполнить полные пакеты реально изменённых Runtime/HTTP/VPN модулей;
     при изменении wire/config contract добавить cross-language fixtures и gates.
     Ошибки baseline и skips фиксируются отдельно и не называются успешными тестами.
   manual_htb: >-

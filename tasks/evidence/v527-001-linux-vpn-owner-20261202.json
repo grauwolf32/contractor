@@ -1,0 +1,38 @@
+{
+  "task": "V527-001",
+  "date": "2026-12-02",
+  "platform": "Linux x86_64, real OpenVPN 2.6.19 and owned namespaces",
+  "checks": [
+    {
+      "command": "cd runtime && uv run pytest tests/test_vpn_owner.py",
+      "passed": 45,
+      "skipped": 0
+    },
+    {
+      "command": "make test-bridge-openvpn-linux OPENVPN_TEST_PYTHON=/usr/bin/python3",
+      "passed": 7,
+      "skipped": 0,
+      "invocation": "dedicated make/openvpn.mk on the provisioned Linux host"
+    },
+    {
+      "command": "make lint",
+      "result": "passed"
+    },
+    {
+      "command": "python3 scripts/check_spec.py",
+      "result": "passed"
+    }
+  ],
+  "proven": [
+    "real VPN target and normal-route trap observers",
+    "route and source-rule loss fail closed",
+    "lease expiry waits for owner retirement before fence removal",
+    "killed-helper exact close and recovery",
+    "128 declared prefixes and exact cleanup",
+    "operator HTB profile validates without emitting profile material"
+  ],
+  "not_proven": [
+    "Runtime controlled HTTP integration, owned by V410-037",
+    "sandbox integration, explicitly deferred"
+  ]
+}

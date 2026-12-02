@@ -1,0 +1,76 @@
+schema_version: '1.0'
+id: V527-002
+title: Route arbitrary sandbox HTTP through the allocation controlled bridge
+milestone: project-sitemap-2026-10
+epic: sandbox
+kind: feature
+priority: P2
+status: deferred
+deferral:
+  date: '2026-12-02'
+  previous_status: pending
+  reason: User explicitly postpones sandbox in favor of the HTTP/scanner delivery.
+  reactivation_condition: Explicit user request to resume the separately scoped sandbox boundary.
+depends_on: [V410-037]
+languages: [python, markdown]
+goal: >-
+  Sandbox HTTP uses the engagement authority and optional allocation VPN shared
+  by HTTP tools and scanners, with enforceable denial of direct network bypass.
+demonstration: >-
+  A real rootless Podman command reaches an authorized lab HTTP target through
+  the bridge and cannot reach IP, IPv6, UDP or alternate-port bypass traps.
+context:
+  authority: >-
+    User decision 2026-12-02 explicitly postpones sandbox while authorizing the
+    HTTP/scanner slice of V410-037. This task records the remaining boundary;
+    it does not authorize implementation in that slice.
+  specification:
+  - docs/spec/tools/code-execution.md#EXE-R24
+  - docs/spec/tools/code-execution.md#EXE-R124
+  - docs/spec/tools/code-execution.md#EXE-R125
+  - docs/spec/platform/security.md#SEC-R89
+  decision_needed: >-
+    On resumption choose transparent original-destination ingress with CA trust
+    or a smaller explicit-proxy profile. The latter must not claim enforcement
+    over arbitrary unmodified commands. Existing pasta semantics stay exact
+    until the decision and real Linux prerequisites are proven.
+scope:
+  in:
+  - A separately selected controlled sandbox network and allocation cleanup.
+  - Real Podman conformance for HTTP/HTTPS, bypass denial and profile secrecy.
+  out:
+  - Exposing TUN, NET_ADMIN, profile material or host credentials to executed code.
+requirements:
+- id: R1
+  text: A controlled profile enforces egress outside untrusted commands; ordinary podman-network@1 keeps its existing contract.
+failure_outcomes:
+- operation: Controlled sandbox preparation and teardown
+  permanent: Unsupported topology fails closed before execution.
+  retryable: No automatic bypass or alternate host-network profile.
+  ambiguous: Reconcile exact existing sandbox ownership before cleanup.
+  cancelled: Join descendants, bridge work and owned network cleanup.
+  timeout: Share the allocation shutdown budget and retain fencing on uncertainty.
+cardinality:
+- collection: Controlled network per allocation
+  expected: One sandbox and one bridge ingress.
+  maximum: One controlled network and fixed-size routing objects per allocation.
+  bound: No per-request privileged objects or unbounded namespace enumeration.
+lifecycle:
+- entity: Controlled sandbox network
+  delete: Existing sandbox allocation lifecycle.
+  cascade: Stop descendants before bridge ingress and VPN release.
+  retention: None beyond confirmed cleanup; failed handles keep the slot fenced.
+acceptance_criteria:
+- id: A1
+  given: A real Podman workload and authorized and denied network traps
+  when: HTTP and bypass attempts run under the selected controlled profile
+  then: Authorized requests traverse the owner and direct bypass fails without exposing VPN material.
+- id: A2
+  given: Active descendants and injected release failures
+  when: Cancellation, lease loss or Runtime shutdown occurs
+  then: Cleanup joins owned work or preserves exact handles and fencing.
+tests:
+- command: make test-runtime
+  covers: [A1, A2]
+- command: make lint
+  covers: [A1, A2]
