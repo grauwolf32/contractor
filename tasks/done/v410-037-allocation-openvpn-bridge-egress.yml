@@ -5,8 +5,8 @@ milestone: project-sitemap-2026-10
 epic: http-tools
 kind: feature
 priority: P2
-status: in_progress
-depends_on: [V410-035, V410-036, V534-001]
+status: completed
+depends_on: [V410-035, V410-036, V534-001, V534-003]
 languages: [python, yaml, markdown]
 goal: >-
   Contractor может выполнять разрешённые HTTP-проверки HTB через предоставленный
@@ -96,6 +96,13 @@ context:
     This keeps dynamic infrastructure interpretation with HTTP, not root code.
     Tunnel loss is terminal fail-closed. IPv6 VPN targets are unsupported.
     V534-002 owns controlled sandbox ingress and its separate conformance gate.
+  delivery_results: >-
+    Verified evidence: tasks/evidence/v410-037-http-openvpn-20261202.json.
+    HTTP/scanner conformance passed on real Linux OpenVPN. The supplied HTB pack
+    connected on cloudru1, but the specified machine returned ICMP host unreachable;
+    scanner failures are retained and are not app-security results. Sandbox stays
+    deferred. The live deployment changes one Runtime only, with no DB migration
+    or model change.
   implementation_entry: >-
     Start after V534-001 and completed V410-035/V410-036. The newer user decision
     removes sandbox from this delivery and its acceptance, not from future work.
@@ -326,3 +333,4 @@ validation_plan:
     scope для отдельного smoke. Проверить готовность, один разрешённый HTTP-запрос,
     путь трафика и allocation cleanup. Не получать pack автоматически и не
     включать реальные VPN credentials/сертификаты или ответы HTB в репозиторий.
+implementation_commit: 40caa416c41bd0df27867f5c9bff51e311f948bc
