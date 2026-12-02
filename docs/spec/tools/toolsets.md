@@ -385,6 +385,10 @@ hypothesis and system-input binding rejections with fixed field placeholders.
 The artifact cursor owner explicitly rejects an empty string and explains
 omitted/null fresh reads and unchanged exact cursors; it never falls back to
 the current revision on an invalid cursor.
+Audit result tools identify invalid verdicts by their declared field, expected
+string type and allowed values; booleans are never converted to conclusions.
+Finding check suggestions identify the invalid objective or method by bounded
+index and explain the existing text or identifier rule without supplied values.
 
 - The model-facing API of a Toolset is the set of declarations of its selected
   tools, including their descriptions (TLS-R29 to TLS-R36).

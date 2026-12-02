@@ -199,6 +199,54 @@ def test_check_suggestion_maxima_and_omission():
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize(
+    "factory,location",
+    [
+        (GeneralFindingsToolsetFactory, {}),
+        (CodeFindingsToolsetFactory, {"file": "src/order.py"}),
+        (HTTPFindingsToolsetFactory, {"url": "https://target.example", "method": "GET"}),
+    ],
+)
+def test_check_feedback_identifies_field_and_accepts_correction(factory, location):
+    async def scenario():
+        client = FakeFindingClient()
+        tool = await finding_tool(factory, client, WorkerState())
+        args = dict(title="Observation", description="Question", tool_context=context(), **location)
+        for field, value in (
+            ("method", "private invalid method"),
+            ("objective", "private\x00text"),
+        ):
+            check = {"objective": "Trace ownership", "method": "static-trace", field: value}
+            with pytest.raises(ToolInputError) as rejected:
+                await tool(**args, proposed_checks=[check])
+            assert f"proposed_checks[0].{field}" in str(rejected.value)
+            assert "private" not in str(rejected.value)
+            assert not client.requests
+        await tool(
+            **args, proposed_checks=[{"objective": "Trace ownership", "method": "static-trace"}]
+        )
+        assert len(client.requests) == 1
+
+    asyncio.run(scenario())
+
+
+def test_location_feedback_retains_authored_rule_without_private_values():
+    async def scenario():
+        client = FakeFindingClient()
+        tool = await finding_tool(CodeFindingsToolsetFactory, client, WorkerState())
+        with pytest.raises(ToolInputError, match="parent components") as rejected:
+            await tool(
+                title="Observation",
+                description="Question",
+                file="../private",
+                tool_context=context(),
+            )
+        assert "private" not in str(rejected.value)
+        assert not client.requests
+
+    asyncio.run(scenario())
+
+
 def request_attempts(submission):
     result = []
     for attempt in submission["httpEvidence"][0]["capture"]["attempts"]:

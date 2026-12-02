@@ -6,6 +6,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 
 from contractor_runtime.contracts.base import _require_text
+from contractor_runtime.core.input_errors import ToolInputError
 
 FINDING_CHECK_PLAN_SCHEMA = "contractor.audit.finding-check-plan.v1"
 MAX_CHECK_CAPABILITIES = 32
@@ -29,14 +30,22 @@ class ProposedCheck(BaseModel):
     method: str
 
 
-def validate_proposed_check(value: Any) -> None:
+def validate_proposed_check(value: Any, *, field: str = "proposed check") -> None:
     if not isinstance(value, dict) or set(value) != {"objective", "method"}:
-        raise ValueError("proposed check shape is invalid")
-    if type(value["objective"]) is not str or "\x00" in value["objective"]:
-        raise ValueError("proposed check objective is invalid")
-    _require_text("proposed check objective", value["objective"], max_bytes=64 * 1024)
+        raise ToolInputError(f"{field}: supply an object with only objective and method strings")
+    try:
+        if type(value["objective"]) is not str or "\x00" in value["objective"]:
+            raise ValueError("objective")
+        _require_text("objective", value["objective"], max_bytes=64 * 1024)
+    except (ValueError, UnicodeError):
+        raise ToolInputError(
+            f"{field}.objective: use nonblank UTF-8 text up to 64 KiB without NUL"
+        ) from None
     if type(value["method"]) is not str or _IDENTIFIER.fullmatch(value["method"]) is None:
-        raise ValueError("proposed check method is invalid")
+        raise ToolInputError(
+            f"{field}.method: use 1-160 ASCII letters, digits, '.', '_', ':' or '-'; "
+            "start with a letter or digit, for example static-trace. Do not supply prose."
+        )
 
 
 def validate_check_plan(value: Any) -> None:
