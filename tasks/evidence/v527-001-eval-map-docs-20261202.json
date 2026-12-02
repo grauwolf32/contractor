@@ -1,0 +1,93 @@
+{
+  "status": "pass",
+  "views": [
+    {
+      "label": "1440 overview dark",
+      "overflow": false,
+      "nodes": 18,
+      "clipped": []
+    },
+    {
+      "label": "1440 history",
+      "overflow": false,
+      "nodes": 24,
+      "clipped": []
+    },
+    {
+      "label": "1440 hypotheses",
+      "overflow": false,
+      "nodes": 5,
+      "clipped": []
+    },
+    {
+      "label": "1440 all 33 nodes",
+      "overflow": false,
+      "nodes": 33,
+      "clipped": []
+    },
+    {
+      "label": "760 overview dark",
+      "overflow": false,
+      "nodes": 18,
+      "clipped": []
+    },
+    {
+      "label": "760 overview light",
+      "overflow": false,
+      "nodes": 18,
+      "clipped": []
+    },
+    {
+      "label": "760 overview black",
+      "overflow": false,
+      "nodes": 18,
+      "clipped": []
+    },
+    {
+      "label": "760 history",
+      "overflow": false,
+      "nodes": 33,
+      "clipped": []
+    },
+    {
+      "label": "390 overview dark",
+      "overflow": false,
+      "nodes": 18,
+      "clipped": []
+    },
+    {
+      "label": "390 overview light",
+      "overflow": false,
+      "nodes": 18,
+      "clipped": []
+    },
+    {
+      "label": "390 overview black",
+      "overflow": false,
+      "nodes": 18,
+      "clipped": []
+    },
+    {
+      "label": "390 history",
+      "overflow": false,
+      "nodes": 33,
+      "clipped": []
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "sourceLinks": 24,
+  "nodes": 45,
+  "edges": 68,
+  "date": "2026-12-02",
+  "task": "V527-001",
+  "historicalNodeIdentityAndContentPreserved": true,
+  "historicalEdgesPreserved": true,
+  "relocatedCheckoutCheck": "passed",
+  "staleHTMLRejected": true,
+  "missingEvidenceRejected": true,
+  "ruffCheck": "passed",
+  "ruffFormatCheck": "passed",
+  "liveModelCalls": 0,
+  "databaseUsed": false
+}

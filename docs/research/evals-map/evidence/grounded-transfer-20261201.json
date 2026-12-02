@@ -1,0 +1,193 @@
+{
+  "schemaVersion": "eval-research-source-summary/v1",
+  "studyDate": "2026-12-01",
+  "importDate": "2026-12-02",
+  "provenance": [
+    {
+      "name": "results.json",
+      "sha256": "d52f485dae8b92a937025dd65d7e270af089d173ec77283b8c7e1ade8f660ad0",
+      "bytes": 56953
+    }
+  ],
+  "interpretation": "Compact attributed snapshot of the external report, imported for repository-local citations. No new evaluation or independent review. Original native conclusions and denominators retained.",
+  "analysis": {
+    "at": "2026-12-01T07:38:12.448873+00:00",
+    "task": "V529-005",
+    "nativeConclusion": "pass",
+    "nativeState": "finished",
+    "nativeFreshness": "current",
+    "expected": 24,
+    "collected": 24,
+    "selected": 24,
+    "publication": 24,
+    "proposed": 96,
+    "usefulUnique": 81,
+    "strictPass": 22,
+    "cohorts": {
+      "docs/control": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 17,
+        "grounded": 17,
+        "testable": 24,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "strictPass": 6,
+        "knownUSD": "0.0840782650",
+        "modelCalls": 43,
+        "totalTokens": 600091,
+        "usefulPerExpectedRun": "2.833333333333333333333333333"
+      },
+      "docs/candidate": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 20,
+        "grounded": 22,
+        "testable": 23,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "strictPass": 6,
+        "knownUSD": "0.0375945195",
+        "modelCalls": 40,
+        "totalTokens": 419604,
+        "usefulPerExpectedRun": "3.333333333333333333333333333"
+      },
+      "source/candidate": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 24,
+        "grounded": 24,
+        "testable": 24,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "strictPass": 6,
+        "knownUSD": "0.0644201337",
+        "modelCalls": 58,
+        "totalTokens": 920542,
+        "usefulPerExpectedRun": "4"
+      },
+      "source/control": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 20,
+        "grounded": 20,
+        "testable": 24,
+        "unsupportedProof": 2,
+        "duplicates": 0,
+        "strictPass": 4,
+        "knownUSD": "0.119847427",
+        "modelCalls": 51,
+        "totalTokens": 1012521,
+        "usefulPerExpectedRun": "3.333333333333333333333333333"
+      }
+    },
+    "projectStrata": {
+      "community/docs": {
+        "control": 4,
+        "candidate": 5,
+        "candidateMinusControlPerExpectedRun": "0.5"
+      },
+      "bookstore/docs": {
+        "candidate": 7,
+        "control": 6,
+        "candidateMinusControlPerExpectedRun": "0.5"
+      },
+      "community/source": {
+        "candidate": 8,
+        "control": 4,
+        "candidateMinusControlPerExpectedRun": "2"
+      },
+      "smallweb/docs": {
+        "control": 7,
+        "candidate": 8,
+        "candidateMinusControlPerExpectedRun": "0.5"
+      },
+      "smallweb/source": {
+        "candidate": 8,
+        "control": 8,
+        "candidateMinusControlPerExpectedRun": "0"
+      },
+      "bookstore/source": {
+        "control": 8,
+        "candidate": 8,
+        "candidateMinusControlPerExpectedRun": "0"
+      }
+    },
+    "usage": {
+      "inputTokens": {
+        "knownTotal": 2498222,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "outputTokens": {
+        "knownTotal": 454536,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "totalTokens": {
+        "knownTotal": 2952758,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "cachedInputTokens": {
+        "knownTotal": null,
+        "completeness": {
+          "unavailable": 24
+        }
+      },
+      "modelCalls": {
+        "knownTotal": 192,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "toolCalls": {
+        "knownTotal": 281,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "toolFailures": {
+        "knownTotal": 14,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "wallMs": {
+        "knownTotal": 2556209,
+        "completeness": {
+          "complete": 24
+        }
+      }
+    },
+    "knownUSD": "0.3059403452",
+    "costComplete": true,
+    "costBasis": {
+      "reported": 24
+    },
+    "observedCostCalls": 192,
+    "observedPricedCalls": 192,
+    "debugVerifiedMembers": 24,
+    "fullDenominatorPreserved": true,
+    "nativeTotalsCountedOnce": true,
+    "rolePhaseSubtotalsAddedAgain": false,
+    "externalPreparationReviewCost": "unmetered",
+    "noDefaultPromotion": true
+  },
+  "limitations": [
+    "3selected public intentionally vulnerable training apps,familiarity/source examples disclosed",
+    "2draws per project/modality/arm;dependent observations",
+    "Attributed same-author agent review,partial arm/cost masking,style visible;no human or exploit verification",
+    "Unsupported auxiliary claims can lower grounding even when a primary test remains useful;see every item reason",
+    "No vulnerability recall,production customer generalization,non-regression or default promotion",
+    "Native binary gate is secondary to useful unique per expected Run and per proposed item",
+    "External agent preparation/review and infrastructure are unmetered;cache unavailable is not zero"
+  ]
+}

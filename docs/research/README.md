@@ -2,6 +2,13 @@
 
 [Documentation index](../README.md)
 
+[Eval research map](evals-map/index.html) connects conducted experiments,
+repeats, observed lessons and next checks. Its [maintenance guide](evals-map/README.md)
+identifies editable inputs and the build command. The map is a non-normative
+synthesis; original reports and evidence retain their native conclusions.
+The [December 1 short-study summary](short-studies-20261201.md) preserves the
+imported external results with source digests.
+
 Dated reviews that open or deferred tasks still cite as context, and the
 backlog of planned experiments. They are
 non-normative: accepted contracts belong in the [specification](../spec/README.md)

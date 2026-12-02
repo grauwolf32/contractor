@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-02",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 1 декабря 2026 по найденным отчётам. Отдельные development-проверки объединены в узлы. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
+  "sources": {
+    "facts": {
+      "path": "docs/research/project-facts-evaluation-20261128.md",
+      "sha256": "509a27c436dcd526221223b04e950de6de17be246a4dc4f2e01b3991987c3540"
+    },
+    "context": {
+      "path": "docs/research/context-compaction-evaluation.md",
+      "sha256": "265b65a1ef133c9ccd2941ccc82c7a925a5a5c7853aee106d8b54c635810a1e3"
+    },
+    "r8": {
+      "path": "docs/research/hypothesis-materials-evaluation.md",
+      "sha256": "8285e2d22f313716cc2c2ccdc0830be8c067f29891c09cb45a943b9293003151"
+    },
+    "r9": {
+      "path": "docs/research/hypothesis-harness-evaluation.md",
+      "sha256": "57bb16587fe380a0469a2e92d0647c631fcd2ac7ad0fb0e6304a43ee14f1da9a"
+    },
+    "r11": {
+      "path": "docs/research/ordinary-hypothesis-workflow-evaluation-20261129.md",
+      "sha256": "ca7395216d0151354e7631df6224dce37e29e96f79f1ff83203f20ac998edc81"
+    },
+    "r10": {
+      "path": "docs/research/trace-annotations-evaluation.md",
+      "sha256": "a2a45c0932e7f7e6400de4de82f26d00da3d5ef78cff5e9b2ec44bd0786789ce"
+    },
+    "gm1": {
+      "path": "docs/research/graph-annotation-consumption-evaluation.md",
+      "sha256": "1a0c7c242af305a4891571d1087022a60c0c27dd2de0aca740f7e59180ec210e"
+    },
+    "gm2": {
+      "path": "docs/research/graph-annotation-consumption-r2-evaluation.md",
+      "sha256": "68c9e1130c2d2866d93284597e950dffdfa1b620545ab736374842f54fa1fb10"
+    },
+    "cal": {
+      "path": "docs/research/calibration-negative-controls-evaluation.md",
+      "sha256": "843aca314090219b6b25e30c2ad34b9318ace3d62d0952baa73f15caa9c910cb"
+    },
+    "dev": {
+      "path": "docs/research/planner-worker-development-20261129.md",
+      "sha256": "ff5b1013c8d67b3d820716502550be34d80e39ad2c931797fbf8a38a6b9d28ac"
+    },
+    "stress": {
+      "path": "docs/research/planner-worker-stress-development-20261129.md",
+      "sha256": "fecabac0ffaa0619834a75e76e0204dca0a1ae9d6a307f91fdb389fda9b8d0e7"
+    },
+    "finish": {
+      "path": "docs/research/streamline-noncompletion-20261129.md",
+      "sha256": "025c0cb111dbb385965ec33871a533303925fb3af2a87692cf631ee7c1549b5d"
+    },
+    "fixes": {
+      "path": "docs/research/planner-worker-minimal-fixes-20261130.md",
+      "sha256": "4e2f1402b5409e5847e1322fe0edc6f05a06267a53270471592e36b990c625b6"
+    },
+    "r21": {
+      "path": "docs/research/planner-worker-feedback-r21-20261130.md",
+      "sha256": "60559f7f33ceb62115281f390cb4b667bd3e083215577a02fe343ffe2b37369a"
+    },
+    "r22": {
+      "path": "docs/research/planner-worker-deadlock-fixed-r22-20261130.md",
+      "sha256": "a4a4dac263148a85b936808baa2e6fb407d995a88033d17768e9563053b58ca6"
+    },
+    "write": {
+      "path": "docs/research/write-report-tool-verification.md",
+      "sha256": "979e08c86d8713d59e5000c96a19093a1b290135a401844d4a902d8dfadb714e"
+    },
+    "deadlock": {
+      "path": "docs/research/planner-eval-deadlock-20261130.md",
+      "sha256": "0e0f455825e0009013e2038a8aed5b749a2bb1058b0421bfd1a1b15f9742c255"
+    },
+    "regress": {
+      "path": "docs/research/eval-regression-corpus-20261130.md",
+      "sha256": "29e9bb8663036fa14dbabda29b05756c9784cb8a5d727411857fbd1e5c7906e6"
+    },
+    "short": {
+      "path": "docs/research/short-studies-20261201.md",
+      "sha256": "4e2677b2b2cb0a0e3b81291899071e3dce88c2e267be006cbc031bbded403b2a"
+    },
+    "shortdata": {
+      "path": "docs/research/evals-map/evidence/short-studies-20261201.json",
+      "sha256": "f4804efc89d36d8321928e558b9a0a0dc97c47ff725e4830662f2afeb6363971"
+    },
+    "g7data": {
+      "path": "docs/research/evals-map/evidence/grounded-transfer-20261201.json",
+      "sha256": "c0073b81a7d68ceacfe13364fae51ba3e2a995e17acfd265bb90458ac51f2068"
+    },
+    "p16": {
+      "path": "docs/research/planner-worker-comparison-20261130/README.md",
+      "sha256": "dbdc53e516cc9ded01a3799716a3617b17fb3022f34ce4d46225483a27afc65e"
+    },
+    "p19": {
+      "path": "docs/research/planner-worker-main-rerun-20261130/README.md",
+      "sha256": "dea0fc01c95dd524715bb409a274214fc2986ef4472a0ab9895d6199bce348c1"
+    },
+    "p20": {
+      "path": "docs/research/planner-worker-output24k-20261130/README.md",
+      "sha256": "2b37cf68381d96e7a52ad7e139fe251ecc6d20fe55c6d28b4d511eacd6f92eec"
+    }
+  },
+  "inputs": {
+    "data.json": "78e92391847b2198290c26a529d1a1735c014f9b5d37d87b05565d04d2f78fe8",
+    "template.html": "9b5ce66554c18e7146acfac48c829cbdafc6197408fd9f5666cc37ca938d9a60"
+  },
+  "htmlSHA256": "8ee877e27075ba606678cd094981c0d8535c102bf625a2b2e6baeb2286646a17"
+}
