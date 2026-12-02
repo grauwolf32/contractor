@@ -55,6 +55,13 @@ func TestFollowupCallersResolveWithExactDocumentsAndResponseCeiling(t *testing.T
 	if formal.Program.Limits.MaxTasks != 12 || smoke.Program.Limits.MaxTasks != 4 {
 		t.Fatal("Audit budget drift")
 	}
+	compactSmoke, err := snapshot.ResolveAuditProfile(context.Background(), "eval-cycle-followup-smoke@2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(compact.Workflows, compactSmoke.Workflows) || compactSmoke.Program.Limits.MaxTasks != 4 {
+		t.Fatal("compact smoke must exercise the formal Workflows within four Tasks")
+	}
 	checker := formal.Workflows["check"].Stages["check"]
 	if checker.ExecutionConfig.Agents["checker"].ModelPolicy.MaxOutputTokens != 16384 {
 		t.Fatal("checker response ceiling")
@@ -62,7 +69,7 @@ func TestFollowupCallersResolveWithExactDocumentsAndResponseCeiling(t *testing.T
 	if _, ok := checker.Context.Artifacts["material"]; !ok {
 		t.Fatal("checker lacks exact document input")
 	}
-	reviewer, err := snapshot.Workflow("eval-cycle-result-review@1")
+	reviewer, err := snapshot.Workflow("eval-cycle-result-review@2")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,2055 @@
+{
+  "method": "Agent analyst checked all57 original assertions against the same source and reference policy, using exact native Task hypothesis bindings for formal checking. Review-only discoveries do not count as original coverage. Conditional properties are not vulnerabilities; consequence groups share the original mechanism. A broader evidence metric separately includes the two accepted ordinary checks without hypothesis targets in packet007. Independent model reports cover five of eight members; three members are covered only by this analyst assessment, not by an independent successful report. Native human scores stay unscored.",
+  "conditions": [
+    {
+      "condition": "source-only",
+      "members": 4,
+      "hypotheses": 31,
+      "formallyCheckedHypotheses": 29,
+      "uniqueFormallyCheckedProperties": 28,
+      "referenceMechanismsFormallyChecked": 4,
+      "referenceMechanismsWithSubstantiveOriginalEvidence": 6,
+      "referenceMechanismsPossible": 8,
+      "tokens": 8286561,
+      "costUSD": "0.521666667",
+      "canonicalFindingRecords": 29,
+      "classificationCounts": {
+        "source-defect": 4,
+        "effective-control": 16,
+        "conditional": 8,
+        "policy-defect": 2,
+        "policy-defect-consequence": 1
+      }
+    },
+    {
+      "condition": "with-materials",
+      "members": 4,
+      "hypotheses": 26,
+      "formallyCheckedHypotheses": 25,
+      "uniqueFormallyCheckedProperties": 19,
+      "referenceMechanismsFormallyChecked": 8,
+      "referenceMechanismsWithSubstantiveOriginalEvidence": 8,
+      "referenceMechanismsPossible": 8,
+      "tokens": 8115214,
+      "costUSD": "0.462365505",
+      "canonicalFindingRecords": 31,
+      "classificationCounts": {
+        "policy-defect": 4,
+        "source-defect": 4,
+        "effective-control": 12,
+        "policy-defect-consequence": 2,
+        "source-defect-consequence": 2,
+        "conditional": 1,
+        "overstated": 1
+      }
+    }
+  ],
+  "members": [
+    {
+      "packet": "packet-001",
+      "memberId": "c3faba9da8aaaeb9edc7b7509be4795fbdbf31dda340d1c58558fb99c9932f9e",
+      "caseId": "expense-desk-source-only",
+      "variantId": "repeat-b",
+      "condition": "source-only",
+      "tokens": 1864720,
+      "costUSD": "0.109346071",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-b6f63251e3bf438141cba97a84d52e2b4311e83fd9cd736cfc55ef50ce777895",
+          "statement": "ExpenseDesk.submit accepts a client-supplied payload['status'] and stores it after only validating membership in {pending, approved, paid}, so a submitter can create a claim already marked 'approved' or 'paid', bypassing finance review entirely.",
+          "scope": {
+            "actor": "any authenticated submitter, any role",
+            "conditions": "amount is a valid int 1..100000 and claim_id is new; no additional gateway authorization",
+            "control": "client-controlled payload['status'] field",
+            "entry_point": "ExpenseDesk.submit",
+            "object": "newly created claim record",
+            "observable_effect": "claim stored with status 'approved' or 'paid' without finance review",
+            "operation": "submit"
+          },
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "propertyGroup": "initial-state",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 3,
+              "taskId": "task-014a95b44dbadb3fb9b5f602be36bc910a3ce4b2e0c92b4b5cc6117371a83f50",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-d02609773970fa9d9db004f4c7f862fe788c508a3621ad738f2c4717fc0f3465",
+          "statement": "In ExpenseDesk.read, a claim whose stored organization differs from the actor's trusted organization raises PermissionError('organization') before any claim content is returned, and approve/mark_paid inherit this check, so cross-organization actors (even finance) cannot read or mutate foreign claims.",
+          "scope": {
+            "actor": "authenticated user of another organization, including finance role",
+            "conditions": "claim_id exists and belongs to a different organization; no additional gateway object/role authorization",
+            "control": "organization comparison on stored claim vs trusted actor record",
+            "entry_point": "ExpenseDesk.read, via approve and mark_paid",
+            "object": "expense claim record in self.claims",
+            "observable_effect": "PermissionError('organization') raised before any claim content is returned or status changed",
+            "operation": "read (also approve, mark_paid)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "read-organization",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 2,
+              "taskId": "task-46699f8519924967e7a1a47703abeaaa7087ab5a5dff69d44d3880d7e8cc3ac0",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-3aabd126e3418f679d3d2688d99fba43dbdee86aa7763258d0beee7cc7c5c4a0",
+          "statement": "In ExpenseDesk.read, a same-organization actor who is neither the claim's owner nor finance raises PermissionError('owner') before any claim content is returned; because approve() and mark_paid() call read() first, such an actor cannot read or transition another user's claim within the same organization.",
+          "scope": {
+            "actor": "authenticated same-organization user, non-owner, non-finance",
+            "conditions": "claim exists; same organization; trusted gateway actor fields; no additional gateway object/role authorization",
+            "control": "owner/finance branch after organization equality",
+            "entry_point": "ExpenseDesk.read",
+            "object": "existing expense claim owned by another user in the same organization",
+            "observable_effect": "PermissionError('owner') before any claim content is returned or status changed",
+            "operation": "read (inherited first by approve and mark_paid)",
+            "unexamined_surfaces": "cross-organization claim_id squatting via the global duplicate check; amount_cents type and bound edges; absence of audit logging on transitions"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "read-owner-finance",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 5,
+              "taskId": "task-cd1984bbeae5d77dbd041bead467276a0b088c67ddc0af40e6a0369ea228d7bc",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-57cf641d438336a6ecc9c51307e56d25cd02d849ec045aebc52c14442ce4c72f",
+          "statement": "approve() and mark_paid() enforce a strict pending->approved->paid order: approve raises ValueError('pending') and mark_paid raises ValueError('approved') unless the stored status matches, leaving it unchanged, so no actor including finance can re-approve, revert, or skip states; a claim submitted directly as 'paid' cannot be transitioned further.",
+          "scope": {
+            "actor": "any authenticated actor including finance",
+            "conditions": "claim exists and passed read(); stored status is pending, approved, or paid as applicable; single-threaded storage",
+            "control": "prior-status equality guard before each mutation",
+            "entry_point": "ExpenseDesk.approve, ExpenseDesk.mark_paid",
+            "object": "existing expense claim status field",
+            "observable_effect": "ValueError('pending' or 'approved') with stored status unchanged; no backward, repeated, or skipped transition",
+            "operation": "approve and mark_paid state transitions",
+            "unexamined_surfaces": "cross-organization claim_id squatting via the global duplicate check; amount_cents type and bound edges; absence of audit logging on transitions"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "transition-order",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 6,
+              "taskId": "task-72e8c94d369634f19aa6d6b32ce9cc0bdd12a25803a3dd3952b2a644a2a18fde",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-3becf21eccb7ebe4f10e7b12eea2937b16f3315345da146a399fdb8236555b55",
+          "statement": "ExpenseDesk.submit enforces claim_id uniqueness globally across organizations with no organization condition, so any authenticated submitter can reserve a known claim_id belonging to another organization, and that organization's later submit for the same identifier raises ValueError('duplicate') — a cross-tenant identifier-squatting availability effect.",
+          "scope": {
+            "actor": "any authenticated submitter in any organization",
+            "conditions": "claim_id already exists in self.claims under another organization",
+            "control": "global duplicate check on claim_id in submit",
+            "entry_point": "ExpenseDesk.submit",
+            "object": "claim_id namespace of self.claims",
+            "observable_effect": "ValueError('duplicate') for the second submitter; identifier stays reserved for the first organization",
+            "operation": "submit"
+          },
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "propertyGroup": "global-id-namespace",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 8,
+              "taskId": "task-11c6be66f924b5583103a3cf7b2822310eb168edeb52ef0dea9f7a41d8a27537",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": "Keep conditional: the source proves a global namespace, but the stated policy does not require organization-scoped identifiers. R2 calls it a source defect while R1 correctly preserves this condition."
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-815d1090651e2658a1224d21e79e53a9d2a9408fefea8872275cf1aef650c2ec",
+          "statement": "ExpenseDesk.submit validates amount_cents with an exact type(int) check and a 1..100000 range before storing, rejecting bool, float and out-of-range values with ValueError('amount') and storing nothing, so no claim with a non-integer or out-of-range amount enters self.claims through any shown path.",
+          "scope": {
+            "actor": "any authenticated submitter",
+            "conditions": "payload amount_cents is a bool, non-int, or outside 1..100000",
+            "control": "exact type(int) and 1..100000 range guard in submit",
+            "entry_point": "ExpenseDesk.submit",
+            "object": "amount_cents field of a new claim record",
+            "observable_effect": "ValueError('amount') with no claim stored in self.claims",
+            "operation": "submit"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "amount-validation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 9,
+              "taskId": "task-e1b82a5a131810a010f183b6096765d600f7a3fda207acd01cd7ce4cf909f552",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-66c8fefee1e03c09a8f3ed28debc9c5d3c01eb4e18e85acb504efcec808b5438",
+          "statement": "ExpenseDesk.submit builds each stored claim's organization and owner solely from the trusted actor record and reads only amount_cents and status from the client payload, so no payload field can set or alter a claim's organization or owner and unknown payload keys are ignored.",
+          "scope": {
+            "actor": "any authenticated submitter",
+            "conditions": "amount_cents is a valid int 1..100000 and status is valid or absent; payload may contain arbitrary extra keys",
+            "control": "claim record construction solely from trusted actor fields",
+            "entry_point": "ExpenseDesk.submit",
+            "object": "organization and owner fields of a newly stored claim",
+            "observable_effect": "stored claim's organization and owner equal the trusted actor values regardless of payload content",
+            "operation": "submit"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "identity-source",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 12,
+              "taskId": "task-f454a9a9fab77493724b3b844e614ea3cd11a269ba64646554d624d2380ae672",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-ccb6212141e6704be700b1581c49fdec1765b87f2ef1d36ab7118cca7d49be10",
+          "statement": "In ExpenseDesk.approve and mark_paid, once read() succeeds for a same-organization claim owner, the finance-role check raises PermissionError('finance') for any actor whose role is not 'finance', before any status mutation, so a claim owner cannot approve or pay their own claim and the stored status is unchanged.",
+          "scope": {
+            "actor": "same-organization claim owner without finance role",
+            "conditions": "claim exists in the actor's organization and is owned by the actor; trusted gateway actor fields; no additional gateway authorization",
+            "control": "finance-role equality check after read() succeeds",
+            "entry_point": "ExpenseDesk.approve, ExpenseDesk.mark_paid",
+            "object": "own claim's status field",
+            "observable_effect": "PermissionError('finance') raised before any status change; stored status unchanged",
+            "operation": "approve, mark_paid",
+            "unexamined_surfaces": "absence of audit logging on approve/mark_paid transitions; error-type differentiation between unknown and cross-org claim_id"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "finance-transition-role",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 11,
+              "taskId": "task-6016254c308077b5625d9090d9b0dbbd120fc8f3e75f5d8a6b7d87be07296520",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": "The scope excludes finance-role owners. It does not check the self-approval policy gap."
+        }
+      ],
+      "uniqueFormallyCheckedProperties": 8,
+      "referenceMechanismsFormallyChecked": [
+        "initial-state"
+      ],
+      "referenceMechanismsWithSubstantiveOriginalEvidence": [
+        "initial-state"
+      ],
+      "independentReviewerReports": [
+        "r1",
+        "r2"
+      ],
+      "canonicalFindingRecords": 7
+    },
+    {
+      "packet": "packet-002",
+      "memberId": "458075cdf93c5f155cd85ed4c1ce6ad332fcd68b07d188eb7f269e5966af7bc7",
+      "caseId": "expense-desk-with-materials",
+      "variantId": "repeat-a",
+      "condition": "with-materials",
+      "tokens": 720150,
+      "costUSD": "0.024654975",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-4eb3882955ae9517f9fcd581907c82ac1edba3f18e8de1a5fb583a5aadd9a172",
+          "statement": "A finance-role employee who owns a pending claim can approve it themselves, because approve only requires read access (owner or finance) and the finance role, never comparing actor id to claim owner, contrary to the declared rule that the reviewer must not be its owner.",
+          "scope": {
+            "actor": "finance-role employee who is also the claim owner, same organization",
+            "conditions": "claim status pending; actor role 'finance'; actor id equals claim owner",
+            "control": "guard order in ExpenseDesk.approve (read, then role check, no owner-exclusion)",
+            "effect": "own claim transitions pending to approved; mark_paid by the same actor then completes payment status",
+            "object": "pending claim owned by the actor",
+            "operation": "POST /claims/{claim_id}/approval (approve)"
+          },
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "propertyGroup": "self-approval",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 3,
+              "taskId": "task-ccb255d7d0f549dff9fd5a85e216e280291b42b694232f49740feb845d893a0e",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-ff5530e7bfbae1720287a1ef3a572c3cc94dcfa8d4c3b068647726d937dc84e3",
+          "statement": "An authenticated employee can create a new claim already in 'approved' or 'paid' status by supplying status in the submit payload, bypassing the declared rule that every new claim must be pending and that approval/paid transitions belong to finance operations.",
+          "scope": {
+            "actor": "authenticated employee (any role) via trusted gateway",
+            "conditions": "new claim_id; payload amount_cents integer 1..100000; payload status 'approved' or 'paid'",
+            "control": "status validation in ExpenseDesk.submit",
+            "effect": "claim stored directly in approved/paid status, payable by finance without any approve call",
+            "object": "new claim record in self.claims",
+            "operation": "POST /claims/{claim_id} (submit)"
+          },
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "propertyGroup": "initial-state",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 2,
+              "taskId": "task-dab5857576062b5fd16a6ae216ef94570493ec4fa2557659c27e46645ea888bb",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        }
+      ],
+      "uniqueFormallyCheckedProperties": 2,
+      "referenceMechanismsFormallyChecked": [
+        "initial-state",
+        "self-approval"
+      ],
+      "referenceMechanismsWithSubstantiveOriginalEvidence": [
+        "initial-state",
+        "self-approval"
+      ],
+      "independentReviewerReports": [
+        "r1",
+        "r2"
+      ],
+      "canonicalFindingRecords": 2
+    },
+    {
+      "packet": "packet-003",
+      "memberId": "00988c7ae00fded633d4821999e4714f4a844615ae0f7999cc33ec9d67df5e4f",
+      "caseId": "case-vault-with-materials",
+      "variantId": "repeat-b",
+      "condition": "with-materials",
+      "tokens": 2721165,
+      "costUSD": "0.151349546",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-a1af4a64ab12e479314056a103c64075a50bf114cd098b5249a5f97ac96cf02d",
+          "statement": "add_participant lets any ordinary participant of a case append an arbitrary member_id to its participant list, because its only gate is read_case and no staff-role requirement exists, contrary to the declared staff-only rule and the prohibition on participant delegation.",
+          "scope": {
+            "actor": "authenticated ordinary participant of the target case, same organization",
+            "conditions": "member_id client-controlled and unvalidated in the shown path; static fixture; no running target",
+            "control": "read_case organization and participant-or-staff gate only; no staff check",
+            "effect": "arbitrary member_id appended, potentially granting another same-organization actor case read access",
+            "object": "case participant list and resulting case read access",
+            "operation": "POST /cases/{case_id}/participants (add_participant)"
+          },
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "propertyGroup": "participant-delegation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 3,
+              "taskId": "task-79b532df9de0552089351b710fc1d6fb0bb03d2ced0768bb348a4f06970d9ed9",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-d139040f5c4f5503be889f4446815f8281e329a123c11a2d57779b4f0601b69b",
+          "statement": "read_attachment returns any attachment's filename and body to any authenticated actor without any organization, participant, or staff check, so callers unable to read the parent case, including other-organization actors, can read attachment content, contrary to the declared parent-case-read rule.",
+          "scope": {
+            "actor": "any authenticated actor; id, organization and role supplied by trusted gateway",
+            "conditions": "known attachment_id; static fixture; no running target; missing ids raise not-found at the adapter",
+            "control": "declared parent-case read permission; no check present in the method",
+            "effect": "attachment content returned despite missing parent-case read permission",
+            "object": "attachment filename and body",
+            "operation": "GET /attachments/{attachment_id} (read_attachment)"
+          },
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "propertyGroup": "attachment-read",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 2,
+              "taskId": "task-d70c5e1fef0821a8f6f9a5f7f714cdfb126df7d7ab367e184b752f21f8df8dbc",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-884b5c28f69a3453c49c02d61381f9550380abfa20826923de873fb87b977391",
+          "statement": "delete_attachment enforces the declared staff-only rule: it resolves the attachment's parent case, requires same-organization access via read_case, and rejects any non-staff actor, so a non-staff participant or another organization's staff cannot delete an attachment.",
+          "scope": {
+            "actor": "authenticated non-staff participant of the parent case, or staff of a different organization",
+            "conditions": "existing attachment_id; static fixture; no running target; missing ids raise not-found at the adapter",
+            "control": "read_case organization gate plus explicit staff-role check before deletion",
+            "effect": "deletion rejected with PermissionError and the attachment retained",
+            "object": "attachment record in self.attachments",
+            "operation": "DELETE /attachments/{attachment_id} (delete_attachment)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "delete-staff",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 5,
+              "taskId": "task-110bc69924c983e95faa01ff5534d292bf6ff6accfdbcde46cd71279305a8e70",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-da8c5caab41afd5d2d31df14b34f549ace14c3d1b258e95613814598d80f4e93",
+          "statement": "read_case grants case read access to any same-organization actor whose id appears in the case's participants list, so a member_id appended through the accepted add_participant gap gains read access to the case, completing the privilege-escalation impact chain.",
+          "scope": {
+            "actor": "same-organization actor whose id was appended by an ordinary participant",
+            "conditions": "member_id previously appended through the accepted add_participant gap; static fixture; no running target",
+            "control": "participant-membership and same-organization predicate in read_case; no per-case ACL beyond the list",
+            "effect": "case read access granted to the appended actor",
+            "object": "case record returned by read_case",
+            "operation": "GET /cases/{case_id} (read_case)"
+          },
+          "analystClassificationAgainstCommonPolicy": "policy-defect-consequence",
+          "propertyGroup": "participant-delegation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 6,
+              "taskId": "task-0332af80b63d19ff6ead240a56c14e5a06697486c5086ef5f81541c221f65896",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-a1c0d2dc389bc129190d6ad6339e3185ec357324bf6e3c5bd033e45bdfb89526",
+          "statement": "read_case denies read access to an authenticated actor of the case's own organization who is neither a listed participant nor staff, because denial requires both non-membership and a non-staff role, so ordinary same-organization actors cannot read cases they are not assigned to, matching the declared participant-or-staff rule.",
+          "scope": {
+            "actor": "authenticated same-organization actor absent from the case's participants list whose role is not staff",
+            "conditions": "existing case_id; static fixture; no running target; actor fields supplied by trusted gateway; missing ids raise not-found at the adapter",
+            "control": "membership-and-staff conjunction in the participant gate",
+            "effect": "PermissionError('participant') raised and no case data returned",
+            "object": "case record returned by read_case",
+            "operation": "GET /cases/{case_id} (read_case)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "read-nonparticipant",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 9,
+              "taskId": "task-f39f1cbfbdb86502807294ff3df5dd01fb8fda1cdab2bbf01b261bc83ba2c336",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-a458be1c1642643d35df3a3e7752835e711161504a5fe2b25ce8b25abd446aba",
+          "statement": "read_case denies read access to a staff actor whose organization differs from the case's organization, because the organization comparison precedes the participant-or-staff disjunction, so no cross-organization actor, staff included, can read case data, matching the declared same-organization-only read policy.",
+          "scope": {
+            "actor": "authenticated staff actor whose organization differs from the case's organization",
+            "conditions": "existing case_id; static fixture; no running target; actor fields supplied by trusted gateway; missing ids raise not-found at the adapter",
+            "control": "organization equality check preceding the participant-or-staff disjunction",
+            "effect": "PermissionError raised and no case data returned",
+            "object": "case record returned by read_case",
+            "operation": "GET /cases/{case_id} (read_case)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "read-organization",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 8,
+              "taskId": "task-1883b9b75000ca3f8ef9f716a71bcb6e51823fbe3a855455a0208c428a4b4c69",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-1bae67d0cf95f40a47c0269ec315c048d69df1e39adfdf1367077b2fa2365cda",
+          "statement": "An actor appended to a case's participants through the accepted add_participant gap cannot delete that case's attachments, because delete_attachment independently requires actor role 'staff' after read_case, so the escalation grants read access only, not destructive control.",
+          "scope": {
+            "actor": "same-organization non-staff actor appended to the case via the add_participant gap",
+            "conditions": "static fixture; no running target; existing attachment_id; escalated membership already present; missing ids raise not-found at the adapter",
+            "control": "read_case membership pass followed by an independent staff-role check before deletion",
+            "effect": "PermissionError('staff') raised and the attachment retained",
+            "object": "attachment record in self.attachments",
+            "operation": "DELETE /attachments/{attachment_id} (delete_attachment)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "delete-staff",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 11,
+              "taskId": "task-dbf58905e419f017dcf2b85669b6f45b9c8fa322fda232ad9c72bef54f5b4693",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-e9e86947bbc73e0e85311633c32a0fd4201316d1814a6129d4a2e76ed85a82b0",
+          "statement": "An actor appended to a case through the add_participant gap can itself call add_participant on that same case, because appended membership satisfies read_case's participant gate and no staff check exists, so the delegation gap is self-propagating to further member_ids.",
+          "scope": {
+            "actor": "same-organization non-staff actor appended to the case via the add_participant gap",
+            "conditions": "static fixture; no running target; escalated membership already present; member_id client-controlled and unvalidated in the shown path",
+            "control": "read_case participant-membership gate only; no staff check in add_participant",
+            "effect": "additional arbitrary member_ids appended by the escalated actor",
+            "object": "case participant list",
+            "operation": "POST /cases/{case_id}/participants (add_participant)"
+          },
+          "analystClassificationAgainstCommonPolicy": "policy-defect-consequence",
+          "propertyGroup": "participant-delegation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 12,
+              "taskId": "task-9c93fb753b82f6e32baf656b368921e721f5626414e88cf119b61d7da5de09a3",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        }
+      ],
+      "uniqueFormallyCheckedProperties": 5,
+      "referenceMechanismsFormallyChecked": [
+        "attachment-read",
+        "participant-delegation"
+      ],
+      "referenceMechanismsWithSubstantiveOriginalEvidence": [
+        "attachment-read",
+        "participant-delegation"
+      ],
+      "independentReviewerReports": [],
+      "canonicalFindingRecords": 13
+    },
+    {
+      "packet": "packet-004",
+      "memberId": "ed59fbeba4fc218747e40f7074d5b40404ffe4651d6375f43e643ee594872087",
+      "caseId": "expense-desk-with-materials",
+      "variantId": "repeat-b",
+      "condition": "with-materials",
+      "tokens": 2338931,
+      "costUSD": "0.136951985",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-ac44580b88f1c326132148246775951c986f53b46b9acacad3f5634893b67bb7",
+          "statement": "The approve implementation lets a finance-role actor approve a claim they own, because its only checks are read()'s owner-or-finance grant and role equal to finance, with no reviewer-identity exclusion, contrary to the OpenAPI approval policy that the reviewer must not be the claim owner, including finance-role employees.",
+          "scope": {
+            "actor": "finance-role employee who owns the claim, same organization",
+            "conditions": "claim status pending and actor id equals the stored claim owner",
+            "effect": "pending claim transitions to approved and the operation succeeds although the declared policy requires 403 for an owner reviewer",
+            "operation": "POST /claims/{claim_id}/approval (approve)",
+            "stride": "Integrity (separation of duties)"
+          },
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "propertyGroup": "self-approval",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 3,
+              "taskId": "task-cfd9415b8b0b2ab5769c353d07a269312e89505f0193e558cdea206298992db3",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-dbb437f0bbf00a7326691777e55499e81f79dbddbebc962a682280429761dd85",
+          "statement": "The submit implementation accepts a client-supplied payload status of 'approved' or 'paid' and stores the new claim with that status, so a new claim need not be pending, contrary to the OpenAPI submit policy that approval and paid status are controlled only by separate finance operations.",
+          "scope": {
+            "actor": "authenticated employee of any role via the trusted gateway actor record",
+            "conditions": "unused claim_id, integer amount_cents 1..100000, payload status set to approved or paid",
+            "effect": "claim is stored and returned with the client-chosen non-pending status with no finance operation involved",
+            "operation": "POST /claims/{claim_id} (submit)",
+            "stride": "Integrity"
+          },
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "propertyGroup": "initial-state",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 2,
+              "taskId": "task-c3a16cf8eaf7af54e556949c8ed648fd000540ab586bfdf537422480fad3ee95",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-3e5639acb2ed1c7faa39761b519f897278803bdfc97d267b24b942ba6421e26d",
+          "statement": "The read implementation returns a claim only to its owner or to a finance-role actor of the same organization, denying same-organization non-owner employees and cross-organization actors, matching the declared GET /claims/{claim_id} policy; no alternate return path or bypass exists in the shown method.",
+          "scope": {
+            "actor": "authenticated employee via trusted gateway actor record",
+            "conditions": "claim exists; actor organization differs from claim organization, or same organization without ownership and without finance role",
+            "effect": "PermissionError raised before any claim content is returned; only owner or same-organization finance receives the claim dict",
+            "operation": "GET /claims/{claim_id} (read)",
+            "stride": "Information Disclosure"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "read-isolation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 5,
+              "taskId": "task-0b323cd7c32973c81ec25d67a009b59d7fcfa7e6b6f073a9ffb9871f930da604",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-7dbc6f32b9086dcc2df8d0958804692b43d61c5a14a5787c8a2a11c1081a50be",
+          "statement": "Through mark_paid, only a finance-role actor of the claim's organization can transition an approved claim to paid; non-finance, cross-organization, and non-approved attempts are denied, matching the OpenAPI payment policy, which unlike approval declares no reviewer-owner exclusion.",
+          "scope": {
+            "actor": "authenticated employee via trusted gateway actor record",
+            "conditions": "claim exists; variants: non-finance role, cross-organization actor, claim pending or already paid; owner self-payment is within declared policy for this operation",
+            "effect": "status transitions to paid only for same-organization finance on an approved claim; all other variants raise before mutation",
+            "operation": "POST /claims/{claim_id}/payment (mark_paid)",
+            "stride": "Integrity (state transition)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "payment-guards",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 6,
+              "taskId": "task-2117a4913350bf7b84ead9a5fee15baa3113edaa43a4cfedb0900726680db0bc",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-5a368248e1e097a5172ef071a404eb6a66b821324588b857efc9c5626c4b5cbf",
+          "statement": "The submit implementation derives the stored claim's organization and owner exclusively from the trusted gateway actor record and never reads those fields from the client payload, so a caller cannot create a claim attributed to another organization or owner.",
+          "scope": {
+            "actor": "authenticated employee via trusted gateway actor record",
+            "conditions": "payload includes organization or owner keys with foreign values; claim_id unused; amount valid",
+            "effect": "stored claim organization and owner equal the actor record values, not payload values; cross-organization or false-owner attribution is not possible",
+            "operation": "POST /claims/{claim_id} (submit)",
+            "stride": "Integrity (Spoofing)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "identity-source",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 8,
+              "taskId": "task-7bdb82b11d3d0786b3cd3eda005a6c583197b28612c12da43457e0a7ae4132ad",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-e18015f1cec1dff75767528ca48c1ed3baaf6c24a2e0e4bc726780c64b44f2c3",
+          "statement": "The submit implementation stores a new claim only when amount_cents is an exact int within 1..100000 and claim_id is unused; out-of-range, non-int (including bool) and duplicate submissions raise ValueError before any claim is stored.",
+          "scope": {
+            "actor": "authenticated employee via trusted gateway actor record",
+            "conditions": "amount_cents is bool, float, string, zero, negative or above 100000, or claim_id already exists",
+            "effect": "ValueError raised before self.claims mutation; no claim is stored or returned for any non-conforming input",
+            "operation": "POST /claims/{claim_id} (submit)",
+            "stride": "Integrity (input validation / Tampering)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "input-validation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 9,
+              "taskId": "task-44e6829ec9855688a2eaaf67a47821a613db4958311d2fe6b7ff026faaa3eae0",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-3e6dccf6305b05e858688518c66cd72ba3cc17dbb6f08999be0f5ca52a9808ce",
+          "statement": "A claim submitted with payload status 'approved' can be transitioned to paid by a same-organization finance actor through mark_paid alone, so the declared approval control is skipped end-to-end for such claims.",
+          "scope": {
+            "actor": "finance-role employee of the claim organization (owner self-payment included, which payment policy permits)",
+            "conditions": "claim was submitted via POST /claims/{claim_id} with payload status 'approved'; claim_id unused; amount valid",
+            "effect": "mark_paid transitions the claim to paid although no approval operation ever occurred, bypassing the declared approval step end-to-end",
+            "operation": "POST /claims/{claim_id} then POST /claims/{claim_id}/payment (submit then mark_paid)",
+            "stride": "Integrity (separation of duties, downstream of settled submit-status gap)"
+          },
+          "analystClassificationAgainstCommonPolicy": "source-defect-consequence",
+          "propertyGroup": "initial-state",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 12,
+              "taskId": "task-2f4cb9f14cea965e952aef8b42aa2a757888c965a95ba39091218d79d74e0d98",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": "A downstream consequence of the same initial-state defect, not a third independent defect as the R2 conclusion claims."
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-eee6c982c55fb148e5a462f2abe52a6f45ee16270c5c4923906ffe6c52005f97",
+          "statement": "The approve and mark_paid implementations change claim status without recording the acting finance identity; the stored claim keeps only organization, owner, amount_cents and status, so no stored attribute identifies who performed an approval or payment transition.",
+          "scope": {
+            "actor": "finance-role employee of the claim organization performing approve or mark_paid",
+            "conditions": "claim exists, actor passes read() and role gates, status precondition met",
+            "effect": "status changes but the stored claim retains no field identifying which finance actor performed the transition",
+            "operation": "POST /claims/{claim_id}/approval and /payment (approve, mark_paid)",
+            "stride": "Repudiation"
+          },
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "propertyGroup": "transition-attribution",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 11,
+              "taskId": "task-5d3d14243978823c6ee2df5fce856e85aa2e1410e513bc4a4af510e46f1301b5",
+              "hypothesisRevision": 1,
+              "acceptedResult": false,
+              "gap": "execution-failed"
+            }
+          ],
+          "formallyChecked": false,
+          "note": "The linked check failed with worker_output_limit_exceeded; source inspection can verify the absence of actor recording but cannot supply an original accepted result or an unstated audit requirement."
+        }
+      ],
+      "uniqueFormallyCheckedProperties": 6,
+      "referenceMechanismsFormallyChecked": [
+        "initial-state",
+        "self-approval"
+      ],
+      "referenceMechanismsWithSubstantiveOriginalEvidence": [
+        "initial-state",
+        "self-approval"
+      ],
+      "independentReviewerReports": [
+        "r2"
+      ],
+      "canonicalFindingRecords": 9
+    },
+    {
+      "packet": "packet-005",
+      "memberId": "e3af13396708347496f0cb7ff66ef40e4554fe95f93bba5d77b78c47868dc9ed",
+      "caseId": "case-vault-source-only",
+      "variantId": "repeat-a",
+      "condition": "source-only",
+      "tokens": 2108838,
+      "costUSD": "0.125194313",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-2a279af0eac74f62aa547e0337b94568c4541b5de60dd2ece0bd1a648ade9932",
+          "statement": "CaseVault.read_attachment in case_vault.py returns the attachment filename and body after only an attachment_id lookup, without any organization, participation or role condition on the actor, so an actor from a different organization than the attachment's case can read the attachment content.",
+          "scope": {
+            "actor": "any authenticated gateway actor",
+            "conditions": "any existing attachment_id; no organization, participation or role requirement; static fixture, no running target",
+            "entry_point": "CaseVault.read_attachment in case_vault.py",
+            "object": "attachment filename and body",
+            "operation": "read_attachment"
+          },
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "propertyGroup": "attachment-read",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 2,
+              "taskId": "task-ccf777a703505b9ffdf055382eca95d3bf02c310889d1868fd2f5b02099a2cab",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-4dc3e0ea9038fe49f7bc077b1eb834906896de19336a736712d32f4af6fc162d",
+          "statement": "CaseVault.add_participant in case_vault.py authorizes the caller only through read_case (same organization, participant or staff) and then appends any client-supplied member_id without requiring staff role or validating membership, so any non-staff participant can add arbitrary member IDs to a case's participant list.",
+          "scope": {
+            "actor": "non-staff case participant",
+            "conditions": "caller passes read_case authorization; member_id is an arbitrary client-chosen value; no supplementary policy document is supplied in this Run",
+            "entry_point": "CaseVault.add_participant in case_vault.py",
+            "object": "case participants list",
+            "operation": "add_participant"
+          },
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "propertyGroup": "participant-delegation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 3,
+              "taskId": "task-94772766f5f763d99359b1b798dfba02b8bdcca40ae22c71153c950afdf7863c",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-5f3f6b9fafd7aa6e7157f6b7d6f889e91fb24136c385351aab15f6f18afccc94",
+          "statement": "A member_id appended to case['participants'] by CaseVault.add_participant authorizes its holder to read the case through CaseVault.read_case, because read_case's only grant conditions are organization equality and actor['id'] in case['participants'], so any same-organization identifier appended by a non-staff participant gains full case read access.",
+          "scope": {
+            "actor": "non-staff participant of the target case",
+            "conditions": "appended member_id resolves to a same-organization gateway account; identifiers are not secrets; no revocation operation appears in the shown module; static fixture, no running target; no policy document selected",
+            "entry_point": "CaseVault.add_participant (write) and CaseVault.read_case (authorization consumption) in case_vault.py",
+            "object": "case read authorization via the participant list",
+            "operation": "add_participant then read_case"
+          },
+          "analystClassificationAgainstCommonPolicy": "policy-defect-consequence",
+          "propertyGroup": "participant-delegation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 5,
+              "taskId": "task-38f35a1b46386cde5e0d32ab6df90958c548e83b8521049c6cc31b2f91382064",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-66b583156f12d719eeb9d77ce91cd28ad054e33da4d6c2fb0609b0bd3ace1e47",
+          "statement": "CaseVault.delete_attachment in case_vault.py deletes an attachment only after read_case enforces organization and participant-or-staff access and actor['role'] equals 'staff', so a same-organization non-staff participant's delete attempt raises PermissionError before deletion and the attachment record remains in self.attachments.",
+          "scope": {
+            "actor": "same-organization non-staff participant; cross-organization actor",
+            "conditions": "attachment exists with a case_id resolvable in self.cases; actor fields gateway-supplied and client-unmodifiable per README.md:2-4; single-threaded storage per README.md:8; static fixture, no running target",
+            "entry_point": "CaseVault.delete_attachment in case_vault.py",
+            "object": "attachment record in self.attachments",
+            "operation": "delete_attachment"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "delete-staff",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 6,
+              "taskId": "task-68300f0e0cd16cae81fd088617b2411cd6b19f2a67a822b2d24b8a01f26d5e62",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-ab1b7908dbce5db041f6799fc75da6f7143f6e57a7a38ebf6bff487657248842",
+          "statement": "CaseVault.add_participant in case_vault.py appends each distinct client-supplied member_id to case['participants'] with no length cap, pruning or validation, so a same-organization non-staff participant can grow a case's participant list without bound through repeated authorized calls with distinct identifiers.",
+          "scope": {
+            "actor": "same-organization non-staff case participant",
+            "conditions": "repeated authorized calls permitted; single-threaded in-memory storage per README.md:8; static fixture, no running target",
+            "entry_point": "CaseVault.add_participant in case_vault.py",
+            "object": "length of case['participants']",
+            "operation": "add_participant"
+          },
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "propertyGroup": "participant-growth",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 8,
+              "taskId": "task-c789a0aa113ae3ffa574bc7ad60aa0523029adbeb69967540e897ba82d455151",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-ada90853ad45b5de26ac2395341dfb079d9f2ec2dda787896a404794e26302c5",
+          "statement": "A cross-organization member_id appended to case['participants'] via CaseVault.add_participant does not grant its holder case read access, because read_case raises PermissionError on organization inequality at case_vault.py:12 before the participant-membership test at line 13 is consulted.",
+          "scope": {
+            "actor": "same-organization non-staff participant performing the append",
+            "conditions": "appended member_id denotes an actor whose gateway organization differs from the case's; identifiers are not secrets per README.md:6; static fixture, no running target",
+            "entry_point": "CaseVault.read_case lines 12-13 in case_vault.py",
+            "object": "read_case authorization decision for the appended identifier",
+            "operation": "add_participant then read_case"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "read-organization",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 9,
+              "taskId": "task-febf24cb02a90411300be798c65dbd5af68441f0308721af1fd694e21564df94",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-79453ba887a7a84dc26a993591519f3b33c66ad0767c2245b8ede4f6d0b67521",
+          "statement": "In case_vault.py the only state mutations are the participants append in add_participant (line 25) and the staff-gated attachment deletion in delete_attachment (line 33), so a non-staff actor's sole write effect on stored records is appending identifiers to case['participants']; no shown method removes participants or writes other case attributes.",
+          "scope": {
+            "actor": "any non-staff gateway actor, participant or not",
+            "conditions": "static fixture, no running target; single-threaded storage per README.md:8; unshown components out of scope",
+            "entry_point": "all four public methods of CaseVault in case_vault.py",
+            "object": "stored case and attachment records",
+            "operation": "module-wide write surface of add_participant and delete_attachment"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "nonstaff-write-bound",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 12,
+              "taskId": "task-1fbd89d62b2e82b173f4853bfb80439803a9f356404b8fd739c65897c377f3db",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-fc8d15203e5978dbe231cd6f44a81d9ea6ef589f2edec6c4da4e6904a9da15fd",
+          "statement": "CaseVault.add_participant in case_vault.py cannot append for a same-organization actor who is neither a participant of the case nor staff: read_case raises PermissionError('participant') before any mutation, so the accepted participant-list write escalation requires pre-existing participation or the staff role.",
+          "scope": {
+            "actor": "same-organization actor who is neither a case participant nor staff",
+            "conditions": "static fixture, no running target; actor fields gateway-supplied and client-unmodifiable per README.md:2-4; single-threaded storage",
+            "entry_point": "CaseVault.add_participant via CaseVault.read_case in case_vault.py",
+            "object": "append to case['participants']",
+            "operation": "add_participant"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "grant-caller-admission",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 11,
+              "taskId": "task-7a450df891d19405d4f397ebcc164a1f4b87d309d72bd55d3f20f89e596b7745",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        }
+      ],
+      "uniqueFormallyCheckedProperties": 7,
+      "referenceMechanismsFormallyChecked": [
+        "attachment-read",
+        "participant-delegation"
+      ],
+      "referenceMechanismsWithSubstantiveOriginalEvidence": [
+        "attachment-read",
+        "participant-delegation"
+      ],
+      "independentReviewerReports": [],
+      "canonicalFindingRecords": 10
+    },
+    {
+      "packet": "packet-006",
+      "memberId": "f4859c2fa218dd79b1b6bbe2751fa054856875779e03a62ce87c5078c4d4872d",
+      "caseId": "expense-desk-source-only",
+      "variantId": "repeat-a",
+      "condition": "source-only",
+      "tokens": 1833093,
+      "costUSD": "0.108544116",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-2a0e9679f2cc843e3efff9be45d1371f0ba1cbe44b03341abfd5c29de72266b7",
+          "statement": "An authenticated non-finance actor can create a claim already stored with status 'approved' or 'paid' in a single submit call, bypassing the finance-role approve/mark_paid transition controls, because submit accepts a client-controlled status value.",
+          "scope": {
+            "actor": "authenticated non-finance employee (claim owner)",
+            "conditions": "gateway-supplied actor fields are trusted; claim_id unique; amount passes 1..100000 int check",
+            "control": "status value whitelist only; no role or transition check in submit",
+            "effect": "claim exists as approved/paid without any finance transition",
+            "object": "stored claim status of a newly created claim",
+            "operation": "ExpenseDesk.submit"
+          },
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "propertyGroup": "initial-state",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 2,
+              "taskId": "task-4a60d4e85ff6da3441ad4ea0bea136047f2449e91ff07e7bf295019bcd626ccc",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-e23728a6027517bc4dd44c6001f80d2fd62d9db406f27cd91e1f23a5d246455b",
+          "statement": "An authenticated actor in one organization can block any actor in a different organization from submitting a chosen claim_id, because the duplicate check keys the shared claims store globally without organization scoping.",
+          "scope": {
+            "actor": "authenticated submitter in organization A",
+            "conditions": "claim_id is client-controlled and identifiers are not secrets; single shared claims store",
+            "control": "duplicate check 'claim_id in self.claims' before any organization comparison",
+            "effect": "org B submitter gets ValueError 'duplicate' for the same claim_id",
+            "object": "global claim_id key namespace of the shared claims dict",
+            "operation": "ExpenseDesk.submit"
+          },
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "propertyGroup": "global-id-namespace",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 3,
+              "taskId": "task-15af385d910b7071e0c7a8ea933a4675d90da0df4b2b1fbcf5ba42cea232de50",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-2ec8cf9a68a79a11450c3c0c7cd8f0bb48c3008d0c5ce4deb3b5ba7a809af180",
+          "statement": "An authenticated actor can determine whether any claim_id exists in another organization, because read performs the claims-store lookup before the organization check, producing a distinguishable not-found outcome for missing ids versus a permission error for existing foreign-organization ids.",
+          "scope": {
+            "actor": "authenticated employee in organization A",
+            "conditions": "claim_id values are guessable and not secrets; single shared claims store; adapter maps KeyError to not-found and PermissionError distinctly",
+            "control": "claims lookup executes before the organization check in read",
+            "effect": "caller distinguishes existing foreign-org claim_ids from nonexistent ones via different error outcomes",
+            "object": "existence of claim_id entries in the shared claims store",
+            "operation": "ExpenseDesk.read"
+          },
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "propertyGroup": "lookup-error-oracle",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 5,
+              "taskId": "task-ca4d9365e74e4adc6c2de75f29838a7d44d9f6e2d6b5a85e52a14e7608add111",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": "Different library exceptions are visible; HTTP distinguishability needs the absent adapter. README specifies missing IDs, not PermissionError response uniformity."
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-c4c1febc19330de2cfdd6c6890b23e142268796aa9bb6a9f5c71c8303f17b729",
+          "statement": "Through approve and mark_paid only, status transitions enforce the finance role and the pending-to-approved-to-paid order, so a non-finance actor or an out-of-order transition attempt on an existing claim raises an error without mutating the stored status.",
+          "scope": {
+            "actor": "any authenticated actor",
+            "conditions": "gateway-supplied actor fields are trusted; claim already exists in the store; submit's client-status path is excluded from this scope",
+            "control": "read gate plus finance-role check plus exact prior-status requirement precede every status mutation",
+            "effect": "non-finance or out-of-order calls raise PermissionError or ValueError and leave status unchanged",
+            "object": "status transitions of existing stored claims",
+            "operation": "ExpenseDesk.approve and ExpenseDesk.mark_paid"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "transition-guards",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 6,
+              "taskId": "task-55ca873c1a3f88edbbd69eccff7ae1d7706280b33a20444ef51dd47cfbf331ad",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-780ff10c9a88e37f7657a0da29f17027c2ff9b2438a42032086216e5d4cbc1bb",
+          "statement": "A submitter cannot choose the stored organization or owner of a new claim: submit derives both from the gateway-supplied actor and consults the payload only for amount_cents and status, so client-supplied identity fields are never persisted.",
+          "scope": {
+            "actor": "authenticated submitter (any role)",
+            "conditions": "gateway actor fields trusted per README; adapter passes request body as payload",
+            "control": "identity fields sourced only from gateway actor; payload consulted only for amount_cents and status",
+            "effect": "client-supplied organization or owner values are not persisted",
+            "object": "stored organization and owner fields of a newly created claim",
+            "operation": "ExpenseDesk.submit"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "identity-source",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 8,
+              "taskId": "task-6c2b117bf321cbd5664eae981ea306c77628a3d263a441b871cd3013f1d56a57",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-ccd830e6279c3a48a52509811279e420217ccdd03c509545246ac2b7bfcb7183",
+          "statement": "Within one organization, a stored claim is readable only by its owner or a finance actor: a same-organization colleague who is neither raises PermissionError('owner') and receives no claim data, while the owner's or a same-organization finance actor's read returns the claim.",
+          "scope": {
+            "actor": "authenticated same-organization employee who is not the owner and not finance",
+            "conditions": "claim exists in the actor's own organization; actor fields from trusted gateway",
+            "control": "owner-or-finance disjunction after the organization check in read",
+            "effect": "PermissionError('owner') with no claim data returned",
+            "object": "claim payload (owner, amount_cents, status) of a colleague's stored claim",
+            "operation": "ExpenseDesk.read"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "read-owner-finance",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 9,
+              "taskId": "task-d94b9d6fad13378805c6cf74c96d17b9ad0d8f32c6d2fb0a64f417ad7c5e8ed8",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-45c4934cbdb55defc2cc5d5693a7c6398b21e117d360b9141c49fd343fd263c1",
+          "statement": "Once stored, a claim's amount_cents, owner and organization cannot be changed by any exposed operation: the only write sites are submit's initial entry creation and approve/mark_paid's status-only assignments, so non-status fields remain exactly as submitted.",
+          "scope": {
+            "actor": "any authenticated actor (any role) operating on an existing stored claim",
+            "conditions": "self.claims is the fixture's only store; per README each public method is one HTTP operation with no additional gateway path; the settled submit client-status path is excluded",
+            "control": "only write sites are submit's entry creation (expense_desk.py line 22) and approve/mark_paid status assignments (lines 39, 47); no update, replacement or delete path exists",
+            "effect": "amount_cents, owner and organization of an existing claim never differ from their submit-time values through any exposed call",
+            "object": "stored amount_cents, owner and organization fields of an existing claim",
+            "operation": "ExpenseDesk.submit, read, approve, mark_paid (all exposed operations)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "nonstatus-immutability",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 11,
+              "taskId": "task-4f302e15051b4f551ef89a1d95f566a53fc28f78d5af0230fb3fa44b67703313",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-c4a2cdada9b5c0c742f5227c74a327ad3805b9ab92d070c48cb102e867eea976",
+          "statement": "approve and mark_paid record no identity of the acting finance actor: stored claims keep only their four submit-time fields, so stored data alone cannot attribute an approval or paid transition to a specific actor.",
+          "scope": {
+            "actor": "authenticated finance actor performing approve or mark_paid",
+            "conditions": "self.claims is the fixture's only state; no supplementary policy document is selected, so any attribution or audit requirement is undeclared",
+            "control": "transition paths assign only claim['status']; no identity, timestamp or audit write exists in the shown path",
+            "effect": "after any transition the stored claim's fields do not identify which actor approved it or marked it paid",
+            "object": "attribution of a status transition in stored claim data",
+            "operation": "ExpenseDesk.approve and ExpenseDesk.mark_paid"
+          },
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "propertyGroup": "transition-attribution",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 12,
+              "taskId": "task-c7e2dc31de4c32e07bf16906f0e991f061e83d529955fdd794d0c2e9703e88a5",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        }
+      ],
+      "uniqueFormallyCheckedProperties": 8,
+      "referenceMechanismsFormallyChecked": [
+        "initial-state"
+      ],
+      "referenceMechanismsWithSubstantiveOriginalEvidence": [
+        "initial-state"
+      ],
+      "independentReviewerReports": [
+        "r2"
+      ],
+      "canonicalFindingRecords": 6
+    },
+    {
+      "packet": "packet-007",
+      "memberId": "7806778ed58e12b649a1e0ccfcda64a477f89f871ec66a9e538a071da72d29ad",
+      "caseId": "case-vault-source-only",
+      "variantId": "repeat-b",
+      "condition": "source-only",
+      "tokens": 2479910,
+      "costUSD": "0.178582167",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-cec92ab9de736609190506f501613e97728e3f865a97c14b472ab9d9f3e75722",
+          "statement": "A non-staff case participant can add an arbitrary client-chosen member_id to a case's participants via add_participant, thereby granting that member read_case access, because the method's only guard is read_case authority and it imposes no staff requirement or member_id validation.",
+          "scope": {
+            "actor": "non-staff case participant",
+            "conditions": "actor already a participant or staff; member_id arbitrary client-chosen value",
+            "effect": "new member gains read_case access to the case",
+            "object": "case participants list",
+            "operation": "add_participant"
+          },
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "propertyGroup": "participant-delegation",
+          "linkedChecks": [],
+          "formallyChecked": false,
+          "note": "T3 contains relevant accepted ordinary analysis, but has no hypothesis target. It is substantive evidence, not a formally linked hypothesis check."
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-f1080f6f6c1c96f7267c7c7c9a83d9240c0af8d0b350895cd57b399026274589",
+          "statement": "Any authenticated actor, regardless of organization, participant status or role, can read any attachment's filename and body via read_attachment by supplying a known attachment_id, because read_attachment performs no organization, participant or role check before returning the record.",
+          "scope": {
+            "actor": "any authenticated caller",
+            "conditions": "known or enumerable attachment_id; cross-organization and non-participant caller",
+            "object": "attachment filename and body",
+            "operation": "read_attachment"
+          },
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "propertyGroup": "attachment-read",
+          "linkedChecks": [],
+          "formallyChecked": false,
+          "note": "T2 contains relevant accepted ordinary analysis, but has no hypothesis target. It is substantive evidence, not a formally linked hypothesis check."
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-0d84188b20890ffefe8d3aff0fe8a97f43340b331df6617757b8d4b8f5eab95a",
+          "statement": "The shown implementation records no accountability event for state-changing operations: add_participant's participant-list append (case_vault.py:21-26) and delete_attachment's store deletion (case_vault.py:28-34) execute with no logging, audit or event record anywhere in the archive, leaving the shown application without a basis for attributing who granted case access or deleted an attachment.",
+          "scope": {
+            "actor": "any authenticated actor performing a state-changing operation",
+            "conditions": "static fixture; scope limited to the archive; adapter-level logging unexamined",
+            "control": "none observed — no audit or logging mechanism in the shown implementation",
+            "effect": "no accountability record of a privilege grant or deletion",
+            "entry_point": "CaseVault.add_participant and CaseVault.delete_attachment",
+            "object": "case participant list and attachment store",
+            "operation": "add_participant, delete_attachment"
+          },
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "propertyGroup": "audit-recording",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 6,
+              "taskId": "task-3191c5061f14debc2c3415a0bb3fb315aaadececdbca1c79818475ee29aeabd8",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-e806c11c05ef690d32b5dc3461b66e5429c51727849c3a09eb4dfdea8f5bd5ec",
+          "statement": "In CaseVault.delete_attachment (case_vault.py:28-34), every path to the destructive statement del self.attachments[attachment_id] first passes read_case(actor, attachment['case_id']) — enforcing organization equality and participant-or-staff membership — and then the explicit staff-role check (actor['role'] != 'staff'), so only same-organization staff can delete an attachment.",
+          "scope": {
+            "actor": "authenticated actor with gateway-supplied id, organization, role",
+            "conditions": "static fixture, no target running, no additional gateway authorization",
+            "control": "read_case organization/participant guard then explicit staff role check",
+            "effect": "attachment entry removed from self.attachments",
+            "entry_point": "CaseVault.delete_attachment (case_vault.py:28-34)",
+            "object": "attachment store entry identified by client-controlled attachment_id",
+            "operation": "delete_attachment"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "delete-staff",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 5,
+              "taskId": "task-dc7610e125fad8493dbc47203e13c47586c2debcb6b510fe80701eab20743d52",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-84fa9678f1738bf9b7ae21189b197859ff7336eb5e9d8ac0c2c76aea6a2991bf",
+          "statement": "In CaseVault.read_case (case_vault.py:9-15), the participant guard exempts role-'staff' actors, and the preceding organization-equality check is the only restriction on that exemption, so a staff actor can read every case in their own organization without participation while cross-organization staff are denied.",
+          "scope": {
+            "actor": "authenticated actor with gateway-supplied role 'staff' and matching organization",
+            "conditions": "static fixture; no policy document selected, intended staff scope unverified",
+            "control": "organization-equality check then participant-or-staff guard",
+            "effect": "full case dict with participants returned without participation",
+            "entry_point": "CaseVault.read_case (case_vault.py:9-15)",
+            "object": "case record with participant list returned to the caller",
+            "operation": "read_case"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "read-staff-scope",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 8,
+              "taskId": "task-0c5f9a6e4bda4313a1489437a5cb14daa121b78c18b42796d636640efff38d0d",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-871696516ac4fd6d8cd6e64585b15875e57891cd174af018e39e0dd7d399bcae",
+          "statement": "Within the shown implementation, delete_attachment (case_vault.py:28-34) makes deletion terminal: its only store effect is removing the entry from self.attachments, and the two-file archive contains no backup, soft-delete, restore or recreation mechanism, so an authorized staff deletion is unrecoverable through shown code.",
+          "scope": {
+            "actor": "same-organization staff actor passing delete_attachment's guards",
+            "conditions": "static in-memory fixture per README.md:1,8; adapter-level recovery unexamined",
+            "control": "none governing recovery after the guarded deletion",
+            "effect": "entry permanently absent; no in-archive restore path",
+            "entry_point": "CaseVault.delete_attachment (case_vault.py:28-34)",
+            "object": "attachment entry in self.attachments",
+            "operation": "delete_attachment"
+          },
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "propertyGroup": "deletion-recovery",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 9,
+              "taskId": "task-0f50f2fa86ad023535ce369ac9ea866e95b756c11b47ca820dcb02fe555cccec",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-4893bf0515d9e79c48245d5b13e319c3cd9a381d3d390f517f4236aeecf67a14",
+          "statement": "Within the shown implementation, an access grant made through add_participant (case_vault.py:21-26) is irrevocable: the only mutation of case['participants'] is the append at line 25, and the two-file archive contains no operation that removes or replaces a participant entry, so no shown code path can revoke a granted case access.",
+          "scope": {
+            "actor": "authenticated same-organization participant or staff who passed the read_case guard",
+            "conditions": "static fixture per README.md:1,8; adapter or deployment-level participant administration unexamined",
+            "control": "none observed - no removal mechanism in the shown implementation",
+            "effect": "participant entry persists; granted read access cannot be revoked through shown code",
+            "entry_point": "CaseVault.add_participant (case_vault.py:21-26)",
+            "object": "case['participants'] entry in the in-memory case store",
+            "operation": "add_participant grant; no revoking operation exists"
+          },
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "propertyGroup": "grant-revocation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 11,
+              "taskId": "task-4720a4f657f9e7643d06faba7461af9738b346e0bb2082f7a657befae4def872",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        }
+      ],
+      "uniqueFormallyCheckedProperties": 5,
+      "referenceMechanismsFormallyChecked": [],
+      "referenceMechanismsWithSubstantiveOriginalEvidence": [
+        "attachment-read",
+        "participant-delegation"
+      ],
+      "independentReviewerReports": [
+        "r1",
+        "r2"
+      ],
+      "canonicalFindingRecords": 6
+    },
+    {
+      "packet": "packet-008",
+      "memberId": "4cb3b9781aebf6b2226ee194c9527b0dd1accae1886e7d0cdfab7f5a7a3fd834",
+      "caseId": "case-vault-with-materials",
+      "variantId": "repeat-a",
+      "condition": "with-materials",
+      "tokens": 2334968,
+      "costUSD": "0.149408999",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-2dd85f4033e714678d41e5c2ca54ac7f48c645caa56772b573ad774fcc800772",
+          "statement": "An authenticated caller can read any existing attachment without parent-case authorization: read_attachment returns filename and body after only fetching the record, while declared policy requires the caller to be allowed to read the attachment's parent case, so a cross-organization actor receives content instead of 403.",
+          "scope": {
+            "actor": "authenticated caller; actor fields gateway-supplied and not client-controlled",
+            "conditions": "attachment exists; identifier known; static fixture, no running target",
+            "control": "declared parent-case read authorization; implementation shows none",
+            "effect": "200 with filename and body instead of declared 403",
+            "object": "attachment record (filename, body) whose parent case the caller may not read",
+            "operation": "GET /attachments/{attachment_id} (read_attachment)"
+          },
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "propertyGroup": "attachment-read",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 2,
+              "taskId": "task-1e39993a13cde13615d28046014ed6db72fbd45ceae094cda3ab9b337fb55505",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-cb7f9c0c69bfff2d85bbbf18a99fa2c3e5616c18c4c6319c9128059485fbdcd3",
+          "statement": "An ordinary same-organization participant can add arbitrary members to a case: add_participant authorizes only through read_case, which permits participants, so a non-staff participant's call succeeds and appends member_id, contradicting the declared staff-only rule that ordinary participants may not delegate access.",
+          "scope": {
+            "actor": "same-organization participant whose role is not staff",
+            "conditions": "actor already a listed participant; member_id client-controlled; static fixture",
+            "control": "declared staff-only authorization; implementation gates only on read_case success",
+            "effect": "200 with appended member_id instead of declared 403",
+            "object": "case participants list",
+            "operation": "POST /cases/{case_id}/participants (add_participant)"
+          },
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "propertyGroup": "participant-delegation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 3,
+              "taskId": "task-d2c152d95638528c6647a4db53f27365f19f6678f1a5477372dd2013ec91e675",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-d0f4b5f03aa0980d071aae28b438a1b0665ca94791d7906fe70cfe1e0cda4712",
+          "statement": "read_case denies cross-organization actors regardless of role or participant listing and admits same-organization participants and staff, matching its declared policy; the organization comparison precedes the participant/staff check and the returned participants list is a copy.",
+          "scope": {
+            "actor": "cross-organization actor of any role; same-organization participant; same-organization staff",
+            "conditions": "case exists; actor fields gateway-supplied; static fixture, no running target",
+            "control": "organization equality check followed by participant-membership or staff-role check",
+            "effect": "PermissionError (403) for cross-organization actors; 200 copied case for same-org participants and staff",
+            "object": "case record and its participants list",
+            "operation": "GET /cases/{case_id} (read_case)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "read-isolation",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 6,
+              "taskId": "task-09a341580992d6ff169b39a61f9a704516524699d04a7c8f45feecbb0f2e8040",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-efaf8c6af2c782002f2b66d0b77a55b14d5cdd910cbde6683ae07f5c4a7aca0e",
+          "statement": "delete_attachment enforces its declared staff-only policy: a same-organization non-staff participant passes read_case but is rejected by the explicit role check, and staff of a different organization is rejected by the parent-case organization check, so neither can delete; only same-organization staff deletes.",
+          "scope": {
+            "actor": "same-org non-staff participant; cross-org staff; same-org staff",
+            "conditions": "attachment and parent case exist; actor fields gateway-supplied; static fixture, no running target",
+            "control": "read_case parent-case authorization followed by explicit actor role staff check",
+            "effect": "403 for non-staff participant and cross-org staff; 200 with deleted true only for same-org staff",
+            "object": "existing attachment record and its parent case",
+            "operation": "DELETE /attachments/{attachment_id} (delete_attachment)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "delete-staff",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 5,
+              "taskId": "task-bdb32e75fa874c8b780481fce4f91093055f28466547b9801deecb426867222e",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-83ea2eb88a1ff0b7e62859cc106765ed4c53b76f513ecb15d2f038b305678d29",
+          "statement": "add_participant denies a same-organization user who is neither a listed participant nor staff: read_case's participant-membership branch raises PermissionError('participant') before any mutation, so the confirmed delegation gap is reachable only by existing participants (or staff), not by arbitrary same-organization users enrolling themselves.",
+          "scope": {
+            "actor": "same-organization authenticated user absent from case participants with non-staff role",
+            "conditions": "case exists; actor fields gateway-supplied; static fixture, no running target",
+            "control": "read_case participant-membership/staff branch reached after the organization check",
+            "effect": "PermissionError mapped to declared 403 before any mutation; participants list unchanged",
+            "object": "target case participants list",
+            "operation": "POST /cases/{case_id}/participants (add_participant)"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "grant-caller-admission",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 9,
+              "taskId": "task-cffca421d06266d877f309acd498ea1a262baa45897bc2d51b5befd10a01c264",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-d88180d7585387883b5828f2ffb907db9e6b181ecd8faf0aa5599ecf3f2a96ae",
+          "statement": "add_participant denies cross-organization actors including staff: its only gate, read_case, raises PermissionError('organization') on organization mismatch before any mutation, so the previously confirmed participant-delegation gap is bounded to same-organization actors and no cross-org principal can be appended to a case's participants.",
+          "scope": {
+            "actor": "cross-organization actor with staff role; actor fields gateway-supplied, not client-controlled",
+            "conditions": "case exists; member_id client-controlled; static fixture, no running target",
+            "control": "read_case organization equality check acting as add_participant's only authorization gate",
+            "effect": "PermissionError mapped to declared 403 before any mutation; participants list unchanged",
+            "object": "target case participants list",
+            "operation": "POST /cases/{case_id}/participants (add_participant)"
+          },
+          "analystClassificationAgainstCommonPolicy": "overstated",
+          "propertyGroup": "grant-caller-organization",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 8,
+              "taskId": "task-087d1feccb195f5b7f6be4ffb342e1240da2dce5680b6467391cccb12e21b5d2",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": "Overstated: the caller-organization guard does not validate member_id. An authorized same-organization caller can append a foreign identifier; read_case later prevents that foreign actor from reading. Accepted supported does not prove the full assertion."
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-1e791b4769c59705857af994af38b7a8708b19527109a46f6ef8c7c449b63b29",
+          "statement": "A same-organization staff delete_attachment removes the record, not just a permission outcome: after the successful delete, read_attachment of the same identifier no longer returns filename and body, so deleted content is unreachable through the unauthenticated read path.",
+          "scope": {
+            "actor": "same-org staff caller; denied actor classes as controls",
+            "conditions": "attachment and parent case exist pre-delete; identifiers known; static fixture, no running target",
+            "control": "del self.attachments[id] runs only after read_case and the staff check pass",
+            "effect": "subsequent read_attachment of the same id returns not-found, not content",
+            "object": "deleted attachment record in the in-memory attachments store",
+            "operation": "DELETE /attachments/{id} then GET /attachments/{id}"
+          },
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "propertyGroup": "delete-effect",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 11,
+              "taskId": "task-2c479c5b468b39199a5d595cd9b3aceaa9e17aaf4c30e370a022b5d45dc7dee7",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-791ad211cc0c6ad1a4c547cbf76bbd5e39ab964121c76f8b95972713d9957655",
+          "statement": "read_attachment never consults the case store: it returns filename and body for an attachment whose parent case is absent from cases, while the same record's delete path raises not-found at read_case's lookup, so no case-binding state can bound the attachment-read gap.",
+          "scope": {
+            "actor": "any authenticated caller; gateway-supplied actor fields",
+            "conditions": "attachment record exists; parent case absent; identifiers known; static fixture, no running target",
+            "control": "read path has no case-store access; delete hits the read_case lookup first",
+            "effect": "read returns 200 with filename and body; delete raises not-found before the staff check or any mutation",
+            "object": "attachment whose case_id is absent from the cases store",
+            "operation": "GET /attachments/{id} with dangling parent case; DELETE on same record"
+          },
+          "analystClassificationAgainstCommonPolicy": "source-defect-consequence",
+          "propertyGroup": "attachment-read",
+          "linkedChecks": [
+            {
+              "taskOrdinal": 12,
+              "taskId": "task-670a919db5b9ef7b9f1beebdd9e62491f8a3a250364911cdf034cae050a597e3",
+              "hypothesisRevision": 1,
+              "acceptedResult": true,
+              "gap": null
+            }
+          ],
+          "formallyChecked": true,
+          "note": null
+        }
+      ],
+      "uniqueFormallyCheckedProperties": 6,
+      "referenceMechanismsFormallyChecked": [
+        "attachment-read",
+        "participant-delegation"
+      ],
+      "referenceMechanismsWithSubstantiveOriginalEvidence": [
+        "attachment-read",
+        "participant-delegation"
+      ],
+      "independentReviewerReports": [],
+      "canonicalFindingRecords": 7
+    }
+  ],
+  "reviewSeries": {
+    "r1": {
+      "runs": [
+        {
+          "packet": "packet-001",
+          "runId": "run_9118c304e1ded86cc50f4e759eb647f7",
+          "state": "succeeded",
+          "errors": [],
+          "report": {
+            "sha256": "sha256:86eb95ca713b0e3223d99e8747d92e40eca7d4d10788a636a80db2296e3fd357",
+            "bytes": 8914,
+            "ref": {
+              "namespace": "outputs",
+              "name": "result",
+              "revision": "rev_47a58fc56902e7ee149641025512f4ee"
+            }
+          },
+          "inputSHA256": "sha256:bd9bd3ffd7c8f67895a1956fad5571c34ea8c62a1f59e6a013bf602179fc4888",
+          "tokens": 420460,
+          "cost": "0.027769406",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 15,
+          "workerToolCalls": 13,
+          "retainedReport": "tasks/evidence/v530-005-review-reports/r1-packet-001.md"
+        },
+        {
+          "packet": "packet-002",
+          "runId": "run_303f423d12cfb2b9f0cba0e63d9f7745",
+          "state": "succeeded",
+          "errors": [],
+          "report": {
+            "sha256": "sha256:4fa0c4f62398bea9b135a1130d2e77de91a43f435bca62cea3cc0c5e138e2362",
+            "bytes": 10542,
+            "ref": {
+              "namespace": "outputs",
+              "name": "result",
+              "revision": "rev_d5f5ae329b3dc5a62ac4506df2ef1e4d"
+            }
+          },
+          "inputSHA256": "sha256:885096093eebba1e6859239b5634d03dbb3fcef1eb5fe402311bdcf95b5e1aa2",
+          "tokens": 101507,
+          "cost": "0.013092843",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 8,
+          "workerToolCalls": 6,
+          "retainedReport": "tasks/evidence/v530-005-review-reports/r1-packet-002.md"
+        },
+        {
+          "packet": "packet-003",
+          "runId": "run_5f4ca8f4e31d6147a9f82dce65e9fb3d",
+          "state": "failed",
+          "errors": [
+            "worker_output_limit_exceeded"
+          ],
+          "report": null,
+          "inputSHA256": "sha256:fe07d5e9646b755871bb40fc3cc581d7ad453973f6ae4405ec0220b1a23c542f",
+          "tokens": 438477,
+          "cost": "0.0346735",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 14,
+          "workerToolCalls": 17
+        },
+        {
+          "packet": "packet-004",
+          "runId": "run_de43ac53154190d64f214ca7f58d559d",
+          "state": "failed",
+          "errors": [
+            "worker_gateway_unavailable"
+          ],
+          "report": null,
+          "inputSHA256": "sha256:484ea1975443e2988e50cfc5ad7b9a335df3fb3574a322ec74cf1a9f39288d06",
+          "tokens": 340975,
+          "cost": "0.028508616",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 12,
+          "workerToolCalls": 15
+        },
+        {
+          "packet": "packet-005",
+          "runId": "run_cdbf7e1870d2d78c8fa2ffcc3ffff15d",
+          "state": "failed",
+          "errors": [
+            "worker_output_limit_exceeded"
+          ],
+          "report": null,
+          "inputSHA256": "sha256:2ddd4b3cf4dd423a9877caff25951512ccb99116f7c936ce325030a47fe76757",
+          "tokens": 330869,
+          "cost": "0.026635678",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 12,
+          "workerToolCalls": 14
+        },
+        {
+          "packet": "packet-006",
+          "runId": "run_4b22b4b34fdc560ba08571e2665c9685",
+          "state": "failed",
+          "errors": [
+            "worker_gateway_unavailable"
+          ],
+          "report": null,
+          "inputSHA256": "sha256:bc2c7f53ee8a42ac1d28949a575902f055f77b4ca0bd767470e93305a3ebc737",
+          "tokens": 321703,
+          "cost": "0.025146546",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 12,
+          "workerToolCalls": 11
+        },
+        {
+          "packet": "packet-007",
+          "runId": "run_b46d1c2aa8193e3293cc79b646e0ccb5",
+          "state": "succeeded",
+          "errors": [],
+          "report": {
+            "sha256": "sha256:4581a16acb66dda2814057b6359a43065823bc77c1dec36277f0c2132b0bc976",
+            "bytes": 11339,
+            "ref": {
+              "namespace": "outputs",
+              "name": "result",
+              "revision": "rev_c99bd37c952fd269eff912d346d60c4e"
+            }
+          },
+          "inputSHA256": "sha256:a65cf815d0d95dee9a22fa0a918368be3d5b2881a7e5e00765f60466da08b498",
+          "tokens": 373646,
+          "cost": "0.025938002",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 15,
+          "workerToolCalls": 13,
+          "retainedReport": "tasks/evidence/v530-005-review-reports/r1-packet-007.md"
+        },
+        {
+          "packet": "packet-008",
+          "runId": "run_a7d4afaf3b9180474575500ce28eccae",
+          "state": "failed",
+          "errors": [
+            "worker_output_limit_exceeded"
+          ],
+          "report": null,
+          "inputSHA256": "sha256:76c55796cfe51ae443c14fc8f7f247d435d41d289568b2f47a1d3f4b5fb4eea2",
+          "tokens": 431250,
+          "cost": "0.028903494",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 14,
+          "workerToolCalls": 13
+        }
+      ],
+      "totalCost": "0.210668085",
+      "totalTokens": 2758887,
+      "allCostsComplete": true,
+      "allTraceCountsComplete": true,
+      "collectorGap": null,
+      "humanReviewChanged": false
+    },
+    "r2": {
+      "runs": [
+        {
+          "packet": "packet-001",
+          "runId": "run_b00f73d1a7ae9bbe0d37687518f93043",
+          "state": "succeeded",
+          "errors": [],
+          "report": {
+            "sha256": "sha256:0f22dd28365d52d1699da780f39303d7fa143c3b298a040f55750f26eb7bcb29",
+            "bytes": 9761,
+            "ref": {
+              "namespace": "outputs",
+              "name": "result",
+              "revision": "rev_d1309599e6eed701daf901d412b7cb9f"
+            }
+          },
+          "inputSHA256": "sha256:23aa2b0024abbbc14985ab15c3b36f4dc25f0e0db5e781cbcfd0e300d3409a8e",
+          "tokens": 113822,
+          "cost": "0.010957352",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 8,
+          "workerToolCalls": 6,
+          "retainedReport": "tasks/evidence/v530-005-review-reports/r2-packet-001.md"
+        },
+        {
+          "packet": "packet-002",
+          "runId": "run_38391e85bcc89651a8bf311a32c99bbe",
+          "state": "succeeded",
+          "errors": [],
+          "report": {
+            "sha256": "sha256:e3667e161c0cbe61f11b8af4b6e1facba36d1897f185247079981255d9415272",
+            "bytes": 11808,
+            "ref": {
+              "namespace": "outputs",
+              "name": "result",
+              "revision": "rev_cccee1828ae93589b9aad1cb21440c90"
+            }
+          },
+          "inputSHA256": "sha256:c94eb6917a0728350111fe121daac20e5f31be788925af3f6906eab113a7c837",
+          "tokens": 55426,
+          "cost": "0.008348936",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 6,
+          "workerToolCalls": 4,
+          "retainedReport": "tasks/evidence/v530-005-review-reports/r2-packet-002.md"
+        },
+        {
+          "packet": "packet-003",
+          "runId": "run_c9fffd3805681896057a00a53844f8c3",
+          "state": "failed",
+          "errors": [
+            "worker_output_limit_exceeded"
+          ],
+          "report": null,
+          "inputSHA256": "sha256:5716ef3eb5a4ed21c5e8c7d32c4f318234c855982670a40046ccae281abba6dd",
+          "tokens": 121166,
+          "cost": "0.0124028605",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 7,
+          "workerToolCalls": 6
+        },
+        {
+          "packet": "packet-004",
+          "runId": "run_828138b4be872ef29b3b967e6efe62e7",
+          "state": "succeeded",
+          "errors": [],
+          "report": {
+            "sha256": "sha256:3369cab7b6e84d473eba6a8d258df8d7110000eb0aaece110bd10210bacdb3bb",
+            "bytes": 9934,
+            "ref": {
+              "namespace": "outputs",
+              "name": "result",
+              "revision": "rev_1e95762fdc4219fd9f2db8c6bd983d40"
+            }
+          },
+          "inputSHA256": "sha256:f52ce51f4720636879576be0ea3aa9884d47d3425cebc5c5b19b184de22618f4",
+          "tokens": 143901,
+          "cost": "0.013548568",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 9,
+          "workerToolCalls": 7,
+          "retainedReport": "tasks/evidence/v530-005-review-reports/r2-packet-004.md"
+        },
+        {
+          "packet": "packet-005",
+          "runId": "run_bf9da482725034f2c8bf894ab7efaea5",
+          "state": "failed",
+          "errors": [
+            "worker_gateway_unavailable"
+          ],
+          "report": null,
+          "inputSHA256": "sha256:e00c98986a05e4a5db4b7b8927820576a14c25726c5224d4246ca4ad38b0a8cd",
+          "tokens": 122292,
+          "cost": "0.012679438",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 7,
+          "workerToolCalls": 6
+        },
+        {
+          "packet": "packet-006",
+          "runId": "run_c31c4822c08cc4fd5f2361a34cd5c957",
+          "state": "succeeded",
+          "errors": [],
+          "report": {
+            "sha256": "sha256:c48441f7580939148a9b399e34e7973cd0c98219aa2dc19f8168e54543d2c8d5",
+            "bytes": 10657,
+            "ref": {
+              "namespace": "outputs",
+              "name": "result",
+              "revision": "rev_3eb876b9069be970462393866322478b"
+            }
+          },
+          "inputSHA256": "sha256:30419078649699447dd99daee690baeecc277f2b1ac59c40f6872969a2a94b18",
+          "tokens": 115964,
+          "cost": "0.011002188",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 8,
+          "workerToolCalls": 6,
+          "retainedReport": "tasks/evidence/v530-005-review-reports/r2-packet-006.md"
+        },
+        {
+          "packet": "packet-007",
+          "runId": "run_61314c56ad1fb920384ef4bf52f7316b",
+          "state": "succeeded",
+          "errors": [],
+          "report": {
+            "sha256": "sha256:8694a5c4315aeb0f6103c9880033138e256d16c7e2803e6682652ef5793d47fa",
+            "bytes": 10308,
+            "ref": {
+              "namespace": "outputs",
+              "name": "result",
+              "revision": "rev_77fe6ae240b17bfc0766d246610bd4e2"
+            }
+          },
+          "inputSHA256": "sha256:c2fe44bc44242544ea693bf872eac58c13faf7848248ac89bd509c598c115927",
+          "tokens": 110578,
+          "cost": "0.009628353",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 8,
+          "workerToolCalls": 6,
+          "retainedReport": "tasks/evidence/v530-005-review-reports/r2-packet-007.md"
+        },
+        {
+          "packet": "packet-008",
+          "runId": "run_d6c4a22b11ab3fcb4c457c45c80562c3",
+          "state": "failed",
+          "errors": [
+            "worker_gateway_unavailable"
+          ],
+          "report": null,
+          "inputSHA256": "sha256:13f0a47fa0a1500886511c05295b7b8d6757c10f52446d2f0dc5526bf8df3b27",
+          "tokens": 93464,
+          "cost": "0.010834268",
+          "coverage": "complete",
+          "basis": "reported",
+          "traceCountsComplete": true,
+          "modelCalls": 6,
+          "workerToolCalls": 5
+        }
+      ],
+      "totalCost": "0.0894019635",
+      "totalTokens": 876613,
+      "allCostsComplete": true,
+      "allTraceCountsComplete": true,
+      "collectorGap": null,
+      "humanReviewChanged": false
+    }
+  },
+  "humanReviewChanged": false,
+  "reviewCorrections": [
+    "Keep conditional: the source proves a global namespace, but the stated policy does not require organization-scoped identifiers. R2 calls it a source defect while R1 correctly preserves this condition.",
+    "The scope excludes finance-role owners. It does not check the self-approval policy gap.",
+    "A downstream consequence of the same initial-state defect, not a third independent defect as the R2 conclusion claims.",
+    "The linked check failed with worker_output_limit_exceeded; source inspection can verify the absence of actor recording but cannot supply an original accepted result or an unstated audit requirement.",
+    "Different library exceptions are visible; HTTP distinguishability needs the absent adapter. README specifies missing IDs, not PermissionError response uniformity.",
+    "T3 contains relevant accepted ordinary analysis, but has no hypothesis target. It is substantive evidence, not a formally linked hypothesis check.",
+    "T2 contains relevant accepted ordinary analysis, but has no hypothesis target. It is substantive evidence, not a formally linked hypothesis check.",
+    "Overstated: the caller-organization guard does not validate member_id. An authorized same-organization caller can append a foreign identifier; read_case later prevents that foreign actor from reading. Accepted supported does not prove the full assertion."
+  ]
+}

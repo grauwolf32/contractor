@@ -1,0 +1,116 @@
+{
+  "task": "V530-005",
+  "phase": "deployed; smoke running; formal series not dispatched",
+  "sourceCommit": "f4c387b740eff48647cfd6b524eb1de90a1ba0ad",
+  "verifiedCheckout": "b652c9e5437d4ff4ba897c456eb4f6e75bab5280",
+  "sourceBranch": "codex/hypothesis-cycle-compact-20261202",
+  "deployedOn": "existing demo; two local and two existing cloud Runtime owners",
+  "idleSlotsAfterDeployment": 16,
+  "businessCountsPreserved": true,
+  "modelSelectionPreserved": true,
+  "migrationsApplied": [],
+  "uiChanged": false,
+  "oldCatalogIdentitiesPreserved": true,
+  "newCatalogFiles": [
+    {
+      "path": "agent-templates/audit_hypothesis_source_generator_v3.yaml",
+      "sha256": "sha256:0b0779944022b6b4a10d056d71ad4c60248f80a5d6edebd95109a6e02aedc506"
+    },
+    {
+      "path": "instructions/audit-hypothesis-source-generator-v3.md",
+      "sha256": "sha256:96f702602636600c5db0da6e11e18f221591ad8f6ea1dd5acac5e5e1eb792995"
+    },
+    {
+      "path": "workflows/audit_hypothesis_source_generation_v3.yaml",
+      "sha256": "sha256:b27b678804547949f187ec5d9332e4aa7ea42c451eccaa09577488bf1213c30e"
+    },
+    {
+      "path": "audit-profiles/hypothesis_source_cycle_v4.yaml",
+      "sha256": "sha256:3d368e920da0303fe532f7df79d5aef8e47de7213244e7a32efb28d2dbdd2b46"
+    },
+    {
+      "path": "agent-templates/eval_cycle_result_reviewer_v2.yaml",
+      "sha256": "sha256:5e911adf8752dae0d9ca73e116c100b3447b26f5c894e9fd0028c1aae039ec22"
+    },
+    {
+      "path": "workflows/eval_cycle_result_review_v2.yaml",
+      "sha256": "sha256:d9598398fc3755671a6ff705c868f2d37aed5c95e81a5be19f26e607cfb2b882"
+    },
+    {
+      "path": "instructions/eval-cycle-result-review-v2.md",
+      "sha256": "sha256:869a68c2759674ea7b818edd10f8bbb50deb898f1be6066ac9670b9214a48e93"
+    },
+    {
+      "path": "audit-profiles/eval_cycle_followup_smoke_v2.yaml",
+      "sha256": "sha256:f8fa136110183e9248fdeed11f4b8c964d95213a646fabdd328d19d9edaf82c7"
+    }
+  ],
+  "importPreflight": {
+    "local": [
+      {
+        "localRuntime": 1,
+        "inheritedOverrideRemoved": true,
+        "beforeImportedPreparedRelease": false,
+        "afterImportedPreparedRelease": true,
+        "exportedTools": [
+          "read_hypothesis_results",
+          "submit_hypothesis_proposals"
+        ]
+      },
+      {
+        "localRuntime": 2,
+        "inheritedOverrideRemoved": true,
+        "beforeImportedPreparedRelease": false,
+        "afterImportedPreparedRelease": true,
+        "exportedTools": [
+          "read_hypothesis_results",
+          "submit_hypothesis_proposals"
+        ]
+      }
+    ],
+    "sourceCommit": "f4c387b740eff48647cfd6b524eb1de90a1ba0ad",
+    "liveServicesChanged": false,
+    "cloud": [
+      {
+        "host": "cloudru1",
+        "ownsPreparedRelease": true,
+        "readerParameters": [
+          "self"
+        ]
+      },
+      {
+        "host": "cloudru2",
+        "ownsPreparedRelease": true,
+        "readerParameters": [
+          "self"
+        ]
+      }
+    ]
+  },
+  "experiment": {
+    "experimentId": "experiment-e305a3a9cd82b267addc5bd6aa37c1fe",
+    "members": 8,
+    "concurrency": 4,
+    "profile": "hypothesis-source-cycle@4",
+    "reviewer": "eval-cycle-result-review@2",
+    "inputs": {
+      "case_vault": {
+        "sourceSHA256": "sha256:6e3588913907df3e2688d8f8448a8ab37b229c65401485b80e3a2db2612dd5bb",
+        "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+      },
+      "expense_desk": {
+        "sourceSHA256": "sha256:b54ea4072e681e308232831ddf20210e8bd8c857d43e05ae893609de862ba0f4",
+        "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+      }
+    }
+  },
+  "privateEvidence": "/Users/ruslan/src/contractor/.local/hypothesis-cycle-compact-20261202",
+  "receipts": {
+    "followup-runtime-preparation.json": "sha256:f1012bb0db6af0bebb00c40cde2e9efb3592c3b547f5942a4983044c52c8b566",
+    "followup-server-preparation.json": "sha256:5ea1f89d80f9896ddca47004b93b8e06168548a8a3881b6fc17b91fd29112967",
+    "followup-rollout.json": "sha256:6164dce0d3a10afdc8d7940820b5cc85e42109cf45bae8a369342eb37ffff286",
+    "runtime-import-preflight.json": "sha256:a760af76ab366f8814bf2b9e9a25864767f814ff08e78a41062bdafdde08fcde"
+  },
+  "mergedIntoMain": false,
+  "originPushed": false
+}

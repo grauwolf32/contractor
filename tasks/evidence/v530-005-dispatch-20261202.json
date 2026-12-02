@@ -1,0 +1,116 @@
+{
+  "task": "V530-005",
+  "experimentId": "experiment-e305a3a9cd82b267addc5bd6aa37c1fe",
+  "sourceCommit": "f4c387b740eff48647cfd6b524eb1de90a1ba0ad",
+  "planSha256": "sha256:ca94faa5d315768b4f335666d90812a2ee9d970682ee95d772672c4322ef2c71",
+  "expectedMembers": 8,
+  "concurrency": 4,
+  "profile": "hypothesis-source-cycle@4",
+  "reviewer": "eval-cycle-result-review@2",
+  "inputs": {
+    "case_vault": {
+      "sourceSHA256": "sha256:6e3588913907df3e2688d8f8448a8ab37b229c65401485b80e3a2db2612dd5bb",
+      "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+    },
+    "expense_desk": {
+      "sourceSHA256": "sha256:b54ea4072e681e308232831ddf20210e8bd8c857d43e05ae893609de862ba0f4",
+      "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+    }
+  },
+  "privateReferenceNotUploaded": true,
+  "nativeStateAfterStart": "running",
+  "allOriginalMembersRetained": true,
+  "preflight": {
+    "summary": {
+      "auditId": "audit_2e2fe9b10ada106fdfe8ea57402e2a84",
+      "state": "completed",
+      "stopReason": null,
+      "tasks": 4,
+      "taskRoles": {
+        "generate": 2,
+        "check": 2
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 2,
+        "continuation": 1
+      },
+      "hypotheses": 2,
+      "runs": 4,
+      "runOutcomes": {
+        "succeeded": 4
+      },
+      "cost": "0.0502887855",
+      "costCoverage": "complete"
+    },
+    "childTokens": 695989,
+    "receivedTracesComplete": true,
+    "records": [
+      {
+        "runId": "run_fe9020f2463dad372dec7fbaad2120ab",
+        "nativeModelCalls": 9,
+        "nativeWorkerToolCalls": 11,
+        "receivedModelSpans": 9,
+        "receivedWorkerToolSpans": 11,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true,
+        "overviewResponses": [
+          {
+            "observations": 0,
+            "count": 0,
+            "paginationRemoved": true
+          }
+        ]
+      },
+      {
+        "runId": "run_3273a19a55d5e76b2d844341ac821593",
+        "nativeModelCalls": 9,
+        "nativeWorkerToolCalls": 15,
+        "receivedModelSpans": 9,
+        "receivedWorkerToolSpans": 15,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true,
+        "overviewResponses": []
+      },
+      {
+        "runId": "run_89cba9f03e6d0189bdd888966ecb6bc6",
+        "nativeModelCalls": 9,
+        "nativeWorkerToolCalls": 14,
+        "receivedModelSpans": 9,
+        "receivedWorkerToolSpans": 14,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true,
+        "overviewResponses": []
+      },
+      {
+        "runId": "run_baace8a7c74a967f45932e08e769c68e",
+        "nativeModelCalls": 8,
+        "nativeWorkerToolCalls": 12,
+        "receivedModelSpans": 8,
+        "receivedWorkerToolSpans": 12,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true,
+        "overviewResponses": [
+          {
+            "observations": 2,
+            "count": 2,
+            "paginationRemoved": true
+          }
+        ]
+      }
+    ]
+  },
+  "receipts": {
+    "freeze.json": "sha256:d9f096c30b4ac5e1671f2a28f43ea56beb3c7d45289100be14a7e43baf43e30a",
+    "dispatch-freeze.json": "sha256:a4c5e8a1c925860d664db80c0961c9bca5c61f48e8791655d025d945a6763660",
+    "smoke-trace-analysis.json": "sha256:d1cc059dff7b45762c1e4248e548d2589609bd4478f6a347238edaf497251c75",
+    "start.json": "sha256:44930f1c304f418d7e1c79983fd11eab02beadfcb85b684d9a24e82daa1e5d57"
+  },
+  "nativeHumanScores": "unscored; independent model review does not change them",
+  "formalResults": "pending",
+  "mergedIntoMain": false
+}
