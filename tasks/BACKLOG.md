@@ -161,7 +161,7 @@ Accepted partial delivery; remaining gaps are recorded in each task.
 | [V365-016](v365-016-fold-planner-execution-reports.yml) | persistence | 2026-10-04 | Explicit user approval of making Planner reports a mutable slot on stage_metrics. |
 | [V425-001](v425-001-apfs-opaque-leaf-normalization.yml) | workspaces | 2026-11-02 | Explicit user decision to require separate macOS filename hardening; first rescope its acceptance and dedicated coverage rather than treating this Linux fixture as a required macOS test. |
 | [V425-002](v425-002-trailmark-mirror-path-max.yml) | code-analysis | 2026-11-02 | Explicit user decision to require separate macOS long-path support; first rescope its acceptance and dedicated coverage rather than treating this Linux fixture as a required macOS test. |
-| [V527-002](v527-002-controlled-sandbox-bridge-egress.yml) | sandbox | 2026-12-02 | — |
+| [V534-002](v534-002-controlled-sandbox-bridge-egress.yml) | sandbox | 2026-12-02 | — |
 
 ## Epics
 

@@ -1,5 +1,5 @@
 {
-  "task": "V527-001",
+  "task": "V534-001",
   "date": "2026-12-02",
   "platform": "Linux x86_64, real OpenVPN 2.6.19 and owned namespaces",
   "checks": [

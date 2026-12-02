@@ -6,7 +6,7 @@ epic: http-tools
 kind: feature
 priority: P2
 status: in_progress
-depends_on: [V410-035, V410-036, V527-001]
+depends_on: [V410-035, V410-036, V534-001]
 languages: [python, yaml, markdown]
 goal: >-
   Contractor может выполнять разрешённые HTTP-проверки HTB через предоставленный
@@ -27,8 +27,8 @@ context:
   authority:
   - >-
     User decision 2026-12-02: implement VPN and run Cap in the existing project.
-    First deliver HTTP tools and scanners; explicitly postpone sandbox to V527-002.
-    The separately required privileged Linux owner is V527-001.
+    First deliver HTTP tools and scanners; explicitly postpone sandbox to V534-002.
+    The separately required privileged Linux owner is V534-001.
   - >-
     User decision 2026-11-04: тестировать Contractor на Hack The Box, автоматически
     используя предоставляемый HTB .ovpn; настраивать VPN-выход именно для bridge,
@@ -86,7 +86,7 @@ context:
     VPN-профиль или прямой VPN-выход. Нового lifecycle framework, Server request
     permit, таблицы VPN-сессий или распределённой lease не требуется.
   boundary_update_20261202: >-
-    V527-001 provides a sealed root-owned Linux helper for exact allocation-owned
+    V534-001 provides a sealed root-owned Linux helper for exact allocation-owned
     TUN/source-routing/firewall operations. Runtime remains unprivileged. Operator
     startup config selects exact HTTP origins, allowed IPv4 prefixes and bounded
     aliases; other allocations retain ordinary controlled HTTP. No public API,
@@ -95,9 +95,9 @@ context:
     IPs irrespective of port; the helper rejects existing host subnets/peers.
     This keeps dynamic infrastructure interpretation with HTTP, not root code.
     Tunnel loss is terminal fail-closed. IPv6 VPN targets are unsupported.
-    V527-002 owns controlled sandbox ingress and its separate conformance gate.
+    V534-002 owns controlled sandbox ingress and its separate conformance gate.
   implementation_entry: >-
-    Start after V527-001 and completed V410-035/V410-036. The newer user decision
+    Start after V534-001 and completed V410-035/V410-036. The newer user decision
     removes sandbox from this delivery and its acceptance, not from future work.
   delivery_boundary: >-
     Это опциональное расширение общей HTTP lane. Оно не добавляет VPN в exit
@@ -109,7 +109,7 @@ scope:
   - Выбор VPN-выхода для исходящих target sockets bridge без изменения обычной сети Server, Gateway и других Runtime clients.
   - Fail-closed policy routing, отсутствие прямого обхода при разрыве, истечении lease и ошибках cleanup.
   - Согласованные DNS/alias resolution, Host/SNI и TLS verification для лабораторных целей.
-  - Реальные HTTP/scanner callers через controlled bridge; sandbox отдельно в V527-002.
+  - Реальные HTTP/scanner callers через controlled bridge; sandbox отдельно в V534-002.
   - Нормативные изменения в owning specs и Linux integration gate с реальным OpenVPN server/client и доказательством маршрута.
   out:
   - Реализация transparent sandbox ingress, новый sandbox profile или привилегированный network manager под видом вспомогательного кода этой задачи.
@@ -164,7 +164,7 @@ requirements:
     обычного маршрута. Конфликт адресов/namespace/CIDRs отклоняется до target I/O.
 - id: R6
   text: >-
-    This slice does not expose VPN to sandbox profiles. V527-002 owns controlled
+    This slice does not expose VPN to sandbox profiles. V534-002 owns controlled
     sandbox ingress and direct IP/IPv6/UDP/alternate-port bypass conformance.
     No VPN profile, routing rights or secret mounts reach executed code.
 - id: R7
@@ -278,7 +278,7 @@ acceptance_criteria:
 - id: A2
   given: A real scanner integrated with the allocation controlled HTTP bridge
   when: The scanner and HTTP tools access the lab target in one allocation
-  then: Both use the same allocation VPN and HTTP authority; rejected scope never reaches the target. Sandbox integration is postponed to V527-002.
+  then: Both use the same allocation VPN and HTTP authority; rejected scope never reaches the target. Sandbox integration is postponed to V534-002.
 - id: A3
   given: Concurrent first callers, cancellation of one caller, malformed profiles, absent TUN permissions and bounded startup failures
   when: Startup is shared or interrupted at each side-effect boundary

@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V527-001
+id: V534-001
 title: Own privileged Linux VPN resources behind a sealed local helper
 milestone: project-sitemap-2026-10
 epic: http-tools

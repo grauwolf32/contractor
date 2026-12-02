@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V527-002
+id: V534-002
 title: Route arbitrary sandbox HTTP through the allocation controlled bridge
 milestone: project-sitemap-2026-10
 epic: sandbox
