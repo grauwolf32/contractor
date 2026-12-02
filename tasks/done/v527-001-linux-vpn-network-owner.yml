@@ -5,7 +5,7 @@ milestone: project-sitemap-2026-10
 epic: http-tools
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown]
 goal: >-
@@ -83,3 +83,4 @@ tests:
   covers: [A1, A2, A3]
 - command: make lint
   covers: [A1, A2, A3]
+implementation_commit: 5dcf80cb9f06f29783ed1b387d64117d4bedb036
