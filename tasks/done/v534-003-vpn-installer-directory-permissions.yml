@@ -6,11 +6,12 @@ epic: http-tools
 kind: defect
 introduced_by: V534-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V534-001]
 languages: [python]
 goal: The unprivileged Runtime can read safe VPN metadata and invoke the sealed helper while private keys stay root-only.
 context:
+  verification: tasks/evidence/v534-003-installer-permissions-20261202.json
   severity: medium
   finding: >-
     deploy/openvpn/install.py:42 sets umask 077 before mkdir(mode=0755).
@@ -36,3 +37,4 @@ tests:
   covers: [A1, A2, A3]
 - command: make lint
   covers: [A1, A2]
+implementation_commit: eb293764493453ce44cf40977384fb8743ba8f76
