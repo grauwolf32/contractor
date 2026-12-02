@@ -587,6 +587,7 @@ func validProposals(v, program, materials map[string]any) bool {
 		}
 	}
 	seen := map[string]bool{}
+	contents := map[string]bool{}
 	for _, raw := range work {
 		task := raw.(map[string]any)
 		key := task["key"].(string)
@@ -608,6 +609,21 @@ func validProposals(v, program, materials map[string]any) bool {
 				return false
 			}
 		}
+		var assertion any = task["hypothesis"]
+		if alias, ok := assertion.(string); ok {
+			if seed, local := seeds[alias]; local {
+				assertion = []any{"local", seed}
+			}
+		}
+		inputs, ok := task["inputs"]
+		if !ok {
+			inputs = map[string]any{}
+		}
+		content, err := strictjson.Canonical([]any{task["workflow"], task["objective"], inputs, assertion})
+		if err != nil || contents[string(content)] {
+			return false
+		}
+		contents[string(content)] = true
 	}
 	return true
 }

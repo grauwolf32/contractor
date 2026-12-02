@@ -15,11 +15,10 @@ from contractor_runtime.toolsets.common.artifact_cursors import ArtifactReadCurs
 from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import SelectedVersions
 
-MAX_RESULT_PAGE = 4
-MAX_RESULT_TEXT_BYTES = 2048
-MAX_RESULT_LIST_ITEMS = 8
-MAX_RESULT_LIST_TEXT_BYTES = 256
-MAX_RESULT_PAGE_BYTES = 65536
+MAX_RESULT_TEXT_BYTES = 192
+MAX_RESULT_LIST_ITEMS = 1
+MAX_RESULT_LIST_TEXT_BYTES = 64
+MAX_RESULT_OVERVIEW_BYTES = 65536
 
 
 async def read_proposal_context(client, namespace, run_id):
@@ -58,8 +57,17 @@ async def read_proposal_context(client, namespace, run_id):
 
 
 def _excerpt(text, maximum):
-    raw = text.encode("utf-8")
-    return raw[:maximum].decode("utf-8", errors="ignore"), len(raw) > maximum
+    # Include JSON escaping in the excerpt budget, even for control characters.
+    if len(jcs.canonicalize(text)) <= maximum:
+        return text, False
+    low, high = 0, min(len(text), maximum)
+    while low < high:
+        middle = (low + high + 1) // 2
+        if len(jcs.canonicalize(text[:middle])) <= maximum:
+            low = middle
+        else:
+            high = middle - 1
+    return text[:low], True
 
 
 def _summary(item):
@@ -94,7 +102,9 @@ def _decode_result(value, material, checking):
         return None
     if value.media_type != "application/json":
         raise ValueError("checking result media")
-    return decode_audit_document(value.data, schema="contractor.audit.result.v1")
+    document = decode_audit_document(value.data, schema="contractor.audit.result.v1")
+    # Cache only the small projection; never retain 32 whole result documents.
+    return {"items": [{"origin": item["origin"], **_summary(item)} for item in document["items"]]}
 
 
 def _observation_result(document, observation, original):
@@ -114,23 +124,22 @@ def _observation_result(document, observation, original):
         or (hypothesis and hypothesis["origin"]["audit_id"] != original["scope_id"])
     ):
         raise ValueError("result assertion membership")
-    return _summary(item)
+    return {key: value for key, value in item.items() if key != "origin"}
 
 
 class ReadHypothesisResultsTool(ArtifactTool):
     name = "read_hypothesis_results"
     description = """Read exact checking outcomes selected for this hypothesis generation.
 
-    Pages contain earlier selected checks as well as newly settled checks, in
-    accepted Task order. This bounded history is not complete coverage. Read all
-    pages with next_offset before deciding what those checks established.
+    One call returns every selected observation in accepted Task order, including
+    earlier and newly settled checks. This bounded history is not complete coverage.
     Each item preserves its Task and exact hypothesis revision, technical gap,
     and accepted conclusion when available. A gap does not refute an assertion
     or erase an accepted conclusion. Summaries are excerpts: truncated_fields
     identifies omitted text; use read_artifact(cursor=readCursor) for exact full
     details in this invocation. Copy the cursor unchanged and omit other arguments.
-    offset starts at zero; limit is one through four. Returns selected results
-    and pagination metadata without modifying Tasks, results or hypotheses.
+    Returns a short overview of up to 32 selected observations without modifying
+    Tasks, results or hypotheses. Read exact details when an excerpt is insufficient.
     """
 
     def __init__(self, client, metrics, secrets, namespace, run_id, versions=None, *, cursors=None):
@@ -139,20 +148,16 @@ class ReadHypothesisResultsTool(ArtifactTool):
         self._versions = versions if versions is not None else SelectedVersions()
         self._cursors = cursors if cursors is not None else ArtifactReadCursors()
 
-    async def __call__(self, offset: int = 0, limit: int = 2) -> dict:
-        with self._recorded({"offset": offset, "limit": limit}) as call:
-            if type(offset) is not int or not 0 <= offset <= 32:
-                raise ToolInputError("offset must be an integer from zero through 32.")
-            if type(limit) is not int or not 1 <= limit <= MAX_RESULT_PAGE:
-                raise ToolInputError("limit must be an integer from one through four.")
+    async def __call__(self) -> dict:
+        with self._recorded({}) as call:
             _, _, context, trusted = await read_proposal_context(
                 self._client, self._namespace, self._run_id
             )
             observations = trusted.get("observations", [])
-            if len(observations) > 32 or offset > len(observations):
-                raise ToolInputError("offset exceeds the selected observation count.")
+            if len(observations) > 32:
+                raise ToolInputError("Selected history exceeds 32 observations.")
             output, decoded = [], {}
-            for observation in observations[offset : offset + limit]:
+            for observation in observations:
                 record = {"task_id": observation["task_id"], "result": None}
                 hypothesis = observation.get("hypothesis")
                 if hypothesis:
@@ -196,19 +201,15 @@ class ReadHypothesisResultsTool(ArtifactTool):
                             ) from None
                     self._versions.observe(ref)
                     record["material_handle"] = observation["key"]
-                    record["selector"] = {"namespace": ref.namespace, "name": ref.name}
-                    record["revision"] = ref.revision
                     record["readCursor"] = self._cursors.issue(ref)
                 output.append(record)
-            end = offset + len(output)
             result = {
                 "context": context.artifact.model_dump(exclude_none=True),
                 "history_is_bounded": True,
                 "observation_count": len(observations),
                 "observations": output,
-                "next_offset": end if end < len(observations) else None,
             }
-            if len(jcs.canonicalize(result)) > MAX_RESULT_PAGE_BYTES:
+            if len(jcs.canonicalize(result)) > MAX_RESULT_OVERVIEW_BYTES:
                 raise ToolInputError("Selected result summary exceeds its response bound.")
-            call.succeed({"observations": len(output), "next_offset": result["next_offset"]})
+            call.succeed({"observations": len(output)})
             return result

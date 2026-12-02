@@ -70,6 +70,11 @@ def test_adk_schema_exposes_only_judgment_and_selected_evidence():
             "rationale",
             "limitations",
         }
+        assert wire["parameters"]["$defs"]["AuditVerdict"]["enum"] == [
+            "supported",
+            "refuted",
+            "inconclusive",
+        ]
         batch = FunctionTool(tools["submit_results"])._get_declaration()
         batch_wire = _tools([types.Tool(function_declarations=[batch])])[0]["function"]
         assert set(batch_wire["parameters"]["properties"]) == {"items"}

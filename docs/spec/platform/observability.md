@@ -943,6 +943,11 @@ HTTP attempt.
 
 **OBS-R72.** Subsequent batches can proceed after a failed batch is
 discarded. Cancellation is not retried (FAIL-OBS-5).
+Final Worker flush drains the remaining queue but reports failure if cumulative
+dropped-span counters are nonzero, including loss in an already finished sender.
+A later successful batch or empty tail never erases earlier loss. A transient
+failure recovered without dropping spans may still flush successfully. This
+diagnostic does not change semantic Run success (OBS-R86).
 
 **OBS-R73.** There is no periodic timer: a sub-threshold tail waits for
 more spans or the final flush.

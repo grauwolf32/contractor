@@ -270,6 +270,13 @@ def test_shared_tool_resolves_configured_roles_cas_and_cumulative_selections():
             assert private_alias not in json.dumps(response)
             assert private_value not in json.dumps(response)
             assert client.writes == 0
+        with pytest.raises(ToolInputError, match="Remove identical work"):
+            await tool(
+                json.dumps(seed),
+                json.dumps([check, check | {"key": "renamed"}]),
+                selected_materials_json=json.dumps(refs),
+            )
+        assert client.writes == 0
         # A fresh ordinary tool call corrects the rejected content. No automatic
         # retry, relaxed schema, alternate write or synthetic success is involved.
         corrected = json.dumps([check | {"inputs": {"source": "generated-material"}}])

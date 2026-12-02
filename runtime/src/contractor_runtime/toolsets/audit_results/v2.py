@@ -26,6 +26,7 @@ from contractor_runtime.toolsets.audit_results.collector import (
 from contractor_runtime.toolsets.audit_results.contracts import (
     MAX_ITEMS,
     MAX_VALUES,
+    VERDICTS,
     AuditVerdict,
     NormalizedAuditItem,
 )
@@ -57,6 +58,14 @@ def _normalize(key, value, notices, path=""):
             expected_type="string",
             actual_type=json_type(value.get("rationale")),
         )
+    verdict = value.get("verdict")
+    if verdict is not None and (not isinstance(verdict, str) or verdict not in VERDICTS):
+        raise AuditArgumentError(
+            path + "verdict",
+            "Use a JSON string: " + ", ".join(sorted(VERDICTS)) + "; omit for exploration.",
+            expected_type="string",
+            actual_type=json_type(verdict),
+        )
     try:
         return NormalizedAuditItem(
             item_key=key,
@@ -64,7 +73,7 @@ def _normalize(key, value, notices, path=""):
             limitations=tuple(
                 array_argument(path + "limitations", value.get("limitations"), MAX_VALUES, notices)
             ),
-            verdict=value.get("verdict"),
+            verdict=verdict,
         )
     except AuditArgumentError:
         raise
@@ -167,7 +176,8 @@ class SubmitResultTool:
         item_key: Assigned item key, including for a single-item assignment.
         rationale: Bounded explanation of the conclusion.
         limitations: Remaining limitations, as a native or once-serialized JSON array, including [].
-        verdict: Hypothesis conclusion; omit for exploration.
+        verdict: JSON string supported, refuted or inconclusive; never a boolean.
+            For example, verdict="supported". Omit for exploration.
 
     Do not supply evidence, tested conditions, request IDs, revisions or provenance
     in this call. Conditions and sources come from earlier accepted evidence.

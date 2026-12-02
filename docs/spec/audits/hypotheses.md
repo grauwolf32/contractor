@@ -113,6 +113,13 @@ local or pinned hypothesis alias, and permitted input handles. Server binds the
 full exact assertion automatically. System inputs cannot be overwritten. A
 producer response cannot invoke another proposal producer; further work remains
 ordinary accepted Tasks dispatched by existing RunService and Scheduler.
+Within one proposal batch, the canonical tuple of workflow alias, objective,
+input handles (omitted means empty), and assertion must be distinct. Local
+hypothesis aliases resolve to their complete authored content; pinned aliases
+retain their identity. Work keys do not distinguish otherwise identical checks.
+Runtime explains the rejection before publication; Server rejects the whole
+batch before membership admission. Separate batches and changed conditions,
+objectives or inputs remain permitted; this is not semantic deduplication.
 
 **HG-R11.** All original inputs and explicit in-Run selections share LIM-ART-14.
 Distinct descriptors count cumulatively across sets, singletons, aliases and
@@ -182,8 +189,8 @@ mutable intermediate entity states. Methodology belongs in instructions/Skills;
 Server checks structure and authority, not truth or semantic deduplication.
 
 **HG-R17.** A producer may select `read_hypothesis_results` from `audit-proposals@1`.
-The Runtime resolves the configured exact proposal context and pages its selected
-observations under LIM-ACT-9. For a result it reads the ordinary exact artifact,
+The Runtime resolves the configured exact proposal context and returns all selected
+observations in one no-argument overview under LIM-ACT-9. For a result it reads the ordinary exact artifact,
 checks digest, size, media type and revision, decodes the common result schema,
 and requires exactly one member for the observed Task and exact hypothesis
 revision in the original Audit. Exploration requires no hypothesis association.
@@ -200,9 +207,9 @@ no judgment, even if their payload labels itself as a result; this reader does n
 interpret their provider-specific formats.
 Native Artifact transport errors keep their existing classifications. Result
 parsing and digest work run off the event loop; repeated shared material within
-one page is decoded once. The existing selected-version owner pins returned
-selectors. History is always identified as bounded, and offsets refer only to
-this frozen context, never a live Audit collection.
+one overview is decoded once; only compact projections are cached. The existing selected-version owner pins returned
+selectors. History is always identified as bounded and refers only to the frozen context,
+never a live Audit collection. Full details use the existing exact read cursor.
 
 ## Interfaces
 

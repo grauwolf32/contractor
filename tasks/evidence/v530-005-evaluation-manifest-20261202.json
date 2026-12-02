@@ -1,0 +1,12 @@
+{
+  "task": "V530-005",
+  "at": "2026-12-02T12:09:35.560539+00:00",
+  "sourceCommit": "f4c387b740eff48647cfd6b524eb1de90a1ba0ad",
+  "onlyEvaluationMetadataChanged": true,
+  "manifestSHA256": "sha256:193a438c33cc9106eed31bb1f0ecf79b51696712802a48a3f0e679bb3ca426b0",
+  "evaluationPending": false,
+  "experimentId": "experiment-e305a3a9cd82b267addc5bd6aa37c1fe",
+  "servicesLeftRunning": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false
+}

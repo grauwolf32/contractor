@@ -53,3 +53,28 @@ Worker tool spans with native participant=worker call records (aggregate native
 tool counts also include Planner a2a.invoke and telemetry.export), and model
 spans with native model calls; any gap restricts negative claims about reads
 or reasoning and never removes a member.
+
+## Compact-cycle regression (2026-12-02)
+
+V530-005 repeats these same eight conditions using hypothesis-source-cycle@4
+and reviewer eval-cycle-result-review@2 at concurrency4. This is a regression
+comparison on known fixtures, not a held-out generalization claim. Keep all
+original outcomes; no retries or members replace failures. Native human scores
+remain unscored. The smoke profile@2 selects the same upgraded generator.
+
+The live caller uses evidence.review_evidence for exact failed-check targets,
+per-Task availability of the reference OpenAPI (matched by exact digest), and
+actual Finding claims/receipts. Reference policy remains a separate review
+yardstick. Include collected source receipts to diagnose existing correlation.
+The same caller uses evidence.trace_coverage after digest/Run/Stage validation
+and span-identity deduplication. Retained Runtime diagnostics and complete native
+Worker call pages must be present. Any native loss, missing span or report leaves
+coverage incomplete even if telemetry.export succeeded. Reviewer source packets
+remain bounded to256KiB, and whole-series costs include every failure.
+
+After R1 produced only three reports, one bounded second reviewer series used
+compact receipt projections under new identities. All original outcomes and
+costs remain retained; the formal eight members were not repeated or replaced.
+The [completed report](../../../docs/research/hypothesis-cycle-compact-evaluation-20261202.md)
+distinguishes five members with independent reports from the separate agent
+adjudication of all57 assertions; native human scores remain unscored.

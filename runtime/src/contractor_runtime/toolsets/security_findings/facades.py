@@ -73,8 +73,9 @@ class GeneralFindingTool(_FindingFacade):
         standard_refs: Optional exact standard identities copied from an assigned
             Audit task. A finding linked to a standard-mapped Audit result must
             cite every assigned entry ID.
-        proposed_checks: Optional follow-up questions, each with objective and
-            method. At most 512; these suggestions grant no execution authority.
+        proposed_checks: Optional array of objects with objective text and a short
+            method identifier, for example objective="Trace ownership", method="static-trace".
+            At most 512; omit when no follow-up is needed. Suggestions grant no authority.
         item_key: Optional actual Audit member key from read_audit_task. Required
             for task-bound batches; omit for a general incidental observation.
         incidental: An independent discovery that does not test the assigned hypothesis.
@@ -199,8 +200,9 @@ class CodeFindingTool(_FindingFacade):
         standard_refs: Optional exact standard identities copied from an assigned
             Audit task. A finding linked to a standard-mapped Audit result must
             cite every assigned entry ID.
-        proposed_checks: Optional follow-up questions, each with objective and
-            method. At most 512; these suggestions grant no execution authority.
+        proposed_checks: Optional array of objects with objective text and a short
+            method identifier, for example objective="Trace ownership", method="static-trace".
+            At most 512; omit when no follow-up is needed. Suggestions grant no authority.
         item_key: Optional actual Audit member key from read_audit_task. Required
             for task-bound batches; omit for a general incidental observation.
         incidental: An independent discovery that does not test the assigned hypothesis.
@@ -271,8 +273,9 @@ class HTTPFindingTool(_FindingFacade):
         standard_refs: Optional exact standard identities copied from an assigned
             Audit task. A finding linked to a standard-mapped Audit result must
             cite every assigned entry ID.
-        proposed_checks: Optional follow-up questions, each with objective and
-            method. At most 512; these suggestions grant no execution authority.
+        proposed_checks: Optional array of objects with objective text and a short
+            method identifier, for example objective="Trace ownership", method="static-trace".
+            At most 512; omit when no follow-up is needed. Suggestions grant no authority.
         item_key: Optional actual Audit member key from read_audit_task. Required
             for task-bound batches; omit for a general incidental observation.
         incidental: An independent discovery that does not test the assigned hypothesis.

@@ -300,7 +300,7 @@ func finishGenerationTestOutput(t *testing.T, h *postgresControllerHarness, runI
 }
 
 func TestPostgresProducerRejectsWholeInvalidBatchAndCollectsDuringCancellation(t *testing.T) {
-	for _, scenario := range []string{"hypothesis-only", "foreign-material", "unsupported-workflow", "oversized-seed", "cancelled", "producer-self-loop", "task-budget", "selected-hidden", "selected-system", "selected-foreign", "selected-over-bound", "failed-run"} {
+	for _, scenario := range []string{"hypothesis-only", "foreign-material", "unsupported-workflow", "oversized-seed", "cancelled", "identical-work", "producer-self-loop", "task-budget", "selected-hidden", "selected-system", "selected-foreign", "selected-over-bound", "failed-run"} {
 		t.Run(scenario, func(t *testing.T) {
 			h := newCommonControllerHarness(t, func(p *auditcontract.Program) {
 				p.Workflows["generate"] = generationBinding()
@@ -341,6 +341,10 @@ func TestPostgresProducerRejectsWholeInvalidBatchAndCollectsDuringCancellation(t
 				work = append(work, auditcontract.InitialWork{Key: "bad", Workflow: "check", Objective: "An invalid sibling must reject the batch", Inputs: map[string]string{"source": "foreign-handle"}})
 			case "unsupported-workflow":
 				work = append(work, auditcontract.InitialWork{Key: "bad", Workflow: "unknown", Objective: "Reject an unknown binding"})
+			case "identical-work":
+				duplicate := work[0]
+				duplicate.Key = "renamed"
+				work = append(work, duplicate)
 			case "oversized-seed":
 				seed.Statement = strings.Repeat("x", 32768)
 			case "producer-self-loop":
