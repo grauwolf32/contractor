@@ -46,6 +46,7 @@ def main():
         profile = owner.validate_profile(source_profile.read(owner.MAX_PROFILE_BYTES + 1))
     root = Path('/etc/contractor-http-vpn')
     root.mkdir(mode=0o755, exist_ok=True)
+    root.chmod(0o755)
     secrets = root / 'secrets'
     secrets.mkdir(mode=0o700, exist_ok=True)
     profile_path = secrets / (args.name + '.ovpn')
@@ -61,6 +62,7 @@ def main():
     config = root / (args.name + '.json')
     helper = Path('/usr/local/libexec/contractor-http-vpn')
     helper.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+    helper.parent.chmod(0o755)
     # Helper source is versioned code, updated by this explicit deployment action.
     temporary = helper.with_suffix('.new')
     temporary.write_bytes(source.read_bytes())
