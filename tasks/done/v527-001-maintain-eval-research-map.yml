@@ -1,0 +1,67 @@
+schema_version: "1.0"
+id: V527-001
+title: "Keep the evaluation research map in repository documentation"
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P3
+status: completed
+implementation_commit: 52e269e5f3f93707c97f08d2f7d44dd21ae15334
+depends_on: []
+languages: [python, html, json, markdown]
+goal: "Make the existing HTML map of evaluation relationships and lessons portable and maintainable with the research documentation."
+context:
+  authority: "User decision 2026-12-02: move the existing HTML evaluation map into docs and require agents to maintain it in AGENTS.md."
+  source: "The map delivered in this chat under Documents/ChatGPT/AppSec/reports/contractor-eval-map-2026-12-02."
+  decision: >-
+    docs/research/evals-map owns the map data and presentation. Existing research
+    reports remain evidence owners; use relative repository links instead of
+    duplicate Markdown snapshots. Import compact, attributed results for the
+    externally delivered December 1 studies whose reports are absent from this
+    checkout. Preserve all original node identities, results and limitations.
+    Rebuild the standalone HTML from data.json and template.html. The map is a
+    non-normative synthesis, not native Eval state or implementation status.
+scope:
+  in:
+    - "Move the existing graph, its editable data and presentation into docs/research/evals-map."
+    - "Remove workstation paths and resolve every evidence link within the repository."
+    - "Document rebuilding and require updates after new eval outcomes or analyses in AGENTS.md."
+    - "Link the map from the documentation and research indexes."
+  out:
+    - "New model calls, deployment, application behavior, scorer changes or rewriting historical results."
+acceptance_criteria:
+  - id: A1
+    text: "The repository HTML retains all 45 original data nodes and 68 edges, working graph interactions, and links to repository-owned evidence."
+  - id: A2
+    text: "A repository-relative standard-library build command reproduces the checked-in HTML and rejects stale output or missing evidence links."
+  - id: A3
+    text: "AGENTS.md and documentation indexes identify the canonical map and explain when and how to maintain its outcomes, relationships, lessons and limits."
+  - id: A4
+    text: "Browser inspection passes at 390, 760 and 1440 px in light, dark and black themes without page errors, external requests or clipped graph cards."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A3]
+  - command: "git diff --check"
+    covers: [A2, A3]
+  - command: "cd runtime && uv run ruff check ../docs/research/evals-map/build.py && uv run ruff format --check ../docs/research/evals-map/build.py"
+    covers: [A2]
+  - command: "Browser QA of graph, search, filters, details and list at 390/760/1440 px in three themes"
+    covers: [A1, A4]
+verification:
+  date: "2026-12-02"
+  outcomes: >-
+    All45 original data nodes and68 edges are retained; only evidence links
+    were relocated. All24 source links now resolve inside the repository.
+    Graph, search, filters, details and list pass browser QA at390/760/1440px
+    in light/dark/black themes, with no page errors, external requests,
+    horizontal page overflow or clipped cards. A relocated temporary checkout
+    passes the same build check; stale HTML and a missing evidence file are
+    rejected. Ruff, exact generated-output checks, task validation and
+    git diff --check pass. No application suite, database or live Eval ran.
+  evidence: tasks/evidence/v527-001-eval-map-docs-20261202.json
+delivery:
+  branch: codex/release-readiness-cleanup-20261130
+  merged_into_main: false
+  origin_push: false

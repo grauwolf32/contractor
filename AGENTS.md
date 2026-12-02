@@ -49,6 +49,7 @@ or legacy data to protect.
 | Shipped Workflows, templates, policies, Skills | `configs/` (see `configs/README.md`) |
 | Architecture model | `docs/spec/artitecture.likec4` (`make verify-architecture`) |
 | Database schema picture | `docs/spec/database-erd.html` (`make docs-erd`) |
+| Conducted Evals, relationships and lessons | `docs/research/evals-map/index.html` (update procedure in `docs/research/evals-map/README.md`) |
 | UI language and layout | `docs/design/ui/README.md`, `ui/src/ui/README.md` |
 
 `docs/design/`, `docs/research/` and `docs/plans/` are non-normative. A
@@ -120,6 +121,19 @@ These are settled decisions. Do not reopen them without the user.
   admission/capacity limits and freeze the chosen concurrency before dispatch.
   This does not change the disposable-database rule for deterministic tests
   or recoverable-backup verification.
+- **Maintain the Eval research map.** User decision 2026-12-02: after a new
+  Eval, repeat, interruption or analysis that changes a recorded outcome,
+  relationship, lesson or next question, update the source report/evidence and
+  `docs/research/evals-map/data.json` in the same change. Preserve historical
+  identities, denominators, failures, native verdicts, cost coverage and limits;
+  distinguish observed results from synthesis and unrun proposals. Add new
+  nodes to `historyOrder`, link their sources and predecessors, and update the
+  affected `overview` and snapshot date. Follow
+  `docs/research/evals-map/README.md`, run
+  `python3 docs/research/evals-map/build.py` and its `--check`, and commit the
+  generated `index.html` and `manifest.json`; never edit those outputs by hand.
+  Keep evidence links repository-relative. Check interactions and links after
+  updates, and 390/760/1440 px plus light/dark/black themes after layout changes.
 - **Do not touch the user's work.** The primary checkout often holds the
   user's uncommitted files. Never `git add -A`, `git stash`, `git reset --hard`
   or `git clean` there. Stage only the paths you changed.
