@@ -20,7 +20,11 @@ from test_otlp_adapter import (
 )
 
 from contractor_runtime.adapters.content import MAX_CONTENT_BYTES
-from contractor_runtime.adapters.otlp_http import OTLPHTTPAdapterFactory, OTLPInstrumentation
+from contractor_runtime.adapters.otlp_http import (
+    OTLPDeliveryError,
+    OTLPHTTPAdapterFactory,
+    OTLPInstrumentation,
+)
 from contractor_runtime.contracts import (
     API_VERSION,
     FinalizeAllocationRequest,
@@ -89,6 +93,38 @@ def test_configured_export_limits_and_attempts_control_background_delivery() -> 
             assert _span_ids(payloads[2:]) == expected
             assert all(len(payload) <= 1048576 for payload in payloads)
             assert adapter.metrics.failed_operations == 2
+        finally:
+            await adapter.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("later_success", [False, True])
+def test_final_flush_retains_loss_from_finished_background_batch(later_success):
+    async def scenario():
+        calls = 0
+
+        async def collector(request):
+            nonlocal calls
+            calls += 1
+            return httpx.Response(400 if calls == 1 else 200)
+
+        settings = _settings()
+        settings.export.max_pending_spans = 1
+        adapter = await OTLPHTTPAdapterFactory(httpx.MockTransport(collector)).create(
+            adapter_context(), settings
+        )
+        try:
+            _span(adapter.handles.instrumentation, 1)
+            assert not await adapter._export_task
+            if later_success:
+                _span(adapter.handles.instrumentation, 2)
+                assert await adapter._export_task
+            with pytest.raises(OTLPDeliveryError):
+                await adapter.flush()
+            assert adapter.metrics.dropped_spans.non_retryable == 1
+            assert adapter.handles.instrumentation.pending_spans == 0
+            assert calls == 1 + later_success
         finally:
             await adapter.close()
 
@@ -334,7 +370,8 @@ def test_background_failure_drops_only_attempted_batch_and_can_send_again(failur
             # New arrivals must restart an idle sender after a failed batch.
             _span(instrumentation, 2)
             assert await asyncio.wait_for(adapter._export_task, timeout=1)
-            await adapter.flush()
+            with pytest.raises(OTLPDeliveryError):
+                await adapter.flush()
             ids = _span_ids(payloads[1:])
             assert len(ids) == len(set(ids)) == 3
             assert instrumentation.pending_spans == 0
