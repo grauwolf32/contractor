@@ -35,6 +35,16 @@ func TestFollowupCallersResolveWithExactDocumentsAndResponseCeiling(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
+	compact, err := snapshot.ResolveAuditProfile(context.Background(), "hypothesis-source-cycle@4")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if compact.Workflows["generate"].Stages["generate"].Agents["generator"].Template.Ref.Version != "3" {
+		t.Fatal("compact cycle must select the overview generator")
+	}
+	if !reflect.DeepEqual(compact.Workflows["check"], formal.Workflows["check"]) {
+		t.Fatal("compact cycle must preserve the checker and its 16k ceiling")
+	}
 	smoke, err := snapshot.ResolveAuditProfile(context.Background(), "eval-cycle-followup-smoke@1")
 	if err != nil {
 		t.Fatal(err)

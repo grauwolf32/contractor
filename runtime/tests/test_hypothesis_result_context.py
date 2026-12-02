@@ -107,7 +107,7 @@ def reader(client):
     ), versions
 
 
-def test_shared_exact_results_preserve_failed_then_supported_and_page_all_observations():
+def test_shared_exact_results_preserve_failed_then_supported_in_one_overview():
     async def scenario():
         client = ContextClient()
         client.add(1, verdict=None, gap="worker_output_limit_exceeded")
@@ -115,22 +115,20 @@ def test_shared_exact_results_preserve_failed_then_supported_and_page_all_observ
         client.add(3, verdict="refuted")
         client.add(4, verdict="inconclusive", gap="worker_output_limit_exceeded")
         client.add(5, hypothesis=False)
-        tool, versions = reader(client)
+        tool, _ = reader(client)
         first = await tool()
         assert first["history_is_bounded"] and first["observation_count"] == 5
-        assert first["next_offset"] == 2
+        assert "next_offset" not in first
         assert first["observations"][0]["result"] is None
         assert first["observations"][0]["gap"] == "worker_output_limit_exceeded"
         assert first["observations"][1]["result"]["verdict"] == "supported"
-        next_page = await tool(offset=2, limit=4)
-        assert next_page["next_offset"] is None
-        assert [r["result"].get("verdict") for r in next_page["observations"]] == [
+        assert [r["result"].get("verdict") for r in first["observations"][2:]] == [
             "refuted",
             "inconclusive",
             None,
         ]
-        assert next_page["observations"][1]["gap"] == "worker_output_limit_exceeded"
-        assert versions.resolve(next_page["observations"][0]["selector"]).revision == "r1"
+        assert first["observations"][3]["gap"] == "worker_output_limit_exceeded"
+        assert tool._cursors.decode(first["observations"][2]["readCursor"])["revision"] == "r1"
 
     asyncio.run(scenario())
 
@@ -146,15 +144,41 @@ def test_shared_batch_is_read_once_and_excerpts_disclose_omissions():
         item["limitations"] = [str(n) + "y" * 300 for n in range(10)]
         client.refresh("batch")
         tool, _ = reader(client)
-        result = await tool(limit=4)
+        result = await tool()
         assert sum(ref.name == "batch" for ref in client.reads) == 1
         summary = result["observations"][0]["result"]
-        assert len(summary["rationale"].encode()) == 2048
+        assert len(summary["rationale"].encode()) <= 192
         assert summary["truncated_fields"] == ["rationale", "tested_conditions", "limitations"]
-        assert len(summary["tested_conditions"]) == 8
-        assert all(len(value.encode()) <= 256 for value in summary["tested_conditions"])
+        assert len(summary["tested_conditions"]) == 1
+        assert all(len(value.encode()) <= 64 for value in summary["tested_conditions"])
         assert len(jcs.canonicalize(result)) <= 65536
         assert result["observations"][1]["result"]["rationale"] == "Observed result 2"
+
+    asyncio.run(scenario())
+
+
+def test_shared_all_32_results_fit_one_overview_even_with_escaped_text():
+    async def scenario():
+        client = ContextClient()
+        for index in range(32):
+            client.add(index)
+            observation = client.context["observations"][-1]
+            observation["hypothesis"]["statement"] = "Observed " + "\t" * 3000
+            item = client.payloads[f"result-{index}"]["items"][0]
+            item["rationale"] = "Observed " + "\t" * 3000
+            item["tested_conditions"] = [str(n) + "\t" * 300 for n in range(8)]
+            item["limitations"] = [str(n) + "\t" * 300 for n in range(8)]
+            client.refresh(f"result-{index}")
+        tool, _ = reader(client)
+        result = await tool()
+        assert len(result["observations"]) == result["observation_count"] == 32
+        assert len(jcs.canonicalize(result)) <= 65536
+        assert {row["task_id"] for row in result["observations"]} == {
+            f"task-{index}" for index in range(32)
+        }
+        assert all(row["result"]["verdict"] == "supported" for row in result["observations"])
+        assert all(row["statement_truncated"] for row in result["observations"])
+        assert len(client.reads) == 34
 
     asyncio.run(scenario())
 
@@ -200,7 +224,7 @@ def test_shared_empty_history_and_ordinary_material_do_not_invent_conclusions():
         client.refresh("result-1")
         result = (await tool())["observations"][0]
         assert result["result"] is None and result["result_unavailable"] == "ordinary_material"
-        assert result["selector"]["name"] == "result-1"
+        assert tool._cursors.decode(result["readCursor"])["name"] == "result-1"
         # A payload's self-declared result schema cannot replace its Workflow role.
         client.payloads["result-1"] = normalized_looking
         client.refresh("result-1")
@@ -212,11 +236,11 @@ def test_shared_empty_history_and_ordinary_material_do_not_invent_conclusions():
 @pytest.mark.parametrize(
     "arguments", [{"offset": -1}, {"offset": True}, {"offset": 33}, {"limit": 0}, {"limit": 5}]
 )
-def test_shared_page_argument_bounds_precede_reads(arguments):
+def test_shared_removed_pagination_arguments_precede_reads(arguments):
     async def scenario():
         client = ContextClient()
         tool, _ = reader(client)
-        with pytest.raises(ToolInputError):
+        with pytest.raises(TypeError):
             await tool(**arguments)
         assert not client.reads
 
