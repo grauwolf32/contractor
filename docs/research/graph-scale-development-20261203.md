@@ -1,12 +1,12 @@
 # Крупный исходник: development-проверка графа и свежих annotations
 
-Срез 3 декабря 2026 года. Для [V536-002](../../tasks/v536-002-large-cross-file-graph-evaluation.yml)
+Срез 3 декабря 2026 года. Для [V539-002](../../tasks/v539-002-large-cross-file-graph-evaluation.yml)
 проведены пять development Runs на существующем demo. Граф построился,
 но ни один Run не опубликовал требуемый результат. Передача свежих annotations
 от producer к consumer не подтверждена. Формальные G/A не заморожены и не
 запущены; предложенные 24 + 60 мест не являются измеренным denominator.
 
-[Машиночитаемые evidence](../../tasks/evidence/v536-002-graph-scale-development.json)
+[Машиночитаемые evidence](../../tasks/evidence/v539-002-graph-scale-development.json)
 содержат native identities, параметры, exact source hashes, конфигурации,
 исходы, diagnostics и полный известный model cost. Это ordinary Project Runs,
 а не завершённые Managed Evals с verdicts. Исторические I1/M1/R2/S3 не меняются.
@@ -112,7 +112,7 @@ admission; потери предыдущих попыток сохраняютс
 
 ## Следующее решение
 
-[V536-005](../../tasks/done/v536-005-worker-compactor-output-guidance.yml) предлагает
+[V539-005](../../tasks/done/v539-005-worker-compactor-output-guidance.yml) предлагает
 малое изменение существующего Worker compactor: сообщать модели byte ceiling
 из того же Runtime constant, сохраняя строгие guards, one-call owner и учёт
 стоимости. Это отдельный prerequisite; code change на этом срезе ещё не выполнен.

@@ -100,36 +100,36 @@
     },
     "graphscale": {
       "path": "docs/plans/2026-12-03-graph-scale-evaluation.md",
-      "sha256": "fa30b626f4efbbae4079dca7a536ff267c8ffed30fad5e8014965d778c71f010"
+      "sha256": "bec040ae84aa88532cf8efe77a72ef101ec51feb5a0c81e5d0614a9c3de48d78"
     },
     "graphdev": {
       "path": "docs/research/graph-scale-development-20261203.md",
-      "sha256": "c6d2822d6dc53507448317f5d6334bb9716f6df9c0b59e970796cc1cec7b92cd"
+      "sha256": "1f34d617f6712a49bab338801bfd1d5fc7aa3eec80abfdaeb02ba92eda1b63c9"
     },
     "graphdevdata": {
-      "path": "tasks/evidence/v536-002-graph-scale-development.json",
-      "sha256": "3628a4ba31d6884aeb7b03007226d07bba0ef9428972512748f6041a73e879f0"
+      "path": "tasks/evidence/v539-002-graph-scale-development.json",
+      "sha256": "332277859d951fe4b95fa9c20079829d30bed5c4e4e13c2b4912db3bde74564f"
     },
     "graphdev2": {
       "path": "docs/research/graph-scale-compactor-followup-20261203.md",
-      "sha256": "dfc6f07c92b818ada2de8abdbda59b10e0ff1ac2b77bec56be285a4d46b9961a"
+      "sha256": "1a8966679d984b346245df4a66c309bb02d646936e47d32d1b77f7dd7f29a040"
     },
     "graphdev2data": {
-      "path": "tasks/evidence/v536-002-compactor-followup.json",
-      "sha256": "4382818c5fa6bc3981f6a0d571b21c1761c4827be776420e26ad0d874d883a6c"
+      "path": "tasks/evidence/v539-002-compactor-followup.json",
+      "sha256": "fafc4f98d1a51d2be85eefe65a57aadf6a27c8df20f887aeb345f19860e51c76"
     },
     "graphdev3": {
       "path": "docs/research/graph-scale-budget-followup-20261203.md",
-      "sha256": "22a187abf18a4cfda0994b2374b956f4946e454a8455a4511c43b07ae6660b9a"
+      "sha256": "c2f8bca2f0efd69ac32188c12759480f37311d5999e70d5851fb988d1c72afd9"
     },
     "graphdev3data": {
-      "path": "tasks/evidence/v536-002-budget-followup.json",
-      "sha256": "3027e57c648aa90fbb672c3d6313eeb24b1ed8fb9aa3d4e2e0e88fe30eeb5a63"
+      "path": "tasks/evidence/v539-002-budget-followup.json",
+      "sha256": "d7e530354dbc8cb9abc959574b9e14b272eb2cc83378b7e59bfac036177371b0"
     }
   },
   "inputs": {
-    "data.json": "ae00d9dd144c538be858dbe477986d6418243ff430f5b8ea30beaf0f0768016f",
+    "data.json": "a859cdb20c0ae32cee62c379bbf81e55873fb43f5f08f19a9b0fca5fe00d76c7",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "08704a656edbf6754d31806e50d1e6914a0353090d731b695ed9017ebada7790"
+  "htmlSHA256": "9a79ba728cad070dd73bc908f15751cc899f0d9825afb5a31ed4e610c8de893c"
 }

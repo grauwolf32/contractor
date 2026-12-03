@@ -1,12 +1,12 @@
 schema_version: '1.0'
-id: V536-002
+id: V539-002
 title: Evaluate graph navigation and fresh annotations on large cross-file source tasks
 milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
 status: in_progress
-depends_on: [V510-001, V511-003, V529-001, V529-003, V536-005]
+depends_on: [V510-001, V511-003, V529-001, V529-003, V539-005]
 languages: [python, yaml, markdown]
 goal: >-
   Determine whether graph navigation or freshly produced annotation hints
@@ -18,6 +18,10 @@ demonstration: >-
   path. Verify actual tool availability, exact source equality, provenance and
   debug delivery before freezing either formal series on the existing demo.
 context:
+  tracker_alias: >-
+    Private tracker V536-002 was renamed to V539-002 on 2026-12-03
+    because current main independently owns the former ID. Historical native
+    identities, evidence schemas and implementation commits remain unchanged.
   authority: >-
     User request 2026-12-03 selects large cross-file graph usefulness, wrong and
     ambiguous annotations and full producer cost for deeper investigation and
@@ -73,7 +77,7 @@ context:
   prerequisite_decision: >-
     Development did not satisfy A1: five Runs all failed before publication;
     their dependent native-hint consumer was not submitted. Formal G/A are not
-    frozen or admitted. V536-005 proposes a compact existing-owner prompt fix.
+    frozen or admitted. V539-005 proposes a compact existing-owner prompt fix.
     User decision 2026-12-03 approves that prerequisite, a scoped demo Runtime
     update and at most two further development Runs, preserving all five
     failures and the configured model. The simpler alternative, retaining the
@@ -211,7 +215,7 @@ manual_verification:
 progress:
   date: '2026-12-03'
   report: docs/research/graph-scale-development-20261203.md
-  evidence: tasks/evidence/v536-002-graph-scale-development.json
+  evidence: tasks/evidence/v539-002-graph-scale-development.json
   delivered: >-
     Exact large-source hydration and graph activation are demonstrated on the
     existing demo. Five ordinary Project development Runs are retained, all
@@ -226,7 +230,7 @@ progress:
     published package. All six development Runs cost USD 0.404217754 for
     153/153 priced calls. The dependent consumer is unsubmitted; see
     docs/research/graph-scale-compactor-followup-20261203.md and
-    tasks/evidence/v536-002-compactor-followup.json.
+    tasks/evidence/v539-002-compactor-followup.json.
   budget_followup: >-
     The user-approved 4M pair completed. Producer
     run_fd0b262cff3ed90aa988766179cdcdf7 succeeded with a report/state/diff
@@ -240,7 +244,7 @@ progress:
     USD 0.6500675015 for 217/217 priced calls and 11967302 tokens; the ceiling
     is exhausted. Separate report/evidence:
     docs/research/graph-scale-budget-followup-20261203.md and
-    tasks/evidence/v536-002-budget-followup.json.
+    tasks/evidence/v539-002-budget-followup.json.
   remaining: >-
     The approved compactor prerequisite is complete at
     294d4868fedf01ebd52f4dde3a2cc0367c91e28e and its scoped Runtime update is

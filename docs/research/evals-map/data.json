@@ -981,7 +981,7 @@
         "graphdevdata"
       ],
       "detail": "1452 Go/Python files, 13.18 MB. Graph: 34400 nodes, 78134 call edges; первая пара исчерпала 2M tokens без report. Три producer-попытки остановились на summary_too_large, ineffective и output_limit_exceeded. Все 119/119 calls priced, включая шесть compactor calls; allocations released и debug delivery verified. Зависимый consumer не отправлен.",
-      "limits": "Development ordinary Runs, не formal Evals. Один приватный source cluster; full parse coverage не означает семантическую полноту. Ни полезность графа, ни fresh annotations/wrong/ambiguous resilience не установлены. Малый prerequisite V536-005 согласован отдельно.",
+      "limits": "Development ordinary Runs, не formal Evals. Один приватный source cluster; full parse coverage не означает семантическую полноту. Ни полезность графа, ни fresh annotations/wrong/ambiguous resilience не установлены. Малый prerequisite V539-005 согласован отдельно.",
       "native": "5 failed Runs; consumer unsubmitted",
       "kind": "diagnostic",
       "aux": true,
@@ -1661,7 +1661,7 @@
     },
     "graphdevdata": {
       "title": "Native evidence крупного graph preflight",
-      "href": "../../../tasks/evidence/v536-002-graph-scale-development.json"
+      "href": "../../../tasks/evidence/v539-002-graph-scale-development.json"
     },
     "graphdev2": {
       "title": "Крупный preflight после compactor prompt fix",
@@ -1669,7 +1669,7 @@
     },
     "graphdev2data": {
       "title": "Native evidence corrective producer",
-      "href": "../../../tasks/evidence/v536-002-compactor-followup.json"
+      "href": "../../../tasks/evidence/v539-002-compactor-followup.json"
     },
     "graphdev3": {
       "title": "Крупный preflight с общим бюджетом 4M",
@@ -1677,7 +1677,7 @@
     },
     "graphdev3data": {
       "title": "Native evidence пары producer → consumer с 4M budget",
-      "href": "../../../tasks/evidence/v536-002-budget-followup.json"
+      "href": "../../../tasks/evidence/v539-002-budget-followup.json"
     }
   },
   "scope": "Сводка проведённых и прерванных серий 16 ноября — 3 декабря 2026 по найденным отчётам. Development-проверки отделены от formal Evals. Это карта исследовательских линий, а не live-состояние демо. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой.",

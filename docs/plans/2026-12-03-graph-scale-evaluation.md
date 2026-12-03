@@ -1,7 +1,7 @@
 # Граф и annotations на крупных межфайловых задачах
 
 Статус на 2026-12-03: formal-протокол для
-[V536-002](../../tasks/v536-002-large-cross-file-graph-evaluation.yml) ещё не заморожен.
+[V539-002](../../tasks/v539-002-large-cross-file-graph-evaluation.yml) ещё не заморожен.
 [Первые пять development Runs](../research/graph-scale-development-20261203.md)
 и [corrective producer](../research/graph-scale-compactor-followup-20261203.md)
 завершились без публикации. После решения пользователя увеличить total budget

@@ -4,10 +4,10 @@ title: Reconcile the three-gap branch with current main
 milestone: go-maintenance-2026-10
 epic: quality
 kind: chore
-introduced_by: V536-004
+introduced_by: V539-004
 priority: P2
 status: in_progress
-depends_on: [V536-001, V536-003, V536-004, V536-005]
+depends_on: [V539-001, V539-003, V539-004, V539-005]
 languages: [go, yaml, markdown]
 goal: >-
   Make the completed fact-recovery and bounded Audit-report changes reviewable

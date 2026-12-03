@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V536-003
+id: V539-003
 title: Admit fact publication to the existing bounded document response recovery
 milestone: model-response-recovery-2026-11
 epic: planner-worker
@@ -18,6 +18,10 @@ demonstration: >-
   real Server/PostgreSQL/Runtime, verify the same logical invocation, retained
   exact receipts and evidence, no duplicate replay, and cumulative usage/quota.
 context:
+  tracker_alias: >-
+    Private tracker V536-003 was renamed to V539-003 on 2026-12-03
+    because current main independently owns the former ID. Historical native
+    identities, evidence schemas and implementation commits remain unchanged.
   authority: >-
     User request 2026-12-03 asks to develop the fact-recovery contract gap.
     In this discussion the user explicitly selects narrow recovery for fact:

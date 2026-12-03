@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V536-005
+id: V539-005
 title: State the existing Worker compaction summary bound in its model instructions
 milestone: worker-context-compaction-2026-10
 epic: planner-worker
@@ -13,14 +13,18 @@ goal: >-
   The Worker compactor is told the same summary-size contract that Runtime
   already validates, without another recovery loop or relaxed validation.
 context:
+  tracker_alias: >-
+    Private tracker V536-005 was renamed to V539-005 on 2026-12-03
+    because current main independently owns the former ID. Historical native
+    identities, evidence schemas and implementation commits remain unchanged.
   authority: >-
-    Agent proposal on 2026-12-03 after V536-002 development probes. This is a
+    Agent proposal on 2026-12-03 after V539-002 development probes. This is a
     separate prerequisite. User decision 2026-12-03 approves the small fix,
     a scoped demo Runtime update and at most two new producer/consumer
     development Runs with the same configured model. User steering requires
     compact reuse.
   review: docs/research/graph-scale-development-20261203.md
-  evidence: tasks/evidence/v536-002-graph-scale-development.json
+  evidence: tasks/evidence/v539-002-graph-scale-development.json
   specification:
     - docs/spec/execution/worker.md#WRK-R189
     - docs/spec/platform/limits.md
@@ -69,7 +73,7 @@ tests:
     covers: [A1, A3]
 test_prerequisites:
   - Use the existing disposable-database and fake Gateway process fixture; no healthy test-log monitoring.
-  - A separately approved demo Runtime update and at most two new producer/consumer development Runs belong to V536-002, with all earlier failures retained.
+  - A separately approved demo Runtime update and at most two new producer/consumer development Runs belong to V539-002, with all earlier failures retained.
 verification:
   date: '2026-12-03'
   commands:

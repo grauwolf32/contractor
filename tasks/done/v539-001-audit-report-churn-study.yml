@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V536-001
+id: V539-001
 title: Measure Audit report progress and retained pages under concurrent Finding changes
 milestone: audit-maintenance-2026-10
 epic: audits
@@ -19,6 +19,10 @@ demonstration: >-
   Retain every restart, then stop the writers and observe publication and purge.
   A different-Project writer is the isolation control. No model is required.
 context:
+  tracker_alias: >-
+    Private tracker V536-001 was renamed to V539-001 on 2026-12-03
+    because current main independently owns the former ID. Historical native
+    identities, evidence schemas and implementation commits remain unchanged.
   authority: >-
     User request 2026-12-03 selects this previously unproven hypothesis for
     investigation and task design. This record defines a future deterministic
@@ -153,7 +157,7 @@ test_prerequisites:
 verification:
   date: '2026-12-03'
   report: docs/research/audit-report-churn-20261203.md
-  evidence: tasks/evidence/v536-001-report-churn.json
+  evidence: tasks/evidence/v539-001-report-churn.json
   commands:
     - make require-database — satisfied by the owned disposable PostgreSQL cluster
     - go test -json -race -tags=integration -count=1 -timeout 30m ./internal/auditstore/... ./internal/auditcontroller ./internal/auditservice — passed; 438 cases, four optional heavy-I/O skips, all 32 churn schedules and negative controls executed
@@ -165,7 +169,7 @@ verification:
     to about 16.5 MB while unique page payload stays about 0.59 MB through
     ordinary deduplication. No PostgreSQL disk-allocation multiplier is claimed.
     Reports finish coherently after writers stop, including claim handover,
-    and purge removes all page generations. A separate V536-004 carries the
+    and purge removes all page generations. A separate V539-004 carries the
     user-selected bounded-failure behavior; this study changes no production
     report semantics and proves no infinite-starvation claim.
 implementation_commit: aab66f2a59e5d57ed97a1e5c67cb2f9f6e2c6258

@@ -3,7 +3,7 @@
 Срез 3 декабря 2026 года; продолжение
 [пяти первых development Runs](graph-scale-development-20261203.md) и
 [одного corrective producer](graph-scale-compactor-followup-20261203.md).
-[Native evidence и receipts](../../tasks/evidence/v536-002-budget-followup.json)
+[Native evidence и receipts](../../tasks/evidence/v539-002-budget-followup.json)
 сохраняют новую пару отдельно от прежних шести неудач.
 
 Пользователь выбрал увеличение бюджета. Новый immutable ModelPolicy

@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V536-004
+id: V539-004
 title: Bound cumulative Audit report preparation under repeated Finding changes
 milestone: audit-maintenance-2026-10
 epic: audits
@@ -7,7 +7,7 @@ kind: defect
 introduced_by: V498-009
 priority: P2
 status: completed
-depends_on: [V536-001]
+depends_on: [V539-001]
 languages: [go, sql, markdown]
 goal: >-
   An Audit owner receives a coherent fresh report or an explicit bounded
@@ -18,13 +18,17 @@ demonstration: >-
   churn and the declared terminal outcome after exhaustion, including after
   claim handover and a lost acknowledgement. Purge removes every generation.
 context:
+  tracker_alias: >-
+    Private tracker V536-004 was renamed to V539-004 on 2026-12-03
+    because current main independently owns the former ID. Historical native
+    identities, evidence schemas and implementation commits remain unchanged.
   authority: >-
-    Agent proposal following the user-authorized V536-001 study on 2026-12-03.
+    Agent proposal following the user-authorized V539-001 study on 2026-12-03.
     User decision 2026-12-03 selects option (a): preserve freshness, bound
     rebuilds and prepared bytes, and fail explicitly at exhaustion. This
-    authorizes the scoped implementation after V536-001 closes.
+    authorizes the scoped implementation after V539-001 closes.
   review: docs/research/audit-report-churn-20261203.md
-  evidence: tasks/evidence/v536-001-report-churn.json
+  evidence: tasks/evidence/v539-001-report-churn.json
   specification:
     - docs/spec/audits/review-and-reports.md#REV-R194
     - docs/spec/audits/review-and-reports.md#REV-R196
@@ -37,7 +41,7 @@ context:
   finding: >-
     internal/auditstore/internal/pgstore/report.go:113-121 discards progress
     on any Project Finding fence change, and reportName uses that revision.
-    No total-build/page/byte budget survives that reset. In V536-001 two
+    No total-build/page/byte budget survives that reset. In V539-001 two
     801-Task reports with 32 unrelated same-Project changes read 44,610 rows
     instead of 1,602 and retain 1,065 page bindings instead of 41 per report.
     Logical retained bytes rise to about 16.5 MB; unique payload bytes remain
@@ -71,7 +75,7 @@ scope:
   in:
     - Record the selected behavior and exact cumulative work bounds before changing the owning store and specification.
     - If bounded failure is selected, preserve counters across every build reset and resume; use existing progress, report state and StopReason mechanisms.
-    - Real PostgreSQL regression on the V536-001 schedules, including rollback, ambiguous commit, handover, cancel/delete, exhausted outcome and purge.
+    - Real PostgreSQL regression on the V539-001 schedules, including rollback, ambiguous commit, handover, cancel/delete, exhausted outcome and purge.
   out:
     - A new report store, receipt/lease mechanism, per-Finding fan-out to every Audit, changing Project reader cursors, removing the revision fence or silently publishing stale pages.
 requirements:
@@ -136,7 +140,7 @@ tests:
   - command: make lint
     covers: [A1, A4]
 test_prerequisites:
-  - These checks execute after V536-001 closes. The selected behavior is settled; keep changes within the existing report owner and declared bounds.
+  - These checks execute after V539-001 closes. The selected behavior is settled; keep changes within the existing report owner and declared bounds.
   - Extend existing process/API gates if an exposed outcome changes; run full suites of every additional touched package and clean the owned disposable database.
 verification:
   date: '2026-12-03'

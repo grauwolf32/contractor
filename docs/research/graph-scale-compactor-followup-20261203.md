@@ -5,7 +5,7 @@
 Пользователь согласовал малый фикс, scoped demo Runtime update и максимум
 два дополнительных Runs producer → consumer с той же моделью.
 
-[V536-005](../../tasks/done/v536-005-worker-compactor-output-guidance.yml)
+[V539-005](../../tasks/done/v539-005-worker-compactor-output-guidance.yml)
 завершён: Runtime сообщает compactor существующий предел 16 384 байта UTF-8
 из того же constant, которым проверяет ответ. Новых guards, retries, repair,
 лимитов и моделей нет. Full Runtime: 7 233 passed, 154 declared skips;
@@ -34,7 +34,7 @@ model selection, Server, схема и бизнес-данные этой опе
 После другого рестарта этот child должен остаться недоступным либо получить
 проверенный source; молча отправлять исследование на непроверенный Runtime
 нельзя. Deployment ledger и предыдущий rollback сохранены в
-[evidence](../../tasks/evidence/v536-002-compactor-followup.json).
+[evidence](../../tasks/evidence/v539-002-compactor-followup.json).
 
 ## Один отправленный producer, consumer недоступен
 

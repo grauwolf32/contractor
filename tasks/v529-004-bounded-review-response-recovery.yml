@@ -31,7 +31,7 @@ context:
     be enabled by config. Asked user whether to extend the existing mode only to passive source/graph/Skill
     disclosure, or keep its current document-only fence. Dependent changes await answer; other tasks continue.
   related_decision_20261203: >-
-    The user selected narrow fact publication recovery, recorded in V536-003.
+    The user selected narrow fact publication recovery, recorded in V539-003.
     That decision does not answer this task's passive source/graph/Skill choice
     and does not add a dependency on it. Both tasks touch the same eligibility
     owner and fixtures: preserve each independently selected capability if they
