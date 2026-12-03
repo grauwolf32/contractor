@@ -112,7 +112,7 @@ admission; потери предыдущих попыток сохраняютс
 
 ## Следующее решение
 
-[V536-005](../../tasks/v536-005-worker-compactor-output-guidance.yml) предлагает
+[V536-005](../../tasks/done/v536-005-worker-compactor-output-guidance.yml) предлагает
 малое изменение существующего Worker compactor: сообщать модели byte ceiling
 из того же Runtime constant, сохраняя строгие guards, one-call owner и учёт
 стоимости. Это отдельный prerequisite; code change на этом срезе ещё не выполнен.

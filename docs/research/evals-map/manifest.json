@@ -104,7 +104,7 @@
     },
     "graphdev": {
       "path": "docs/research/graph-scale-development-20261203.md",
-      "sha256": "880cf35457e2bdccd7bd1f72eceeba380bde228f69566a50ea6756ed9958388e"
+      "sha256": "c6d2822d6dc53507448317f5d6334bb9716f6df9c0b59e970796cc1cec7b92cd"
     },
     "graphdevdata": {
       "path": "tasks/evidence/v536-002-graph-scale-development.json",

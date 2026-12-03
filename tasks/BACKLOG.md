@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 10 in progress, 44 pending, 1 partial, 17 deferred. 1933 finished: 1911 completed, 22 archived.
+71 open tasks: 10 in progress, 43 pending, 1 partial, 17 deferred. 1934 finished: 1912 completed, 22 archived.
 
 ## In progress
 
@@ -20,7 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
-| [V536-005](v536-005-worker-compactor-output-guidance.yml) | planner-worker | chore | P2 | State the existing Worker compaction summary bound in its model instructions |
+| [V536-002](v536-002-large-cross-file-graph-evaluation.yml) | evals | chore | P2 | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
 
 ## Pending
 
@@ -86,7 +86,6 @@ the epics are in [epics.yml](epics.yml).
 | [V515-001](v515-001-mechanical-flow-id-eval.yml) | chore | P2 | — | Evaluate deterministic flow IDs without model participation |
 | [V524-003](v524-003-full-context-control-study.yml) | chore | P2 | V522-002 | Compare context reduction against ordinary full context within each Planner scheme |
 | [V529-006](v529-006-review-followups-demo-proof.yml) | chore | P2 | — | Verify the combined source-review improvements on the existing demo |
-| [V536-002](v536-002-large-cross-file-graph-evaluation.yml) | chore | P2 | V536-005 | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
 
 ### Podman sandbox (`sandbox`)
 
@@ -171,7 +170,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 83 | 55 | 121 |
-| Planners and the Worker model boundary (`planner-worker`) | 7 | 54 | 70 | 58 | 116 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 54 | 70 | 58 | 116 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |

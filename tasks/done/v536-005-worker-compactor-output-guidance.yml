@@ -6,7 +6,7 @@ epic: planner-worker
 kind: chore
 introduced_by: V417-003
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V417-003]
 languages: [python, markdown]
 goal: >-
@@ -91,3 +91,4 @@ verification:
     cluster was restarted explicitly on 55436, the database recreated and
     require-database passed before the successful complete process rerun.
   deployment: Approved separately; not claimed by deterministic verification.
+implementation_commit: 294d4868fedf01ebd52f4dde3a2cc0367c91e28e

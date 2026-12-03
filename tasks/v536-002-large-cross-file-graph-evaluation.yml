@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V510-001, V511-003, V529-001, V529-003, V536-005]
 languages: [python, yaml, markdown]
 goal: >-
@@ -212,7 +212,7 @@ progress:
     No producer package or consumer handoff is published, so no formal quality
     comparison or graph/annotation utility conclusion is claimed.
   remaining: >-
-    Complete the approved separate compactor prerequisite; prove
+    The approved compactor prerequisite is complete at 294d4868fedf01ebd52f4dde3a2cc0367c91e28e. Deploy the scoped Runtime update and prove
     producer-to-consumer handoff, freeze corpus/oracle/scoring/capacity and then
     admit G and A through the existing Managed Eval owner. Proposed 84 formal
     slots are unadmitted, not measured failures or completed work.
