@@ -5,7 +5,7 @@ milestone: model-response-recovery-2026-11
 epic: planner-worker
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V473-002, V471-003, V471-004, V500-002, V522-003]
 languages: [go, python, yaml, markdown]
 goal: >-
@@ -26,6 +26,7 @@ context:
     budgets, with no automatic tool-call replay. This settles the behavior
     choice for this pending implementation task; it does not select broader
     passive source/graph/Skill recovery in V529-004 or start live Evals.
+  execution_authority: User instruction 2026-12-03 "Давай делать" starts execution of this task and the two selected studies.
   specification:
     - docs/spec/configuration/agent-templates.md#TPL-R119
     - docs/spec/execution/worker.md#WRK-R198
@@ -160,3 +161,24 @@ test_prerequisites:
   - All commands are future implementation acceptance. Use a disposable PostgreSQL database and scripted Gateway; no paid model or live stand is needed for this capability.
   - Extend the existing TestFactExtractionAcrossProcesses and owning Runtime suites; register actual nonempty process cases in their existing Findings gate. Unit/config tests use testdata, with shipped catalog validation separate.
   - Run complete suites of each additionally touched package, regenerate affected generated contracts through their tools, and drop the owned database after clients stop.
+
+verification:
+  date: '2026-12-03'
+  commands:
+    - make test-wire-cross-language — passed; 447 fixtures, 504 Go and 324 Python shared tests; one optional disk-heavy shared case skipped, not passing coverage
+    - make test-config — passed, including locked shipped catalog validation
+    - go run ./cmd/contractor server config validate --root ./configs — passed
+    - make require-database — satisfied by the owned disposable PostgreSQL cluster
+    - make test-project-facts-e2e — passed; 54 required process cases and Runtime contracts, including six fact-recovery subcases
+    - go test -count=1 ./internal/config/... ./internal/contracts/... ./internal/findingintake/... ./internal/auditstore/... — passed; 2604 cases, four optional heavy-I/O skips
+    - make test-runtime — passed; 7233 passed, 154 skipped; required new fact cases executed without skips
+    - make lint — passed
+  outcomes: >-
+    The locked fact_extractor@4 and project-facts-extract@4 select the existing
+    document@1 continuation. Real process cases preserve accepted facts, equal
+    evidence correlation, one logical invocation, the eight-call ceiling,
+    cancellation and native per-call cost. Lost intake acknowledgement reuses
+    the existing receipt. Truncated calls execute no publication. ADK tests
+    additionally cover both finish reasons, budget precedence and exhaustion.
+    No continuation loop, receipt ledger, quota owner or production default
+    model was added. The wider passive/Skill decision remains V529-004.

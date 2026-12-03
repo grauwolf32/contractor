@@ -6,7 +6,7 @@ epic: audits
 kind: chore
 introduced_by: V498-009
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V498-009, V498-010, V497-019]
 languages: [go, markdown]
 goal: >-
@@ -24,6 +24,7 @@ context:
     investigation and task design. This record defines a future deterministic
     study, not a confirmed defect, implementation assignment, live Eval or
     authorization to change production report semantics.
+  execution_authority: User instruction 2026-12-03 "Давай делать" starts the deterministic study; production semantics remain a separate decision after measurements.
   specification:
     - docs/spec/audits/review-and-reports.md#REV-R194
     - docs/spec/audits/review-and-reports.md#REV-R196

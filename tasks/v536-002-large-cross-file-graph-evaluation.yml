@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V510-001, V511-003, V529-001, V529-003]
 languages: [python, yaml, markdown]
 goal: >-
@@ -24,6 +24,11 @@ context:
     task design. Corpus sizes and experimental matrices below are agent
     proposals. No live series, deployment, model/default change or origin push
     is assigned by this planning request.
+  execution_authority: >-
+    User instruction 2026-12-03 "Давай делать" authorizes execution, including
+    task-owned demo Evals after the development and freeze prerequisites.
+    The earlier non-assignment statements describe the planning request only;
+    configured models and unrelated stand data remain protected.
   design: docs/plans/2026-12-03-graph-scale-evaluation.md
   specification:
     - docs/spec/tools/code-analysis.md#CAN-R33

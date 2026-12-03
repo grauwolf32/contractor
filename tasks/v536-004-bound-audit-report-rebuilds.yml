@@ -1,0 +1,132 @@
+schema_version: '1.0'
+id: V536-004
+title: Bound cumulative Audit report preparation under repeated Finding changes
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: defect
+introduced_by: V498-009
+priority: P2
+status: pending
+depends_on: [V536-001]
+languages: [go, markdown]
+goal: >-
+  An Audit owner receives a coherent fresh report or an explicit bounded
+  finalization outcome when continuing Finding changes prevent publication.
+demonstration: >-
+  Two large reports share a Project with active Finding writers. Under the
+  selected cumulative budget, observe normal coherent completion after finite
+  churn and the declared terminal outcome after exhaustion, including after
+  claim handover and a lost acknowledgement. Purge removes every generation.
+context:
+  authority: >-
+    Agent proposal following the user-authorized V536-001 study on 2026-12-03.
+    User decision 2026-12-03 selects option (a): preserve freshness, bound
+    rebuilds and prepared bytes, and fail explicitly at exhaustion. This
+    authorizes the scoped implementation after V536-001 closes.
+  review: docs/research/audit-report-churn-20261203.md
+  evidence: tasks/evidence/v536-001-report-churn.json
+  specification:
+    - docs/spec/audits/review-and-reports.md#REV-R194
+    - docs/spec/audits/review-and-reports.md#REV-R196
+    - docs/spec/audits/review-and-reports.md#REV-R197
+    - docs/spec/audits/review-and-reports.md#REV-R69
+    - docs/spec/platform/lifecycle.md#LIFE-REV-6
+    - docs/spec/platform/limits.md
+    - docs/spec/platform/failure-model.md
+  finding: >-
+    internal/auditstore/internal/pgstore/report.go:113-121 discards progress
+    on any Project Finding fence change, and reportName uses that revision.
+    No total-build/page/byte budget survives that reset. In V536-001 two
+    801-Task reports with 32 unrelated same-Project changes read 44,610 rows
+    instead of 1,602 and retain 1,065 page bindings instead of 41 per report.
+    Logical retained bytes rise to about 16.5 MB; unique payload bytes remain
+    about 0.59 MB because blobs deduplicate. After writers stop, each report
+    completes in ten more step calls. These finite schedules do not prove
+    infinite starvation or a disk-allocation multiplier.
+  boundary_decision: >-
+    The user selected (a) preserve current freshness and fail explicitly at a
+    cumulative rebuild/work budget. Use 32 rebuilds, 4,096 total prepared page
+    bindings and 64 MiB total logical prepared bytes per finalization, reusing
+    the existing report-progress, claim, frozen Artifact and terminal-state
+    owners. No additional report freshness guarantee is promised. Alternatives
+    not selected: diagnostics alone leaves work unbounded; a pinned snapshot
+    changes freshness. Reopen if observed legitimate reports exhaust the bound
+    too frequently or if membership-scoped invalidation can be implemented with
+    bounded work and without Audit fan-out.
+  siblings: >-
+    Both Audit revision and Project revision resets, empty and byte-limited
+    pages, all Task/execution/Finding phases, publish, cancellation, deletion,
+    store replacement, claim handover and lost replies must use the same
+    existing report-progress owner. Other Project Finding readers still need
+    the broad fence for their own pagination; do not weaken that authority.
+scope:
+  in:
+    - Record the selected behavior and exact cumulative work bounds before changing the owning store and specification.
+    - If bounded failure is selected, preserve counters across every build reset and resume; use existing progress, report state and StopReason mechanisms.
+    - Real PostgreSQL regression on the V536-001 schedules, including rollback, ambiguous commit, handover, cancel/delete, exhausted outcome and purge.
+  out:
+    - A new report store, receipt/lease mechanism, per-Finding fan-out to every Audit, changing Project reader cursors, removing the revision fence or silently publishing stale pages.
+requirements:
+  - id: R1
+    text: >-
+      If option (a) is selected, bound preparation cumulatively before writing
+      the page that would exceed the limit. Rebuilds must not reset charged
+      page/byte work. Count actual new page identities, not receipt redelivery;
+      account logical bytes and metadata rows separately from deduplicated
+      payload bytes. Do not query all abandoned content on every tick.
+  - id: R2
+    text: >-
+      Declare the exhaustion StopReason and public report-unavailable outcome
+      in the owning contracts. This is permanent for the current finalization,
+      not an endless storage retry. Keep storage conflicts distinct. Search
+      Go, Runtime, OpenAPI, clients, UI and registries for every affected enum
+      or constrained value and update applicable readers together.
+  - id: R3
+    text: >-
+      Counters and page cursor commit atomically. Reconcile a lost write through
+      existing frozen artifacts/progress, without double charge or fresh
+      identities. Claim handover, timeouts and cancellation retain existing
+      authority; completion and both report links stay one atomic transaction.
+  - id: R4
+    text: >-
+      Handle changed persisted progress through an explicit schema migration,
+      with no lenient old-record reader or budget reset that hides existing
+      retained generations. Keep migration, read work and fixture size bounded
+      and document how already-prepared rows are accounted. Do not migrate demo
+      without the ordinary verified recoverable-backup workflow.
+failure_outcomes:
+  - operation: Prepare or publish one report checkpoint
+    permanent: Selected cumulative exhaustion retains its explicit terminal StopReason and no report pair; existing input-invalid errors keep their owner.
+    retryable: Storage conflicts retain the current bounded controller retry; exhaustion is not a storage conflict.
+    ambiguous: Recover committed progress/page/publication and its existing charge without an append with a new identity.
+    cancelled: Cancel/delete CAS wins according to existing lock order; counters cannot release work that still runs.
+    timeout: The controller context bounds one pass; cumulative counters survive later passes without granting new allowance.
+cardinality:
+  - collection: All report build generations for one Audit
+    expected: One build, with occasional finite revision changes
+    maximum: User-selected cumulative rebuild/page/byte limits; proposed 32 rebuilds, 4096 page identities and 64 MiB logical prepared bytes
+    bound: Per-page 200 entries/8 MiB and per-pass 32 checkpoints remain; aggregate accounting must be constant-size at admission.
+lifecycle:
+  - entity: Existing report progress and retained Audit page generations
+    delete: Ordinary bounded Audit namespace purge removes all generations after any terminal outcome.
+    cascade: No new durable entity; terminal transitions clear transient progress under the owning statement.
+    retention: Preserve accepted pages and their exact identities until the existing purge owner removes them.
+acceptance_criteria:
+  - id: A1
+    text: The user-selected behavior, exact bounds, authority and exhaustion outcome are recorded; no unresolved consequential choice is implemented.
+  - id: A2
+    text: Real PostgreSQL reports finish coherently within the bound or produce the selected explicit outcome, including relevant and unrelated changes and both revision fences.
+  - id: A3
+    text: Redelivery, rollback, handover, timeout, cancellation, deletion and purge preserve charges, no mixed snapshot and atomic pair/terminal state; a regression fails against the original unbounded reset.
+  - id: A4
+    text: Migration, owning specification/registries and any affected public readers agree; full touched-package suites and required process cases pass without hidden skips.
+tests:
+  - command: make require-database
+    covers: [A2, A3, A4]
+  - command: go test -json -race -tags=integration -count=1 -timeout 30m ./internal/auditstore/... ./internal/auditcontroller ./internal/auditservice ./internal/persistence/postgres
+    covers: [A2, A3, A4]
+  - command: make lint
+    covers: [A1, A4]
+test_prerequisites:
+  - These checks execute after V536-001 closes. The selected behavior is settled; keep changes within the existing report owner and declared bounds.
+  - Extend existing process/API gates if an exposed outcome changes; run full suites of every additional touched package and clean the owned disposable database.

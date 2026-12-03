@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 9 in progress, 46 pending, 1 partial, 17 deferred. 1930 finished: 1908 completed, 22 archived.
+74 open tasks: 12 in progress, 44 pending, 1 partial, 17 deferred. 1930 finished: 1908 completed, 22 archived.
 
 ## In progress
 
@@ -20,6 +20,9 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
+| [V536-001](v536-001-audit-report-churn-study.yml) | audits | chore | P2 | Measure Audit report progress and retained pages under concurrent Finding changes |
+| [V536-002](v536-002-large-cross-file-graph-evaluation.yml) | evals | chore | P2 | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
+| [V536-003](v536-003-fact-response-recovery.yml) | planner-worker | feature | P1 | Admit fact publication to the existing bounded document response recovery |
 
 ## Pending
 
@@ -38,7 +41,6 @@ the epics are in [epics.yml](epics.yml).
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
-| [V536-003](v536-003-fact-response-recovery.yml) | feature | P1 | — | Admit fact publication to the existing bounded document response recovery |
 
 ### HTTP and Caido tools (`http-tools`)
 
@@ -77,7 +79,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-016](v411-016-pentest-proof-report.yml) | feature | P1 | V411-014 | Show HTTP engagement context and gaps in ordinary retained Audit reports |
 | [V425-017](v425-017-machine-report-ceiling-test.yml) | chore | P3 | — | Drive the cumulative 64 MiB machine report check to its rejection in a test |
 | [V469-004](v469-004-opencode-audit-workflow.yml) | feature | P1 | V469-003 | Ship the minimal OpenCode Audit workflow and environment view |
-| [V536-001](v536-001-audit-report-churn-study.yml) | chore | P2 | — | Measure Audit report progress and retained pages under concurrent Finding changes |
+| [V536-004](v536-004-bound-audit-report-rebuilds.yml) | defect | P2 | V536-001 | Bound cumulative Audit report preparation under repeated Finding changes |
 
 ### Evaluations (`evals`)
 
@@ -87,7 +89,6 @@ the epics are in [epics.yml](epics.yml).
 | [V515-001](v515-001-mechanical-flow-id-eval.yml) | chore | P2 | — | Evaluate deterministic flow IDs without model participation |
 | [V524-003](v524-003-full-context-control-study.yml) | chore | P2 | V522-002 | Compare context reduction against ordinary full context within each Planner scheme |
 | [V529-006](v529-006-review-followups-demo-proof.yml) | chore | P2 | — | Verify the combined source-review improvements on the existing demo |
-| [V536-002](v536-002-large-cross-file-graph-evaluation.yml) | chore | P2 | — | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
 
 ### Podman sandbox (`sandbox`)
 
@@ -183,7 +184,7 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 26 | 21 | 21 | 37 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 25 | 84 |
-| Audits (`audits`) | 11 | 83 | 110 | 47 | 191 |
+| Audits (`audits`) | 12 | 83 | 111 | 47 | 192 |
 | Evaluations (`evals`) | 8 | 29 | 66 | 62 | 79 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 87 | 48 | 91 |
