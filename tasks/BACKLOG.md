@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 10 in progress, 43 pending, 1 partial, 17 deferred. 1938 finished: 1916 completed, 22 archived.
+70 open tasks: 9 in progress, 43 pending, 1 partial, 17 deferred. 1939 finished: 1917 completed, 22 archived.
 
 ## In progress
 
@@ -20,7 +20,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
-| [V538-002](v538-002-scan-planner-execution-report.yml) | operations | defect | P1 | Retain the deterministic Scan Planner's complete execution metrics |
 
 ## Pending
 
@@ -185,7 +184,7 @@ tasks in `introduced_by`.
 | Evaluations (`evals`) | 7 | 29 | 66 | 61 | 79 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 88 | 48 | 93 |
-| Operations, authentication, CLI and deployment (`operations`) | 3 | 23 | 61 | 17 | 38 |
+| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 61 | 17 | 38 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |
 | Quality, CI and process (`quality`) | 11 | 2 | 40 | 165 | 33 |
