@@ -5,6 +5,8 @@
 [одного corrective producer](graph-scale-compactor-followup-20261203.md).
 [Native evidence и receipts](../../tasks/evidence/v539-002-budget-followup.json)
 сохраняют новую пару отдельно от прежних шести неудач.
+Все восемь — обычные Runs в task-owned Project с `kind=evaluation`;
+формального Eval experiment нет.
 
 Пользователь выбрал увеличение бюджета. Новый immutable ModelPolicy
 `eval-graph-scale-budget4m-20261203@1` изменяет только total tokens 2M → 4M.

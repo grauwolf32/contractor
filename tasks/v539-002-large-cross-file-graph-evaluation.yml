@@ -229,7 +229,8 @@ progress:
   evidence: tasks/evidence/v539-002-graph-scale-development.json
   delivered: >-
     Exact large-source hydration and graph activation are demonstrated on the
-    existing demo. Five ordinary Project development Runs are retained, all
+    existing demo. Five ordinary development Runs in a task-owned evaluation
+    Project are retained, all
     failed; debug delivery and release are verified for every Run. Known cost
     is USD 0.348848039 for 119/119 priced calls, including six compactor calls.
     No producer package or consumer handoff is published, so no formal quality

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "v536-002-budget-followup/v1",
   "date": "2026-12-03",
-  "scope": "One new producer and its dependent native-hint consumer, ordinary Project development Runs. No formal Eval registered, scored or selected. Prior six failures remain in their separate snapshots.",
+  "scope": "One new producer and its dependent native-hint consumer, ordinary development Runs in the retained task-owned Project with kind=evaluation. No formal Eval registered, scored or selected. Prior six failures remain in their separate snapshots.",
   "protocol": {
     "authorization": "User decision 2026-12-03 chooses increased budgets. Agent selects total tokens 2M -> 4M, unchanged 100k context trigger, same model and at most one new producer plus its consumer; all six earlier Runs retained, overall ceiling eight actual development Runs.",
     "maxSubmittedRuns": 2,

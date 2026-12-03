@@ -104,11 +104,11 @@
     },
     "graphdev": {
       "path": "docs/research/graph-scale-development-20261203.md",
-      "sha256": "1f34d617f6712a49bab338801bfd1d5fc7aa3eec80abfdaeb02ba92eda1b63c9"
+      "sha256": "dc29fbbbaeefab99edd8d8905fdb029f0cb7d8a44604da79f90d39fbd1f31a5a"
     },
     "graphdevdata": {
       "path": "tasks/evidence/v539-002-graph-scale-development.json",
-      "sha256": "332277859d951fe4b95fa9c20079829d30bed5c4e4e13c2b4912db3bde74564f"
+      "sha256": "2c17982cc3870a35107b6635f94293207e68740fc2963fd470900ec983889f70"
     },
     "graphdev2": {
       "path": "docs/research/graph-scale-compactor-followup-20261203.md",
@@ -120,16 +120,16 @@
     },
     "graphdev3": {
       "path": "docs/research/graph-scale-budget-followup-20261203.md",
-      "sha256": "b6be710a71cc9bbc727e4a31c7ade318ea352238618a391d00fe382ed3db182c"
+      "sha256": "9740c93bce0782d1fea9126f697651e47b750cb7eb99ebce9d17b3ae0e30a315"
     },
     "graphdev3data": {
       "path": "tasks/evidence/v539-002-budget-followup.json",
-      "sha256": "d7e530354dbc8cb9abc959574b9e14b272eb2cc83378b7e59bfac036177371b0"
+      "sha256": "bea92c6d541f3840cb97cc40e2b521b51d47b5cfd5e2f156679e572dcbcb2093"
     }
   },
   "inputs": {
-    "data.json": "d1384a87f23425f4ec6f61e8c551ad4755fa1fcefaf364b8f8110f26774262bc",
+    "data.json": "107218e7bd35b63999cf11bec25f727ce74d02dfc231c11e350fc4a4aa1e81e3",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "83c494f069549cf4889450c2e14a0cc3b5e956da0e1420a8c4b0adbb9f91f0ee"
+  "htmlSHA256": "047c9e23d5c5ccb1f40388a276f82f75908b334872b54cc98630e3adbfd6f922"
 }

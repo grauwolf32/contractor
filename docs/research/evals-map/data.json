@@ -1019,7 +1019,7 @@
         "graphdev3data"
       ],
       "detail": "Producer succeeded: 1281503 tokens, USD 0.03983124, 26/26 priced. Native report/state/diff переданы sidecars при точном сохранении 1452 исходных файлов; consumer прочитал diff и report, затем failed output_limit_exceeded на первом compactor call (8192 output tokens). Consumer: 2575825 tokens, USD 0.2060185075, 38/38 priced. Debug delivery verified и обе allocations released.",
-      "limits": "Единичный producer потратил меньше прежнего 2M ceiling: причинный эффект повышения бюджета не установлен. Это development feasibility, не formal Eval или доказательство качества hints. По всем блокам 1/8 публикаций, 0 опубликованных review reports, USD 0.6500675015, 217/217 priced. Formal G/A не запускались.",
+      "limits": "Единичный producer потратил меньше прежнего 2M ceiling: причинный эффект повышения бюджета не установлен. Это development feasibility, не formal Eval или доказательство качества hints. По всем блокам 1/8 публикаций, 0 опубликованных review reports, USD 0.6500675015, 217/217 priced. Formal G/A не запускались. Project имеет kind=evaluation; ordinary Run не является зарегистрированным formal Eval member.",
       "native": "producer succeeded · consumer failed",
       "kind": "diagnostic",
       "aux": true,

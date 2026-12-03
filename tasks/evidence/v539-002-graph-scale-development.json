@@ -1,7 +1,7 @@
 {
   "schemaVersion": "v536-002-development/v1",
   "date": "2026-12-03",
-  "scope": "Five ordinary Project development Runs on the existing demo; no native formal Eval experiment registered or scored.",
+  "scope": "Five ordinary development Runs in a task-owned Project with kind=evaluation on the existing demo; no native formal Eval experiment registered or scored.",
   "source": {
     "sourceCommit": "309cdd94b281314c52125370fea39d74a8b08e00",
     "files": 1452,

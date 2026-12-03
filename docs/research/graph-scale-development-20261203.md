@@ -8,7 +8,8 @@
 
 [Машиночитаемые evidence](../../tasks/evidence/v539-002-graph-scale-development.json)
 содержат native identities, параметры, exact source hashes, конфигурации,
-исходы, diagnostics и полный известный model cost. Это ordinary Project Runs,
+исходы, diagnostics и полный известный model cost. Это обычные Runs в task-owned
+Project с `kind=evaluation`,
 а не завершённые Managed Evals с verdicts. Исторические I1/M1/R2/S3 не меняются.
 
 ## Исходник и сравнимость
@@ -28,7 +29,7 @@ ZIP занимает 3 139 393 байта, SHA-256
 оказалась неточной; одинаковые фактические ZIP и file hashes сохраняются.
 Поздние producer-постановки исправляют описание. Конфигурация, deployment,
 tests и private oracle в ZIP не добавлялись. Исходный ZIP в репозиторий не
-публикуется; он удерживается обычным task-owned Project Artifact.
+публикуется; он удерживается штатным Artifact task-owned Project.
 
 Development-цель — пассивная проверка `Importer.DoImport` и ограничения путей
 Git entries. Она исключается из будущего formal corpus. Никаких запросов к
