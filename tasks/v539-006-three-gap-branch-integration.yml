@@ -1,0 +1,65 @@
+schema_version: '1.0'
+id: V539-006
+title: Reconcile the three-gap branch with current main
+milestone: go-maintenance-2026-10
+epic: quality
+kind: chore
+introduced_by: V536-004
+priority: P2
+status: in_progress
+depends_on: [V536-001, V536-003, V536-004, V536-005]
+languages: [go, yaml, markdown]
+goal: >-
+  Make the completed fact-recovery and bounded Audit-report changes reviewable
+  against current main without colliding task or migration identities.
+context:
+  authority: >-
+    User instruction 2026-12-03 "Давай делать" authorizes the three selected
+    investigations and their agreed compact fixes. This task is routine
+    integration of that work, not permission for new live Runs, deployment,
+    origin push or a main merge.
+  finding: >-
+    Main c7f3a817fd94fbd24bda23b85c6e914d1fca5f69 independently owns V536-001
+    through V536-004 and migration 000006_configuration_publication_keys.sql.
+    The private branch used the same tracker IDs and an undeployed migration
+    000006_audit_report_preparation_budget.sql. Main also owns V538-001/002;
+    the private family therefore moves to free V539-001 through V539-005.
+  boundary: >-
+    Tracker aliases and an undeployed migration number are integration
+    metadata. Preserve native Run/Project/config identities, idempotency keys,
+    placement labels, evidence schemas, implementation commits and requirement
+    IDs. Keep the existing report-progress persistence owner and its strict
+    one-time migration; do not add a legacy reader or compatibility layer.
+scope:
+  in:
+    - Rename only this branch's private task family and its repository links, recording the old-to-new aliases.
+    - Incorporate current main into this branch, retain both sets of changes and assign the Audit-budget migration number 000007.
+    - Update migration regression predecessors and regenerate backlog, ERD, dependency graph and research map through their owners.
+    - Verify the combined affected Go, Runtime and fact/compactor process paths against the disposable PostgreSQL database.
+  out:
+    - Changing agreed recovery, report freshness or budget behavior, historical native identities, unrelated main tasks, model choices or research denominators.
+    - Deploying Server/migrations, merging main, pushing origin or starting additional live development Runs.
+acceptance_criteria:
+  - id: A1
+    text: Private tasks have unique V539 identities and explicit original-ID aliases; historical native receipts and implementation hashes are unchanged.
+  - id: A2
+    text: Both main's publication-key migration and the report-budget migration apply in order, and the real PostgreSQL abandoned-page migration regression passes.
+  - id: A3
+    text: The combined branch passes affected full Go/Runtime suites, required fact and compactor process roots, generated checks and lint; branch delivery and any remaining graph research are reported honestly.
+tests:
+  - command: go test -race -count=1 -tags=integration ./internal/persistence/postgres ./internal/auditstore/... ./internal/auditcontroller/... ./internal/auditservice/... ./internal/config/... ./internal/contracts/... ./internal/findingintake/...
+    covers: [A2, A3]
+  - command: make test-runtime
+    covers: [A3]
+  - command: go test -count=1 -tags=e2e ./tests/e2e -run 'Test(FactResponseRecoveryAcrossProcesses|WorkerCompactionContinuesIsolatedWorker)$'
+    covers: [A3]
+  - command: make test-wire-cross-language
+    covers: [A3]
+  - command: make test-config
+    covers: [A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A1, A3]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
