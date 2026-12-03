@@ -9,6 +9,18 @@ project:
 
 execution_policy:
   current_delivery_focus: >-
+    User decision 2026-12-03 updates task scheduling only. V425-043 is archived
+    after V480-001 retired the incompatible demo history. V40-002/003 are
+    deferred until an unanswered question and current-contract redesign are
+    explicitly selected. V425-034, V420-006 and V508-001 remain in_progress for
+    acceptance of their existing implementations, with no gate waiver or new
+    completion claim. V61 remains deferred at P2; optional V55-009/V64-005
+    ranking remains P2 follow-up, and V518-001 receipt cleanup is P3.
+    V522-002 is deferred under the existing user pause; V534-002 remains
+    deferred. Neither completed prerequisites nor idle capacity reactivate
+    them, and V524-003 retains its unfinished V522-002 dependency. No code,
+    deployment, research dispatch or acceptance run is assigned by this update.
+    Earlier delivery history follows.
     User2026-11-29: V505-001/R10 measured all24native selected/released trace
     members on four source-only Playground targets,three repeats/arm,max8/debug.
     Control6/12 versus candidate9/12E2E;10/12versus12/12publication;

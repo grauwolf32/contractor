@@ -1,6 +1,6 @@
 schema_version: '1.0'
 id: V508-001
-title: Version exact-source Fact guidance across investigation Workflows
+title: Accept the shipped exact-source Fact guidance across investigation Workflows
 milestone: project-facts-2026-11
 epic: workflows
 kind: chore
@@ -11,7 +11,19 @@ depends_on: [V481-001, V501-001, V508-002]
 languages: [yaml, markdown, go, json]
 goal: All sixteen shipped investigation Workflows explain exact-source fact publication consistently, while their existing investigation, evidence and required-result contracts remain intact.
 context:
-  authority: User2026-11-29 explicitly requests the reviewed Fact guidance changes in all16 Workflows, with new instructions and AgentTemplate versions, and a merge into main. This is a local source/configuration change; no remote push, demo deployment or live-model study is requested.
+  delivery_phase: >-
+    Acceptance only. The existing merge and V508-002 fixture correction remain the delivered
+    implementation. Individual successful replays do not turn the failed original aggregate command
+    into a pass. Reconcile the current official process inventory and its three shards, preserving
+    all historical denominators, failures and source pins.
+  authority: >-
+    User2026-11-29 explicitly requests the reviewed Fact guidance changes in all16 Workflows, with
+    new instructions and AgentTemplate versions, and a merge into main. This is a local
+    source/configuration change; no remote push, demo deployment or live-model study is requested.
+    User decision 2026-12-03: retain this as acceptance of the already merged guidance versions. Do
+    not author another set of instructions or catalog identities to repeat the delivered change.
+    Keep the task in_progress until the remaining official process verification and all original
+    acceptance criteria are satisfied.
   specification:
     - docs/spec/findings/findings.md#FND-R210
     - docs/spec/findings/findings.md#FND-R238
@@ -61,3 +73,7 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3, A4]
+remaining_work:
+- Reconcile A1-A3 and the delivered merge with the existing evidence; preserve immutable instruction, template, Workflow and AuditProfile identities.
+- Obtain a clean official process gate through the listed three shards and downstream verifiers on one recorded acceptance revision; verify the current declared root inventory and retain the historical 76-root record separately.
+- Confirm every listed command and A4, then record the completing implementation commit and move the task to done. This queue edit neither reruns those gates nor claims completion or live-model improvement.
