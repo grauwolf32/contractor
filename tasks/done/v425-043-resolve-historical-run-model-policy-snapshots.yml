@@ -6,7 +6,24 @@ epic: workflows
 kind: defect
 introduced_by: V425-041
 priority: P2
-status: pending
+status: archived
+archive:
+  date: '2026-12-03'
+  previous_status: pending
+  reason: >-
+    V480-001 superseded the unresolved retention choice on 2026-11-23. Its
+    verified demo reset retained the old business database disabled and its
+    recoverable backup, recreated Projects in a fresh database and did not
+    import old execution history. Repairing the four historical Run cards is
+    no longer an active product requirement.
+  superseded_by: V480-001
+  evidence:
+  - tasks/done/v480-001-reset-preproduction-baseline.yml
+  - tasks/evidence/v480-001-demo-reset.json
+  disposition: >-
+    Preserve this task's original scope and tests as historical requirements,
+    not completed work. No new migration, snapshot rewrite, deletion or legacy
+    reader is authorized or performed by this archival.
 depends_on: []
 languages: [go, sql, markdown]
 goal: Historical ordinary Run cards have an explicit supported retention outcome after the model-policy contract change, without legacy runtime readers.
@@ -14,7 +31,11 @@ context:
   authority: >-
     Discovered during the user-authorized demo update on 2026-11-02. The assigned V64-023/V428-002
     preserves ordinary Run rows unchanged; it does not authorize rewriting their immutable execution
-    snapshots or deleting them. This task records the separate issue and does not implement a repair.
+    snapshots or deleting them. This task records the separate issue and does not implement a
+    repair. User decision 2026-12-03: apply the reviewed queue dispositions. Archive this obsolete
+    repair because V480-001 selected and verified retirement of the previous demo business history;
+    do not transform or restore the incompatible snapshots. This tracker change does not claim that
+    the original repair acceptance criteria passed.
   finding: >-
     internal/httpapi/public/run_handlers.go:485 decodes every retained StageSpecSnapshot with the
     current strict ResolvedStage grammar. Four terminal ordinary demo Runs return HTTP 500 because
@@ -30,7 +51,7 @@ context:
   specification:
   - docs/spec/configuration/workflows.md
   - docs/spec/platform/persistence.md
-  decision_needed: >-
+  historical_decision_needed: >-
     Choose a one-time offline snapshot transformation with original immutable artifacts and proved
     preservation of effective model/budget pins, or retire the old executable Runs into ordinary
     immutable history. Recommendation for any required readable Run cards is the explicit one-time

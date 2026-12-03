@@ -18,14 +18,24 @@ languages:
 goal: Let a selected research policy use bounded model judgments while retaining deterministic eligibility,
   selection and direct execution independence.
 context:
-  authority: 'User direction on 2026-11-05: use the corrected Workflow hypothesis contract in proposal 0054
+  queue_position: >-
+    Optional follow-up, not the next implementation assignment. Priority remains P2 under the
+    existing taxonomy; a speculative ranking benefit does not justify P1 or a new dependency from
+    the base product path. Existing contract choices, dependencies and equal-budget quality gates
+    remain unchanged.
+  authority: >-
+    User direction on 2026-11-05: use the corrected Workflow hypothesis contract in proposal 0054
     after V64-034, including exact grounds and independent check results. This update starts no
-    implementation.
-    User decisions on 2026-10-31: Contractor is a research platform. Audit provides durable
-    coordination over ordinary Runs, fixed assertions use common hypotheses, exploratory findings may
-    have no hypothesis, deduplication and exact Audit/Run origin remain, hypothesis associations are automatic
-    and owner-independent, formal approvals are removed almost completely, and complexity must decrease
-    or stay controlled. The user requested task replanning and diagrams for review before implementation.'
+    implementation. User decisions on 2026-10-31: Contractor is a research platform. Audit provides
+    durable coordination over ordinary Runs, fixed assertions use common hypotheses, exploratory
+    findings may have no hypothesis, deduplication and exact Audit/Run origin remain, hypothesis
+    associations are automatic and owner-independent, formal approvals are removed almost
+    completely, and complexity must decrease or stay controlled. The user requested task replanning
+    and diagrams for review before implementation. User decision 2026-12-03: keep optional model
+    ranking as lower-priority P2 follow-up, after the selected uncovered product and
+    scale/conformance work. It remains relevant and pending, without becoming a prerequisite for the
+    deterministic baseline. This queue edit makes no ranking-location, model-lane or live-experiment
+    decision.
   proposal: docs/proposals/0045-audit-hypothesis-search.md
   design:
   - docs/proposals/0054-workflow-hypothesis-production.md

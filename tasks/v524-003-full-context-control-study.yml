@@ -10,10 +10,18 @@ depends_on: [V524-001, V522-002]
 languages: [python, yaml, json, markdown]
 goal: Measure the quality and total-cost effect of compaction and terminal summary against a genuine no-context-management control rather than inferring value from activation.
 context:
+  scheduling: >-
+    V522-002 is explicitly paused, not an active campaign waiting to release capacity. Keep its
+    dependency until the required completion or a separate user decision changes the ordering. The
+    existing no-context-management comparison remains unrun and its own feasibility choice remains
+    open.
   authority: >-
-    User2026-11-30 asks for tasks from the recorded Eval conclusions. This shapes
-    a later study only; finish the active main-chat comparison first. No new live
-    campaign, deployment or model change is authorized by this task's creation.
+    User2026-11-30 asks for tasks from the recorded Eval conclusions. This shapes a later study
+    only; finish the active main-chat comparison first. No new live campaign, deployment or model
+    change is authorized by this task's creation. User decision 2026-12-03: reconcile the retained
+    ordering dependency with V522-002 now marked deferred. This task remains pending and blocked by
+    that unfinished dependency; do not remove it merely because demo capacity is idle. No live
+    campaign is resumed by the queue review.
   specification:
   - docs/spec/execution/worker.md#WRK-R184
   - docs/spec/configuration/workflows.md

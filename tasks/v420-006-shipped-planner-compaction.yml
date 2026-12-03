@@ -20,22 +20,28 @@ demonstration: >-
   original task and Worker selection. Verify every shipped modelled Planner and
   every summary-continuation target pins compactor@1.
 context:
+  delivery_phase: >-
+    Acceptance only. The merged rollout and V425-042 policy-source migration are the implementation
+    baseline. Historical counts and lint failures remain evidence for their recorded revisions, not
+    current defects. Verify current catalog selections and process/API/UI behavior, without
+    restoring superseded execution paths or rewriting immutable catalog identities.
   authority: >-
-    User decision on 2026-10-31: remove planner_compactor_policy.yaml, reference
-    compactor@1 in Workflows, and switch every current Planner to compaction.
-    User clarification on 2026-10-31: do not change Workers; their context
-    strategies remain independent. User decision on 2026-10-31: remove duplication
-    through native YAML anchors/aliases/merge keys within each Workflow, as in
-    GitLab configuration. The user explicitly asks to review every Workflow,
-    not only Planner-specific examples; do not add a reference resolver, shared profile kind or
-    Workflow-default mechanism for templating. This task continues from the merged V420-002
-    and V417 implementations; their unfinished broad validation is not claimed
-    complete and is not a new dependency on a pending task.
-    User decision 2026-11-01 supersedes the direct-Stage modelPolicy shorthand:
-    V425-042 moves Planner compactor selection exclusively into Workflow
-    executionConfig and uses one behavior-only context grammar for ordinary
-    Stages and summary continuations. This task's status and Worker scope are
-    unchanged; earlier authoring decisions below are historical.
+    User decision on 2026-10-31: remove planner_compactor_policy.yaml, reference compactor@1 in
+    Workflows, and switch every current Planner to compaction. User clarification on 2026-10-31: do
+    not change Workers; their context strategies remain independent. User decision on 2026-10-31:
+    remove duplication through native YAML anchors/aliases/merge keys within each Workflow, as in
+    GitLab configuration. The user explicitly asks to review every Workflow, not only
+    Planner-specific examples; do not add a reference resolver, shared profile kind or
+    Workflow-default mechanism for templating. This task continues from the merged V420-002 and V417
+    implementations; their unfinished broad validation is not claimed complete and is not a new
+    dependency on a pending task. User decision 2026-11-01 supersedes the direct-Stage modelPolicy
+    shorthand: V425-042 moves Planner compactor selection exclusively into Workflow executionConfig
+    and uses one behavior-only context grammar for ordinary Stages and summary continuations. This
+    task's status and Worker scope are unchanged; earlier authoring decisions below are historical.
+    User decision 2026-12-03: retain this as acceptance of the merged Planner catalog rollout and
+    native YAML reuse. Do not reimplement the rollout or repeat catalog edits merely to close the
+    task. Original criteria, tests, Worker independence and the V420-005 dependency remain required;
+    no acceptance is claimed by this queue update.
   specification:
   - docs/spec/configuration/workflows.md#WFL-R90
   - docs/spec/configuration/workflows.md#WFL-R86
@@ -234,5 +240,6 @@ test_prerequisites:
 remaining_work:
 - Verify the current catalog inventory and normalized behavior, rather than freezing the historical count
   of 24 as a future requirement.
-- Reconcile recorded process/config/API/UI evidence with the current revision and complete required acceptance;
-  retain independent Worker strategies and the native YAML reuse.
+- Reconcile recorded process/config/API/UI evidence with the current revision and complete every listed acceptance gate;
+  retain independent Worker strategies and the native YAML reuse. Do not repeat the implemented rollout.
+- Record actual commands, revisions, coverage and skips before completion; a newly reproduced production regression needs its own scoped prerequisite rather than an untracked rollout rewrite.

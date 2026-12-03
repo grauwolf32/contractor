@@ -10,7 +10,7 @@ deferral:
   date: '2026-12-02'
   previous_status: pending
   reason: User explicitly postpones sandbox in favor of the HTTP/scanner delivery.
-  reactivation_condition: Explicit user request to resume the separately scoped sandbox boundary.
+  reactivate_when: Explicit user request to resume the separately scoped sandbox boundary, followed by the recorded ingress/profile decision and real Linux prerequisites.
 depends_on: [V410-037]
 languages: [python, markdown]
 goal: >-
@@ -21,9 +21,11 @@ demonstration: >-
   the bridge and cannot reach IP, IPv6, UDP or alternate-port bypass traps.
 context:
   authority: >-
-    User decision 2026-12-02 explicitly postpones sandbox while authorizing the
-    HTTP/scanner slice of V410-037. This task records the remaining boundary;
-    it does not authorize implementation in that slice.
+    User decision 2026-12-02 explicitly postpones sandbox while authorizing the HTTP/scanner slice
+    of V410-037. This task records the remaining boundary; it does not authorize implementation in
+    that slice. User decision 2026-12-03: preserve the explicit sandbox deferral and expose its
+    reactivation condition in the generated backlog. Completion of V410-037 does not reactivate this
+    task or select between transparent ingress and explicit proxy.
   specification:
   - docs/spec/tools/code-execution.md#EXE-R24
   - docs/spec/tools/code-execution.md#EXE-R124

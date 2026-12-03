@@ -1,15 +1,19 @@
 # Agent instruction experiment
 
-Status: **archived execution contracts; V40-001 offline fixture gate retained**.
+Status as of 2026-12-03: **V40-002 and V40-003 deferred; V40-001 offline fixture gate retained**.
 The pinned Audit variants select removed `audit-results@1` and cannot run on the
-current Server/Runtime. A live comparison requires a new, separately pinned
-experiment using `audit-results@2` and trusted Worker completion in both arms.
-No quality or token-efficiency improvement has been measured yet.
+current Server/Runtime. The user has deferred this series until a concrete question
+unanswered by the later Evals is selected and the experiment is redesigned against
+current task, completion and inventory contracts. Preserve the archived wrappers,
+plans and recorded evidence; do not restore removed schemas or toolsets.
+No live quality or token-efficiency result is claimed for this V40 experiment.
 
 Normative contract: [portable evaluation format](../../../docs/spec/evals/format.md).
 V41-001–V41-008 passed the offline format gate on 2026-09-07.
-V40 may now map fixture gaps and prepare explicitly pinned experiments. Live model
-execution remains a separate task with an explicit frozen budget.
+The sections below retain the original experiment design and dated readiness
+history; they are not current execution authorization. Explicit reactivation first
+requires a reviewed question, fresh immutable identities, current caller mappings,
+and a frozen denominator and budget through the existing Eval owners.
 Reuse the existing playground adapter, Workflow/Audit runners, datasets and scorers.
 The matrix below is a gap checklist against those assets, not a second benchmark
 implementation in Contractor. Contractor retains execution/API compatibility tests;
