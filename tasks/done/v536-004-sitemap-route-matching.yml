@@ -6,7 +6,7 @@ epic: projects-artifacts
 kind: chore
 introduced_by: V410-001
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: "Sitemap matching preserves concrete precedence and ambiguity while avoiding repeated string splitting for every path-rule pair."
@@ -36,3 +36,4 @@ tests:
 verification:
   date: "2026-12-03"
   evidence: tasks/evidence/v536-004-review-fixes-20261203.json
+implementation_commit: 75c5f1cbc18ca6fd50517399282b15d735d81744
