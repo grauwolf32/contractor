@@ -111,6 +111,18 @@ These are settled decisions. Do not reopen them without the user.
   be classified; delete a known violation once it is fixed.
 - **Model choice in live runs is not yours to change.** Keep the project's
   configured model; if a live run is slow, raise the timeout instead.
+- **HTB audits use the cloud VPN Runtime.** User decision 2026-12-03:
+  create Hack The Box Audits and ordinary HTB Runs with
+  `labels: {cloud: "cloudru1/htb"}`. This selects the placement label
+  `cloud/cloudru1/htb`, currently advertised by cloudru1 with the sealed HTB
+  OpenVPN profile through kzvpn2. Use the existing placement mechanism:
+  `runtimeLabels` select RuntimeConfig and do not select a machine. Audit
+  baseline labels pass unchanged to every child Run (AUD-R229–AUD-R231 in
+  `docs/spec/audits/audits.md`). Keep this constraint when capacity is
+  unavailable; advertise the HTB label only on a Runtime whose VPN path has
+  been provisioned and verified. Before dispatch, provision the selected
+  machine's origins, CIDRs and aliases in the sealed operator VPN config; the
+  placement label does not grant network authority.
 - **Live evals and research use the demo stand.** User decision 2026-11-28:
   run them on the existing demo deployment; do not start separate Server,
   Runtime, PostgreSQL or catalog copies for an eval/research campaign. Create
