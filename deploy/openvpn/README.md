@@ -26,7 +26,11 @@ variables cannot supply privileged code. The source file must be installed as
 code during an explicit operator deployment; never sudo a Runtime checkout.
 
 The Runtime selects the safe config through the immutable startup setting
-`--http-vpn-config /etc/contractor-http-vpn/operator-lab.json`. Its capability
+`--http-vpn-config /etc/contractor-http-vpn/operator-lab.json --allocation-slots 1`.
+VPN-enabled startup rejects any other slot count. Use a single Runtime host per
+VPN identity; non-VPN Runtimes retain their usual capacity. The root helper also
+excludes concurrent local owners of the same certificate before authentication,
+including copies with another relay endpoint. Its capability
 probe exercises local TUN, routing and firewall creation and cleanup without
 connecting to the VPN or target. Actual connection is lazy and allocation-owned.
 Only exact selected origins use the tunnel. A selected mixed assignment must

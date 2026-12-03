@@ -56,6 +56,14 @@ class Settings:
     log_level: str = "info"
     certificate_expiry_warning_days: float = 30.0
 
+    def __post_init__(self) -> None:
+        _validate_vpn_capacity(self.http_vpn_config, self.allocation_slots)
+
+
+def _validate_vpn_capacity(config, slots: int) -> None:
+    if config is not None and slots != 1:
+        raise ValueError("--http-vpn-config requires --allocation-slots 1")
+
 
 def parse_settings(
     argv: Sequence[str] | None = None,
@@ -195,6 +203,10 @@ def parse_settings(
 
     http_vpn_config = None
     if args.http_vpn_config is not None:
+        try:
+            _validate_vpn_capacity(args.http_vpn_config, args.allocation_slots)
+        except ValueError as error:
+            parser.error(str(error))
         if sys.platform != "linux":
             parser.error("--http-vpn-config requires Linux")
         http_vpn_config = _regular_file(parser, "--http-vpn-config", args.http_vpn_config)

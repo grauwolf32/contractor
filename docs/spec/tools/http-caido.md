@@ -1679,6 +1679,21 @@ for retry and cannot acknowledge release. Parent EOF and control-lease expiry
 independently stop the helper; kernel parent-death handling stops its client.
 Startup recovery reconciles only sealed recorded ownership.
 
+**HTP-R165.** A Runtime configured with OpenVPN accepts exactly one allocation
+slot; incompatible startup settings fail before registration. The operator assigns
+one Runtime host to each VPN client identity. Before network creation or VPN
+authentication, the sealed helper takes an exclusive host-local lock on the client
+certificate identity, also across copied profiles with different endpoints. A
+conflicting owner fails closed without dialing or disrupting the active owner.
+The lock remains held through joined cleanup; a failed cleanup does not unlock it
+while the owner remains alive. Dead-owner recovery precedes another attempt.
+Lock files are root-private stable identity handles and are not unlinked while
+other processes could refer to them. Multiple hosts using the same VPN identity
+remain an operator deployment error; shared cross-host VPN admission is not
+provided. Reopen this boundary when a concrete deployment needs multiple VPN
+identities or concurrent tunneled allocations on one Runtime.
+
+
 Boundary decision: source binding preserves native HTTP/TLS ownership. A
 namespace socket broker would replace network I/O and add a second transport
 mechanism; whole-host VPN would affect infrastructure clients. Reopen this

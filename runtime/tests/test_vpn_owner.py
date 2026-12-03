@@ -274,3 +274,47 @@ def test_owned_default_cleanup_retries_then_retires_its_record(tmp_path, monkeyp
     calls.clear()
     recovered.close()
     assert not any("delete" in call for call in calls)
+
+
+@pytest.mark.parametrize("changed_endpoint", [False, True])
+def test_profile_certificate_is_exclusive_before_dial(tmp_path, monkeypatch, changed_endpoint):
+    import os
+
+    from contractor_runtime.vpn import owner
+
+    monkeypatch.setattr(owner, "ROOT", tmp_path)
+    first = owner.claim_profile(validate_profile(PROFILE))
+    other = (
+        PROFILE.replace(b"vpn.example.test", b"relay.example.test") if changed_endpoint else PROFILE
+    )
+    try:
+        with pytest.raises(VPNError):
+            owner.claim_profile(validate_profile(other))
+    finally:
+        os.close(first)
+    next_owner = owner.claim_profile(validate_profile(other))
+    os.close(next_owner)
+    assert len(list((tmp_path / "profiles").iterdir())) == 1
+
+
+def test_profile_exclusivity_survives_failed_cleanup(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from contractor_runtime.vpn import owner
+
+    monkeypatch.setattr(owner, "ROOT", tmp_path)
+    handle = owner.Owner(SimpleNamespace(uid=999), "e" * 32, 1)
+    handle.profile_lock = owner.claim_profile(validate_profile(PROFILE))
+
+    def fail():
+        raise VPNError
+
+    handle.network.close = fail
+    with pytest.raises(VPNError):
+        handle.close()
+    with pytest.raises(VPNError):
+        owner.claim_profile(validate_profile(PROFILE))
+    handle.network.close = lambda: None
+    handle.close()
+    descriptor = owner.claim_profile(validate_profile(PROFILE))
+    __import__("os").close(descriptor)
