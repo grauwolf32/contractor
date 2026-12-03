@@ -47,11 +47,11 @@ acceptance_criteria:
   - id: A3
     text: The combined branch passes affected full Go/Runtime suites, required fact and compactor process roots, generated checks and lint; branch delivery and any remaining graph research are reported honestly.
 tests:
-  - command: go test -race -count=1 -tags=integration ./internal/persistence/postgres ./internal/auditstore/... ./internal/auditcontroller/... ./internal/auditservice/... ./internal/config/... ./internal/contracts/... ./internal/findingintake/...
+  - command: go test -race -count=1 -p=2 -tags=integration ./internal/persistence/postgres ./internal/auditstore/... ./internal/auditcontroller/... ./internal/auditservice/... ./internal/config/... ./internal/contracts/... ./internal/findingintake/...
     covers: [A2, A3]
   - command: make test-runtime
     covers: [A3]
-  - command: go test -count=1 -tags=e2e ./tests/e2e -run 'Test(FactResponseRecoveryAcrossProcesses|WorkerCompactionContinuesIsolatedWorker)$'
+  - command: go test -count=1 -timeout=30m -tags=e2e ./tests/e2e -run 'Test(FactResponseRecoveryAcrossProcesses|WorkerCompactionContinuesIsolatedWorker)$'
     covers: [A3]
   - command: make test-wire-cross-language
     covers: [A3]

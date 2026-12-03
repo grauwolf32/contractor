@@ -727,6 +727,7 @@ class AdkWorkerRuntime:
                                         True,
                                     ), False
                                 if completion is not None and model_response_failed(event):
+                                    self._raise_observed_tool_failure()
                                     if self._compaction is not None:
                                         # ADK 2.13 emits a generic error event
                                         # before propagating callback exceptions.
@@ -751,8 +752,11 @@ class AdkWorkerRuntime:
                         # Work that ends after the deadline, including a
                         # summarization request, ends with the deadline.
                         deadline.check()
+                        # ADK can emit an error event while unwinding a fatal tool.
+                        # Preserve the owned cause before the generic SDK fallback.
                         if _chained_error(error, WorkerSessionLifecycleError) is not None:
                             raise
+                        self._raise_observed_tool_failure()
                         if self._context.response_recovery == "document@1":
                             exhausted = _chained_error(error, WorkerBudgetExceeded)
                             if exhausted is not None:
@@ -1215,9 +1219,12 @@ class AdkWorkerRuntime:
         self._invocation.deadline.check()
         self._raise_observed_tool_cancellation()
 
-    def _raise_observed_tool_cancellation(self) -> None:
+    def _raise_observed_tool_failure(self) -> None:
         if self._plugin.tool_execution_error_code is not None:
             raise ToolExecutionError(self._plugin.tool_execution_error_code)
+
+    def _raise_observed_tool_cancellation(self) -> None:
+        self._raise_observed_tool_failure()
         if not self._plugin.tool_cancellation_observed:
             return
         self._resources.execution.check()

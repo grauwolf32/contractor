@@ -36,7 +36,6 @@ var layers = []layerSpec{
 			// controller and the Eval coordinator share (PER-R26).
 			"internal/claimpass",
 			"internal/helpers/clone",
-			"internal/configtest",
 			"internal/helpers/contentdigest",
 			// Wire fixture helpers for contract tests; standard library only.
 			"internal/contracts/contractstest",
@@ -73,6 +72,8 @@ var layers = []layerSpec{
 		packages: []string{
 			"internal/auth",
 			"internal/contracts",
+			// Catalog test receipts enforce the shared key and digest contracts.
+			"internal/configtest",
 			"internal/runtimewire",
 			"internal/contracts/auditcontract",
 			"internal/contracts/memorycontract",

@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePublicAPI } from "../../api/context";
 import {
   getEvalCost,
@@ -7,6 +8,7 @@ import {
 } from "../../api/evals";
 import type { components } from "../../api/generated/public";
 import { queryKeys } from "../../api/query-keys";
+import { pollInterval } from "../../app/polling";
 import { QueryView } from "../../app/query-view";
 import { Facts, StatusChip } from "../../ui";
 import { CostAmount, CostBasisLabel } from "../../widgets/llm-cost/card";
@@ -47,14 +49,24 @@ function Spend({ value }: { value: components["schemas"]["EvalSpend"] }) {
 export function EvalCost({ experiment }: { experiment: EvalExperiment }) {
   const api = usePublicAPI(),
     id = experiment.experimentId;
+  const cache = useQueryClient();
+  const terminal = isTerminalEvalState(experiment.state);
+  useEffect(() => {
+    if (terminal)
+      void cache.invalidateQueries({
+        queryKey: queryKeys.evals.cost(id),
+        exact: true,
+      });
+  }, [cache, id, terminal]);
   const query = useQuery({
     queryKey: queryKeys.evals.cost(id),
     queryFn: ({ signal }) => getEvalCost(api, id, signal),
     staleTime: 30_000,
-    refetchInterval:
-      isTerminalEvalState(experiment.state) || experiment.state === "draft"
-        ? false
-        : 30_000,
+    refetchInterval: pollInterval<Awaited<ReturnType<typeof getEvalCost>>>({
+      interval: 30_000,
+      settled: (value) =>
+        experiment.state === "draft" || (terminal && !value.total.pending),
+    }),
   });
   return (
     <section className="eval-panel eval-spend" aria-label="Experiment LLM cost">

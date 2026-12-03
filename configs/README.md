@@ -29,6 +29,9 @@ The current user-facing Workflow set is:
   `max_items`; scan-request selection also requires the exact `settings` input.
   The Workflow creates ordinary JSON materials, without a model or Runtime.
 
+- `ffuf-wordlist@2` and `web-ffuf-discovery@1` for engagement-controlled path
+  discovery with an exact wordlist. Pass `target` including `FUZZ`; the Audit
+  retains the scanner report as coverage material, without a vulnerability verdict.
 - `audit-web-nuclei-scan@1` for the `web-scan@1` AuditProfile: one explicit
   target with installed or exact custom rules; see [scanner setup](../runtime/README.md#cli-scanners);
 - `openapi-from-workspace@2` and `likec4-from-workspace@2` for four-Stage local

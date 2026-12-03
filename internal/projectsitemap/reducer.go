@@ -471,10 +471,11 @@ type placementIndex struct {
 	document *Document
 	groups   map[string]int
 	members  map[string]int
+	routes   routeMatcher
 }
 
 func newPlacementIndex(d *Document) *placementIndex {
-	index := &placementIndex{document: d, groups: make(map[string]int, len(d.Groups)), members: map[string]int{}}
+	index := &placementIndex{document: d, routes: newRouteMatcher(d.Rules), groups: make(map[string]int, len(d.Groups)), members: map[string]int{}}
 	for i := range d.Groups {
 		group := &d.Groups[i]
 		index.groups[group.ID] = i
@@ -502,8 +503,8 @@ func (index *placementIndex) ensureGroup(origin, method, route string, structura
 // resolveMemberSelection applies the same route and finite-selector policy to
 // observations and manual declarations. Neither arrival order creates a second
 // identity for the same concrete request.
-func resolveMemberSelection(d *Document, origin, method, path, raw, source string) (string, []StructuralValue, bool, error) {
-	route, ambiguous := routeFor(d.Rules, origin, method, path)
+func resolveMemberSelection(d *Document, lookup *placementIndex, origin, method, path, raw, source string) (string, []StructuralValue, bool, error) {
+	route, ambiguous := lookup.routes.routeFor(origin, method, path)
 	if ambiguous {
 		addGap(d, source, "ambiguous", 1)
 	}
@@ -554,7 +555,7 @@ func declare(d *Document, lookup *placementIndex, mutation Mutation, authority A
 	if projectedLocations(mutation.URL) {
 		markProjectionGap(d, authority.SourceID)
 	}
-	route, structural, omitted, err := resolveMemberSelection(d, origin, mutation.Method, path, mutation.URL, authority.SourceID)
+	route, structural, omitted, err := resolveMemberSelection(d, lookup, origin, mutation.Method, path, mutation.URL, authority.SourceID)
 	if err != nil || omitted {
 		return err
 	}
@@ -605,7 +606,7 @@ func observe(d *Document, lookup *placementIndex, o Observation, a Authority) er
 	if len(parameters) > MaxBatch {
 		return ErrInvalid
 	}
-	route, structural, omitted, err := resolveMemberSelection(d, origin, o.Method, path, o.URL, a.SourceID)
+	route, structural, omitted, err := resolveMemberSelection(d, lookup, origin, o.Method, path, o.URL, a.SourceID)
 	if err != nil || omitted {
 		return err
 	}
@@ -735,41 +736,6 @@ func edit(d *Document, m Mutation, a Authority) error {
 	return nil
 }
 
-func routeFor(rules []Rule, origin, method, path string) (string, bool) {
-	matches := map[string]bool{}
-	for _, rule := range rules {
-		if rule.Origin != origin || rule.Method != method {
-			continue
-		}
-		if rule.Path == path {
-			return path, false
-		}
-		pattern, concrete := strings.Split(rule.Path, "/"), strings.Split(path, "/")
-		if len(pattern) != len(concrete) {
-			continue
-		}
-		match := true
-		for i, segment := range pattern {
-			if strings.HasPrefix(segment, "{") {
-				if concrete[i] == "" {
-					match = false
-				}
-			} else if segment != concrete[i] {
-				match = false
-			}
-		}
-		if match {
-			matches[rule.Path] = true
-		}
-	}
-	if len(matches) == 1 {
-		for route := range matches {
-			return route, false
-		}
-	}
-	return path, len(matches) > 1
-}
-
 func replaceSource(d *Document, u SourceUpdate, a Authority) error {
 	if !contracts.ValidResourceID(u.SourceID) || u.SourceID != a.SourceID || len(u.Rules) > MaxRules || observedKind(a.Kind) {
 		return ErrInvalid
@@ -830,7 +796,7 @@ func regroup(d *Document) error {
 			addGap(d, "", "regrouping", g.Omitted)
 		}
 		for _, m := range g.Members {
-			route, ambiguous := routeFor(d.Rules, g.Origin, g.Method, m.Path)
+			route, ambiguous := index.routes.routeFor(g.Origin, g.Method, m.Path)
 			if ambiguous {
 				addGap(d, "", "ambiguous", 1)
 			}

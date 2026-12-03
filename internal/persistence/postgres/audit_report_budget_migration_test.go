@@ -15,10 +15,10 @@ func TestPostgresReportBudgetMigrationCountsAbandonedPagesWithoutPayloadDuplicat
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(available) < 6 || available[5].version != 6 {
+	if len(available) < 7 || available[6].version != 7 {
 		t.Fatal("missing report budget migration")
 	}
-	if _, err := applyMigrations(ctx, pool, MigrationBudgets{}, available[:5]); err != nil {
+	if _, err := applyMigrations(ctx, pool, MigrationBudgets{}, available[:6]); err != nil {
 		t.Fatal(err)
 	}
 	tx, err := pool.Begin(ctx)

@@ -2089,7 +2089,10 @@ export interface paths {
         /** List one safe published configuration resource kind */
         get: operations["listConfigurations"];
         put?: never;
-        /** Publish a create-only ModelPolicy or LLMGatewayConfig version */
+        /**
+         * Publish a create-only ModelPolicy or LLMGatewayConfig version
+         * @description The key is bound durably before YAML publication and survives Server restart. An identical retry finishes or replays publication; changed intent conflicts even if the earlier response was lost.
+         */
         post: operations["publishConfiguration"];
         delete?: never;
         options?: never;
@@ -12722,6 +12725,7 @@ export interface operations {
             409: components["responses"]["Conflict"];
             413: components["responses"]["PayloadTooLarge"];
             500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
         };
     };
     getConfiguration: {

@@ -910,9 +910,9 @@ must still restore with an empty search path.
 idempotency key and whose receipt is kept apart from the entity it changes:
 an owner's Audit mutation (create, start, pause, cancel, resume and delete),
 a Project-scoped domain mutation,
-a managed Eval mutation, and a Runtime label binding or Agent label set
-operation. Each records one receipt in `mutation_receipts`, in the
-transaction of its effect, through one flow:
+a managed Eval mutation, a Runtime label binding or Agent label set
+operation, and configuration publication intent. Each records one receipt in
+`mutation_receipts`, in the transaction of its database effect, through one flow:
 
 1. it takes the transaction advisory lock of its key, so the requests under
    one key run one at a time;
@@ -938,7 +938,16 @@ conflict. No receipt changes once claimed. An Audit receipt is deleted with
 its Audit, an Eval receipt only in its Project's purge, so it stays
 replayable after its experiment's purge
 ([LIFE-EVM-7](lifecycle.md)), and a Runtime management receipt is never
-deleted. A request whose key is a column of the row it creates (a Run, a
+deleted. Configuration publication keys also share one global scope across
+kinds and actors and are never deleted. Their receipt reserves the normalized
+request before any managed-root filesystem effect (CAT-R54, CAT-R59, CAT-R60):
+`configuration.publish`, resource `managed-catalog`, empty JSON response and no
+owner, Project or Audit. A receipt is intent rather than publication success;
+only an exact retry may finish or replay the YAML publication. Storage failure
+or an ambiguous reservation commit returns before writing YAML. The binding
+remains immutable even when a manifest was not written.
+
+A request whose key is a column of the row it creates (a Run, a
 Project, a RuntimeConfig version, a Runtime credential, an Audit execution,
 an Eval member) keeps the key on that
 row, and an operation that journals an outbound call keeps its journal

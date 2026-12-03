@@ -393,3 +393,16 @@ def test_maximum_prefix_set_uses_private_table_and_cleans(lab):
         assert receive(process) == {"state": "closed"}
         assert process.wait(timeout=5) == 0
     absent(token)
+
+
+def test_same_profile_cannot_disrupt_active_tunnel(lab):
+    with helper(lab) as (first, token):
+        ready = receive(first)
+        assert ready["state"] == "ready", ready
+        with helper(lab) as (second, refused):
+            assert receive(second) == {"state": "unavailable"}
+            assert receive(second) == {"state": "closed"}
+            assert second.wait(timeout=5) == 1
+        absent(refused)
+        assert b"VPN" in http(lab["target"], source=ready["address"])
+    absent(token)

@@ -58,7 +58,7 @@ func TestWorkflowPublicationReplayRestartAndRecovery(t *testing.T) {
 			if err != nil || !replay.Replayed {
 				t.Fatalf("replay %+v %v", replay, err)
 			}
-			restarted := newTestManager(t, root, managed, ManagerOptions{})
+			restarted := newTestManager(t, root, managed, ManagerOptions{PublicationKeys: manager.publicationKeys})
 			if !snapshotsEqual(manager.Snapshot(), restarted.Snapshot()) {
 				t.Fatal("restart differs")
 			}
@@ -68,15 +68,15 @@ func TestWorkflowPublicationReplayRestartAndRecovery(t *testing.T) {
 			}
 			changed := request
 			changed.ManifestYAML = strings.Replace(changed.ManifestYAML, "Copy the source artifact", "Change the source artifact", 1)
-			if _, err := manager.Publish(t.Context(), changed); !errors.Is(err, contracts.ErrIdempotencyConflict) {
+			if _, err := restarted.Publish(t.Context(), changed); !errors.Is(err, contracts.ErrIdempotencyConflict) {
 				t.Fatalf("changed key: %v", err)
 			}
 			changed.IdempotencyKey = "different"
-			if _, err := manager.Publish(t.Context(), changed); !errors.Is(err, ErrPublicationConflict) {
+			if _, err := restarted.Publish(t.Context(), changed); !errors.Is(err, ErrPublicationConflict) {
 				t.Fatalf("changed identity: %v", err)
 			}
 			policy := validPolicyPublication(request.IdempotencyKey)
-			if _, err := manager.Publish(t.Context(), policy); !errors.Is(err, contracts.ErrIdempotencyConflict) {
+			if _, err := restarted.Publish(t.Context(), policy); !errors.Is(err, contracts.ErrIdempotencyConflict) {
 				t.Fatalf("cross kind: %v", err)
 			}
 		})

@@ -328,6 +328,10 @@ objectives, optional exact hypotheses and ground materials. Each material has
 its exact descriptor and a common artifact source selector. A displayed ground
 is not an accepted check-evidence association; reading the task records no
 source interpretation and publishes no conclusion.
+Each displayed member includes a derived `verdict_required` boolean: true for
+hypothesis and Finding-validation members, false for exploration. This is
+model-facing guidance over the trusted assignment, not a model-writable field;
+both submission tools enforce the same rule.
 
 **AWC-R32.** `submit_result` records one bounded judgment through the Audit owner. Its only
 model fields are:

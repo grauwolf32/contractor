@@ -17,6 +17,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts/blob/backends"
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"github.com/grauwolf32/contractor/internal/auth"
+	workflowconfig "github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/gitimport"
 	publicevents "github.com/grauwolf32/contractor/internal/httpapi/public/events"
@@ -180,7 +181,7 @@ func runCLI(
 	if err != nil {
 		return err
 	}
-	configurationManager, bundles, err := loadServerConfiguration(cfg.OperatorConfigRoot, cfg.ManagedConfigRoot, logger)
+	configurationManager, bundles, err := loadServerConfiguration(cfg.OperatorConfigRoot, cfg.ManagedConfigRoot, workflowconfig.NewPublicationKeys(pool))
 	if err != nil {
 		return fmt.Errorf("load configuration: %w", err)
 	}

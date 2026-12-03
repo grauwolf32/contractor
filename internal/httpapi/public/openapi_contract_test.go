@@ -164,7 +164,6 @@ var operationsWithoutPostgreSQL = map[string]string{
 	"GET /v1/workflows":                                       "in-memory configuration snapshot",
 	"GET /v1/workflows/{name}/versions/{version}":             "in-memory configuration snapshot",
 	"GET /v1/configurations/{kind}":                           "in-memory configuration snapshot",
-	"POST /v1/configurations/{kind}":                          "managed configuration files; the publication audit record is best-effort",
 	"GET /v1/configurations/{kind}/{name}/versions/{version}": "in-memory configuration snapshot",
 	"GET /v1/configurations/agent-templates/{name}/versions/{version}/instructions":      "in-memory configuration snapshot",
 	"GET /v1/configurations/agent-templates/{name}/versions/{version}/workflow-bindings": "in-memory configuration snapshot",

@@ -199,3 +199,29 @@ def settings_files(tmp_path: Path) -> tuple[Path, Path, Path]:
             path.write_text("test", encoding="utf-8")
     paths[2].chmod(0o600)
     return paths
+
+
+@pytest.mark.parametrize("slots", [2, 3, 4])
+def test_vpn_rejects_multiple_slots_before_reading_private_config(tmp_path, slots, capsys):
+    with pytest.raises(SystemExit):
+        parse_settings(
+            [
+                *base_arguments(tmp_path),
+                "--http-vpn-config",
+                "/not/read.json",
+                "--allocation-slots",
+                str(slots),
+            ],
+            {},
+        )
+    assert "requires --allocation-slots 1" in capsys.readouterr().err
+
+
+def test_vpn_settings_require_one_slot_even_for_programmatic_callers(tmp_path):
+    from dataclasses import replace
+
+    settings = parse_settings(base_arguments(tmp_path), {})
+    assert settings.allocation_slots == 4
+    with pytest.raises(ValueError, match="requires --allocation-slots 1"):
+        replace(settings, http_vpn_config=tmp_path / "sealed.json")
+    assert replace(settings, http_vpn_config=tmp_path / "sealed.json", allocation_slots=1)

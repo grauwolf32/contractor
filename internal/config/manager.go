@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -12,7 +11,6 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"time"
 	"unicode/utf8"
 
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
@@ -73,7 +71,6 @@ type PublicationRequest struct {
 	ModelPolicy    *ModelPolicyPublication
 	LLMGateway     *LLMGatewayPublication
 	IdempotencyKey string
-	ActorID        string
 	ManifestYAML   string
 }
 
@@ -88,25 +85,11 @@ type ManagerOptions struct {
 	// OperatorRootChecks apply at startup and on every reload before a
 	// publication. internal/configload supplies the production set.
 	OperatorRootChecks []OperatorRootCheck
-	Logger             *slog.Logger
-	Now                func() time.Time
+	PublicationKeys    PublicationKeys
 
 	// AfterDurablePublish is a test seam for the publication-before-snapshot-swap
 	// crash window. Production callers leave it nil.
 	AfterDurablePublish func(ConfigurationResource) error
-}
-
-type idempotentPublication struct {
-	requestDigest string
-}
-
-// unswappedPublication is a publication that failed at or after its durable
-// link step, so its manifest may be in the managed root although the current
-// snapshot lacks it. The next publication adopts it when the reload shows it
-// (FAIL-CAT-2).
-type unswappedPublication struct {
-	idempotencyKey string
-	candidate      publicationCandidate
 }
 
 // Manager owns the process-local current immutable configuration snapshot and
@@ -117,16 +100,14 @@ type Manager struct {
 	publicationMu  sync.Mutex
 	current        atomic.Pointer[Snapshot]
 
-	operatorRoot string
-	managedRoot  string
-	rootChecks   []OperatorRootCheck
-	logger       *slog.Logger
-	now          func() time.Time
-	afterPublish func(ConfigurationResource) error
-	idempotency  map[string]idempotentPublication
+	operatorRoot    string
+	managedRoot     string
+	rootChecks      []OperatorRootCheck
+	afterPublish    func(ConfigurationResource) error
+	publicationKeys PublicationKeys
 	// unswapped holds at most one entry per kind and selector; every
 	// reconciliation that is not drift empties it.
-	unswapped map[string]unswappedPublication
+	unswapped map[string]publicationCandidate
 }
 
 func NewManager(options ManagerOptions) (*Manager, error) {
@@ -152,23 +133,13 @@ func NewManager(options ManagerOptions) (*Manager, error) {
 	if err != nil {
 		return nil, err
 	}
-	now := options.Now
-	if now == nil {
-		now = time.Now
-	}
-	logger := options.Logger
-	if logger == nil {
-		logger = slog.Default()
-	}
 	manager := &Manager{
-		operatorRoot: operatorRoot,
-		managedRoot:  managedRoot,
-		rootChecks:   rootChecks,
-		logger:       logger,
-		now:          now,
-		afterPublish: options.AfterDurablePublish,
-		idempotency:  make(map[string]idempotentPublication),
-		unswapped:    make(map[string]unswappedPublication),
+		operatorRoot:    operatorRoot,
+		managedRoot:     managedRoot,
+		rootChecks:      rootChecks,
+		afterPublish:    options.AfterDurablePublish,
+		publicationKeys: options.PublicationKeys,
+		unswapped:       make(map[string]publicationCandidate),
 	}
 	manager.current.Store(snapshot)
 	return manager, nil
@@ -352,16 +323,20 @@ func (m *Manager) Publish(
 		return PublicationResult{}, err
 	}
 	// From here on the reloaded union equals the current snapshot.
-	if previous, exists := m.idempotency[request.IdempotencyKey]; exists &&
-		previous.requestDigest != candidate.requestDigest {
-		return PublicationResult{}, fmt.Errorf("%w: Idempotency-Key was already used for another publication", contracts.ErrIdempotencyConflict)
+	if m.publicationKeys == nil {
+		return PublicationResult{}, fmt.Errorf("configuration publication key store is required")
+	}
+	if err := m.publicationKeys.Check(ctx, request.IdempotencyKey, candidate.requestDigest); err != nil {
+		return PublicationResult{}, err
 	}
 	existing, existingErr := loaded.Configuration(request.Kind, candidate.selector.String())
 	if existingErr == nil {
 		if existing.Source != ConfigurationSourceManaged || existing.Ref.Digest != candidate.resource.Ref.Digest {
 			return PublicationResult{}, fmt.Errorf("%w: %s already exists", ErrPublicationConflict, candidate.selector)
 		}
-		m.rememberPublication(request.IdempotencyKey, candidate.requestDigest)
+		if err := m.publicationKeys.Bind(ctx, request.IdempotencyKey, candidate.requestDigest); err != nil {
+			return PublicationResult{}, err
+		}
 		return PublicationResult{Resource: existing, Replayed: true}, nil
 	}
 	if !errors.Is(existingErr, ErrConfigurationNotFound) {
@@ -385,20 +360,27 @@ func (m *Manager) Publish(
 	if err := ctx.Err(); err != nil {
 		return PublicationResult{}, err
 	}
+	// Commit the key before any filesystem effect. A failed/ambiguous commit
+	// leaves the manifest untouched; an exact retry reconciles the same intent.
+	if err := m.publicationKeys.Bind(ctx, request.IdempotencyKey, candidate.requestDigest); err != nil {
+		return PublicationResult{}, err
+	}
+	if err := ctx.Err(); err != nil {
+		return PublicationResult{}, err
+	}
 	if err := m.writeDurableManifest(candidate); err != nil {
 		if !errors.Is(err, ErrPublicationConflict) {
-			m.rememberUnswapped(request.IdempotencyKey, candidate)
+			m.rememberUnswapped(candidate)
 		}
 		return PublicationResult{}, err
 	}
 	if m.afterPublish != nil {
 		if err := m.afterPublish(candidate.resource); err != nil {
-			m.rememberUnswapped(request.IdempotencyKey, candidate)
+			m.rememberUnswapped(candidate)
 			return PublicationResult{}, err
 		}
 	}
 	m.current.Store(next)
-	m.rememberPublication(request.IdempotencyKey, candidate.requestDigest)
 	return PublicationResult{Resource: candidate.resource}, nil
 }
 
@@ -406,18 +388,16 @@ func (m *Manager) Publish(
 // managed versions this manager durably linked without swapping its snapshot:
 // a publication whose later step failed, or the identical version the current
 // request retries. It adopts them exactly as the startup load would
-// (CAT-R58), binding each recovered publication's Idempotency-Key. Any other
+// (CAT-R58). Its key was committed before the durable link. Any other
 // difference, such as an operator-root edit or a managed file the manager did
 // not write, is ErrConfigurationDrift: the publication is refused until the
 // roots match the snapshot again or a restart loads them (CAT-R75).
 func (m *Manager) reconcile(loaded *Snapshot, candidate publicationCandidate) error {
 	current := m.current.Load()
 	expected := current
-	recovered := make([]unswappedPublication, 0, len(m.unswapped))
 	for _, publication := range m.unswapped {
-		if publication.candidate.durableIn(loaded) && !publication.candidate.durableIn(expected) {
-			expected = expected.withPublication(publication.candidate)
-			recovered = append(recovered, publication)
+		if publication.durableIn(loaded) && !publication.durableIn(expected) {
+			expected = expected.withPublication(publication)
 		}
 	}
 	if candidate.durableIn(loaded) && !candidate.durableIn(expected) {
@@ -428,11 +408,6 @@ func (m *Manager) reconcile(loaded *Snapshot, candidate publicationCandidate) er
 	}
 	if expected != current {
 		m.current.Store(loaded)
-	}
-	// A recovered publication committed, so its key stays bound to it even if
-	// the current request reuses the key for another body (API-R69).
-	for _, publication := range recovered {
-		m.rememberPublication(publication.idempotencyKey, publication.candidate.requestDigest)
 	}
 	// Every remembered link is now either in the snapshot or proven absent.
 	clear(m.unswapped)
@@ -459,9 +434,9 @@ type reloadDriftError struct{ err error }
 func (e reloadDriftError) Error() string   { return e.err.Error() }
 func (e reloadDriftError) Unwrap() []error { return []error{ErrConfigurationDrift, e.err} }
 
-func (m *Manager) rememberUnswapped(key string, candidate publicationCandidate) {
+func (m *Manager) rememberUnswapped(candidate publicationCandidate) {
 	m.unswapped[configurationSourceKey(candidate.resource.Ref.Kind, candidate.selector.String())] =
-		unswappedPublication{idempotencyKey: key, candidate: candidate}
+		candidate
 }
 
 // durableIn reports whether a snapshot holds this exact managed version.
@@ -706,10 +681,6 @@ func (m *Manager) writeDurableManifest(candidate publicationCandidate) error {
 		return fmt.Errorf("flush managed configuration directory: %w", err)
 	}
 	return nil
-}
-
-func (m *Manager) rememberPublication(key, requestDigest string) {
-	m.idempotency[key] = idempotentPublication{requestDigest: requestDigest}
 }
 
 func requireStrictRoot(path string, create bool) (string, error) {

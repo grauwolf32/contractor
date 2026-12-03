@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
-from fakes.model import scripted_model, text_result
+from fakes.model import scripted_model, text_result, tool_call
 from fakes.worker_state import WorkerStateStore
 from pydantic import ValidationError
 from shared_config_defaults import MAX_WORKER_RESULT_BYTES
@@ -509,5 +509,50 @@ def test_cancelled_cleanup_children_preserve_observer_and_summary_policy():
     async def scenario():
         assert await _await_safely(cancelled()) is None
         await _notify_cancelled_safely(CancelledObserver(), "worker-cleanup")
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("compact", [False, True])
+@pytest.mark.parametrize("collected", [False, True])
+def test_fatal_http_tool_error_is_not_a_model_failure(tmp_path, compact, collected):
+    from contractor_runtime.adapters.http_transport import HTTPTransportError
+
+    async def scenario():
+        async def broken_http() -> str:
+            """Use the allocation HTTP transport."""
+            raise HTTPTransportError("http_allocation_closed")
+
+        binding = CollectedCompletion()
+        tools = {**(selected_tools(binding) if collected else {}), "broken_http": broken_http}
+        model = scripted_model([tool_call("broken_http", {}, call_id="broken-http")])
+        if compact:
+            from test_worker_compaction import compact_context, compactor_policy, summary
+
+            from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
+
+            context = compact_context(tmp_path, WorkerStateStore(), tools)
+            if collected:
+                context = replace(context, completion_contract=binding.contract)
+            compactor = scripted_model([summary("unused")], model=compactor_policy().model)
+            runtime = await AdkWorkerRuntimeFactory(
+                lambda build: compactor if build.model_policy.model == compactor.model else model
+            ).create(context)
+        else:
+            context = build_context(tmp_path, WorkerStateStore(), tools)
+            if collected:
+                context = replace(context, completion_contract=binding.contract)
+            runtime = AdkWorkerRuntime(context, model)
+            await runtime.start()
+        try:
+            outcome = await runtime.invoke(stage_request())
+            assert outcome.result is None
+            assert outcome.failure.code == "http_allocation_closed"
+            assert outcome.failure.message == "HTTP execution infrastructure unavailable"
+            assert outcome.failure.retryable is False
+            assert len(model.requests) == 1
+            assert runtime._metrics.counters.get("llm_errors", 0) == 0
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
 
     asyncio.run(scenario())

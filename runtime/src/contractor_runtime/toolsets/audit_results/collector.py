@@ -55,6 +55,10 @@ class AuditCollectionError(WorkerCompletionError, ToolInputError):
 _CURRENT = object()
 
 
+def _verdict_required(member):
+    return "hypothesis" in member or "finding_id" in member
+
+
 class InvocationAuditCollector:
     """One invocation owns drafts, revisions and a final immutable seal.
 
@@ -112,6 +116,7 @@ class InvocationAuditCollector:
             self.check_invocation(invocation_id)
             tasks = deepcopy(list(self._tasks.values()))
             for task in tasks:
+                task["verdict_required"] = _verdict_required(task)
                 task["materials"] = [
                     {
                         "material": material,
@@ -239,9 +244,13 @@ class InvocationAuditCollector:
         if not isinstance(item, NormalizedAuditItem) or item.item_key not in self._tasks:
             raise AuditCollectionError("item_key", "Choose an item key from read_audit_task.")
         member = self._tasks[item.item_key]
-        if ("hypothesis" in member or "finding_id" in member) != (item.verdict is not None):
+        required = _verdict_required(member)
+        if required != (item.verdict is not None):
             raise AuditCollectionError(
-                "verdict", "Supply a verdict only for a task with an assigned hypothesis."
+                "verdict",
+                "This assigned task requires verdict: supported, refuted or inconclusive."
+                if required
+                else "This assigned task is exploration; omit verdict.",
             )
         if item.verdict in {"supported", "refuted"} and (
             not item.tested_conditions or not item.selected_evidence

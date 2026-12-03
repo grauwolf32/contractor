@@ -217,3 +217,104 @@ def test_failed_network_removal_retains_exact_handle_and_fence(tmp_path, monkeyp
     assert calls == [(owner.IP, "link", "delete", "dev", handle.interface)]
     assert handle.address == "10.251.1.2"
     assert handle.rule_attempted and handle.fence_attempted
+
+
+@pytest.mark.parametrize(
+    "foreign",
+    [[{"type": "unreachable", "dst": "default"}], [{"dst": "10.0.0.0/8", "dev": "foreign"}]],
+)
+def test_rejected_create_never_removes_foreign_table(tmp_path, monkeypatch, foreign):
+    from contractor_runtime.vpn import owner
+
+    calls = []
+
+    def command(*args, **kwargs):
+        calls.append(args)
+        if args[:4] == (owner.IP, "-j", "route", "show"):
+            return 0, json.dumps(foreign).encode()
+        return 0, b"[]"
+
+    monkeypatch.setattr(owner, "command", command)
+    network = Network("c" * 32, tmp_path)
+    with pytest.raises(VPNError):
+        network.create()
+    assert not network.link_attempted and not network.routes
+    network.close()
+    network.close()
+    assert not any("delete" in call for call in calls)
+
+
+def test_owned_default_cleanup_retries_then_retires_its_record(tmp_path, monkeypatch):
+    from contractor_runtime.vpn import owner
+
+    network = Network("c" * 32, tmp_path)
+    network.routes = [["unreachable", "default"]]
+    network.save()
+    calls = []
+    fail = True
+
+    def command(*args, **kwargs):
+        calls.append(args)
+        if args[:4] == (owner.IP, "-j", "route", "show"):
+            return 0, b'[{"type":"unreachable","dst":"default"}]'
+        if "delete" in args and fail:
+            raise VPNError
+        return 0, b"[]"
+
+    monkeypatch.setattr(owner, "command", command)
+    with pytest.raises(VPNError):
+        network.close()
+    assert network.routes == [["unreachable", "default"]]
+    recovered = Network(network.token, tmp_path)
+    recovered.routes = json.loads((tmp_path / "record.json").read_text())["routes"]
+    fail = False
+    recovered.close()
+    assert recovered.routes == []
+    assert json.loads((tmp_path / "record.json").read_text())["routes"] == []
+    calls.clear()
+    recovered.close()
+    assert not any("delete" in call for call in calls)
+
+
+@pytest.mark.parametrize("changed_endpoint", [False, True])
+def test_profile_certificate_is_exclusive_before_dial(tmp_path, monkeypatch, changed_endpoint):
+    import os
+
+    from contractor_runtime.vpn import owner
+
+    monkeypatch.setattr(owner, "ROOT", tmp_path)
+    first = owner.claim_profile(validate_profile(PROFILE))
+    other = (
+        PROFILE.replace(b"vpn.example.test", b"relay.example.test") if changed_endpoint else PROFILE
+    )
+    try:
+        with pytest.raises(VPNError):
+            owner.claim_profile(validate_profile(other))
+    finally:
+        os.close(first)
+    next_owner = owner.claim_profile(validate_profile(other))
+    os.close(next_owner)
+    assert len(list((tmp_path / "profiles").iterdir())) == 1
+
+
+def test_profile_exclusivity_survives_failed_cleanup(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from contractor_runtime.vpn import owner
+
+    monkeypatch.setattr(owner, "ROOT", tmp_path)
+    handle = owner.Owner(SimpleNamespace(uid=999), "e" * 32, 1)
+    handle.profile_lock = owner.claim_profile(validate_profile(PROFILE))
+
+    def fail():
+        raise VPNError
+
+    handle.network.close = fail
+    with pytest.raises(VPNError):
+        handle.close()
+    with pytest.raises(VPNError):
+        owner.claim_profile(validate_profile(PROFILE))
+    handle.network.close = lambda: None
+    handle.close()
+    descriptor = owner.claim_profile(validate_profile(PROFILE))
+    __import__("os").close(descriptor)
