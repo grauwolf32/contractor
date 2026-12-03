@@ -5,7 +5,7 @@ milestone: model-response-recovery-2026-11
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V473-002, V471-003, V471-004, V500-002, V522-003]
 languages: [go, python, yaml, markdown]
 goal: >-
@@ -182,3 +182,4 @@ verification:
     additionally cover both finish reasons, budget precedence and exhaustion.
     No continuation loop, receipt ledger, quota owner or production default
     model was added. The wider passive/Skill decision remains V529-004.
+implementation_commit: c5043177566395550a274a61dd1c3a69217b6372

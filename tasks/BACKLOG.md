@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-74 open tasks: 12 in progress, 44 pending, 1 partial, 17 deferred. 1930 finished: 1908 completed, 22 archived.
+73 open tasks: 11 in progress, 44 pending, 1 partial, 17 deferred. 1931 finished: 1909 completed, 22 archived.
 
 ## In progress
 
@@ -22,7 +22,6 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
 | [V536-001](v536-001-audit-report-churn-study.yml) | audits | chore | P2 | Measure Audit report progress and retained pages under concurrent Finding changes |
 | [V536-002](v536-002-large-cross-file-graph-evaluation.yml) | evals | chore | P2 | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
-| [V536-003](v536-003-fact-response-recovery.yml) | planner-worker | feature | P1 | Admit fact publication to the existing bounded document response recovery |
 
 ## Pending
 
@@ -107,7 +106,7 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V473-003](v473-003-model-recovery-diagnostics.yml) | feature | P1 | V536-003 | Explain model recovery costs and verify zero and partial fact extraction |
+| [V473-003](v473-003-model-recovery-diagnostics.yml) | feature | P1 | — | Explain model recovery costs and verify zero and partial fact extraction |
 
 ### Public API and wire contracts (`api-contracts`)
 
@@ -173,7 +172,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 83 | 55 | 121 |
-| Planners and the Worker model boundary (`planner-worker`) | 7 | 54 | 70 | 57 | 115 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 54 | 70 | 57 | 115 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |

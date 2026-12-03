@@ -51,7 +51,7 @@ context:
   prerequisite_review: >-
     Review 2026-12-03 found that the current extractor selects fact, whereas
     document@1 excludes Finding mutations. Configuration alone cannot enable
-    recovery. V536-003 aligns eligibility and verifies real continuation before
+    recovery. Completed V536-003 aligns eligibility and verifies real continuation before
     this task adds reader diagnostics; it reuses existing logical invocation,
     quota and receipt owners. Passive source/graph/Skill eligibility remains
     the separate unanswered decision in V529-004.
