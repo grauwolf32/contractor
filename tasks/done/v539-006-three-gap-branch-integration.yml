@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 introduced_by: V539-004
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V539-001, V539-003, V539-004, V539-005]
 languages: [go, yaml, markdown]
 goal: >-
@@ -53,7 +53,7 @@ tests:
     covers: [A3]
   - command: go test -count=1 -timeout=30m -tags=e2e ./tests/e2e -run 'Test(FactResponseRecoveryAcrossProcesses|WorkerCompactionContinuesIsolatedWorker)$'
     covers: [A3]
-  - command: make test-wire-cross-language
+  - command: GOFLAGS=-p=2 make test-wire-cross-language
     covers: [A3]
   - command: make test-config
     covers: [A3]
@@ -61,5 +61,36 @@ tests:
     covers: [A1, A3]
   - command: node --test docs/research/evals-map/browser.test.cjs
     covers: [A3]
-  - command: make lint
+  - command: GOFLAGS=-p=2 make lint
     covers: [A1, A2, A3]
+verification:
+  date: '2026-12-03'
+  evidence: tasks/evidence/v539-006-integration.json
+  commands:
+    - Full affected race-enabled Go suites passed; 3322 test events, 20 packages, five explicitly disabled optional heavy-I/O fixtures.
+    - make test-runtime passed; 7255 cases, 155 declared skips, all 627 required compaction and ten fact-recovery cases passed.
+    - Both required process roots passed all twelve variants; fourteen passing test events and zero skips.
+    - GOFLAGS=-p=2 make test-wire-cross-language passed; 447 fixtures, 504 Go and 324 Python shared tests, one optional heavy-I/O skip.
+    - make test-config passed with the catalog lock; 65 Workflows and 60 AgentTemplates validated.
+    - Map build/check and all 21 browser interaction cases passed with zero skips.
+    - GOFLAGS=-p=2 make lint passed.
+  initial_failure: >-
+    Overlapping PostgreSQL suites exhausted the owned test cluster's shared
+    lock table (SQLSTATE 53200). Seven wire cases passed individually; the
+    full affected Go and wire gates then passed sequentially with package
+    concurrency two. No product code or test expectations were changed to
+    accommodate the resource failure.
+  cleanup: >-
+    All test clients joined. Explicitly dropped contractor_test_v536, verified
+    only the default postgres database remained with zero other client
+    connections, and stopped the owned PostgreSQL cluster on port 55436.
+    Demo PostgreSQL was not targeted.
+delivery:
+  branch: codex/three-gaps-plan-20261203
+  main_snapshot: c7f3a817fd94fbd24bda23b85c6e914d1fca5f69
+  merged_into_main: false
+  remaining: >-
+    Branch is ready for user review and merge. V539-002 remains pending for
+    the separate additional-consumer choice; formal graph/annotation research
+    is not complete. Fact/Audit Server changes are not deployed by this task.
+implementation_commit: 7e7e4e50d65acdc3689c137d54b247f0852feec0

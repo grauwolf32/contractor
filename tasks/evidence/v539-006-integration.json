@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "v539-006-integration/v1",
+  "date": "2026-12-03",
+  "integrationCommit": "7e7e4e50d65acdc3689c137d54b247f0852feec0",
+  "incomingMain": "c7f3a817fd94fbd24bda23b85c6e914d1fca5f69",
+  "branch": "codex/three-gaps-plan-20261203",
+  "mergedIntoMain": false,
+  "trackerAliases": {
+    "V536-001": "V539-001",
+    "V536-002": "V539-002",
+    "V536-003": "V539-003",
+    "V536-004": "V539-004",
+    "V536-005": "V539-005"
+  },
+  "preservation": {
+    "nativeEvidenceFilesChecked": [
+      "tasks/evidence/v539-001-report-churn.json",
+      "tasks/evidence/v539-002-budget-followup.json",
+      "tasks/evidence/v539-002-compactor-followup.json",
+      "tasks/evidence/v539-002-graph-scale-development.json"
+    ],
+    "allowedProseChanges": "Tracker aliases, current prose pointers and scope correction to the native evaluation Project kind; no captured resource, Run ID, model selection, schema, cost, outcome or denominator changed.",
+    "importedMainTasksUnchanged": true,
+    "priorImplementationCommitsUnchanged": true
+  },
+  "migrations": {
+    "mainPublicationKeysVersion": 6,
+    "reportPreparationBudgetVersion": 7,
+    "reportMigrationSha256": "9f62528565d389beb4ccd653f51ebc2236ad8ce3a3d93ad981924e0c9edbecfd",
+    "renamedReportMigrationBytesUnchanged": true,
+    "disposableMigrationRegressionPassed": true,
+    "demoMigrationRunByThisTask": false
+  },
+  "verification": {
+    "go": {
+      "command": "go test -race -count=1 -p=2 -tags=integration -json ./internal/persistence/postgres ./internal/auditstore/... ./internal/auditcontroller/... ./internal/auditservice/... ./internal/config/... ./internal/contracts/... ./internal/findingintake/...",
+      "exitCode": 0,
+      "summary": {
+        "passed": 3322,
+        "skipped": 5,
+        "failed": 0,
+        "packagesPassed": 20,
+        "skips": [
+          "internal/auditstore/internal/pgstore:TestPostgresAuditClaimReadsOnlyTheReconcilableAudits",
+          "internal/auditstore/internal/pgstore:TestPostgresAuditReadsAtFindingScale",
+          "internal/auditstore/internal/pgstore:TestPostgresAuditPurgeAtScaleProbesForeignKeysThroughIndexes",
+          "internal/auditstore/internal/pgstore:TestSharedPostgresCommonTaskPagesAndPurgeAtCeiling",
+          "internal/findingintake:TestPostgresHydratesNineMaximumSizeProposalsAcrossBatches"
+        ]
+      },
+      "log": {
+        "name": "integration-go-serial.jsonl",
+        "sha256": "752937462f08bbf10ed539bb7de2338f4a0e9bac4f7e648e14fad8cfc057e000"
+      }
+    },
+    "runtime": {
+      "command": "make test-runtime",
+      "exitCode": 0,
+      "passed": 7255,
+      "skipped": 155,
+      "requiredCompactionCasesPassed": 627,
+      "factRecoveryCasesPassed": 10,
+      "log": {
+        "name": "integration-runtime.log",
+        "sha256": "40d0a89346e70c159c453385857248289d20d8300c5fe71e8744909efe1ac3fd"
+      }
+    },
+    "process": {
+      "command": "go test -count=1 -timeout=30m -tags=e2e -json ./tests/e2e -run 'Test(FactResponseRecoveryAcrossProcesses|WorkerCompactionContinuesIsolatedWorker)$'",
+      "exitCode": 0,
+      "summary": {
+        "passed": 14,
+        "skipped": 0,
+        "failed": 0,
+        "packagesPassed": 1,
+        "skips": []
+      },
+      "requiredRoots": [
+        "TestFactResponseRecoveryAcrossProcesses",
+        "TestWorkerCompactionContinuesIsolatedWorker"
+      ],
+      "variantsPassed": 12,
+      "log": {
+        "name": "integration-process.jsonl",
+        "sha256": "a50739c8e92b6ed04a8ff5d2aa5b476a0e7d305a1c4d3ab642b8efa25b4f4a2e"
+      }
+    },
+    "wire": {
+      "command": "GOFLAGS=-p=2 make test-wire-cross-language",
+      "exitCode": 0,
+      "fixtures": 447,
+      "sharedGoTestsPassed": 504,
+      "sharedPythonFunctionsPassed": 324,
+      "parameterizedPythonCasesPassed": 1849,
+      "optionalDiskHeavySkips": 1,
+      "log": {
+        "name": "integration-wire-serial.log",
+        "sha256": "5191208a859d0c1ef106d305487bd088e69165bbfc6bd86ffe6b41619439aee2"
+      }
+    },
+    "config": {
+      "command": "make test-config",
+      "exitCode": 0,
+      "workflows": 65,
+      "agentTemplates": 60,
+      "catalogLockRequired": true,
+      "log": {
+        "name": "integration-config.log",
+        "sha256": "46c9581930408dde36a2f89b68a661baa5ba27fecb9ba75a924366def127d9a0"
+      }
+    },
+    "map": {
+      "commands": [
+        "python3 docs/research/evals-map/build.py --check",
+        "node --test docs/research/evals-map/browser.test.cjs"
+      ],
+      "exitCode": 0,
+      "browserTestsPassed": 21,
+      "browserSkipped": 0
+    },
+    "lint": {
+      "command": "GOFLAGS=-p=2 make lint",
+      "exitCode": 0,
+      "log": {
+        "name": "integration-lint.log",
+        "sha256": "050840226cbce09b0bec955734c19322315ac8b1b6885df7754ab930e50f25cf"
+      }
+    }
+  },
+  "initialResourceFailure": {
+    "firstGo": "One Audit churn subcase and its root failed; SQLSTATE53200 at purge, 3320 tests passed and five optional heavy-I/O tests skipped.",
+    "firstWire": "Seven shared PostgreSQL tests failed during overlapping suites; all seven passed individually (24 test events).",
+    "postgresDiagnostic": "out of shared memory; HINT: You might need to increase max_locks_per_transaction.",
+    "resolution": "Do not overlap PostgreSQL suites; cap Go package concurrency at two. Full affected Go and wire gates reran successfully without product-code or test-expectation changes."
+  },
+  "cleanup": {
+    "remainingDatabases": [
+      "postgres"
+    ],
+    "otherClientConnections": 0,
+    "databaseDropped": "contractor_test_v536",
+    "clusterStopped": true,
+    "targetedPort": 55436,
+    "targetedDemo": false
+  },
+  "remaining": "V539-002 is pending at the exhausted eight-Run development boundary, with a separate ninth-consumer question unanswered. Formal G/A are unregistered and unscored. No full release gate, deployment of fact/Audit Server changes, origin push or main merge is claimed."
+}
