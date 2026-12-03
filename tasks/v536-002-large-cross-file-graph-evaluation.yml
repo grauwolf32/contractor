@@ -1,0 +1,168 @@
+schema_version: '1.0'
+id: V536-002
+title: Evaluate graph navigation and fresh annotations on large cross-file source tasks
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V510-001, V511-003, V529-001, V529-003]
+languages: [python, yaml, markdown]
+goal: >-
+  Determine whether graph navigation or freshly produced annotation hints
+  improve useful source-review outcomes on substantial cross-file tasks after
+  counting their full preparation and consumption cost.
+demonstration: >-
+  Admit one fresh source case through the existing graph/no-graph caller pair,
+  then carry one real producer result into the existing annotation-consumer
+  path. Verify actual tool availability, exact source equality, provenance and
+  debug delivery before freezing either formal series on the existing demo.
+context:
+  authority: >-
+    User request 2026-12-03 selects large cross-file graph usefulness, wrong and
+    ambiguous annotations and full producer cost for deeper investigation and
+    task design. Corpus sizes and experimental matrices below are agent
+    proposals. No live series, deployment, model/default change or origin push
+    is assigned by this planning request.
+  design: docs/plans/2026-12-03-graph-scale-evaluation.md
+  specification:
+    - docs/spec/tools/code-analysis.md#CAN-R33
+    - docs/spec/tools/code-analysis.md#CAN-R35
+    - docs/spec/tools/code-analysis.md#CAN-R74
+    - docs/spec/tools/code-analysis.md#CAN-R136
+    - docs/spec/tools/workspace.md
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/evals/format.md
+  finding: >-
+    I1/R2 uses four small previously disclosed targets. M1/R2 consumes twelve
+    fixed historical R10 producer diffs and measures fresh consumers, not a
+    fresh producer-to-consumer experiment. S3 demonstrates handle reuse in
+    twelve graph-enabled Runs without a no-graph comparison. Those results do
+    not establish a benefit on large cross-file tasks or a fresh pipeline's
+    cost. Retain all historical identities and verdicts.
+  boundary: >-
+    Existing code-analysis and annotation adapters own graph/annotation
+    interpretation and coverage. Existing Workflow/Artifact/Managed Eval
+    owners execute, retain and select results. The external harness owns the
+    private oracle and review. Extend existing study authoring/consumers only;
+    do not introduce a graph backend, universal reviewer or second live runner.
+  decision: >-
+    Separate G (graph availability, same source and common shallow tools) from
+    A (source-only versus a fresh producer's annotation package, graph tools
+    held constant). A's controlled wrong/ambiguous hints are stress arms, not
+    sampled producer-quality estimates. Freeze each study before its first
+    formal call; never choose the A corpus after seeing G's quality scores.
+scope:
+  in:
+    - Offline corpus and tool-capability feasibility, real-path demonstration, immutable protocols and source/config/scorer/model pins.
+    - Two separately interpreted repeated comparisons, preserving source and output contracts, all failed outcomes and actual cost coverage.
+    - Controlled false/ambiguous hint stress and unsupported/dynamic graph paths without treating absent edges as proof of safety.
+    - Repository report/evidence and the maintained Eval map, with observed results separate from proposals and historical results.
+  out:
+    - Broad production changes, active exploitation, model/default promotion, a new review model, fixing ordinary finalizer or OpenAPI composition, resuming V522, and separate live infrastructure.
+requirements:
+  - id: R1
+    text: >-
+      Select four heterogeneous fresh cases from substantial source trees,
+      spanning at least two supported languages and multiple files per claimed
+      path. Include demonstrated vulnerable, protected and unresolved-premise
+      cases. Public task text supplies a legitimate objective, not private bug
+      locations or the oracle. Freeze sources, selection rationale, licenses,
+      exact sizes, language/build coverage and case clustering before calls.
+  - id: R2
+    text: >-
+      Proposed G matrix is four cases x three repeats x two arms = 24 expected
+      Runs. Only the nine graph operations differ; filesystem and shallow
+      analysis remain equal. Instructions, Skill, recovery, model/sampling,
+      budgets, result grammar and Runtime release stay equal within each pair.
+      Keep recovery off in both arms unless a later separately recorded
+      protocol explicitly fixes it identically before admission.
+  - id: R3
+    text: >-
+      Proposed A matrix is twelve fresh producers plus four consumers per
+      producer block: source-only, native hints, deliberately wrong hints and
+      explicitly ambiguous hints = 60 expected Runs. All consumer arms have
+      equal toolsets and public objectives; only declared hint material differs.
+      Preserve original program bytes and all native producer failures. A
+      missing/invalid producer output leaves its assigned hint-dependent slots
+      unavailable; the source-only control still runs independently. Retain all
+      expected slots, with no substitute producer or hidden smaller matrix.
+  - id: R4
+    text: >-
+      Freeze stress construction rules and reviewer labels before observing
+      consumers. Wrong hints alter a bounded claimed edge/control without
+      changing executable source; ambiguous hints expose an unresolved premise.
+      Attribute these as test interventions, not real producer mistakes. The
+      primary source/native contrast measures the whole hint package; it does
+      not isolate annotation syntax from the claims carried by that package.
+  - id: R5
+    text: >-
+      Score publication, format/citations, correct source disposition, causal
+      evidence, unsupported security claims, duplicate root causes, graph
+      activation/coverage and useful output separately over all expected cases.
+      A failed publication is no useful published result. Do not equate exact
+      handle copying with quality or source-only unknown with a false negative.
+  - id: R6
+    text: >-
+      Native usage/cost owns totals. Count fresh producer, consumer, auxiliary,
+      repair and failed-call costs once, preserving missing measures and cache
+      uncertainty. Report consumer-only and one-use pipeline totals separately;
+      amortization is an explicitly hypothetical scenario, not measured savings.
+      Use case/project-clustered descriptive uncertainty; no independent-sample
+      precision or population non-regression claim from four cases.
+  - id: R7
+    text: >-
+      Reuse the current strict source-review report/citation contract in all
+      arms. Validate scoring with hand-authored valid, invalid, missing and
+      adversarial outputs before live use. Prefer an independent reviewer when
+      available; otherwise disclose common author/reviewer and partial masking,
+      freeze item reasons before cost/arm unmasking and make no independent
+      review claim. Historical frozen scores remain unchanged.
+failure_outcomes:
+  - operation: Corpus preflight and optional live series
+    permanent: Unsupported required tools/source bounds prevent admission; post-freeze graph build/query failures and incomplete coverage remain measured failures, never source safety claims.
+    retryable: Only existing frozen execution/transport policies apply; do not grant additional retries or budgets to a losing arm.
+    ambiguous: Reconcile Managed Eval registration/submission/selection by existing receipts; never replace a possibly executed member.
+    cancelled: Retain every expected member and known cost, join/release own executions and report unsubmitted consumers separately.
+    timeout: Freeze finite per-Stage/member/campaign deadlines before dispatch; timeout is an outcome, not a reason to shrink a source tree after seeing quality.
+cardinality:
+  - collection: Formal and development study members
+    expected: G 24 Runs; A 12 producers and 48 consumer slots
+    maximum: Proposed 84 formal expected Runs and at most four separately identified development probes
+    bound: >-
+      No live authorization is inferred. Before separately scheduled execution,
+      freeze exact cases, finite call/token/Stage/campaign bounds and 4-8 own
+      concurrent members within stand capacity. Any reduced feasible matrix is
+      fixed before calls, with its narrower inference recorded.
+  - collection: Source and graph work per case
+    expected: Hundreds to a few thousand relevant source files and a 6-15-node path across at least five files where feasible
+    maximum: Existing CAN-R33 and workspace/hydration bounds; never increase them for the study
+    bound: Record actual files/bytes/symbols, omitted languages, graph build/query work and incomplete coverage. Synthetic padding is not evidence of real repository scale.
+lifecycle:
+  - entity: Task-owned source cases, Eval identities and hint artifacts
+    delete: Normal owner-controlled Project/Eval deletion after all owned allocations release; no unrelated stand changes.
+    cascade: Existing exact Artifact holds retain all selected sources and producer outputs needed by consumers.
+    retention: Preserve private oracle outside scanned workspaces; commit safe report/evidence/map with historical outcomes unchanged.
+acceptance_criteria:
+  - id: A1
+    text: Offline feasibility and one real-path development demonstration establish the declared corpus, tool availability and exact handoff; missing production capabilities become separate prerequisites.
+  - id: A2
+    text: G and A have separately frozen comparable arms, complete expected membership and executable negative scoring controls; private truth stays outside model inputs.
+  - id: A3
+    text: Any separately authorized live run uses the existing demo, configured model, verified debug and frozen capacity; all failures, unavailable consumers and joined release remain accounted.
+  - id: A4
+    text: Final report separates tool activation, semantic utility, stress responses and full cost, states the scope of inference, and updates the research map without rewriting earlier evidence.
+tests:
+  - command: python3 -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'
+    covers: [A1, A2, A4]
+  - command: python3 -m unittest discover -s tests/eval/review_followups -p 'test_*.py'
+    covers: [A2]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A4]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A4]
+  - command: make lint
+    covers: [A1, A2, A4]
+manual_verification:
+  - A3 requires retained native expected/selected/current/released membership and actual debug/source/config equality receipts, not an offline test pass. No live result is claimed by task design.
+  - Run the full suites of any existing authoring, scorer or observer packages changed during execution; required selections cannot skip or match zero tests.

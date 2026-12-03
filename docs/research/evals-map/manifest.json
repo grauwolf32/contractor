@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-02",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 1 декабря 2026 по найденным отчётам. Отдельные development-проверки объединены в узлы. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
+  "date": "2026-12-03",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 1 декабря 2026 по найденным отчётам. Отдельные development-проверки объединены в узлы. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. На 3 декабря уточнён протокол следующей проверки графа; новых запусков и измерений нет.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -97,11 +97,15 @@
     "p20": {
       "path": "docs/research/planner-worker-output24k-20261130/README.md",
       "sha256": "2b37cf68381d96e7a52ad7e139fe251ecc6d20fe55c6d28b4d511eacd6f92eec"
+    },
+    "graphscale": {
+      "path": "docs/plans/2026-12-03-graph-scale-evaluation.md",
+      "sha256": "2194fbe0245dc0bc9f1d0a712a8a30399403378bc38764232cfbdc1e840144c9"
     }
   },
   "inputs": {
-    "data.json": "78e92391847b2198290c26a529d1a1735c014f9b5d37d87b05565d04d2f78fe8",
+    "data.json": "b06e3ebf19cfe10c41ad89a340cdf53514355946e9e4f44b60e1c28d9225607f",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "5e19a039b23133449ef63454fa19426a1a1a07891abbb7ed8eed786ccc6ad968"
+  "htmlSHA256": "21485dc03ead2fec9ac384648ffb070ccf74ccacd9751a56b65fbfb2e1ffa714"
 }
