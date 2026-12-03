@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V4-002
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, sql, markdown]
 goal: "A published or durably reserved configuration key rejects another request after Server restart without a new table or process-local key dictionary."
@@ -40,3 +40,4 @@ tests:
 verification:
   date: "2026-12-03"
   evidence: tasks/evidence/v536-002-review-fixes-20261203.json
+implementation_commit: 2c56454f07068e76b4500ee0877f9791fe33c611
