@@ -4,8 +4,20 @@ title: "Prepare instruction experiment bindings and a frozen plan after format r
 milestone: agent-instruction-evaluation
 epic: evals
 kind: feature
-priority: P1
-status: in_progress
+priority: P2
+status: deferred
+deferral:
+  date: '2026-12-03'
+  previous_status: in_progress
+  reason: >-
+    The September instruction experiment uses removed execution contracts and
+    has no newly selected question against the subsequent Eval findings.
+    Preserve its frozen plans, wrappers and recorded evidence; do not restore
+    obsolete toolsets or schemas to run it.
+  reactivate_when: >-
+    The user selects a concrete unanswered instruction question and explicitly
+    resumes the series after reviewing a current-contract experiment with new
+    immutable identities, caller mappings, denominator, budgets and gates.
 implementation_commit: null
 depends_on: ["V40-001", "V41-008"]
 languages: ["python", "json", "yaml", "go"]
@@ -14,6 +26,23 @@ goal: >-
   Prepare the instruction-specific experiment using the portable format already
   implemented by V41, without starting model executions.
 context:
+  historical_plan_boundary: >-
+    The original scope, deliverables, requirements, acceptance criteria, test commands and
+    September/October readiness entries below are retained as the historical plan. They do not
+    authorize execution while deferred and must be replaced or explicitly reaffirmed by the reviewed
+    current-contract design; preserve the immutable archived experiment bytes.
+  decision_needed: >-
+    Choose the specific instruction claim still unanswered by the current research map and source
+    reports. Recommended: a narrow fresh comparison using current task/completion contracts and new
+    immutable identities; simpler alternative: leave the old series deferred and rely on the
+    existing studies. Reconcile both V40 cards, their commands and the live execution route before
+    explicit reactivation. Historical wrapper repair, matrix size and budgets below are not current
+    implementation requirements.
+  authority: >-
+    User decision 2026-12-03: defer this old instruction experiment pending a concrete unanswered
+    research question and reviewed redesign. Historical scope, fixtures, plans and evidence stay
+    exact. Replanning must use current execution contracts and the existing Eval owners; this update
+    starts no implementation, publication or model calls.
   specification: docs/spec/evals/format.md
   plan: tests/eval/agent_instructions/README.md
   implementation_repository: >-

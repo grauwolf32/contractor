@@ -15,7 +15,17 @@ goal: >-
   giving the model authority to construct scanner commands, add targets or
   expand budgets. With ranking off, planning stays exactly as it is.
 context:
-  authority: User suggested optional LLM filtering of the highest-priority prepared scans.
+  queue_position: >-
+    Optional follow-up, not the next implementation assignment. Priority remains P2 under the
+    existing taxonomy; a speculative ranking benefit does not justify P1 or a new dependency from
+    the base product path. Existing contract choices, dependencies and equal-budget quality gates
+    remain unchanged.
+  authority: >-
+    User suggested optional LLM filtering of the highest-priority prepared scans. User decision
+    2026-12-03: keep optional model ranking as lower-priority P2 follow-up, after the selected
+    uncovered product and scale/conformance work. It remains relevant and pending, without becoming
+    a prerequisite for the deterministic baseline. This queue edit makes no ranking-location,
+    model-lane or live-experiment decision.
   design: docs/plans/2026-09-19-scan-tools.md
   proposal: docs/proposals/0045-audit-hypothesis-search.md#6-prioritization-and-the-v64-revision
   replanned: >-

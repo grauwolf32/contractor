@@ -4,7 +4,7 @@ title: Expose exact prepared MCP tools through ADK with normal Worker accounting
 milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
-priority: P1
+priority: P2
 status: deferred
 deferral:
   date: "2026-10-11"
@@ -28,7 +28,13 @@ goal: >-
   Enable mcp@1 for ADK Workers with only template-selected remote tools,
   frozen schemas, bounded results and existing budgets/observations.
 context:
-  authority: User requests arbitrary configured MCP tools while fixing each agent's toolset selection in AgentTemplate.
+  authority: >-
+    User requests arbitrary configured MCP tools while fixing each agent's toolset selection in
+    AgentTemplate. User request 2026-12-03: keep the MCP series deferred and lower its queue priority.
+    Tracker classification: P2 optional follow-up rather than first-slice hardening. Uncovered product paths and
+    scale/conformance work take precedence. Reactivation still requires an explicitly selected
+    external-MCP caller and review of the historical branch against current contracts; this queue
+    review does not resume or archive the series.
   design: docs/plans/2026-09-19-toolset-runtime-configuration.md
   specification:
     - docs/spec/configuration/agent-templates.md
