@@ -727,6 +727,7 @@ class AdkWorkerRuntime:
                                         True,
                                     ), False
                                 if completion is not None and model_response_failed(event):
+                                    self._raise_observed_tool_cancellation()
                                     if self._compaction is not None:
                                         # ADK 2.13 emits a generic error event
                                         # before propagating callback exceptions.
@@ -751,6 +752,9 @@ class AdkWorkerRuntime:
                         # Work that ends after the deadline, including a
                         # summarization request, ends with the deadline.
                         deadline.check()
+                        # ADK can emit an error event while unwinding a fatal tool.
+                        # Preserve the owned cause before the generic SDK fallback.
+                        self._raise_observed_tool_cancellation()
                         if _chained_error(error, WorkerSessionLifecycleError) is not None:
                             raise
                         if self._context.response_recovery == "document@1":
