@@ -46,5 +46,7 @@ acceptance_criteria:
 tests:
 - command: go test -tags=integration -count=1 ./internal/planner/scan ./internal/scheduler ./internal/telemetry
   covers: [A1, A2, A3]
+- command: go test -tags=e2e -count=1 ./tests/e2e -run '^TestAuditCommonScanProfilesAcrossProductionProcesses$'
+  covers: [A2, A3]
 - command: make lint
   covers: [A1, A2, A3]

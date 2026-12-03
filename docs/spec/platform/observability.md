@@ -624,6 +624,11 @@ The one exception is a model-free Planner, which does no model work: its
 placeholder states zero model calls and tokens, as its own report would
 ([EVM-R81](../evals/managed-evals.md)). Absence from a `StageMetrics` map means
 the participant was not started or was not applicable (FAIL-OBS-1).
+The deterministic Scan Planner supplies its own complete report after its
+invocation returns, including recovery, failure and cancellation. It records
+known zero model usage and cost, observed Worker invocation aggregates and
+duration. Recovery does not count prior jobs again; per-job scan coverage stays
+in the scan report. A missing Planner report still requires the placeholder.
 
 **OBS-R38.** Report collection is best-effort and cannot raise into the
 Planner or change a semantically valid StageResult or a durable

@@ -24,7 +24,10 @@ import (
 // indefinitely for storage during recovery. This is not a scanner time budget.
 const journalIOTimeout = 5 * time.Second
 
-func (p *execution) Run(ctx context.Context) (stageresult.StageContentResult, error) {
+func (p *execution) Run(ctx context.Context) (_ stageresult.StageContentResult, runErr error) {
+	startedAt := time.Now()
+	var calls, failed int64
+	defer func() { p.finishReport(startedAt, calls, failed, runErr) }()
 	empty := stageresult.StageContentResult{}
 	start, err := p.factory.sessions.BeginScan(ctx, p.invocation.StageExecutionID, p.invocation.SchedulerClaimID)
 	if err != nil {
@@ -90,6 +93,7 @@ func (p *execution) Run(ctx context.Context) (stageresult.StageContentResult, er
 				callCtx, cancel := context.WithDeadline(ctx, deadline)
 				completion, invokeErr := p.factory.invoker.Invoke(callCtx, job.Worker, p.invocation.Workers[job.Worker].Clone(), request.Clone())
 				cancel()
+				calls++
 				if invokeErr != nil {
 					record.Status, record.Code = planner.ScanJobUnknown, "scan_outcome_unknown"
 					stopCode = "scan_outcome_unknown"
@@ -98,6 +102,9 @@ func (p *execution) Run(ctx context.Context) (stageresult.StageContentResult, er
 					if record.Status == planner.ScanJobUnknown {
 						stopCode = "scan_outcome_unknown"
 					}
+				}
+				if record.Status != planner.ScanJobCompleted {
+					failed++
 				}
 			}
 		}

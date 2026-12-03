@@ -6,9 +6,11 @@ import (
 	"io"
 	"maps"
 	"strings"
+	"sync"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/planner"
 )
 
@@ -89,6 +91,9 @@ type execution struct {
 	factory    *Factory
 	invocation planner.Invocation
 	audit      *auditScanInputs
+	reportMu   sync.RWMutex
+	report     reporting.ExecutionReport
+	hasReport  bool
 }
 
 // Format redacts the execution as a whole for every verb (SEC-R88): fmt cannot call the model access token's own redaction through the unexported invocation field.
@@ -97,3 +102,4 @@ func (execution) Format(state fmt.State, _ rune) {
 }
 
 var _ planner.Factory = (*Factory)(nil)
+var _ planner.ReportProvider = (*execution)(nil)

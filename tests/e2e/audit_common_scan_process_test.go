@@ -114,6 +114,24 @@ func TestAuditCommonScanProfilesAcrossProductionProcesses(t *testing.T) {
 			if err := json.Unmarshal(data, &report); err != nil || report.Schema != "contractor.scan.operation-report.v1" || !report.ExecutionCompleted || len(report.Attempts) == 0 {
 				t.Fatalf("scan report=%+v error=%v", report, err)
 			}
+			status := h.terminal(t, report.RunID, "succeeded")
+			observedScan := false
+			for _, attempt := range status.Attempts {
+				if attempt.Stage != "scan" {
+					continue
+				}
+				observedScan = true
+				if attempt.Metrics == nil || !attempt.Metrics.ReportsComplete || attempt.Metrics.ModelCalls != 0 {
+					t.Fatalf("deterministic scan metrics incomplete: %+v", attempt.Metrics)
+				}
+				var complete bool
+				if err := h.pool.QueryRow(h.ctx, `SELECT bool_and((report->>'complete')::boolean) FROM planner_execution_reports WHERE stage_execution_id=$1`, attempt.StageExecutionID).Scan(&complete); err != nil || !complete {
+					t.Fatalf("retained Scan Planner report complete=%t error=%v", complete, err)
+				}
+			}
+			if !observedScan {
+				t.Fatal("no scan attempt observed")
+			}
 			reports := 0
 			for _, artifact := range report.Artifacts {
 				if contentdigest.Bytes(sourceScanArtifact(t, h, report.RunID, artifact.Ref)) != artifact.Digest {
