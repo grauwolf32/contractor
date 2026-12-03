@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-03",
+  "base_commit": "4baa207646336ec5487b0132fb8fb16aef0d6cf4",
+  "branch": "codex/review-fixes-20261203",
+  "lint": {
+    "command": "make lint",
+    "exit_code": 0
+  },
+  "limits": [
+    "No demo deployment or live model calls.",
+    "Full release-verify was not run."
+  ],
+  "task": "V536-003",
+  "outcome": "Eval terminal transitions refresh cost immediately; pending prices continue polling and read errors back off. The mandatory public API gate now includes the existing Eval-cost contract test.",
+  "regression_before": {
+    "failed": 4,
+    "notes": "All four new real-component tests fail against the original component."
+  },
+  "verification": [
+    {
+      "command": "make ui-verify",
+      "exit_code": 0,
+      "vitest_passed": 2698,
+      "expected_failures": 1,
+      "test_files_passed": 238,
+      "static_server_tests_passed": 17
+    },
+    {
+      "command": "make verify-public-api",
+      "exit_code": 0
+    }
+  ]
+}
