@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 11 in progress, 46 pending, 1 partial, 14 deferred. 1929 finished: 1908 completed, 21 archived.
+71 open tasks: 10 in progress, 46 pending, 1 partial, 14 deferred. 1930 finished: 1909 completed, 21 archived.
 
 ## In progress
 
@@ -21,7 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V536-003](v536-003-eval-final-cost-refresh.yml) | ui | defect | P2 | Refresh Eval cost at terminal transitions and settle pending prices |
 
 ## Pending
 
@@ -185,7 +184,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 10 | 83 | 110 | 46 | 190 |
 | Evaluations (`evals`) | 7 | 29 | 66 | 61 | 79 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
-| Web UI (`ui`) | 2 | 62 | 88 | 48 | 92 |
+| Web UI (`ui`) | 1 | 62 | 88 | 48 | 92 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 38 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |

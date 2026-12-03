@@ -6,7 +6,7 @@ epic: ui
 kind: defect
 introduced_by: V497-026
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [typescript, makefile]
 goal: "An open experiment view shows final recorded cost after completion or cancellation and backs off on failed reads."
@@ -38,3 +38,4 @@ tests:
 verification:
   date: "2026-12-03"
   evidence: tasks/evidence/v536-003-review-fixes-20261203.json
+implementation_commit: e647fe043067ba57a08ea0b3381443f9ad2c9b05
