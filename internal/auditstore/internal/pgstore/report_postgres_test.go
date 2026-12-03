@@ -25,16 +25,20 @@ type reportFixture struct {
 
 func newReportFixture(t *testing.T, tasks int) reportFixture {
 	t.Helper()
-	f := newCommonTaskFixture(t, 8)
+	return newReportFixtureFrom(t, newCommonTaskFixture(t, 8), tasks)
+}
+
+func newReportFixtureFrom(t *testing.T, f commonTaskFixture, tasks int) reportFixture {
+	t.Helper()
 	ctx := t.Context()
 	if tasks > 0 {
 		// Acceptance itself is bounded to 64. Use distinct Task identities across
 		// batches, preserving the production admission path at a realistic size.
 		for start := 0; start < tasks; start += 64 {
 			f.audit = mustReportAudit(t, f)
-			p := f.acceptance(min(64, tasks-start), fmt.Sprintf("report-%d", start))
+			p := f.acceptance(min(64, tasks-start), fmt.Sprintf("report-%s-%d", f.audit.AuditID, start))
 			for i := range p.Tasks {
-				p.Tasks[i].Document.TaskID = fmt.Sprintf("report-task-%05d", start+i)
+				p.Tasks[i].Document.TaskID = fmt.Sprintf("report-%s-task-%05d", f.audit.AuditID, start+i)
 				p.Tasks[i].Source.Key = p.Tasks[i].Document.TaskID
 			}
 			p.RequestDigest, _ = contentdigest.CanonicalJSON(p.Tasks)

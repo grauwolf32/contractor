@@ -149,3 +149,22 @@ tests:
 test_prerequisites:
   - These are future implementation checks, not results of task design. Required churn cases need exact identities in the retained JSON test summary; zero matches or required skips fail.
   - CONTRACTOR_TEST_DATABASE_URL must identify an owned disposable database; configured connection failure must fail. Do not use the demo database.
+
+verification:
+  date: '2026-12-03'
+  report: docs/research/audit-report-churn-20261203.md
+  evidence: tasks/evidence/v536-001-report-churn.json
+  commands:
+    - make require-database — satisfied by the owned disposable PostgreSQL cluster
+    - go test -json -race -tags=integration -count=1 -timeout 30m ./internal/auditstore/... ./internal/auditcontroller ./internal/auditservice — passed; 438 cases, four optional heavy-I/O skips, all 32 churn schedules and negative controls executed
+    - make lint — passed
+  outcomes: >-
+    Same-Project unrelated Finding writes restart both large reports and
+    amplify source-row returns from 1602 to 44610 across 32 invalidations.
+    Page bindings grow from 41 to 1065 per report; logical retained bytes grow
+    to about 16.5 MB while unique page payload stays about 0.59 MB through
+    ordinary deduplication. No PostgreSQL disk-allocation multiplier is claimed.
+    Reports finish coherently after writers stop, including claim handover,
+    and purge removes all page generations. A separate V536-004 carries the
+    user-selected bounded-failure behavior; this study changes no production
+    report semantics and proves no infinite-starvation claim.
