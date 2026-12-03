@@ -1,6 +1,6 @@
 {
   "date": "2026-12-03",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 3 декабря 2026 по найденным отчётам. Development-проверки отделены от formal Evals. Это карта исследовательских линий, а не live-состояние демо. Крупный graph preflight дал 0/5 публикаций; formal G/A ещё не допущены.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 3 декабря 2026 по найденным отчётам. Development-проверки отделены от formal Evals. Это карта исследовательских линий, а не live-состояние демо. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -100,7 +100,7 @@
     },
     "graphscale": {
       "path": "docs/plans/2026-12-03-graph-scale-evaluation.md",
-      "sha256": "d136504f9840f7509f4ee4bf5ff226b7bd405e9a59eb549cda5377b1c72d0494"
+      "sha256": "fa30b626f4efbbae4079dca7a536ff267c8ffed30fad5e8014965d778c71f010"
     },
     "graphdev": {
       "path": "docs/research/graph-scale-development-20261203.md",
@@ -109,11 +109,27 @@
     "graphdevdata": {
       "path": "tasks/evidence/v536-002-graph-scale-development.json",
       "sha256": "3628a4ba31d6884aeb7b03007226d07bba0ef9428972512748f6041a73e879f0"
+    },
+    "graphdev2": {
+      "path": "docs/research/graph-scale-compactor-followup-20261203.md",
+      "sha256": "dfc6f07c92b818ada2de8abdbda59b10e0ff1ac2b77bec56be285a4d46b9961a"
+    },
+    "graphdev2data": {
+      "path": "tasks/evidence/v536-002-compactor-followup.json",
+      "sha256": "4382818c5fa6bc3981f6a0d571b21c1761c4827be776420e26ad0d874d883a6c"
+    },
+    "graphdev3": {
+      "path": "docs/research/graph-scale-budget-followup-20261203.md",
+      "sha256": "22a187abf18a4cfda0994b2374b956f4946e454a8455a4511c43b07ae6660b9a"
+    },
+    "graphdev3data": {
+      "path": "tasks/evidence/v536-002-budget-followup.json",
+      "sha256": "3027e57c648aa90fbb672c3d6313eeb24b1ed8fb9aa3d4e2e0e88fe30eeb5a63"
     }
   },
   "inputs": {
-    "data.json": "3f6e4bfe083bc970b4ab197b9ce604db7297fa4485c53d68775d25bcc9edee8f",
+    "data.json": "ae00d9dd144c538be858dbe477986d6418243ff430f5b8ea30beaf0f0768016f",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "944680c107aad3e417ee251451567b55d72b0246489fc985a966942a8a8a4e94"
+  "htmlSHA256": "08704a656edbf6754d31806e50d1e6914a0353090d731b695ed9017ebada7790"
 }

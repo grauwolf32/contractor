@@ -1,0 +1,12 @@
+apiVersion: contractor/v1alpha1
+kind: ModelPolicy
+metadata:
+  name: eval-graph-scale-compactor
+  version: '2'
+spec:
+  contextWindowTokens: 1000000
+  maxModelCalls: 1
+  maxOutputTokens: 8192
+  maxTotalTokens: 1500000
+  model: openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model
+  temperature: 0.6

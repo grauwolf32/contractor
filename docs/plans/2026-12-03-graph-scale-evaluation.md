@@ -2,9 +2,12 @@
 
 Статус на 2026-12-03: formal-протокол для
 [V536-002](../../tasks/v536-002-large-cross-file-graph-evaluation.yml) ещё не заморожен.
-[Пять development Runs](../research/graph-scale-development-20261203.md) завершились
-без публикации. Пользователь согласовал отдельный малый prerequisite V536-005
-и максимум два новых development Runs для producer → consumer. Formal Evals
+[Первые пять development Runs](../research/graph-scale-development-20261203.md)
+и [corrective producer](../research/graph-scale-compactor-followup-20261203.md)
+завершились без публикации. После решения пользователя увеличить total budget
+до 4M [новая пара](../research/graph-scale-budget-followup-20261203.md) доказала
+native handoff: producer succeeded, consumer прочитал hints, но failed на
+первом compaction. Потолок восьми actual development Runs исчерпан. Formal Evals
 не запускались. Размеры корпуса и матрицы ниже предложены агентом и требуют
 успешной ранней демонстрации и фиксации перед formal dispatch.
 
@@ -57,7 +60,7 @@ files/bytes/symbols, языки, исключения и ручное обосн
 исходник → graph-on/off review и producer → Artifact → annotation consumer.
 Она подтверждает возможности инструментов, неизменность программного кода,
 передачу hints и доставку debug. Development case не входит в formal corpus;
-до семи development Runs учитываются отдельно с их стоимостью. Недостающая production
+восемь development Runs учитываются отдельно с их стоимостью. Недостающая production
 возможность становится отдельной prerequisite task, а не новым backend внутри
 исследования. После демонстрации допускается уменьшить ещё не запущенную
 матрицу с явным сужением выводов.
@@ -170,7 +173,7 @@ consumer, auxiliary, repair и failed call входит в фактическу�
 
 ## Пределы исполнения и исходы отказов
 
-Предложенный общий объём — **84 formal expected Runs**, плюс не более семи
+Предложенный общий объём — **84 formal expected Runs**, плюс восемь
 отдельных development Runs и ранее не отправленное consumer-место. Финальный объём и finite token/call/Stage/member/
 campaign limits фиксируются после feasibility, до исполнения; при нехватке
 ресурсов серия завершается incomplete с прежним denominator.

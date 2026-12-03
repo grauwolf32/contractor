@@ -80,6 +80,14 @@ context:
     present evidence with the usefulness question open, was not selected.
     This records the separate prerequisite required by AGENTS.md 4.1. Formal
     execution still requires the declared successful handoff and freeze.
+  followup_budget_decision: >-
+    User steering 2026-12-03 selects raising budgets. The agent chooses only
+    total tokens 2M -> 4M for both development callers, keeping context trigger
+    100k, configured model, tool/call ceilings, compactor policy and Runtime
+    unchanged. Admit at most one new producer plus its dependent consumer;
+    preserve all six previous outcomes and use an overall ceiling of eight
+    actual development Runs. Formal G/A still need a successful handoff and
+    frozen corpus/scoring. No production code is added by this adjustment.
   decision: >-
     Separate G (graph availability, same source and common shallow tools) from
     A (source-only versus a fresh producer's annotation package, graph tools
@@ -162,7 +170,7 @@ failure_outcomes:
 cardinality:
   - collection: Formal and development study members
     expected: G 24 Runs; A 12 producers and 48 consumer slots
-    maximum: Proposed 84 formal expected Runs and at most seven separately identified development Runs, plus the retained unsubmitted consumer place
+    maximum: Proposed 84 formal expected Runs and at most eight separately identified development Runs, plus the retained unsubmitted consumer place
     bound: >-
       Execution is authorized as recorded above. Before formal execution,
       freeze exact cases, finite call/token/Stage/campaign bounds and 4-8 own
@@ -211,11 +219,36 @@ progress:
     is USD 0.348848039 for 119/119 priced calls, including six compactor calls.
     No producer package or consumer handoff is published, so no formal quality
     comparison or graph/annotation utility conclusion is claimed.
+  followup: >-
+    Corrective Run run_a97dfe5dafce8118c5e7b1d221841c86 failed on total tokens,
+    cost USD 0.055369715 for 34/34 priced calls; compactor attempts 0. Fifteen
+    annotation mutations were accepted into the private workspace, with no
+    published package. All six development Runs cost USD 0.404217754 for
+    153/153 priced calls. The dependent consumer is unsubmitted; see
+    docs/research/graph-scale-compactor-followup-20261203.md and
+    tasks/evidence/v536-002-compactor-followup.json.
+  budget_followup: >-
+    The user-approved 4M pair completed. Producer
+    run_fd0b262cff3ed90aa988766179cdcdf7 succeeded with a report/state/diff
+    package; its 1281503 tokens are below the former 2M ceiling, so no causal
+    budget-benefit claim is made. Consumer
+    run_5402ae260bc8de92cba251461841069e received the exact package as sidecars
+    with all 1452 program files byte-identical and read the native diff/report.
+    It failed output_limit_exceeded on the first compactor call (8192 output
+    tokens), without a review publication. Both allocations released and
+    actual debug delivery verified. Eight actual development Runs now cost
+    USD 0.6500675015 for 217/217 priced calls and 11967302 tokens; the ceiling
+    is exhausted. Separate report/evidence:
+    docs/research/graph-scale-budget-followup-20261203.md and
+    tasks/evidence/v536-002-budget-followup.json.
   remaining: >-
-    The approved compactor prerequisite is complete at 294d4868fedf01ebd52f4dde3a2cc0367c91e28e. Deploy the scoped Runtime update and prove
-    producer-to-consumer handoff, freeze corpus/oracle/scoring/capacity and then
+    The approved compactor prerequisite is complete at
+    294d4868fedf01ebd52f4dde3a2cc0367c91e28e and its scoped Runtime update is
+    verified. Native handoff works; a completed consumer review remains
+    unproven because compaction failed. Freeze corpus/oracle/scoring/capacity and then
     admit G and A through the existing Managed Eval owner. Proposed 84 formal
-    slots are unadmitted, not measured failures or completed work.
+    slots are unadmitted, not measured failures or completed work. Do not
+    dispatch additional development Runs under the exhausted eight-Run ceiling.
 verification:
   date: '2026-12-03'
   commands:
@@ -226,5 +259,6 @@ verification:
     - make lint — passed
   limits: >-
     These checks validate existing harness/report contracts and the maintained
-    map. They do not satisfy the uncompleted A1 handoff or A2 formal freeze.
+    map. Native handoff is separately observed; A2 formal freeze and semantic
+    utility remain uncompleted.
     Earlier failed development outcomes and all costs remain retained.
