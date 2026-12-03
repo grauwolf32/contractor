@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import ctypes
+import hashlib
 import ipaddress
 import itertools
 import json
@@ -536,6 +537,35 @@ class Network:
             self.save()
 
 
+def claim_profile(data):
+    """Exclude the same client certificate before any VPN authentication."""
+    import fcntl
+
+    certificate = data.split(b"<cert>\n", 1)[1].split(b"</cert>", 1)[0]
+    identity = hashlib.sha256(b"".join(certificate.split())).hexdigest()
+    directory = ROOT / "profiles"
+    directory.mkdir(mode=0o700, exist_ok=True)
+    descriptor = None
+    try:
+        descriptor = os.open(
+            directory / (identity + ".lock"), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600
+        )
+        info = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_nlink != 1
+            or info.st_uid != os.geteuid()
+            or info.st_mode & 0o077
+        ):
+            raise VPNError
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return descriptor
+    except (OSError, VPNError):
+        if descriptor is not None:
+            os.close(descriptor)
+        raise VPNError from None
+
+
 class Owner:
     def __init__(self, config, token, runtime_pid):
         self.config, self.token = config, token
@@ -544,15 +574,17 @@ class Owner:
         self.network.runtime_pid = runtime_pid
         self.network.runtime_start = process_start(runtime_pid)
         self.process = self.management = None
+        self.profile_lock = None
         self.buffer = bytearray()
         self.total = 0
         self.connected = False
         self.proposed_address = None
 
     def prepare(self):
+        data = validate_profile(sealed_read(self.config.profile, private=True))
+        self.profile_lock = claim_profile(data)
         self.directory.mkdir(mode=0o700, parents=True, exist_ok=False)
         self.network.save()
-        data = validate_profile(sealed_read(self.config.profile, private=True))
         (self.directory / "client.ovpn").write_bytes(data)
         self.network.create()
 
@@ -661,6 +693,9 @@ class Owner:
         self.network.close()
         if self.directory.exists():
             shutil.rmtree(self.directory)
+        if self.profile_lock is not None:
+            os.close(self.profile_lock)
+            self.profile_lock = None
 
 
 def emit(value):

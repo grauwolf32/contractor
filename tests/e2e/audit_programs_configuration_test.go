@@ -25,6 +25,18 @@ func TestAuditProgramsE2EConfigurationLoads(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	profile, err := snapshot.AuditProfile("web-ffuf-discovery@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	binding := profile.Program.Workflows["discover"]
+	workflow := profile.Workflows["discover"]
+	if binding.Ref != "ffuf-wordlist@2" || binding.Outputs["material"] != "report" ||
+		!workflow.Outputs["report"].Required || !workflow.Inputs["engagement"].Required ||
+		workflow.Stages["scan"].WorkflowOutputs["report"] != "report" {
+		t.Fatal("ffuf Audit must retain its published scoped report as material")
+	}
+
 }
 
 func TestAuditProgramCatalogRemovalConfigurationClosure(t *testing.T) {

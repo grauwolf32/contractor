@@ -1,0 +1,56 @@
+apiVersion: contractor/v1alpha1
+kind: AuditProfile
+metadata:
+  name: web-ffuf-discovery
+  version: '1'
+spec:
+  schema: contractor.audit.program.v1
+  parameters:
+    target:
+      required: true
+  inputs:
+    engagement:
+      required: true
+      media_types:
+      - application/vnd.contractor.engagement+json
+    wordlist:
+      required: true
+      media_types:
+      - text/plain
+      - text/vnd.contractor.wordlist
+  workflows:
+    discover:
+      ref: ffuf-wordlist@2
+      inputs:
+        engagement:
+          source: audit-input
+          name: engagement
+        wordlist:
+          source: audit-input
+          name: wordlist
+      parameters: {}
+      parameter_inputs:
+        target: target
+      outputs:
+        material: report
+      max_attempts: 1
+  hypotheses: {}
+  initial_work:
+  - key: discover
+    workflow: discover
+    objective: Discover paths with the exact wordlist and engagement. Retain the scanner
+      report as coverage material; matches are observations, not confirmed vulnerabilities.
+  limits:
+    max_tasks: 1
+    max_iterations: 1
+    max_tasks_per_iteration: 1
+    batch_size: 1
+    max_submitted_runs: 1
+    max_attempts: 1
+    deadline_seconds: 600
+    max_evidence_bytes: 1048576
+    max_hypotheses: 1
+    max_hypothesis_revisions: 1
+    max_hypothesis_bytes: 32768
+  policy:
+    active_operations: allowed

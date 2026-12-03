@@ -322,6 +322,13 @@ func finishCommonChild(t *testing.T, h *postgresControllerHarness, runID string,
 		data, _ := json.Marshal(map[string]any{"schema": "contractor.audit.conclusions.v1", "items": []any{map[string]any{"item_key": "item-00", "rationale": "Selected material inspected", "tested_conditions": []string{"exact input bytes"}, "limitations": []string{}, "evidence": value.Items[0].Evidence}}})
 		payload = artifacts.Payload{MediaType: "application/json", Data: data}
 	}
+	return finishCommonChildPayload(t, h, runID, payload)
+}
+
+func finishCommonChildPayload(t *testing.T, h *postgresControllerHarness, runID string, payload artifacts.Payload) auditcontract.Material {
+	t.Helper()
+	ctx := t.Context()
+	run, _ := h.artifacts.Run(runID)
 	written, err := run.Write(ctx, contracts.ArtifactRef{Namespace: "builder", Name: "result"}, payload, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -566,4 +573,64 @@ func TestPostgresCommonControllerHonorsTighterBindingAttemptLimit(t *testing.T) 
 	if err != nil || len(tasks.Tasks) != 1 || tasks.Tasks[0].Attempts != 2 || tasks.Tasks[0].State != auditstore.TaskSettled || tasks.Tasks[0].GapCode == nil {
 		t.Fatalf("bounded retry outcome: %+v %v", tasks, err)
 	}
+}
+
+func TestPostgresCommonControllerRetainsScannerReportAsMaterial(t *testing.T) {
+	h := newCommonControllerHarness(t, func(p *auditcontract.Program) {
+		binding := p.Workflows["check"]
+		binding.Outputs = map[string]string{"material": "result"}
+		binding.Inputs["source"] = auditcontract.InputMapping{Source: "audit-input", Name: "source"}
+		p.Workflows["inspect"] = binding
+	})
+	ctx := t.Context()
+	c := h.commonController(t)
+	for range 2 {
+		if _, err := c.RunOnce(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	executions, err := h.audits.ListExecutions(ctx, h.started.Audit.AuditID)
+	if err != nil || len(executions) != 1 || executions[0].RunID == nil {
+		t.Fatalf("dispatch: %+v %v", executions, err)
+	}
+	payload := artifacts.Payload{MediaType: "application/json", Data: []byte(`{"schemaVersion":1,"tool":"scan_ffuf","observation":{"status":"completed","scanComplete":true,"payloadsAttempted":32,"requestErrors":0,"results":[]}}`)}
+	finishCommonChildPayload(t, h, *executions[0].RunID, payload)
+	for range 8 {
+		if _, err := c.RunOnce(ctx); err != nil {
+			t.Fatal(err)
+		}
+		audit, err := h.service.Get(ctx, "owner", h.started.Audit.AuditID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if audit.State != auditstore.AuditCompleted {
+			continue
+		}
+		report, err := h.service.GetReport(ctx, "owner", audit.AuditID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := json.Marshal(report)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var value struct {
+			Machine struct {
+				Progress struct {
+					Gaps int `json:"tasksWithTechnicalGap"`
+				} `json:"progress"`
+				Executions []struct {
+					Disposition string `json:"disposition"`
+				} `json:"executions"`
+			} `json:"machine"`
+		}
+		if err := json.Unmarshal(data, &value); err != nil {
+			t.Fatal(err)
+		}
+		if value.Machine.Progress.Gaps != 0 || len(value.Machine.Executions) != 1 || value.Machine.Executions[0].Disposition != "accepted-result" {
+			t.Fatalf("material collection: %s", data)
+		}
+		return
+	}
+	t.Fatal("material-only Audit did not complete")
 }

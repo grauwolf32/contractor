@@ -1,0 +1,52 @@
+schema_version: '1.0'
+id: V537-001
+title: Preserve fatal HTTP tool errors across generic SDK error events
+milestone: audit-worker-completion
+epic: planner-worker
+kind: defect
+introduced_by: V417-003
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- python
+- markdown
+goal: Fatal HTTP infrastructure failure keeps its classified code, fixed safe message
+  and no retry; it is not counted as a model error.
+context:
+  authority: 'User 2026-12-03: fix the diagnosed Cap audit failures, merge into main,
+    update the existing demo and repeat the audits. Preserve configured models and
+    business data.'
+  finding: runtime/src/contractor_runtime/worker/runtime.py:837 returns a model failure
+    after an HTTP ToolExecutionError; all11 model spans of the failed Cap Runs succeeded.
+  siblings: Review all applicable Runtime modes, lifecycle exits and result mappings;
+    preserve strict validation and historical pins.
+scope:
+  in:
+  - Prioritize owned infrastructure failure after joined SDK execution; keep actual
+    model rejection and cancellation/budget precedence.
+  - Regression through the production ADK Worker, with and without compaction.
+  out:
+  - Model selection changes, sandbox VPN integration and new Server scheduling/wire
+    contracts.
+acceptance_criteria:
+- id: A1
+  text: Fatal HTTP infrastructure failure keeps its classified code, fixed safe message
+    and no retry; it is not counted as a model error.
+- id: A2
+  text: Genuine model errors, compaction, cancellation and successful result completion
+    keep their existing outcomes.
+- id: A3
+  text: The regression reproduces the observed failure on the old code; full Runtime
+    and lint pass.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3

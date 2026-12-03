@@ -1,0 +1,62 @@
+schema_version: '1.0'
+id: V537-003
+title: Collect controlled ffuf reports through ordinary Audit material outputs
+milestone: controlled-pentest-scanners-2026-10
+epic: audits
+kind: defect
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- go
+- yaml
+- markdown
+goal: A successful controlled ffuf Run publishes its exact report and the Audit accepts/retains
+  it without missing-output.
+context:
+  authority: 'User 2026-12-03: fix the diagnosed Cap audit failures, merge into main,
+    update the existing demo and repeat the audits. Preserve configured models and
+    business data.'
+  finding: The task-owned operator preparation in .local/htb-cap-audits-20261203/prepare_catalog.py:30-31
+    declared no Workflow/Audit outputs. The scanner succeeded32/32 with0 errors, but
+    Audit settled missing-output. This untracked preparation has no originating repository
+    task.
+  siblings: Review all applicable Runtime modes, lifecycle exits and result mappings;
+    preserve strict validation and historical pins.
+scope:
+  in:
+  - Add a new immutable engagement-aware ffuf-wordlist Workflow and a production AuditProfile
+    mapping its report as material.
+  - Real PostgreSQL controller regression for a tool report retained through the material
+    output, without inventing a security verdict.
+  - Use new exact identities and the already hardened Cap policy for live repeats;
+    preserve old failed and successful history.
+  out:
+  - Model selection changes, sandbox VPN integration and new Server scheduling/wire
+    contracts.
+acceptance_criteria:
+- id: A1
+  text: A successful controlled ffuf Run publishes its exact report and the Audit
+    accepts/retains it without missing-output.
+- id: A2
+  text: Report-only collection claims scanner coverage only, preserves failures and
+    does not manufacture findings or hypothesis verdicts.
+- id: A3
+  text: Real PostgreSQL regression, shipped config validation and lint pass; repeated
+    live Cap ffuf Audit has no technical gap.
+tests:
+- command: go test -tags=integration -count=1 ./internal/auditcontroller
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make test-config
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
