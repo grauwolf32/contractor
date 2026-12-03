@@ -682,3 +682,17 @@ model, proving Project Finding publication, source coordinates/evidence, repeate
 scan grouping, empty matches and explicit invalid-rulepack failure. Semgrep's
 unit/process tests also run with `make test-runtime`; the real-engine cases skip
 only when its external executable is absent. Such skips are not engine coverage.
+
+
+## Real OpenVPN HTTP egress
+
+`make test-bridge-openvpn-linux` is an explicit opt-in Linux root/TUN lane. It
+creates only task-owned network namespaces, veths and local OpenVPN PKI/server;
+it never reads an HTB pack. Install OpenVPN 2.6, iproute2, iptables and OpenSSL,
+then run the gate with the locked Runtime environment. Missing root, binaries or
+network privileges fail setup. Selection must be nonempty with zero skips.
+Ordinary `test-runtime`/release runs skip this lane because their hosts are not
+granted privileged network mutation; those skips are not VPN conformance.
+Never run it with concurrent lanes using its fixture subnets; fixture resources
+are removed after all children stop. `OPENVPN_TEST_PYTHON` may select an already
+provisioned Python environment on the Linux test host.

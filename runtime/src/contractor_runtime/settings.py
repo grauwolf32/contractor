@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import math
 import os
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -24,6 +25,7 @@ from contractor_runtime.sandbox.podman.settings import (
     add_podman_arguments,
     podman_settings,
 )
+from contractor_runtime.vpn.owner import Config, VPNError
 from contractor_runtime.work_root_lock import validate_distinct_work_roots
 
 LOCAL_WORKSPACE_DEFAULTS = (50_000, 2 << 30, 256 << 20, 16 << 20)
@@ -44,6 +46,7 @@ class Settings:
     enabled_runtime_adapters: tuple[str, ...] | None = None
     workspace: WorkspaceSettings | None = None
     podman: PodmanSettings = field(default_factory=PodmanSettings)
+    http_vpn_config: Path | None = field(default=None, repr=False)
     allowed_target_networks: tuple[IPNetwork, ...] = ()
     host: str = "127.0.0.1"
     port: int = 9443
@@ -61,6 +64,7 @@ def parse_settings(
     values = os.environ if environ is None else environ
     parser = argparse.ArgumentParser(prog="contractor-runtime")
     add_podman_arguments(parser, values)
+    parser.add_argument("--http-vpn-config")
     parser.add_argument("--control-plane-url", default=values.get("CONTRACTOR_CONTROL_PLANE_URL"))
     parser.add_argument(
         "--advertised-control-url", default=values.get("CONTRACTOR_ADVERTISED_CONTROL_URL")
@@ -189,6 +193,19 @@ def parse_settings(
     if podman.enabled and (workspace is None or workspace.storage != "local"):
         parser.error("enabled podman requires --workspace-storage local")
 
+    http_vpn_config = None
+    if args.http_vpn_config is not None:
+        if sys.platform != "linux":
+            parser.error("--http-vpn-config requires Linux")
+        http_vpn_config = _regular_file(parser, "--http-vpn-config", args.http_vpn_config)
+        try:
+            if Config.read(http_vpn_config).uid != os.getuid():
+                raise VPNError
+        except (OSError, VPNError):
+            parser.error(
+                "--http-vpn-config requires sealed operator configuration for this Runtime UID"
+            )
+
     return Settings(
         control_plane_url=control_plane_url,
         advertised_control_url=advertised_control_url,
@@ -201,6 +218,7 @@ def parse_settings(
         enabled_runtime_adapters=enabled_runtime_adapters,
         workspace=workspace,
         podman=podman,
+        http_vpn_config=http_vpn_config,
         allowed_target_networks=allowed_target_networks,
         host=host,
         port=port,

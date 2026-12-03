@@ -1,0 +1,86 @@
+schema_version: '1.0'
+id: V534-001
+title: Own privileged Linux VPN resources behind a sealed local helper
+milestone: project-sitemap-2026-10
+epic: http-tools
+kind: feature
+priority: P2
+status: completed
+depends_on: []
+languages: [python, markdown]
+goal: >-
+  An unprivileged existing Runtime requests lab HTTP egress without receiving
+  host administration rights or exposing the supplied VPN key.
+demonstration: >-
+  A sealed operator profile and root-owned helper establish a real local Linux
+  OpenVPN connection. A source-bound socket reaches only the lab route; ordinary
+  sockets preserve their route. Close and parent death remove exact owned
+  resources or retain a fail-closed fence (A1-A3).
+context:
+  authority: >-
+    User decision 2026-12-02: implement V410-037 and run Cap, first HTTP tools
+    and scanners, sandbox later. V410-037 explicitly requires this separate
+    prerequisite because no trusted Linux network owner exists.
+  specification:
+  - docs/spec/tools/http-caido.md#HTP-R137
+  - docs/spec/tools/http-caido.md#HTP-R145
+  - docs/spec/tools/http-caido.md#HTP-R146
+  - docs/spec/execution/runtime-agent.md#RTA-R24
+  boundary_decision: >-
+    One sealed standard-library helper validates root-owned operator input and
+    owns TUN, a private source table, output fence and OpenVPN child. Its private
+    stdin/stdout lifecycle is not a network service or public API. Runtime never
+    gains NET_ADMIN. A namespace socket broker was rejected because it would
+    replace native engine I/O. Reopen for a concrete non-Linux/IPv6 caller.
+scope:
+  in:
+  - Strict inline-profile allowlist, sealed deployment input and private copies.
+  - Bounded local privilege probe, process, source routes, fence and cleanup.
+  - Real Linux integration fixture without a public VPN dependency.
+  out:
+  - Sandbox networks, public VPN API and host default route or DNS changes.
+requirements:
+- id: R1
+  text: Read only sealed operator input; reject scripts, plugins and external files before dial.
+- id: R2
+  text: Readiness requires management state, owned interface/address and source-route/fence verification; route absence never falls through to main.
+- id: R3
+  text: Parent EOF, bounded lease expiry, VPN loss and stop retain exact ownership until joined cleanup; repeated close retries retained removals without touching foreign objects.
+failure_outcomes:
+- operation: Helper startup and owned network mutation
+  permanent: Invalid input, absent rights, foreign object or rejected VPN fails sanitized and closed with no automatic retry.
+  retryable: None for deterministic setup errors; an explicit close can retry retained owned removals.
+  ambiguous: Reconcile exact interface alias, table and tagged firewall rule before mutation; never delete an unverified replacement.
+  cancelled: The allocation owns and joins helper cleanup through repeated caller cancellation.
+  timeout: Separate startup budget clipped by the allocation lease; stop uses the remaining common shutdown budget.
+cardinality:
+- collection: One allocation network handle
+  expected: One client, one TUN and one source rule/table/fence.
+  maximum: 128 IPv4 prefixes, 64 aliases/origins, 1 MiB inline profile, 64 KiB control bytes.
+  bound: Reject excess before process/network creation; enumerate only the exact owned root.
+lifecycle:
+- entity: Privileged allocation handle
+  delete: Root helper under its allocation owner or recorded crash recovery.
+  cascade: Join OpenVPN before owned network objects and private profile removal; retain fences and handles on failed cleanup.
+  retention: Private transient files until confirmed cleanup, never project artifacts or model context.
+acceptance_criteria:
+- id: A1
+  given: A real local OpenVPN server and a source-bound lab target
+  when: The helper starts, becomes ready and stops
+  then: VPN bytes reach the lab, ordinary routes and DNS remain intact and owned resources disappear.
+- id: A2
+  given: Invalid profiles, denied rights, cancellation and repeated cleanup failures
+  when: Each external boundary fails
+  then: No target dial precedes readiness; errors contain no profile material and exact ownership survives until confirmed removal.
+- id: A3
+  given: An active tunnel and normal-route and foreign-resource controls
+  when: VPN, parent pipe or control lease disappears
+  then: Source traffic cannot use ordinary egress and no foreign object is removed.
+tests:
+- command: cd runtime && uv run pytest tests/test_vpn_owner.py
+  covers: [A2]
+- command: make test-bridge-openvpn-linux
+  covers: [A1, A2, A3]
+- command: make lint
+  covers: [A1, A2, A3]
+implementation_commit: 5dcf80cb9f06f29783ed1b387d64117d4bedb036

@@ -1639,3 +1639,49 @@ fields impose no engagement bound, not unlimited tool bodies. This fixed safe
 projection extends authorized scope without credentials, mutable rate state,
 a remaining-request count or another status tool. It is built with the tool;
 existing possibly-sent errors and their no-automatic-repeat advice are retained.
+
+
+### Optional allocation OpenVPN egress
+
+**HTP-R162.** Immutable operator startup configuration may select exact controlled
+HTTP origins for Linux IPv4 OpenVPN egress. It names one root-private inline
+profile, explicit IPv4 lab prefixes and bounded exact hostname aliases. The
+Runtime remains unprivileged; a sealed local helper owns TUN, private source
+routing, the output fence, OpenVPN and private copies. The helper is installed
+through the trusted deployment boundary, not from model-provided commands.
+Ordinary Server/Gateway clients and allocations without selected origins keep
+their ordinary networking. Global default routes and DNS/hosts never change.
+Sandbox profiles do not inherit this capability.
+
+**HTP-R163.** Prepare is passive. The first HTTP/scanner caller starts one shared
+allocation-owned startup with a separate bounded deadline clipped by the
+confirmed lease. One caller cancellation does not detach or stop the shared
+startup. Readiness requires OpenVPN management state, the owned interface/address,
+source route and output fence; no target request is a readiness probe.
+Before assigning the proposed source, the HTTP policy rejects any protected
+infrastructure address regardless of port; the helper also rejects existing
+host interface subnets and peers. This prevents a local-address route from
+redirecting ordinary infrastructure traffic. Native
+engine sockets bind the verified IPv4 source before connecting; canonical
+URL/Host/SNI, TLS verification, engagement scope and protected-service checks
+remain authoritative. Alias resolution is target-only and cannot replace
+protected-service resolution. Mixed assignments cannot bypass the selected
+egress. IPv6 VPN destinations are rejected before target writes.
+
+**HTP-R164.** Loss of VPN readiness is terminal for that allocation egress. New
+writes stop and active native exchanges/pools are closed and joined. Missing
+lab routes select an unreachable private-table default rather than main; an
+output fence rejects the VPN source outside its TUN. There is no reconnect or
+automatic replay of possibly sent writes. Ordinary allocation teardown joins
+HTTP/scanners/native pools before stopping OpenVPN, then removes only exact
+owned network objects and private copies. Failed cleanup retains handles/fencing
+for retry and cannot acknowledge release. Parent EOF and control-lease expiry
+independently stop the helper; kernel parent-death handling stops its client.
+Startup recovery reconciles only sealed recorded ownership.
+
+Boundary decision: source binding preserves native HTTP/TLS ownership. A
+namespace socket broker would replace network I/O and add a second transport
+mechanism; whole-host VPN would affect infrastructure clients. Reopen this
+choice only for a concrete IPv6/non-Linux or controlled-sandbox caller. Linux
+conformance requires real OpenVPN server/client, lab and normal-route observers,
+route loss and exact cleanup, under the explicit privileged integration gate.

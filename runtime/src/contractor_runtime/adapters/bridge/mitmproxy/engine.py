@@ -356,10 +356,11 @@ class _Pool(OwnedHandler, server.ConnectionHandler):
 class MitmproxySession:
     """Allocation-owned native exchanges and TLS state on the Runtime engine."""
 
-    def __init__(self, runtime, *, require_authority, ssl_context=None):
+    def __init__(self, runtime, *, require_authority, ssl_context=None, source_address=None):
         self.runtime = runtime
         self._require_authority = require_authority
         self.ssl_context = ssl_context
+        self.source_address = source_address
         self.options = self.tls = self.next_layer = None
         self.directory = None
         self.close_task = None
@@ -514,6 +515,8 @@ class MitmproxySession:
             exchange = pool.connecting[data.server]
             exchange.connection = data.server
             exchange.boundary.require_time()
+            if self.source_address is not None:
+                data.server.sockname = self.source_address(exchange.url, exchange.addresses[0])
         elif hook.name == "server_connected":
             exchange = pool.connecting[data.server]
             io = pool.transports[data.server]

@@ -1,0 +1,113 @@
+{
+  "task": "V535-002",
+  "date": "2026-12-03",
+  "reviewedCommit": "c97e73f835740c7402a142f00662ad817142a077",
+  "implementationCommit": "a3fe199b652d6b4ef6b4b96796daa4499a5adaf0",
+  "validatedIntegrationCommit": "ab47131f65b53f6415bf731cf30a3cb1511bf55d",
+  "previousMain": "a8eae80f68ace5705addd6421a31d03c3e04d387",
+  "browser": {
+    "command": "node --test docs/research/evals-map/browser.test.cjs",
+    "before": {
+      "passed": 8,
+      "failed": 13
+    },
+    "after": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "integrated": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "widths": [
+      390,
+      760,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "black"
+    ],
+    "pageErrors": [],
+    "remoteRequests": [],
+    "clippedCards": [],
+    "pageOverflow": false,
+    "visualInspection": [
+      "desktop overview after list",
+      "mobile empty list"
+    ],
+    "drawerSourceLinks": 6
+  },
+  "checks": [
+    {
+      "command": "make lint",
+      "result": "passed",
+      "environment": "Go 1.26.10 and Node 24.20.0 on PATH; initial missing-Go attempt retained as an environment failure"
+    },
+    {
+      "command": "python3 docs/research/evals-map/build.py --check",
+      "result": "passed"
+    },
+    {
+      "command": "python3 -m unittest discover -s deploy/openvpn -p 'test_*.py'",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "command": "make tasks-backlog",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "runtime": {
+    "initialCommand": "make test-runtime",
+    "initial": {
+      "passed": 7153,
+      "skipped": 154,
+      "failed": 18,
+      "errors": 52
+    },
+    "initialFailureCauses": [
+      "Go absent from PATH",
+      "host ffuf 2.1.0-dev rejected by the pinned engine contract"
+    ],
+    "firstRecovery": {
+      "passed": 83,
+      "failed": 17,
+      "reason": "Go restored; upstream source build lacked the release version ldflags"
+    },
+    "finalRecovery": {
+      "command": "cd runtime && uv run pytest -W error tests/test_allocation_rpc.py tests/test_bulk_rpc.py tests/test_cli.py tests/test_ffuf_engagement.py tests/test_grpc_client.py tests/test_grpc_interop.py tests/test_grpc_tls.py tests/test_mtls.py tests/test_server_mtls.py",
+      "passed": 100,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "originalFailureCasesVerified": 70,
+      "toolchain": "Go 1.26.10; ffuf v2.3.0 built with its upstream goreleaser version ldflags"
+    },
+    "fullCommandRerun": false,
+    "skipsArePasses": false
+  },
+  "taskIdentity": {
+    "mapMaintenance": "V535-001",
+    "historicalMapIdentity": "V527-001",
+    "reason": "main already assigns V527-001 to causal triads; historical commit and evidence remain unchanged"
+  },
+  "notRun": [
+    "privileged Linux OpenVPN gate",
+    "database tests",
+    "deployment",
+    "live models"
+  ],
+  "delivery": {
+    "mergeMode": "no-fast-forward",
+    "target": "local main",
+    "originPush": false
+  }
+}

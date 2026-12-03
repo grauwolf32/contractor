@@ -249,6 +249,7 @@ def built_in_factories(
     workspace_settings: WorkspaceSettings | None = None,
     execution_lifecycle: ExecutionLifecycle | None = None,
     target_policy: TargetPolicyConfig | None = None,
+    http_vpn_config: Path | None = None,
 ) -> FactoryRegistry:
     runtime = AdkWorkerRuntimeFactory(model_factory, artifact_client_factory)
     filesystem_toolset = FilesystemToolsetFactory()
@@ -376,6 +377,7 @@ def built_in_factories(
             HTTPTransportFactory(
                 protected_urls=target_policy.protected_urls if target_policy else (),
                 resolver=target_policy.resolver if target_policy else None,
+                vpn_config=http_vpn_config,
             )
             if artifact_client_factory is not None
             else None

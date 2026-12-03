@@ -1110,3 +1110,12 @@ its owning requirement.
 | `LIM-FND-62` | 1 MiB canonical launch metadata; at most 256 selected evidence refs and 32 MiB selected proposal/evidence | Ordinary Finding validation launch | Finding owner transaction and existing exact Artifact metadata/fork validation | [FND-R248](../findings/findings.md) |
 
 | `LIM-FND-63` | One exact baseline; 1 MiB each acknowledgement/launch metadata; common 8 MiB result/evidence JSON bound; 256 evidence inputs plus one proposal and 32 MiB combined selected bytes | HTTP/source retest admission and supported source-discovery provenance | Prospective count/byte checks and existing 32-row exact Artifact metadata/payload batches; no ancestry or lifetime-history scan | [FND-R249](../findings/findings.md), [FND-R251](../findings/findings.md) |
+
+
+### Optional Linux HTTP VPN
+
+| ID | Value | Applies to | Enforced by | Owner |
+| --- | --- | --- | --- | --- |
+| `LIM-HTP-44` | 1 MiB inline profile, 128 IPv4 prefixes, 64 aliases and origins, one client/TUN/source rule/table/fence | One VPN allocation | Sealed Linux owner and Runtime egress | [HTP-R162](../tools/http-caido.md) |
+| `LIM-HTP-45` | 64 KiB management output; 1 KiB lease/stop record; 128 recorded directories per recovery pass | Private helper lifecycle | Sealed Linux owner | [HTP-R164](../tools/http-caido.md) |
+| `LIM-HTP-46` | 40 seconds startup, clipped by confirmed lease; 60 seconds maximum helper grant; 2 seconds per network command | VPN startup/control | Runtime egress and sealed Linux owner; stop shares allocation shutdown deadline | [HTP-R163](../tools/http-caido.md), [HTP-R164](../tools/http-caido.md) |

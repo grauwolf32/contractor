@@ -104,12 +104,15 @@ class MitmproxyEngine:
         if self._closing or self._failed:
             raise BridgeInfrastructureError()
 
-    def create_session(self, *, require_authority, ssl_context=None):
+    def create_session(self, *, require_authority, ssl_context=None, source_address=None):
         from contractor_runtime.adapters.bridge.mitmproxy.engine import MitmproxySession
 
         self.require_available()
         session = MitmproxySession(
-            self, require_authority=require_authority, ssl_context=ssl_context
+            self,
+            require_authority=require_authority,
+            ssl_context=ssl_context,
+            source_address=source_address,
         )
         self.sessions.add(session)
         return session
