@@ -486,8 +486,22 @@ and abandoned immutable Artifacts remain owned by the Audit until its existing
 bounded managed-namespace purge removes them (LIFE-REV-6); no new page table or
 receipt mechanism is introduced. Derived report/checkpoint bytes use the report
 bounds, independently of the retained source-evidence budget. A permanent input,
-immutable-identity collision or bound failure rolls back the attempted page/pair
+immutable-identity collision or single-build input/size failure rolls back the attempted page/pair
 and transitions to failed with `report-invalid` under the original claim/revision.
+
+**REV-R205.** One finalization admits at most 32 rebuilds, 4,096 prepared
+page identities and 64 MiB of logical prepared page bytes across all Audit and
+Project revision changes (LIM-REV-9). The existing progress cursor carries
+cumulative counters in the same transaction as each page. Rebuilding resets
+only the current build cursor; claim handover, timeouts and lost replies grant
+no new allowance. Publication still requires the live revisions in REV-R197.
+Exhaustion rolls back the attempted checkpoint and transitions to failed with
+`report-budget-exhausted` under the existing claim/revision CAS. No report pair
+is published and REV-R201 reports unavailable. Already retained generations
+remain until ordinary Audit purge. This bounds work; it does not guarantee a
+report under continuous input changes. The counters charge repeated immutable
+page identities even when ordinary blob storage deduplicates equal payloads.
+A same committed page/cursor or publication replay is not a new identity.
 
 ### Finding backtrace and offline attribution
 

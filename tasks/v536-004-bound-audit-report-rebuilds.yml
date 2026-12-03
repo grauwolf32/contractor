@@ -6,9 +6,9 @@ epic: audits
 kind: defect
 introduced_by: V498-009
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V536-001]
-languages: [go, markdown]
+languages: [go, sql, markdown]
 goal: >-
   An Audit owner receives a coherent fresh report or an explicit bounded
   finalization outcome when continuing Finding changes prevent publication.
@@ -29,6 +29,7 @@ context:
     - docs/spec/audits/review-and-reports.md#REV-R194
     - docs/spec/audits/review-and-reports.md#REV-R196
     - docs/spec/audits/review-and-reports.md#REV-R197
+    - docs/spec/audits/review-and-reports.md#REV-R205
     - docs/spec/audits/review-and-reports.md#REV-R69
     - docs/spec/platform/lifecycle.md#LIFE-REV-6
     - docs/spec/platform/limits.md
@@ -53,6 +54,13 @@ context:
     changes freshness. Reopen if observed legitimate reports exhaust the bound
     too frequently or if membership-scoped invalidation can be implemented with
     bounded work and without Audit fan-out.
+  compact_implementation: >-
+    User steering 2026-12-03 requires compact reuse. Add only three counters
+    to existing report_progress, charged in the same page/cursor transaction.
+    Computing totals from Artifact metadata at every checkpoint would add
+    repeated scans; new tables, caches, exports or accounting APIs are unnecessary.
+    One data migration initializes counters from existing immutable page
+    bindings, including abandoned generations; no legacy reader is added.
   siblings: >-
     Both Audit revision and Project revision resets, empty and byte-limited
     pages, all Task/execution/Finding phases, publish, cancellation, deletion,
@@ -104,7 +112,7 @@ failure_outcomes:
 cardinality:
   - collection: All report build generations for one Audit
     expected: One build, with occasional finite revision changes
-    maximum: User-selected cumulative rebuild/page/byte limits; proposed 32 rebuilds, 4096 page identities and 64 MiB logical prepared bytes
+    maximum: 32 rebuilds, 4096 page identities and 64 MiB logical prepared bytes
     bound: Per-page 200 entries/8 MiB and per-pass 32 checkpoints remain; aggregate accounting must be constant-size at admission.
 lifecycle:
   - entity: Existing report progress and retained Audit page generations
@@ -130,3 +138,20 @@ tests:
 test_prerequisites:
   - These checks execute after V536-001 closes. The selected behavior is settled; keep changes within the existing report owner and declared bounds.
   - Extend existing process/API gates if an exposed outcome changes; run full suites of every additional touched package and clean the owned disposable database.
+verification:
+  date: '2026-12-03'
+  environment: Owned disposable PostgreSQL cluster on port 55436; no demo migration or deployment.
+  commands:
+    - make require-database — passed
+    - go test -json -race -tags=integration -count=1 -timeout 30m ./internal/auditstore/... ./internal/auditcontroller ./internal/auditservice ./internal/persistence/postgres — passed; 748 cases, four explicitly optional heavy-I/O skips; every cumulative-budget and migration regression executed
+    - make lint — passed
+  outcomes: >-
+    The existing cursor now carries three cumulative counters. Thirty-two
+    rebuilds survive actual Project Finding history changes and claim handover;
+    the next rebuild fails permanently without a report pair. Page and byte
+    exhaustion write no extra page. A rolled-back checkpoint consumes no
+    allowance; retry counters match actual retained bindings and logical bytes.
+    Existing publication replay, timeout/conflict, cancellation, deletion and
+    purge coverage passes. Migration counts abandoned generations and shared
+    payloads logically, reading at most 4097 page bindings per active cursor.
+    No new table, API, receipt, lease or public state was introduced.
