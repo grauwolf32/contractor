@@ -1,0 +1,150 @@
+schema_version: '1.0'
+id: V536-001
+title: Measure Audit report progress and retained pages under concurrent Finding changes
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: chore
+introduced_by: V498-009
+priority: P2
+status: pending
+depends_on: [V498-009, V498-010, V497-019]
+languages: [go, markdown]
+goal: >-
+  Establish when an owner can obtain a coherent Audit report while other work
+  changes Project Findings, and measure repeated preparation and retained bytes
+  before choosing any change to report freshness or retention.
+demonstration: >-
+  On disposable PostgreSQL, interleave report preparation for two drained Audits
+  with acknowledged Finding changes from neighboring Audits in the same Project.
+  Retain every restart, then stop the writers and observe publication and purge.
+  A different-Project writer is the isolation control. No model is required.
+context:
+  authority: >-
+    User request 2026-12-03 selects this previously unproven hypothesis for
+    investigation and task design. This record defines a future deterministic
+    study, not a confirmed defect, implementation assignment, live Eval or
+    authorization to change production report semantics.
+  specification:
+    - docs/spec/audits/review-and-reports.md#REV-R194
+    - docs/spec/audits/review-and-reports.md#REV-R196
+    - docs/spec/audits/review-and-reports.md#REV-R197
+    - docs/spec/platform/lifecycle.md#LIFE-REV-6
+    - docs/spec/platform/persistence.md
+    - docs/spec/execution/scheduler.md
+  review_baseline: 4baa20764
+  finding: >-
+    Static evidence: internal/auditstore/internal/pgstore/report.go:113-121
+    reuses report_progress only while both Audit and Project Finding revisions
+    match. reportName at :171 includes both revisions. report_pages.go:115
+    stores frozen pages; REV-R197 retains abandoned builds until Audit purge.
+    project_findings.go:101, project_finding_intake.go:42 and
+    finding_intake.go:106 advance the shared Project fence. Changes outside
+    the current Audit's Finding membership can therefore invalidate its build.
+    This proves the invalidation rule, not starvation or its operational cost.
+  existing_coverage: >-
+    report_postgres_test.go already covers an 801-Task multi-pass build, lost
+    replies, one revision rebuild, handover and purge. V498-010 checks finite
+    safety with at most one Project revision change and explicitly excludes
+    fairness/eventual completion. Reuse these fixtures; neither repeat their
+    whole TLA+ project nor describe their safety proof as a liveness guarantee.
+  boundary: >-
+    Existing ClaimStore owns page preparation, revision fencing and atomic
+    publication. Finding owners own membership/assessment revisions. Ordinary
+    managed Artifacts own bytes and purge. The study changes no owner, table,
+    receipt, public state, deadline or model policy.
+  decision_after_measurement: >-
+    If harmful churn is reproduced, a separate implementation task must compare
+    (a) a finite rebuild/retained-byte budget with an explicit existing-owner
+    failure outcome, (b) invalidation scoped to report-relevant changes using
+    an existing owner, and (c) a genuinely pinned input snapshot. Recommendation:
+    first test whether unrelated changes alone cause the problem and assess the
+    smaller existing-owner fix. A pinned snapshot changes the meaning of
+    current Finding assessment and is not authorized by this study; never
+    obtain apparent progress by dropping the revision fence or holding a
+    Project-wide lock across all preparation passes.
+scope:
+  in:
+    - Deterministic production-store/controller schedules and a machine-readable trace of progress, revisions, row/byte work and retained pages.
+    - Same-Audit relevant edits, different-Audit edits in the same Project, and different-Project controls; include ordinary Finding history updates as well as new proposals.
+    - Stable completion after writers stop, interrupted preparation, replacement claims, lost replies, cancel/delete, and ordinary purge of all build generations.
+    - Evidence-backed disposition and a separately scoped fix proposal only if the measurements justify one.
+  out:
+    - Production freshness/retention changes, a new report store, a generic benchmark framework, demo data changes and live models.
+requirements:
+  - id: R1
+    text: >-
+      Drive writes through existing Finding intake/assessment/history owners.
+      Directly bumping the fence is a diagnostic control, not the primary
+      reproduction of a competing Audit. Record the exact changed field and
+      whether it belongs to the report's selected membership/projection.
+  - id: R2
+    text: >-
+      Use barriers between committed page transactions and fixed schedules of
+      0, 1, 8 and 32 invalidations. Count steps and bytes, not elapsed-time
+      assertions. Finite noncompletion establishes only that observed schedule;
+      do not claim a proof of infinite starvation or scheduler fairness.
+  - id: R3
+    text: >-
+      Measure build identities, reused/discarded pages, actual source rows read,
+      prepared bytes, all retained page bytes across generations and final pair
+      identity. Per-build 64 MiB/4096-page limits do not establish an aggregate
+      bound across revisions. After the final writer commits, check progress
+      within a step budget derived from the exact selected row/byte pages.
+  - id: R4
+    text: >-
+      Retain existing no-mixed-snapshot and atomic pair/terminal-state checks.
+      Demonstrate that progress counters detect a deliberately repeated cursor
+      and that coherent-snapshot controls reject stale publication. Use test-only
+      fixtures or overlays, with no production test hook.
+cardinality:
+  - collection: Study fixtures and schedules
+    expected: Two finalizing Audits and two ordinary writer Audits in one Project, plus one different-Project control
+    maximum: 32 admitted invalidations per schedule; one-task and existing 801-Task fixtures, including a build crossing the 32-page pass boundary
+    bound: >-
+      Preflight exact fixture bytes and finite step/row counts. Reuse one
+      disposable database and purge each schedule before the next. Do not
+      manufacture repeated maximum-size reports or implicitly enable heavy I/O;
+      document any uncovered maximum separately from the exercised churn case.
+failure_outcomes:
+  - operation: Controlled store changes and report preparation
+    permanent: Preserve report-invalid and ordinary input/authority errors; a study cap is incomplete evidence, never a successful publication.
+    retryable: Inject finite storage conflicts under the existing controller policy, separately from revision-triggered rebuilds.
+    ambiguous: Recover the existing committed cursor or report pair after a lost reply; do not repeat Finding intake with a fresh request identity.
+    cancelled: Join writers and store clients before cancel/delete and database cleanup; retain the final measured outcome.
+    timeout: Separate test-harness deadline from the production controller operation deadline; never use timing alone as the progress oracle.
+lifecycle:
+  - entity: Study Audits and report build Artifacts
+    delete: Exercise ordinary owner cancellation/deletion and bounded managed-namespace purge.
+    cascade: Verify all completed and abandoned generations disappear without touching the control Project.
+    retention: Retain redacted measurements and exact revision/fixture identities; drop the owned disposable database after clients stop.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Real PostgreSQL evidence distinguishes stable, same-membership,
+      unrelated-same-Project and different-Project schedules, with nonzero
+      executed cases and exact progress/row/byte measurements.
+  - id: A2
+    text: >-
+      Every finite schedule retains its actual outcome; after writes cease,
+      publication either completes coherently within the derived step bound or
+      produces a reproducible counterexample with classified cause.
+  - id: A3
+    text: >-
+      Cancellation, claim handover, lost replies and purge preserve safety and
+      expose aggregate abandoned-page retention. Negative controls prove the
+      progress and coherent-snapshot checks can fail.
+  - id: A4
+    text: >-
+      The report separates static facts, observed reproduction and proposals;
+      any required new guarantee gets its own reviewed implementation task.
+      Full touched-package suites pass with required database cases executed.
+tests:
+  - command: make require-database
+    covers: [A1, A2, A3]
+  - command: go test -json -race -tags=integration -count=1 -timeout 30m ./internal/auditstore/... ./internal/auditcontroller ./internal/auditservice
+    covers: [A1, A2, A3, A4]
+  - command: make lint
+    covers: [A4]
+test_prerequisites:
+  - These are future implementation checks, not results of task design. Required churn cases need exact identities in the retained JSON test summary; zero matches or required skips fail.
+  - CONTRACTOR_TEST_DATABASE_URL must identify an owned disposable database; configured connection failure must fail. Do not use the demo database.
