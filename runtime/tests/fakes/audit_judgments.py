@@ -34,7 +34,11 @@ class JudgmentTransport:
             original, receipt = self.receipts[identity]
             assert original == body
             return response(200, {**receipt, "replayed": True})
-        tasks = {item["item_key"]: item["task_id"] for item in self.context["items"]}
+        finding = "finding" in self.context
+        member_field, receipt_field = (
+            ("finding_id", "findingId") if finding else ("task_id", "taskId")
+        )
+        tasks = {item["item_key"]: item[member_field] for item in self.context["items"]}
         prospective = dict(self.items)
         generations = []
         for update in value["items"]:
@@ -55,7 +59,7 @@ class JudgmentTransport:
                             "currentGenerations": [
                                 {
                                     "itemKey": entry["conclusion"]["item_key"],
-                                    "taskId": tasks[entry["conclusion"]["item_key"]],
+                                    receipt_field: tasks[entry["conclusion"]["item_key"]],
                                     "generation": self.items.get(
                                         entry["conclusion"]["item_key"], (0, None)
                                     )[0],
@@ -66,12 +70,14 @@ class JudgmentTransport:
                     )
                 generation += 1
                 prospective[key] = (generation, conclusion)
-            generations.append({"itemKey": key, "generation": generation, "taskId": tasks[key]})
+            generations.append(
+                {"itemKey": key, "generation": generation, receipt_field: tasks[key]}
+            )
         receipt = {
             "apiVersion": "contractor/v1alpha1",
             "material": {
-                "scope_kind": "audit",
-                "scope_id": self.context["audit_id"],
+                "scope_kind": "project" if finding else "audit",
+                "scope_id": self.context["project_id" if finding else "audit_id"],
                 "ref": {"namespace": "audit-fixture", "name": identity, "revision": "saved-1"},
                 "digest": sha256_digest(body),
                 "media_type": "application/json",

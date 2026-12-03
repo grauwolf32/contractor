@@ -1,0 +1,52 @@
+schema_version: '1.0'
+id: V538-002
+title: Retain the deterministic Scan Planner's complete execution metrics
+milestone: runtime-telemetry-2026-10
+epic: operations
+kind: defect
+introduced_by: V55-008
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, markdown]
+goal: A finished Scan Planner supplies its own observed execution report instead of an incomplete Scheduler placeholder.
+context:
+  authority: >-
+    User 2026-12-03: fix the remaining Audit tool-call and Nuclei metric issues,
+    merge into main, update the existing demo and run Cap hypothesis generation
+    plus checking. Preserve the configured model and existing business data.
+  specification: docs/spec/platform/observability.md#OBS-R37
+  finding: >-
+    internal/planner/scan/factory.go:97 execution does not implement
+    planner.ReportProvider. Scheduler reports.go:154 therefore keeps an incomplete
+    placeholder. Cap Nuclei Run run_839cbabddab9c79372f0bd79350f0283 succeeded
+    with a complete Runtime report but reportsComplete=false.
+  siblings: >-
+    All tools using scan-plan@1, ordinary and Audit-prepared scans, successful,
+    failed, cancelled and recovered executions. Passthrough and Streamline already
+    implement ReportProvider; missing real reports must still remain incomplete.
+  boundary_decision: >-
+    The deterministic Planner owns its observed zero model usage, bounded Worker
+    invocation counters, duration and safe failure. Reuse ReportProvider and normal
+    Scheduler persistence; never mark an absent report complete at the reader.
+scope:
+  in:
+  - Complete model-free report after joined Run, unavailable before it returns.
+  - Actual invocation aggregates without replaying prior jobs or counting Worker model usage.
+  - Real PostgreSQL regression through Scheduler metric persistence and Planner unit cases.
+  out:
+  - Rewriting historical metrics, changing scanner findings, new report storage or public API fields.
+acceptance_criteria:
+- id: A1
+  text: Finished success/failure/cancellation/recovery produces a valid complete report with observed counters; no report is advertised before Run returns.
+- id: A2
+  text: Real Scheduler/PostgreSQL path retains the Scan Planner report; a fully reported Nuclei execution has reportsComplete=true without changing failure placeholders.
+- id: A3
+  text: Full affected Go packages, PostgreSQL regression and lint pass; regression fails on old code and new demo Nuclei verification retains complete metrics.
+tests:
+- command: go test -tags=integration -count=1 ./internal/planner/scan ./internal/scheduler ./internal/telemetry
+  covers: [A1, A2, A3]
+- command: go test -tags=e2e -count=1 ./tests/e2e -run '^TestAuditCommonScanProfilesAcrossProductionProcesses$'
+  covers: [A2, A3]
+- command: make lint
+  covers: [A1, A2, A3]

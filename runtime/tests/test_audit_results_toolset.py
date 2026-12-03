@@ -1,6 +1,7 @@
 """Common completion tools through ADK and exact allocation preparation."""
 
 import asyncio
+import json
 from dataclasses import replace
 from datetime import UTC, datetime
 
@@ -13,10 +14,92 @@ from google.genai import types
 
 from contractor_runtime.artifacts import ArtifactValue
 from contractor_runtime.contracts import ArtifactRef, WorkerCompletionContract
+from contractor_runtime.digests import sha256_digest
 from contractor_runtime.llm.request import _tools
 from contractor_runtime.toolsets.audit_results.completion import PreparedAuditCompletion
 from contractor_runtime.toolsets.audit_results.encoding import AuditResultError
 from contractor_runtime.toolsets.audit_results.v2 import AuditResultsToolsetFactory
+
+
+@pytest.mark.parametrize("mode", ["exploration", "hypothesis", "mixed", "finding"])
+@pytest.mark.parametrize("batch", [False, True])
+def test_adk_task_reader_exposes_the_enforced_verdict_requirement(mode, batch):
+    async def scenario():
+        _, inputs = assigned(batch=mode == "mixed", checking=mode != "exploration")
+        document = json.loads(inputs.context)
+        if mode == "mixed":
+            document["items"][1].pop("hypothesis")
+        if mode == "finding":
+            document["project_id"] = "project-1"
+            document.pop("audit_id")
+            member = document["items"][0]
+            member.pop("hypothesis")
+            member.pop("task_id")
+            member["finding_id"] = "finding-1"
+            document["finding"] = {
+                "findingId": "finding-1",
+                "revision": 1,
+                "receiptId": "receipt-1",
+                "assertion": member["objective"],
+            }
+        data = json.dumps(document).encode()
+        inputs = replace(
+            inputs, context=data, owner=replace(inputs.owner, task_set_sha256=sha256_digest(data))
+        )
+        state = WorkerState()
+        client = ExactClient(inputs)
+        tools = await AuditResultsToolsetFactory(lambda *_: client).create_selected(
+            selected=["read_audit_task", "submit_result", "submit_results", "evidence"],
+            allocation_id="allocation-1",
+            namespace="check",
+            runtime_settings=type("Settings", (), {"request_timeout_seconds": 10})(),
+            resources=state.resources,
+            completion_contract=contract(),
+        )
+        binding = tools["read_audit_task"].completion_binding
+        binding.begin("invocation-1")
+        context = type("Context", (), {"invocation_id": "invocation-1"})()
+        read = await FunctionTool(tools["read_audit_task"]).run_async(args={}, tool_context=context)
+        requirements = [mode != "exploration"]
+        if mode == "mixed":
+            requirements.append(False)
+        assert [item["verdict_required"] for item in read["tasks"]] == requirements
+        values = []
+        for item, required in zip(read["tasks"], requirements, strict=True):
+            value = {
+                "item_key": item["item_key"],
+                "rationale": "Only bounded fixture evidence was available.",
+                "limitations": ["No conclusive check evidence was selected"],
+            }
+            if required:
+                value["verdict"] = "inconclusive"
+            values.append(value)
+        wrong = [dict(value) for value in values]
+        if requirements[0]:
+            wrong[0].pop("verdict")
+        else:
+            wrong[0]["verdict"] = "inconclusive"
+        name = "submit_results" if batch else "submit_result"
+        invalid = {"items": wrong} if batch else wrong[0]
+        rejected = await FunctionTool(tools[name]).run_async(args=invalid, tool_context=context)
+        assert rejected["status"] == "error" and rejected["error"]["field"] == "verdict"
+        assert not client.transport.requests
+        assert rejected["error"]["message"] == (
+            "This assigned task requires verdict: supported, refuted or inconclusive."
+            if requirements[0]
+            else "This assigned task is exploration; omit verdict."
+        )
+        if batch:
+            result = await FunctionTool(tools[name]).run_async(
+                args={"items": values}, tool_context=context
+            )
+        else:
+            for value in values:
+                result = await FunctionTool(tools[name]).run_async(args=value, tool_context=context)
+        assert result["complete"] and result["acceptedCount"] == len(values)
+        await binding.end()
+
+    asyncio.run(scenario())
 
 
 def contract():

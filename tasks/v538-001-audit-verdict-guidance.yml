@@ -1,0 +1,50 @@
+schema_version: '1.0'
+id: V538-001
+title: Show each assigned Audit's verdict requirement before submission
+milestone: audit-worker-completion
+epic: planner-worker
+kind: defect
+introduced_by: V478-003
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Workers can see whether each assigned task requires or forbids a verdict and submit the correct judgment shape.
+context:
+  authority: >-
+    User 2026-12-03: fix the remaining Audit tool-call and Nuclei metric issues,
+    merge into main, update the existing demo and run Cap hypothesis generation
+    plus checking. Preserve the configured model and existing business data.
+  specification: docs/spec/audits/worker-completion.md#AWC-R31
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/audit_results/v2.py:164 describes
+    exploration implicitly; collector.py:116 returns no explicit verdict rule.
+    Cap Run run_82048fc50af479f6c5d4a1520b1017dd supplied a verdict to an
+    exploratory task, received a validation error, then corrected it.
+  siblings: >-
+    Scalar and batch tools, hypothesis and finding-validation assignments,
+    exploration and mixed batches; collector validation and model-visible task
+    presentation must use the same rule.
+  boundary_decision: >-
+    Present a derived per-member verdict_required boolean and unambiguous tool
+    instructions. Keep the existing shared tools and strict validation; do not
+    silently drop a judgment or add task-specific tools or model heuristics.
+scope:
+  in:
+  - Derive an explicit verdict requirement from trusted task membership.
+  - Align reader and scalar/batch descriptions, including finding validation.
+  - Real ADK schema/tool regression for valid and invalid exploration/check submissions.
+  out:
+  - Changing verdict meanings, auto-confirming findings or weakening result validation.
+acceptance_criteria:
+- id: A1
+  text: Read results explicitly say whether verdict is required for every member; exploration forbids it, hypothesis/finding validation requires it.
+- id: A2
+  text: Scalar and batch validation agree with that presentation; malformed submissions remain rejected without persistence.
+- id: A3
+  text: Real ADK regression, complete Runtime suite and lint pass; old code fails the guidance regression.
+tests:
+- command: make test-runtime
+  covers: [A1, A2, A3]
+- command: make lint
+  covers: [A1, A2, A3]
