@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 11 in progress, 46 pending, 1 partial, 14 deferred. 1930 finished: 1909 completed, 21 archived.
+71 open tasks: 10 in progress, 46 pending, 1 partial, 14 deferred. 1931 finished: 1910 completed, 21 archived.
 
 ## In progress
 
@@ -21,7 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Consolidate failed Allocation preparation rollback |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Version exact-source Fact guidance across investigation Workflows |
-| [V536-001](v536-001-vpn-route-ownership.yml) | http-tools | defect | P1 | Preserve foreign VPN routes during rejected startup cleanup |
 
 ## Pending
 
@@ -177,7 +176,7 @@ tasks in `introduced_by`.
 | Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 19 | 8 | 20 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
-| HTTP and Caido tools (`http-tools`) | 4 | 28 | 40 | 19 | 42 |
+| HTTP and Caido tools (`http-tools`) | 3 | 28 | 40 | 19 | 42 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 26 | 21 | 21 | 37 |

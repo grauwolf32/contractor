@@ -6,7 +6,7 @@ epic: http-tools
 kind: defect
 introduced_by: V534-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: "Failed VPN startup leaves every pre-existing foreign route intact and owned cleanup remains retryable."
@@ -36,3 +36,4 @@ tests:
 verification:
   date: "2026-12-03"
   evidence: tasks/evidence/v536-001-review-fixes-20261203.json
+implementation_commit: 4a3472fb23e01fb2cf84bf28734f830bc45afb1c
