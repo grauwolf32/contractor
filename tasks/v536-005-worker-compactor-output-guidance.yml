@@ -70,3 +70,24 @@ tests:
 test_prerequisites:
   - Use the existing disposable-database and fake Gateway process fixture; no healthy test-log monitoring.
   - A separately approved demo Runtime update and at most two new producer/consumer development Runs belong to V536-002, with all earlier failures retained.
+verification:
+  date: '2026-12-03'
+  commands:
+    - make test-runtime — passed; 7233 tests, 154 declared skips; required compactor cases executed
+    - go test -json -tags=e2e -count=1 -run '^TestWorkerCompactionContinuesIsolatedWorker$' -timeout 15m ./tests/e2e — passed; all six selection variants, zero skips
+    - make lint — passed
+  outcomes: >-
+    Two added instruction sentences name the existing 16384-byte UTF-8 limit
+    and require a concise summary smaller than replaced history. The byte
+    value is interpolated from the same validator constant. The existing real
+    ADK continuation test verifies the clause in both actual compactor
+    requests while preserving optional instructions, strict schema and no
+    tools. Existing oversize/ineffective/output-limit, budget, cancellation
+    and shared/isolated coverage remains passing. No new retry, truncation,
+    limit, public field or model selection was added.
+  setup_history: >-
+    An initial process invocation failed against the unavailable owned test
+    database after its restart used PostgreSQL's default port. The owned
+    cluster was restarted explicitly on 55436, the database recreated and
+    require-database passed before the successful complete process rerun.
+  deployment: Approved separately; not claimed by deterministic verification.
