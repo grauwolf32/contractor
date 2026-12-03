@@ -6,7 +6,7 @@ epic: http-tools
 kind: defect
 introduced_by: V410-037
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -20,6 +20,12 @@ context:
   finding: runtime/src/contractor_runtime/settings.py:196 accepts4 slots with one
     VPN config; two Cap child Runs dialled the same profile concurrently and lost
     HTTP authority.
+  boundary_decision: >-
+    Single-slot Runtime plus same-host root certificate lock reuses ordinary
+    Scheduler admission and owner cleanup. This avoids a new Server queue or
+    shared tunnel lifecycle. The operator assigns one Runtime host per VPN
+    identity; reopen for a concrete caller requiring cross-host admission or
+    concurrent independent profiles. Sandbox remains deferred.
   siblings: Review all applicable Runtime modes, lifecycle exits and result mappings;
     preserve strict validation and historical pins.
 scope:
@@ -60,3 +66,10 @@ tests:
   - A1
   - A2
   - A3
+
+implementation_commit: 30325ae8267fd6dea835e8b88025811c20be673f
+verification:
+  date: 2026-12-03
+  evidence: tasks/evidence/v537-cap-repairs-20261203.json
+  result: >-
+    Runtime7241passed/151skips, Linux15conformance+1installer tests with zero skips, lint and persistent one-slot demo deployment verified.

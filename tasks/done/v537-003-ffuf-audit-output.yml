@@ -5,7 +5,7 @@ milestone: controlled-pentest-scanners-2026-10
 epic: audits
 kind: defect
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -60,3 +60,10 @@ tests:
   - A1
   - A2
   - A3
+
+implementation_commit: e13a259a22bc3152ec89a22646c8893a8ca74613
+verification:
+  date: 2026-12-03
+  evidence: tasks/evidence/v537-cap-repairs-20261203.json
+  result: >-
+    Full real-PostgreSQL Audit controller suite, shipped config gate, focused configuration E2E and lint passed. Live ffuf31/31, requestErrors0, report accepted with no gap.

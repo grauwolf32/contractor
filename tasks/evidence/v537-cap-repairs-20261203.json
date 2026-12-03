@@ -1,0 +1,429 @@
+{
+  "date": "2026-12-03",
+  "tasks": [
+    "V537-001",
+    "V537-002",
+    "V537-003"
+  ],
+  "authority": "User requested fixes, merge into main, demo upgrade and repeat of planned Cap audits. HTTP/scanners only; sandbox deferred.",
+  "implementationCommits": {
+    "V537-001": "72c41b4cc3a8aa5298c44033447d3deb303b94ab",
+    "V537-002": "30325ae8267fd6dea835e8b88025811c20be673f",
+    "V537-003": "e13a259a22bc3152ec89a22646c8893a8ca74613"
+  },
+  "mergedMainCommit": "866869b5207023d025babf53ff32cbb3c4cede54",
+  "verification": {
+    "runtime": {
+      "command": "make test-runtime",
+      "passed": 7241,
+      "skipped": 151,
+      "failures": 0,
+      "errors": 0,
+      "skipsAreNotPassingCoverage": true
+    },
+    "lint": {
+      "command": "make lint",
+      "result": "passed"
+    },
+    "linux": {
+      "command": "make test-bridge-openvpn-linux",
+      "conformanceCases": 15,
+      "installerTests": 1,
+      "skipped": 0,
+      "result": "passed",
+      "includes": "Actual Linux root VPN owner and same-profile exclusion path"
+    },
+    "postgres": {
+      "command": "go test -tags=integration -count=1 ./internal/auditcontroller",
+      "result": "passed",
+      "realDisposableStore": true,
+      "ownedDatabaseDropped": true
+    },
+    "configs": {
+      "command": "make test-config",
+      "result": "passed"
+    },
+    "configurationE2E": {
+      "command": "go test -tags=e2e -count=1 ./tests/e2e -run '^TestAuditProgramsE2EConfigurationLoads$'",
+      "result": "passed"
+    },
+    "ui": "Pinned Node24/pnpm production build passed",
+    "workerRegression": {
+      "baseline": "5f7efccb4",
+      "baselineTestExitCode": 1,
+      "failure": "worker_execution_failed instead of http_allocation_closed",
+      "fixedFocusedTestsExitCode": 0
+    },
+    "preservedFailedChecks": [
+      "Initial full Runtime invocation lacked required tool PATH; interrupted.",
+      "Next full Runtime invocation exposed history-first regression:7240passed/1failed/151skips. Fixed and final full suite passed.",
+      "Initial Linux staging exhausted /run tmpfs; owned files removed; final /var/tmp gate passed.",
+      "Initial lint failed for missing Corepack and stale generated dependency map; corrected and final lint passed."
+    ]
+  },
+  "deployment": {
+    "record": ".local/htb-v537-deploy-20261203/deployment.json",
+    "recoverableBackupVerified": true,
+    "databaseBackupSha256": "3d0d2966046867c4a3706b6e8770525dc22a641211484248ad3890466de163b4",
+    "filesBackupSha256": "13e6728514ec551d2ac315a533d47cb955041249dfdfaab5971511add8659ca6",
+    "migrationRehearsalVerified": true,
+    "migrationVersions": [
+      6
+    ],
+    "businessTableCountsPreserved": true,
+    "modelSelectionUnchanged": true,
+    "fourRuntimesReady": true,
+    "capacityByHost": {
+      "cloudru1": 1,
+      "cloudru2": 4,
+      "local-1": 4,
+      "local-2": 4
+    },
+    "sealedRootHelperMatchesMain": true,
+    "activationRecovery": "Standalone Server binary was called with umbrella CLI arguments; rebuilt cmd/contractor from identical pinned source. Live database remained unmigrated."
+  },
+  "repeat": {
+    "date": "2026-12-03",
+    "projectId": "project_14caeaf33da5287748957a36d4f48d5e",
+    "sourceCommit": "866869b5207023d025babf53ff32cbb3c4cede54",
+    "targetOrigin": "http://cap.htb",
+    "targetIP": "10.129.224.168",
+    "audits": [
+      {
+        "check": "nuclei",
+        "auditId": "audit_dcb5677e4b52958d5f51959584d79389",
+        "state": "completed",
+        "url": "http://127.0.0.1:4174/projects/project_14caeaf33da5287748957a36d4f48d5e/audits/audit_dcb5677e4b52958d5f51959584d79389",
+        "tasks": [
+          {
+            "state": "settled",
+            "gap_code": null,
+            "attempts": 1
+          }
+        ],
+        "runs": [
+          {
+            "runId": "run_839cbabddab9c79372f0bd79350f0283",
+            "state": "succeeded",
+            "disposition": "accepted-result"
+          }
+        ]
+      },
+      {
+        "check": "ffuf",
+        "auditId": "audit_38c2268b9f925b594ef8e6a53e091600",
+        "state": "completed",
+        "url": "http://127.0.0.1:4174/projects/project_14caeaf33da5287748957a36d4f48d5e/audits/audit_38c2268b9f925b594ef8e6a53e091600",
+        "tasks": [
+          {
+            "state": "settled",
+            "gap_code": null,
+            "attempts": 1
+          }
+        ],
+        "runs": [
+          {
+            "runId": "run_1092b0401635cb4a9a40048ca429de66",
+            "state": "succeeded",
+            "disposition": "accepted-result"
+          }
+        ]
+      },
+      {
+        "check": "http-investigation",
+        "auditId": "audit_04438c7a0e6a30b7399d0e411f564746",
+        "state": "completed",
+        "url": "http://127.0.0.1:4174/projects/project_14caeaf33da5287748957a36d4f48d5e/audits/audit_04438c7a0e6a30b7399d0e411f564746",
+        "tasks": [
+          {
+            "state": "settled",
+            "gap_code": null,
+            "attempts": 1
+          }
+        ],
+        "runs": [
+          {
+            "runId": "run_82048fc50af479f6c5d4a1520b1017dd",
+            "state": "succeeded",
+            "disposition": "accepted-result"
+          }
+        ]
+      },
+      {
+        "check": "hypothesis-checks",
+        "auditId": "audit_170fb257eea29e62510e3dd078a19621",
+        "state": "completed",
+        "url": "http://127.0.0.1:4174/projects/project_14caeaf33da5287748957a36d4f48d5e/audits/audit_170fb257eea29e62510e3dd078a19621",
+        "tasks": [
+          {
+            "state": "settled",
+            "gap_code": null,
+            "attempts": 1
+          },
+          {
+            "state": "settled",
+            "gap_code": null,
+            "attempts": 1
+          }
+        ],
+        "runs": [
+          {
+            "runId": "run_564bc169b2d32e8446a79a5f6d5f4a58",
+            "state": "succeeded",
+            "disposition": "accepted-result"
+          },
+          {
+            "runId": "run_da5667d4aa94dbcc2a128f104f61c6f6",
+            "state": "succeeded",
+            "disposition": "accepted-result"
+          }
+        ]
+      }
+    ],
+    "runs": [
+      {
+        "check": "nuclei",
+        "runId": "run_839cbabddab9c79372f0bd79350f0283",
+        "state": "succeeded",
+        "released": true,
+        "traceFiles": 1,
+        "traceSpans": 1,
+        "attemptMetrics": [
+          {
+            "reportsComplete": false,
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "toolCalls": 2,
+            "toolFailures": 0,
+            "errorCount": 0,
+            "truncated": false
+          },
+          {}
+        ]
+      },
+      {
+        "check": "ffuf",
+        "runId": "run_1092b0401635cb4a9a40048ca429de66",
+        "state": "succeeded",
+        "released": true,
+        "traceFiles": 1,
+        "traceSpans": 4,
+        "attemptMetrics": [
+          {
+            "reportsComplete": true,
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "toolCalls": 3,
+            "toolFailures": 0,
+            "errorCount": 0,
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "check": "http-investigation",
+        "runId": "run_82048fc50af479f6c5d4a1520b1017dd",
+        "state": "succeeded",
+        "released": true,
+        "traceFiles": 2,
+        "traceSpans": 30,
+        "attemptMetrics": [
+          {
+            "reportsComplete": true,
+            "modelCalls": 10,
+            "inputTokens": 180827,
+            "outputTokens": 19856,
+            "totalTokens": 200683,
+            "toolCalls": 17,
+            "toolFailures": 1,
+            "errorCount": 1,
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "check": "hypothesis-checks",
+        "runId": "run_564bc169b2d32e8446a79a5f6d5f4a58",
+        "state": "succeeded",
+        "released": true,
+        "traceFiles": 2,
+        "traceSpans": 27,
+        "attemptMetrics": [
+          {
+            "reportsComplete": true,
+            "modelCalls": 10,
+            "inputTokens": 191112,
+            "outputTokens": 9450,
+            "totalTokens": 200562,
+            "toolCalls": 14,
+            "toolFailures": 0,
+            "errorCount": 0,
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "check": "hypothesis-checks",
+        "runId": "run_da5667d4aa94dbcc2a128f104f61c6f6",
+        "state": "succeeded",
+        "released": true,
+        "traceFiles": 2,
+        "traceSpans": 29,
+        "attemptMetrics": [
+          {
+            "reportsComplete": true,
+            "modelCalls": 10,
+            "inputTokens": 196835,
+            "outputTokens": 17019,
+            "totalTokens": 213854,
+            "toolCalls": 16,
+            "toolFailures": 0,
+            "errorCount": 0,
+            "truncated": false
+          }
+        ]
+      }
+    ],
+    "technicalGaps": 0,
+    "modelSelectionUnchanged": true,
+    "runtimeCapacity": {
+      "cloudru1": 1,
+      "cloudru2": 4,
+      "local-1": 4,
+      "local-2": 4
+    },
+    "vpnCleanup": {
+      "ownershipRecords": 0,
+      "ownedTunInterfaces": []
+    },
+    "workerCredential": "htb-cloud-workers-20261203",
+    "credentialRetained": true,
+    "credentialBudget": "USD1/day, maxParallelRequests1",
+    "managementForwardStopped": true,
+    "ffuf": {
+      "scanComplete": true,
+      "payloadsAttempted": 31,
+      "wordlistEntries": 31,
+      "requestErrors": 0,
+      "results": []
+    },
+    "limitations": [
+      "Bounded anonymous read-only HTTP checks only; sandbox deferred.",
+      "Native candidates require human review. Technical success and no scanner matches do not establish security.",
+      "Capture, logout, data identifiers and downloads denied by engagement policy.",
+      "Earlier failed/cancelled Audit history is retained."
+    ],
+    "nucleiReport": {
+      "schemaVersion": 1,
+      "tool": "scan_nuclei",
+      "inputDigest": "sha256:c4bf0b387416bd950ad9099823a0fdd4853942691332f573546061da25047391",
+      "inputArtifacts": {
+        "rulepack": {
+          "namespace": "inputs",
+          "name": "rulepack",
+          "revision": "rev_6225b4e378986797cd2ccad8d8867092"
+        }
+      },
+      "observation": {
+        "status": "completed",
+        "exitCode": 0,
+        "errorCode": null,
+        "stdout": "",
+        "stderr": "",
+        "stdoutTruncated": false,
+        "stderrTruncated": false,
+        "outputLimitExceeded": false,
+        "durationMs": 2154,
+        "scanner": "nuclei",
+        "resultsTruncated": false,
+        "invalidResultLines": 0,
+        "source": "rulepack",
+        "rulepackArtifact": {
+          "namespace": "inputs",
+          "name": "rulepack",
+          "revision": "rev_6225b4e378986797cd2ccad8d8867092"
+        },
+        "actualPackageDigest": "sha256:60db0cdccece23b5f68138f579f1ac0b61b294775b0152f7df3f781098a87ebb",
+        "sourceContentDigest": "sha256:6f6d800aa6cfcd57b0e2f29d7d13eff607acb9d8776adee0342644218be61f27",
+        "engineVersion": "v3.11.1",
+        "templateManifest": {
+          "namespace": "scanner",
+          "name": "template-manifest.c786bd33a1fda538c47a7228",
+          "revision": "rev_f67b9d6e73eb410dfb7d994c5b30a2fb"
+        },
+        "selectedTemplateCount": 1,
+        "filters": {
+          "templateIds": "",
+          "tags": "",
+          "severity": ""
+        },
+        "httpLimits": {
+          "requestsPerSecond": 2,
+          "concurrentRequests": 1
+        },
+        "artifacts": {
+          "candidates": {
+            "namespace": "scanner",
+            "name": "scan.a807d47f00b2dc2aaa62710f4a92888d7d1d1866af0298206659dfa74d5bee2b.candidates",
+            "revision": "rev_89e6bb0cbf1d6ebe33113fc504127ce5"
+          },
+          "evidence": {
+            "namespace": "scanner",
+            "name": "scan.a807d47f00b2dc2aaa62710f4a92888d7d1d1866af0298206659dfa74d5bee2b.evidence",
+            "revision": "rev_d57f4169f5e0ce9b2f4f2f8c9d43cb2f"
+          }
+        },
+        "findingSummary": {
+          "complete": true,
+          "skipped": {},
+          "surface": [],
+          "candidateCount": 0,
+          "evidenceCount": 0
+        }
+      }
+    },
+    "metricLimitations": [
+      "Nuclei scan Stage metrics reportsComplete=false retained; Runtime diagnostic receipt itself is complete with successful trace flush.",
+      "HTTP investigation had one recoverable submit_result validation error before successful completion."
+    ],
+    "nativeVerdicts": [
+      {
+        "check": "http-investigation",
+        "runId": "run_82048fc50af479f6c5d4a1520b1017dd",
+        "verdicts": [
+          null
+        ]
+      },
+      {
+        "check": "hypothesis-checks",
+        "runId": "run_564bc169b2d32e8446a79a5f6d5f4a58",
+        "verdicts": [
+          "supported"
+        ]
+      },
+      {
+        "check": "hypothesis-checks",
+        "runId": "run_da5667d4aa94dbcc2a128f104f61c6f6",
+        "verdicts": [
+          "supported"
+        ]
+      }
+    ],
+    "projectScopeArtifact": {
+      "namespace": "docs",
+      "name": "htb-cap-scope",
+      "revision": "rev_9fa3e15e6a2d84a98954ace5ffc75df1"
+    }
+  },
+  "boundaries": {
+    "failurePrecedence": "Joined lifecycle/cancellation remains authoritative; recorded ToolExecutionError precedes generic SDK model-error events.",
+    "vpn": "One allocation slot for VPN-enabled Runtime plus same-host root certificate lock before network mutation/dial. Operator assigns one Runtime host per VPN identity. Cross-host identity admission and concurrent independent VPN identities are not implemented. Reopen for a concrete caller requiring either.",
+    "ffuf": "Ordinary Workflow report publication and Audit material output; no synthetic hypothesis verdict or finding.",
+    "credential": "Dedicated permanent HTB credential authorizes current immutable Audit ModelPolicy; selected model is unchanged. Management SSH forward was task-owned and stopped.",
+    "history": "Prior failures, cancellations and unreviewed candidates retained; no business data reset."
+  }
+}
