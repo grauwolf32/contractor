@@ -6,7 +6,7 @@ epic: operations
 kind: defect
 introduced_by: V55-008
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, markdown]
 goal: A finished Scan Planner supplies its own observed execution report instead of an incomplete Scheduler placeholder.
@@ -50,3 +50,13 @@ tests:
   covers: [A2, A3]
 - command: make lint
   covers: [A1, A2, A3]
+
+implementation_commit: 4ea35e586b5268aea48f8d8198a70b9ca629ed59
+verification:
+  date: 2026-12-03
+  evidence: tasks/evidence/v538-audit-repairs-20261203.json
+  result: >-
+    Required deterministic gates and the repaired demo smoke checks passed.
+    Runtime7249passed/151skips; Go packages844passes/1external-collector skip;
+    real Server/Runtime/PostgreSQL scan gate4passes/0skips; lint passed.
+    Both smoke Audits completed and source Runs released.
