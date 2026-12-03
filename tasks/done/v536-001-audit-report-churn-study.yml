@@ -6,7 +6,7 @@ epic: audits
 kind: chore
 introduced_by: V498-009
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V498-009, V498-010, V497-019]
 languages: [go, markdown]
 goal: >-
@@ -168,3 +168,4 @@ verification:
     and purge removes all page generations. A separate V536-004 carries the
     user-selected bounded-failure behavior; this study changes no production
     report semantics and proves no infinite-starvation claim.
+implementation_commit: aab66f2a59e5d57ed97a1e5c67cb2f9f6e2c6258
