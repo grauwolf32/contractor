@@ -1,0 +1,38 @@
+schema_version: "1.0"
+id: V536-001
+title: "Preserve foreign VPN routes during rejected startup cleanup"
+milestone: project-sitemap-2026-10
+epic: http-tools
+kind: defect
+introduced_by: V534-001
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python]
+goal: "Failed VPN startup leaves every pre-existing foreign route intact and owned cleanup remains retryable."
+context:
+  authority: "User 2026-12-03 authorizes the reviewed fixes and improvements in one pass; configuration idempotency must not create another table."
+  finding: "runtime/src/contractor_runtime/vpn/owner.py:521 deletes an unreachable default even when create rejected the foreign table before recording any owned route."
+  siblings: "Normal close, startup rollback, repeated close and record-based recovery use Network.close; foreign interface guards remain authoritative."
+  boundary: "The sealed helper deletes only exact recorded intent. No host routing changes or additional ownership mechanism."
+scope:
+  in:
+    - "Gate route cleanup by recorded ownership; portable regression plus existing opt-in Linux fixture coverage."
+  out:
+    - "Demo deployment, live model calls and unrelated user changes."
+acceptance_criteria:
+  - id: A1
+    text: "A rejected create with a foreign default or foreign non-default route emits no route deletion and preserves the foreign table."
+  - id: A2
+    text: "Owned default cleanup and repeated close are idempotent, including interrupted removal and record recovery."
+  - id: A3
+    text: "The regression fails on the original code; the full VPN and HTTP VPN Python files and make lint pass."
+tests:
+  - command: cd runtime && uv run --locked pytest tests/test_vpn_owner.py tests/test_vpn_client.py tests/test_vpn_linux.py tests/test_vpn_controlled_linux.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+verification:
+  date: "2026-12-03"
+  evidence: tasks/evidence/v536-001-review-fixes-20261203.json
