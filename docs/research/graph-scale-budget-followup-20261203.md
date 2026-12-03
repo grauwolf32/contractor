@@ -77,3 +77,10 @@ Large-source hydration, graph activation и native producer → consumer handoff
 и устойчивость к wrong/ambiguous hints остаются неизвестными. Восемь development
 Runs не заменяют предложенные formal G/A; их corpus/oracle/scoring/capacity
 ещё не заморожены. Дополнительный development Run не отправлялся.
+
+Следующее предложение агента — поднять только compactor output ceiling
+8 192 → 32 768 и повторить один consumer с уже сохранённым producer package.
+Это девятый development Run, поэтому нужен отдельный выбор сверх прежнего
+потолка. Новый producer и production code не требуются; summary guard 16 KiB
+сохраняется. Альтернатива — оставить preflight inconclusive. Выбор пользователя
+ещё не получен; это не отправленный Run и не новый результат.

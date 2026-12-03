@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 11 in progress, 43 pending, 1 partial, 17 deferred. 1943 finished: 1921 completed, 22 archived.
+72 open tasks: 10 in progress, 44 pending, 1 partial, 17 deferred. 1943 finished: 1921 completed, 22 archived.
 
 ## In progress
 
@@ -20,7 +20,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
-| [V539-002](v539-002-large-cross-file-graph-evaluation.yml) | evals | chore | P2 | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
 | [V539-006](v539-006-three-gap-branch-integration.yml) | quality | chore | P2 | Reconcile the three-gap branch with current main |
 
 ## Pending
@@ -87,6 +86,7 @@ the epics are in [epics.yml](epics.yml).
 | [V515-001](v515-001-mechanical-flow-id-eval.yml) | chore | P2 | — | Evaluate deterministic flow IDs without model participation |
 | [V524-003](v524-003-full-context-control-study.yml) | chore | P2 | V522-002 | Compare context reduction against ordinary full context within each Planner scheme |
 | [V529-006](v529-006-review-followups-demo-proof.yml) | chore | P2 | — | Verify the combined source-review improvements on the existing demo |
+| [V539-002](v539-002-large-cross-file-graph-evaluation.yml) | chore | P2 | — | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
 
 ### Podman sandbox (`sandbox`)
 

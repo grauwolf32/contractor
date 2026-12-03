@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: pending
 depends_on: [V510-001, V511-003, V529-001, V529-003, V539-005]
 languages: [python, yaml, markdown]
 goal: >-
@@ -92,6 +92,17 @@ context:
     preserve all six previous outcomes and use an overall ceiling of eight
     actual development Runs. Formal G/A still need a successful handoff and
     frozen corpus/scoring. No production code is added by this adjustment.
+  decision_needed: >-
+    The eight-Run development ceiling is exhausted. Native handoff passed,
+    but its consumer failed at the separate 8192-token compactor output
+    ceiling, leaving a completed review unproven. Agent proposal: increase
+    only the task-owned compactor output ceiling to 32768, keep the 16 KiB
+    summary guard and all other settings, and admit one ninth development
+    consumer using the already retained producer package. No new producer or
+    production code is needed. The simpler alternative is to retain the
+    current preflight as inconclusive without another live call. The user
+    question is pending; neither choice is inferred from elapsed time. Formal
+    G/A remain unregistered and require the stated feasibility/freeze contract.
   decision: >-
     Separate G (graph availability, same source and common shallow tools) from
     A (source-only versus a fresh producer's annotation package, graph tools

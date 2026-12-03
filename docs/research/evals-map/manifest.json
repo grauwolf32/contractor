@@ -120,7 +120,7 @@
     },
     "graphdev3": {
       "path": "docs/research/graph-scale-budget-followup-20261203.md",
-      "sha256": "c2f8bca2f0efd69ac32188c12759480f37311d5999e70d5851fb988d1c72afd9"
+      "sha256": "b6be710a71cc9bbc727e4a31c7ade318ea352238618a391d00fe382ed3db182c"
     },
     "graphdev3data": {
       "path": "tasks/evidence/v539-002-budget-followup.json",
@@ -128,8 +128,8 @@
     }
   },
   "inputs": {
-    "data.json": "a859cdb20c0ae32cee62c379bbf81e55873fb43f5f08f19a9b0fca5fe00d76c7",
+    "data.json": "d1384a87f23425f4ec6f61e8c551ad4755fa1fcefaf364b8f8110f26774262bc",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "9a79ba728cad070dd73bc908f15751cc899f0d9825afb5a31ed4e610c8de893c"
+  "htmlSHA256": "83c494f069549cf4889450c2e14a0cc3b5e956da0e1420a8c4b0adbb9f91f0ee"
 }

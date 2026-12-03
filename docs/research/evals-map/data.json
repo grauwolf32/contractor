@@ -889,7 +889,7 @@
       "topic": "graph",
       "title": "Крупные межфайловые задачи",
       "metric": "Следующая проверка",
-      "summary": "Handoff доказан; consumer остановился на compaction",
+      "summary": "Девятый consumer с прежним package — предложение",
       "date": "Уточнено 03.12.2026",
       "sources": [
         "short",
@@ -901,12 +901,12 @@
         "graphdev3",
         "graphdev3data"
       ],
-      "detail": "После шести failures пользователь повысил total budget до 4M при прежнем пороге 100k. Producer опубликовал package за 1.28M tokens; consumer прочитал native hints, но failed на первом compactor call с output_limit_exceeded при 8192 output tokens. Development ceiling восемь исчерпан; formal 24 + 60 slots не заморожены и не допущены.",
+      "detail": "После шести failures пользователь повысил total budget до 4M при прежнем пороге 100k. Producer опубликовал package за 1.28M tokens; consumer прочитал native hints, но failed на первом compactor call с output_limit_exceeded при 8192 output tokens. Development ceiling восемь исчерпан; formal 24 + 60 slots не заморожены и не допущены. Предложен один девятый consumer с прежним package и compactor output ceiling 32768 вместо 8192; строгий summary guard 16 KiB остаётся. Выбор пользователя не получен, нового Run нет.",
       "limits": "Formal-результатов нет. Стрессовые hints не оценивают частоту ошибок producer; четыре случая не доказывают популяционное преимущество.",
       "native": "Не измерен",
       "kind": "next",
       "aux": false,
-      "status": "Formal не допущен",
+      "status": "Ожидает выбора",
       "stats": []
     },
     {
