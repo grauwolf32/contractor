@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 12 in progress, 43 pending, 1 partial, 17 deferred. 1934 finished: 1912 completed, 22 archived.
+72 open tasks: 11 in progress, 43 pending, 1 partial, 17 deferred. 1935 finished: 1913 completed, 22 archived.
 
 ## In progress
 
@@ -20,7 +20,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
-| [V537-001](v537-001-worker-infrastructure-error-precedence.yml) | planner-worker | defect | P1 | Preserve fatal HTTP tool errors across generic SDK error events |
 | [V537-002](v537-002-exclusive-vpn-runtime.yml) | http-tools | defect | P1 | Prevent concurrent allocations from sharing one sealed VPN identity |
 | [V537-003](v537-003-ffuf-audit-output.yml) | audits | defect | P1 | Collect controlled ffuf reports through ordinary Audit material outputs |
 
@@ -172,7 +171,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 83 | 55 | 121 |
-| Planners and the Worker model boundary (`planner-worker`) | 7 | 53 | 71 | 57 | 116 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 53 | 71 | 57 | 116 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |
