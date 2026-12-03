@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: V527-001
+id: V535-001
 title: "Keep the evaluation research map in repository documentation"
 milestone: eval-maintenance-2026-10
 epic: evals
@@ -11,6 +11,7 @@ depends_on: []
 languages: [python, html, json, markdown]
 goal: "Make the existing HTML map of evaluation relationships and lessons portable and maintainable with the research documentation."
 context:
+  historical_identity: "V527-001; reassigned to V535-001 on 2026-12-03 because main already reserves V527-001 for causal triads. Historical commit and evidence remain unchanged."
   authority: "User decision 2026-12-02: move the existing HTML evaluation map into docs and require agents to maintain it in AGENTS.md."
   source: "The map delivered in this chat under Documents/ChatGPT/AppSec/reports/contractor-eval-map-2026-12-02."
   decision: >-

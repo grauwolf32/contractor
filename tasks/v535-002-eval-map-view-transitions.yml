@@ -1,0 +1,56 @@
+schema_version: "1.0"
+id: V535-002
+title: "Keep evaluation map layout and empty results correct across views"
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+introduced_by: V535-001
+priority: P2
+status: in_progress
+depends_on: []
+languages: [html, javascript]
+goal: "Switching map views preserves the viewport-appropriate layout, and an empty search explains how to recover in every view."
+context:
+  authority: "User decision 2026-12-03: fix both findings from the c97e73f review and merge the branch into local main."
+  severity: medium
+  finding: >-
+    docs/research/evals-map/template.html:54 measures the hidden graph before
+    leaving list mode, selecting the mobile layout at desktop widths.
+    Line 55 renders the empty-search message only in the hidden graph when
+    list mode is active, leaving the visible list blank.
+  siblings: >-
+    Both overview and history use the same render path after list mode;
+    search and topic filters share the empty-result path in all three views.
+    The standalone generated HTML is the real browser boundary; no store,
+    Server, Runtime or public API path participates.
+  integration: >-
+    main already uses V527-001 for causal triads. Before integration, rename
+    the map maintenance task to V535-001 and repoint this introduced_by link;
+    retain the original commit and historical evidence identity. Regenerate
+    the backlog from both branches instead of choosing one conflicting copy.
+scope:
+  in:
+    - "Apply view visibility before measuring and laying out the graph."
+    - "Render empty-search guidance in the visible view."
+    - "Browser regressions on generated HTML, plus 390/760/1440 px and three themes."
+    - "Regenerate HTML/manifest and reconcile task identities for the authorized merge."
+  out:
+    - "Research results, application behavior, new Evals, deployment and origin push."
+acceptance_criteria:
+  - id: A1
+    text: "At 390, 760 and 1440 px, list-to-overview and list-to-history transitions preserve the layout observed on a fresh page at that width."
+  - id: A2
+    text: "An unmatched search shows visible recovery guidance in overview, history and list; clearing it restores the nodes."
+  - id: A3
+    text: "Browser regressions fail on the original HTML and pass after rebuilding; all three themes have no page errors, remote requests, clipped cards or page overflow."
+  - id: A4
+    text: "The merged tree has unique task identities, current generated files and a passing lint gate; both branch histories are retained in local main."
+tests:
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A1, A2, A3]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A3, A4]
+  - command: "make lint"
+    covers: [A4]
+  - command: "git diff --check"
+    covers: [A4]
