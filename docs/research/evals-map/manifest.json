@@ -1,6 +1,6 @@
 {
   "date": "2026-12-03",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 1 декабря 2026 по найденным отчётам. Отдельные development-проверки объединены в узлы. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. На 3 декабря уточнён протокол следующей проверки графа; новых запусков и измерений нет.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 3 декабря 2026 по найденным отчётам. Development-проверки отделены от formal Evals. Это карта исследовательских линий, а не live-состояние демо. Крупный graph preflight дал 0/5 публикаций; formal G/A ещё не допущены.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -100,12 +100,20 @@
     },
     "graphscale": {
       "path": "docs/plans/2026-12-03-graph-scale-evaluation.md",
-      "sha256": "2194fbe0245dc0bc9f1d0a712a8a30399403378bc38764232cfbdc1e840144c9"
+      "sha256": "d136504f9840f7509f4ee4bf5ff226b7bd405e9a59eb549cda5377b1c72d0494"
+    },
+    "graphdev": {
+      "path": "docs/research/graph-scale-development-20261203.md",
+      "sha256": "880cf35457e2bdccd7bd1f72eceeba380bde228f69566a50ea6756ed9958388e"
+    },
+    "graphdevdata": {
+      "path": "tasks/evidence/v536-002-graph-scale-development.json",
+      "sha256": "3628a4ba31d6884aeb7b03007226d07bba0ef9428972512748f6041a73e879f0"
     }
   },
   "inputs": {
-    "data.json": "b06e3ebf19cfe10c41ad89a340cdf53514355946e9e4f44b60e1c28d9225607f",
+    "data.json": "3f6e4bfe083bc970b4ab197b9ce604db7297fa4485c53d68775d25bcc9edee8f",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "21485dc03ead2fec9ac384648ffb070ccf74ccacd9751a56b65fbfb2e1ffa714"
+  "htmlSHA256": "944680c107aad3e417ee251451567b55d72b0246489fc985a966942a8a8a4e94"
 }

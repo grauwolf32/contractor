@@ -5,8 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
-depends_on: [V510-001, V511-003, V529-001, V529-003]
+status: pending
+depends_on: [V510-001, V511-003, V529-001, V529-003, V536-005]
 languages: [python, yaml, markdown]
 goal: >-
   Determine whether graph navigation or freshly produced annotation hints
@@ -51,6 +51,35 @@ context:
     owners execute, retain and select results. The external harness owns the
     private oracle and review. Extend existing study authoring/consumers only;
     do not introduce a graph backend, universal reviewer or second live runner.
+  development_adjustment: >-
+    Agent feasibility correction 2026-12-03, before any formal calls: the
+    initial graph/shallow probes both exhausted 2M tokens, and producer probe
+    3 failed after three committed compactions with summary_too_large. The
+    deployed compactor policy allows 56000 output tokens for a 16 KiB Runtime
+    summary contract. Reuse public immutable ModelPolicy/Workflow publication
+    with the same configured compactor model and a smaller 2048 output-token
+    ceiling; preserve all failed probes and costs. The producer's passthrough
+    Stage must use the existing direct-review Stage instructions rather than
+    instructions asking a Worker without delegation tools to delegate. Its
+    context explicitly permits annotation tools while prohibiting executable
+    source changes. These are corrections to the assigned development caller,
+    not a new Runtime mechanism or changed production default. Allow at most
+    six separately identified development Runs instead of the proposed four,
+    solely for bounded corrected-producer probes and one consumer; formal membership and
+    quality claims remain unstarted until handoff is demonstrated. Probe 4
+    failed ineffective at the 0.025 context ratio before a useful reducible
+    history accumulated. Probe 5 uses ratio 0.1, with the same model, compact
+    owner and token ceilings. No candidate receives a replacement formal slot.
+  prerequisite_decision: >-
+    Development did not satisfy A1: five Runs all failed before publication;
+    their dependent native-hint consumer was not submitted. Formal G/A are not
+    frozen or admitted. V536-005 proposes a compact existing-owner prompt fix.
+    User decision 2026-12-03 approves that prerequisite, a scoped demo Runtime
+    update and at most two further development Runs, preserving all five
+    failures and the configured model. The simpler alternative, retaining the
+    present evidence with the usefulness question open, was not selected.
+    This records the separate prerequisite required by AGENTS.md 4.1. Formal
+    execution still requires the declared successful handoff and freeze.
   decision: >-
     Separate G (graph availability, same source and common shallow tools) from
     A (source-only versus a fresh producer's annotation package, graph tools
@@ -133,9 +162,9 @@ failure_outcomes:
 cardinality:
   - collection: Formal and development study members
     expected: G 24 Runs; A 12 producers and 48 consumer slots
-    maximum: Proposed 84 formal expected Runs and at most four separately identified development probes
+    maximum: Proposed 84 formal expected Runs and at most seven separately identified development Runs, plus the retained unsubmitted consumer place
     bound: >-
-      No live authorization is inferred. Before separately scheduled execution,
+      Execution is authorized as recorded above. Before formal execution,
       freeze exact cases, finite call/token/Stage/campaign bounds and 4-8 own
       concurrent members within stand capacity. Any reduced feasible matrix is
       fixed before calls, with its narrower inference recorded.
@@ -171,3 +200,31 @@ tests:
 manual_verification:
   - A3 requires retained native expected/selected/current/released membership and actual debug/source/config equality receipts, not an offline test pass. No live result is claimed by task design.
   - Run the full suites of any existing authoring, scorer or observer packages changed during execution; required selections cannot skip or match zero tests.
+progress:
+  date: '2026-12-03'
+  report: docs/research/graph-scale-development-20261203.md
+  evidence: tasks/evidence/v536-002-graph-scale-development.json
+  delivered: >-
+    Exact large-source hydration and graph activation are demonstrated on the
+    existing demo. Five ordinary Project development Runs are retained, all
+    failed; debug delivery and release are verified for every Run. Known cost
+    is USD 0.348848039 for 119/119 priced calls, including six compactor calls.
+    No producer package or consumer handoff is published, so no formal quality
+    comparison or graph/annotation utility conclusion is claimed.
+  remaining: >-
+    Complete the approved separate compactor prerequisite; prove
+    producer-to-consumer handoff, freeze corpus/oracle/scoring/capacity and then
+    admit G and A through the existing Managed Eval owner. Proposed 84 formal
+    slots are unadmitted, not measured failures or completed work.
+verification:
+  date: '2026-12-03'
+  commands:
+    - runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py' — passed; 10 tests
+    - runtime/.venv/bin/python -m unittest discover -s tests/eval/review_followups -p 'test_*.py' — passed; 10 tests
+    - python3 docs/research/evals-map/build.py --check — passed
+    - node --test docs/research/evals-map/browser.test.cjs — passed; 21 tests, zero skips
+    - make lint — passed
+  limits: >-
+    These checks validate existing harness/report contracts and the maintained
+    map. They do not satisfy the uncompleted A1 handoff or A2 formal freeze.
+    Earlier failed development outcomes and all costs remain retained.

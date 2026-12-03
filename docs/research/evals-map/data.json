@@ -761,16 +761,17 @@
       "title": "Graph activation ≠ выигрыш",
       "metric": "I1 R2: 9/12 vs 10/12",
       "summary": "Экономия annotations не воспроизвелась",
-      "date": "Синтез на 02.12.2026",
+      "date": "Синтез на 03.12.2026",
       "sources": [
         "r10",
         "gm1",
         "gm2",
         "short",
-        "shortdata"
+        "shortdata",
+        "graphdev"
       ],
-      "detail": "I1 R1: 5/12=5/12; R2: 9/12 vs 10/12. M1 дешевле в R1, но +0.38% cost в R2; S3 показал перенос handles 12/12.",
-      "limits": "Малые знакомые sources и fixed library. Не проверен заявляемый эффект на больших межфайловых задачах.",
+      "detail": "I1 R1: 5/12=5/12; R2: 9/12 vs 10/12. M1 дешевле в R1, но +0.38% cost в R2; S3 показал перенос handles 12/12. Крупный preflight построил граф, но дал 0/5 публикаций и не измерил полезность.",
+      "limits": "Малые знакомые sources и fixed library. Не проверен заявляемый эффект на больших межфайловых задачах. Новый development-срез не заменяет сравнимые formal outcomes.",
       "native": "Синтез",
       "kind": "learning",
       "aux": false,
@@ -886,20 +887,21 @@
       "topic": "graph",
       "title": "Крупные межфайловые задачи",
       "metric": "Следующая проверка",
-      "summary": "Graph-on/off и свежие hints — раздельно",
-      "date": "План на 03.12.2026",
+      "summary": "Сначала compactor и успешный свежий handoff",
+      "date": "Уточнено 03.12.2026",
       "sources": [
         "short",
         "gm2",
         "r11",
-        "graphscale"
+        "graphscale",
+        "graphdev"
       ],
-      "detail": "Предложены два сравнения: G — доступ к графу при одинаковых source/tools; A — source-only, свежие native, wrong и ambiguous hints при одинаковых consumer tools. Включить availability, activation, полезный результат и весь producer→consumer cost. Предварительная матрица: 24 + 60 ожидаемых Runs; корпус и выполнимость ещё предстоит проверить.",
-      "limits": "Это незапущенный протокол, не результат. Стрессовые hints не оценивают частоту ошибок producer; четыре случая не доказывают популяционное преимущество.",
+      "detail": "G — graph-on/off, A — source-only/native/wrong/ambiguous hints. Предложены 24 + 60 formal slots; они не заморожены и не допущены. Пять development Runs не опубликовали результат. Пользователь согласовал V536-005: малый фикс существующего compactor и максимум два новых development Runs с той же моделью.",
+      "limits": "Formal-результатов нет. Стрессовые hints не оценивают частоту ошибок producer; четыре случая не доказывают популяционное преимущество.",
       "native": "Не измерен",
       "kind": "next",
       "aux": false,
-      "status": "Предложение",
+      "status": "Ожидает prerequisite",
       "stats": []
     },
     {
@@ -960,6 +962,25 @@
       "kind": "next",
       "aux": false,
       "status": "Предложение",
+      "stats": []
+    },
+    {
+      "id": "gsdev",
+      "topic": "graph",
+      "title": "Крупный исходник · preflight",
+      "metric": "0/5 публикаций · USD 0.348848039",
+      "summary": "Граф построился; producer → consumer не пройден",
+      "date": "2026-12-03",
+      "sources": [
+        "graphdev",
+        "graphdevdata"
+      ],
+      "detail": "1452 Go/Python files, 13.18 MB. Graph: 34400 nodes, 78134 call edges; первая пара исчерпала 2M tokens без report. Три producer-попытки остановились на summary_too_large, ineffective и output_limit_exceeded. Все 119/119 calls priced, включая шесть compactor calls; allocations released и debug delivery verified. Зависимый consumer не отправлен.",
+      "limits": "Development ordinary Runs, не formal Evals. Один приватный source cluster; full parse coverage не означает семантическую полноту. Ни полезность графа, ни fresh annotations/wrong/ambiguous resilience не установлены. Малый prerequisite V536-005 согласован отдельно.",
+      "native": "5 failed Runs; consumer unsubmitted",
+      "kind": "diagnostic",
+      "aux": true,
+      "status": "Preflight завершён",
       "stats": []
     }
   ],
@@ -1439,6 +1460,27 @@
       "label": "handle diagnostics",
       "type": "theme",
       "basis": "synthesis"
+    },
+    {
+      "source": "s3",
+      "target": "gsdev",
+      "label": "масштаб и свежий producer",
+      "type": "theme",
+      "basis": "documented"
+    },
+    {
+      "source": "gsdev",
+      "target": "lg",
+      "label": "активация без полезной публикации",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "gsdev",
+      "target": "ng",
+      "label": "compactor → handoff → formal",
+      "type": "next",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -1541,9 +1583,17 @@
     "graphscale": {
       "title": "План: граф и свежие annotations на межфайловых задачах, 3 декабря",
       "href": "../../plans/2026-12-03-graph-scale-evaluation.md"
+    },
+    "graphdev": {
+      "title": "Крупный исходник: пять development Runs, 3 декабря",
+      "href": "../graph-scale-development-20261203.md"
+    },
+    "graphdevdata": {
+      "title": "Native evidence крупного graph preflight",
+      "href": "../../../tasks/evidence/v536-002-graph-scale-development.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 1 декабря 2026 по найденным отчётам. Отдельные development-проверки объединены в узлы. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. На 3 декабря уточнён протокол следующей проверки графа; новых запусков и измерений нет.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 3 декабря 2026 по найденным отчётам. Development-проверки отделены от formal Evals. Это карта исследовательских линий, а не live-состояние демо. Крупный graph preflight дал 0/5 публикаций; formal G/A ещё не допущены.",
   "overview": [
     {
       "topic": "hyp",
@@ -1580,9 +1630,10 @@
         "t10",
         "gm1",
         "gm2",
-        "s3"
+        "s3",
+        "gsdev"
       ],
-      "chain": "R10 → I1/M1 → R2 → S3 · план G/A"
+      "chain": "R10 → I1/M1 → R2 → S3 → крупный preflight · formal G/A pending"
     },
     {
       "topic": "causal",
@@ -1653,7 +1704,8 @@
       "t10",
       "gm1",
       "gm2",
-      "s3"
+      "s3",
+      "gsdev"
     ],
     "causal": [
       "cal",

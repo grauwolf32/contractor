@@ -1,0 +1,72 @@
+schema_version: '1.0'
+id: V536-005
+title: State the existing Worker compaction summary bound in its model instructions
+milestone: worker-context-compaction-2026-10
+epic: planner-worker
+kind: chore
+introduced_by: V417-003
+priority: P2
+status: in_progress
+depends_on: [V417-003]
+languages: [python, markdown]
+goal: >-
+  The Worker compactor is told the same summary-size contract that Runtime
+  already validates, without another recovery loop or relaxed validation.
+context:
+  authority: >-
+    Agent proposal on 2026-12-03 after V536-002 development probes. This is a
+    separate prerequisite. User decision 2026-12-03 approves the small fix,
+    a scoped demo Runtime update and at most two new producer/consumer
+    development Runs with the same configured model. User steering requires
+    compact reuse.
+  review: docs/research/graph-scale-development-20261203.md
+  evidence: tasks/evidence/v536-002-graph-scale-development.json
+  specification:
+    - docs/spec/execution/worker.md#WRK-R189
+    - docs/spec/platform/limits.md
+  finding: >-
+    runtime/src/contractor_runtime/worker/compaction.py:684-700 and :745-760
+    construct model instructions and a string-only output schema without
+    naming MAX_COMPACTION_SUMMARY_BYTES. validate_summary at :451-469 rejects
+    more than 16 KiB or ineffective summaries as intended. A large-source
+    producer committed three checkpoints then failed summary_too_large. A
+    smaller task-owned output-token policy and corrected trigger avoided that
+    failure but reached output_limit_exceeded. These observations establish a
+    preflight failure and an omitted prompt constraint; they do not prove that
+    adding the constraint will make the producer succeed.
+  boundary_decision: >-
+    Proposed smallest change: name the byte ceiling from the existing Runtime
+    constant in the shared tool-free Worker compactor instructions. Retain the
+    strict output schema, size/effectiveness guards, one-call owner, identity,
+    usage and failure behavior. No generic retry, automatic truncation, new
+    model, table or publication mechanism. Stopping the graph study with its
+    current evidence is the simpler viable alternative. Reopen if controlled
+    follow-up still cannot publish; do not keep increasing limits to force it.
+  siblings: >-
+    Inspect the shared and isolated Worker callers of run_compactor. Planner
+    compaction has its own contract and is not changed by an assumed analogy.
+    Existing failures for empty/oversize/ineffective/output-limited results
+    remain required. Do not copy the numeric limit into optional config files.
+scope:
+  in:
+    - Name the existing byte bound in Runtime-generated Worker compactor instructions and clarify the owning requirement.
+    - Exercise the actual ADK request with the existing fake model, preserving current rejection and usage tests.
+  out:
+    - Changed size limits, new continuation/recovery, caller defaults, configured model selection, deployment and extra research calls without the recorded decision.
+acceptance_criteria:
+  - id: A1
+    text: The actual tool-free compactor request states the byte ceiling from the same existing constant used by validate_summary; optional instructions cannot omit it.
+  - id: A2
+    text: Oversize, output-limit and ineffective responses retain their existing failure codes, original context, joined cleanup and cost accounting; no retry or repair is introduced.
+  - id: A3
+    text: Full Runtime tests, the existing isolated compaction process case and lint pass; a live success is not claimed from deterministic coverage.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: go test -json -tags=e2e -count=1 -run '^TestWorkerCompactionContinuesIsolatedWorker$' -timeout 15m ./tests/e2e
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A3]
+test_prerequisites:
+  - Use the existing disposable-database and fake Gateway process fixture; no healthy test-log monitoring.
+  - A separately approved demo Runtime update and at most two new producer/consumer development Runs belong to V536-002, with all earlier failures retained.
