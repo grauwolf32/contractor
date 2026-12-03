@@ -22,9 +22,11 @@ const (
 	reportMachineBytes = auditstore.MaxReportMachineBytes
 	reportFindings     = 100000
 	reportPages        = 4096
+	reportRebuilds     = 32
 )
 
 var errReportInvalid = errors.New("Audit report input is invalid or exceeds report limits")
+var errReportBudget = errors.New("Audit report cumulative preparation budget is exhausted")
 
 type reportProgress struct {
 	AuditRevision   uint64 `json:"auditRevision" strictjson:"required"`
@@ -35,6 +37,9 @@ type reportProgress struct {
 	Pages           int    `json:"pages" strictjson:"required"`
 	Bytes           int    `json:"bytes" strictjson:"required"`
 	Findings        int    `json:"findings" strictjson:"required"`
+	Rebuilds        int    `json:"rebuilds" strictjson:"required"`
+	TotalPages      int    `json:"totalPages" strictjson:"required"`
+	TotalBytes      int    `json:"totalBytes" strictjson:"required"`
 }
 
 // FinalizeReport records at most 32 separately committed checkpoints per pass,
@@ -118,7 +123,13 @@ func (s *ClaimStore) finalizeReportStep(ctx context.Context, claim auditstore.Co
 				}
 				if saved.AuditRevision == audit.Revision && saved.ProjectRevision == projectRevision {
 					progress = saved
+				} else {
+					progress.Rebuilds = saved.Rebuilds + 1
+					progress.TotalPages, progress.TotalBytes = saved.TotalPages, saved.TotalBytes
 				}
+			}
+			if progress.Rebuilds > reportRebuilds || progress.TotalPages > reportPages || progress.TotalBytes > reportMachineBytes {
+				return errReportBudget
 			}
 			service := artifacts.NewService(s.storage.Repository(tx))
 			if progress.Phase == "publish" {
@@ -152,10 +163,14 @@ func (s *ClaimStore) finalizeReportStep(ctx context.Context, claim auditstore.Co
 		}
 		return tx.Commit(ctx)
 	})
-	if errors.Is(err, errReportInvalid) || errors.Is(err, errStoredTask) || errors.Is(err, errStoredProjectFinding) || errors.Is(err, blob.ErrIntegrity) || errors.Is(err, artifacts.ErrArtifactNotFound) || errors.Is(err, artifacts.ErrAuditArtifactCollision) {
+	if errors.Is(err, errReportBudget) || errors.Is(err, errReportInvalid) || errors.Is(err, errStoredTask) || errors.Is(err, errStoredProjectFinding) || errors.Is(err, blob.ErrIntegrity) || errors.Is(err, artifacts.ErrArtifactNotFound) || errors.Is(err, artifacts.ErrAuditArtifactCollision) {
 		// Failure is a separate claim/revision CAS after the failed preparation
 		// transaction rolled back. A concurrent cancellation/deletion wins normally.
-		_, failErr := s.TransitionClaimed(ctx, auditstore.ClaimedTransitionParams{Claim: claim, ExpectedRevision: revision, ExpectedState: auditstore.AuditFinalizing, TargetState: auditstore.AuditFailed, Reason: &auditstore.StopReason{Code: "report-invalid", Message: "The aggregate report could not satisfy its input or size contract."}})
+		reason := &auditstore.StopReason{Code: "report-invalid", Message: "The aggregate report could not satisfy its input or size contract."}
+		if errors.Is(err, errReportBudget) {
+			reason = &auditstore.StopReason{Code: "report-budget-exhausted", Message: "The aggregate report exhausted its cumulative preparation budget while inputs changed."}
+		}
+		_, failErr := s.TransitionClaimed(ctx, auditstore.ClaimedTransitionParams{Claim: claim, ExpectedRevision: revision, ExpectedState: auditstore.AuditFinalizing, TargetState: auditstore.AuditFailed, Reason: reason})
 		return failErr == nil, true, failErr
 	}
 	return changed && err == nil, done && err == nil, err
@@ -165,6 +180,8 @@ func (p reportProgress) valid(a auditstore.Audit) bool {
 	return p.AuditRevision > 0 && p.ProjectRevision > 0 && (p.AfterID == "" || contracts.ValidResourceID(p.AfterID)) && p.AfterTask >= 0 && p.AfterTask <= a.Limits.MaxItemsTotal &&
 		p.Pages >= 0 && p.Pages <= reportPages &&
 		p.Bytes >= 0 && p.Bytes <= reportMachineBytes && p.Findings >= 0 && p.Findings <= reportFindings &&
+		p.Rebuilds >= 0 && p.Rebuilds < contracts.MaxExactInteger &&
+		p.TotalPages >= p.Pages && p.TotalPages <= contracts.MaxExactInteger && p.TotalBytes >= p.Bytes && p.TotalBytes <= contracts.MaxExactInteger &&
 		(p.Phase == "tasks" || p.Phase == "executions" || p.Phase == "findings" || p.Phase == "publish")
 }
 

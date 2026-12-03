@@ -117,9 +117,10 @@ func TestDomainGatewayScriptedModelFailureAdvancesWithoutFixtureFailure(t *testi
 }
 
 type domainGateway struct {
-	outage *recoveryOutage
-	server *httptest.Server
-	token  string
+	responseCost string
+	outage       *recoveryOutage
+	server       *httptest.Server
+	token        string
 
 	mu             sync.Mutex
 	stages         []domainGatewayStage
@@ -243,6 +244,11 @@ func (g *domainGateway) blockedRequest() <-chan struct{} { return g.blocked }
 func (g *domainGateway) blockNextRequest() <-chan struct{} {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	return g.blockNextRequestLocked()
+}
+
+// Validation callbacks already hold the gateway mutex.
+func (g *domainGateway) blockNextRequestLocked() <-chan struct{} {
 	if g.blockNext {
 		select {
 		case <-g.release:
@@ -322,6 +328,9 @@ func (g *domainGateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if g.responseCost != "" {
+		w.Header().Set("x-litellm-response-cost", g.responseCost)
+	}
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"id":      fmt.Sprintf("chatcmpl-domain-e2e-%d", call),
 		"object":  "chat.completion",

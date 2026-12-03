@@ -108,6 +108,9 @@ func (s *ClaimStore) prepareReportPage(ctx context.Context, audit auditstore.Aud
 	if len(raw) > reportPageBytes || p.Bytes+len(raw) > reportMachineBytes || p.Findings > reportFindings {
 		return errReportInvalid
 	}
+	if p.TotalPages == reportPages || len(raw) > reportMachineBytes-p.TotalBytes {
+		return errReportBudget
+	}
 	scope, err := artifacts.ProjectScope(audit.ProjectID)
 	if err != nil {
 		return err
@@ -118,6 +121,8 @@ func (s *ClaimStore) prepareReportPage(ctx context.Context, audit auditstore.Aud
 	}
 	p.Pages++
 	p.Bytes += len(raw)
+	p.TotalPages++
+	p.TotalBytes += len(raw)
 	return nil
 }
 

@@ -1,6 +1,6 @@
 {
   "title": "Карта проведённых evals Contractor",
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "timezone": "Europe/Moscow",
   "topics": [
     {
@@ -761,16 +761,19 @@
       "title": "Graph activation ≠ выигрыш",
       "metric": "I1 R2: 9/12 vs 10/12",
       "summary": "Экономия annotations не воспроизвелась",
-      "date": "Синтез на 02.12.2026",
+      "date": "Синтез на 03.12.2026",
       "sources": [
         "r10",
         "gm1",
         "gm2",
         "short",
-        "shortdata"
+        "shortdata",
+        "graphdev",
+        "graphdev2",
+        "graphdev3"
       ],
-      "detail": "I1 R1: 5/12=5/12; R2: 9/12 vs 10/12. M1 дешевле в R1, но +0.38% cost в R2; S3 показал перенос handles 12/12.",
-      "limits": "Малые знакомые sources и fixed library. Не проверен заявляемый эффект на больших межфайловых задачах.",
+      "detail": "I1 R1: 5/12=5/12; R2: 9/12 vs 10/12. M1 дешевле в R1, но +0.38% cost в R2; S3 показал перенос handles 12/12. Крупный preflight построил граф, но дал 0/5 публикаций и не измерил полезность. Новый development handoff подтверждён: native package передан при неизменных программных байтах и прочитан consumer. Его failure на compaction оставляет семантическую пользу открытой.",
+      "limits": "Малые знакомые sources и fixed library. Не проверен заявляемый эффект на больших межфайловых задачах. Новый development-срез не заменяет сравнимые formal outcomes.",
       "native": "Синтез",
       "kind": "learning",
       "aux": false,
@@ -886,19 +889,24 @@
       "topic": "graph",
       "title": "Крупные межфайловые задачи",
       "metric": "Следующая проверка",
-      "summary": "Graph ablation + свежий producer cost",
-      "date": "После среза",
+      "summary": "Девятый consumer с прежним package — предложение",
+      "date": "Уточнено 03.12.2026",
       "sources": [
         "short",
         "gm2",
-        "r11"
+        "r11",
+        "graphscale",
+        "graphdev",
+        "graphdev2",
+        "graphdev3",
+        "graphdev3data"
       ],
-      "detail": "Отдельно измерить availability, activation, полезный результат и весь producer→consumer pipeline; включить неверные/неоднозначные annotations.",
-      "limits": "Это открытая проверка или предложение; результат ещё не получен.",
+      "detail": "После шести failures пользователь повысил total budget до 4M при прежнем пороге 100k. Producer опубликовал package за 1.28M tokens; consumer прочитал native hints, но failed на первом compactor call с output_limit_exceeded при 8192 output tokens. Development ceiling восемь исчерпан; formal 24 + 60 slots не заморожены и не допущены. Предложен один девятый consumer с прежним package и compactor output ceiling 32768 вместо 8192; строгий summary guard 16 KiB остаётся. Выбор пользователя не получен, нового Run нет.",
+      "limits": "Formal-результатов нет. Стрессовые hints не оценивают частоту ошибок producer; четыре случая не доказывают популяционное преимущество.",
       "native": "Не измерен",
       "kind": "next",
       "aux": false,
-      "status": "Предложение",
+      "status": "Ожидает выбора",
       "stats": []
     },
     {
@@ -959,6 +967,63 @@
       "kind": "next",
       "aux": false,
       "status": "Предложение",
+      "stats": []
+    },
+    {
+      "id": "gsdev",
+      "topic": "graph",
+      "title": "Крупный исходник · preflight",
+      "metric": "0/5 публикаций · USD 0.348848039",
+      "summary": "Граф построился; producer → consumer не пройден",
+      "date": "2026-12-03",
+      "sources": [
+        "graphdev",
+        "graphdevdata"
+      ],
+      "detail": "1452 Go/Python files, 13.18 MB. Graph: 34400 nodes, 78134 call edges; первая пара исчерпала 2M tokens без report. Три producer-попытки остановились на summary_too_large, ineffective и output_limit_exceeded. Все 119/119 calls priced, включая шесть compactor calls; allocations released и debug delivery verified. Зависимый consumer не отправлен.",
+      "limits": "Development ordinary Runs, не formal Evals. Один приватный source cluster; full parse coverage не означает семантическую полноту. Ни полезность графа, ни fresh annotations/wrong/ambiguous resilience не установлены. Малый prerequisite V539-005 согласован отдельно.",
+      "native": "5 failed Runs; consumer unsubmitted",
+      "kind": "diagnostic",
+      "aux": true,
+      "status": "Preflight завершён",
+      "stats": []
+    },
+    {
+      "id": "gsdev2",
+      "topic": "graph",
+      "title": "Крупный preflight · после малого фикса",
+      "metric": "0/1 публикаций · compactor 0 calls",
+      "summary": "Общий бюджет исчерпан до checkpoint",
+      "date": "2026-12-03",
+      "sources": [
+        "graphdev2",
+        "graphdev2data"
+      ],
+      "detail": "На scoped обновлённом local Runtime отправлен один producer: 34 model calls, 2032365 tokens, USD 0.055369715, 34/34 priced. Приняты 15 частных annotation mutations, но report/state/diff не опубликованы; consumer не отправлен. Runtime patch проверен тестами и loaded source hash.",
+      "limits": "Live compactor не вызывался: prompt fix не получил live-проверку самого compactor. Отличаются также output ceiling, software baseline и placement; это feasibility, не causal comparison и не formal Eval. Итого по двум блокам 0/6 публикаций и USD 0.404217754.",
+      "native": "failed · worker_budget_exhausted",
+      "kind": "diagnostic",
+      "aux": true,
+      "status": "Блок завершён",
+      "stats": []
+    },
+    {
+      "id": "gsdev3",
+      "topic": "graph",
+      "title": "Крупный preflight · общий budget 4M",
+      "metric": "1/2 публикаций · USD 0.2458497475",
+      "summary": "Producer → consumer передача работает; review не опубликован",
+      "date": "2026-12-03",
+      "sources": [
+        "graphdev3",
+        "graphdev3data"
+      ],
+      "detail": "Producer succeeded: 1281503 tokens, USD 0.03983124, 26/26 priced. Native report/state/diff переданы sidecars при точном сохранении 1452 исходных файлов; consumer прочитал diff и report, затем failed output_limit_exceeded на первом compactor call (8192 output tokens). Consumer: 2575825 tokens, USD 0.2060185075, 38/38 priced. Debug delivery verified и обе allocations released.",
+      "limits": "Единичный producer потратил меньше прежнего 2M ceiling: причинный эффект повышения бюджета не установлен. Это development feasibility, не formal Eval или доказательство качества hints. По всем блокам 1/8 публикаций, 0 опубликованных review reports, USD 0.6500675015, 217/217 priced. Formal G/A не запускались. Project имеет kind=evaluation; ordinary Run не является зарегистрированным formal Eval member.",
+      "native": "producer succeeded · consumer failed",
+      "kind": "diagnostic",
+      "aux": true,
+      "status": "Development ceiling исчерпан",
       "stats": []
     }
   ],
@@ -1438,6 +1503,55 @@
       "label": "handle diagnostics",
       "type": "theme",
       "basis": "synthesis"
+    },
+    {
+      "source": "s3",
+      "target": "gsdev",
+      "label": "масштаб и свежий producer",
+      "type": "theme",
+      "basis": "documented"
+    },
+    {
+      "source": "gsdev",
+      "target": "lg",
+      "label": "активация без полезной публикации",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "gsdev",
+      "target": "ng",
+      "label": "compactor → handoff → formal",
+      "type": "next",
+      "basis": "documented"
+    },
+    {
+      "source": "gsdev",
+      "target": "gsdev2",
+      "label": "малый prerequisite и новая попытка",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "gsdev2",
+      "target": "gsdev3",
+      "label": "Решение повысить total budget",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "gsdev3",
+      "target": "lg",
+      "label": "Передача hints без полезного review",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "gsdev3",
+      "target": "ng",
+      "label": "Formal freeze и предел compactor",
+      "type": "next",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -1536,9 +1650,37 @@
     "p20": {
       "title": "R20: output-budget comparison",
       "href": "../planner-worker-output24k-20261130/README.md"
+    },
+    "graphscale": {
+      "title": "План: граф и свежие annotations на межфайловых задачах, 3 декабря",
+      "href": "../../plans/2026-12-03-graph-scale-evaluation.md"
+    },
+    "graphdev": {
+      "title": "Крупный исходник: пять development Runs, 3 декабря",
+      "href": "../graph-scale-development-20261203.md"
+    },
+    "graphdevdata": {
+      "title": "Native evidence крупного graph preflight",
+      "href": "../../../tasks/evidence/v539-002-graph-scale-development.json"
+    },
+    "graphdev2": {
+      "title": "Крупный preflight после compactor prompt fix",
+      "href": "../graph-scale-compactor-followup-20261203.md"
+    },
+    "graphdev2data": {
+      "title": "Native evidence corrective producer",
+      "href": "../../../tasks/evidence/v539-002-compactor-followup.json"
+    },
+    "graphdev3": {
+      "title": "Крупный preflight с общим бюджетом 4M",
+      "href": "../graph-scale-budget-followup-20261203.md"
+    },
+    "graphdev3data": {
+      "title": "Native evidence пары producer → consumer с 4M budget",
+      "href": "../../../tasks/evidence/v539-002-budget-followup.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 1 декабря 2026 по найденным отчётам. Отдельные development-проверки объединены в узлы. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 3 декабря 2026 по найденным отчётам. Development-проверки отделены от formal Evals. Это карта исследовательских линий, а не live-состояние демо. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой.",
   "overview": [
     {
       "topic": "hyp",
@@ -1575,9 +1717,12 @@
         "t10",
         "gm1",
         "gm2",
-        "s3"
+        "s3",
+        "gsdev",
+        "gsdev2",
+        "gsdev3"
       ],
-      "chain": "R10 → I1/M1 → R2 → S3"
+      "chain": "R10 → I1/M1 → R2 → S3 → крупный preflight → corrective → handoff · formal pending"
     },
     {
       "topic": "causal",
@@ -1648,7 +1793,10 @@
       "t10",
       "gm1",
       "gm2",
-      "s3"
+      "s3",
+      "gsdev",
+      "gsdev2",
+      "gsdev3"
     ],
     "causal": [
       "cal",

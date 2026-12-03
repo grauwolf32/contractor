@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-02",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 1 декабря 2026 по найденным отчётам. Отдельные development-проверки объединены в узлы. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
+  "date": "2026-12-03",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 3 декабря 2026 по найденным отчётам. Development-проверки отделены от formal Evals. Это карта исследовательских линий, а не live-состояние демо. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -97,11 +97,39 @@
     "p20": {
       "path": "docs/research/planner-worker-output24k-20261130/README.md",
       "sha256": "2b37cf68381d96e7a52ad7e139fe251ecc6d20fe55c6d28b4d511eacd6f92eec"
+    },
+    "graphscale": {
+      "path": "docs/plans/2026-12-03-graph-scale-evaluation.md",
+      "sha256": "bec040ae84aa88532cf8efe77a72ef101ec51feb5a0c81e5d0614a9c3de48d78"
+    },
+    "graphdev": {
+      "path": "docs/research/graph-scale-development-20261203.md",
+      "sha256": "dc29fbbbaeefab99edd8d8905fdb029f0cb7d8a44604da79f90d39fbd1f31a5a"
+    },
+    "graphdevdata": {
+      "path": "tasks/evidence/v539-002-graph-scale-development.json",
+      "sha256": "8589141974af5db1e874f97d2076691e935b5316a2d3d3c243976845998885c5"
+    },
+    "graphdev2": {
+      "path": "docs/research/graph-scale-compactor-followup-20261203.md",
+      "sha256": "1a8966679d984b346245df4a66c309bb02d646936e47d32d1b77f7dd7f29a040"
+    },
+    "graphdev2data": {
+      "path": "tasks/evidence/v539-002-compactor-followup.json",
+      "sha256": "f093cf64f1a470055d2d7296e62a850d05b9dc7c4b10077bceab8b7b7168e1c0"
+    },
+    "graphdev3": {
+      "path": "docs/research/graph-scale-budget-followup-20261203.md",
+      "sha256": "9740c93bce0782d1fea9126f697651e47b750cb7eb99ebce9d17b3ae0e30a315"
+    },
+    "graphdev3data": {
+      "path": "tasks/evidence/v539-002-budget-followup.json",
+      "sha256": "bea92c6d541f3840cb97cc40e2b521b51d47b5cfd5e2f156679e572dcbcb2093"
     }
   },
   "inputs": {
-    "data.json": "78e92391847b2198290c26a529d1a1735c014f9b5d37d87b05565d04d2f78fe8",
+    "data.json": "107218e7bd35b63999cf11bec25f727ce74d02dfc231c11e350fc4a4aa1e81e3",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "5e19a039b23133449ef63454fa19426a1a1a07891abbb7ed8eed786ccc6ad968"
+  "htmlSHA256": "047c9e23d5c5ccb1f40388a276f82f75908b334872b54cc98630e3adbfd6f922"
 }

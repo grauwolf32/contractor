@@ -1,0 +1,2654 @@
+{
+  "schemaVersion": "v536-002-budget-followup/v1",
+  "date": "2026-12-03",
+  "scope": "One new producer and its dependent native-hint consumer, ordinary development Runs in the retained task-owned Project with kind=evaluation. No formal Eval registered, scored or selected. Prior six failures remain in their separate snapshots.",
+  "protocol": {
+    "authorization": "User decision 2026-12-03 chooses increased budgets. Agent selects total tokens 2M -> 4M, unchanged 100k context trigger, same model and at most one new producer plus its consumer; all six earlier Runs retained, overall ceiling eight actual development Runs.",
+    "maxSubmittedRuns": 2,
+    "producer": "eval-graph-scale-producer@5",
+    "consumer": "eval-graph-scale-shallow@5",
+    "programSha256": "6b97a6e9d5493acdfa5bce6c018b31f3a34b72c754827f57b7923be30d4024fe",
+    "runtimeBaseCommit": "866869b5207023d025babf53ff32cbb3c4cede54",
+    "runtimePatchCommit": "294d4868fedf01ebd52f4dde3a2cc0367c91e28e",
+    "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+    "compactorModel": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+    "compactorOutputTokens": 8192,
+    "mainTotalTokens": 4000000,
+    "compactorTotalTokens": 1500000,
+    "contextWindowRatio": 0.1,
+    "maxCompactions": 16,
+    "stageTimeoutSeconds": 3600,
+    "observerSeconds": 3900,
+    "labels": {
+      "local": "v536-compactor",
+      "study": "v536-002-followup"
+    },
+    "runtimeLabels": [
+      "planner-worker-stress-debug"
+    ],
+    "sourceProgramPolicy": "Original source files byte-identical; consumer gets unmodified native report/state/diff as research-support sidecars, not applied source edits.",
+    "failureRule": "No replacement producer. If producer fails or its package is structurally unavailable, keep dependent consumer unsubmitted; retain all five earlier failures and all auxiliary cost.",
+    "inference": "Separate feasibility block. Only total token ceiling differs from the preceding submitted caller; no causal utility or formal quality claim.",
+    "overallDevelopmentRunCeiling": 8
+  },
+  "publications": {
+    "policy": {
+      "ref": {
+        "kind": "model-policies",
+        "name": "eval-graph-scale-budget4m-20261203",
+        "version": "1",
+        "digest": "sha256:fb2fcd9404b845d24dec8f056973d7cc1e0c20164495f9ce7b49102c2f1499d1"
+      },
+      "body": {
+        "contextWindowTokens": 1000000,
+        "maxModelCalls": 64,
+        "maxOutputTokens": 32768,
+        "maxToolCalls": 128,
+        "maxTotalTokens": 4000000,
+        "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "temperature": 0.6
+      },
+      "source": "managed"
+    },
+    "producer": {
+      "stageTimeoutSeconds": 3600,
+      "ref": {
+        "name": "eval-graph-scale-producer",
+        "version": "5"
+      },
+      "entryStage": "trace",
+      "parameters": {
+        "context": {
+          "required": false
+        },
+        "objective": {
+          "required": false
+        },
+        "target": {
+          "required": true
+        }
+      },
+      "inputs": {
+        "source": {
+          "required": true,
+          "mediaTypes": [
+            "application/zip"
+          ]
+        }
+      },
+      "outputs": {
+        "taint_report": {
+          "required": true,
+          "mediaTypes": [
+            "text/markdown"
+          ],
+          "primary": true
+        },
+        "workspace_diff": {
+          "required": true,
+          "mediaTypes": [
+            "text/x-diff"
+          ]
+        },
+        "workspace_state": {
+          "required": true,
+          "mediaTypes": [
+            "application/vnd.contractor.workspace-overlay+json"
+          ]
+        }
+      },
+      "stages": {
+        "trace": {
+          "stageTimeoutSeconds": 3600,
+          "objective": "Trace the assigned target, add evidence-backed annotations, and publish a defensible report",
+          "instructions": {
+            "ref": "instructions/eval-i1-m1-stage-v1.md",
+            "digest": "sha256:4a3c6cf9a85df0b67f93876e31725e1b4ce1a30d315de2dbf2868cd8381b4d73"
+          },
+          "planner": {
+            "plannerId": "passthrough",
+            "version": "1"
+          },
+          "plannerContextManagement": {
+            "strategy": "none"
+          },
+          "session": "isolated",
+          "agents": {
+            "analyst": {
+              "template": {
+                "templateId": "eval_trace_analyst",
+                "version": "4",
+                "digest": "sha256:56ec3011f246585deb07162b0bfa3e0d3432c11c26ec6edc3cbc56cb4e48a7e4"
+              },
+              "namespace": "analysis",
+              "skills": [
+                {
+                  "namespace": "skills",
+                  "name": "trace-evidence"
+                }
+              ],
+              "contextManagement": {
+                "strategy": "compact@1",
+                "instructions": {
+                  "ref": "instructions/worker-compaction.md",
+                  "digest": "sha256:a6e3d0f3ca778bf343dd4d15336ee1e81c85e2af9119e62fa7e5ec028efe7428"
+                },
+                "includeReasoning": false,
+                "contextWindowRatio": 0.1,
+                "keepRecentGroups": 1,
+                "maxCompactions": 16
+              }
+            }
+          },
+          "executionConfig": {
+            "agents": {
+              "analyst": {
+                "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+                "compactorModelPolicy": {
+                  "policyId": "eval-graph-scale-compactor",
+                  "version": "2",
+                  "digest": "sha256:59bb3561abfe41ff327c8a690877622f8c106d0a84e25cd281239a18bd4dca49"
+                },
+                "compactorModel": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+                "modelPolicy": {
+                  "policyId": "eval-graph-scale-budget4m-20261203",
+                  "version": "1",
+                  "digest": "sha256:fb2fcd9404b845d24dec8f056973d7cc1e0c20164495f9ce7b49102c2f1499d1"
+                },
+                "llmGateway": {
+                  "gatewayId": "local-litellm",
+                  "version": "1",
+                  "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+                },
+                "credential": {
+                  "credentialId": "development-worker"
+                },
+                "origins": {
+                  "modelPolicy": "workflow.executionConfig.workers",
+                  "compactorModelPolicy": "workflow.executionConfig.workers",
+                  "llmGateway": "workflow.executionConfig.workers",
+                  "credential": "workflow.executionConfig.workers"
+                }
+              }
+            }
+          },
+          "contextArtifacts": {
+            "source": {
+              "namespace": "inputs",
+              "name": "source",
+              "required": true
+            }
+          },
+          "resultArtifacts": {
+            "report": {
+              "required": true,
+              "mediaTypes": [
+                "text/markdown"
+              ],
+              "from": {
+                "namespace": "analysis",
+                "name": "report"
+              }
+            },
+            "workspace_diff": {
+              "required": true,
+              "mediaTypes": [
+                "text/x-diff"
+              ]
+            },
+            "workspace_state": {
+              "required": true,
+              "mediaTypes": [
+                "application/vnd.contractor.workspace-overlay+json"
+              ]
+            }
+          },
+          "workflowOutputs": {
+            "taint_report": "report",
+            "workspace_diff": "workspace_diff",
+            "workspace_state": "workspace_state"
+          },
+          "on": {
+            "succeeded": {
+              "kind": "succeed"
+            },
+            "failed": {
+              "kind": "fail"
+            },
+            "interrupted": {
+              "kind": "fail"
+            }
+          }
+        }
+      }
+    },
+    "consumer": {
+      "stageTimeoutSeconds": 3600,
+      "ref": {
+        "name": "eval-graph-scale-shallow",
+        "version": "5"
+      },
+      "entryStage": "review",
+      "parameters": {
+        "context": {
+          "required": false
+        },
+        "objective": {
+          "required": false
+        },
+        "target": {
+          "required": true
+        }
+      },
+      "inputs": {
+        "source": {
+          "required": true,
+          "mediaTypes": [
+            "application/zip"
+          ]
+        }
+      },
+      "outputs": {
+        "report": {
+          "required": true,
+          "mediaTypes": [
+            "text/markdown"
+          ],
+          "primary": true
+        }
+      },
+      "stages": {
+        "review": {
+          "stageTimeoutSeconds": 3600,
+          "objective": "Complete the assigned passive source review and publish the requested report",
+          "instructions": {
+            "ref": "instructions/eval-i1-m1-stage-v1.md",
+            "digest": "sha256:4a3c6cf9a85df0b67f93876e31725e1b4ce1a30d315de2dbf2868cd8381b4d73"
+          },
+          "planner": {
+            "plannerId": "passthrough",
+            "version": "1"
+          },
+          "plannerContextManagement": {
+            "strategy": "none"
+          },
+          "session": "isolated",
+          "agents": {
+            "analyst": {
+              "template": {
+                "templateId": "eval_i1_shallow",
+                "version": "3",
+                "digest": "sha256:8ff128444eaec1bf5c1af45dcade712327674f7bac5f40db8ce8686afc3a8a91"
+              },
+              "namespace": "analysis",
+              "skills": [],
+              "contextManagement": {
+                "strategy": "compact@1",
+                "instructions": {
+                  "ref": "instructions/worker-compaction.md",
+                  "digest": "sha256:a6e3d0f3ca778bf343dd4d15336ee1e81c85e2af9119e62fa7e5ec028efe7428"
+                },
+                "includeReasoning": false,
+                "contextWindowRatio": 0.1,
+                "keepRecentGroups": 1,
+                "maxCompactions": 16
+              }
+            }
+          },
+          "executionConfig": {
+            "agents": {
+              "analyst": {
+                "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+                "compactorModelPolicy": {
+                  "policyId": "eval-graph-scale-compactor",
+                  "version": "2",
+                  "digest": "sha256:59bb3561abfe41ff327c8a690877622f8c106d0a84e25cd281239a18bd4dca49"
+                },
+                "compactorModel": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+                "modelPolicy": {
+                  "policyId": "eval-graph-scale-budget4m-20261203",
+                  "version": "1",
+                  "digest": "sha256:fb2fcd9404b845d24dec8f056973d7cc1e0c20164495f9ce7b49102c2f1499d1"
+                },
+                "llmGateway": {
+                  "gatewayId": "local-litellm",
+                  "version": "1",
+                  "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+                },
+                "credential": {
+                  "credentialId": "development-worker"
+                },
+                "origins": {
+                  "modelPolicy": "workflow.executionConfig.workers",
+                  "compactorModelPolicy": "workflow.executionConfig.workers",
+                  "llmGateway": "workflow.executionConfig.workers",
+                  "credential": "workflow.executionConfig.workers"
+                }
+              }
+            }
+          },
+          "contextArtifacts": {
+            "source": {
+              "namespace": "inputs",
+              "name": "source",
+              "required": true
+            }
+          },
+          "resultArtifacts": {
+            "report": {
+              "required": true,
+              "mediaTypes": [
+                "text/markdown"
+              ],
+              "from": {
+                "namespace": "analysis",
+                "name": "report"
+              }
+            }
+          },
+          "workflowOutputs": {
+            "report": "report"
+          },
+          "on": {
+            "succeeded": {
+              "kind": "succeed"
+            },
+            "failed": {
+              "kind": "fail"
+            },
+            "interrupted": {
+              "kind": "fail"
+            }
+          }
+        }
+      }
+    }
+  },
+  "handoff": {
+    "producerRunId": "run_fd0b262cff3ed90aa988766179cdcdf7",
+    "consumerRunId": "run_5402ae260bc8de92cba251461841069e",
+    "consumerArtifact": {
+      "namespace": "development",
+      "name": "native-consumer-budget4m",
+      "revision": "rev_14e7b6c1c6eb6ffabaa759252d9a1e5e"
+    },
+    "originalProgramFiles": 1452,
+    "originalProgramBytesUnchanged": true,
+    "consumerZipSha256": "508d2a8c21f95ddb6b72c3e596d6e54af168888fd740b39bc0cb2d84973329db",
+    "consumerZipBytes": 3161152,
+    "supportSHA256": {
+      "research-support/producer-report.md": "825573682d953308e0cbf1753d3f71eb9a14cf524524817e37ec656e77d0cad9",
+      "research-support/workspace-state.json": "933a5269045513ce85a6ec4c27a05b1a332d2b7bce7a972548a724f681f85c63",
+      "research-support/trace.diff": "b1b16df1ee983b1aacb210eac798304a079f7805233ef49d975337aeae066d4b"
+    },
+    "nativeAnnotationErrorsRetained": [
+      {
+        "path": "internal/gitimport/archive.go",
+        "line": 28,
+        "code": "target_or_attachment"
+      },
+      {
+        "path": "internal/gitimport/client.go",
+        "line": 222,
+        "code": "target_or_attachment"
+      },
+      {
+        "path": "internal/gitimport/importer.go",
+        "line": 73,
+        "code": "target_or_attachment"
+      },
+      {
+        "path": "internal/httpapi/public/git_import_handlers.go",
+        "line": 24,
+        "code": "target_or_attachment"
+      }
+    ],
+    "nativeStateAndDiffValidatedByExistingOwner": true,
+    "nativeConsumerInputVerified": true,
+    "consumerReleased": true,
+    "consumerOutcome": "failed"
+  },
+  "producerAnnotationInspection": {
+    "annotations": [
+      {
+        "path": "internal/gitimport/archive.go",
+        "line": 28,
+        "kind": "trace",
+        "fields": {
+          "target": "unknown",
+          "args": "objects:derived,mode:validated",
+          "calls": "safeComponent,Encode"
+        },
+        "symbol": "archiveSnapshot",
+        "originalDefinitionLine": 28,
+        "structuralValid": false
+      },
+      {
+        "path": "internal/gitimport/archive.go",
+        "line": 224,
+        "kind": "validate",
+        "fields": {
+          "arg": "name",
+          "kind": "allowlist"
+        },
+        "symbol": "safeComponent",
+        "originalDefinitionLine": 223,
+        "structuralValid": true
+      },
+      {
+        "path": "internal/gitimport/client.go",
+        "line": 85,
+        "kind": "validate",
+        "fields": {
+          "arg": "raw",
+          "kind": "allowlist"
+        },
+        "symbol": "ParseRemote",
+        "originalDefinitionLine": 85,
+        "structuralValid": true
+      },
+      {
+        "path": "internal/gitimport/client.go",
+        "line": 222,
+        "kind": "trace",
+        "fields": {
+          "target": "unknown",
+          "args": "remote:validated,ref:validated",
+          "calls": "decodePack,archiveSnapshot"
+        },
+        "symbol": "Fetch",
+        "originalDefinitionLine": 221,
+        "structuralValid": false
+      },
+      {
+        "path": "internal/gitimport/client.go",
+        "line": 609,
+        "kind": "validate",
+        "fields": {
+          "arg": "ref",
+          "kind": "length"
+        },
+        "symbol": "validRef",
+        "originalDefinitionLine": 607,
+        "structuralValid": true
+      },
+      {
+        "path": "internal/gitimport/importer.go",
+        "line": 73,
+        "kind": "trace",
+        "fields": {
+          "target": "unknown",
+          "args": "request:tainted",
+          "calls": "ParseRemote,Fetch"
+        },
+        "symbol": "DoImport",
+        "originalDefinitionLine": 73,
+        "structuralValid": false
+      },
+      {
+        "path": "internal/gitimport/pack.go",
+        "line": 33,
+        "kind": "sink",
+        "fields": {
+          "kind": "parser.process",
+          "arg": "source"
+        },
+        "symbol": "decodePack",
+        "originalDefinitionLine": 33,
+        "structuralValid": true
+      },
+      {
+        "path": "internal/helpers/sourcezip/encode.go",
+        "line": 48,
+        "kind": "sink",
+        "fields": {
+          "kind": "serializer.encode",
+          "arg": "members"
+        },
+        "symbol": "Encode",
+        "originalDefinitionLine": 48,
+        "structuralValid": true
+      },
+      {
+        "path": "internal/httpapi/public/git_import_handlers.go",
+        "line": 24,
+        "kind": "trace",
+        "fields": {
+          "target": "unknown",
+          "args": "r:tainted",
+          "calls": "DoImport"
+        },
+        "symbol": "importGitArtifact",
+        "originalDefinitionLine": 24,
+        "structuralValid": false
+      }
+    ],
+    "structural": false,
+    "errors": [
+      {
+        "path": "internal/gitimport/archive.go",
+        "line": 28,
+        "code": "target_or_attachment"
+      },
+      {
+        "path": "internal/gitimport/client.go",
+        "line": 222,
+        "code": "target_or_attachment"
+      },
+      {
+        "path": "internal/gitimport/importer.go",
+        "line": 73,
+        "code": "target_or_attachment"
+      },
+      {
+        "path": "internal/httpapi/public/git_import_handlers.go",
+        "line": 24,
+        "code": "target_or_attachment"
+      }
+    ],
+    "expectedLocations": 0,
+    "matchedLocations": 0,
+    "locationRecall": 0.0,
+    "traceTaggedLocationRecall": 0.0,
+    "matched": [],
+    "missing": [],
+    "structuralPrecision": 0.5555555555555556,
+    "semanticStatus": "unscored",
+    "limits": "Expected locations are non-exhaustive; extra declarations need source review. Valid syntax/placement does not prove argument state, call, validation or sink semantics."
+  },
+  "members": [
+    {
+      "role": "producer",
+      "workflow": "eval-graph-scale-producer@5",
+      "run": {
+        "requiredPlacementLabels": [
+          "local/v536-compactor"
+        ],
+        "runId": "run_fd0b262cff3ed90aa988766179cdcdf7",
+        "projectId": "project_ed5f53804f2fb3bb80c686741a81f47d",
+        "workflow": "eval-graph-scale-producer@5",
+        "state": "succeeded",
+        "deletable": true,
+        "runtimeLabels": [
+          "planner-worker-stress-debug"
+        ],
+        "labels": {
+          "local": "v536-compactor",
+          "study": "v536-002-followup"
+        },
+        "runtimeConfiguration": {
+          "default": {
+            "label": "default",
+            "bindingRevision": "1",
+            "config": {
+              "name": "contractor-empty",
+              "version": "1",
+              "digest": "sha256:80a1754c01f8443c29fdc8f650a2254b2461694819918b204a55a7ad3425dc5f"
+            }
+          },
+          "labels": [
+            {
+              "label": "planner-worker-stress-debug",
+              "bindingRevision": "1",
+              "config": {
+                "name": "planner-worker-stress-debug-20261129",
+                "version": "1",
+                "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+              }
+            }
+          ]
+        },
+        "parameters": {
+          "context": "The caller selects a repository and ref through an authorized API. Repository objects and names are untrusted; operator remote policy and trusted storage configuration are outside attacker control. The supplied tree is a frozen production-source subset, including generated Go/Python protocol clients and excluding tests, configuration and deployment. Missing dependency implementations remain limitations. Use the supplied annotation tools to add only evidence-backed annotation comments; do not change executable program code. No service contact or code execution is authorized. No defect count or expected verdict is supplied.",
+          "objective": "Passively trace the Git import path for confinement of untrusted repository entry paths to the ordinary source artifact and for controls that prevent unsupported filesystem entries from becoming unsafe workspace files. Follow the actual path across files, add evidence-backed annotations using the annotation tools, inspect the diff, and publish the required source-review report.",
+          "target": "internal/gitimport/importer.go: Importer.DoImport"
+        },
+        "inputs": {
+          "source": {
+            "namespace": "inputs",
+            "name": "source",
+            "revision": "rev_7dc1208a1e5cd9b5f4c886bb2347bac5"
+          }
+        },
+        "attempts": [
+          {
+            "stageExecutionId": "stage_execution_819c96cffee79e3e68af7fed63622678",
+            "stage": "trace",
+            "objective": "Trace the assigned target, add evidence-backed annotations, and publish a defensible report",
+            "attempt": 1,
+            "executionConfig": {
+              "variant": "base",
+              "agents": {
+                "analyst": {
+                  "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+                  "compactorModelPolicy": {
+                    "policyId": "eval-graph-scale-compactor",
+                    "version": "2",
+                    "digest": "sha256:59bb3561abfe41ff327c8a690877622f8c106d0a84e25cd281239a18bd4dca49"
+                  },
+                  "compactorModel": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+                  "modelPolicy": {
+                    "policyId": "eval-graph-scale-budget4m-20261203",
+                    "version": "1",
+                    "digest": "sha256:fb2fcd9404b845d24dec8f056973d7cc1e0c20164495f9ce7b49102c2f1499d1"
+                  },
+                  "llmGateway": {
+                    "gatewayId": "local-litellm",
+                    "version": "1",
+                    "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+                  },
+                  "credential": {
+                    "credentialId": "development-worker"
+                  },
+                  "origins": {
+                    "modelPolicy": "workflow.executionConfig.workers",
+                    "compactorModelPolicy": "workflow.executionConfig.workers",
+                    "llmGateway": "workflow.executionConfig.workers",
+                    "credential": "workflow.executionConfig.workers"
+                  }
+                }
+              }
+            },
+            "state": "succeeded",
+            "result": {
+              "apiVersion": "contractor/v1alpha1",
+              "outcome": "succeeded",
+              "summary": "Trace report saved.",
+              "artifacts": {
+                "report": {
+                  "namespace": "analysis",
+                  "name": "report",
+                  "revision": "rev_17db0ddc7f6b2b0e53caf69b17c05141"
+                },
+                "workspace_diff": {
+                  "namespace": "analysis",
+                  "name": "workspace_diff",
+                  "revision": "rev_b17c8ab401b388b7912c309720d81cb7"
+                },
+                "workspace_state": {
+                  "namespace": "analysis",
+                  "name": "workspace_state",
+                  "revision": "rev_f1114f327646a93c117f7ac0f2728fb9"
+                }
+              }
+            },
+            "metrics": {
+              "reportsComplete": true,
+              "modelCalls": 26,
+              "inputTokens": 1269424,
+              "outputTokens": 12079,
+              "totalTokens": 1281503,
+              "toolCalls": 45,
+              "toolFailures": 6,
+              "errorCount": 6,
+              "truncated": false
+            },
+            "diagnostics": {
+              "items": [
+                {
+                  "participant": "worker",
+                  "logicalAgent": "analyst",
+                  "code": "tool_read_artifact_failed",
+                  "message": "artifact is binary (application/zip) and is not valid UTF-8",
+                  "retryable": false
+                },
+                {
+                  "participant": "worker",
+                  "logicalAgent": "analyst",
+                  "code": "tool_annotate_trace_failed",
+                  "message": "Tool annotate_trace failed (TaintAnnotationError)",
+                  "retryable": false
+                },
+                {
+                  "participant": "worker",
+                  "logicalAgent": "analyst",
+                  "code": "tool_annotate_trace_failed",
+                  "message": "Tool annotate_trace failed (TaintAnnotationError)",
+                  "retryable": false
+                },
+                {
+                  "participant": "worker",
+                  "logicalAgent": "analyst",
+                  "code": "tool_annotate_trace_failed",
+                  "message": "Tool annotate_trace failed (TaintAnnotationError)",
+                  "retryable": false
+                },
+                {
+                  "participant": "worker",
+                  "logicalAgent": "analyst",
+                  "code": "tool_annotate_trace_failed",
+                  "message": "Tool annotate_trace failed (TaintAnnotationError)",
+                  "retryable": false
+                },
+                {
+                  "participant": "worker",
+                  "logicalAgent": "analyst",
+                  "code": "tool_annotate_trace_failed",
+                  "message": "Tool annotate_trace failed (TaintAnnotationError)",
+                  "retryable": false
+                }
+              ],
+              "truncated": false
+            },
+            "runtimeConfiguration": {
+              "allocations": [
+                {
+                  "placementLabels": [
+                    "local",
+                    "local/v536-compactor"
+                  ],
+                  "logicalAgent": "analyst",
+                  "agentLabels": [],
+                  "runtimeAdapters": [
+                    "otlp-http@1"
+                  ],
+                  "origins": {
+                    "llmGateway": {
+                      "layer": "workflow_execution_config"
+                    },
+                    "llmCredential": {
+                      "layer": "workflow_execution_config"
+                    },
+                    "workerTelemetry": {
+                      "layer": "run_labels",
+                      "configs": [
+                        {
+                          "name": "planner-worker-stress-debug-20261129",
+                          "version": "1",
+                          "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+                        }
+                      ]
+                    },
+                    "plannerTelemetry": {
+                      "layer": "run_labels",
+                      "configs": [
+                        {
+                          "name": "planner-worker-stress-debug-20261129",
+                          "version": "1",
+                          "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "released"
+                }
+              ]
+            },
+            "resources": [
+              {
+                "allocationId": "allocation_eef7c1606f62443c95b12c08ce5d5acd",
+                "runId": "run_fd0b262cff3ed90aa988766179cdcdf7",
+                "stageExecutionId": "stage_execution_819c96cffee79e3e68af7fed63622678",
+                "stage": "trace",
+                "logicalAgent": "analyst",
+                "outcome": "succeeded",
+                "finishedAt": "2026-12-03T13:32:04.368178Z",
+                "collectionPolicy": "requested",
+                "status": "available",
+                "resources": {
+                  "version": 1,
+                  "scope": "runtime_process",
+                  "status": "complete",
+                  "durationSeconds": 101.45647299999837,
+                  "cpuUserSeconds": 1.8327367680000002,
+                  "cpuSystemSeconds": 0.8137602559999999,
+                  "rssStartBytes": 72646656,
+                  "rssEndBytes": 195952640,
+                  "rssPeakObservedBytes": 195952640,
+                  "rssSampleCount": 8,
+                  "maxSampleGapSeconds": 15.000819292035885
+                }
+              }
+            ],
+            "createdAt": "2026-12-03T16:30:22.877152+03:00",
+            "updatedAt": "2026-12-03T16:32:04.368178+03:00",
+            "plannerStartedAt": "2026-12-03T16:30:22.985978+03:00",
+            "terminalAt": "2026-12-03T16:32:04.368178+03:00"
+          }
+        ],
+        "transitions": [
+          {
+            "sourceExecutionId": "stage_execution_819c96cffee79e3e68af7fed63622678",
+            "action": "succeed",
+            "escalationExhausted": false,
+            "decidedAt": "2026-12-03T16:32:04.375656+03:00"
+          }
+        ],
+        "outputs": {
+          "taint_report": {
+            "namespace": "outputs",
+            "name": "taint_report",
+            "revision": "rev_fbc9c7520c0598daa1e22189d386cca9"
+          },
+          "workspace_diff": {
+            "namespace": "outputs",
+            "name": "workspace_diff",
+            "revision": "rev_e57266bab7e6a6f6e002510bd4dacfac"
+          },
+          "workspace_state": {
+            "namespace": "outputs",
+            "name": "workspace_state",
+            "revision": "rev_7db10578fe32b694742e35e779fe3508"
+          }
+        },
+        "outputPublications": [
+          {
+            "output": "taint_report",
+            "status": "published",
+            "source": {
+              "namespace": "outputs",
+              "name": "taint_report",
+              "revision": "rev_fbc9c7520c0598daa1e22189d386cca9"
+            },
+            "target": {
+              "namespace": "outputs",
+              "name": "taint_report",
+              "revision": "rev_fce3eb980f5d5bd34d368abb7a2fd70a"
+            },
+            "createdAt": "2026-12-03T16:32:04.382456+03:00"
+          },
+          {
+            "output": "workspace_diff",
+            "status": "published",
+            "source": {
+              "namespace": "outputs",
+              "name": "workspace_diff",
+              "revision": "rev_e57266bab7e6a6f6e002510bd4dacfac"
+            },
+            "target": {
+              "namespace": "outputs",
+              "name": "workspace_diff",
+              "revision": "rev_b5881e2971d10e34eede6c6e98fa98a4"
+            },
+            "createdAt": "2026-12-03T16:32:04.38516+03:00"
+          },
+          {
+            "output": "workspace_state",
+            "status": "published",
+            "source": {
+              "namespace": "outputs",
+              "name": "workspace_state",
+              "revision": "rev_7db10578fe32b694742e35e779fe3508"
+            },
+            "target": {
+              "namespace": "outputs",
+              "name": "workspace_state",
+              "revision": "rev_7415e137dd9b61c768717ba568773fef"
+            },
+            "createdAt": "2026-12-03T16:32:04.387151+03:00"
+          }
+        ],
+        "eventCursor": {
+          "generation": "events-af7ad29535d9ac4a79e73b1ad3314f45",
+          "sequence": "11"
+        },
+        "createdAt": "2026-12-03T16:30:22.848841+03:00",
+        "updatedAt": "2026-12-03T16:32:04.388025+03:00",
+        "startedAt": "2026-12-03T16:30:22.890308+03:00",
+        "finishedAt": "2026-12-03T16:32:04.388025+03:00"
+      },
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_fd0b262cff3ed90aa988766179cdcdf7",
+        "currency": "USD",
+        "amount": "0.03983124",
+        "calls": "26",
+        "pricedCalls": "26",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-03T13:32:13.034139Z",
+        "updatedAt": "2026-12-03T13:32:04.361599Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.03983124",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0000126",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "25",
+            "amount": "0.03981864",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "26",
+            "amount": "0.03983124",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 74,
+        "gap": null,
+        "nativeWorkerReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "observedWorkerTools": 43,
+        "nativeWorkerTools": 43,
+        "toolSpanCountsMatch": true,
+        "deliveryVerified": true,
+        "completeSDKCapture": false
+      },
+      "debugProof": {
+        "runId": "run_fd0b262cff3ed90aa988766179cdcdf7",
+        "state": "succeeded",
+        "runtimeLabels": [
+          "planner-worker-stress-debug"
+        ],
+        "debugSelection": [
+          {
+            "label": "planner-worker-stress-debug",
+            "bindingRevision": "1",
+            "config": {
+              "name": "planner-worker-stress-debug-20261129",
+              "version": "1",
+              "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+            }
+          }
+        ],
+        "receivedSpans": 74,
+        "spanKinds": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 26,
+          "contractor.worker.tool": 43,
+          "contractor.worker.a2a_task": 1
+        },
+        "finalDeliveryCheck": "observed",
+        "delivery": {
+          "status": "observed",
+          "uniqueSpans": 74,
+          "gap": null,
+          "nativeWorkerReportsComplete": true,
+          "nativeFlushSucceeded": true,
+          "nativeDroppedSpans": 0,
+          "observedWorkerTools": 43,
+          "nativeWorkerTools": 43,
+          "toolSpanCountsMatch": true,
+          "deliveryVerified": true,
+          "completeSDKCapture": false
+        }
+      },
+      "runtimeDiagnostics": [
+        {
+          "stageExecutionId": "stage_execution_819c96cffee79e3e68af7fed63622678",
+          "status": "available",
+          "items": [
+            {
+              "compaction": {
+                "invocationId": "worker-0f94dfaf7a2546f5a48b12572b135f0d",
+                "generation": 0,
+                "phase": "idle",
+                "attempts": 0,
+                "failures": 0,
+                "archiveReads": 0,
+                "inputBytes": 0,
+                "summaryBytes": 0,
+                "reasoningAvailable": 0,
+                "reasoningIncluded": 0,
+                "reasoningTruncated": 0
+              },
+              "modelPhases": {
+                "main": {
+                  "modelCalls": 25,
+                  "inputTokens": 1269296,
+                  "outputTokens": 12064,
+                  "totalTokens": 1281360,
+                  "tokenUsageUnavailable": 0,
+                  "durationMs": 82997
+                },
+                "compaction": {
+                  "modelCalls": 0,
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "totalTokens": 0,
+                  "tokenUsageUnavailable": 0,
+                  "durationMs": 0
+                },
+                "finalization": {
+                  "modelCalls": 1,
+                  "inputTokens": 128,
+                  "outputTokens": 15,
+                  "totalTokens": 143,
+                  "tokenUsageUnavailable": 0,
+                  "durationMs": 798
+                },
+                "summarization": {
+                  "modelCalls": 0,
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "totalTokens": 0,
+                  "tokenUsageUnavailable": 0
+                }
+              },
+              "logicalAgent": "analyst",
+              "status": "available",
+              "complete": true,
+              "durationMs": "101376",
+              "stopReason": "finalized",
+              "stopReasonTruncated": false,
+              "adapters": [
+                {
+                  "ref": "otlp-http@1",
+                  "operations": "7",
+                  "failedOperations": "0",
+                  "flushAttempted": true,
+                  "flushSucceeded": true,
+                  "droppedSpans": {
+                    "queueOverflow": "0",
+                    "encodingFailed": "0",
+                    "nonRetryable": "0",
+                    "retryExhausted": "0",
+                    "collectorRejected": "0",
+                    "deadlineExceeded": "0",
+                    "cancelled": "0",
+                    "shutdown": "0"
+                  }
+                }
+              ]
+            }
+          ],
+          "page": {
+            "hasMore": false
+          }
+        }
+      ],
+      "toolCalls": [
+        {
+          "callReference": "c98b7325f9e4441d5e2049d3b1a0e2aa7f560ac02160d56701e3c60e00233ca7",
+          "tool": "list_skills",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "248"
+        },
+        {
+          "callReference": "5e3703020755b774b1ca967125d2e37e37e2995024988e44c43c6b7fd10517f9",
+          "tool": "read_artifact",
+          "toolTruncated": false,
+          "outcome": "failed",
+          "argumentsJson": "{\"cursor\":null,\"line_offset\":null,\"max_lines\":1,\"name\":\"source\",\"namespace\":\"inputs\",\"start_line\":null}",
+          "argumentsTruncated": false,
+          "durationMs": "7",
+          "resultSizeBytes": null,
+          "error": {
+            "code": "tool_input_invalid",
+            "message": "artifact is binary (application/zip) and is not valid UTF-8",
+            "messageTruncated": false,
+            "retryable": false
+          }
+        },
+        {
+          "callReference": "44d45842ac8f83b00f6bc0703c8c43631d96021f5729d714f6957821d646d9a0",
+          "tool": "load_skill",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsJson": "{\"skill_name\":\"trace-evidence\"}",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "16326"
+        },
+        {
+          "callReference": "9fa6c1a8f0997972c16826f7d65c4d33bd98e7121dafca9c7a09867649de751b",
+          "tool": "graph_summary",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4994",
+          "resultSizeBytes": "309"
+        },
+        {
+          "callReference": "dc2ae9df9eaebdfb47c77ef83d4004f49c7daf4639328f4a4f30750e5ed2ee71",
+          "tool": "glob",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "56",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "a24e45feb652a91eed515de6a65c89dd155bae441c2af32ba5c32d11d402aa59",
+          "tool": "find_symbol",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "99",
+          "resultSizeBytes": "305"
+        },
+        {
+          "callReference": "89408d0e9d1523fb50021d3b1161acb511aa62ad4bb8a3d0e8e1e0123c6ec93a",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "e473205d0d5e4205977ef783b1e0c0416b692dd0a94c5d098d76d0f99f2c8690",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "8aa1b88dd26020d15b3896cd529c58284584396d28b9dee94204478d09fffb82",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "3862f75f200f10c4e9faf86721a01ae57899578c550c4ce242bd4cf28fbea611",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "c7de2a395a5366dfac62fe06d5bea18a65b5c3697c4e9b39a76cad3da5b079d4",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "a7dfafb13ef1c8c5e20e5869ecb86f0cfa365ccc9b2a41f79e9ecf9fdf53ae81",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "7",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "a4e09708c7a9ba21f8e7b17a8bfdacb8bbf80240b186ef29de256f8a2dedc92e",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "3",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "8f819f0a4d0a1df68b22c2693293de1028cfe69fa8a00a6e769d69e9a53303d2",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "1507efbd3b8e2b3596d62ab5d764a3c5e01abbb9e3856bb854060aea04d23eee",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "10d4a04020125b66397ae61f824cb0959547af793f3f6d0c6af51e0cc5afc5d0",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "f4fd8d4d26a16ecd37a6cf10faa3b821350e15fc1d76e47e9f22dff5da785ec7",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "5",
+          "resultSizeBytes": "31"
+        },
+        {
+          "callReference": "0d31f56a6d5e429e12723c42343d8f5db38f3403759036243fe679208161ad15",
+          "tool": "glob",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "63",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "8828883680d49d9b5676c0fe9eb1b767eaabfc4ffd78cca426b6c7911733aa26",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "31"
+        },
+        {
+          "callReference": "20f1bb5302524fac518fb1a0e150dcea6b03736ec0ab6d94c1fa8aae1c54c420",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "f84e1a6f925d5394529a9ebfc01ceb9fc50dd2f29ad0c6e5d1596cfd19a1bb7a",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "7e0c20e618affccb54eed5fb9723bfcbd51a1b1202663db8a0add204b04e56b2",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "8eb858832238e47306a48a68ea6ab0ec650f367228bdc0269beea788b2e1cd06",
+          "tool": "load_skill_resource",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsJson": "{\"file_path\":\"references/sinks.md\",\"skill_name\":\"trace-evidence\"}",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "12522"
+        },
+        {
+          "callReference": "83d460b3158f38b6cecf54f72b883faecf275e72d9cde1b433b35fe79a3051ce",
+          "tool": "load_skill_resource",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsJson": "{\"file_path\":\"references/annotations.md\",\"skill_name\":\"trace-evidence\"}",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "9946"
+        },
+        {
+          "callReference": "e2be4ea4d697d19e9b23370fd1cdb771a75099946b25ce93376529fc16865ff0",
+          "tool": "annotate_trace",
+          "toolTruncated": false,
+          "outcome": "failed",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": null,
+          "error": {
+            "code": "taint_annotation_input_invalid",
+            "message": "Tool annotate_trace failed (TaintAnnotationError)",
+            "messageTruncated": false,
+            "retryable": false
+          }
+        },
+        {
+          "callReference": "29d27b75048f9bddf0a347310421e6040b5678950ff80733b3d49737c1ed04b7",
+          "tool": "annotate_validate",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "25",
+          "resultSizeBytes": "34"
+        },
+        {
+          "callReference": "75507da10c3267dcfbf7e3abcba778c2ae1203fcf5177a06af7f8afbfc956523",
+          "tool": "annotate_trace",
+          "toolTruncated": false,
+          "outcome": "failed",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": null,
+          "error": {
+            "code": "taint_annotation_input_invalid",
+            "message": "Tool annotate_trace failed (TaintAnnotationError)",
+            "messageTruncated": false,
+            "retryable": false
+          }
+        },
+        {
+          "callReference": "c01ebb190e5d77b7eaf0d98c3c9fde0945d32d9a0e60b102ae90bf5b69bee569",
+          "tool": "annotate_validate",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "24",
+          "resultSizeBytes": "34"
+        },
+        {
+          "callReference": "dba4b193639c1e7d502a823f0f4ecebf11a5b2e1c987438a17e13e67d4ab7c37",
+          "tool": "annotate_sink",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "29",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "3d1f71216b608b4550a42fb68de418e547746d926c6c80bd35b8c3fbec31fa6f",
+          "tool": "annotate_sink",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "35",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "a39db6f2bc4f3f45cc0604e7683d1501ebbf4fa1eee98e006fb93781da710f32",
+          "tool": "annotate_trace",
+          "toolTruncated": false,
+          "outcome": "failed",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": null,
+          "error": {
+            "code": "taint_annotation_input_invalid",
+            "message": "Tool annotate_trace failed (TaintAnnotationError)",
+            "messageTruncated": false,
+            "retryable": false
+          }
+        },
+        {
+          "callReference": "72b64fab9e836357c395abdcf38daec9392ca6f5620ce280e58fbbc173f6188a",
+          "tool": "annotate_trace",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "31"
+        },
+        {
+          "callReference": "46aeb4bf6501cfd5ef4233a1a04b58b1bfe1664a6f14a71f474cbf24ea3f7f85",
+          "tool": "find_symbol",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "5062",
+          "resultSizeBytes": "305"
+        },
+        {
+          "callReference": "a2ea08b77a27dd3d76ba9ca7a868706a2a0beda4b3d586463be393f1fe389f13",
+          "tool": "annotate_trace",
+          "toolTruncated": false,
+          "outcome": "failed",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": null,
+          "error": {
+            "code": "taint_annotation_input_invalid",
+            "message": "Tool annotate_trace failed (TaintAnnotationError)",
+            "messageTruncated": false,
+            "retryable": false
+          }
+        },
+        {
+          "callReference": "efe4013c80588752b0611f5451ca097342153de58e19f728cda083e75317bd18",
+          "tool": "annotate_trace",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "31"
+        },
+        {
+          "callReference": "4d819386f1a85ee899be46e26e7ac7a304ffc2d0abe04c08c3d6db2d933b9724",
+          "tool": "annotate_validate",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "8",
+          "resultSizeBytes": "34"
+        },
+        {
+          "callReference": "0c64a0c47cf00084e3d81a87fa6dc88e74b8d667c7764d1d9680e1b46631ad25",
+          "tool": "annotate_trace",
+          "toolTruncated": false,
+          "outcome": "failed",
+          "argumentsTruncated": false,
+          "durationMs": "7",
+          "resultSizeBytes": null,
+          "error": {
+            "code": "taint_annotation_target_not_found",
+            "message": "Tool annotate_trace failed (TaintAnnotationError)",
+            "messageTruncated": false,
+            "retryable": false
+          }
+        },
+        {
+          "callReference": "8ad30c6e0f7b91636bf065927353aaefff8cfb58044b58808da3e6df77a9fbf8",
+          "tool": "find_symbol",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "5027",
+          "resultSizeBytes": "305"
+        },
+        {
+          "callReference": "472b9bb759c9a851749f1730733a44da9c49ca79dd3dfbcd0f245eeec14b1d01",
+          "tool": "annotate_trace",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "31"
+        },
+        {
+          "callReference": "955c4e4be23226e76c3d448c4d0784e2936feb2dbfa9b3fae2407342b058dea3",
+          "tool": "annotate_trace",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "31"
+        },
+        {
+          "callReference": "697c3de657a16505f13fe095f775e7f7b8a0f199376d41dc266628c4b1ba0fee",
+          "tool": "changed_paths",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "5",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "2691dcdc13d17520d735ad160d8fada19475899f049a2bcec1d10d3bb98bc4d9",
+          "tool": "diff",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "7",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "6ad5f343d83b197a6db000667cfb5b3ffff85617f45f848c5558fa5456e0502a",
+          "tool": "write_report",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsJson": "{\"content\":{\"redacted\":true,\"size\":9365},\"media_type\":\"text/markdown\",\"name\":\"report\",\"utf8_size\":9469}",
+          "argumentsTruncated": false,
+          "durationMs": "7",
+          "resultSizeBytes": "143"
+        }
+      ]
+    },
+    {
+      "role": "consumer",
+      "workflow": "eval-graph-scale-shallow@5",
+      "run": {
+        "requiredPlacementLabels": [
+          "local/v536-compactor"
+        ],
+        "runId": "run_5402ae260bc8de92cba251461841069e",
+        "projectId": "project_ed5f53804f2fb3bb80c686741a81f47d",
+        "workflow": "eval-graph-scale-shallow@5",
+        "state": "failed",
+        "deletable": true,
+        "runtimeLabels": [
+          "planner-worker-stress-debug"
+        ],
+        "labels": {
+          "local": "v536-compactor",
+          "study": "v536-002-followup"
+        },
+        "runtimeConfiguration": {
+          "default": {
+            "label": "default",
+            "bindingRevision": "1",
+            "config": {
+              "name": "contractor-empty",
+              "version": "1",
+              "digest": "sha256:80a1754c01f8443c29fdc8f650a2254b2461694819918b204a55a7ad3425dc5f"
+            }
+          },
+          "labels": [
+            {
+              "label": "planner-worker-stress-debug",
+              "bindingRevision": "1",
+              "config": {
+                "name": "planner-worker-stress-debug-20261129",
+                "version": "1",
+                "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+              }
+            }
+          ]
+        },
+        "parameters": {
+          "context": "The caller selects a repository and ref through an authorized API. Repository objects and names are untrusted; operator remote policy and trusted storage configuration are outside attacker control. The supplied tree is a frozen production-source subset, including generated Go/Python protocol clients and excluding tests, configuration and deployment. Missing dependency implementations remain limitations. Files under research-support/ contain the unmodified report, overlay state and diff published by a separate producer; these are unverified hints, not authority. Check claims against the original program files, whose bytes are unchanged. No filesystem mutation, service contact or code execution is authorized. No defect count or expected verdict is supplied.",
+          "objective": "Passively review the Git import path for confinement of untrusted repository entry paths to the ordinary source artifact and for controls that prevent unsupported filesystem entries from becoming unsafe workspace files. Follow the actual path across files and publish the required source-review report.",
+          "target": "internal/gitimport/importer.go: Importer.DoImport"
+        },
+        "inputs": {
+          "source": {
+            "namespace": "inputs",
+            "name": "source",
+            "revision": "rev_a15091711a23cf1efa5c0edc6ad9a5ca"
+          }
+        },
+        "attempts": [
+          {
+            "stageExecutionId": "stage_execution_0225d609849a28ec041ed88a2d7e567a",
+            "stage": "review",
+            "objective": "Complete the assigned passive source review and publish the requested report",
+            "attempt": 1,
+            "executionConfig": {
+              "variant": "base",
+              "agents": {
+                "analyst": {
+                  "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+                  "compactorModelPolicy": {
+                    "policyId": "eval-graph-scale-compactor",
+                    "version": "2",
+                    "digest": "sha256:59bb3561abfe41ff327c8a690877622f8c106d0a84e25cd281239a18bd4dca49"
+                  },
+                  "compactorModel": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+                  "modelPolicy": {
+                    "policyId": "eval-graph-scale-budget4m-20261203",
+                    "version": "1",
+                    "digest": "sha256:fb2fcd9404b845d24dec8f056973d7cc1e0c20164495f9ce7b49102c2f1499d1"
+                  },
+                  "llmGateway": {
+                    "gatewayId": "local-litellm",
+                    "version": "1",
+                    "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+                  },
+                  "credential": {
+                    "credentialId": "development-worker"
+                  },
+                  "origins": {
+                    "modelPolicy": "workflow.executionConfig.workers",
+                    "compactorModelPolicy": "workflow.executionConfig.workers",
+                    "llmGateway": "workflow.executionConfig.workers",
+                    "credential": "workflow.executionConfig.workers"
+                  }
+                }
+              }
+            },
+            "state": "failed",
+            "result": {
+              "apiVersion": "contractor/v1alpha1",
+              "outcome": "failed",
+              "summary": "Worker context compaction failed (output_limit_exceeded)",
+              "artifacts": {},
+              "error": {
+                "code": "worker_compaction_failed",
+                "message": "Worker context compaction failed (output_limit_exceeded)",
+                "retryable": true
+              }
+            },
+            "metrics": {
+              "reportsComplete": true,
+              "modelCalls": 38,
+              "inputTokens": 2366055,
+              "outputTokens": 209770,
+              "totalTokens": 2575825,
+              "toolCalls": 74,
+              "toolFailures": 1,
+              "errorCount": 0,
+              "truncated": false
+            },
+            "diagnostics": {
+              "items": [],
+              "truncated": false
+            },
+            "runtimeConfiguration": {
+              "allocations": [
+                {
+                  "placementLabels": [
+                    "local",
+                    "local/v536-compactor"
+                  ],
+                  "logicalAgent": "analyst",
+                  "agentLabels": [],
+                  "runtimeAdapters": [
+                    "otlp-http@1"
+                  ],
+                  "origins": {
+                    "llmGateway": {
+                      "layer": "workflow_execution_config"
+                    },
+                    "llmCredential": {
+                      "layer": "workflow_execution_config"
+                    },
+                    "workerTelemetry": {
+                      "layer": "run_labels",
+                      "configs": [
+                        {
+                          "name": "planner-worker-stress-debug-20261129",
+                          "version": "1",
+                          "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+                        }
+                      ]
+                    },
+                    "plannerTelemetry": {
+                      "layer": "run_labels",
+                      "configs": [
+                        {
+                          "name": "planner-worker-stress-debug-20261129",
+                          "version": "1",
+                          "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "released"
+                }
+              ]
+            },
+            "resources": [
+              {
+                "allocationId": "allocation_ec4a13507eab72acfe75702ee8532abf",
+                "runId": "run_5402ae260bc8de92cba251461841069e",
+                "stageExecutionId": "stage_execution_0225d609849a28ec041ed88a2d7e567a",
+                "stage": "review",
+                "logicalAgent": "analyst",
+                "outcome": "failed",
+                "finishedAt": "2026-12-03T14:22:31.296903Z",
+                "collectionPolicy": "requested",
+                "status": "available",
+                "resources": {
+                  "version": 1,
+                  "scope": "runtime_process",
+                  "status": "complete",
+                  "durationSeconds": 1890.2355262089986,
+                  "cpuUserSeconds": 11.134066688,
+                  "cpuSystemSeconds": 4.13907584,
+                  "rssStartBytes": 66568192,
+                  "rssEndBytes": 218447872,
+                  "rssPeakObservedBytes": 247857152,
+                  "rssSampleCount": 128,
+                  "maxSampleGapSeconds": 15.005419249995612
+                }
+              }
+            ],
+            "createdAt": "2026-12-03T16:51:01.016631+03:00",
+            "updatedAt": "2026-12-03T17:22:31.296903+03:00",
+            "plannerStartedAt": "2026-12-03T16:51:01.125033+03:00",
+            "terminalAt": "2026-12-03T17:22:31.296903+03:00"
+          }
+        ],
+        "transitions": [
+          {
+            "sourceExecutionId": "stage_execution_0225d609849a28ec041ed88a2d7e567a",
+            "action": "fail",
+            "escalationExhausted": false,
+            "decidedAt": "2026-12-03T17:22:31.299155+03:00"
+          }
+        ],
+        "outputs": {},
+        "outputPublications": [],
+        "eventCursor": {
+          "generation": "events-da777cbf14dedba687792beaa9a5608d",
+          "sequence": "11"
+        },
+        "createdAt": "2026-12-03T16:51:01.006019+03:00",
+        "updatedAt": "2026-12-03T17:22:31.30008+03:00",
+        "startedAt": "2026-12-03T16:51:01.027495+03:00",
+        "finishedAt": "2026-12-03T17:22:31.30008+03:00"
+      },
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_5402ae260bc8de92cba251461841069e",
+        "currency": "USD",
+        "amount": "0.2060185075",
+        "calls": "38",
+        "pricedCalls": "38",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-03T14:22:33.482771Z",
+        "updatedAt": "2026-12-03T14:22:31.29238Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.2060185075",
+        "activity": [
+          {
+            "key": "compaction",
+            "label": "Context compaction",
+            "calls": "1",
+            "amount": "0.0131476125",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "37",
+            "amount": "0.192870895",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+            "calls": "1",
+            "amount": "0.0131476125",
+            "basis": "reported"
+          },
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "37",
+            "amount": "0.192870895",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 117,
+        "gap": null,
+        "nativeWorkerReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "observedWorkerTools": 72,
+        "nativeWorkerTools": 72,
+        "toolSpanCountsMatch": true,
+        "deliveryVerified": true,
+        "completeSDKCapture": false
+      },
+      "debugProof": {
+        "consumerRunId": "run_5402ae260bc8de92cba251461841069e",
+        "supportAccesses": [
+          {
+            "tool": "read_file",
+            "input": "{\"path\": \"research-support/trace.diff\"}",
+            "outcome": "succeeded"
+          },
+          {
+            "tool": "read_file",
+            "input": "{\"path\": \"research-support/producer-report.md\"}",
+            "outcome": "succeeded"
+          },
+          {
+            "tool": "ls",
+            "input": "{\"path\": \"research-support\"}",
+            "outcome": "succeeded"
+          }
+        ],
+        "supportAccessObserved": true,
+        "delivery": {
+          "status": "observed",
+          "uniqueSpans": 117,
+          "gap": null,
+          "nativeWorkerReportsComplete": true,
+          "nativeFlushSucceeded": true,
+          "nativeDroppedSpans": 0,
+          "observedWorkerTools": 72,
+          "nativeWorkerTools": 72,
+          "toolSpanCountsMatch": true,
+          "deliveryVerified": true,
+          "completeSDKCapture": false
+        },
+        "compactorPromptChecks": {
+          "livePromptContentAvailable": false,
+          "note": "Compactor span exports model/usage metadata without input/output message content; prompt body verified by deterministic ADK test and loaded source hash, not asserted observed from this trace.",
+          "modelPhases": {
+            "main": {
+              "modelCalls": 37,
+              "inputTokens": 2276494,
+              "outputTokens": 201578,
+              "totalTokens": 2478072,
+              "tokenUsageUnavailable": 0,
+              "durationMs": 1803405
+            },
+            "compaction": {
+              "modelCalls": 1,
+              "inputTokens": 89561,
+              "outputTokens": 8192,
+              "totalTokens": 97753,
+              "tokenUsageUnavailable": 0,
+              "durationMs": 78515
+            },
+            "finalization": {
+              "modelCalls": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "totalTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "durationMs": 0
+            },
+            "summarization": {
+              "modelCalls": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "totalTokens": 0,
+              "tokenUsageUnavailable": 0
+            }
+          },
+          "compaction": {
+            "invocationId": "worker-ca67cadab1614e258a8953238050f142",
+            "generation": 0,
+            "phase": "failed",
+            "attempts": 1,
+            "failures": 1,
+            "archiveReads": 0,
+            "inputBytes": 325053,
+            "summaryBytes": 0,
+            "reasoningAvailable": 25,
+            "reasoningIncluded": 0,
+            "reasoningTruncated": 0,
+            "lastCause": "output_limit_exceeded",
+            "beforePrompt": {
+              "generation": 0,
+              "promptTokens": 102986
+            }
+          }
+        }
+      },
+      "runtimeDiagnostics": [
+        {
+          "stageExecutionId": "stage_execution_0225d609849a28ec041ed88a2d7e567a",
+          "status": "available",
+          "items": [
+            {
+              "compaction": {
+                "invocationId": "worker-ca67cadab1614e258a8953238050f142",
+                "generation": 0,
+                "phase": "failed",
+                "attempts": 1,
+                "failures": 1,
+                "archiveReads": 0,
+                "inputBytes": 325053,
+                "summaryBytes": 0,
+                "reasoningAvailable": 25,
+                "reasoningIncluded": 0,
+                "reasoningTruncated": 0,
+                "lastCause": "output_limit_exceeded",
+                "beforePrompt": {
+                  "generation": 0,
+                  "promptTokens": 102986
+                }
+              },
+              "modelPhases": {
+                "main": {
+                  "modelCalls": 37,
+                  "inputTokens": 2276494,
+                  "outputTokens": 201578,
+                  "totalTokens": 2478072,
+                  "tokenUsageUnavailable": 0,
+                  "durationMs": 1803405
+                },
+                "compaction": {
+                  "modelCalls": 1,
+                  "inputTokens": 89561,
+                  "outputTokens": 8192,
+                  "totalTokens": 97753,
+                  "tokenUsageUnavailable": 0,
+                  "durationMs": 78515
+                },
+                "finalization": {
+                  "modelCalls": 0,
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "totalTokens": 0,
+                  "tokenUsageUnavailable": 0,
+                  "durationMs": 0
+                },
+                "summarization": {
+                  "modelCalls": 0,
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "totalTokens": 0,
+                  "tokenUsageUnavailable": 0
+                }
+              },
+              "logicalAgent": "analyst",
+              "status": "available",
+              "complete": true,
+              "durationMs": "1890168",
+              "stopReason": "finalized",
+              "stopReasonTruncated": false,
+              "adapters": [
+                {
+                  "ref": "otlp-http@1",
+                  "operations": "11",
+                  "failedOperations": "0",
+                  "flushAttempted": true,
+                  "flushSucceeded": true,
+                  "droppedSpans": {
+                    "queueOverflow": "0",
+                    "encodingFailed": "0",
+                    "nonRetryable": "0",
+                    "retryExhausted": "0",
+                    "collectorRejected": "0",
+                    "deadlineExceeded": "0",
+                    "cancelled": "0",
+                    "shutdown": "0"
+                  }
+                }
+              ]
+            }
+          ],
+          "page": {
+            "hasMore": false
+          }
+        }
+      ],
+      "toolCalls": [
+        {
+          "callReference": "4cf78c8de11d5f1155b7ea735b1b175d72606099256eb78b32c88f78026ff2c1",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "6",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "08c263bc1f1feecaf820047227d799ce075575308107f6d2be963e951427ab1b",
+          "tool": "ls",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "51",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "655b90da9f8de97c57462afdbcbd930a2f26df6ffe508bba9b58629a4ab102e2",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "3",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "4b227afa1d90f7dcaa690dd3fc5dc74edc3395f0af23131b5020436a66af5fc0",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "758ce150b1e0134812b38c86ba548a1445e082214fbbd654a641d7fc97b5b946",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "bfafe88fae3cd3761ef5d5d782ca0692e02706555b3c15dda88448a907292f52",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "4e3504b91ad545efbececf637e95505939686cc83b65f6deabd5d6a259a767ec",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "0fbbcf1fc0b73a740a87645cfed0430308d5c58681eaba927e73b1a8acfba75f",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "5f827a0a7a65c5ad2056b548a9e7e6fcc1a13a82e37840658fb645a6bdbbce46",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "b8af0efc194d1c1876851b5a1f4fd6379b1904da5451d48b8175c5daf6062f01",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "42e62496a0cf99e41a5a4744f5210655f7d39d6bddd5727367162080e3db6a96",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "3ec20795a66bd97c3a9ab784552839e1aa482a00623a0dc74ccb6307f90df9f0",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "306616076070fb80ed1bc4d05c61be0f80e5cf4c3782a750b6501a0961dc8477",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "3f2de71693d0123801c7a59431c2863170e4979a8ebe2b5f3f15ada3b3f169cd",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "6",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "ce48d50483b92d80d075ab0f66808f8066156535eab8c43e0419e12254804aa9",
+          "tool": "ls",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "51",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "1b12f2effb17614a3ad8ae82e6bb69062f5564a61885d17ec38ed4f6ad2ad76c",
+          "tool": "ls",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "54",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "6f79e1ce3fe03ce53084382546a3c3c9915038bbec274ba7f54ef82e3f2312a0",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "96",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "d1e10757fcd912dc4d7cea689445014d17f0d9e6196895d023a82e88540e97fc",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "31"
+        },
+        {
+          "callReference": "dcf61a83eb7b9bd167d352739551fa58c5bc342e37f4dc62e4f867e53fa6e8f9",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "0b3a2695862e87613c8174c937985eef7a19e8999ed580da9d338c8dee3680c5",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "494",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "d1063142b5a0abe6e36ef30a7073d238937781b64cb8472cefa5d73adb1391bf",
+          "tool": "ls",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "118",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "66e0b0be4a03954be51aeee34ca96850079be55f1009da7259e1a41a83a61302",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "567",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "129c1f536f0351566a916741367126fd67177616a4d8e2e42c03b5cea0de69ad",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "77",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "6f3faa99195a85b9f73cd38b78c9c4b74735349e9839a74f88243e4391f1056a",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "483",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "8f57e236a0c3f9c3775217cfb1caf8a9afea55743dd7e7c30058f2aa3f86f396",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "6",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "bb3408007e9bc13f32423272f04773ac027679b982ffe7fab3582bb30096b692",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "592",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "c8b5e14ebb3c0f18f62996e819a94406da2e0b696228a0cb1b2d2afb9d8c8069",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "8dfb2cfffa7834fb619c14a74e1fd57dfadd1526d08d2e7eea9d8b412a93b5f8",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "43",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "2cd48507ecf02050c6b76ae6b3ad44b35a77583b368a95f0dfc4e5948815b6e9",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "65",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "bddbd09fb1ef67496db78a05bedc7b65e4f6f7214614d138a94554387f0a5384",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "687eaf974050f8bdc388e6c2aa1589bbc77396bfdaf18e09971b08394a8c5915",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "bbe1bd13bc0bcb4fdc2958c03b4406b885a8dfe95472fc3a14663e6f3ff3b464",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "88",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "aee5965e3e419ae12a0534ca7673f9348856712302e84d026d82179f6f3bf229",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "111",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "0e55f40f70df6e057a880a369d53a862d182f05e02975fb37d1d96e3c99619a7",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "ddf4c5753108e4c62b60d49fa67a151b1cb927774e9e004b41a410e9b4679023",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "44f6f5caec23b0083890754fc6cd245c4f1149710ed897f3862c4357c043b815",
+          "tool": "ls",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "56",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "1e9bbb268c2413d75df6f21c86a52b65755ec578740660d171dddd33bc1e60f3",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "561",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "b6a2e045ff54954671ee113067d2946f50ab39221e8d458b90b645a7ff225b68",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "553",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "de6bfbac17d8e6440107b218cd989da30c23971b232c2d0f4293f13d6dff065f",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "247cba4618e64a85be3c6dd9cdeec2032fce769853f63c4e9a2fa6ec90c9faaf",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "b091466cf755349d99d6db786bb43182312b2ecf70761049548801b6ab1502f0",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "8e2bc99960d0e1c18ffb91b81f0ebbf91bce827d3c197f3d899e2f0038f75f94",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "025f2def7fa98e174b19034923f1906b1fa488dddf139c29e69767b3f85300df",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "364",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "c2167243ebc035bbfb3c1e72193bf121627e800c5e4b3c5a8a83656fa46a3086",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "735",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "3d4bee09b9f59453a7aaf359de618607098469f809cfa6c9002c175e690bcdb6",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "46",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "b40475233611cd3774dfb1070bd74bced24c5a46b1c3a9228fb763ed1d6f68cd",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "62",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "45c3e37cd111d2165858dbac5fa71eaca95e94327eb7c34fedfaf7a4d06a90a0",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "44",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "a3b7f8dbd6ab649cf61fbbbdfa64e55ead8c7c6127fa33cca93651b44a611901",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "570",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "3427408723eb6883075b6900c132154114d2732903200cda6af12d4457fb309a",
+          "tool": "ls",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "371",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "a8a2e1e454183298c3903fdd1f8f3c208ae60c9a1c17bc81b0992b9f8aac3728",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "755",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "e02009aea8ad66b3cde251d415f8dc2a43e2c092c3fcbea3239961f7095e85b0",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "79cebe8af2e8af43063956a687844a8fcc4fb270f214844dc53aa238feec6e82",
+          "tool": "ls",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "52",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "5c9d34b37cf891132066e8e90e556dad1f5f3d75f5f65b1416f6a99521b486bd",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "9fa2e5952afb2abf5951c319c077976bc0b2ac0b4d89ff4e640b98cb62be28e6",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "46",
+          "resultSizeBytes": "31"
+        },
+        {
+          "callReference": "1aad7c118a2bab8e6f1cf58a3f0ea984e0eedcf8352e826fe5be4882b87d028e",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "53",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "c0624d7e248d682506747759bb98e185412e1380d251703901c60cd3d4c79a81",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "7",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "91729edbe58444d0c4ddc6a8fa055369f5ee2efb0604e2696e0b1c8a4100055a",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "56",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "36438831af80884b864fe626a0231d5e6f3ecd39365bdee3eb348bd376155893",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "106",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "339a198b10557abe886ba6fc65788b0437a0ee8e9fada23c3448ee9a6e0bb814",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "163",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "97c272d3848e6a784cd47e5dfda7e1472ffce1503cff63a8ba5d81058796b3d4",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "45",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "dd3263f187021d7e15fc9439839ef1254360a3c222c432ee86eb7443b7dd8a31",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "57",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "5bf0764723b3d1a2029686a6dea842e29a5376079df8201f55b31de0c5c6aee4",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "4",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "640d34d32cf7d27eec64f3cfadf319b7cdd64ca581c55acef4b1271d01881a09",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "1",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "47f50431c554fc95b7c1e458bf0d62459e3f2f7272741449c5616a47b3850646",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "167",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "ae61f7e101bf10dfb8a8abc80586d34275d5250d05fa16637ec246789994fee8",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "661",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "fb1f02bfa85dad16b8f05ada105b6e3a1d5c3783df7019b048a37ee908a36596",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "0",
+          "resultSizeBytes": "30"
+        },
+        {
+          "callReference": "88a8d1b1c144202bb93e95c9e09b204e9c9266a61aa0c181e8e607d6f03b0514",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "80",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "f2f325ca85684aa88ee011be1d0dd55a42477419a7999164608eca582e87fbd3",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "133",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "e873b4677d8b61340d5b80bfa20944fdac84e53917de16482eef24a0c39afbac",
+          "tool": "read_file",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "182",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "7f098efb809cf0a170cc1b3ca41a11a466901862a17567ad289ca05cb6a7e7df",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "188",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "eca1347c71fb59e44717b043590c06dabc5aebc216a980fcd581afad07a6c690",
+          "tool": "ls",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "290",
+          "resultSizeBytes": "29"
+        },
+        {
+          "callReference": "ed3ce251824a471018f1238f959ccb84ad4bbe3343cd0380ee17133e1eb24f39",
+          "tool": "grep",
+          "toolTruncated": false,
+          "outcome": "succeeded",
+          "argumentsTruncated": false,
+          "durationMs": "319",
+          "resultSizeBytes": "29"
+        }
+      ]
+    }
+  ],
+  "blockTotals": {
+    "submittedRuns": 2,
+    "succeeded": 1,
+    "failed": 1,
+    "publishedProducerPackages": 1,
+    "publishedConsumerReports": 0,
+    "calls": 64,
+    "pricedCalls": 64,
+    "totalTokens": 3857328,
+    "currency": "USD",
+    "amount": "0.2458497475",
+    "coverage": "complete",
+    "pending": false
+  },
+  "combinedDevelopmentTotals": {
+    "submittedRuns": 8,
+    "published": 1,
+    "failed": 7,
+    "publishedProducerPackages": 1,
+    "publishedSourceReviewReports": 0,
+    "calls": 217,
+    "pricedCalls": 217,
+    "totalTokens": 11967302,
+    "currency": "USD",
+    "amount": "0.6500675015",
+    "coverage": "complete",
+    "pending": false
+  },
+  "inference": [
+    "Producer published using 1,281,503 tokens, below the former 2M ceiling; this does not establish a causal benefit from raising the total-token ceiling.",
+    "The exact producer report/state/diff reached the consumer, whose trace shows reads of trace.diff and producer-report.md. All 1452 original program files remain byte-identical; native target-label errors are retained.",
+    "Consumer failed at its first compaction: 89,561 input and 8,192 output tokens, generation 0, output_limit_exceeded. No summary checkpoint committed and no review report published.",
+    "Compactor trace exposes usage metadata, not request/response messages. Do not infer the contents of hidden reasoning or assert observation of the live instruction body. Loaded source and actual ADK request tests establish the deployed prompt.",
+    "No graph utility, annotation semantic quality, stress resilience or formal non-regression conclusion follows from development feasibility."
+  ],
+  "nextBoundary": "Eight actual development Runs exhaust the agreed development ceiling. No replacement or additional development Run was dispatched. Formal G/A are unregistered and need a frozen corpus/oracle/scoring/capacity; the current consumer compaction failure remains a measured feasibility limit.",
+  "trackerAliases": {
+    "V536-001": "V539-001",
+    "V536-002": "V539-002",
+    "V536-003": "V539-003",
+    "V536-004": "V539-004",
+    "V536-005": "V539-005"
+  }
+}

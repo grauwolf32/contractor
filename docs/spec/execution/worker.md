@@ -1644,8 +1644,9 @@ from compacted or retained groups.
 #### Output and commit
 
 **WRK-R189.** The compactor's only output is a strict object with one
-non-blank `summary` string. Empty or thought-only output, invalid JSON or
-members, a summary above 16 KiB of UTF-8 (LIM-WRK-33), a summary not smaller
+non-blank `summary` string. Runtime-generated instructions state the UTF-8
+byte ceiling from the same limit used by validation. Empty or thought-only
+output, invalid JSON or members, a summary above 16 KiB of UTF-8 (LIM-WRK-33), a summary not smaller
 than the evidence bytes it replaces, a response that reached its output
 limit, and a summary exposing a credential or private endpoint value each
 return `worker_compaction_failed` with a bounded cause. The new summary
@@ -2113,6 +2114,12 @@ mixed empty/output-limit sequences; the last output-limited reply retains worker
 after exhaustion. Cancellation, the invocation deadline and hard cumulative
 budgets retain their owning precedence and bound all renewals without a separate
 retry budget. A new logical invocation starts with an unused allowance.
+Recovery preserves the logical business invocation used by tools, accepted
+facts and their exact receipts, selected inputs and the remaining fact-call
+quota. A new SDK Runner ID grants no new publication authority or quota. Runtime
+does not replay completed tools or automatically resubmit a mutation to recover
+a reply. New model-authored calls retain their own ordinary call identities;
+transport redelivery reconciles the original receipt.
 Use the explicit finish reason to distinguish a completed STOP at the numeric
 output cap from a truncated response.
 

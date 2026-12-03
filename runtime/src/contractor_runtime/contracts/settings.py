@@ -913,6 +913,7 @@ class ResolvedAgentTemplate(WireModel):
                 "run-artifacts": {"read_artifact"},
                 "text-artifacts": {"write_text_artifact", "write_report"},
                 "security-findings": {
+                    "fact",
                     "list_project_findings",
                     "read_project_finding",
                     "select_project_findings",

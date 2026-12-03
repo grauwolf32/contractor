@@ -2235,6 +2235,9 @@ one ordinary model-backed Worker and no Planner model; omitting it adds no hook.
 A report completing with zero selected observations is valid. An unusable blank
 model reply alone does not establish completion. Existing Worker budgets,
 cancellation, response recovery and result assembly remain authoritative.
+Opted-in document response recovery (WRK-R198, TPL-R119) keeps this logical
+invocation and its remaining quota across SDK Runner continuations; it neither
+replays accepted calls nor resets the eight-call ceiling.
 
 **FND-R240.** Finding/fact artifact selectors within `sources`, and
 read_finding_selection `collection_ref`, contain only namespace/name. Runtime resolves exact refs from

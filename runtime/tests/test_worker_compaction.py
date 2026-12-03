@@ -429,6 +429,11 @@ def test_isolated_worker_continues_through_two_checkpoints(tmp_path: Path) -> No
             assert compactor.requests[0]["toolNames"] == []
             assert compactor.requests[0]["hasResponseSchema"] is True
             assert compaction().instructions.text in compactor.requests[0]["systemInstruction"]
+            for request in compactor.requests:
+                assert (
+                    f"at most {MAX_COMPACTION_SUMMARY_BYTES} bytes of UTF-8"
+                    in request["systemInstruction"]
+                )
             first_input = compactor.requests[0]["contentText"]
             assert '"tag":"a"' in first_input and '"tag":"b"' in first_input
             assert '"tag":"c"' not in first_input
