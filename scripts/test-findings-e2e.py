@@ -31,6 +31,7 @@ PROCESS_TESTS = (
     "TestDiscoveryFactsAcrossProcesses",
     "TestMemorySnapshotAcrossProcesses",
     "TestFactExtractionAcrossProcesses",
+    "TestFactResponseRecoveryAcrossProcesses",
     "TestFactExtractionAuditEvalAcrossProcesses",
     "TestEvalFindingProjectNavigationAcrossProcesses",
     "TestProjectDocumentResponseRecoveryAcrossProcesses",
@@ -45,6 +46,10 @@ PROCESS_TESTS = (
 REQUIRED_TESTS = frozenset(
     (
         *PROCESS_TESTS,
+        *(
+            "TestFactResponseRecoveryAcrossProcesses/" + mode
+            for mode in ("zero", "empty", "length", "exhausted", "quota", "cancelled")
+        ),
         "TestFindingValidationUncertainAndCancelledAcrossProcesses/inconclusive",
         "TestFindingValidationUncertainAndCancelledAcrossProcesses/cancelled",
         *(
@@ -91,9 +96,11 @@ PYTHON_FILES = (
     "tests/test_shared_finding_facades.py",
     "tests/test_numbered_file_reads.py",
     "tests/test_project_facts.py",
+    "tests/test_fact_response_recovery.py",
     "tests/test_source_analysis_toolset.py",
 )
 PYTHON_CASES = {
+    "test_fact_recovery_preserves_publication_and_quota": 10,
     "test_shared_source_check_capture_matches_preview_proof": 1,
     "test_record_fact_is_separately_selected_and_retains_optional_association": 1,
     "test_shared_fact_payload_and_severity_contract": 1,
@@ -143,9 +150,7 @@ def verify_python_report(path: Path) -> None:
         if any(case.find(tag) is not None for tag in ("skipped", "failure", "error")):
             raise GateError("Python findings test did not pass: " + name)
         counts[name] = counts.get(name, 0) + 1
-    missing = [
-        name for name, minimum in PYTHON_CASES.items() if counts.get(name, 0) < minimum
-    ]
+    missing = [name for name, minimum in PYTHON_CASES.items() if counts.get(name, 0) < minimum]
     if missing:
         raise GateError(
             "mandatory Python findings cases did not execute and pass: "
@@ -155,9 +160,7 @@ def verify_python_report(path: Path) -> None:
 
 def run(root: Path) -> None:
     if not os.environ.get("CONTRACTOR_TEST_DATABASE_URL", "").strip():
-        raise GateError(
-            "CONTRACTOR_TEST_DATABASE_URL is required; use disposable PostgreSQL"
-        )
+        raise GateError("CONTRACTOR_TEST_DATABASE_URL is required; use disposable PostgreSQL")
     python = root / "runtime/.venv/bin/python"
     if not python.is_file() or shutil.which("go") is None:
         raise GateError("Go and the prepared runtime/.venv/bin/python are required")
