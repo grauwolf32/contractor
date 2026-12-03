@@ -6,7 +6,7 @@ epic: audits
 kind: defect
 introduced_by: V498-009
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V536-001]
 languages: [go, sql, markdown]
 goal: >-
@@ -155,3 +155,4 @@ verification:
     purge coverage passes. Migration counts abandoned generations and shared
     payloads logically, reading at most 4097 page bindings per active cursor.
     No new table, API, receipt, lease or public state was introduced.
+implementation_commit: 183653bbba6f7961cd5d6a96975389d668fe0ad5
