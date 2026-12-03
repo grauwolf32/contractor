@@ -6,7 +6,7 @@ epic: operations
 kind: feature
 priority: P1
 status: pending
-depends_on: [V473-002, V471-003, V472-001]
+depends_on: [V473-002, V471-003, V471-004, V472-001, V536-003]
 languages: [go, python, yaml, markdown]
 goal: >-
   An operator can tell whether document extraction completed with zero facts,
@@ -24,12 +24,20 @@ context:
     V472 export and require a real integration run before closing this milestone.
     User decision 2026-11-21 selects complete evidence-content equality for Project
     facts under V471-004. Verify the same correlation in the recovery scenarios.
+    User decision 2026-12-03 selects narrow same-Stage recovery after partial
+    fact publication, preserving receipts, quotas and cumulative budgets with
+    no automatic tool replay. V536-003 owns that prerequisite capability;
+    this task owns its operator diagnostics and integration acceptance.
   specification:
     - docs/spec/platform/observability.md#OBS-R127
     - docs/spec/execution/worker.md#WRK-R16
     - docs/spec/execution/worker.md#WRK-R172
     - docs/spec/findings/findings.md
     - docs/spec/configuration/agent-templates.md#TPL-R36
+    - docs/spec/configuration/agent-templates.md#TPL-R119
+    - docs/spec/execution/worker.md#WRK-R198
+    - docs/spec/findings/findings.md#FND-R237
+    - docs/spec/findings/findings.md#FND-R239
   proposal: docs/proposals/0055-project-facts-through-findings.md
   evidence: >-
     V472-001 already ships scripts/audit_trace_report.py and offline replay.
@@ -40,13 +48,21 @@ context:
     Use existing Worker/Planner model diagnostics and the existing Audit report
     as readers. Keep receipt truth in the Finding owner. The first two response
     tasks can ship on the document review caller independently of V471.
+  prerequisite_review: >-
+    Review 2026-12-03 found that the current extractor selects fact, whereas
+    document@1 excludes Finding mutations. Configuration alone cannot enable
+    recovery. V536-003 aligns eligibility and verifies real continuation before
+    this task adds reader diagnostics; it reuses existing logical invocation,
+    quota and receipt owners. Passive source/graph/Skill eligibility remains
+    the separate unanswered decision in V529-004.
 scope:
   in:
-    - Connect the V471 document extractor to the same bounded Worker policy, preserving its existing tool authority, exact citations, quotas and model-free Planner.
+    - Verify the V536-003 extractor capability through retained diagnostics, preserving its tool authority, exact citations, quotas and model-free Planner.
     - Extend retained model diagnostics and the existing Audit trace report with small reason, phase, attempt, disposition and known usage fields sufficient to explain both failures.
     - Add the zero, success, partial, redelivery and new Stage attempt scenarios to the ordinary process gate and register coverage in release verification.
   out:
     - A new exporter, Phoenix dependency on the execution path, live-model quality targets and semantic deduplication.
+    - Implementing fact eligibility or continuation safety (V536-003), or deciding passive source/graph/Skill eligibility (V529-004).
 requirements:
   - id: R1
     text: >-
@@ -75,14 +91,14 @@ requirements:
 failure_outcomes:
   - operation: Extract facts and inspect retained outcomes
     permanent: A rejected source or malformed response uses its owning error. Absent or expired traces give an explicit coverage gap in the report.
-    retryable: The extractor inherits one bounded recovery call. Offline reporting can be rerun under existing export limits.
+    retryable: The extractor inherits one bounded recovery call per consecutive unusable sequence under WRK-R198. Offline reporting can be rerun under existing export limits.
     ambiguous: The existing receipt reconciles an admitted write with lost acknowledgement. Duplicate spans are coalesced by the exporter.
     cancelled: Worker joins active calls. Already committed facts remain queryable. Interrupted exports use the existing incomplete-output outcome.
     timeout: Stage/provider deadlines and the independent export traversal deadline keep their current owners.
 cardinality:
   - collection: Calls, admitted facts, exact materials and exported spans
     expected: Zero or one recovery call, zero to five selected facts per invocation.
-    maximum: One shared recovery call and eight facts per extraction. Existing V472 ceilings apply to the whole export.
+    maximum: One recovery call per consecutive unusable sequence within cumulative budgets and eight distinct fact calls per memories extraction. Existing V472 ceilings apply to the whole export.
     bound: Reuse paged Finding reads and the existing bounded report pass. No trace traversal at model-call admission.
 lifecycle:
   - entity: Project facts, retained call diagnostics and offline Audit export

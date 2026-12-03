@@ -1,0 +1,162 @@
+schema_version: '1.0'
+id: V536-003
+title: Admit fact publication to the existing bounded document response recovery
+milestone: model-response-recovery-2026-11
+epic: planner-worker
+kind: feature
+priority: P1
+status: pending
+depends_on: [V473-002, V471-003, V471-004, V500-002, V522-003]
+languages: [go, python, yaml, markdown]
+goal: >-
+  An opted-in fact extractor can continue after an unusable model response
+  without losing accepted observations or gaining fresh publication/model
+  allowances inside the same logical invocation.
+demonstration: >-
+  A scripted Gateway makes the real extractor publish three facts, returns an
+  empty or output-limited response, then supplies a usable completion. Through
+  real Server/PostgreSQL/Runtime, verify the same logical invocation, retained
+  exact receipts and evidence, no duplicate replay, and cumulative usage/quota.
+context:
+  authority: >-
+    User request 2026-12-03 asks to develop the fact-recovery contract gap.
+    In this discussion the user explicitly selects narrow recovery for fact:
+    one additional model response after an empty/truncated response in the
+    same Stage, preserving accepted facts, receipts and remaining quotas and
+    budgets, with no automatic tool-call replay. This settles the behavior
+    choice for this pending implementation task; it does not select broader
+    passive source/graph/Skill recovery in V529-004 or start live Evals.
+  specification:
+    - docs/spec/configuration/agent-templates.md#TPL-R119
+    - docs/spec/execution/worker.md#WRK-R198
+    - docs/spec/findings/findings.md#FND-R237
+    - docs/spec/findings/findings.md#FND-R238
+    - docs/spec/findings/findings.md#FND-R239
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/platform/failure-model.md
+  finding: >-
+    configs/agent-templates/fact_extractor_v3.yaml:13 selects
+    security-findings@1/fact. internal/contracts/response_recovery.go:21-29 and
+    Runtime contracts/settings.py allow only Finding readers in document@1.
+    Therefore V473-003 cannot enable extractor recovery by configuration alone.
+    This is a missing eligibility capability, not a claim that existing
+    document-only validation is defective.
+  existing_owners: >-
+    Worker runtime/instrumentation already owns joined continuation, consecutive
+    response allowance and cumulative accounting. ContractorFunctionTool in
+    worker/function_tools.py gives business tools the logical invocation ID
+    across SDK turns. The existing Finding publisher owns the conditional
+    eight-call quota; ordinary call identity, intake receipts and complete
+    evidence-content correlation own replay and deduplication. Reuse them.
+  boundary_decision: >-
+    Extend the existing document@1 eligibility by the exact fact tool at version
+    1, alongside its current document tools, and add an immutable extractor/
+    Workflow successor as the concrete caller. Keep the existing renewal rule:
+    one extra call per consecutive unusable sequence, renewed only by an accepted
+    usable main reply. Do not add a recovery mode, loop, receipt ledger, model
+    reviewer, schema relaxation or template-name special case. Skills, filesystem,
+    graph, HTTP, sandbox and other Finding mutation tools remain outside this
+    narrow decision. Simpler alternative, now not selected: retain partial facts
+    and stop without recovery, adding diagnostics only. Reopen if real-path
+    evidence shows the existing logical identity/receipts cannot preserve safety.
+scope:
+  in:
+    - Align authoring and resolved Go/Python eligibility, shared fixtures and TPL-R119 with the exact selected fact capability.
+    - Version the existing fact extractor and its ordinary Workflow under the catalog lock, retaining effective model, tools, inputs, outputs, budgets and source selection.
+    - Real ADK/Server/PostgreSQL regressions of continuation, partial publication, quotas, replay, exhaustion, cancellation and accounted usage.
+  out:
+    - V473-003 operator/report diagnostics, V529-004 passive tool eligibility, semantic fact validation, new retries of mutations, live models/deployment and production default promotion.
+requirements:
+  - id: R1
+    text: >-
+      Only exact security-findings@1/fact is newly admitted. Validate toolsets
+      by their owning identity/version at authoring and resolved boundaries.
+      Add shared positive and negative fixtures; retain all currently rejected
+      unrelated mutations and capabilities. Every changed constrained value
+      must agree across contracts, generated boundaries where applicable and spec.
+  - id: R2
+    text: >-
+      Preserve WRK-R198: explicit STOP empty/blank/thought-only and explicit main
+      MAX_TOKENS are eligible; filtering, refusal, malformed envelope/arguments,
+      missing finish metadata and tool errors are not. A truncated tool call
+      executes zero mutations even if its partial JSON parses. A valid zero-fact
+      report succeeds without an extra model call.
+  - id: R3
+    text: >-
+      Join the failed Runner before continuation. Preserve logical invocation,
+      exact input/version selection, tool history and all existing cumulative
+      budgets/deadlines. The SDK continuation ID must not reset fact-call quota
+      or receipt authority. Usable main output can renew response allowance but
+      never the fact quota; auxiliary calls and mere tool completion do not
+      renew response allowance. Two consecutive unusable replies stop with the
+      existing owning failure, including mixed empty/length sequences.
+  - id: R4
+    text: >-
+      With selected memories, count at most eight distinct fact call identities
+      for the whole invocation, including rejected repairs; continuation admits
+      only the remaining slots. Same-call replay uses the same receipt and no
+      new quota slot. A different call with equal complete evidence keeps its
+      own receipt but correlates to one Finding; changed evidence stays distinct.
+      A new genuine Stage attempt has separate invocation/call provenance and
+      its own allowed quota, not reused old SDK identities.
+  - id: R5
+    text: >-
+      Preserve committed facts and exact evidence when recovery exhausts,
+      publication fails or the Run is cancelled. Reconcile ambiguous intake
+      through the existing call receipt before deciding its outcome. Do not
+      describe a fresh model-authored call as transport replay or globally
+      suppress legitimate equal-evidence submissions. Never recover a mutation
+      by automatically asking the model to submit it again.
+  - id: R6
+    text: >-
+      Received rejected and recovery calls contribute once to normal usage and
+      known cost. Missing usage/pricing remains unknown; tracing-disabled
+      execution preserves the same semantic outcome. V473-003 adds the reader
+      diagnostics after this capability is accepted.
+failure_outcomes:
+  - operation: Model continuation after accepted facts
+    permanent: Invalid policy/tool selection fails before allocation; recovery exhaustion retains worker_result_missing or worker_output_limit_exceeded and accepted facts.
+    retryable: Existing Gateway and Workflow retry ownership remains; tool input errors do not themselves authorize response recovery.
+    ambiguous: Existing Finding/Artifact receipts reconcile a possibly committed tool operation without a new submission identity.
+    cancelled: Cancellation joins the current Runner, tool work and clients; confirmed facts remain retained and cleanup uncertainty preserves existing fencing.
+    timeout: The original logical invocation/Stage and configured model deadlines keep precedence; no new timeout window or response ceiling is granted.
+cardinality:
+  - collection: Model responses and fact submissions in one invocation
+    expected: Three accepted facts followed by one rejected response and one continuation
+    maximum: One recovery per consecutive unusable sequence within original cumulative model/tool budgets; eight distinct fact calls when memories is selected
+    bound: Reuse LIM-WRK-38 and LIM-FND-60; zero/three/eight/ninth-call and distinct-call replay controls exercise actual admission owners.
+lifecycle:
+  - entity: Invocation-owned recovery state and accepted Project facts
+    delete: Allocation cleanup releases transient history/quota after work joins; ordinary Project/Run deletion owns retained evidence.
+    cascade: Continuation creates no new durable entity; failure must not roll back acknowledged Finding receipts.
+    retention: Preserve exact sources and independent receipt provenance under existing Finding/Artifact retention.
+acceptance_criteria:
+  - id: A1
+    text: Go/Python/shared contracts admit only the new exact fact capability, reject unsupported siblings, and the locked successor catalog resolves without changing old identities or effective models.
+  - id: A2
+    text: Real process scenarios prove zero-fact success, recovery after three accepted facts, and explicit exhaustion/cancellation after partial success, preserving exact evidence and cumulative usage.
+  - id: A3
+    text: Through real ADK continuation the eighth distinct fact remains the ceiling; a ninth is rejected, same-call redelivery adds nothing, new equal-evidence calls retain independent receipts, and a new Stage attempt has separate provenance.
+  - id: A4
+    text: Truncated calls cause no publication, ambiguous writes use existing receipts, and deadline/budget/cancellation precedence holds with and without tracing; full affected suites and registered process gates pass.
+tests:
+  - command: make test-wire-cross-language
+    covers: [A1, A3, A4]
+  - command: make test-config
+    covers: [A1]
+  - command: go run ./cmd/contractor server config validate --root ./configs
+    covers: [A1]
+  - command: make require-database
+    covers: [A2, A3, A4]
+  - command: make test-project-facts-e2e
+    covers: [A2, A3, A4]
+  - command: go test -count=1 ./internal/config/... ./internal/contracts/... ./internal/findingintake/... ./internal/auditstore/...
+    covers: [A1, A3, A4]
+  - command: make test-runtime
+    covers: [A1, A2, A3, A4]
+  - command: make lint
+    covers: [A1, A4]
+test_prerequisites:
+  - All commands are future implementation acceptance. Use a disposable PostgreSQL database and scripted Gateway; no paid model or live stand is needed for this capability.
+  - Extend the existing TestFactExtractionAcrossProcesses and owning Runtime suites; register actual nonempty process cases in their existing Findings gate. Unit/config tests use testdata, with shipped catalog validation separate.
+  - Run complete suites of each additionally touched package, regenerate affected generated contracts through their tools, and drop the owned database after clients stop.
