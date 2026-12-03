@@ -234,3 +234,49 @@
 .retained-evidence .artifact-preview {
   margin: 0;
 }
+
+.saved-output {
+  padding: var(--space-3);
+}
+.saved-output h4 {
+  margin: var(--space-2) 0 0;
+}
+.output-fields {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.output-fields dl {
+  margin: 0;
+}
+.output-field,
+.output-group {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.output-field dt,
+.output-group small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.output-field dd {
+  margin: var(--space-1) 0 0;
+  white-space: pre-wrap;
+}
+.output-group > dd {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--line);
+}
+.output-group > dt > button {
+  text-align: left;
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.output-group small {
+  margin-inline-start: var(--space-2);
+  font-weight: 400;
+}
+.output-fields > .ui-toolbar {
+  margin-top: var(--space-2);
+}

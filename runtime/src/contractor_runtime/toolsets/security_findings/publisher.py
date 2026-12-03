@@ -315,9 +315,12 @@ def _bounded_finding_error(error: Exception) -> Exception:
     ):
         return error
     if isinstance(error, ValidationError):
-        # Field paths and error codes are useful for repair. Never include
-        # Pydantic's input or context, which may contain request secrets.
-        problem = error.errors(include_input=False, include_context=False)[0]
-        field = ".".join(str(part) for part in problem["loc"]) or "finding"
-        return ToolInputError(f"invalid {field}: {problem['type']}; check the tool schema")
+        # Only declared paths and authored ToolInputError text may escape Pydantic;
+        # never forward supplied extra keys or arbitrary validator exception text.
+        problem = error.errors(include_input=False)[0]
+        declared = {"file", "line", "range", "start_line", "end_line", "url", "method"}
+        field = ".".join(str(part) for part in problem["loc"] if part in declared) or "locations"
+        cause = problem.get("ctx", {}).get("error")
+        reason = str(cause) if isinstance(cause, ToolInputError) else problem["type"]
+        return ToolInputError(f"invalid {field}: {reason}; check the tool schema")
     return ToolInputError("invalid finding; check coordinates, classification and evidence")

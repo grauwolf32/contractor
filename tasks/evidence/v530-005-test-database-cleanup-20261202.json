@@ -1,0 +1,9 @@
+{
+  "task": "V530-005",
+  "database": "contractor_test_v530_compact_20261202",
+  "dropped": true,
+  "activeBackendsBeforeDrop": 0,
+  "databaseAbsentVerified": true,
+  "demoBusinessDatabaseModified": false,
+  "at": "2026-12-02T11:04:26.715672+00:00"
+}

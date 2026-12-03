@@ -191,7 +191,7 @@ def capture_debug(client, manifest, run):
     )
 
 
-def collect(client, member, row, manifest, folder):
+def collect(client, member, row, manifest, folder, *, report_parser=None):
     run = client.request("GET", "/v1/runs/" + row["execution"]["ref"]["id"])
     if not run["deletable"]:
         return None
@@ -234,7 +234,7 @@ def collect(client, member, row, manifest, folder):
             }
         ]
         try:
-            parsed = scoring.parse_report(
+            parsed = (report_parser or scoring.parse_report)(
                 report, manifest["study"], Path(case["programArchive"]).read_bytes()
             )
         except (ValueError, UnicodeError) as error:
@@ -308,12 +308,14 @@ def run(client, manifest, folder):
     )
 
 
-def publish(client, manifest, folder):
+def publish(
+    client, manifest, folder, *, verify_members=None, summarize=None, implementation_digest=None
+):
     frozen = folder / "reviews-frozen.json"
     if not frozen.exists():
         raise ValueError("freeze attributed reviews before assessments")
     index = json.loads(frozen.read_text())
-    for member in verify(client, manifest):
+    for member in (verify_members or verify)(client, manifest):
         mid = member["memberId"]
         path = folder / "reviews" / (mid + ".json")
         raw = path.read_bytes()
@@ -322,10 +324,10 @@ def publish(client, manifest, folder):
         review = json.loads(raw)
         record = json.loads((folder / "members" / (mid + ".json")).read_text())
         truth = json.loads((folder / "private-truth.json").read_text())[member["caseId"]]
-        summary = scoring.summarize(record, review, truth, manifest["study"])
+        summary = (summarize or scoring.summarize)(record, review, truth, manifest["study"])
         current = client.request("GET", "/v1/eval-experiments/" + member["experimentId"])
         pin = current["setup"]["checks"][0]
-        if pin["implementationSha256"] != r.implementation_digest():
+        if pin["implementationSha256"] != (implementation_digest or r.implementation_digest)():
             raise ValueError("external evaluator pin drift")
         assessment = {
             "schemaVersion": "contractor.eval-assessment-input/v1",

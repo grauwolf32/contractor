@@ -1,0 +1,57 @@
+{
+  "task": "V528-004",
+  "checks": {
+    "focusedActualToolTests": {
+      "passed": 93
+    },
+    "make test-runtime": {
+      "passed": 7145,
+      "skipped": 140
+    },
+    "make lint": "passed"
+  },
+  "offlineReplay": {
+    "scope": "Offline replay of 106 partial captured calls; no mutation. Exact historical contexts are preserved. Private copies add workflow from retained Task metadata solely to satisfy the new contract. Additional selection metadata remains unavailable. This is diagnostic coverage, not live model repair success.",
+    "counts": {
+      "_ProposalBindingError": 65,
+      "accepted_without_additional_selection": 40,
+      "_ProposalArgumentError": 1
+    },
+    "transitions": [
+      {
+        "from": "ValueError",
+        "to": "_ProposalBindingError",
+        "count": 47
+      },
+      {
+        "from": "accepted_without_additional_selection",
+        "to": "accepted_without_additional_selection",
+        "count": 40
+      },
+      {
+        "from": "ToolInputError",
+        "to": "_ProposalBindingError",
+        "count": 17
+      },
+      {
+        "from": "_ProposalArgumentError",
+        "to": "_ProposalBindingError",
+        "count": 1
+      },
+      {
+        "from": "_ProposalArgumentError",
+        "to": "_ProposalArgumentError",
+        "count": 1
+      }
+    ]
+  },
+  "scope": "All40 previously accepted calls remain accepted; all66 rejected calls receive actionable diagnostics. Offline partial-capture replay does not establish that a live model repairs its call. Skips remain noncoverage; reasons retained with V528-003 verification.",
+  "logs": {
+    "v528-004-focused.log": "sha256:2d618112487fd459793332d4ff9a7c4964ec1d289decdf5da71b3ba5f4f255ea",
+    "v528-004-replay-after.json": "sha256:555002ac81099204ae4680f44051b4aa4bbf31d6b608bd6db48bda36768b0de5",
+    "v528-003-004-runtime-verified.log": "sha256:04f49814eee08b956be5998a52b0619dc85759747affe1148320a00db17dd43b",
+    "v528-003-004-lint-final.log": "sha256:ef864737cd4625ee7fc9b1552e449d7ef1bcafa4c84674edaa3421708f641000"
+  },
+  "demoDeployment": "pending V528-005",
+  "merged": false
+}

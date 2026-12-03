@@ -1,8 +1,13 @@
 import type { CheckResultItem } from "../../modules/checks/results";
 import { Facts, StatusChip } from "../../ui";
 
-export function ResultVerdict({ item }: { item: CheckResultItem }) {
-  const finding = item.origin.finding;
+export function ResultVerdict({
+  item,
+}: {
+  item: Pick<CheckResultItem, "verdict"> &
+    Partial<Pick<CheckResultItem, "origin">>;
+}) {
+  const finding = item.origin?.finding;
   switch (item.verdict) {
     case "supported":
       return (

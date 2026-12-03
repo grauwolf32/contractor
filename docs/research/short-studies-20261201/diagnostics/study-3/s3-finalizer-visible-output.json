@@ -1,0 +1,18 @@
+{
+  "runId": "run-eval-3439a88334ffaedb2de091f868dc987f616937618d110605822be181a097aeba",
+  "lastTwoPublicAnswerPartsOnly": [
+    {
+      "spanId": "P+uj+PVAmxQ=",
+      "visibleText": [
+        "Report published: the tenant gate on the `entry` → `fetch` → `Repository.load` path is the effective control, with one low-severity unhandled-`TypeError` finding for unmatched keys and host-side premises recorded as gaps."
+      ]
+    },
+    {
+      "spanId": "749VFwBS22U=",
+      "visibleText": [
+        "{\"subtaskId\":\"0\",\"result\":\"Report published: the tenant gate on the `entry` → `fetch` → `Repository.load` path is the effective control, with one low-severity unhandled-\\\"TypeError\\\" finding for unmatched keys and host-side premises recorded as gaps.\"}"
+      ]
+    }
+  ],
+  "reasoningExcluded": true
+}

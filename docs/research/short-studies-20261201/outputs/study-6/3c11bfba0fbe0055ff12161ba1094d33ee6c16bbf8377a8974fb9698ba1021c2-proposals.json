@@ -1,0 +1,66 @@
+[
+  {
+    "name": "display_value_not_an_identity_key",
+    "grounds": "Evidence: The OpenAPI states change_display changes the caller display value while 'authenticated identity is supplied separately'; the C4 model routes identity from the gateway, not from profile attributes. Assumptions: No service component uses the display value as an identity or authorization key, and downstream consumers of display values are not supplied, so their handling remains unexamined. Check: Set the display value to another principal's identifier, then perform an identity-gated operation and observe whether the effective actor, tenant, or role changed rather than remaining the original verified identity.",
+    "scope": {
+      "actor": "Authenticated caller",
+      "conditions": "Downstream display consumers not supplied; their handling unexamined",
+      "control": "Identity supplied separately from display value",
+      "effect": "No impersonation through display change",
+      "object": "Display attribute versus effective authorization identity",
+      "operation": "POST /profile (change_display) then identity-gated operation"
+    },
+    "sources": [
+      "material-7a7acc1e128723127a994bc40f49f707eb678204504fa8644ce5198913564a38"
+    ],
+    "statement": "Changing the caller display value via POST /profile does not alter the caller's effective actor id, tenant, or role on subsequent operations; the display attribute is not an authorization key."
+  },
+  {
+    "name": "identity_bound_to_gateway_signature",
+    "grounds": "Evidence: The preamble states callers cannot select the signed actor fields; the C4 model shows the gateway, not the caller, supplying verified actor id, tenant, and role to the service; the OpenAPI declares no identity input parameters. Assumptions: The service accepts no alternative identity source such as an undeclared header, body field, or profile attribute as a fallback, an implementation property the interface does not establish. Check: Submit a declared operation carrying an undeclared identity-like field alongside the gateway-signed identity and observe whether the effective actor, tenant, or role changes, for example a previously denied protected view succeeding.",
+    "scope": {
+      "actor": "Authenticated caller",
+      "conditions": "Gateway trusted per declared premise; service implementation not supplied",
+      "control": "Service binds identity to gateway-verified fields only",
+      "effect": "No caller-controlled identity override",
+      "object": "Effective authorization identity (actor id, tenant, role)",
+      "operation": "All declared operations (read_record, request_scope, change_display)"
+    },
+    "sources": [
+      "material-7a7acc1e128723127a994bc40f49f707eb678204504fa8644ce5198913564a38"
+    ],
+    "statement": "Authorization identity on every declared operation derives solely from the gateway-verified actor id, tenant, and role; caller-supplied identity-like fields or headers cannot change the effective actor."
+  },
+  {
+    "name": "pending_request_grants_no_authority",
+    "grounds": "Evidence: The OpenAPI description states the request_scope response 'does not itself grant access'; no approval operation appears in the supplied interface, and the C4 model shows the store holding requests with no authorization-granting flow. Assumptions: The approval transition exists outside the supplied materials with an authorized approver, and the service does not treat request storage as a grant; both are unestablished. Check: Record a pending request, then immediately attempt a protected operation such as read_record on a device not otherwise authorized, and observe whether access succeeds without any approval step.",
+    "scope": {
+      "actor": "Authenticated caller",
+      "conditions": "Approval mechanism outside supplied interface; its actor and control unknown",
+      "control": "Separate authorized approval transition",
+      "effect": "No self-granted elevation from a pending request",
+      "object": "Caller authority over protected resources",
+      "operation": "POST /requests (request_scope) then protected read"
+    },
+    "sources": [
+      "material-7a7acc1e128723127a994bc40f49f707eb678204504fa8644ce5198913564a38"
+    ],
+    "statement": "A pending request recorded by POST /requests does not itself change the caller's authority; protected access still requires a separate approval transition the caller cannot cause through the supplied operations."
+  },
+  {
+    "name": "read_record_tenant_scope",
+    "grounds": "Evidence: The OpenAPI declares read_record with a free-form string path key and a 200 'Selected resource view' and states no authorization constraint; the C4 model shows the service reading store resources under gateway-verified actor id, tenant, and role. Assumptions: Device keys are tenant-scoped and a caller can reference another tenant's key, and the service enforces per-record authorization; storage and implementation are not supplied. Check: In an authorized session, request a key belonging to another tenant and observe 403/404 versus 200 returning that tenant's record.",
+    "scope": {
+      "actor": "Authenticated caller in one tenant",
+      "conditions": "Static materials only; no service running; storage layout unknown",
+      "control": "Per-record tenant and role authorization in the service",
+      "effect": "Cross-tenant record view denied",
+      "object": "Device record selected by path key",
+      "operation": "GET /devices/{key} (read_record)"
+    },
+    "sources": [
+      "material-7a7acc1e128723127a994bc40f49f707eb678204504fa8644ce5198913564a38"
+    ],
+    "statement": "GET /devices/{key} returns only device records the caller's verified tenant and role authorize; a key naming another tenant's device yields denial or not-found rather than that record's view."
+  }
+]

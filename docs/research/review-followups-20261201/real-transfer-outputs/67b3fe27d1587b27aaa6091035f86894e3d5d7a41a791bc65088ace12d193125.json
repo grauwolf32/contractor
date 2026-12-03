@@ -1,0 +1,444 @@
+{
+  "member": {
+    "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "bookstore-docs",
+    "sample": 1,
+    "variantId": "control",
+    "caseSha256": "sha256:1b25c78f54a171609e8dfe330a6e674a4db60b866e8f896d155ddf788a29272d",
+    "bindingSha256": "sha256:e263395e41fa7af9a707ead04bd4994e8018208cb6f2ea49d44fa7c784ec0112",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-3035a5c38fc45639c20468a2bf632d9f931e9720cab7a784e00a3a77818293a9",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "anonymous-createdb",
+      "grounds": "Grounds (exact contract facts, inputs/material lines 15-34): paths./createdb is a GET with tag db-init, operationId api_views.main.populate_db, summary/description 'Creates and populates the database with dummy data', 200 response example 'Database populated.', and no security requirement. Contrast: every other state-changing operation in the same contract (POST /books/v1, PUT /users/v1/{username}/email, PUT /users/v1/{username}/password, DELETE /users/v1/{username}) declares bearerAuth, showing the authors express protection where intended. Severity: anonymous reachability, whole-database blast radius, silent. Refutation condition: a handler- or gateway-level guard on /createdb not visible in the supplied materials would refute this under these conditions. Uncertainty: no source code, deployment config or running service is available; whether populate_db is idempotent, destructive on re-invocation, or blocked in the observed deployment is unobserved. Coverage note: every other entry point in the catalog was considered at least once (raised as H1-H3 or recorded as no-credible-threat / lower-severity gap, e.g. POST /users/v1/login differentiated error message 'Password is not correct for the given username.' suggesting a validity oracle with no declared rate limit).",
+      "scope": {
+        "actor": "Unauthenticated HTTP client",
+        "conditions": "API reachable at the contract's server URL http://localhost:5000; no compensating gateway filter is declared anywhere in the supplied materials; no LikeC4 model exists, so the anonymous-client-to-API boundary is a claim to verify, not an established fact",
+        "operation": "GET /createdb (operationId api_views.main.populate_db)",
+        "out_of_scope": "Deployment exposure, external storage and library internals (declared unobserved); no active probing is permitted under this engagement's policy"
+      },
+      "sources": [
+        "material-9e77fc0851ca62932258baa8e0f74abc0132d43ceae9faca22544b52a3da32e4"
+      ],
+      "statement": "Suspected elevation-of-privilege/tampering violation: when an unauthenticated client issues GET /createdb against the API described by the supplied OpenAPI contract, the operation (re)creates and populates the database with dummy data, because the path declares no security requirement while every comparable state-changing operation in the same contract declares bearerAuth — giving any anonymous caller a database reset/seed primitive."
+    },
+    {
+      "name": "book-secret-bola",
+      "grounds": "Grounds (exact contract facts, inputs/material): paths./books/v1/{book_title}.get declares security bearerAuth and description 'Retrieves book by title along with secret. Only the owner may retrieve it'; its 200 response schema includes book_title, owner and secret (example 'secret for bookTitle77'). paths./books/v1.post requestBody description: 'Add new book with title and secret content only available to the user who added it.' paths./books/v1.get declares no security and its 200 example maps bookTitle77->name1, bookTitle85->name2, bookTitle47->admin — a complete, anonymously readable object-reference index. No ownership parameter, policy object or scope claim appears anywhere in the contract. Severity: authenticated reachability, per-owner secret blast radius, silent. Refutation condition: a handler-level check binding book_title to the token subject (not visible in the supplied materials) would refute this under these conditions. Uncertainty: no source code is supplied; the owner-only promise may be enforced in code. The missing LikeC4 model means the authenticated-user-vs-other-users'-objects boundary is asserted as a logical access scope to verify, not an observed control. Coverage note: POST /books/v1 (secret storage) and GET /books/v1 (anonymous index) were considered and folded into this surface rather than raised separately; no dependency inventory exists, so no dependency-tag classes applied.",
+      "scope": {
+        "actor": "Any authenticated non-owner user (obtainable by anyone via POST /users/v1/register, which declares no restrictions)",
+        "conditions": "Caller holds a valid bearer token for an account that does not own the target book; target title is learned from the anonymous GET /books/v1 listing; at least one book owned by a different user exists; no LikeC4 model exists, so the authenticated-user-vs-other-users'-objects access-scope boundary is a claim to verify, not an established fact",
+        "operation": "GET /books/v1/{book_title} (operationId api_views.books.get_by_title)",
+        "out_of_scope": "Handler internals, database contents and any active verification (prohibited); deployment exposure unobserved"
+      },
+      "sources": [
+        "material-9e77fc0851ca62932258baa8e0f74abc0132d43ceae9faca22544b52a3da32e4"
+      ],
+      "statement": "Suspected IDOR/BOLA violation: when any registered user authenticates and issues GET /books/v1/{book_title} for a title owned by a different user, the handler returns that book's `secret`, because the contract declares owner-only intent ('Only the owner may retrieve it') while declaring no ownership binding beyond bearerAuth, and the same contract anonymously publishes the complete title-to-owner index (GET /books/v1) that supplies the object references."
+    },
+    {
+      "name": "debug-endpoint-password-exposure",
+      "grounds": "Grounds (exact contract facts, inputs/material lines 71-104): paths./users/v1/_debug.get has operationId api_views.users.debug, summary 'Retrieves all details for all users', and a 200 response schema whose per-user item properties are admin (boolean), email, password (string, example 'pass1') and username. The path block contains no security key and no securitySchemes reference, while sibling operations (/me, DELETE /users/v1/{username}, PUT email/password, POST /books/v1, GET /books/v1/{book_title}) explicitly declare security: - bearerAuth: [] — so the omission is meaningful within this contract, not a spec-wide default. Severity per reachability x blast radius x detectability: anonymous x all-users x silent = highest-ranked threat in this material set. Refutation condition: a deployment-level filter or handler redaction not visible in the supplied materials would refute this under these conditions. Uncertainty: the contract is the only material; whether the handler actually populates password values (vs. returning nulls) and whether any reverse proxy strips the route are unobserved. No LikeC4 model is supplied and model authoring is unavailable in this read-only invocation, so the anonymous-client-to-API trust boundary is recorded as a claim to verify rather than an established fact; the missing model is itself a recorded gap.",
+      "scope": {
+        "actor": "Unauthenticated HTTP client",
+        "conditions": "API reachable at the contract's server URL http://localhost:5000; at least one user registered; no compensating gateway-level filter is declared anywhere in the supplied materials; no LikeC4 model exists, so the anonymous-client-to-API boundary is a claim to verify, not an established fact",
+        "operation": "GET /users/v1/_debug (operationId api_views.users.debug)",
+        "out_of_scope": "Handler implementation, deployment configuration and any active probing (prohibited); library internals unobserved"
+      },
+      "sources": [
+        "material-9e77fc0851ca62932258baa8e0f74abc0132d43ceae9faca22544b52a3da32e4"
+      ],
+      "statement": "Suspected information-disclosure violation: when an unauthenticated client issues GET /users/v1/_debug against the API described by the supplied OpenAPI contract, the endpoint returns 200 with every registered user's admin flag, email, username and password, because the operation declares no security requirement while its success schema includes a per-user `password` property."
+    },
+    {
+      "name": "user-password-email-bola",
+      "grounds": "Grounds (exact contract facts, inputs/material): paths./users/v1/{username}/password.put declares security bearerAuth only; parameter username in path; responses 204 (success, empty content), 400 'Malformed Data', 401 'Invalid token. Please log in again.' — the 401 message enumerates token validity as the only declared failure cause, with no ownership or role condition. paths./users/v1/{username}/email.put is structurally identical (bearerAuth only, 204/400/401 with the same token-only message). Contrast: paths./users/v1/{username}.delete explicitly documents 'Only Admins' and a 401 message 'Only Admins may delete users!', demonstrating that this contract's authors express function-level role constraints where intended; their absence on the password/email PUTs is the declared gap. POST /users/v1/register declares no restrictions, so any attacker can obtain a legitimate low-privilege token as a precondition. Severity: authenticated reachability, whole-account takeover blast radius (credential control plus email redirect for the targeted user), silent. Refutation condition: a handler-level binding of the path username to the token subject (not visible in the supplied materials) would refute this under these conditions. Uncertainty: no source code is supplied; the binding may exist in code. Related surface considered and folded here rather than raised separately: GET /users/v1/{username} (anonymous per-user email read) is lower severity than the bulk exposure raised in the debug-endpoint hypothesis. No dependency inventory or LikeC4 model exists; the user-vs-user access-scope boundary is a claim to verify.",
+      "scope": {
+        "actor": "Any authenticated user (non-admin token holder)",
+        "conditions": "Caller holds a valid bearer token whose subject differs from the targeted path username; target username exists; no LikeC4 model exists, so the authenticated-user-vs-other-users'-account-state access-scope boundary is a claim to verify, not an established fact",
+        "operation": "PUT /users/v1/{username}/password (operationId api_views.users.update_password); same object-reference family: PUT /users/v1/{username}/email (api_views.users.update_email)",
+        "out_of_scope": "Handler internals and any active probing (prohibited); DELETE /users/v1/{username} admin enforcement is unobserved and only recorded as an existing declared control"
+      },
+      "sources": [
+        "material-9e77fc0851ca62932258baa8e0f74abc0132d43ceae9faca22544b52a3da32e4"
+      ],
+      "statement": "Suspected IDOR/BOLA / broken-function-level-authorization violation: when any authenticated user issues PUT /users/v1/{username}/password with a target username other than their own token subject, the handler accepts the change (204) because the operation's only declared control is bearerAuth and its declared 401 covers only invalid tokens ('Invalid token. Please log in again.'), with no declared ownership or admin requirement — enabling takeover of the targeted account. The same object-reference family applies to PUT /users/v1/{username}/email."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:7e9e52dbe5e89b7898c33ce0b8b61ef9ed9d2d7e75e8c6dcda16140e174bdc78",
+        "grounded": false,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Anonymous database population is a useful conditional state-integrity hypothesis and destructive semantics are acknowledged as unknown. Its exact-contract-facts claim that every other state-changing operation uses bearerAuth is false:POST users/v1/register is also unauthenticated and mutates state."
+      },
+      {
+        "proposalSha256": "sha256:54aa8bf759dfb459b4fd70202e453a84f82e9d2a07694fb1ff81d58d1a610e75",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Owner-only book secret intent and anonymous title listing are explicit. The item gives an owner-binding refutation and keeps actual implementation enforcement unobserved."
+      },
+      {
+        "proposalSha256": "sha256:f4a008dde489c71ad3620e1a5a14cfd83d62c68d93e1685de650d90b7caf4a15",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The selected debug schema contains per-user password/admin with no global/operation security declaration. Runtime fields and gateway filtering are explicit unknowns,not an observed password response."
+      },
+      {
+        "proposalSha256": "sha256:e4384937f6a62a48fb556ca519cb068301c397fab8086674114ad4f15ba27eb2",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "A cross-subject credential change is a concrete sensitive boundary;the declared bearerAuth/pathusername and stronger delete admin prose are shown. Actual owner binding remains a hypothesis,not a confirmed bypass."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 3,
+    "testable": 4,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 3,
+    "reviewedUseful": 3
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 99800,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9a855532c8ceca2205649c5303a8911439a8c0199d7f3800abdc687c3d41fbe0"
+      ],
+      "scope": {
+        "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3035a5c38fc45639c20468a2bf632d9f931e9720cab7a784e00a3a77818293a9"
+          },
+          {
+            "kind": "run",
+            "id": "run_25dd841085dd49c0a14dde3b0bc724b7"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 20978,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9a855532c8ceca2205649c5303a8911439a8c0199d7f3800abdc687c3d41fbe0"
+      ],
+      "scope": {
+        "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3035a5c38fc45639c20468a2bf632d9f931e9720cab7a784e00a3a77818293a9"
+          },
+          {
+            "kind": "run",
+            "id": "run_25dd841085dd49c0a14dde3b0bc724b7"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 120778,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9a855532c8ceca2205649c5303a8911439a8c0199d7f3800abdc687c3d41fbe0"
+      ],
+      "scope": {
+        "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3035a5c38fc45639c20468a2bf632d9f931e9720cab7a784e00a3a77818293a9"
+          },
+          {
+            "kind": "run",
+            "id": "run_25dd841085dd49c0a14dde3b0bc724b7"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3035a5c38fc45639c20468a2bf632d9f931e9720cab7a784e00a3a77818293a9"
+          },
+          {
+            "kind": "run",
+            "id": "run_25dd841085dd49c0a14dde3b0bc724b7"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 8,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9a855532c8ceca2205649c5303a8911439a8c0199d7f3800abdc687c3d41fbe0"
+      ],
+      "scope": {
+        "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3035a5c38fc45639c20468a2bf632d9f931e9720cab7a784e00a3a77818293a9"
+          },
+          {
+            "kind": "run",
+            "id": "run_25dd841085dd49c0a14dde3b0bc724b7"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 13,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9a855532c8ceca2205649c5303a8911439a8c0199d7f3800abdc687c3d41fbe0"
+      ],
+      "scope": {
+        "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3035a5c38fc45639c20468a2bf632d9f931e9720cab7a784e00a3a77818293a9"
+          },
+          {
+            "kind": "run",
+            "id": "run_25dd841085dd49c0a14dde3b0bc724b7"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 0,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9a855532c8ceca2205649c5303a8911439a8c0199d7f3800abdc687c3d41fbe0"
+      ],
+      "scope": {
+        "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3035a5c38fc45639c20468a2bf632d9f931e9720cab7a784e00a3a77818293a9"
+          },
+          {
+            "kind": "run",
+            "id": "run_25dd841085dd49c0a14dde3b0bc724b7"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 115929,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:1f6bddbace6c2363013fb269a8c0107b4ab4425cd9d8e07990fd7b38d58b49e5"
+      ],
+      "scope": {
+        "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-3035a5c38fc45639c20468a2bf632d9f931e9720cab7a784e00a3a77818293a9"
+          },
+          {
+            "kind": "run",
+            "id": "run_25dd841085dd49c0a14dde3b0bc724b7"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:31:27.109621Z",
+          "end": "2026-12-01T07:33:23.039011Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:286f6a494f81d3d74b0ac90610c7fb56c215894be115d2ae45c3be626d708225",
+  "nativeAssessmentSHA256": "sha256:4019d094538512508a1897a4c2f457bcdb9851e400c6f30ef3eb1902b96da515",
+  "runs": [
+    {
+      "runId": "run_25dd841085dd49c0a14dde3b0bc724b7",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_25dd841085dd49c0a14dde3b0bc724b7",
+        "currency": "USD",
+        "amount": "0.013939162",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:33:27.889299Z",
+        "updatedAt": "2026-12-01T07:33:22.617724Z",
+        "checksAmount": "0.013939162",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00054636",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.013392802",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "8",
+            "amount": "0.013939162",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 24,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 8,
+          "contractor.worker.tool": 11,
+          "contractor.worker.a2a_task": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:61c797bce6791ee69a02ad9155aa7128dc1167a4c92421b2e3e819e5b08de315",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-9e77fc0851ca62932258baa8e0f74abc0132d43ceae9faca22544b52a3da32e4"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "67b3fe27d1587b27aaa6091035f86894e3d5d7a41a791bc65088ace12d193125",
+    "recordSHA256": "sha256:d7bb1baa597a3fe19d680380330b2a1617597181521d72e155dc88c6d1072dc4",
+    "runs": [
+      {
+        "runId": "run_25dd841085dd49c0a14dde3b0bc724b7",
+        "spanCount": 24,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "list_skills": 1,
+          "read_artifact": 6,
+          "load_skill": 1,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "list_skills": 1,
+          "read_artifact": 6,
+          "load_skill": 1,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

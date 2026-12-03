@@ -1,0 +1,51 @@
+schema_version: '1.0'
+id: V527-003
+title: Measure graph handle transfer and useful tool-chain completion
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: []
+languages: [python, yaml, json, markdown]
+goal: Obtain bounded reproducible evidence for study graph-tool-chains with every expected outcome and full known cost retained.
+context:
+  authority: User2026-12-01 explicitly requests autonomous execution of all proposed studies1-6 while AFK. Existing demo only,configured model,debug,observations and no origin push remain required. This supersedes the earlier pause for these six short studies only;the separate V522 long campaign stays pending.
+  boundary: Existing public Project/Run/Eval APIs,Playground authoring/receipts,ordinary Workflows,tool adapters,native usage and costs remain owners. No production redesign or separate stand. Labels are attributed agent review,not independent human or exploit verification.
+  decision: Freeze 12formal members,8concurrent within current16slots,new immutable source/config/scorer identities,75minute member limit and finite whole-campaign budgets before calls. Use short disjoint fixtures for debug proof;never replace a failed member or tune on its answer. Shared study implementation is task-owned research code.
+scope:
+  in:
+  - New bounded public fixtures and separate private expectations;reuse existing authoring,collection,debug and scoring helpers rather than another execution backend.
+  - Freeze source/config/model/SDK/release/normalizer/scorer pins before dispatch;verify actual trace delivery and route health on the existing demo.
+  - Retain all fixed-denominator failures,unknowns,retries,tokens,model/tool counters and complete/partial/unavailable prices;review claims before outcome/cost unmasking where possible.
+  - Document interpretation,limitations,cleanup and local commit/merge/push status in repository evidence and HTML.
+  out:
+  - Model/default changes,new stand,unbounded repair or favorable replacement,changing historical selected results,production default promotion,origin push.
+acceptance_criteria:
+- id: A1
+  text: Exact finite protocol,fixtures,private rubric,sample order and pins are frozen before formal calls;private expectations are absent from agent inputs.
+- id: A2
+  text: All 12expected members execute or retain honest bounded failed/unsubmitted outcomes;debug and release are observed and native total counters are counted once.
+- id: A3
+  text: Full affected offline checks and lint pass;report contains actual content/format/execution/activation/coverage and costs separately,with attributed review limits and preserved old results.
+tests:
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/short_studies -p 'test_*.py'
+  covers: [A1, A3]
+- command: make lint
+  covers: [A1, A3]
+- command: Existing demo frozen native series with debug and concurrency8
+  covers: [A1, A2, A3]
+
+implementation_commit: 73123a0c471bd25ef4cd5d90d4b58f1d76c3bc00
+completion: >-
+  12/12 collected, selected, current; all 12 show a previous successful handle transfer; 11 published/content, 7 strict pass. Visible exact finalizer quote mismatch and unpublished draft preserved separately,without regrading required publication or exporting reasoning. No graph-off quality claim.
+  All own allocations released; debug delivery verified for all 100 members.
+  Full affected offline suites: 135 latest tests, configured Ruff, make lint and HTML
+  1440/760/390/link QA passed. Common reviewer, unknown cache/external review cost
+  and all failed denominators retained. No origin push, production/default change
+  or paused V522 continuation. Local landing tracked in operational CONTINUE.
+evidence:
+- tasks/evidence/v527-003-results-20261201.json
+- tasks/evidence/v527-001-campaign-final-20261201.json
+- tasks/evidence/v527-001-report-qa-20261201.json
+- docs/research/short-studies-20261201/README.md

@@ -194,6 +194,7 @@ function ProjectResult({
         >
           {(data) => (
             <ArtifactPreviewPanel
+              result
               archiveScope={{ kind: "run", id: summary.runId }}
               key={data.artifact.revision}
               metadata={data}
@@ -214,6 +215,7 @@ function ProjectResult({
         <ResultProvenance summary={summary} />
         <ContextLink
           returnLabel="Project Overview"
+          contextState={{ resultPreview: true }}
           to={artifactDetailPath({ kind: "run", id: summary.runId }, artifact)}
           aria-label={`${entry.slot} details`}
         >

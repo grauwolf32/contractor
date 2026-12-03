@@ -22,9 +22,9 @@ summarizer:
   maxModelCalls: 1
   temperature: 0.6
 audit_completion_worker:
-  policyVersion: "1"
+  policyVersion: "2"
   gatewayAlias: audit-completion-model
-  maxOutputTokens: 4096
+  maxOutputTokens: 16384
   maxModelCalls: 16
   maxToolCalls: 32
   maxTotalTokens: 25000000

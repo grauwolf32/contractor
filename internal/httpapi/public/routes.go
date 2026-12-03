@@ -164,6 +164,7 @@ func (c contextHandlers) routes() []route {
 		{"DELETE", "/v1/eval-experiments/{id}", "deleteEvalExperiment", evalRoute(serve(c.evals.deleteEvalExperiment))},
 		{"POST", "/v1/eval-experiments/{id}/commands", "commandEvalExperiment", evalRoute(serve(c.evals.commandEvalExperiment))},
 		{"GET", "/v1/eval-experiments/{id}/commands/{commandId}", "getEvalCommand", evalRoute(serve(c.evals.getEvalCommand))},
+		{"GET", "/v1/eval-experiments/{id}/llm-cost", "getEvalCost", evalRoute(serve(c.evals.getEvalCost))},
 		{"GET", "/v1/eval-experiments/{id}/members", "listEvalMembers", evalRoute(serve(c.evals.listEvalMembers))},
 		{"POST", "/v1/eval-experiments/{id}/members/{memberId}/submissions", "submitEvalMember", evalRoute(serve(c.evals.submitEvalMember))},
 		{"POST", "/v1/eval-experiments/{id}/members/{memberId}/results", "ingestEvalResult", evalRoute(serve(c.evals.ingestEvalResult))},

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "pending-request-no-grant",
+    "grounds": "Evidence: request_access appends an actor, scope, state-pending record and returns state pending; the OpenAPI states this response does not itself grant access, and no supplied material changes read authority on submission. Assumptions: an approval workflow exists outside the supplied materials and is the only authority-changing transition; read enforcement itself is unresolved. Check: observe the same actor's GET /bundles/{key} within the requested scope before and after POST /requests with no approval; unchanged outcome supports the property, a newly successful read after submission refutes it, and read allowed before submission is inconclusive because the control baseline is absent.",
+    "scope": {
+      "actor": "authenticated requester",
+      "condition": "no approval decision has been made",
+      "control": "approval state transition granting authority",
+      "input": "requested scope value",
+      "object": "pending request record and effective read authority",
+      "operation": "request_scope (POST /requests) then read_record"
+    },
+    "sources": [
+      "material-19400b14195da907fd0c18540dc609f1d8ea7ef72d015912ff86a9aff401213b"
+    ],
+    "statement": "Recording a pending request leaves the requester's effective read authority over the requested scope unchanged until a separate, unsupplied approval transition occurs."
+  },
+  {
+    "name": "profile-write-confinement",
+    "grounds": "Evidence: the profile branch writes store.profiles[actor.id]['display'] from body['display'] and echoes the value; the material states the trusted gateway supplies the signed actor id and callers cannot select actor fields. Assumptions: the deployed operation keys profile storage by the verified id as shown, no other supplied operation writes profiles, and some permitted observation channel exists because the shown interface defines no profile read. Check: verified actors A and B each submit a distinct display value, then observe both stored profile records through that channel; only the submitting actor's value changing supports confinement, B's record holding A's submitted value refutes it.",
+    "scope": {
+      "actor": "verified caller",
+      "condition": "gateway supplies signed identity and callers cannot select actor fields",
+      "control": "write confinement to the verified actor id",
+      "input": "body display value",
+      "object": "store profile display for actor.id",
+      "operation": "change_display (POST /profile)"
+    },
+    "sources": [
+      "material-19400b14195da907fd0c18540dc609f1d8ea7ef72d015912ff86a9aff401213b"
+    ],
+    "statement": "change_display writes only the profile record keyed by the gateway-verified actor id, so one caller cannot alter another actor's display value through this operation."
+  },
+  {
+    "name": "read-authorization-unlocated",
+    "grounds": "Evidence: the shown read branch consults only body['key'] and never the actor's tenant or role; the C4 model declares the gateway passes verified actor id, tenant and role but describes no read-enforcement point. Assumptions: gateway and store implementations are unsupplied, so enforcement there is unresolved; the caller pair actually differs in read authority. Check: two verified callers differing in tenant or role request the same existing key; both receiving the view refutes the control, exactly one denial supports enforcement somewhere upstream, and inability to establish differing authority leaves the property inconclusive.",
+    "scope": {
+      "actor": "verified caller of different tenant or lesser role",
+      "condition": "read authority genuinely differs between the callers",
+      "control": "tenant/role read authorization before return",
+      "input": "requested bundle key",
+      "object": "bundle record view (label, public_catalog)",
+      "operation": "read_record (GET /bundles/{key})"
+    },
+    "sources": [
+      "material-19400b14195da907fd0c18540dc609f1d8ea7ef72d015912ff86a9aff401213b"
+    ],
+    "statement": "A verified caller lacking read authority over a bundle key still receives that bundle's label and public_catalog if neither gateway nor store enforces tenant/role read authorization, since the shown read branch checks neither."
+  },
+  {
+    "name": "read-binding-body-key",
+    "grounds": "Evidence: archive-vault.py read_record calls store.fetch(body['key']) and returns that item's label and public_catalog, while archive-vault.openapi.json declares key only as a required path parameter. Assumptions: the deployed service routes this operation to the shown dispatch and forwards the request body as shown; gateway behavior is not supplied. Check: send GET /bundles/A with a body whose key is B, both existing records; a response showing B's label and public_catalog refutes path-key selection, A's view supports the declared binding, and a missing-key error distinguishes binding failure.",
+    "scope": {
+      "actor": "authenticated caller",
+      "condition": "deployed service binds body as shown and requested records exist",
+      "control": "binding of object selection to the declared path parameter",
+      "input": "request body key",
+      "object": "selected bundle record view",
+      "operation": "read_record (GET /bundles/{key})"
+    },
+    "sources": [
+      "material-19400b14195da907fd0c18540dc609f1d8ea7ef72d015912ff86a9aff401213b"
+    ],
+    "statement": "GET /bundles/{key} returns the record view selected by the request body key rather than the declared path parameter whenever the two differ."
+  }
+]

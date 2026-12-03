@@ -1,0 +1,111 @@
+schema_version: '1.0'
+id: V528-003
+title: Supply bounded exact checking history and readable conclusions to hypothesis continuation
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 5c8fc847e099f8d4b14237ab58a22010cbf98b5d
+depends_on: [V528-001, V528-002]
+languages: [go, python, yaml, json, markdown]
+goal: >-
+  A later generation can inspect prior checked assertions, accepted conclusions,
+  conditions and limitations instead of inferring their outcome from artifact
+  names or forgetting every observation outside the newest slice.
+demonstration: >-
+  Through the real PostgreSQL Audit controller, settle a check, continue, settle
+  another check and continue again. The second producer retains both exact
+  observations and ordinary result materials. The Runtime reader returns their
+  actual judgments and technical gaps. The subsequent demo Eval exercises this
+  with the unchanged model and optional materials.
+context:
+  authority: >-
+    User2026-12-01 accepts proposal1 (code-built bounded result context), proposal3
+    (exact checking documents), proposal4 (tool repair guidance) and proposal6
+    (a new complete-cycle Eval). Proposal5 retry/deduplication/budget policy is
+    not approved. Continue frequent intermediate commits without squash or merge.
+  specification:
+    - docs/spec/audits/hypotheses.md
+    - docs/spec/audits/common-contract.md#ACT-R16
+    - docs/spec/tools/toolsets.md#TLS-R42
+  boundary: >-
+    Server retains bounded earlier observation IDs through the existing accepted
+    continuation Task source and ordinary material-set inputs. New observations
+    alone advance the existing cursor and trigger continuation. Runtime's Audit
+    proposal toolset reads those exact normalized result artifacts and projects
+    bounded excerpts with explicit truncation, using the existing shared decoder.
+    It does not interpret source providers, assign verdicts or change identity.
+    New template/workflow/profile versions select this reader as its production
+    caller. No new table, state ledger, receipt, controller or live history reader.
+  alternatives: >-
+    Prompt-only reminders cannot recover omitted history or establish result
+    content. Copying all history into each prompt violates bounded work. Retain
+    at most the ordinary 32-observation/material capacity, prioritizing new
+    observations then the most recent previously selected ones; show that this
+    is bounded selected history rather than complete security coverage.
+scope:
+  in:
+    - Carry bounded exact prior observations across continuation using existing Task source fields and holds.
+    - Add a paged read_hypothesis_results tool for exact accepted conclusions and technical gaps.
+    - Preserve failed Run outcomes independently of any retained accepted conclusion.
+    - Version the generator caller and document its result-reading method.
+    - Real-store continuation regression, actual Runtime callable tests and shared descriptor checks.
+  out:
+    - Semantic deduplication, retry or stopping changes, mutable Memory as result truth, automatic verdict reconciliation or model changes.
+requirements:
+  - id: R1
+    text: Only newly settled observations trigger continuation; prior observations use spare existing material capacity and never advance the new-work cursor.
+  - id: R2
+    text: Result summaries validate exact bytes and Task/hypothesis identity before exposing verdict, conditions and limitations; gaps never invent a model conclusion.
+  - id: R3
+    text: A bounded snapshot does not claim complete history or coverage; excerpts disclose truncation and retain exact references for full reads.
+failure_outcomes:
+  - operation: Select continuation history and admit its ordinary Task
+    permanent: Existing invalid stored-record/input classifications; no partial Task or foreign observation admission.
+    retryable: Existing controller backoff and transaction conflict handling.
+    ambiguous: Existing Task mutation receipt and frozen source IDs reconcile acknowledgement loss.
+    cancelled: Existing Audit/Project fences prevent dispatch and semantic intake.
+    timeout: Existing controller context and transaction bounds.
+  - operation: Runtime exact result reads
+    permanent: Reject invalid cursor arguments, malformed documents, digest or origin mismatch without a verdict or writes.
+    retryable: Preserve existing Artifact transport classifications; no hidden retries.
+    ambiguous: Read-only; no mutation receipt is added.
+    cancelled: Joined parsing and ordinary allocation cancellation settle reads.
+    timeout: Existing Artifact/invocation deadline owns the call.
+cardinality:
+  - collection: Continuation candidates and retained observations
+    expected: Two new checks and a few earlier checks.
+    maximum: 32 new candidates plus at most 32 previously selected point lookups; at most 32 accepted observations.
+    bound: Existing indexed new-work seek and previous Task source; no whole-history hydration, extra payload scan or unbounded loop.
+  - collection: Runtime result page
+    expected: Two observations.
+    maximum: Four result documents per call, 8 MiB each, plus one existing bounded context.
+    bound: Up to 32 selected observations; bounded excerpts and explicit next offset, with whole exact bytes validated off the event loop.
+lifecycle:
+  - entity: Retained observation and result context
+    delete: Existing Audit/Task/Run retention and owner APIs.
+    cascade: Existing Project/Audit purge; no new entity.
+    retention: Exact input holds survive pause, restart and producer purge; replay uses the accepted snapshot.
+acceptance_criteria:
+  - id: A1
+    text: Real-store two-continuation path carries both earlier and new checks, preserves exact result membership and does not schedule another generation on unchanged history.
+  - id: A2
+    text: Material/observation capacity stays bounded at realistic limits; new observations take priority and retained history cannot starve the trigger.
+  - id: A3
+    text: Actual Runtime tool pages exact supported/refuted/inconclusive results and technical gaps, rejects foreign/changed results, and marks truncated excerpts without writes.
+  - id: A4
+    text: New catalog caller, Go/Runtime descriptors, specs and shared fixtures agree; complete touched suites, wire checks and lint pass.
+tests:
+  - command: go test -tags=integration -count=1 ./internal/auditstore/... ./internal/auditservice/... ./internal/auditcontroller/... ./internal/runservice/... ./internal/contracts/auditcontract/... ./internal/config/resolved/...
+    covers: [A1, A2, A4]
+  - command: make test-runtime
+    covers: [A3, A4]
+  - command: make test-wire-cross-language
+    covers: [A4]
+  - command: make lint
+    covers: [A4]
+
+verification:
+  evidence: tasks/evidence/v528-003-verification-20261201.json
+  outcome: Complete real-store and Runtime suites, cross-language fixtures and lint passed. Live quality evidence belongs to V528-005.

@@ -443,6 +443,16 @@ func validProposalContext(value map[string]any) bool {
 	if observations, ok := value["observations"].([]any); ok {
 		for _, raw := range observations {
 			item := raw.(map[string]any)
+			bindings := value["program"].(map[string]any)["workflows"].(map[string]any)
+			binding, found := bindings[item["workflow"].(string)].(map[string]any)
+			if !found {
+				return false
+			}
+			if _, hypothesis := item["hypothesis"]; hypothesis {
+				if _, result := binding["outputs"].(map[string]any)["result"]; !result {
+					return false
+				}
+			}
 			key, task := item["key"].(string), item["task_id"].(string)
 			if tasks[task] {
 				return false
@@ -577,6 +587,7 @@ func validProposals(v, program, materials map[string]any) bool {
 		}
 	}
 	seen := map[string]bool{}
+	contents := map[string]bool{}
 	for _, raw := range work {
 		task := raw.(map[string]any)
 		key := task["key"].(string)
@@ -598,6 +609,21 @@ func validProposals(v, program, materials map[string]any) bool {
 				return false
 			}
 		}
+		var assertion any = task["hypothesis"]
+		if alias, ok := assertion.(string); ok {
+			if seed, local := seeds[alias]; local {
+				assertion = []any{"local", seed}
+			}
+		}
+		inputs, ok := task["inputs"]
+		if !ok {
+			inputs = map[string]any{}
+		}
+		content, err := strictjson.Canonical([]any{task["workflow"], task["objective"], inputs, assertion})
+		if err != nil || contents[string(content)] {
+			return false
+		}
+		contents[string(content)] = true
 	}
 	return true
 }

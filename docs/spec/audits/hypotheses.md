@@ -42,8 +42,12 @@ no access to refs merely mentioned inside source content. Initial generation
 requires no previous Task, result or Finding.
 
 **HG-R4.** A declared `task-results` input is an optional native material set of
-new selected settled Task results. Its accompanying observations retain exact
-Task IDs, full checked hypothesis snapshots, and technical gaps. Several Tasks
+selected settled Task results. Newly settled observations take priority; spare
+capacity carries the most recent previously selected observations from the last
+continuation Task. Its accompanying observations retain exact
+Task IDs, their Program Workflow aliases, full checked hypothesis snapshots, and
+technical gaps. The alias must name a pinned binding, and a hypothesis-bound
+observation requires that binding's ordinary `result` role. Several Tasks
 may reference one shared exact result without merging their snapshots or charging
 the material more than once. Supported,
 refuted and inconclusive results all remain useful materials. The continuation
@@ -109,6 +113,13 @@ local or pinned hypothesis alias, and permitted input handles. Server binds the
 full exact assertion automatically. System inputs cannot be overwritten. A
 producer response cannot invoke another proposal producer; further work remains
 ordinary accepted Tasks dispatched by existing RunService and Scheduler.
+Within one proposal batch, the canonical tuple of workflow alias, objective,
+input handles (omitted means empty), and assertion must be distinct. Local
+hypothesis aliases resolve to their complete authored content; pinned aliases
+retain their identity. Work keys do not distinguish otherwise identical checks.
+Runtime explains the rejection before publication; Server rejects the whole
+batch before membership admission. Separate batches and changed conditions,
+objectives or inputs remain permitted; this is not semantic deduplication.
 
 **HG-R11.** All original inputs and explicit in-Run selections share LIM-ART-14.
 Distinct descriptors count cumulatively across sets, singletons, aliases and
@@ -143,6 +154,12 @@ Unchanged ticks and valid empty output cause no additional invocation. Available
 material capacity bounds a selected prefix; zero capacity closes explicitly
 with `material-budget-exhausted`. Task/Run exhaustion likewise has an explicit
 stop reason. An explicit owner decision may schedule later ordinary work.
+Only the selected new prefix advances the cursor. Previously retained observation
+IDs are point-read only when new work exists, and use spare material/observation
+capacity; they never trigger continuation or starve new observations. The accepted
+Task freezes the combined IDs through its existing source field. Observations in
+the materialized context are ordered by accepted Task ordinal. A bounded selection
+may omit older checks and must not be presented as complete history or coverage.
 
 **HG-R14.** Invalid configuration fails before Start. Invalid source/proposal or
 permanent admission failure yields a classified permanent outcome, no partial
@@ -170,6 +187,29 @@ exact source descriptors; Tasks/results expose the exact checked revision.
 Rejected intake exposes a gap and budget exhaustion a reason, without new
 mutable intermediate entity states. Methodology belongs in instructions/Skills;
 Server checks structure and authority, not truth or semantic deduplication.
+
+**HG-R17.** A producer may select `read_hypothesis_results` from `audit-proposals@1`.
+The Runtime resolves the configured exact proposal context and returns all selected
+observations in one no-argument overview under LIM-ACT-9. For a result it reads the ordinary exact artifact,
+checks digest, size, media type and revision, decodes the common result schema,
+and requires exactly one member for the observed Task and exact hypothesis
+revision in the original Audit. Exploration requires no hypothesis association.
+It returns the accepted model judgment as bounded excerpts of rationale, tested
+conditions and limitations, with explicit truncated-field indicators and an exact
+read cursor from the invocation's existing cursor owner for full reads. It neither synthesizes a verdict
+nor reconciles contradictory conditions. Technical gaps remain separate, including
+when a failed execution retained a conclusion. A gap without a result has no model
+judgment. The read creates no result, proposal or hypothesis; invalid exact bytes
+or mismatched membership return a bounded error, never a partial invented judgment.
+The trusted observation Workflow binding determines whether a material is a
+checking result. Other ordinary research artifacts keep their exact selector with
+no judgment, even if their payload labels itself as a result; this reader does not
+interpret their provider-specific formats.
+Native Artifact transport errors keep their existing classifications. Result
+parsing and digest work run off the event loop; repeated shared material within
+one overview is decoded once; only compact projections are cached. The existing selected-version owner pins returned
+selectors. History is always identified as bounded and refers only to the frozen context,
+never a live Audit collection. Full details use the existing exact read cursor.
 
 ## Interfaces
 

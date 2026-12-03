@@ -149,7 +149,7 @@ export function RunArtifactDetailRoute() {
       heading={
         <>
           <ReturnLink to={`/runs/${encodeURIComponent(runId)}`} label="Run" />
-          <p className="eyebrow">Run inputs</p>
+          <p className="eyebrow">Run artifact</p>
         </>
       }
     />

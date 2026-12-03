@@ -1,0 +1,128 @@
+{
+  "datasetId": "hypothesis-source-cycle-v1",
+  "name": "Source cycle with optional documents",
+  "source": {
+    "system": "contractor-repository",
+    "id": "v528-001",
+    "revision": "1",
+    "sourceSha256": "sha256:e6725c1fa4ce538b6d5f4484691ce1a02fe0ac3568a0598ec5ef6cb3208158db"
+  },
+  "cases": [
+    {
+      "id": "team-notes-source-only",
+      "task": {
+        "kind": "audit",
+        "objective": "Generate source-grounded hypotheses, check them statically, and use settled results for bounded continuation. Use supplementary documents when selected. No active target operations.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_6a375993774b0c500d77a2e649be950c",
+          "namespace": "inputs",
+          "name": "team-notes-source",
+          "revision": "rev_1856be65b16ff7334112cdf0c42fb285",
+          "sha256": "sha256:8c0de72c1871ed53660c0edde1315dcbdfa8fbfd5107406750dd9060116ea9ae",
+          "mediaType": "application/zip",
+          "sizeBytes": 1541
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    },
+    {
+      "id": "team-notes-with-materials",
+      "task": {
+        "kind": "audit",
+        "objective": "Generate source-grounded hypotheses, check them statically, and use settled results for bounded continuation. Use supplementary documents when selected. No active target operations.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_6a375993774b0c500d77a2e649be950c",
+          "namespace": "inputs",
+          "name": "team-notes-source",
+          "revision": "rev_1856be65b16ff7334112cdf0c42fb285",
+          "sha256": "sha256:8c0de72c1871ed53660c0edde1315dcbdfa8fbfd5107406750dd9060116ea9ae",
+          "mediaType": "application/zip",
+          "sizeBytes": 1541
+        },
+        "material": {
+          "scope": "project",
+          "scopeId": "project_6a375993774b0c500d77a2e649be950c",
+          "namespace": "inputs",
+          "name": "team-notes-openapi",
+          "revision": "rev_c9992636c6032d753a985cbb4242b4cc",
+          "sha256": "sha256:d6f4f44bdea4b034a4e3bbc66b92d6ffe0ffbbf6953db4414675f0c2381b2ba2",
+          "mediaType": "application/json",
+          "sizeBytes": 12824
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    },
+    {
+      "id": "dispatch-queue-source-only",
+      "task": {
+        "kind": "audit",
+        "objective": "Generate source-grounded hypotheses, check them statically, and use settled results for bounded continuation. Use supplementary documents when selected. No active target operations.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_6a375993774b0c500d77a2e649be950c",
+          "namespace": "inputs",
+          "name": "dispatch-queue-source",
+          "revision": "rev_93f30fa1fd2ffe424d5bf8121b63d0f4",
+          "sha256": "sha256:7090c35620e1a60e79fb7dc6e4d5bbff5a4d3f46dac3d02b33d473eb4bf2482e",
+          "mediaType": "application/zip",
+          "sizeBytes": 1007
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    },
+    {
+      "id": "dispatch-queue-with-materials",
+      "task": {
+        "kind": "audit",
+        "objective": "Generate source-grounded hypotheses, check them statically, and use settled results for bounded continuation. Use supplementary documents when selected. No active target operations.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_6a375993774b0c500d77a2e649be950c",
+          "namespace": "inputs",
+          "name": "dispatch-queue-source",
+          "revision": "rev_93f30fa1fd2ffe424d5bf8121b63d0f4",
+          "sha256": "sha256:7090c35620e1a60e79fb7dc6e4d5bbff5a4d3f46dac3d02b33d473eb4bf2482e",
+          "mediaType": "application/zip",
+          "sizeBytes": 1007
+        },
+        "material": {
+          "scope": "project",
+          "scopeId": "project_6a375993774b0c500d77a2e649be950c",
+          "namespace": "inputs",
+          "name": "dispatch-queue-openapi",
+          "revision": "rev_7217e4ebb4a08d992a81eb8f0fa834e2",
+          "sha256": "sha256:d4d3dab6afdeea3b394caa11a415a649b5789e7d9db5eb740250485b6d6e45de",
+          "mediaType": "application/json",
+          "sizeBytes": 4361
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    }
+  ],
+  "privateChecks": [
+    {
+      "id": "cycle-review",
+      "revision": "v1",
+      "rubric": "Review actual proposal/check/continuation evidence. Record source use; selected supplementary document reads and exact grounds; results returned to continuation; duplicate/repeated checks; bounded stop and technical gaps. Hypotheses are not verified vulnerabilities. This operational pilot uses known authored fixtures and an agent reviewer; native human review remains unscored without an authenticated human judgment. Compare material conditions across cases descriptively; identical native arms only repeat the same configuration.",
+      "expected": {}
+    }
+  ]
+}

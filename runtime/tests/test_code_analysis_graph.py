@@ -75,6 +75,10 @@ def test_every_symbol_id_operation_applies_the_same_shape_rule_before_the_snapsh
                 await call(session, value)
             assert rejected.value.code == "code_analysis_symbol_not_found"
             assert rejected.value.retryable is False
+            assert "find_symbol" in str(rejected.value)
+            assert "Do not repeat or edit" in str(rejected.value)
+            if isinstance(value, str) and value:
+                assert value not in str(rejected.value)
         # The shape check rejects before the call reads a workspace snapshot.
         assert reader.snapshots == 0
         # The longest ASCII value passes the shape check; the graph host then
@@ -82,6 +86,9 @@ def test_every_symbol_id_operation_applies_the_same_shape_rule_before_the_snapsh
         with pytest.raises(CodeAnalysisError) as forged:
             await call(session, longest)
         assert forged.value.code == "code_analysis_symbol_not_found"
+        assert "exact returned symbolId" in str(forged.value)
+        assert longest not in str(forged.value)
+        assert forged.value.retryable is False
         assert reader.snapshots == 1
         await session.close()
         assert list(tmp_path.iterdir()) == []
@@ -282,6 +289,12 @@ def test_core_graph_tools_expose_duplicate_identity_and_exact_relationships(
         with pytest.raises(CodeAnalysisError) as tampered:
             await tools["find_callers"](tampered_id)
         assert tampered.value.code == "code_analysis_symbol_not_found"
+        assert tampered.value.retryable is False
+        assert "find_symbol" in str(tampered.value)
+        assert tampered_id not in str(tampered.value)
+        recovered = (await tools["find_symbol"]("A.target"))["items"][0]
+        repaired = await tools["find_callers"](recovered["symbolId"])
+        assert [item["name"] for item in repaired["items"]] == ["caller_a"]
         assert len(tuple(scratch.glob("code-analysis-mirror-*"))) == 1
         await _close(tools)
         assert list(scratch.iterdir()) == []
@@ -424,6 +437,11 @@ def test_edit_invalidates_child_cursor_and_symbol_id_before_rebuild(tmp_path: Pa
         with pytest.raises(CodeAnalysisError) as stale:
             await tools["find_callers"](old_id)
         assert stale.value.code == "code_analysis_stale_symbol"
+        assert stale.value.retryable is False
+        assert "snapshot changed" in str(stale.value)
+        assert "find_symbol" in str(stale.value)
+        assert old_id not in str(stale.value)
+        assert str(scratch) not in str(stale.value)
         assert list(scratch.iterdir()) == []
 
         with pytest.raises(CodeAnalysisError) as stale_cursor:
@@ -434,6 +452,7 @@ def test_edit_invalidates_child_cursor_and_symbol_id_before_rebuild(tmp_path: Pa
         fresh = await tools["find_symbol"]("replacement")
         assert fresh["observedTotal"] == 1
         assert fresh["items"][0]["symbolId"] != old_id
+        assert (await tools["find_callers"](fresh["items"][0]["symbolId"]))["items"] == []
         assert len(tuple(scratch.glob("code-analysis-mirror-*"))) == 1
         await _close(tools)
 

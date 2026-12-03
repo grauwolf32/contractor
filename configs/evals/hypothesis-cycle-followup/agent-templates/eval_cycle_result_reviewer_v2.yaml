@@ -1,0 +1,18 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata:
+  name: eval_cycle_result_reviewer
+  version: '2'
+spec:
+  description: Independent blinded review of complete hypothesis-cycle evidence
+  runtime: adk@1
+  instructions:
+    ref: instructions/eval-cycle-result-review-v2.md
+  toolsets:
+  - ref: run-artifacts@1
+    tools:
+    - read_artifact
+  - ref: text-artifacts@1
+    tools:
+    - write_report
+  sandboxProfile: local-workdir@1

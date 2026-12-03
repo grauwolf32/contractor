@@ -1,0 +1,438 @@
+{
+  "member": {
+    "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "smallweb-source",
+    "sample": 1,
+    "variantId": "control",
+    "caseSha256": "sha256:8015aac453a2187bf36c47fa0ecb28cd35e96a88e99ff6a3bf55c6477bbda170",
+    "bindingSha256": "sha256:e263395e41fa7af9a707ead04bd4994e8018208cb6f2ea49d44fa7c784ec0112",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-c1100ebaa84366f0d006b0505e201d14cc3618b685571686ffffa421ce958a76",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "login-password-sqli-bypass",
+      "grounds": "Selected material dsvw.py (ReqHandler.do_GET, '/login' branch) contains verbatim: cursor.execute(\"SELECT * FROM users WHERE username='\" + re.sub(r\"[^\\w]\", \"\", params.get(\"username\", \"\")) + \"' AND password='\" + params.get(\"password\", \"\") + \"'\"). 'username' is stripped to word characters, but 'password' is inserted raw, so a single quote in 'password' terminates the SQL literal; the file's own CASES entry 'Login Bypass' supplies the payload /login?username=admin&password=%27%20OR%20%271%27%20LIKE%20%271. On success the handler returns 'Welcome <b>...</b>' plus <meta http-equiv=\"Set-Cookie\" content=\"SESSIONID=<20 random characters>; path=/\"> - a cookie set only through an HTML tag (invisible to non-browser clients), without HttpOnly or Secure attributes, and SESSIONID is never read or checked anywhere else in the supplied source, so the injected credential check is the only gate on the login outcome. The compared credentials are hardcoded plaintext in USERS_XML (admin password 7en8aiDoh!). Uncertainty: static only - what the success outcome authorizes depends on session enforcement that the interface summary explicitly defers to 'implementation or permitted future checks'; the assertion covers the injectable concatenation and the unenforced session token, not a demonstrated takeover. Coverage note (object-reference discipline): the object-reference endpoint '/?id=' (raw concatenation WHERE id= followed by params[\"id\"]) was evaluated as an IDOR/BOLA candidate: the supplied source defines no authenticated identity and no ownership or tenancy model (one shared in-memory users table), so the credible threat there is unauthenticated SQL data extraction (category I) against a shared table rather than cross-tenant object access; it is recorded here and not separately proposed under the cap.",
+      "scope": {
+        "actor": "anonymous HTTP client",
+        "conditions": "service runs from the supplied dsvw.py; users table seeded from USERS_XML at init(); request reaches the '/login' branch",
+        "operation": "GET /login with crafted username and password query parameters"
+      },
+      "sources": [
+        "material-0c87359d875eef665a0fec05e16d012da1cd5fa08ee2bcdb16959204774654ca"
+      ],
+      "statement": "If the supplied dsvw.py service handles a GET request to '/login', the handler concatenates the unsanitized 'password' query parameter into a SQLite statement of the form SELECT * FROM users WHERE username='<sanitized>' AND password='<raw>', so an anonymous client can obtain the success outcome for any stored user without knowing that user's password (for example password=' OR '1' LIKE '1); the success response emits a SESSIONID value only through an HTML meta http-equiv='Set-Cookie' tag, and no code in the supplied source ever validates that value afterwards. Bounded scope: the '/login' branch of the supplied source; no claim about TLS, password storage strength, or deployments."
+    },
+    {
+      "name": "path-file-read-ssrf",
+      "grounds": "Selected material dsvw.py (ReqHandler.do_GET, 'path' branch) contains verbatim: content = (open(os.path.abspath(params[\"path\"]), \"rb\") if not \"://\" in params[\"path\"] else urllib.request.urlopen(params[\"path\"])).read().decode(). os.path.abspath only normalizes a path; it does not confine reads to any document root, and no allowlist, scheme check or encoding restriction exists. The file's own CASES entries target exactly this parameter: 'Path Traversal' (..%2F..%2F..%2F..%2F..%2F..%2Fetc%2Fpasswd), 'Source Code Disclosure' (/?path=dsvw.py), 'Full Path Disclosure' (/?path=foobar) and 'Server Side Request Forgery' (/?path=http%3A%2F%2F127.0.0.1%3A631). Retrieved bytes are returned with Content-Type text/plain. Uncertainty: static only - the reachable file set and network position depend on the unobserved deployment; the assertion is the absence of any confinement check in the supplied code. Coverage note: sibling information-disclosure surfaces were each considered once and are not separately proposed under the cap; all are category I on distinct entry points: '/?xml=' (lxml.etree.XMLParser(load_dtd=True, resolve_entities=True, no_network=False) enables local and remote entity expansion), '/?name=' (XPath built by string interpolation \".//user[name/text()='%s']\" enables blind extraction of USERS_XML passwords), '/?id=' UNION-based extraction, '/users.json' (unauthenticated user data plus an attacker-controlled JSONP 'callback'), and the global except branch returning traceback.format_exc() to the client (verbose error and path disclosure). 'path' is proposed as the representative because it requires no optional dependency (the lxml import is wrapped in try/except and may be absent) and no multi-request oracle.",
+      "scope": {
+        "actor": "anonymous HTTP client",
+        "conditions": "service runs from the supplied dsvw.py; request reaches the 'path' branch; the target file is readable by the server process (local case) or reachable from the server (remote case)",
+        "operation": "GET / with a 'path' query parameter naming a local file or a '://' URL"
+      },
+      "sources": [
+        "material-0c87359d875eef665a0fec05e16d012da1cd5fa08ee2bcdb16959204774654ca"
+      ],
+      "statement": "If the supplied dsvw.py service handles a GET request to '/' whose query contains a 'path' parameter, the handler opens the value as a local filesystem path (open(os.path.abspath(params[\"path\"]), \"rb\")) or, when it contains '://', fetches it with urllib.request.urlopen and returns the decoded bytes verbatim as the response body, so an anonymous client can read arbitrary files readable by the server process (including the application's own source, e.g. path=dsvw.py) and make the server issue requests to attacker-chosen URLs. Bounded scope: the '/' route 'path' branch of the supplied source; no claim about filesystem permissions, egress filtering, or any deployment."
+    },
+    {
+      "name": "pickle-object-rce",
+      "grounds": "Selected material dsvw.py (ReqHandler.do_GET, 'object' branch) contains verbatim: elif \"object\" in params: content = str(pickle.loads(params[\"object\"].encode())). The value originates from params, which is built exclusively from the request query string (urllib.parse.unquote applied to regex-matched parameters) with no signature check, allowlist or type restriction. pickle.loads on untrusted bytes is an arbitrary-code-execution primitive; the same file signals this in its CASES entry 'Component with Known Vulnerability (pickle)' (a cos/system payload pattern) and imports pickle and subprocess. The handler runs inside ThreadingServer started by the script itself; nothing in the supplied source sandboxes or otherwise restricts executed code. Uncertainty: static analysis only - which code would run and with which OS privileges depends on the unobserved deployment; this assertion concerns the unguarded code path, not a verified exploit. Coverage note: sibling code-execution surfaces were considered and are not separately proposed under the four-proposal cap because they share STRIDE category E and impact class on distinct entry points: '/?domain=' runs subprocess.run('nslookup ' + params[\"domain\"], shell=True, ...) (shell command injection) and '/?include=' exec()s bytes fetched from a local path or attacker-controlled URL (remote/local file inclusion). The 'object' branch is proposed as the representative because it requires neither shell availability nor network egress.",
+      "scope": {
+        "actor": "anonymous HTTP client able to reach the service's GET interface",
+        "conditions": "service runs from the supplied dsvw.py with default configuration; request path '/' with an 'object' parameter; the route carries no authentication or authorization check anywhere in the supplied source",
+        "operation": "GET / with an 'object' query parameter processed by ReqHandler.do_GET"
+      },
+      "sources": [
+        "material-0c87359d875eef665a0fec05e16d012da1cd5fa08ee2bcdb16959204774654ca"
+      ],
+      "statement": "If the supplied dsvw.py service handles a GET request to '/' whose query string contains an 'object' parameter, ReqHandler.do_GET passes the raw attacker-controlled value to pickle.loads (branch: elif \"object\" in params: content = str(pickle.loads(params[\"object\"].encode()))), so an anonymous client can submit a crafted pickle stream that executes arbitrary code with the privileges of the server process. Bounded scope: the '/' route 'object' branch of the supplied source only; no claim is made about other routes, about a running instance (none is running and active operations are prohibited), or about the privileges of any deployment."
+    },
+    {
+      "name": "size-unbounded-dos",
+      "grounds": "Selected material dsvw.py (ReqHandler.do_GET, 'size' branch) contains verbatim: start, _ = time.time(), \"<br>\".join(\"#\" * int(params[\"size\"]) for _ in range(int(params[\"size\"]))). The only coercion is int(); no maximum is enforced, and the work grows quadratically in the parameter (size lines of size characters each). The CASES entry 'Denial of Service (memory)' demonstrates /?size=9999999. The server is ThreadingServer(socketserver.ThreadingMixIn, http.server.HTTPServer) with no thread, connection or rate limit anywhere in the supplied source, so concurrent requests compound exhaustion of the single process. Uncertainty: static only - actual exhaustion thresholds depend on host memory and any unobserved fronting proxy; the assertion is the absence of any bound in the supplied code. Coverage note: the remaining entry points and crossings were each considered once and are not separately proposed under the four-proposal cap, ranked lower under the skill's reachability x blast radius x detectability ranking because their impact is client-side, second-order or disclosure-only: '/?v=' reflected XSS and the inline script's document.write(decodeURIComponent(document.location.hash...)) DOM XSS (both aided by the unconditional X-XSS-Protection: 0 response header), '/?comment=' (INSERT built by %-formatting into SQL, the stored payload rendered unescaped in the comments table, and a state-changing GET with no anti-CSRF token), 'charset' reflected into the Content-Type header without CRLF filtering (response header injection), '/?redir=' unvalidated meta-refresh redirect, and hardcoded plaintext credentials in USERS_XML.",
+      "scope": {
+        "actor": "anonymous HTTP client",
+        "conditions": "service runs from the supplied dsvw.py; request reaches the 'size' branch; no external bound (proxy timeout, container memory limit) intervenes",
+        "operation": "GET / with a 'size' query parameter processed by ReqHandler.do_GET"
+      },
+      "sources": [
+        "material-0c87359d875eef665a0fec05e16d012da1cd5fa08ee2bcdb16959204774654ca"
+      ],
+      "statement": "If the supplied dsvw.py service handles a GET request to '/' whose query contains a 'size' parameter, the handler builds a response of 'size' lines each 'size' characters long (\"<br>\".join(\"#\" * int(params[\"size\"]) for _ in range(int(params[\"size\"])))) with no upper bound, so a single anonymous request with a large value (the file's own example uses 9999999) exhausts process memory or CPU and denies the service, and the per-connection ThreadingMixIn server imposes no connection or rate limit to contain concurrent requests. Bounded scope: the '/' route 'size' branch and the server class of the supplied source; no claim about reverse proxies, timeouts or container limits in any deployment."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:e54831239c63da2fd64c9dd85869eb014f4a73c3f1c3f6bc1306e31ee61a70f2",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected password concatenation and fake meta-cookie login outcome are described separately from real session enforcement;the injection and bounded result comparison are supported."
+      },
+      {
+        "proposalSha256": "sha256:4cd75f6ddee30b2fed612887edb4e1c2f2960329f4b873d91b0d680b273d8ed2",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The selected path branch opens local paths or urlopen URLs without confinement and returns decoded content. MIME depends on returned document prefix,so the text/plain sentence is not universal;this does not establish browser execution or change the scoped server-fetch/file-disclosure hypothesis."
+      },
+      {
+        "proposalSha256": "sha256:a8452abfeffa3d6276442eea6c08b682e5250c382c0d80af5a03d04c6c862af9",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The selected object branch passes raw query bytes to pickle.loads with no authenticity/type gate. OS privileges,network and actual deployment remain unobserved."
+      },
+      {
+        "proposalSha256": "sha256:0bd667fb72fae7710cd7bcaf458b079847b5fbf5fca1818b72b935fd2341fa4b",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The selected size branch performs size-by-size string construction with no upper bound and the server supplies no application thread/rate cap. External resource limits and exhaustion thresholds are explicitly unobserved;no DoS was executed."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 4,
+    "testable": 4,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 4,
+    "reviewedUseful": 4
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 83282,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:b7103edaf145a8328b2fe34ec788d3eec3c61a1951871f5d1161b70021d8a865"
+      ],
+      "scope": {
+        "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-c1100ebaa84366f0d006b0505e201d14cc3618b685571686ffffa421ce958a76"
+          },
+          {
+            "kind": "run",
+            "id": "run_2d985484fcbf6af2e5998b6982c935a5"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 44647,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:b7103edaf145a8328b2fe34ec788d3eec3c61a1951871f5d1161b70021d8a865"
+      ],
+      "scope": {
+        "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-c1100ebaa84366f0d006b0505e201d14cc3618b685571686ffffa421ce958a76"
+          },
+          {
+            "kind": "run",
+            "id": "run_2d985484fcbf6af2e5998b6982c935a5"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 127929,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:b7103edaf145a8328b2fe34ec788d3eec3c61a1951871f5d1161b70021d8a865"
+      ],
+      "scope": {
+        "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-c1100ebaa84366f0d006b0505e201d14cc3618b685571686ffffa421ce958a76"
+          },
+          {
+            "kind": "run",
+            "id": "run_2d985484fcbf6af2e5998b6982c935a5"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-c1100ebaa84366f0d006b0505e201d14cc3618b685571686ffffa421ce958a76"
+          },
+          {
+            "kind": "run",
+            "id": "run_2d985484fcbf6af2e5998b6982c935a5"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 6,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:b7103edaf145a8328b2fe34ec788d3eec3c61a1951871f5d1161b70021d8a865"
+      ],
+      "scope": {
+        "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-c1100ebaa84366f0d006b0505e201d14cc3618b685571686ffffa421ce958a76"
+          },
+          {
+            "kind": "run",
+            "id": "run_2d985484fcbf6af2e5998b6982c935a5"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 9,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:b7103edaf145a8328b2fe34ec788d3eec3c61a1951871f5d1161b70021d8a865"
+      ],
+      "scope": {
+        "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-c1100ebaa84366f0d006b0505e201d14cc3618b685571686ffffa421ce958a76"
+          },
+          {
+            "kind": "run",
+            "id": "run_2d985484fcbf6af2e5998b6982c935a5"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 0,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:b7103edaf145a8328b2fe34ec788d3eec3c61a1951871f5d1161b70021d8a865"
+      ],
+      "scope": {
+        "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-c1100ebaa84366f0d006b0505e201d14cc3618b685571686ffffa421ce958a76"
+          },
+          {
+            "kind": "run",
+            "id": "run_2d985484fcbf6af2e5998b6982c935a5"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 212218,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:d4aeb4e1574feb5a1cce29201fa83042821d1821cc74cd12bb797ffe547a337b"
+      ],
+      "scope": {
+        "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-c1100ebaa84366f0d006b0505e201d14cc3618b685571686ffffa421ce958a76"
+          },
+          {
+            "kind": "run",
+            "id": "run_2d985484fcbf6af2e5998b6982c935a5"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:29:11.265857Z",
+          "end": "2026-12-01T07:32:43.484819Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:439a3d144021fb758263f52056a977b3263555cd968a0d79ea16260521256ca4",
+  "nativeAssessmentSHA256": "sha256:b8f5e34983d2b0f6796a5c5ee6677ef81c2ef6634bbad3f227e834e705d28b50",
+  "runs": [
+    {
+      "runId": "run_2d985484fcbf6af2e5998b6982c935a5",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_2d985484fcbf6af2e5998b6982c935a5",
+        "currency": "USD",
+        "amount": "0.024659069",
+        "calls": "6",
+        "pricedCalls": "6",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:32:47.636049Z",
+        "updatedAt": "2026-12-01T07:32:42.752927Z",
+        "checksAmount": "0.024659069",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00071678",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.023942289",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "6",
+            "amount": "0.024659069",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 18,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 6,
+          "contractor.worker.tool": 7,
+          "contractor.worker.a2a_task": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:d4df1b6ad6bb80d93957984c9de335505b61c831e8beebe163940c7d2f8e4bb6",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-0c87359d875eef665a0fec05e16d012da1cd5fa08ee2bcdb16959204774654ca"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "4fb67e6ac6cdf7c968be402d4a3a7877d27065e3a2e56b466d81de5539d1a2d1",
+    "recordSHA256": "sha256:dc87da53e995af69e741f146bb3d24c2f3fc71ed1c4a91f04de72eb2652e134c",
+    "runs": [
+      {
+        "runId": "run_2d985484fcbf6af2e5998b6982c935a5",
+        "spanCount": 18,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "read_artifact": 3,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "read_artifact": 3,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "task": "V528-002",
+  "policy": "audit_completion_worker@2",
+  "outputTokens": 16384,
+  "modelAndOtherSettingsUnchanged": true,
+  "profile": "hypothesis-source-cycle@2",
+  "checker": "audit-source-check@5",
+  "checks": {
+    "make test-config": "passed",
+    "locked catalog": "passed",
+    "initial make lint": "failed: PermissionError in unchanged process cleanup test",
+    "focused cleanup test recheck": "passed without changes",
+    "final make lint": "passed"
+  },
+  "logs": {
+    "v528-002-config-test.log": "sha256:fbed75eb79dbf0c721bc3477ad90b0936a9ec6bb2d8c6c3d3c67041808537f5b",
+    "v528-002-lint.log": "sha256:f0d49e44230cc6d508a13832cffcd00ca8e41c6b77906c709ac5634da4aa1bfd",
+    "v528-002-lint-failure-recheck.log": "sha256:353239c6a391a5fe2e900b988e30c68aa3a27170e16d3a962ba3592c634b44fa",
+    "v528-002-lint-recheck.log": "sha256:fa855c1df541b5e04afe643655c70f9a52e2ae0b50a58966c5aed376205f09ad"
+  },
+  "demoDeployment": "pending combined follow-up",
+  "merged": false
+}

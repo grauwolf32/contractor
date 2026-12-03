@@ -279,7 +279,7 @@ describe("Material detail", () => {
     },
   );
 
-  it("previews plain text and scanner reports without tabs", async () => {
+  it("opens a known scanner report on its execution summary and keeps its exact source", async () => {
     const report = JSON.stringify({
       schemaVersion: 1,
       tool: "scan_ffuf",
@@ -312,9 +312,14 @@ describe("Material detail", () => {
     expect(
       await screen.findByRole("region", { name: "Scanner execution" }),
     ).toHaveTextContent("Completed");
-    expect(screen.queryByRole("tablist")).toBeNull();
-    expect(document.querySelector("pre.artifact-preview")).toHaveTextContent(
-      '"tool":"scan_ffuf"',
+    const tabs = screen.getByRole("tablist", { name: "Preview mode" });
+    expect(within(tabs).getByRole("tab", { name: "Rendered" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await user.click(within(tabs).getByRole("tab", { name: "Source" }));
+    expect(screen.getByRole("tabpanel", { name: "Source" })).toHaveTextContent(
+      report,
     );
   });
 

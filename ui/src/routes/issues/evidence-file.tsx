@@ -206,6 +206,7 @@ function AvailableEvidence({
             </p>
           ) : (
             <ArtifactPreviewPanel
+              result
               compact={snippet && inline}
               archiveScope={scope}
               metadata={data}

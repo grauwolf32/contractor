@@ -583,12 +583,15 @@ class OTLPHTTPAdapter:
         self._draining = True
         task = self._export_task
         if task is None or task.done():
-            if self._instrumentation.pending_spans == 0:
-                return
-            task = self._start_export()
-        async with asyncio.timeout(self._flush_timeout):
-            if not await task:
-                raise OTLPDeliveryError
+            task = self._start_export() if self._instrumentation.pending_spans else None
+        if task is not None:
+            async with asyncio.timeout(self._flush_timeout):
+                if not await task:
+                    raise OTLPDeliveryError
+        # A later sender can succeed after an earlier batch was discarded.
+        # Existing cumulative loss counters, not the last task, own completeness.
+        if self.metrics.dropped_spans and any(self.metrics.dropped_spans.model_dump().values()):
+            raise OTLPDeliveryError
 
     async def _send_batch(self) -> None:
         client = self._client

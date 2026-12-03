@@ -46,11 +46,11 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 		}
 	}
 	slices.Sort(sourceAliases)
-	tasks, err := s.reads().ContinuationTasks(ctx, audit.OwnerID, audit.AuditID, alias, sourceAliases, contracts.MaxSelectedMaterials)
+	sources, err := s.reads().ContinuationTasks(ctx, audit.OwnerID, audit.AuditID, alias, sourceAliases, contracts.MaxSelectedMaterials)
 	if err != nil {
 		return auditstore.TaskIntakeResult{}, err
 	}
-	if len(tasks) == 0 {
+	if len(sources.New) == 0 {
 		return auditstore.TaskIntakeResult{Complete: true}, nil
 	}
 	if auditstore.RemainingTaskCapacity(audit) == 0 || audit.ReservedRunCount >= audit.Limits.MaxSubmittedRuns {
@@ -99,26 +99,54 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 	chosen := []auditstore.ContinuationSource{}
 	results := []auditcontract.Material{}
 	resultKeys := map[string]bool{}
-	for _, source := range tasks {
+	selectSource := func(source auditstore.ContinuationSource) (bool, error) {
+		if len(chosen) == contracts.MaxSelectedMaterials {
+			return false, nil
+		}
 		if wantsResults && source.Result != nil && !resultKeys[contracts.MaterialKey(*source.Result)] {
 			preview, err := strictjson.Canonical(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: append(results, *source.Result)})
 			if err != nil {
-				return auditstore.TaskIntakeResult{}, err
+				return false, err
 			}
 			if budget.CheckSetDocumentBytes(int64(len(preview))) != nil {
-				break
+				return false, nil
 			}
 			if err := budget.Add(*source.Result); err != nil {
-				break
+				return false, nil
 			}
 			results = append(results, *source.Result)
 			resultKeys[contracts.MaterialKey(*source.Result)] = true
 		}
 		chosen = append(chosen, source)
+		return true, nil
+	}
+	for _, source := range sources.New {
+		ok, err := selectSource(source)
+		if err != nil {
+			return auditstore.TaskIntakeResult{}, err
+		}
+		if !ok {
+			break
+		}
 	}
 	if len(chosen) == 0 {
 		return auditstore.TaskIntakeResult{Complete: true, GapCode: "material-budget-exhausted"}, nil
 	}
+	// Only the accepted new prefix advances the trigger. Older observations use
+	// spare capacity, newest first, and cannot starve newly settled work.
+	through := chosen[len(chosen)-1].Ordinal
+	if wantsResults {
+		for i := len(sources.Previous) - 1; i >= 0; i-- {
+			ok, err := selectSource(sources.Previous[i])
+			if err != nil {
+				return auditstore.TaskIntakeResult{}, err
+			}
+			if !ok {
+				break
+			}
+		}
+	}
+	slices.SortFunc(chosen, func(a, b auditstore.ContinuationSource) int { return a.Ordinal - b.Ordinal })
 	if wantsResults {
 		selected, err := s.retainResultSet(ctx, audit, &claim, results)
 		if err != nil {
@@ -134,7 +162,6 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 	for _, source := range chosen {
 		ids = append(ids, source.TaskID)
 	}
-	through := chosen[len(chosen)-1].Ordinal
 	digest, err := contentdigest.CanonicalJSON(map[string]any{"workflow": alias, "through": through, "tasks": ids, "inputs": inputs})
 	if err != nil {
 		return auditstore.TaskIntakeResult{}, err

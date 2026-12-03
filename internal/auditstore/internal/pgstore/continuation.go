@@ -16,32 +16,45 @@ import (
 // ContinuationTasks seeks beyond the last consumed source without hydrating
 // unrelated Task inputs and parameters. At most 32 exact source projections
 // fit the common 8 MiB document ceiling even for large Tasks.
-func (s *QueryStore) ContinuationTasks(ctx context.Context, ownerID, auditID, alias string, sources []string, limit int) ([]auditstore.ContinuationSource, error) {
+func (s *QueryStore) ContinuationTasks(ctx context.Context, ownerID, auditID, alias string, sources []string, limit int) (auditstore.ContinuationSources, error) {
+	var selected auditstore.ContinuationSources
 	if limit < 1 || limit > contracts.MaxSelectedMaterials {
-		return nil, auditstore.ErrInvalid
+		return selected, auditstore.ErrInvalid
 	}
 	audit, err := s.get(ctx, ownerID, auditID)
 	if err != nil {
-		return nil, err
+		return selected, err
 	}
 	var previous []byte
 	err = s.db.QueryRow(ctx, lastProducerTaskSQL, auditID, alias).Scan(&previous)
 	after := 0
+	var previousIDs []string
 	if err == nil {
 		var source auditstore.TaskSource
 		if strictjson.Decode(previous, &source) != nil || source.Kind != "continuation" || !validTaskSource(source) {
-			return nil, errStoredTask
+			return selected, errStoredTask
 		}
 		after = source.ThroughOrdinal
+		previousIDs = source.ObservationTaskIDs
 	} else if !errors.Is(err, pgx.ErrNoRows) {
-		return nil, err
+		return selected, err
 	}
 	rows, err := s.db.Query(ctx, continuationTasksSQL, auditID, after, sources, limit)
 	if err != nil {
-		return nil, err
+		return selected, err
 	}
-	defer rows.Close()
-	return scanContinuationSources(rows, auditID, audit.TaskCount)
+	selected.New, err = scanContinuationSources(rows, auditID, audit.TaskCount)
+	rows.Close() // Release the read before the bounded point lookup, including MaxConns=1.
+	if err != nil || len(selected.New) == 0 {
+		return selected, err
+	}
+	selected.Previous, err = readTaskObservations(ctx, s.db, auditID, previousIDs)
+	for _, source := range selected.Previous {
+		if source.Ordinal > after {
+			return selected, errStoredTask
+		}
+	}
+	return selected, err
 }
 
 func scanContinuationSources(rows pgx.Rows, auditID string, taskCount int) ([]auditstore.ContinuationSource, error) {
@@ -49,8 +62,11 @@ func scanContinuationSources(rows pgx.Rows, auditID string, taskCount int) ([]au
 	for rows.Next() {
 		var source auditstore.ContinuationSource
 		var hypothesis, result []byte
-		if err := rows.Scan(&source.TaskID, &source.Ordinal, &hypothesis, &result, &source.GapCode); err != nil {
+		if err := rows.Scan(&source.TaskID, &source.Ordinal, &source.Workflow, &hypothesis, &result, &source.GapCode); err != nil {
 			return nil, err
+		}
+		if !contracts.ValidName(source.Workflow) {
+			return nil, errStoredTask
 		}
 		if !contracts.ValidResourceID(source.TaskID) || source.Ordinal < 1 || source.Ordinal > taskCount || source.Ordinal > auditprofile.MaxAuditItemsTotal || source.GapCode != nil && validateText("source gap", *source.GapCode, 128, true) != nil || result == nil && source.GapCode == nil {
 			return nil, errStoredTask

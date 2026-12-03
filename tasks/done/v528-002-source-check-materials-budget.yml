@@ -1,0 +1,99 @@
+schema_version: '1.0'
+id: V528-002
+title: Check source hypotheses against exact optional materials with a 16k response ceiling
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 075d0e71cf1001ab6808a2c7be7efb797281e9ce
+depends_on: [V528-001]
+languages: [yaml, markdown, json]
+goal: >-
+  The source hypothesis checker can inspect the same selected documents as the
+  generator and has a 16384-token response ceiling on the unchanged configured model.
+demonstration: >-
+  Resolve the new Audit profile through the real catalog and run the complete
+  source/document/check/continuation path on the existing demo in the subsequent
+  V528 Eval, preserving the original profile and experiment.
+context:
+  authority: >-
+    User2026-12-01 explicitly chooses a 16k checker ceiling instead of narrowing
+    its investigation instructions and accepts exact materials for checking.
+    Preserve the model and other budgets. Continue frequent intermediate commits.
+    Result-context and tool diagnostics are separate follow-ups; deduplication,
+    retry policy and budget reservation from proposal item5 are not approved.
+  specification:
+    - docs/spec/audits/hypotheses.md#HG-R3
+    - docs/spec/audits/hypotheses.md#HG-R10
+    - docs/spec/configuration/workflows.md#WFL-R96
+  boundary: >-
+    Existing Workflow inputs and Artifact material sets own exact document access.
+    A new immutable checker/template/profile identity uses the same workspace,
+    evidence and Runtime-owned result tools. Keep existing instruction methodology;
+    add only optional-document access and uncertainty guidance. Generate the new
+    policy from deploy/models/roles.yaml and preserve the referenced prior policy
+    bytes as a versioned catalog entry. No new reader, parser or store is needed.
+scope:
+  in:
+    - Version the Audit completion policy to 16384 output tokens, preserving every other setting.
+    - Version source checking Workflow/template with optional single and material-set inputs.
+    - Version the hypothesis source profile to bind selected documents to its checking Workflow.
+    - Catalog lock, generated dependency graph and usage documentation.
+  out:
+    - Model replacement, historical result changes, retries, deduplication, shortened checker method, migrations or merge.
+requirements:
+  - id: R1
+    text: Checker can read only explicitly selected exact optional documents; no document remains a valid source-only check.
+  - id: R2
+    text: New response ceiling is 16384; model, temperature, call and total-token budgets stay unchanged.
+  - id: R3
+    text: Existing published identities and experiment selections retain their bytes and behavior.
+failure_outcomes:
+  - operation: Ordinary input preparation and document reads
+    permanent: Existing invalid-input/not-found classifications; missing declared evidence remains a limitation, never invented support.
+    retryable: Existing Artifact/Run classifications and bounds; no new retries.
+    ambiguous: Existing exact Artifact and Run receipts reconcile uncertain writes.
+    cancelled: Existing allocation and Run cancellation owns cleanup.
+    timeout: Existing Run/Stage/model deadlines remain unchanged.
+cardinality:
+  - collection: Selected materials
+    expected: Source plus zero or one document in the first demonstration.
+    maximum: Existing cumulative 32-material and byte bounds.
+    bound: Ordinary material preparation and exact windowed Artifact reads.
+  - collection: Audit work
+    expected: Same bounded generation/check cycle as V528-001.
+    maximum: 12 Tasks/Runs and 8 hypotheses.
+    bound: Preserve the original profile limits and one-attempt policy.
+lifecycle:
+  - entity: Selected documents and published configs
+    delete: Existing Artifact retention and immutable config rules.
+    cascade: Existing Project/Audit/Run ownership only.
+    retention: Historical profile and Eval pins remain exact.
+acceptance_criteria:
+  - id: A1
+    given: Selected optional documents or source alone
+    when: The catalog resolves the new profile
+    then: Both generation and checking have compatible optional bindings and unchanged source authority.
+  - id: A2
+    given: Old and new policy identities
+    when: Configurations are compared and validated
+    then: Only version and response ceiling change; old selected definitions remain valid.
+  - id: A3
+    given: Versioned configuration changes
+    when: Shipped catalog and generated dependencies are checked
+    then: Locked configuration validation and lint pass; live evidence belongs to the later Eval task.
+tests:
+  - command: contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A2, A3]
+  - command: make test-config
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A3]
+verification:
+  evidence: tasks/evidence/v528-002-verification-20261201.json
+  result: >-
+    Full configuration packages, locked catalog and final full lint pass.
+    Initial lint hit PermissionError in an unchanged process-cleanup test;
+    the focused reproduction and full lint passed without code changes.
+    Live execution is reserved for the combined follow-up Eval.

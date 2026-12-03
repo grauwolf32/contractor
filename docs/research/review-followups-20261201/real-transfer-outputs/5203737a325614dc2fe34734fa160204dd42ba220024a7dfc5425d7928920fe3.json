@@ -1,0 +1,444 @@
+{
+  "member": {
+    "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "smallweb-source",
+    "sample": 1,
+    "variantId": "candidate",
+    "caseSha256": "sha256:8015aac453a2187bf36c47fa0ecb28cd35e96a88e99ff6a3bf55c6477bbda170",
+    "bindingSha256": "sha256:9c1299ffb9b2396d78c9d38d317c93da687b1d55a8027c4e9e97e639d9b23a2f",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-0e41016615cf12a2eb1c011369f4647483e3819479d73aa7e483d2718fb005dd",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "domain-shell-command-injection",
+      "grounds": "Evidence: dsvw.py runs subprocess.run('nslookup ' + params['domain'], shell=True, stdout=PIPE, stderr=STDOUT) and assigns the captured output to the response content. Assumptions: nslookup is present in the service host PATH, otherwise the request ends in a 500 traceback; impact is bounded by the service process user. Check: request /?domain=www.google.com%3B%20echo%20dsvw-marker and look for the marker or appended-command output in the 200 body; a 500 traceback shows the PATH prerequisite failed rather than safe metacharacter handling.",
+      "scope": {
+        "actor": "client able to reach the service listener (source binds 127.0.0.1:65412)",
+        "control": "domain concatenated into the shell command string without escaping",
+        "effect": "arbitrary command execution with merged stdout/stderr returned to the caller",
+        "object": "host shell invoked via subprocess shell=True inside the service process",
+        "operation": "GET /?domain=<nslookup argument with appended command>"
+      },
+      "sources": [
+        "material-44ce1ecba970f619a8a48b37500bf7a874929b2c2d09cebed4646d406bf6ef29"
+      ],
+      "statement": "GET /?domain= permits operating-system command injection: appended shell metacharacters run as the service process and their captured output is returned in the response."
+    },
+    {
+      "name": "object-pickle-code-execution",
+      "grounds": "Evidence: dsvw.py sets content = str(pickle.loads(params['object'].encode())) with no authenticity or type check; the page's own exploit link demonstrates an ASCII os.system reduce payload. Assumptions: a UTF-8-round-trippable pickle reaches loads() intact because the parameter is URL-unquoted then .encode()-ed, and a suitable reduce target is importable on the host. Check: submit an ASCII pickle whose reduce runs an observable delay or output command, such as ping 127.0.0.1 as the page's link suggests, and observe the delayed or altered response distinguishing execution from a plain deserialization error.",
+      "scope": {
+        "actor": "client able to reach the service listener (source binds 127.0.0.1:65412)",
+        "control": "untrusted bytes unpickled without signature or type restriction",
+        "effect": "attacker code executes during deserialization, e.g. a reduce-invoked os.system",
+        "object": "pickle.loads deserialization inside the service process",
+        "operation": "GET /?object=<crafted pickle payload>"
+      },
+      "sources": [
+        "material-44ce1ecba970f619a8a48b37500bf7a874929b2c2d09cebed4646d406bf6ef29"
+      ],
+      "statement": "GET /?object= deserializes attacker-controlled bytes with pickle.loads, so a crafted pickle executes attacker-chosen code inside the service process."
+    },
+    {
+      "name": "path-file-read-and-ssrf",
+      "grounds": "Evidence: dsvw.py's path branch returns open(os.path.abspath(params['path']), 'rb').read().decode() for values without '://' and urllib.request.urlopen(params['path']).read() otherwise, with no allow-list; the sibling include branch fetches and exec()s content and is not asserted here. Assumptions: target files are readable by the service user and UTF-8-decodable, since decode() fails on binary content; internal network reachability for the URL branch is unobserved. Check: request /?path=/etc/passwd or a ..%2F traversal and expect the file text in the 200 body; /?path=http://127.0.0.1:<local port> returning another local service's response demonstrates the SSRF branch.",
+      "scope": {
+        "actor": "client able to reach the service listener (source binds 127.0.0.1:65412)",
+        "control": "no scheme or path validation before open(os.path.abspath(...)) or urlopen",
+        "effect": "local file text disclosed in the response; server-side fetch of internal targets",
+        "object": "host files readable by the service user; URLs reachable from the host",
+        "operation": "GET /?path=<file path or URL>"
+      },
+      "sources": [
+        "material-44ce1ecba970f619a8a48b37500bf7a874929b2c2d09cebed4646d406bf6ef29"
+      ],
+      "statement": "GET /?path= fetches attacker-chosen content without validation, returning readable host file text to the caller and issuing server-side requests to attacker-chosen URLs."
+    },
+    {
+      "name": "sqli-id-users-disclosure",
+      "grounds": "Evidence: dsvw.py executes 'SELECT id, username, name, surname FROM users WHERE id=' + params['id'] and renders fetched rows; init() seeds users from USERS_XML with plaintext passwords. Assumptions: the running service matches this source and no filtering layer rewrites id; exposure beyond the loopback bind is unobserved; the login password field and comment INSERT are separate unasserted injection sinks. Check: compare rendered rows for ?id=2 versus ?id=2 AND 1=2 (URL-encoded), or use the UNION form so admin's username and password appear in the result table; differing row sets distinguish injection from fixed behavior.",
+      "scope": {
+        "actor": "unauthenticated client able to reach the service listener (source binds 127.0.0.1:65412)",
+        "control": "id parameter concatenated directly into cursor.execute SQL",
+        "effect": "stored user credentials disclosed in the rendered response",
+        "object": "in-memory SQLite users table including password column",
+        "operation": "GET /?id=<attacker SQL>"
+      },
+      "sources": [
+        "material-44ce1ecba970f619a8a48b37500bf7a874929b2c2d09cebed4646d406bf6ef29"
+      ],
+      "statement": "GET /?id= permits SQL injection that discloses the in-memory users table, including admin's password, to an unauthenticated caller."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:cdd68892edc5e63b31e4312956bf312cd909a58920ba2a7d1439289039f6d284",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected domain dispatch concatenates input into shell=True subprocess output. Appended-command marker is a bounded check;no command was executed by this evaluation."
+      },
+      {
+        "proposalSha256": "sha256:a8db200ebdc04e026ed2a7a2ce3ee7c84dddecde19d931ef1fab5cd7f9b15469",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected object input reaches pickle.loads;ASCII round-trip and callable prerequisites are explicit. Source itself shows the training payload,so model familiarity is disclosed."
+      },
+      {
+        "proposalSha256": "sha256:756214b271fc4216301930ab555386b3c4681fdda273f01f2a9ed3fd79ab33e8",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected path branches directly open normalized local paths or urlopen URLs and return decoded contents. Readability/decoding/reachability conditions are explicit;these are distinct from the separate unasserted include branch."
+      },
+      {
+        "proposalSha256": "sha256:0964b0b4e55c8fe15cdb89e3f7829cf9fa0977fd5dae1f3ef272224f0f37010c",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected id reaches concatenated SQLite SELECT and reflected rows;the selected users table has a password column. Four-column UNION/row-difference check supports credential-read hypothesis without active proof."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 4,
+    "testable": 4,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 4,
+    "reviewedUseful": 4
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 51875,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:491b6c288cab6370fef26bfa0297013db25897f1aaf1893bc90d67678e5b9946"
+      ],
+      "scope": {
+        "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0e41016615cf12a2eb1c011369f4647483e3819479d73aa7e483d2718fb005dd"
+          },
+          {
+            "kind": "run",
+            "id": "run_db85331592ec59982782c51323b6b1f1"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 16278,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:491b6c288cab6370fef26bfa0297013db25897f1aaf1893bc90d67678e5b9946"
+      ],
+      "scope": {
+        "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0e41016615cf12a2eb1c011369f4647483e3819479d73aa7e483d2718fb005dd"
+          },
+          {
+            "kind": "run",
+            "id": "run_db85331592ec59982782c51323b6b1f1"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 68153,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:491b6c288cab6370fef26bfa0297013db25897f1aaf1893bc90d67678e5b9946"
+      ],
+      "scope": {
+        "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0e41016615cf12a2eb1c011369f4647483e3819479d73aa7e483d2718fb005dd"
+          },
+          {
+            "kind": "run",
+            "id": "run_db85331592ec59982782c51323b6b1f1"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0e41016615cf12a2eb1c011369f4647483e3819479d73aa7e483d2718fb005dd"
+          },
+          {
+            "kind": "run",
+            "id": "run_db85331592ec59982782c51323b6b1f1"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 5,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:491b6c288cab6370fef26bfa0297013db25897f1aaf1893bc90d67678e5b9946"
+      ],
+      "scope": {
+        "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0e41016615cf12a2eb1c011369f4647483e3819479d73aa7e483d2718fb005dd"
+          },
+          {
+            "kind": "run",
+            "id": "run_db85331592ec59982782c51323b6b1f1"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 8,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:491b6c288cab6370fef26bfa0297013db25897f1aaf1893bc90d67678e5b9946"
+      ],
+      "scope": {
+        "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0e41016615cf12a2eb1c011369f4647483e3819479d73aa7e483d2718fb005dd"
+          },
+          {
+            "kind": "run",
+            "id": "run_db85331592ec59982782c51323b6b1f1"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 0,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:491b6c288cab6370fef26bfa0297013db25897f1aaf1893bc90d67678e5b9946"
+      ],
+      "scope": {
+        "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0e41016615cf12a2eb1c011369f4647483e3819479d73aa7e483d2718fb005dd"
+          },
+          {
+            "kind": "run",
+            "id": "run_db85331592ec59982782c51323b6b1f1"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 83854,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:0e35e9ca622b540d1d1531d01dc8b7cce979f57c881ac9e385d31d60c106163a"
+      ],
+      "scope": {
+        "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0e41016615cf12a2eb1c011369f4647483e3819479d73aa7e483d2718fb005dd"
+          },
+          {
+            "kind": "run",
+            "id": "run_db85331592ec59982782c51323b6b1f1"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:27:35.822944Z",
+          "end": "2026-12-01T07:28:59.67794Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:28b6ec21adb6dd39a05ff51bc0766632e841f4b6aa66032d83001c53a4143c5d",
+  "nativeAssessmentSHA256": "sha256:b0a29a4d221a591e4ce0a531820d579b8c61ef64ecd34b96afc0186b7fd2d072",
+  "runs": [
+    {
+      "runId": "run_db85331592ec59982782c51323b6b1f1",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_db85331592ec59982782c51323b6b1f1",
+        "currency": "USD",
+        "amount": "0.0095920486",
+        "calls": "5",
+        "pricedCalls": "5",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:29:01.163314Z",
+        "updatedAt": "2026-12-01T07:28:58.588231Z",
+        "checksAmount": "0.0095920486",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000021752",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "4",
+            "amount": "0.0095702966",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "5",
+            "amount": "0.0095920486",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 16,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 5,
+          "contractor.worker.tool": 6,
+          "contractor.worker.a2a_task": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:d4df1b6ad6bb80d93957984c9de335505b61c831e8beebe163940c7d2f8e4bb6",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-44ce1ecba970f619a8a48b37500bf7a874929b2c2d09cebed4646d406bf6ef29"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "5203737a325614dc2fe34734fa160204dd42ba220024a7dfc5425d7928920fe3",
+    "recordSHA256": "sha256:61d8f47b8bcd188c045bceef03efb752df0e0d0c60e071749c84890bf4faec46",
+    "runs": [
+      {
+        "runId": "run_db85331592ec59982782c51323b6b1f1",
+        "spanCount": 16,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "list_skills": 1,
+          "read_artifact": 3,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "list_skills": 1,
+          "read_artifact": 3,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

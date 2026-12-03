@@ -1,0 +1,209 @@
+{
+  "at": "2026-12-01T07:51:54.611203+00:00",
+  "task": "V529-006",
+  "completedUserItems": [
+    2,
+    3,
+    4,
+    7
+  ],
+  "excludedUserItems": [
+    1,
+    6
+  ],
+  "pendingUserItem": 5,
+  "pendingTasks": [
+    "V529-004",
+    "V529-006"
+  ],
+  "pendingReason": "TPL-R119 excludes Skills/source/filesystem/graph from document@1;required eligibility choice remains unanswered. No expansion and no formal24member new review-Skill/recovery comparison dispatched.",
+  "currentSourceCommit": "fd1218d37e90bb9eaada3ae08a7b8994cb50d698",
+  "coreIntegratedMain": "ff8ce5f67824b51a324b4bbf2f8e4614ccb92841",
+  "fullRuntime": {
+    "at": "2026-12-01T06:54:28.434016+00:00",
+    "command": [
+      "make",
+      "test-runtime"
+    ],
+    "exitCode": 0,
+    "logSHA256": "sha256:d2cf248b44c74d1e5bf208a3b5e54c9210d9ad9efb54c45e8061bc95757eee30",
+    "summary": {
+      "tests": 7267,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 136
+    },
+    "heavyIOExplicitlyEnabled": false
+  },
+  "wire": {
+    "atStart": "2026-12-01T07:18:57.409086+00:00",
+    "atEnd": "2026-12-01T07:21:33.537173+00:00",
+    "command": "make test-wire-cross-language",
+    "exitCode": 0,
+    "childUmask": "022",
+    "logSHA256": "sha256:dee4d1d35b44bf18f2573b31002046bcfc1b333ff7342b19880870e3048039e4"
+  },
+  "ownedDatabaseCleanup": {
+    "at": "2026-12-01T07:21:34.447214+00:00",
+    "database": "contractor_test_v529_followups_20261201",
+    "dropped": true,
+    "activeConnectionsBeforeDrop": 0
+  },
+  "fullFinalLint": {
+    "at": "2026-12-01T07:50:46.740365+00:00",
+    "command": "make lint",
+    "exitCode": 0,
+    "logSHA256": "sha256:436e2e32102cdc15512c96075701d6f2a611e86dd446587005c8e19fd19e4305",
+    "summary": "toolsets.common KEPT\nDeclared chain: only taint_annotations builds on code_analysis KEPT\n\nContracts: 4 kept, 0 broken."
+  },
+  "htmlPublication": {
+    "at": "2026-12-01T07:48:27.860758+00:00",
+    "shortHTML": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-short-studies-2026-12-01/index.html",
+    "shortHTMLSHA256": "sha256:964e0a2b5cad19b62747e9517de1b83f1ebd610b74a134876ad331d925ac16d7",
+    "oldHTML": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+    "oldHTMLSHA256": "sha256:9daa204b3eb463291870fc2af7e108c5a2960208fe3035ac8652499ac237b8d5",
+    "historicalContentByteExactAfterRemovingOwnAppendix": true,
+    "nativeHistoricalSelectionsChanged": false,
+    "htmlQA": {
+      "at": "2026-12-01T07:44:18.599Z",
+      "rows": [
+        {
+          "slug": "contractor-short-studies-2026-12-01",
+          "width": 1440,
+          "geometry": {
+            "viewport": 1440,
+            "document": 1440,
+            "appendix": 1180
+          }
+        },
+        {
+          "slug": "contractor-short-studies-2026-12-01",
+          "width": 760,
+          "geometry": {
+            "viewport": 760,
+            "document": 760,
+            "appendix": 712
+          }
+        },
+        {
+          "slug": "contractor-short-studies-2026-12-01",
+          "width": 390,
+          "geometry": {
+            "viewport": 390,
+            "document": 390,
+            "appendix": 366
+          }
+        },
+        {
+          "slug": "contractor-evals-2026-11-29",
+          "width": 1440,
+          "geometry": {
+            "viewport": 1440,
+            "document": 1440,
+            "appendix": 1112
+          }
+        },
+        {
+          "slug": "contractor-evals-2026-11-29",
+          "width": 760,
+          "geometry": {
+            "viewport": 760,
+            "document": 760,
+            "appendix": 720
+          }
+        },
+        {
+          "slug": "contractor-evals-2026-11-29",
+          "width": 390,
+          "geometry": {
+            "viewport": 390,
+            "document": 390,
+            "appendix": 350
+          }
+        }
+      ],
+      "pageErrors": [],
+      "externalRequests": [],
+      "localLinksChecked": 338,
+      "missing": []
+    },
+    "visualReview": [
+      "390px top of appendix",
+      "1440px core and full result table"
+    ],
+    "screenshots": {
+      "390": "sha256:3eca869795c7c0f7485ae68bdbac8a5031c639032793bc591c989698bd9bb19b",
+      "1440": "sha256:e282d5c4a7a7aa5b6bfbd87cb37475ff6f546172be0903599a12a748cf116dc4"
+    },
+    "nativeSkillProof": {
+      "at": "2026-12-01T07:47:39.350779+00:00",
+      "artifact": {
+        "namespace": "skills",
+        "name": "source-review-evidence",
+        "revision": "rev_aa851d9b733d32ff143b8df86bfee1f1"
+      },
+      "rawZIPDigest": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0",
+      "bytes": 3080,
+      "memberCount": 1,
+      "exactSkillMarkdownSHA256": "sha256:e3f9ce2d260a524197ab5030e44b47197cae64b8e40d0a509936e1eab2f679c8",
+      "sourceMatches": true,
+      "modelCalls": 0
+    },
+    "oldLongV522Resumed": false,
+    "originPush": false,
+    "sourceIndexSHA256": "sha256:7920ffc5e62884525ce8e0e0f33c5bee39699f0b01ffb55d70508e203af3ff2c"
+  },
+  "nativeFinalReadback": {
+    "at": "2026-12-01T07:49:51.582545+00:00",
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "state": "finished",
+    "freshness": "current",
+    "conclusion": "pass",
+    "runtimeStates": [
+      {
+        "instanceId": "runtime-0dda8385-88c1-43c1-aab6-f447125c14d0",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      },
+      {
+        "instanceId": "runtime-23211562-920e-480a-94b6-6db460a100ad",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      },
+      {
+        "instanceId": "runtime-5f0f325e-f691-4bc4-935e-c205fecb1364",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      },
+      {
+        "instanceId": "runtime-9f50c2bc-2fa9-4f9f-91be-7b80745aaf7a",
+        "state": "idle",
+        "pendingReleaseCount": 0
+      }
+    ],
+    "allocations": 0,
+    "slots": 16,
+    "queuePaused": false,
+    "modelsUnchanged": true,
+    "originPush": false,
+    "oldV522Resumed": false
+  },
+  "nativeSkillProof": {
+    "at": "2026-12-01T07:47:39.350779+00:00",
+    "artifact": {
+      "namespace": "skills",
+      "name": "source-review-evidence",
+      "revision": "rev_aa851d9b733d32ff143b8df86bfee1f1"
+    },
+    "rawZIPDigest": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0",
+    "bytes": 3080,
+    "memberCount": 1,
+    "exactSkillMarkdownSHA256": "sha256:e3f9ce2d260a524197ab5030e44b47197cae64b8e40d0a509936e1eab2f679c8",
+    "sourceMatches": true,
+    "modelCalls": 0
+  },
+  "pausedLongV522Resumed": false,
+  "originPush": false,
+  "oldSelectedResultsRewritten": false,
+  "primaryCheckoutTouched": false
+}

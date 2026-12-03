@@ -1,6 +1,11 @@
 import { isRecord } from "../../api/json-guards";
 import type { RetainedEvidence } from "./previews/retained-evidence-document";
-import type { CheckResultItem } from "../../modules/checks/results";
+import { readScanReport } from "../scan-reports/registry";
+import type {
+  CheckResultItem,
+  AuditProposals,
+  AuthoredConclusion,
+} from "../../modules/checks/results";
 import {
   HTTP_EXCHANGE_MEDIA_TYPE,
   SITEMAP_MEDIA_TYPE,
@@ -15,8 +20,19 @@ import {
   type HTTPExchangeDocument,
 } from "../../api/http-exchange";
 
+import type { EvidenceNote } from "./previews/evidence-note-document";
+
 export type ArtifactPreviewPlan =
+  | { kind: "evidence-note"; note: EvidenceNote }
   | { kind: "source" }
+  | { kind: "result-fields"; value: Record<string, unknown> | unknown[] }
+  | {
+      kind: "scan-report";
+      report: NonNullable<ReturnType<typeof readScanReport>>;
+    }
+  | { kind: "audit-proposals"; document: AuditProposals }
+  | { kind: "audit-conclusions"; items: AuthoredConclusion[] }
+  | { kind: "invalid-audit-output" }
   | { kind: "retained-evidence"; document: RetainedEvidence }
   | { kind: "invalid-retained-evidence" }
   | { kind: "code-evidence"; document: CodeEvidenceDocument }
@@ -54,6 +70,7 @@ const OPENAPI_MEDIA_TYPES = new Set([
 export async function createArtifactPreviewPlan(
   mediaType: string,
   source: string,
+  result = false,
 ): Promise<ArtifactPreviewPlan> {
   const declared =
     mediaType === "application/vnd.contractor.finding-candidates+json"
@@ -61,7 +78,17 @@ export async function createArtifactPreviewPlan(
       : mediaType === "application/vnd.contractor.finding-evidence+json"
         ? "scanner"
         : undefined;
-  if (mediaType === "application/json" || declared) {
+  if (
+    mediaType === "application/json" ||
+    declared ||
+    (result &&
+      mediaType.endsWith("+json") &&
+      ![
+        HTTP_EXCHANGE_MEDIA_TYPE,
+        SITEMAP_MEDIA_TYPE,
+        ENGAGEMENT_MEDIA_TYPE,
+      ].includes(mediaType))
+  ) {
     try {
       const value: unknown = JSON.parse(source);
       const schema =
@@ -79,6 +106,20 @@ export async function createArtifactPreviewPlan(
             : schema.startsWith("contractor.finding.scanner-evidence.")
               ? "scanner"
               : undefined);
+      if (
+        [
+          "contractor.audit.evidence.",
+          "contractor.audit.hypothesis.",
+          "contractor.audit.finding-proposal.",
+        ].some((prefix) => schema.startsWith(prefix))
+      ) {
+        const { readEvidenceNote } =
+          await import("./previews/evidence-note-document");
+        const note = readEvidenceNote(value);
+        return note
+          ? { kind: "evidence-note", note }
+          : { kind: "invalid-retained-evidence" };
+      }
       if (retained) {
         const { readRetainedEvidence } =
           await import("./previews/retained-evidence-document");
@@ -87,13 +128,36 @@ export async function createArtifactPreviewPlan(
           ? { kind: "retained-evidence", document }
           : { kind: "invalid-retained-evidence" };
       }
+      if (
+        schema.startsWith("contractor.audit.conclusions.") ||
+        schema.startsWith("contractor.audit.proposals.")
+      ) {
+        const { readAuditDocument } =
+          await import("../../modules/checks/results");
+        try {
+          if (schema.startsWith("contractor.audit.proposals."))
+            return {
+              kind: "audit-proposals",
+              document: readAuditDocument(source, "proposals", value),
+            };
+          return {
+            kind: "audit-conclusions",
+            items: readAuditDocument(source, "conclusions", value).items,
+          };
+        } catch {
+          return { kind: "invalid-audit-output" };
+        }
+      }
       if (schema.startsWith("contractor.audit.result.")) {
         if (schema !== "contractor.audit.result.v1")
           return { kind: "invalid-check-result" };
-        const { readCheckResult } =
+        const { readAuditDocument } =
           await import("../../modules/checks/results");
         try {
-          return { kind: "check-result", items: readCheckResult(source) };
+          return {
+            kind: "check-result",
+            items: readAuditDocument(source, "result", value).items,
+          };
         } catch {
           return { kind: "invalid-check-result" };
         }
@@ -108,6 +172,26 @@ export async function createArtifactPreviewPlan(
         return document === undefined
           ? { kind: "invalid-code-evidence" }
           : { kind: "code-evidence", document };
+      }
+      const report = readScanReport(value);
+      if (report) return { kind: "scan-report", report };
+      if (
+        isRecord(value) &&
+        typeof value.tool === "string" &&
+        value.tool.startsWith("scan_") &&
+        "schemaVersion" in value
+      )
+        return { kind: "source" };
+      if (result && (Array.isArray(value) || isRecord(value))) {
+        if (
+          isRecord(value) &&
+          (typeof value.openapi === "string" ||
+            typeof value.swagger === "string")
+        ) {
+          const { declaresOpenApi } =
+            await import("./previews/openapi-document");
+          if (!declaresOpenApi(source)) return { kind: "result-fields", value };
+        } else return { kind: "result-fields", value };
       }
     } catch {
       if (declared) return { kind: "invalid-retained-evidence" };

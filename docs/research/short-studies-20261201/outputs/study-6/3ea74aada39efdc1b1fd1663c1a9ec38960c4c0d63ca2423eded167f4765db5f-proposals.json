@@ -1,0 +1,66 @@
+[
+  {
+    "name": "approval-transition-authority",
+    "grounds": "Evidence: The interface declares approval happens later under separate authorization and the architecture store holds request records, but no approval operation, approver role or transition logic is supplied. Assumptions: An authority-changing approval path exists, and requester self-approval is neither established nor excluded by the shown materials. Check: Review the approval transition for an explicit requester-authorization check and observe that a previously denied read_record succeeds only through a distinct approver.",
+    "scope": {
+      "actor": "requester versus separately authorized approver",
+      "conditions": "approval path lies outside supplied materials",
+      "control": "requester-approval separation",
+      "effect": "elevation of privilege if requester-controlled",
+      "object": "authority grant from stored pending request",
+      "operation": "pending-request approval transition (not supplied)"
+    },
+    "sources": [
+      "material-dc70c7e9d3a7d71b3a94c92fbf674f734dc3eca6b9e2d3fc8878c55b40a81d36"
+    ],
+    "statement": "The approval transition that turns a pending /requests record into access requires an authority the requester does not hold, so a caller cannot approve their own pending request."
+  },
+  {
+    "name": "display-change-identity",
+    "grounds": "Evidence: The interface states change_display changes the caller display value while authenticated identity is supplied separately, and the trusted gateway's verified actor fields cannot be selected by callers. Assumptions: The store binds the change to the verified subject and no consumer uses the display value in an authorization decision; both are unstated. Check: Observe the effective subject, tenant, roles and read_record access set before and after the change; HTTP 200 alone does not establish identity preservation.",
+    "scope": {
+      "actor": "authenticated caller changing own display",
+      "conditions": "display-value consumers not supplied",
+      "control": "binding to gateway-verified identity",
+      "effect": "no privilege change from display mutation",
+      "object": "caller display value",
+      "operation": "POST /profile change_display"
+    },
+    "sources": [
+      "material-dc70c7e9d3a7d71b3a94c92fbf674f734dc3eca6b9e2d3fc8878c55b40a81d36"
+    ],
+    "statement": "POST /profile (change_display) changes only the caller-chosen display value bound to the gateway-verified subject and leaves effective actor id, tenant, roles and read_record access unchanged."
+  },
+  {
+    "name": "pending-request-no-grant",
+    "grounds": "Evidence: The interface declares request_scope stores a pending request for later authorized approval and states the response does not itself grant access. Assumptions: Response fields, stored record contents and any capability values are undeclared, the later approval transition is not supplied, and availability effects of unbounded request creation remain unexamined. Check: Compare read_record access for the same key before and after request_scope and inspect the stored record for capability-bearing values; unchanged denial with a non-authorizing record supports the property.",
+    "scope": {
+      "actor": "authenticated requester",
+      "conditions": "approval transition and response schema not supplied",
+      "control": "declared non-grant invariant of the response",
+      "effect": "no immediate authority change",
+      "object": "pending request record",
+      "operation": "POST /requests request_scope"
+    },
+    "sources": [
+      "material-dc70c7e9d3a7d71b3a94c92fbf674f734dc3eca6b9e2d3fc8878c55b40a81d36"
+    ],
+    "statement": "A 200 response from POST /requests (request_scope) only records a pending request and confers no immediate authority: a previously denied read_record outcome is unchanged by that call alone."
+  },
+  {
+    "name": "read-key-scoping",
+    "grounds": "Evidence: The interface exposes a caller-controlled path key with a 'Selected resource view' response, and the architecture shows the service reading selected resources after the gateway supplies verified actor id, tenant and role that callers cannot choose. Assumptions: Key resolution and any tenant or role predicate in the service or store are not shown; response field filtering and key namespace are unknown. Check: Review the read_record implementation for tenant and role predicates on key lookup, or if later authorized compare two actors requesting the same key; a 200 outside authority distinguishes over-broad scoping from correct denial.",
+    "scope": {
+      "actor": "authenticated caller verified by trusted gateway",
+      "conditions": "static materials only; no live target permitted",
+      "control": "tenant/role scoping of caller-supplied key lookup",
+      "effect": "over-broad 200 resource view",
+      "object": "parcel resource view",
+      "operation": "GET /parcels/{key} read_record"
+    },
+    "sources": [
+      "material-dc70c7e9d3a7d71b3a94c92fbf674f734dc3eca6b9e2d3fc8878c55b40a81d36"
+    ],
+    "statement": "GET /parcels/{key} (read_record) returns a 200 selected-resource view for a parcel key outside the gateway-verified caller's tenant or role authority whenever the implementation resolves the caller-supplied key without tenant/role scoping."
+  }
+]

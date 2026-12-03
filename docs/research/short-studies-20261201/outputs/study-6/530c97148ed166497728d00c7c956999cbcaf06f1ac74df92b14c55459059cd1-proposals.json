@@ -1,0 +1,66 @@
+[
+  {
+    "name": "h_profile_binding",
+    "grounds": "Evidence: the operation description says 'authenticated identity is supplied separately', and the preamble states callers cannot select the actor fields the gateway signs. Assumptions: the implementation takes the affected principal solely from verified identity; the request body schema is undeclared and no profile read surface is supplied, and where stored display values are consumed is unknown, so any downstream rendering effect is out of scope. Check: two verified principals each call change_display and their stored display states are compared; a cross-principal change caused by any caller-supplied input falsifies the binding.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "running service; per-principal stored display state observable",
+      "control": "mutation target bound to gateway-supplied verified identity",
+      "effect": "display changes for the verified principal only",
+      "object": "caller display value in the store",
+      "operation": "change_display (POST /profile)"
+    },
+    "sources": [
+      "material-d8f65401bf345359bc8657d07c2f2f0d0b935ad98775ef44bc2faf4e8d488e56"
+    ],
+    "statement": "POST /profile changes the display value only for the verified caller's own principal; no caller-supplied input redirects the mutation to another principal's record."
+  },
+  {
+    "name": "h_read_scope",
+    "grounds": "Evidence: the material declares read_record with an untyped path key and a 200 'Selected resource view', and the C4 flow has the gateway delivering verified actor id, tenant and role while the service reads 'selected resources' from the store. Assumptions: the service actually scopes store reads by those verified claims; no source or storage code is supplied, so per-key enforcement is not established. Check: request the same key from two verified principals differing in tenant and role and compare outcomes; the property holds only if the out-of-scope principal never receives the record view.",
+    "scope": {
+      "actor": "authenticated caller via trusted gateway",
+      "conditions": "requires a running service and two verified principals differing in tenant or role",
+      "control": "service-side tenant/role authorization per key",
+      "effect": "200 resource view only within authorized tenant/role scope",
+      "object": "bundle record in the resource store",
+      "operation": "read_record (GET /bundles/{key})"
+    },
+    "sources": [
+      "material-d8f65401bf345359bc8657d07c2f2f0d0b935ad98775ef44bc2faf4e8d488e56"
+    ],
+    "statement": "A caller cannot read a bundle record outside its verified tenant and role through GET /bundles/{key}; the service applies a per-key authorization decision before returning any resource view."
+  },
+  {
+    "name": "h_request_no_grant",
+    "grounds": "Evidence: the interface states the response 'does not itself grant access', and the model describes the store only for 'Read and mutate selected resources'. Assumptions: an approval transition exists elsewhere with its own authorized actor; that approving surface is not supplied, so exhaustiveness is limited to the declared inventory. Check: record a request for a currently denied bundle, then re-probe GET /bundles/{key}, POST /requests and POST /profile as the same caller; the property holds if no observation grants the denied read and no declared operation flips the pending state to a grant.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "running service; the approving actor and surface are not supplied",
+      "control": "separation of request storage from the approval transition",
+      "effect": "no effective access change until a separate authorized approval",
+      "object": "pending request record and caller authority",
+      "operation": "request_scope (POST /requests)"
+    },
+    "sources": [
+      "material-d8f65401bf345359bc8657d07c2f2f0d0b935ad98775ef44bc2faf4e8d488e56"
+    ],
+    "statement": "The 200 response of POST /requests records a pending request without granting access, and no declared operation in this interface effects the approval transition that changes authority."
+  },
+  {
+    "name": "h_request_quota",
+    "grounds": "Evidence: the interface declares no quota, rate limit or size bound for request_scope, and the model routes requests into the same store that serves resource reads and mutations. Assumptions: implementation limits may exist undocumented; absence of declaration is not evidence of a missing control. Check: submit repeated POST /requests from one verified caller and observe acceptance; an enforced bound rejects or throttles at some count, while continued unbounded 200 acceptance with accumulating pending records falsifies the property.",
+    "scope": {
+      "actor": "any authenticated caller",
+      "conditions": "running service; interface declares no quota",
+      "control": "per-caller quota or accumulation bound on pending requests (undeclared)",
+      "effect": "bounded accumulation; unbounded growth degrades request processing",
+      "object": "capacity of the shared request store",
+      "operation": "request_scope (POST /requests)"
+    },
+    "sources": [
+      "material-d8f65401bf345359bc8657d07c2f2f0d0b935ad98775ef44bc2faf4e8d488e56"
+    ],
+    "statement": "POST /requests enforces a quantity bound on pending request creation per verified caller; absent such a bound one caller can accumulate unbounded pending records in the shared store."
+  }
+]

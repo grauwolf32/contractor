@@ -1,0 +1,112 @@
+openapi: 3.0.3
+info:
+  title: Reservations API
+  description: Inbound HTTP API for reservation records implemented with FastAPI.
+  version: 1.0.0
+  x-framework: FastAPI
+  x-code-language: Python
+paths:
+  /reservations/{record_id}:
+    get:
+      operationId: read_record
+      tags:
+      - reservations
+      summary: Read a reservation record
+      description: Returns the reservation record identified by record_id.
+      parameters:
+      - $ref: '#/components/parameters/RecordIdParam'
+      responses:
+        '200':
+          description: The reservation record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationRecord'
+              example:
+                id: 1
+    delete:
+      operationId: delete_record
+      tags:
+      - reservations
+      summary: Delete a reservation record
+      description: Deletes the reservation record identified by record_id and returns no content.
+      parameters:
+      - $ref: '#/components/parameters/RecordIdParam'
+      responses:
+        '204':
+          description: Reservation record deleted; no content is returned.
+    x-path-files:
+    - app.py
+  /reservations/{record_id}/copies:
+    post:
+      operationId: copy_record
+      tags:
+      - reservations
+      summary: Copy a reservation record
+      description: Creates a copy of the reservation record identified by record_id.
+      parameters:
+      - $ref: '#/components/parameters/RecordIdParam'
+      responses:
+        '200':
+          description: The newly created copy of the reservation record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationCopy'
+              example:
+                copied: 1
+    x-path-files:
+    - app.py
+components:
+  callbacks: {}
+  examples: {}
+  headers: {}
+  links: {}
+  parameters:
+    RecordIdParam:
+      name: record_id
+      in: path
+      required: true
+      description: Identifier of the reservation record.
+      schema:
+        type: integer
+      x-component-files:
+      - app.py
+  requestBodies: {}
+  responses: {}
+  schemas:
+    ReservationRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifier of the reservation record.
+          example: 1
+      required:
+      - id
+      x-component-files:
+      - app.py
+      description: A reservation record, returned by the read operation.
+      example:
+        id: 1
+    ReservationCopy:
+      type: object
+      properties:
+        copied:
+          type: integer
+          description: Identifier of the reservation record that was copied.
+          example: 1
+      required:
+      - copied
+      x-component-files:
+      - app.py
+      description: Payload returned when a reservation record is copied.
+      example:
+        copied: 1
+  securitySchemes: {}
+servers:
+- description: Current origin; no deployment URL is evidenced in the source.
+  url: .
+tags:
+- description: Reservation record read, delete and copy operations.
+  name: reservations

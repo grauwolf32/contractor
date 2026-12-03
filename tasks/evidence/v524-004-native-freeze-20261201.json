@@ -1,0 +1,123 @@
+{
+  "at": "2026-11-30T22:21:17.270127+00:00",
+  "study": 6,
+  "expected": 24,
+  "concurrency": 8,
+  "experiment": {
+    "id": "experiment-ba41f07b4d6a820c63ebee2c3aa9a7dc",
+    "planSha256": "sha256:7109bd9f5037154c472606bf02e393d4fc1ca2d6ae64745a7cb7cf1cda6a202b",
+    "setupSha256": "sha256:f70f9ab3327098929ea1986779300dfbbe1851c236ecbe1b3e75c33ec7d64d73",
+    "portablePlanSha256": "sha256:7109bd9f5037154c472606bf02e393d4fc1ca2d6ae64745a7cb7cf1cda6a202b"
+  },
+  "sourceCommit": "12698b9b99fae6a1ebd4dd62dc8a79f7d52d8e04",
+  "implementationSHA256": "sha256:cc159dc77b5673339fda657452df5b1ecce8e98e920a088d9c35f3e5f0e2708b",
+  "models": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "glm-5.3-flash",
+      "roles": {}
+    },
+    "revision": "1",
+    "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+    "updatedAt": "2026-11-23T14:41:54.312079Z"
+  },
+  "sourcePins": {
+    "archive-vault.c4": {
+      "sha256": "sha256:77e5858c773d6f56e03e141659628ad9304cae4dc0cb2cabc20f1d2555f4cfe7",
+      "bytes": 384
+    },
+    "archive-vault.openapi.json": {
+      "sha256": "sha256:94cc4bc6f312312efef593b41b69be9253fdded4b6bd308c1c56a7e1c2dd00f7",
+      "bytes": 1166
+    },
+    "archive-vault.py": {
+      "sha256": "sha256:344c66a93e65ce57c3b7188ecfe176e2013f345471fed4439ba6a3a70a083f35",
+      "bytes": 687
+    },
+    "parcel-desk.c4": {
+      "sha256": "sha256:77e5858c773d6f56e03e141659628ad9304cae4dc0cb2cabc20f1d2555f4cfe7",
+      "bytes": 384
+    },
+    "parcel-desk.openapi.json": {
+      "sha256": "sha256:0fe03b137dd91b5893a35d6ed2e42006c47e1c6c7be834dfe2dc025e5554a856",
+      "bytes": 1164
+    },
+    "parcel-desk.py": {
+      "sha256": "sha256:3c91a0d2a5134f8bbd63c0f2c59c761ed6b41ecadb53c9dff83fb966d08883bb",
+      "bytes": 673
+    },
+    "sensor-cloud.c4": {
+      "sha256": "sha256:77e5858c773d6f56e03e141659628ad9304cae4dc0cb2cabc20f1d2555f4cfe7",
+      "bytes": 384
+    },
+    "sensor-cloud.openapi.json": {
+      "sha256": "sha256:890708d39a6c9c55708844fbacaeb3cf115de4a21f88c51583b1f6dc966b6069",
+      "bytes": 1165
+    },
+    "sensor-cloud.py": {
+      "sha256": "sha256:56040fbb8b73bf6d93d0c060c82cb274680c947d4051de1c61cba96bcf42be51",
+      "bytes": 760
+    }
+  },
+  "skills": {
+    "stride": {
+      "ref": {
+        "namespace": "skills",
+        "name": "stride",
+        "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+      },
+      "digest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+      "size": 25823,
+      "snapshot": {
+        "name": "stride",
+        "source": {
+          "namespace": "skills",
+          "name": "stride",
+          "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+        },
+        "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+        "sourceSize": 25823
+      }
+    },
+    "stride-grounded-v2": {
+      "ref": {
+        "namespace": "skills",
+        "name": "stride-grounded-v2",
+        "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+      },
+      "digest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+      "size": 24764,
+      "snapshot": {
+        "name": "stride-grounded-v2",
+        "source": {
+          "namespace": "skills",
+          "name": "stride-grounded-v2",
+          "revision": "rev_0454d8bd3226eb48984c96e601474c66"
+        },
+        "sourceDigest": "sha256:fb8e0f6edd7feff6ea529de8ec096e6784f813bf2faa79c1165dd49d3848faaf",
+        "sourceSize": 24764
+      }
+    }
+  },
+  "normalizer": {
+    "id": "contractor-output@5",
+    "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308"
+  },
+  "submitted": 0,
+  "originPush": false
+}

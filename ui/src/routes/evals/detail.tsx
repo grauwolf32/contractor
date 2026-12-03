@@ -16,6 +16,7 @@ import { Button, ButtonLink, FilterChips, IdChip } from "../../ui";
 import { ArmKey, EvalError, EvalFrame, EvalStateChip } from "./common";
 import { EvalComparison } from "./comparison";
 import { EvalControls } from "./controls";
+import { EvalCost } from "./cost";
 import { EvalDiagnostics } from "./diagnostics";
 import {
   ATTEMPT_FILTERS,
@@ -202,6 +203,7 @@ function Overview({ experiment }: { experiment: EvalExperiment }) {
         Execution completion and assessment coverage are separate.
       </p>
       <EvalOverviewSummary experiment={experiment} />
+      <EvalCost experiment={experiment} />
       {experiment.deadlineAt ? (
         <p className="ui-caption">
           Original deadline: {formatTimestamp(experiment.deadlineAt)}. Pausing

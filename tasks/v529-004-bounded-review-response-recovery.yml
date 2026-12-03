@@ -1,0 +1,77 @@
+schema_version: '1.0'
+id: V529-004
+title: Select existing bounded response recovery for compatible review callers
+milestone: model-response-recovery-2026-11
+epic: planner-worker
+kind: feature
+priority: P2
+status: pending
+depends_on: []
+languages:
+- python
+- markdown
+- yaml
+goal: Appropriate review Workflows recover once per consecutive unusable main reply without altering output
+  ceilings or retry ownership.
+context:
+  review: docs/research/short-studies-20261201/README.md
+  authority: User decision 2026-12-01 explicitly approves improvements 2,3,4,5,7 from the six-study review
+    and excludes 1 (ordinary result finalizer) and 6 (OpenAPI validation composition). Keep configured
+    models, existing demo/debug, finite concurrency8, immutable identities and historical scores. No origin
+    push; the separately paused V522 campaign remains paused.
+  boundary: Existing config/Skill owners carry general instructions; existing eval scorer owns report
+    grammar, Runtime code-analysis owns safe argument feedback, existing response-recovery owner retains
+    all budgets/receipt/cleanup semantics. No new backend, semantic security-truth filter, handle registry
+    or active target execution.
+  specification:
+  - docs/spec/configuration/agent-templates.md#TPL-R119
+  - docs/spec/execution/worker.md#WRK-R198
+  authoring_order: Eligibility is an independent owning-contract change; V529-006 waits for all verified changes before deployment or model dispatch.
+  decision_needed: Existing document@1 excludes Skills, filesystem and graph, so graph eligibility cannot
+    be enabled by config. Asked user whether to extend the existing mode only to passive source/graph/Skill
+    disclosure, or keep its current document-only fence. Dependent changes await answer; other tasks continue.
+scope:
+  in:
+  - Respect TPL-R119 eligibility, WRK-R198 consecutive-sequence accounting and existing response recovery
+    machinery.
+  - Create new immutable selected templates/Workflows only after the eligibility choice is settled; keep
+    active/privileged tools excluded unless separately authorized.
+  - If passive source/Skill support is authorized, change the existing eligibility owner consistently
+    in Go/Python/shared fixtures/spec; no new mode, retry loop or backend.
+  out:
+  - User-excluded result-finalizer and OpenAPI changes; changed models/defaults, active targets, separate
+    demo copies, rewritten historical selections, origin push.
+acceptance_criteria:
+- id: A1
+  text: The user-selected compatibility scope is recorded before implementation; unsupported toolsets/versions
+    and active operations remain rejected at authoring and resolved Runtime boundaries.
+- id: A2
+  text: Selected new callers pass empty/output-limit recovery with all received usage accounted, usable
+    output renewing allowance, and two consecutive unusable replies stopping.
+- id: A3
+  text: Cancellation, budgets, deadlines, lost tool receipts and ownership semantics stay unchanged; full
+    owning suites and real process/wire checks pass.
+tests:
+- command: make test-wire-cross-language
+  covers:
+  - A1
+  - A2
+  - A3
+- command: runtime/.venv/bin/python -m pytest runtime/tests/test_document_response_recovery.py
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+demonstration: Load and validate the new selected caller and Skill package through ordinary catalog/native
+  Skill tooling; generic reviewed control/counterexample pairs demonstrate intended reasoning. V529-006
+  owns subsequent live quality evidence.

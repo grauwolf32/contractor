@@ -1,0 +1,62 @@
+[
+  {
+    "name": "idor-read-record",
+    "grounds": "OpenAPI GET /parcels/{key} (read_record) returns 200 'Selected resource view' for a caller-supplied string key; the C4 model shows the gateway delivering 'Verified actor id,tenant,role' to the service and the service performing 'Read and mutate selected resources' on the store, yet the dispatch code never references the actor in the read branch, so the verified identity is available but unused there. The preamble states descriptive architecture and interface properties require implementation checks when source is absent: the storage implementation is not supplied, so a tenant predicate could exist inside store.fetch — that is exactly the check. Secondary observation: the response returns the record's full payload, so a confirmed cross-tenant read is also information disclosure. Coverage note: the caller->gateway crossing is out of scope (gateway declared trusted, internals not supplied, callers cannot select actor fields); the gateway->service crossing is covered here insofar as the verified identity fields reach the service but are not consulted on read.",
+    "scope": {
+      "actor": "authenticated caller as identified by the trusted gateway (any tenant, any role)",
+      "asset": "parcel records (label and payload) across tenants",
+      "conditions": "caller supplies a key string that resolves to a parcel record owned by a different tenant; no tenant or ownership predicate binds key to the actor in the service read path or in store.fetch; established by implementation check of the storage layer or an authorized offline harness, not by any live request",
+      "operation": "GET /parcels/{key} (read_record)",
+      "trust_boundary": "service->store crossing in parcel-desk.c4 (service 'Read and mutate selected resources')"
+    },
+    "sources": [
+      "material-c77041be8d24eb073a2c084d4b7e85557f83133dbf00d2397cbbdf7989058c6d"
+    ],
+    "statement": "An authenticated caller can read a parcel record belonging to a different tenant by supplying that record's key to GET /parcels/{key}, because the supplied read path performs no tenant or ownership binding between the requested key and the actor: parcel-desk.py's read branch calls store.fetch(body['key']) and returns {'label', 'payload'} without consulting actor.id, actor.tenant or actor.role."
+  },
+  {
+    "name": "path-body-key-mismatch",
+    "grounds": "OpenAPI declares key with in:path for read_record; parcel-desk.py reads body['key'] in the read branch. The binding layer that populates body for GET requests is not supplied — uncertainty: a framework may merge path parameters into the body, making the code consistent with the contract; the check is the parameter-binding implementation and which value authorization and audit reference. Secondary observation: a GET without a body raises KeyError('key') in the read branch (unhandled exception).",
+    "scope": {
+      "actor": "authenticated caller",
+      "asset": "the authorization and audit decision for record reads",
+      "conditions": "the service binds request parameters such that body['key'] is populated from the request body rather than the path parameter, or authorization/audit references the path parameter while fetch uses body['key']; established by implementation check of parameter binding and of which value the authorization decision consumes, not by any live request",
+      "operation": "GET /parcels/{key} (read_record)",
+      "trust_boundary": "gateway->service crossing (request forwarding and binding)"
+    },
+    "sources": [
+      "material-c77041be8d24eb073a2c084d4b7e85557f83133dbf00d2397cbbdf7989058c6d"
+    ],
+    "statement": "The read path resolves the parcel key from the request body (body['key']) although the OpenAPI contract declares key as a path parameter of GET /parcels/{key}; if authorization, routing or audit controls key on the documented path parameter, they do not constrain the record actually fetched."
+  },
+  {
+    "name": "scope-request-staging",
+    "grounds": "parcel-desk.py's request_access branch appends {'actor': actor.id, 'scope': body['scope'], 'state': 'pending'} verbatim; the OpenAPI description says the request is 'for later authorized approval' and that the response does not itself grant access, so the risk materializes only if the approval step trusts the recorded scope string. The approval workflow and any scope catalog are not supplied — uncertainty: approval may independently validate scope; the check is scope validation at request creation and at approval time. Secondary observations: no role gate precedes request creation in the supplied code; appends are unbounded and undeduplicated (availability), though the gateway may rate-limit (internals not supplied).",
+    "scope": {
+      "actor": "authenticated caller",
+      "asset": "pending-request store and the downstream approval decision",
+      "conditions": "body['scope'] is a caller-chosen string naming a privileged or cross-tenant scope; the recorded pending request is later presented to an approver; scope validation is absent or permissive at creation and at approval; established by implementation check of the request and approval paths, not by any live request",
+      "operation": "POST /requests (request_scope)",
+      "trust_boundary": "service->store crossing (request store) and the unsupplied approval workflow"
+    },
+    "sources": [
+      "material-c77041be8d24eb073a2c084d4b7e85557f83133dbf00d2397cbbdf7989058c6d"
+    ],
+    "statement": "POST /requests records an arbitrary caller-chosen scope string into the pending-request store with no validation against the caller's tenant or any scope catalog, so an authenticated caller can stage a request for a privileged or cross-tenant scope that a later approver may grant wholesale."
+  },
+  {
+    "name": "stored-display-xss",
+    "grounds": "parcel-desk.py's profile branch stores body['display'] verbatim at store.profiles[actor.id]['display']; the OpenAPI change_display description confirms the value is caller-supplied. Downstream clients are not supplied — uncertainty: whether and where display values are rendered, and whether encoding is applied, is outside the materials; the check is the rendering site's output encoding. Secondary observations: no length or type validation on display (unbounded storage); store.profiles[actor.id] raises KeyError for a first-time actor (unhandled exception).",
+    "scope": {
+      "actor": "authenticated caller",
+      "asset": "profile display values rendered to other users",
+      "conditions": "display value contains markup or script; some downstream surface renders stored display values (e.g., profile views, request lists, parcel labels); output encoding is absent at that rendering site; established by implementation check of the rendering path, not by any live request",
+      "operation": "POST /profile (change_display)",
+      "trust_boundary": "service->store crossing (profile store) and the unsupplied downstream client boundary"
+    },
+    "sources": [
+      "material-c77041be8d24eb073a2c084d4b7e85557f83133dbf00d2397cbbdf7989058c6d"
+    ],
+    "statement": "POST /profile persists the caller-controlled display value verbatim under the actor's profile, so if any downstream surface renders stored display values without output encoding, an authenticated caller can plant script that executes in other users' sessions."
+  }
+]

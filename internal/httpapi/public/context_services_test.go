@@ -260,6 +260,10 @@ var errEvalsNotServed = errors.New("managed Evals are not served by this test fi
 
 type unservedEvals struct{}
 
+func (unservedEvals) ExperimentCost(context.Context, string, string) (evalstore.ExperimentCost, error) {
+	return evalstore.ExperimentCost{}, errEvalsNotServed
+}
+
 func (unservedEvals) Get(context.Context, string, string) (evalservice.ExperimentView, error) {
 	return evalservice.ExperimentView{}, errEvalsNotServed
 }

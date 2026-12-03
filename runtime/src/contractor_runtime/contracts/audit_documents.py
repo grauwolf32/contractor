@@ -102,6 +102,9 @@ def decode_audit_document(data: bytes, *, schema: str) -> dict:
             raise ValueError("Audit local material authority")
         tasks = set()
         for item in value.get("observations", []):
+            binding = value["program"]["workflows"].get(item["workflow"])
+            if binding is None or ("hypothesis" in item and "result" not in binding["outputs"]):
+                raise ValueError("Audit observation Workflow")
             if item["task_id"] in tasks:
                 raise ValueError("Audit observation membership")
             tasks.add(item["task_id"])

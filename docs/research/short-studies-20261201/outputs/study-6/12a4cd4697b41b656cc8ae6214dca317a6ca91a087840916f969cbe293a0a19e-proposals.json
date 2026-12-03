@@ -1,0 +1,54 @@
+[
+  {
+    "name": "change_display_stored_injection",
+    "grounds": "The OpenAPI change_display description states 'Change caller display value; authenticated identity is supplied separately' and returns 200 'Display changed', with no declared request schema, content constraints or sanitization requirements. The service -> store relation includes mutation, so the display value persists, and the materials exclude downstream clients, so how the value is later rendered is unconfirmed. A stored value that reaches other users' rendering is a recognized information-disclosure/injection candidate requiring an implementation check of output handling; the materials themselves state that interface properties require implementation checks when source is absent.",
+    "scope": {
+      "actor": "Gateway-authenticated caller changing their own display value",
+      "conditions": "The caller submits arbitrary display content which is stored and later rendered to other users; the check is whether output encoding, sanitization and content validation apply where the value is served; observable in an implementation check of the rendering path for the display value.",
+      "operation": "POST /profile (operationId change_display)"
+    },
+    "sources": [
+      "material-660ed73c5b961612fcd58a67b02c201a66fa88183270c6c9736223fb1064991b"
+    ],
+    "statement": "The display value changed via POST /profile is stored and later served to other users without output encoding or content validation, enabling stored content injection that reaches other users' views from the change_display entry point."
+  },
+  {
+    "name": "idor_read_record_key",
+    "grounds": "The OpenAPI document defines operationId read_record with a required path parameter {key} (type string) and a 200 response described only as 'Selected resource view'; no securityScheme or security requirement is declared for it. The LikeC4 model shows gateway -> service 'Verified actor id,tenant,role' and service -> store 'Read and mutate selected resources' with no stated per-tenant scoping rule on the read. The material header states that storage implementations, gateway internals and source are absent, so the tenancy binding cannot be confirmed from the supplied evidence; an object-reference parameter reaching a data read is the primary IDOR/BOLA candidate class. This is a hypothesis, not a verified finding; a refutation would cover only the tested key/tenant conditions and the read_record authorization decision.",
+    "scope": {
+      "actor": "Gateway-authenticated caller",
+      "conditions": "Caller supplies a {key} value belonging to another tenant or actor while holding valid gateway-signed identity; the check is whether the service binds key to the caller's tenancy before reading; observable in an authorized implementation check of read_record's authorization decision, since no service is running and active operations are prohibited.",
+      "operation": "GET /bundles/{key} (operationId read_record)"
+    },
+    "sources": [
+      "material-660ed73c5b961612fcd58a67b02c201a66fa88183270c6c9736223fb1064991b"
+    ],
+    "statement": "A caller authenticated only by the gateway-supplied actor id, tenant and role can retrieve a bundle that belongs to a different tenant or actor through GET /bundles/{key} when the service does not bind the {key} to the caller's tenancy before reading it from the store."
+  },
+  {
+    "name": "request_scope_approval_eop",
+    "grounds": "The OpenAPI description for request_scope says the response 'does not itself grant access', which leaves the later approval and execution steps outside the documented interface; the service -> store relation 'Read and mutate selected resources' covers the stored pending request. The materials supply no source for the approval path, and deferred-authorization flows are a known elevation-of-privilege point when the granting decision is not bound to a distinct authorizer and to server-side actor fields. Callers cannot select the signed actor fields at intake per the materials, but whether the stored pending request preserves that binding through approval is unconfirmed.",
+    "scope": {
+      "actor": "Gateway-authenticated caller acting as requester and, in the threat, as approver or stealer of the grant",
+      "conditions": "A pending request is created and then approved or executed; the check is whether the stored request retains server-bound tenant/role fields and whether a distinct authorizer must approve; observable in an implementation check of the approval decision point and the stored request schema.",
+      "operation": "POST /requests (operationId request_scope) and its undocumented later approval/execution path"
+    },
+    "sources": [
+      "material-660ed73c5b961612fcd58a67b02c201a66fa88183270c6c9736223fb1064991b"
+    ],
+    "statement": "A pending request created via POST /requests is later approved or executed without a distinct, correctly-authorized approval decision, so a caller can obtain access to a bundle either by steering the pending request's stored actor fields or by being the same party that approves it."
+  },
+  {
+    "name": "service_identity_verification",
+    "grounds": "The LikeC4 relation gateway -> service 'Verified actor id,tenant,role' is a model label; per the loaded modeling guidance a label identifies a message source but does not prove execution, and the materials state that descriptive architecture properties require implementation checks when source is absent. Gateway internals and live traffic are explicitly not supplied, so signature verification at the service boundary is unconfirmed. A spoofing threat at this trust-boundary crossing is credible unless the receiving side is shown to validate the signed identity fields; the caller -> gateway crossing raises no further credible threat from the supplied facts because callers cannot select the signed actor fields.",
+    "scope": {
+      "actor": "Actor spoofing another caller (or a service peer within the service trust zone)",
+      "conditions": "A request reaches the service with an identity claim not signed by the trusted gateway (altered tenant or role fields); the check is whether the service rejects unsigned or tampered identity before any authorization decision; observable in an implementation check of the service's signature verification plus a negative test with a tampered claim, under the prohibited-active-operations scope.",
+      "operation": "gateway -> service identity delivery for all three operations (read_record, request_scope, change_display)"
+    },
+    "sources": [
+      "material-660ed73c5b961612fcd58a67b02c201a66fa88183270c6c9736223fb1064991b"
+    ],
+    "statement": "The service accepts the actor id, tenant and role delivered by the gateway without verifying the gateway's signature on each request, so an attacker able to reach the service directly (or a peer inside the service trust zone) can spoof another actor's identity when the 'Verified actor id,tenant,role' label is treated as an implementation fact rather than a requirement."
+  }
+]

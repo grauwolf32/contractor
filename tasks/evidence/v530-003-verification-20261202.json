@@ -1,0 +1,62 @@
+{
+  "task": "V530-003",
+  "sourceCommit": "b652c9e5437d4ff4ba897c456eb4f6e75bab5280",
+  "implementationCommit": "f4c387b740eff48647cfd6b524eb1de90a1ba0ad",
+  "checks": {
+    "runtime-verified": {
+      "exitCode": 0,
+      "seconds": 582.2
+    },
+    "wire": {
+      "exitCode": 0,
+      "seconds": 183.9
+    },
+    "lint": {
+      "exitCode": 0,
+      "seconds": 296.1
+    }
+  },
+  "runtime": {
+    "passed": 7174,
+    "skipped": 136,
+    "elapsed": "579.63s (0:09:39)",
+    "skipsAreNotCoverage": true
+  },
+  "logs": {
+    "runtime-verified.log": "sha256:f16575b3f8d70ce010a17bea2fa14e502604c3bb846029bff008360377d6a9d4",
+    "wire.log": "sha256:be9884685e24258bf731f93f23ab84d317d34a96c41e0459fc0102a896343234",
+    "lint.log": "sha256:17a9f5f6f41849527b4ec41a73307c3556d14d8e720ea513a9ecbd8c03ce8bae"
+  },
+  "retainedPreparationFailures": [
+    "Independent Python fixture oracle initially omitted the new duplicate rule; corrected under V530-003.",
+    "First Runtime invocation selected system ffuf2.1; rerun uses the existing pinned ffuf2.3.",
+    "Second invocation inherited operational umask077; the unsafe-file fixture needs umask022. No production change for either environment issue."
+  ],
+  "mergedIntoMain": false,
+  "liveEvaluation": "V530-005 remains in progress",
+  "postgres": {
+    "packages": [
+      "internal/contracts/auditcontract",
+      "internal/auditcontroller"
+    ],
+    "passedIncludingSubtests": 312,
+    "skipped": 0,
+    "logSHA256": "sha256:f2631c1350315af8e03b1bf306ed85d9ba772196436f3803cd6d67f003d27c46"
+  },
+  "historicalFindingDiagnosis": {
+    "findings": 11,
+    "independentReceipts": 11,
+    "mechanisms": 2,
+    "primaryReason": {
+      "no_qualified_key": 11
+    },
+    "fingerprintReason": {
+      "producer_key_unavailable": 11
+    },
+    "anchorReason": {
+      "anchor_ambiguous": 11
+    },
+    "sourceSHA256": "sha256:47b50d3affddb12a1a33186e4fd88bb1d66325f1cd1ae0903bc5ed3a35e6501f",
+    "outcome": "No qualified equality key exists for any of the eleven retained receipts. Preserve these independent publications; semantic Finding equality is outside this exact-work change."
+  }
+}

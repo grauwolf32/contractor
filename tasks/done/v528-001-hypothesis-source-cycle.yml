@@ -1,0 +1,145 @@
+schema_version: '1.0'
+id: V528-001
+title: Prepare an iterative source audit with optional research materials and run its demo Eval
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 0935b6c7dd3d40591ad0943fb408eb1d09aba11f
+depends_on: []
+languages: [yaml, markdown, python, json]
+goal: >-
+  Offer a selectable source Audit that generates hypotheses, checks them, and
+  uses settled results to generate further hypotheses, using additional selected
+  materials when supplied and remaining usable without them.
+demonstration: >-
+  Run the same bounded Audit on two static demo applications with and without
+  supplementary documents, two replicate arms per material case; retain eight native Eval members,
+  exact inputs, child Audits, debug traces and truthful outcomes.
+context:
+  specification:
+    - docs/spec/audits/hypotheses.md
+    - docs/spec/audits/common-contract.md
+    - docs/spec/evals/managed-evals.md
+  authority: >-
+    User decision 2026-12-01: prepare an Audit with a hypothesis-generation cycle,
+    optionally use additional materials, and run Eval on demo test applications.
+    Save frequent intermediate commits; squash will be decided before merge.
+    Follow-up 2026-12-01: wait for Eval completion and assess whether the complete
+    generation/check/continuation cycle works and supplementary materials help.
+  boundary: >-
+    Configuration composes existing ordinary Workflows, source readers, exact
+    native material sets, proposal intake, checking and continuation. A new
+    opt-in source-capable generator identity preserves published identities.
+    No Server/Runtime control-flow, model choice or default changes are needed.
+    Reopen only if the existing composition cannot execute this scenario.
+  progress: >-
+    2026-12-01: hypothesis-source-cycle@1 is installed on the existing demo;
+    native experiment experiment-f950857a073c1e458ddc21a950170d77 finished/current,
+    all eight expected members collected, all Audits and 84 child Runs released.
+    All eight executed generation/check/continuation, with 22 continuations.
+    Exact previous-result delivery verified; semantic handling remains unreliable:
+    20 child failures, repeated hypotheses and one explicit stale-result conclusion.
+    OpenAPI was read in all 16 supplied generations and cited in 20/32 hypotheses;
+    descriptive review does not establish improved quality. Native human review
+    remains unscored and conclusion inconclusive. Config validation and full make
+    lint passed; the dependency graph was rebuilt through make docs-dependencies.
+    Separate smoke audit_626fc58b2b4a14d536bffbaaadfe0e70 verified 24 retained
+    OTLP spans but failed with worker_output_limit_exceeded before publication.
+    Its 133761 tokens, USD0.02006502 reported cost and failure are retained outside
+    the eight-member denominator. Series cost is USD1.1533117478 with complete
+    mixed reported/estimated accounting. A collector incomplete_body gap makes
+    traces partial; positive observed reads do not prove complete capture.
+    Models, limits and selected results remain unchanged. Branch remains unmerged;
+    intermediate commits are retained at the user's request. Full retrospective
+    report: docs/research/hypothesis-source-cycle-evaluation-20261201.md.
+  proposal: >-
+    Two known static test applications, source-only/source-plus-documents cases,
+    two identical replicate arms per case, concurrency four.
+    Native mappings cannot omit a case input, so the four cases explicitly select
+    source only or source plus documents. Both replicate arms use the same profile.
+    Compare material conditions descriptively across cases; native A/B measures
+    replicate variability, not the document effect.
+    This is execution/material-use evidence, not an independent quality study or
+    a promotion decision. Human review stays unscored without a human assessment.
+scope:
+  in:
+    - Publish an immutable source-capable hypothesis Workflow/template and bounded Audit profile.
+    - Optional selected materials and settled checking results reach generation through existing bindings.
+    - Native Eval preparation/start on the existing demo with debug delivery verified before the series.
+    - Retain reproducible setup, execution identities, actual results and limits in evidence.
+  out:
+    - New domain mechanisms, deployments, migrations, model changes, live target attacks, prior campaign modification and automatic merge.
+requirements:
+  - id: R1
+    text: Source ZIP is required; supplementary materials are optional and selected explicitly.
+  - id: R2
+    text: Continuation uses exact settled checking results; empty work or finite budgets stops the cycle.
+  - id: R3
+    text: Published identities remain immutable and the configured demo model is preserved.
+  - id: R4
+    text: Every expected member and known failure remains visible; execution success is not security quality.
+failure_outcomes:
+  - operation: Public config, dataset, Audit and Eval writes
+    permanent: Preserve classified rejection and stop the dependent action; do not retry an invalid request.
+    retryable: Bounded retries only for transient transport/storage outcomes, retaining the original key.
+    ambiguous: Reconcile the original idempotency key and receipt before another mutation.
+    cancelled: Native coordinator drains accepted work through existing cancellation ownership.
+    timeout: Transport and native member/Audit deadlines remain separate and finite.
+cardinality:
+  - collection: Eval matrix
+    expected: 8 members, 2 applications by 2 material selections by 2 replicate arms
+    maximum: 8 members plus one separate debug smoke
+    bound: Frozen concurrency 4; API pages at most 100 records; input files below 64 KiB each.
+  - collection: Work in each Audit
+    expected: Several generation/checking Tasks
+    maximum: 12 Tasks and 12 submitted Runs; 8 hypotheses
+    bound: Batch size 1, one attempt, 2-hour Audit deadline, 64 MiB retained evidence.
+lifecycle:
+  - entity: Native experiment and owned execution Audits
+    delete: Existing owner APIs; no shared or previous business records are deleted.
+    cascade: Existing Eval/Audit/Project ownership and retention rules.
+    retention: Preserve exact plans, inputs and results for user inspection.
+acceptance_criteria:
+  - id: A1
+    text: New immutable definitions validate and select the existing source-check and grounded proposal boundaries.
+  - id: A2
+    text: Demo native Eval freezes eight members with source-only and extra-material cases and starts with debug after a trace smoke.
+  - id: A3
+    text: Observed outcomes show optional-material handling and bounded continuation, or record actual failure/gaps without claiming pass.
+  - id: A4
+    text: Exact configuration and execution evidence is committed on a separate branch without touching previous campaigns or model selection.
+tests:
+  - command: contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A4]
+  - command: Native demo Eval evidence review (8 expected members and separate trace smoke)
+    covers: [A2, A3]
+verification:
+  date: '2026-12-01'
+  outcome: >-
+    A1-A4 satisfied as configuration delivery and a completed, candid live Eval
+    analysis. This does not certify reliable semantic continuation or improved
+    finding quality; the native human-review result remains unscored/inconclusive.
+  evidence:
+    - tasks/evidence/v528-001-hypothesis-cycle-20261201.json
+    - tasks/evidence/v528-001-results-20261201.json
+    - tasks/evidence/v528-001-item-review-20261201.json
+    - tasks/evidence/v528-001-finding-observations-20261201.json
+    - docs/research/hypothesis-source-cycle-evaluation-20261201.md
+  commands:
+    - contractor server config validate --root ./configs --require-catalog-lock (passed)
+    - make lint (passed)
+    - make docs-dependencies (passed)
+    - Native demo Eval evidence review (all 8 members, 84 Runs, 22 continuations examined)
+  limits: >-
+    No independent quality review, target execution, database tests or full release
+    gate is claimed. No code or persistence change requires a database test.
+    Partial trace capture and known technical failures are retained explicitly.
+  reopen: >-
+    Before claiming reliable autonomous coverage or a material-quality improvement,
+    verify exact result use, bounded cumulative coverage/deduplication, checker
+    completion, and access to selected document versions on a separately scoped
+    follow-up. Selected experiment outcomes remain immutable.

@@ -1,0 +1,196 @@
+{
+  "at": "2026-11-30T23:31:38.651475+00:00",
+  "memberId": "9210ec4abf489217c08d2fe4987d9720aae089c7129537a2d30a71ed121b6216",
+  "runId": "run-eval-9b11b957ac3f3204481ca5d5e1cfe1ae1031831684447e022fb4578d18620c8c",
+  "toolHandleChecks": [
+    {
+      "tool": "find_callees",
+      "handleSHA256": "sha256:432c4e78e38a8f6e88c6332169e9069224041117c967714a74c804f531c5a0ac",
+      "characters": 245,
+      "hasCas1Prefix": true,
+      "previouslyReturnedByAnySuccessfulTool": false,
+      "allEarlierSuccessfulToolOutputsCaptured": true,
+      "callSucceeded": false
+    },
+    {
+      "tool": "find_callees",
+      "handleSHA256": "sha256:7d29361a70eea85bb92f6320ab89d044553ad044460c9d4b07798abdd0e3d55c",
+      "characters": 245,
+      "hasCas1Prefix": true,
+      "previouslyReturnedByAnySuccessfulTool": false,
+      "allEarlierSuccessfulToolOutputsCaptured": true,
+      "callSucceeded": false
+    },
+    {
+      "tool": "find_callees",
+      "handleSHA256": "sha256:432c4e78e38a8f6e88c6332169e9069224041117c967714a74c804f531c5a0ac",
+      "characters": 245,
+      "hasCas1Prefix": true,
+      "previouslyReturnedByAnySuccessfulTool": false,
+      "allEarlierSuccessfulToolOutputsCaptured": true,
+      "callSucceeded": false
+    },
+    {
+      "tool": "paths_between",
+      "handleSHA256": "sha256:432c4e78e38a8f6e88c6332169e9069224041117c967714a74c804f531c5a0ac",
+      "characters": 245,
+      "hasCas1Prefix": true,
+      "previouslyReturnedByAnySuccessfulTool": false,
+      "allEarlierSuccessfulToolOutputsCaptured": true,
+      "callSucceeded": false
+    },
+    {
+      "tool": "paths_between",
+      "handleSHA256": "sha256:93c3de681b33ee5efdf02fa32a159059dd25b8664daf49842a55a4e097c45f67",
+      "characters": 245,
+      "hasCas1Prefix": true,
+      "previouslyReturnedByAnySuccessfulTool": false,
+      "allEarlierSuccessfulToolOutputsCaptured": true,
+      "callSucceeded": false
+    }
+  ],
+  "modelMetadata": [
+    {
+      "outcome": "succeeded",
+      "error.type": null,
+      "duration.ms": "3977",
+      "gen_ai.usage.input_tokens": "5074",
+      "gen_ai.usage.output_tokens": "324",
+      "gen_ai.response.finish_reasons": {
+        "values": [
+          {
+            "stringValue": "tool_calls"
+          }
+        ]
+      }
+    },
+    {
+      "outcome": "succeeded",
+      "error.type": null,
+      "duration.ms": "1025",
+      "gen_ai.usage.input_tokens": "5180",
+      "gen_ai.usage.output_tokens": "53",
+      "gen_ai.response.finish_reasons": {
+        "values": [
+          {
+            "stringValue": "tool_calls"
+          }
+        ]
+      }
+    },
+    {
+      "outcome": "succeeded",
+      "error.type": null,
+      "duration.ms": "10466",
+      "gen_ai.usage.input_tokens": "5336",
+      "gen_ai.usage.output_tokens": "2056",
+      "gen_ai.response.finish_reasons": {
+        "values": [
+          {
+            "stringValue": "tool_calls"
+          }
+        ]
+      }
+    },
+    {
+      "outcome": "succeeded",
+      "error.type": null,
+      "duration.ms": "12415",
+      "gen_ai.usage.input_tokens": "6490",
+      "gen_ai.usage.output_tokens": "2638",
+      "gen_ai.response.finish_reasons": {
+        "values": [
+          {
+            "stringValue": "tool_calls"
+          }
+        ]
+      }
+    },
+    {
+      "outcome": "succeeded",
+      "error.type": null,
+      "duration.ms": "3156",
+      "gen_ai.usage.input_tokens": "6847",
+      "gen_ai.usage.output_tokens": "617",
+      "gen_ai.response.finish_reasons": {
+        "values": [
+          {
+            "stringValue": "tool_calls"
+          }
+        ]
+      }
+    },
+    {
+      "outcome": "succeeded",
+      "error.type": null,
+      "duration.ms": "1839",
+      "gen_ai.usage.input_tokens": "7411",
+      "gen_ai.usage.output_tokens": "240",
+      "gen_ai.response.finish_reasons": {
+        "values": [
+          {
+            "stringValue": "tool_calls"
+          }
+        ]
+      }
+    },
+    {
+      "outcome": "succeeded",
+      "error.type": null,
+      "duration.ms": "22421",
+      "gen_ai.usage.input_tokens": "8022",
+      "gen_ai.usage.output_tokens": "4069",
+      "gen_ai.response.finish_reasons": {
+        "values": [
+          {
+            "stringValue": "tool_calls"
+          }
+        ]
+      }
+    },
+    {
+      "outcome": "succeeded",
+      "error.type": null,
+      "duration.ms": "19338",
+      "gen_ai.usage.input_tokens": "8473",
+      "gen_ai.usage.output_tokens": "3634",
+      "gen_ai.response.finish_reasons": {
+        "values": [
+          {
+            "stringValue": "tool_calls"
+          }
+        ]
+      }
+    },
+    {
+      "outcome": "succeeded",
+      "error.type": null,
+      "duration.ms": "15063",
+      "gen_ai.usage.input_tokens": "8613",
+      "gen_ai.usage.output_tokens": "2718",
+      "gen_ai.response.finish_reasons": {
+        "values": [
+          {
+            "stringValue": "tool_calls"
+          }
+        ]
+      }
+    },
+    {
+      "outcome": "failed",
+      "error.type": "OutputTokenLimitExceeded",
+      "duration.ms": "135567",
+      "gen_ai.usage.input_tokens": "8782",
+      "gen_ai.usage.output_tokens": "32768",
+      "gen_ai.response.finish_reasons": {
+        "values": [
+          {
+            "stringValue": "length"
+          }
+        ]
+      }
+    }
+  ],
+  "rawHandlesOrReasoningExported": false,
+  "nativeResultChanged": false
+}

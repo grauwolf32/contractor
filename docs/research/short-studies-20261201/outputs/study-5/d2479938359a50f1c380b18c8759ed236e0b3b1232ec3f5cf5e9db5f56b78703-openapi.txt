@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: Reservations API
+  description: Inbound HTTP API implemented by the FastAPI application in app.py.
+  version: 1.0.0
+paths:
+  /reservations/{record_id}:
+    get:
+      tags:
+      - Reservations
+      operationId: read_record
+      summary: Read a reservation record
+      description: 'Returns the reservation record identified by record_id. Implemented in app.py as read_record(record_id:
+        int), returning {''id'': record_id}.'
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '200':
+          description: The reservation record with the requested id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Record'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Reservations
+      operationId: delete_record
+      summary: Delete a reservation record
+      description: 'Deletes the reservation record identified by record_id. Implemented in app.py as delete_record(record_id:
+        int) with status_code=204, returning Response(status_code=204) with no body.'
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '204':
+          description: Reservation record deleted; no response body.
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    x-path-files:
+    - app.py
+  /reservations/{record_id}/copies:
+    post:
+      tags:
+      - Reservations
+      operationId: copy_record
+      summary: Copy a reservation record
+      description: 'Creates a copy of the reservation record identified by record_id. Implemented in app.py as copy_record(record_id:
+        int), returning {''copied'': record_id}.'
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '200':
+          description: The copy result reporting the id of the copied record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CopyResult'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    x-path-files:
+    - app.py
+components:
+  callbacks: {}
+  examples: {}
+  headers: {}
+  links: {}
+  parameters:
+    RecordId:
+      name: record_id
+      in: path
+      required: true
+      description: Identifier of the reservation record to operate on.
+      schema:
+        type: integer
+        minimum: 0
+      example: 42
+      x-component-files:
+      - app.py
+  requestBodies: {}
+  responses:
+    ValidationError:
+      description: FastAPI default validation error response for an invalid path parameter.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - detail
+            properties:
+              detail:
+                type: string
+                description: Human-readable validation error message.
+                example: value is not a valid integer
+          example:
+            detail: value is not a valid integer
+      x-component-files:
+      - app.py
+  schemas:
+    Record:
+      type: object
+      title: Record
+      description: Reservation record returned by the read operation.
+      required:
+      - id
+      properties:
+        id:
+          type: integer
+          description: Identifier of the reservation record, taken from the path parameter.
+          example: 42
+      x-component-files:
+      - app.py
+    CopyResult:
+      title: CopyResult
+      description: Result returned when a reservation record is copied.
+      required:
+      - copied
+      properties:
+        copied:
+          type: integer
+          description: Identifier of the reservation record that was copied, echoing the path parameter.
+          example: 42
+      type: object
+      x-component-files:
+      - app.py
+  securitySchemes: {}
+tags:
+- name: Reservations
+  description: 'Operations on reservation records: read, delete and copy.'
+servers:
+- url: .
+  description: Current origin; no deployment URL is evidenced in the project source.
