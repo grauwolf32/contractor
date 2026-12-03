@@ -84,14 +84,14 @@ func (f *Factory) Create(invocation planner.Invocation) (planner.Planner, error)
 	invocation.Stage = stage
 	invocation.Workers = workers
 	invocation.Context = planner.StageContext{Parameters: maps.Clone(invocation.Context.Parameters), Artifacts: contextArtifacts}
-	return &execution{factory: f, invocation: invocation}, nil
+	return &execution{factory: f, invocation: invocation, reportMu: &sync.RWMutex{}}, nil
 }
 
 type execution struct {
 	factory    *Factory
 	invocation planner.Invocation
 	audit      *auditScanInputs
-	reportMu   sync.RWMutex
+	reportMu   *sync.RWMutex
 	report     reporting.ExecutionReport
 	hasReport  bool
 }
