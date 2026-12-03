@@ -1,0 +1,62 @@
+schema_version: '1.0'
+id: V537-002
+title: Prevent concurrent allocations from sharing one sealed VPN identity
+milestone: project-sitemap-2026-10
+epic: http-tools
+kind: defect
+introduced_by: V410-037
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- python
+- markdown
+goal: A VPN-enabled Runtime rejects multi-slot/default4 startup before registration;
+  explicit1 works and non-VPN4 remains valid.
+context:
+  authority: 'User 2026-12-03: fix the diagnosed Cap audit failures, merge into main,
+    update the existing demo and repeat the audits. Preserve configured models and
+    business data.'
+  finding: runtime/src/contractor_runtime/settings.py:196 accepts4 slots with one
+    VPN config; two Cap child Runs dialled the same profile concurrently and lost
+    HTTP authority.
+  siblings: Review all applicable Runtime modes, lifecycle exits and result mappings;
+    preserve strict validation and historical pins.
+scope:
+  in:
+  - Require one allocation slot for VPN-enabled Runtime startup; other Runtimes retain1-4
+    slots.
+  - Root helper acquires a local certificate-identity lock before network creation
+    or VPN authentication; conflicting attempts cannot disrupt an active owner.
+  - Document single configured Runtime per VPN identity across hosts, lock lifecycle
+    and deployment; test real Linux exclusion/cleanup.
+  out:
+  - Model selection changes, sandbox VPN integration and new Server scheduling/wire
+    contracts.
+acceptance_criteria:
+- id: A1
+  text: A VPN-enabled Runtime rejects multi-slot/default4 startup before registration;
+    explicit1 works and non-VPN4 remains valid.
+- id: A2
+  text: A second local owner of the same certificate, including a different profile
+    endpoint, fails before network mutation/dial; cleanup releases exclusivity after
+    owned work joins.
+- id: A3
+  text: Portable, full Runtime, real Linux VPN and lint checks pass; demo runs with
+    one persistent HTB slot.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make test-bridge-openvpn-linux
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
