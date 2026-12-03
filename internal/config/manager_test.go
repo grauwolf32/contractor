@@ -13,6 +13,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"github.com/grauwolf32/contractor/internal/configtest"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/llmgateway"
 )
@@ -66,7 +67,7 @@ func TestManagerPublishesNormalizedGateway(t *testing.T) {
 
 	result, err := manager.Publish(t.Context(), PublicationRequest{
 		Kind: ConfigurationLLMGateways, Name: "remote", Version: "1",
-		IdempotencyKey: "publish-gateway", ActorID: "user-1",
+		IdempotencyKey: "publish-gateway",
 		LLMGateway: &LLMGatewayPublication{
 			Protocol: llmgateway.OpenAICompatibleProtocol,
 			URL:      "https://gateway.example.test/v1/",
@@ -650,16 +651,22 @@ func TestManagerDropsFailedPublicationThatLeftNoManifest(t *testing.T) {
 	if _, err := manager.Configuration(ConfigurationModelPolicies, "ui-worker@2"); !errors.Is(err, ErrConfigurationNotFound) {
 		t.Fatalf("absent manifest was adopted: %v", err)
 	}
-	// The key of a publication that left nothing durable is not bound.
+	// Losing the manifest cannot release the durably reserved key.
 	other := validPolicyPublication("lost")
 	other.Name = "other-policy"
-	if _, err := manager.Publish(t.Context(), other); err != nil {
-		t.Fatalf("unbound key reuse = %v", err)
+	if _, err := manager.Publish(t.Context(), other); !errors.Is(err, contracts.ErrIdempotencyConflict) {
+		t.Fatalf("reserved key reuse = %v", err)
+	}
+	if _, err := manager.Publish(t.Context(), validPolicyPublication("lost")); err != nil {
+		t.Fatalf("exact retry after lost manifest: %v", err)
 	}
 }
 
 func newTestManager(t *testing.T, operator, managed string, overrides ManagerOptions) *Manager {
 	t.Helper()
+	if overrides.PublicationKeys == nil {
+		overrides.PublicationKeys = &configtest.PublicationKeys{}
+	}
 	overrides.OperatorRoot = operator
 	overrides.ManagedRoot = managed
 	manager, err := NewManager(overrides)

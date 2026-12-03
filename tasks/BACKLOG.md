@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 9 in progress, 43 pending, 1 partial, 17 deferred. 1930 finished: 1908 completed, 22 archived.
+70 open tasks: 9 in progress, 43 pending, 1 partial, 17 deferred. 1934 finished: 1912 completed, 22 archived.
 
 ## In progress
 
@@ -175,15 +175,15 @@ tasks in `introduced_by`.
 | Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 19 | 8 | 20 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
-| HTTP and Caido tools (`http-tools`) | 3 | 28 | 39 | 19 | 41 |
+| HTTP and Caido tools (`http-tools`) | 3 | 28 | 40 | 19 | 42 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 32 |
 | Findings tools and collections (`findings`) | 0 | 27 | 22 | 18 | 42 |
-| Workflow catalog and document workflows (`workflows`) | 6 | 26 | 21 | 21 | 37 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 25 | 84 |
+| Workflow catalog and document workflows (`workflows`) | 6 | 26 | 22 | 21 | 37 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
 | Audits (`audits`) | 10 | 83 | 110 | 46 | 190 |
 | Evaluations (`evals`) | 7 | 29 | 66 | 61 | 79 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 62 | 87 | 48 | 91 |
+| Web UI (`ui`) | 1 | 62 | 88 | 48 | 93 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 60 | 17 | 38 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |

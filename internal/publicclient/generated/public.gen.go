@@ -18815,12 +18815,16 @@ type ClientInterface interface {
 
 	// PublishConfigurationWithBody Publish a create-only ModelPolicy or LLMGatewayConfig version
 	//
+	// The key is bound durably before YAML publication and survives Server restart. An identical retry finishes or replays publication; changed intent conflicts even if the earlier response was lost.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/configurations/{kind} (the `PublishConfiguration` operationId).
 	PublishConfigurationWithBody(ctx context.Context, kind ConfigurationKindParameter, params *PublishConfigurationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublishConfiguration Publish a create-only ModelPolicy or LLMGatewayConfig version
+	//
+	// The key is bound durably before YAML publication and survives Server restart. An identical retry finishes or replays publication; changed intent conflicts even if the earlier response was lost.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -20831,6 +20835,8 @@ func (c *Client) ListConfigurations(ctx context.Context, kind ConfigurationKindP
 
 // PublishConfigurationWithBody Publish a create-only ModelPolicy or LLMGatewayConfig version
 //
+// The key is bound durably before YAML publication and survives Server restart. An identical retry finishes or replays publication; changed intent conflicts even if the earlier response was lost.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /v1/configurations/{kind} (the `PublishConfiguration` operationId).
@@ -20847,6 +20853,8 @@ func (c *Client) PublishConfigurationWithBody(ctx context.Context, kind Configur
 }
 
 // PublishConfiguration Publish a create-only ModelPolicy or LLMGatewayConfig version
+//
+// The key is bound durably before YAML publication and survives Server restart. An identical retry finishes or replays publication; changed intent conflicts even if the earlier response was lost.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -35272,12 +35280,16 @@ type ClientWithResponsesInterface interface {
 
 	// PublishConfigurationWithBodyWithResponse Publish a create-only ModelPolicy or LLMGatewayConfig version
 	//
+	// The key is bound durably before YAML publication and survives Server restart. An identical retry finishes or replays publication; changed intent conflicts even if the earlier response was lost.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/configurations/{kind} (the `PublishConfiguration` operationId).
 	PublishConfigurationWithBodyWithResponse(ctx context.Context, kind ConfigurationKindParameter, params *PublishConfigurationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublishConfigurationResponse, error)
 
 	// PublishConfigurationWithResponse Publish a create-only ModelPolicy or LLMGatewayConfig version
+	//
+	// The key is bound durably before YAML publication and survives Server restart. An identical retry finishes or replays publication; changed intent conflicts even if the earlier response was lost.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43214,6 +43226,11 @@ type PublishConfigurationResponse500Headers struct {
 	XRequestID RequestId
 }
 
+// PublishConfigurationResponse503Headers the declared response headers of an HTTP 503 response for PublishConfiguration
+type PublishConfigurationResponse503Headers struct {
+	XRequestID RequestId
+}
+
 type PublishConfigurationResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -43231,6 +43248,8 @@ type PublishConfigurationResponse struct {
 	JSON413 *PayloadTooLarge
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *StorageTransactionConflict
 	// Headers201 the parsed response headers for an HTTP 201 response
 	Headers201 *PublishConfigurationResponse201Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -43245,6 +43264,8 @@ type PublishConfigurationResponse struct {
 	Headers413 *PublishConfigurationResponse413Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
 	Headers500 *PublishConfigurationResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PublishConfigurationResponse503Headers
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -43280,6 +43301,11 @@ func (r PublishConfigurationResponse) GetJSON413() *PayloadTooLarge {
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
 func (r PublishConfigurationResponse) GetJSON500() *InternalError {
 	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PublishConfigurationResponse) GetJSON503() *StorageTransactionConflict {
+	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -60686,6 +60712,8 @@ func (c *ClientWithResponses) ListConfigurationsWithResponse(ctx context.Context
 
 // PublishConfigurationWithBodyWithResponse Publish a create-only ModelPolicy or LLMGatewayConfig version
 //
+// The key is bound durably before YAML publication and survives Server restart. An identical retry finishes or replays publication; changed intent conflicts even if the earlier response was lost.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/configurations/{kind} (the `PublishConfiguration` operationId).
@@ -60698,6 +60726,8 @@ func (c *ClientWithResponses) PublishConfigurationWithBodyWithResponse(ctx conte
 }
 
 // PublishConfigurationWithResponse Publish a create-only ModelPolicy or LLMGatewayConfig version
+//
+// The key is bound durably before YAML publication and survives Server restart. An identical retry finishes or replays publication; changed intent conflicts even if the earlier response was lost.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -71111,6 +71141,13 @@ func ParsePublishConfigurationResponse(rsp *http.Response) (*PublishConfiguratio
 		}
 		response.JSON500 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest StorageTransactionConflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	switch {
@@ -71212,6 +71249,16 @@ func ParsePublishConfigurationResponse(rsp *http.Response) (*PublishConfiguratio
 			headers.XRequestID = value
 		}
 		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers PublishConfigurationResponse503Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil

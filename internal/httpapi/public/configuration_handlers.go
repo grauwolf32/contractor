@@ -110,7 +110,7 @@ func (h *catalogHandlers) publishConfiguration(w http.ResponseWriter, r *http.Re
 	result, err := h.ConfigurationPublisher.Publish(r.Context(), config.PublicationRequest{
 		Kind: kind, Name: request.Name, Version: request.Version,
 		ModelPolicy: request.ModelPolicy, LLMGateway: request.LLMGateway,
-		IdempotencyKey: idempotencyKey, ActorID: principalUserID(r.Context()),
+		IdempotencyKey: idempotencyKey,
 	})
 	if err != nil {
 		return err

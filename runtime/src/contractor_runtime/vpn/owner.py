@@ -516,13 +516,18 @@ class Network:
                 )
             self.rule_attempted = False
             self.save()
-        # Link deletion already removes its device routes. The sole remaining
-        # table entry must be our unreachable default.
-        rows = self.route_rows()
-        if any(r.get("type") != "unreachable" or r.get("dst") != "default" for r in rows):
-            raise VPNError
-        if rows:
-            command(IP, "route", "delete", "unreachable", "default", "table", str(self.table))
+        # A rejected create may have found a foreign table. Only recorded
+        # creation intent authorizes touching it. Link deletion removes device
+        # routes; an owned table may then contain only our unreachable default.
+        default = ["unreachable", "default"]
+        if default in self.routes:
+            rows = self.route_rows()
+            if any(r.get("type") != "unreachable" or r.get("dst") != "default" for r in rows):
+                raise VPNError
+            if rows:
+                command(IP, "route", "delete", *default, "table", str(self.table))
+            self.routes.remove(default)
+            self.save()
         if self.fence_attempted:
             fence = self.fence()
             if command(*fence[:3], "-C", "OUTPUT", *fence[3:], check=False)[0] == 0:

@@ -51,6 +51,7 @@ func TestTransactionConflictResponsesConformToOpenAPI(t *testing.T) {
 		fixture := newHandlerFixtureWithAuth(t, "../../config/testdata/valid",
 			newTestAuthentication(t), mustTestOrigins(t), false, nil,
 			func(dependencies *testServices) {
+				dependencies.ConfigurationPublisher = reusedKeyPublisher{err: conflict}
 				dependencies.SchedulerSettings = conflictingSchedulerSettings{err: conflict}
 				dependencies.Audits = &fakeAuditManagement{err: conflict}
 				dependencies.FindingProposals = conflictingFindingProposals{
@@ -61,10 +62,15 @@ func TestTransactionConflictResponsesConformToOpenAPI(t *testing.T) {
 		requests := []*http.Request{
 			newPublicContractRequest(http.MethodGet, "/v1/operations/settings/scheduler", nil),
 			newPublicContractRequest(http.MethodGet, "/v1/audit-standards", nil),
+			jsonContractRequest(http.MethodPost, "/v1/configurations/model-policies", `{"name":"new-policy","version":"1","modelPolicy":{"model":"test"}}`),
+			jsonContractRequest(http.MethodPost, "/v1/workflows", `{"manifestYaml":"kind: Workflow"}`),
 			jsonContractRequest(http.MethodPost, "/v1/audits/audit-one/finding-proposal-imports",
 				`{"runId":"run-one","proposal":{"namespace":"finding-proposals","name":"proposal-one","revision":"proposal-r1"}}`),
 		}
 		for _, request := range requests {
+			if request.Method == http.MethodPost {
+				request.Header.Set("Idempotency-Key", "storage-conflict")
+			}
 			method, path := request.Method, request.URL.Path
 			response := serveAndValidatePublicContract(t, router, fixture.handler, request, true)
 			if response.Code != http.StatusServiceUnavailable ||

@@ -235,6 +235,7 @@ func compareContract(ctx context.Context, document Document, operations []contra
 		rules = append(rules, operation.rule)
 		declared[operation.rule.Method+" "+operation.rule.Path] = operation
 	}
+	matcher := newRouteMatcher(rules)
 	add := func(difference JoinDifference) {
 		if len(summary.Differences) < 32 {
 			summary.Differences = append(summary.Differences, difference)
@@ -254,15 +255,12 @@ func compareContract(ctx context.Context, document Document, operations []contra
 				continue
 			}
 			summary.Observed++
-			route, ambiguous := routeFor(rules, group.Origin, group.Method, member.Path)
+			route, ambiguous := matcher.routeFor(group.Origin, group.Method, member.Path)
 			if ambiguous {
 				summary.Ambiguous++
-				for _, operation := range operations {
-					candidate, _ := routeFor([]Rule{operation.rule}, group.Origin, group.Method, member.Path)
-					if candidate == operation.rule.Path {
-						uncertain[operation.rule.Method+" "+operation.rule.Path] = true
-					}
-				}
+				matcher.eachMatch(group.Origin, group.Method, member.Path, func(path string) {
+					uncertain[group.Method+" "+path] = true
+				})
 				add(JoinDifference{Kind: "ambiguous", Method: group.Method, Path: member.Path})
 				continue
 			}
