@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 11 in progress, 43 pending, 1 partial, 17 deferred. 1937 finished: 1915 completed, 22 archived.
+71 open tasks: 10 in progress, 43 pending, 1 partial, 17 deferred. 1938 finished: 1916 completed, 22 archived.
 
 ## In progress
 
@@ -20,7 +20,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
-| [V538-001](v538-001-audit-verdict-guidance.yml) | planner-worker | defect | P1 | Show each assigned Audit's verdict requirement before submission |
 | [V538-002](v538-002-scan-planner-execution-report.yml) | operations | defect | P1 | Retain the deterministic Scan Planner's complete execution metrics |
 
 ## Pending
@@ -171,7 +170,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 83 | 55 | 121 |
-| Planners and the Worker model boundary (`planner-worker`) | 7 | 53 | 72 | 57 | 116 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 53 | 72 | 57 | 116 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |

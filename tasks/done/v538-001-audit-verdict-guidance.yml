@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V478-003
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown]
 goal: Workers can see whether each assigned task requires or forbids a verdict and submit the correct judgment shape.
@@ -48,3 +48,13 @@ tests:
   covers: [A1, A2, A3]
 - command: make lint
   covers: [A1, A2, A3]
+
+implementation_commit: be63f6a8e3c26268fd01451d6137ac4eb888e386
+verification:
+  date: 2026-12-03
+  evidence: tasks/evidence/v538-audit-repairs-20261203.json
+  result: >-
+    Required deterministic gates and the repaired demo smoke checks passed.
+    Runtime7249passed/151skips; Go packages844passes/1external-collector skip;
+    real Server/Runtime/PostgreSQL scan gate4passes/0skips; lint passed.
+    Both smoke Audits completed and source Runs released.
