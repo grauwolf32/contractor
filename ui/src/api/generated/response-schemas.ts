@@ -1857,6 +1857,7 @@ export const RESPONSE_SCHEMAS = {
     "409": "Error",
     "413": "Error",
     "500": "Error",
+    "503": "Error",
   },
   "GET /v1/configurations/{kind}/{name}/versions/{version}": {
     "200": "ConfigurationResource",

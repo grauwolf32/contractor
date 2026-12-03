@@ -131,11 +131,11 @@ func runConfigCLI(args []string, logger *slog.Logger) error {
 // config validate applies the same checks offline through
 // configload.LoadUnionReadOnly.
 func loadServerConfiguration(
-	operatorRoot, managedRoot string, logger *slog.Logger,
+	operatorRoot, managedRoot string, keys contractorconfig.PublicationKeys,
 ) (*contractorconfig.Manager, configload.Bundles, error) {
 	return configload.NewManager(contractorconfig.ManagerOptions{
-		OperatorRoot: operatorRoot,
-		ManagedRoot:  managedRoot,
-		Logger:       logger,
+		OperatorRoot:    operatorRoot,
+		ManagedRoot:     managedRoot,
+		PublicationKeys: keys,
 	})
 }

@@ -746,8 +746,9 @@ func newHandlerFixtureWithAuth(
 ) handlerFixture {
 	t.Helper()
 	manager, _, err := configload.NewManager(config.ManagerOptions{
-		OperatorRoot: configRoot,
-		ManagedRoot:  filepath.Join(t.TempDir(), "managed-configs"),
+		OperatorRoot:    configRoot,
+		ManagedRoot:     filepath.Join(t.TempDir(), "managed-configs"),
+		PublicationKeys: &configtest.PublicationKeys{},
 	})
 	if err != nil {
 		t.Fatalf("load test config: %v", err)

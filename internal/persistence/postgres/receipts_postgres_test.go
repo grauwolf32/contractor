@@ -67,6 +67,7 @@ func keyedFamilies() []struct {
 		key     ReceiptKey
 		receipt Receipt
 	}{
+		{"configuration", ConfigurationReceiptKey("publish-1"), Receipt{Operation: "configuration.publish", ResourceID: "managed-catalog", Response: []byte(`{}`)}},
 		{"audit", AuditReceiptKey("owner", "audit.create", "create-1"), Receipt{
 			Operation: "audit.create", ResourceID: "keyed-audit", Response: []byte(`{"auditId":"keyed-audit"}`),
 			OwnerID: "owner", AuditID: "keyed-audit",
@@ -252,7 +253,7 @@ func TestPostgresMutationReceiptsKeepTheirShapeAndRetention(t *testing.T) {
 	if _, err := f.pool.Exec(f.ctx, `UPDATE mutation_receipts SET response = '\x7b7d'`); Classify(err) != ClassRejected {
 		t.Fatalf("receipt update = %v, want rejected", err)
 	}
-	for _, family := range []string{"runtime-management", "eval"} {
+	for _, family := range []string{"configuration", "runtime-management", "eval"} {
 		if _, err := f.pool.Exec(f.ctx, `DELETE FROM mutation_receipts WHERE key_scope[1] = $1`, family); Classify(err) != ClassRejected {
 			t.Fatalf("%s receipt deletion = %v, want rejected", family, err)
 		}
@@ -282,8 +283,8 @@ func TestPostgresMutationReceiptsKeepTheirShapeAndRetention(t *testing.T) {
 SELECT COALESCE(array_agg(key_scope[1] ORDER BY key_scope[1]), '{}') FROM mutation_receipts`).Scan(&families); err != nil {
 		t.Fatal(err)
 	}
-	if strings.Join(families, ",") != "runtime-management" {
-		t.Fatalf("receipts after the Project purge and the Audit deletion = %v, want only Runtime management", families)
+	if strings.Join(families, ",") != "configuration,runtime-management" {
+		t.Fatalf("receipts after the Project purge and the Audit deletion = %v, want only Configuration and Runtime management", families)
 	}
 }
 

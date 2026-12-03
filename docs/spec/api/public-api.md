@@ -420,7 +420,10 @@ ownership and CAS requirements ([Runs](../execution/runs.md),
 
 **API-R27.** Configuration publication, credential creation and deletion, and
 RuntimeConfig, label and Agent-label administrative commands require their own
-idempotency keys, revision preconditions where specified, and an audit actor.
+idempotency keys and revision preconditions where specified. Credential and
+Runtime administrative commands retain their audit actor. Configuration
+publication uses one durable global key binding (CAT-R59); it requires the
+existing administrative authorization but does not write an audit record.
 
 **API-R69.** Every operation that binds an `Idempotency-Key` (the OpenAPI
 `IdempotencyKey` parameter) takes exactly one such header of 1 to 128

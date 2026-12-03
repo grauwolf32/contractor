@@ -229,7 +229,7 @@ func (h *catalogHandlers) publishWorkflow(w http.ResponseWriter, r *http.Request
 	}
 	result, err := h.ConfigurationPublisher.Publish(r.Context(), config.PublicationRequest{
 		Kind: config.ConfigurationKind("workflows"), ManifestYAML: request.ManifestYAML,
-		IdempotencyKey: key, ActorID: principalUserID(r.Context()),
+		IdempotencyKey: key,
 	})
 	if err != nil {
 		return err

@@ -50,8 +50,9 @@ func TestPostgresPublicRunInitializationAndFrozenOutput(t *testing.T) {
 	pool := isolatedPublicPool(t, ctx)
 	variantRoot := configtest.CopyWithModelVariants(t, "../../../testdata/configs")
 	configurationManager, _, err := configload.NewManager(config.ManagerOptions{
-		OperatorRoot: variantRoot,
-		ManagedRoot:  filepath.Join(t.TempDir(), "managed-configs"),
+		OperatorRoot:    variantRoot,
+		ManagedRoot:     filepath.Join(t.TempDir(), "managed-configs"),
+		PublicationKeys: config.NewPublicationKeys(pool),
 	})
 	if err != nil {
 		t.Fatal(err)

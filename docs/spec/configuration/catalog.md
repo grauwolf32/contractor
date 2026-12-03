@@ -599,9 +599,12 @@ behavior.
 2. normalizes the document and validates the complete union of operator,
    managed and candidate manifests, including refs, consumer compatibility and
    digests;
-3. writes the canonical YAML durably into the managed kind subtree
+3. commits the normalized request binding in the existing immutable
+   `mutation_receipts` through `KeyedMutation` (PER-R24); a failed or ambiguous
+   commit returns an error before any filesystem mutation;
+4. writes the canonical YAML durably into the managed kind subtree
    (CAT-R55);
-4. atomically swaps the in-memory configuration snapshot.
+5. atomically swaps the in-memory configuration snapshot.
 
 **CAT-R55.** The Server writes the canonical YAML to a new
 same-directory temporary file in the managed kind subtree and flushes it,
@@ -623,17 +626,21 @@ name left by a crash between link and unlink is ignored by that loader
 ([FAIL-CAT-2](../platform/failure-model.md),
 [LIFE-CAT-3](../platform/lifecycle.md)).
 
-**CAT-R59.** Publication requires an `Idempotency-Key`. Retrying an
-identical identity and body returns that published version; the same identity
-with different normalized content conflicts with `409 configuration_conflict`,
-which is not retryable ([FAIL-CAT-2](../platform/failure-model.md)).
+**CAT-R59.** Publication requires an `Idempotency-Key`, bound durably to the
+normalized request across all managed configuration kinds, actors and Server
+restarts. Another identity, kind or body under a bound key is the permanent
+`409 idempotency_conflict`. An identical retry finishes a reserved publication
+or returns that published version. A fresh key replaying the same version is
+also bound durably. The same identity with different normalized content under
+a fresh key conflicts with permanent `409 configuration_conflict`. Validation
+and drift rejection reserve no key ([FAIL-CAT-2](../platform/failure-model.md)).
 
 **CAT-R75.** Before each publication the Server reloads both roots and
 compares the union with its current snapshot. The union may differ only by
 managed versions whose durable link this Server made without swapping its
 snapshot, because a later publication step failed, and by the identical version
 the request retries; the Server adopts those exactly as the startup load would
-(CAT-R58) and binds each recovered publication's `Idempotency-Key`. Any other
+(CAT-R58); its key was already committed before the durable link. Any other
 difference is configuration drift: an edited, added or removed operator-root
 file, or a managed file the Server did not write. Drift fails the publication
 with `409 configuration_drift`, `retryable` false, and publishes nothing
@@ -642,8 +649,16 @@ restart once the roots match the loaded snapshot again; restoring the changed
 files is the recovery for an in-place edit, which CAT-R44 forbids. A restart
 instead loads and validates the roots as they are (CAT-R24).
 
-**CAT-R60.** Loss of the PostgreSQL audit record cannot remove or
-reinterpret the YAML version.
+**CAT-R60.** YAML owns the published configuration and its startup recovery;
+PostgreSQL owns the immutable key-to-request binding, not publication success
+or an audit record. A committed receipt may precede the manifest; cancellation
+or failure after reservation does not release the key. Retrying the identical
+request finishes or replays publication. Receipts are never purged, matching
+managed identity retention, and each lookup reads one key; no process-local
+key dictionary grows with replay keys. This existing receipt mechanism avoids
+a separate publication table and the crash window of recording a key after
+YAML. Revisit this ordering only if publication gains a common transactional
+owner for both the manifest and key (PER-R24).
 
 **CAT-R61.** The client never supplies a filesystem path. The
 Server derives a stable relative path from the validated kind, name and
