@@ -1820,7 +1820,7 @@
     "totalTokens": 8109974,
     "formalEvalMembersAdmitted": 0
   },
-  "nextProposal": "Historical agent proposal: lower contextWindowRatio to 0.05. User decision 2026-12-03 instead selects total tokens 2M -> 4M, with context trigger unchanged at 100k and at most one new producer plus consumer, overall eight actual Runs. See v536-002-budget-followup.json for their distinct outcomes.",
+  "nextProposal": "Historical agent proposal: lower contextWindowRatio to 0.05. User decision 2026-12-03 instead selects total tokens 2M -> 4M, with context trigger unchanged at 100k and at most one new producer plus consumer, overall eight actual Runs. See v539-002-budget-followup.json for their distinct outcomes.",
   "trackerAliases": {
     "V536-001": "V539-001",
     "V536-002": "V539-002",

@@ -6508,7 +6508,7 @@
     "proposedASlots": 60,
     "note": "Proposal sizes are not native submitted, scored or failed membership."
   },
-  "nextDecision": "User decision 2026-12-03 approves V536-005, a scoped demo Runtime update and at most two further development Runs with the same model. Their outcomes are not part of this five-Run snapshot.",
+  "nextDecision": "User decision 2026-12-03 approves V539-005, a scoped demo Runtime update and at most two further development Runs with the same model. Their outcomes are not part of this five-Run snapshot.",
   "trackerAliases": {
     "V536-001": "V539-001",
     "V536-002": "V539-002",

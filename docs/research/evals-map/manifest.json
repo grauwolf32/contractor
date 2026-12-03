@@ -108,7 +108,7 @@
     },
     "graphdevdata": {
       "path": "tasks/evidence/v539-002-graph-scale-development.json",
-      "sha256": "2c17982cc3870a35107b6635f94293207e68740fc2963fd470900ec983889f70"
+      "sha256": "8589141974af5db1e874f97d2076691e935b5316a2d3d3c243976845998885c5"
     },
     "graphdev2": {
       "path": "docs/research/graph-scale-compactor-followup-20261203.md",
@@ -116,7 +116,7 @@
     },
     "graphdev2data": {
       "path": "tasks/evidence/v539-002-compactor-followup.json",
-      "sha256": "fafc4f98d1a51d2be85eefe65a57aadf6a27c8df20f887aeb345f19860e51c76"
+      "sha256": "f093cf64f1a470055d2d7296e62a850d05b9dc7c4b10077bceab8b7b7168e1c0"
     },
     "graphdev3": {
       "path": "docs/research/graph-scale-budget-followup-20261203.md",
