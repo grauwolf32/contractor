@@ -5,7 +5,7 @@ milestone: worker-context-compaction-2026-10
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, python, json, markdown]
 goal: Reject an auxiliary request that cannot fit its selected model before transport, using one capacity rule for Planner compaction, Worker compaction and terminal summarization.
@@ -63,3 +63,5 @@ results:
   - 'make test-runtime test-wire-cross-language test-worker-compaction-e2e test-audit-completion-e2e passed. Runtime 7267 passed and 151 declared skips; compaction 60 Go, 628 Runtime and 9 process cases passed; Audit completion 241 Go and 525 Runtime cases passed with no selected skips.'
   - 'Owned disposable PostgreSQL database contractor_test_v540 dropped after all test processes and pools stopped; temporary pgpass removed.'
   - 'Runtime changes are committed on codex/model-context-inheritance, not merged into main or installed on the demo. V540-001 remains pending on its explicit budget decision.'
+  - 'Final make lint passed after regenerating the dependency view; no layer, formatting, task, schema or generated-source drift remained.'
+implementation_commit: 8286368ec744473468cee4fe25a458fa3103439a
