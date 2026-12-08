@@ -5,7 +5,7 @@ milestone: model-policy-runtime-correctness
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, yaml, markdown]
 goal: Select the user's local Qwen4 OrcaRouter model centrally for new Workflow executions without rewriting Workflow manifests.
@@ -64,3 +64,4 @@ results:
   - 'Operator evidence: /Users/ruslan/src/contractor/.local/lmstudio-qwen/workflow/OPERATIONS.txt and selection.json. Both credential label bindings preserve previous model access; no schema migration or old Run/Eval pin change.'
   - 'Corrected existing CAT-R81/LIM-CAT-8 drift to the compiler existing five-role, 167-output bound; runtime selection still has four roles until V540-001.'
   - 'Qwen emitted a valid tool_call in Runtime AUTO mode; forced named tool_choice returned HTTP 400 and is not used by current Worker/Planner production callers.'
+implementation_commit: 04dbb902f8d222a896dbf36b1c6948095bd948b6
