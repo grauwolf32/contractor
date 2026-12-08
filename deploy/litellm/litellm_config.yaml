@@ -30,6 +30,36 @@ model_list:
     api_base: https://openrouter.ai/api/v1
     api_key: os.environ/OPENROUTER_API_KEY
     timeout: 240
+- model_name: lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/planner-model
+  litellm_params:
+    model: lm_studio/qwen4-35b-a3b-abliterated
+    api_base: http://host.containers.internal:1236/v1
+    api_key: os.environ/LM_STUDIO_API_KEY
+    timeout: 240
+- model_name: lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model
+  litellm_params:
+    model: lm_studio/qwen4-35b-a3b-abliterated
+    api_base: http://host.containers.internal:1236/v1
+    api_key: os.environ/LM_STUDIO_API_KEY
+    timeout: 240
+- model_name: lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/summarizer-model
+  litellm_params:
+    model: lm_studio/qwen4-35b-a3b-abliterated
+    api_base: http://host.containers.internal:1236/v1
+    api_key: os.environ/LM_STUDIO_API_KEY
+    timeout: 240
+- model_name: lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model
+  litellm_params:
+    model: lm_studio/qwen4-35b-a3b-abliterated
+    api_base: http://host.containers.internal:1236/v1
+    api_key: os.environ/LM_STUDIO_API_KEY
+    timeout: 240
+- model_name: lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model
+  litellm_params:
+    model: lm_studio/qwen4-35b-a3b-abliterated
+    api_base: http://host.containers.internal:1236/v1
+    api_key: os.environ/LM_STUDIO_API_KEY
+    timeout: 240
 litellm_settings:
   num_retries: 0
   request_timeout: 240

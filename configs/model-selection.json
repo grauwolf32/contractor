@@ -17,6 +17,19 @@
         "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
         "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2"
       }
+    },
+    {
+      "id": "qwen4-orcarouter",
+      "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+      "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated",
+      "contextWindowTokens": 262144,
+      "maxOutputTokens": 32768,
+      "policies": {
+        "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+        "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1",
+        "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+        "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2"
+      }
     }
   ]
 }

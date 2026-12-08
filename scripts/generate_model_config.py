@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import math
 import os
@@ -116,16 +117,34 @@ def profile(value: dict) -> dict:
     if not isinstance(base, str) or len(base) > 256:
         raise ConfigError("invalid API base")
     parsed = urlsplit(base)
+    local_http = False
+    if parsed.scheme == "http" and value["model"].startswith("lm_studio/"):
+        local_http = parsed.hostname in {"localhost", "host.containers.internal"}
+        try:
+            address = ipaddress.ip_address(parsed.hostname or "")
+            local_http = address.is_loopback or any(
+                address in ipaddress.ip_network(network)
+                for network in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7")
+            )
+        except ValueError:
+            pass
+    try:
+        port = parsed.port
+    except ValueError as error:
+        raise ConfigError("invalid API base port") from error
     if (
-        parsed.scheme != "https"
+        (parsed.scheme != "https" and not local_http)
         or not parsed.hostname
+        or port == 0
         or parsed.username is not None
         or parsed.password is not None
         or parsed.query
         or parsed.fragment
         or any(character.isspace() for character in base)
     ):
-        raise ConfigError("API base must be HTTPS without credentials, query or fragment")
+        raise ConfigError(
+            "API base must be HTTPS, or local LM Studio HTTP, without credentials, query or fragment"
+        )
     positive(value["contextWindowTokens"], 100_000_000, "contextWindowTokens")
     positive(value["maxOutputTokens"], 100_000_000, "model maxOutputTokens")
     if value["maxOutputTokens"] >= value["contextWindowTokens"]:

@@ -203,7 +203,7 @@ roles:
 ```
 
 Run `make model-config` and `make test-config`. Generation creates the existing
-four bootstrap ModelPolicies, up to four compatible model-specific ModelPolicies per profile,
+five bootstrap ModelPolicies (including compactor), up to five compatible model-specific ModelPolicies per profile,
 `configs/model-selection.json` and
 [`deploy/litellm/litellm_config.yaml`](../deploy/litellm/litellm_config.yaml).
 The Server/Runtime continue to consume ordinary resolved ModelPolicies;
@@ -235,6 +235,16 @@ requires validating that the actual projection fits its token window.
 The bundled `run.sh` loads the OpenRouter inference key. A profile using another
 provider's environment name also needs that variable passed by its deployment
 launcher; selecting a profile does not provision provider credentials.
+
+The `qwen4-orcarouter` profile targets LM Studio through the deployment's
+`host.containers.internal:1236` forward and pins a 262,144-token loaded window.
+Provision that forward and `LM_STUDIO_API_KEY` before deploying its routes.
+An unauthenticated LM Studio server can use a non-secret placeholder key.
+For `lm_studio/` profiles, HTTP is allowed on loopback/private IP literals,
+`localhost` and `host.containers.internal`; other endpoints require HTTPS.
+Use Operations to select the deployed profile on an existing stand. Changing
+the bootstrap selection is not required and would change canonical policy
+content, which needs new immutable versions.
 
 The run script uses digest-pinned LiteLLM
 and PostgreSQL images, retains LiteLLM's virtual-key database in a named Podman

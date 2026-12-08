@@ -298,6 +298,37 @@ class ModelConfigurationTest(unittest.TestCase):
             with self.assertRaises(ConfigError):
                 render(self.root)
 
+    def test_local_lmstudio_http_profiles_keep_exact_routes_and_reject_unsafe_endpoints(self):
+        local = dict(self.large, model="lm_studio/test-local", apiKeyEnv="LM_STUDIO_API_KEY")
+        for base in (
+            "http://192.168.1.217:1234/v1", "http://10.1.2.3:1234/v1",
+            "http://172.16.0.1:1234/v1", "http://127.0.0.1:1236/v1",
+            "http://[::1]:1234/v1", "http://[fd00::1]:1234/v1",
+            "http://localhost:1234/v1", "http://host.containers.internal:1236/v1",
+        ):
+            with self.subTest(base=base):
+                self.write("deploy/models/catalog/large.yaml", dict(local, apiBase=base))
+                output = render(self.root)
+                routes = yaml.safe_load(output["deploy/litellm/litellm_config.yaml"])["model_list"]
+                matched = [x for x in routes if x["litellm_params"]["model"] == local["model"]]
+                self.assertEqual(len(matched), len(ROLES))
+                self.assertTrue(all(x["litellm_params"]["api_base"] == base for x in matched))
+        for base in (
+            "http://example.com/v1", "http://8.8.8.8/v1", "http://0.0.0.0/v1",
+            "http://169.254.169.254/v1", "http://172.32.0.1/v1",
+            "http://user:secret@localhost/v1", "http://localhost/v1?key=secret",
+            "http://localhost/v1#fragment", "http://localhost:0/v1",
+            "http://localhost:99999/v1", "http://localhost:invalid/v1",
+        ):
+            with self.subTest(base=base):
+                self.write("deploy/models/catalog/large.yaml", dict(local, apiBase=base))
+                with self.assertRaises(ConfigError):
+                    generate(self.root)
+                self.assertFalse((self.root / "configs").exists())
+        self.write("deploy/models/catalog/large.yaml", dict(self.large, apiBase="http://localhost/v1"))
+        with self.assertRaises(ConfigError):
+            render(self.root)
+
     def test_cli_rejects_credentials_without_echoing_them_or_creating_outputs(self):
         self.write(
             "deploy/models/catalog/large.yaml", dict(self.large, apiKey="sk-test-do-not-log")
