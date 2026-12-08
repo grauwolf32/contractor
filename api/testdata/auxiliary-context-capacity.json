@@ -1,0 +1,157 @@
+{
+  "cases": [
+    {
+      "name": "fits",
+      "inputBytes": 1000,
+      "messages": 2,
+      "window": 3000,
+      "output": 500,
+      "total": 0,
+      "fits": true
+    },
+    {
+      "name": "context-equality",
+      "inputBytes": 1000,
+      "messages": 2,
+      "window": 2524,
+      "output": 500,
+      "total": 0,
+      "fits": true
+    },
+    {
+      "name": "context-overflow",
+      "inputBytes": 1000,
+      "messages": 2,
+      "window": 2523,
+      "output": 500,
+      "total": 0,
+      "fits": false
+    },
+    {
+      "name": "total-equality",
+      "inputBytes": 1000,
+      "messages": 2,
+      "window": 3000,
+      "output": 500,
+      "total": 2524,
+      "fits": true
+    },
+    {
+      "name": "total-overflow",
+      "inputBytes": 1000,
+      "messages": 2,
+      "window": 3000,
+      "output": 500,
+      "total": 2523,
+      "fits": false
+    },
+    {
+      "name": "eight-messages",
+      "inputBytes": 1000,
+      "messages": 8,
+      "window": 2524,
+      "output": 500,
+      "total": 0,
+      "fits": true
+    },
+    {
+      "name": "nine-messages",
+      "inputBytes": 1000,
+      "messages": 9,
+      "window": 3676,
+      "output": 500,
+      "total": 0,
+      "fits": true
+    },
+    {
+      "name": "nine-messages-overflow",
+      "inputBytes": 1000,
+      "messages": 9,
+      "window": 3675,
+      "output": 500,
+      "total": 0,
+      "fits": false
+    },
+    {
+      "name": "missing-context",
+      "inputBytes": 1000,
+      "messages": 2,
+      "window": 0,
+      "output": 500,
+      "total": 0,
+      "fits": false
+    },
+    {
+      "name": "missing-output",
+      "inputBytes": 1000,
+      "messages": 2,
+      "window": 3000,
+      "output": 0,
+      "total": 0,
+      "fits": false
+    },
+    {
+      "name": "output-equals-context",
+      "inputBytes": 1000,
+      "messages": 2,
+      "window": 3000,
+      "output": 3000,
+      "total": 0,
+      "fits": false
+    },
+    {
+      "name": "negative-total",
+      "inputBytes": 1000,
+      "messages": 2,
+      "window": 3000,
+      "output": 500,
+      "total": -1,
+      "fits": false
+    },
+    {
+      "name": "no-messages",
+      "inputBytes": 1000,
+      "messages": 0,
+      "window": 3000,
+      "output": 500,
+      "total": 0,
+      "fits": false
+    },
+    {
+      "name": "message-ceiling",
+      "inputBytes": 1000,
+      "messages": 4096,
+      "window": 1000000,
+      "output": 500,
+      "total": 0,
+      "fits": true
+    },
+    {
+      "name": "message-overflow",
+      "inputBytes": 1000,
+      "messages": 4097,
+      "window": 1000000,
+      "output": 500,
+      "total": 0,
+      "fits": false
+    },
+    {
+      "name": "negative-size",
+      "inputBytes": -1,
+      "messages": 2,
+      "window": 3000,
+      "output": 500,
+      "total": 0,
+      "fits": false
+    },
+    {
+      "name": "int64-overflow-rejected",
+      "inputBytes": 9223372036854775807,
+      "messages": 2,
+      "window": 262144,
+      "output": 8192,
+      "total": 0,
+      "fits": false
+    }
+  ]
+}

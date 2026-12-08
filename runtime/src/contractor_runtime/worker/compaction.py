@@ -28,6 +28,7 @@ from pydantic import BaseModel, ConfigDict, PrivateAttr
 
 from contractor_runtime.contracts import CompactWorkerContextManagement, ResolvedModelPolicy
 from contractor_runtime.core.input_errors import ToolInputError
+from contractor_runtime.llm.context_capacity import measure_auxiliary_request
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
 from contractor_runtime.llm.usage import project_token_usage
 from contractor_runtime.reasoning import (
@@ -743,9 +744,12 @@ async def run_compactor(
 
     async def before_model(callback_context: Any, llm_request: Any) -> None:
         nonlocal started
-        del callback_context, llm_request
+        del callback_context
         if started:
             return
+        capacity = await measure_auxiliary_request(model.model, llm_request)
+        if not capacity.fits(policy):
+            raise WorkerCompactionError.failed("input_capacity", retryable=False)
         await observer.before_context_compactor_call(invocation_id=invocation_id)
         started = True
 
