@@ -22,7 +22,7 @@ func TestReservationRoutesUseEffectiveSummaryModel(t *testing.T) {
 	if len(routes) != 2 || routes[0].Model != "selected-worker" || routes[1].Model != "selected-summary" {
 		t.Fatalf("effective recovery routes = %+v", routes)
 	}
-	reservation.ResolvedRuntimeConfig.SummarizerModelPolicy.Model = "selected-worker"
+	reservation.ResolvedRuntimeConfig.SummarizerModelPolicy.ModelSource = &reservation.ResolvedRuntimeConfig.ModelPolicy
 	if len(reservationModelRoutes("owner", reservation)) != 1 {
 		t.Fatal("identical main/summary route was registered twice")
 	}
@@ -41,7 +41,7 @@ func TestReservationRoutesIncludeTheCompactorModel(t *testing.T) {
 		routes[1].GatewayDigest != "gateway" {
 		t.Fatalf("compact@1 recovery routes = %+v", routes)
 	}
-	reservation.ResolvedRuntimeConfig.CompactorModelPolicy.Model = "worker"
+	reservation.ResolvedRuntimeConfig.CompactorModelPolicy.ModelSource = &reservation.ResolvedRuntimeConfig.ModelPolicy
 	if len(reservationModelRoutes("owner", reservation)) != 1 {
 		t.Fatal("identical main/compactor route was registered twice")
 	}

@@ -40,6 +40,16 @@ func TestSharedDigestCases(t *testing.T) {
 	for _, policy := range cases.ModelPolicies {
 		checkPolicy(policy)
 	}
+	var compositions struct {
+		Valid []contracts.ResolvedModelPolicy
+	}
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "auxiliary-model-source.json"), &compositions); err != nil {
+		t.Fatal(err)
+	}
+	for _, policy := range compositions.Valid {
+		checkPolicy(policy)
+		checkPolicy(*policy.ModelSource)
+	}
 	for _, gateway := range cases.LLMGatewayConfigs {
 		got, err := llmGatewayConfigDigest(resolved.Selector{ID: gateway.Ref.GatewayID, Version: gateway.Ref.Version}, gateway)
 		if err != nil || got != gateway.Ref.Digest {

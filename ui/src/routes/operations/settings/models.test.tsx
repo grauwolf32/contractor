@@ -80,6 +80,9 @@ describe("Server model selection", () => {
     });
     fireEvent.change(model, { target: { value: "beta" } });
     fireEvent.click(screen.getByText("Models by role · all use default"));
+    expect(
+      screen.getByRole("option", { name: "Use Worker model" }),
+    ).toBeInTheDocument();
     fireEvent.change(
       screen.getByRole("combobox", { name: "Summarizer model" }),
       { target: { value: "alpha" } },

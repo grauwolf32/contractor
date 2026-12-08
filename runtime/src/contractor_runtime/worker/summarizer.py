@@ -308,7 +308,7 @@ class TerminalSummarizer:
             span = start_isolated_span(
                 self._instrumentation,
                 "contractor.worker.model",
-                {"operation.kind": "model", "model.alias": self._policy.model},
+                {"operation.kind": "model", "model.alias": self._policy.inference_policy.model},
             )
             with contextlib.suppress(Exception):
                 capture_span_content(span, input=lambda: model_request_content(llm_request))

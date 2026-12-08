@@ -37,7 +37,7 @@ const compactionReasoningCanary = "ephemeral-compaction-reasoning-canary"
 // compresses its context twice, continues the same subtask and finishes with a
 // normal trusted result (V417-003 A7).
 func TestWorkerCompactionContinuesIsolatedWorker(t *testing.T) {
-	for _, layer := range []string{"default", "binding", "escalation", "router", "retry", "retry-exhaustion"} {
+	for _, layer := range []string{"default", "inherited", "binding", "escalation", "router", "retry", "retry-exhaustion"} {
 		t.Run(layer, func(t *testing.T) { workerCompactionSelectionScenario(t, layer) })
 	}
 }
@@ -96,6 +96,23 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 	windowPolicy = strings.Replace(windowPolicy, "maxToolCalls: 16", "maxToolCalls: 2", 1)
 	if err := os.WriteFile(policyPath, []byte(windowPolicy), 0600); err != nil {
 		t.Fatal(err)
+	}
+	if layer == "inherited" {
+		raw, err := os.ReadFile(filepath.Join(configRoot, "model-policies/worker_compactor.yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(configRoot, "model-policies/compactor.yaml"), []byte(strings.Replace(string(raw), "name: worker_compactor", "name: compactor", 1)), 0600); err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(configRoot, "workflows/worker_compaction.yaml")
+		raw, err = os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(strings.Replace(string(raw), "worker_compactor@1", "compactor@1", 1)), 0600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	expectedOrigin := "workflow.executionConfig.workers"
 	expectedAttempts := 1
@@ -394,6 +411,9 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 		t.Fatalf("Stage snapshot compact@1 selection = %+v", selection)
 	}
 
+	if layer == "inherited" && (consumer.CompactorModelPolicy.ModelSource == nil || consumer.CompactorModelPolicy.InferencePolicy().Ref != consumer.ModelPolicy.Ref) {
+		t.Fatal("process snapshot lost inherited compactor source")
+	}
 	if observerProcess == nil {
 		waitForRuntimeReleased(t, ctx, runtimeProcess, controlClient, runtimeBaseURL, report.AllocationID, workRoot)
 	} else {
@@ -673,7 +693,7 @@ func (g *compactionGateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case isFinalizer:
 		g.serveFinalizer(w, request, model, finalizerInput)
-	case model == "worker-compactor-model":
+	case model == "worker-compactor-model" || model == "worker-model" && strings.Contains(text, "Contractor Worker context compaction input"):
 		g.serveCompactor(w, request, model, text)
 	case model == "planner-model":
 		g.serveRouter(w, request, model)

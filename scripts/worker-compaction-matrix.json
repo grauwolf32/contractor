@@ -29,6 +29,7 @@
   "process": {
     "github.com/grauwolf32/contractor/tests/e2e": [
       "TestWorkerCompactionContinuesIsolatedWorker/default",
+      "TestWorkerCompactionContinuesIsolatedWorker/inherited",
       "TestWorkerCompactionContinuesIsolatedWorker/binding",
       "TestWorkerCompactionContinuesIsolatedWorker/escalation",
       "TestWorkerCompactionContinuesIsolatedWorker/router",

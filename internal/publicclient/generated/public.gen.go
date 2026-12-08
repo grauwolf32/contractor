@@ -7966,6 +7966,7 @@ type ConfigurationResourceSource string
 
 // ConsumerExecutionConfig defines model for ConsumerExecutionConfig.
 type ConsumerExecutionConfig struct {
+	// CompactorModel Compactor model alias. Captured executions use the owning Worker or Planner model unless explicitly selected (TPL-R121); catalog views expose the declared policy alias.
 	CompactorModel *string `json:"compactorModel,omitempty"`
 
 	// CompactorModelPolicy Exact tool-free compactor policy of a compact@1 Planner or Worker (TPL-R117); absent for other context strategies.
@@ -7981,6 +7982,8 @@ type ConsumerExecutionConfig struct {
 		ModelPolicy           *string `json:"modelPolicy,omitempty"`
 		SummarizerModelPolicy *string `json:"summarizerModelPolicy,omitempty"`
 	} `json:"origins,omitempty"`
+
+	// SummarizerModel Summary model alias. Captured executions use the Worker model unless explicitly selected (TPL-R121); catalog views expose the declared policy alias.
 	SummarizerModel       *string         `json:"summarizerModel,omitempty"`
 	SummarizerModelPolicy *ModelPolicyRef `json:"summarizerModelPolicy,omitempty"`
 }

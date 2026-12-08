@@ -371,9 +371,24 @@ class ResolvedModelPolicy(WireModel):
     max_worker_calls: int | None = Field(default=None, gt=0, le=10_000)
     max_total_tokens: int | None = Field(default=None, gt=0, le=100_000_000)
     temperature: float | None = Field(default=None, ge=0)
+    model_source: ResolvedModelPolicy | None = None
+
+    @property
+    def inference_policy(self) -> ResolvedModelPolicy:
+        """The model/context pin; this policy keeps its independent call limits."""
+        return self.model_source if self.model_source is not None else self
 
     @model_validator(mode="after")
     def validate_policy(self) -> Self:
+        if self.model_source is not None:
+            source = self.model_source
+            if source.model_source is not None:
+                raise ValueError("modelSource must not contain another modelSource")
+            if source.context_window_tokens is None or (
+                self.max_output_tokens is not None
+                and self.max_output_tokens >= source.context_window_tokens
+            ):
+                raise ValueError("auxiliary output limit must fit modelSource contextWindowTokens")
         _require_text("model", self.model)
         if self.temperature is not None and not math.isfinite(self.temperature):
             raise ValueError("temperature must be finite")
@@ -570,7 +585,8 @@ class RuntimeLabelBindingProvenance(WireModel):
 
 def _require_worker_policy(policy: ResolvedModelPolicy, *, has_tools: bool) -> None:
     if (
-        policy.max_output_tokens is None
+        policy.model_source is not None
+        or policy.max_output_tokens is None
         or policy.max_model_calls is None
         or policy.max_total_tokens is None
         or (has_tools and policy.max_tool_calls is None)

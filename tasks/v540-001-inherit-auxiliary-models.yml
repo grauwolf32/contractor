@@ -5,26 +5,50 @@ milestone: worker-context-compaction-2026-10
 epic: planner-worker
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: []
 languages: [go, python, typescript, yaml]
 goal: Change the primary execution model once and have compaction and terminal summarization follow it, while retaining explicit auxiliary-model selections.
-demonstration: Resolve a Workflow with inherited auxiliaries under GLM and local Qwen4, execute its auxiliary calls through the real process fixture, and verify exact route and context pins without editing the Workflow between selections.
+demonstration: Resolve an unchanged fixture Workflow under two centrally selected profiles, execute inherited compaction through the real Server/Runtime/PostgreSQL process fixture, and verify exact route and context pins. Local Qwen connectivity and the live central selection are verified separately by V540-003.
 context:
   authority: 'User decision 2026-12-09: compactor and summarizer inherit their owning Worker/Planner model by default; another model is selected explicitly. Avoid editing many Workflows when switching models.'
   specification:
     - docs/spec/configuration/agent-templates.md#TPL-R112
     - docs/spec/configuration/agent-templates.md#TPL-R117
+    - docs/spec/configuration/agent-templates.md#TPL-R121
     - docs/spec/configuration/workflows.md#WFL-R92
     - docs/spec/execution/worker.md#WRK-R184
-  decision_needed: 'Separate auxiliary response budgets versus inheriting the complete parent policy. Recommend retaining the existing 8192-token auxiliary output budgets and inheriting only route/context; exact ModelPolicy digest and credential authorization prohibit mutating a pinned body in place. User question pending in the implementation chat.'
+  decision: 'The user already approved inheriting the model while retaining separate auxiliary budgets. Keep the existing 8192-token default output limits, the compactor finite budget and one-shot semantics. The extra chat question was unnecessary and is withdrawn; no new approval is required.'
+  composition_decision: 'Pin the auxiliary budget policy unchanged and add one optional complete modelSource policy for its inherited route/context. Verify both source digests independently; credentials authorize the actual inference source. Canonical summarizer/compactor role policies select parent-model inheritance for newly resolved executions; model-specific/custom auxiliary policies remain explicit. Omitted auxiliary selections use the existing canonical @1 budget policy when the behavior needs one. Attach modelSource only at new Run/Audit resolution, through the existing deployment-selection boundary, so catalog identities and already pinned explicit snapshots remain exact. Capture source policies for escalation variants and update inherited sources when their parent selection changes. The modelSource cannot itself contain another source.'
   boundary: Config owns resolution and immutable pins; Runtime owns bounded auxiliary calls; existing credential checks remain authoritative. No synthesized reference may claim the identity of a different policy body.
 scope:
   in:
     - Default inheritance, explicit overrides, escalation variants, snapshot provenance, strict cross-language validation and UI selection.
-    - Central model selection with one-time catalog migration only where required by immutable identities.
+    - Central model selection while preserving current catalog identities; no Workflow migration is needed.
   out:
     - Changing an existing Run or prepared Eval snapshot, or modifying active task model pins.
+requirements:
+  - id: R1
+    text: Preserve exact auxiliary spending-policy identity and capture one independently verified modelSource for inherited inference metadata; explicit auxiliary policies remain exact.
+  - id: R2
+    text: Default summary selection follows each Worker, including a Worker role override; a separate deployed summary profile is needed only for an explicit summary override.
+failure_outcomes:
+  - operation: Resolve a new execution or replay a retained pin
+    permanent: Missing canonical budget policy, incompatible source context, nested sources and changed policy bodies reject configuration or the existing Run/Audit validation boundary without inference or writes.
+    retryable: No new external operation or retry owner; credential lookup failures retain their existing classification and bounds.
+    ambiguous: Central model selection retains its existing revision/catalog CAS and readback reconciliation.
+    cancelled: Existing allocation and model request owners join their calls before release; inheritance adds no background work.
+    timeout: Existing request and allocation deadlines remain authoritative.
+cardinality:
+  - collection: Auxiliary source per modeled consumer and escalation variant
+    expected: Zero for explicit auxiliary selections and one for inherited selections.
+    maximum: One source level; terminal summary and compaction remain mutually exclusive per consumer.
+    bound: The existing 2 MiB resolved Workflow snapshot limit is checked before credential lookup; captured deployment choices stay bounded to four roles.
+lifecycle:
+  - entity: Captured auxiliary model source
+    delete: Part of the ordinary immutable Run/Audit/Eval snapshot, with no separate entity or deletion API.
+    cascade: Follows existing parent snapshot lifecycle.
+    retention: Retained executions keep exact source and budget pins across model selection changes and catalog reloads.
 acceptance_criteria:
   - id: A1
     text: Main-model changes propagate to inherited Worker summarizers and Worker/Planner compactors; explicit overrides remain exact across escalation and new Run/Audit resolution.
@@ -37,7 +61,15 @@ tests:
     covers: [A1, A2, A3]
   - command: make verify-public-api test-wire-cross-language ui-verify
     covers: [A1, A2, A3]
-  - command: make test-runtime
+  - command: make test-runtime test-worker-compaction-e2e
     covers: [A1, A2]
-  - command: CONTRACTOR_TEST_DATABASE_URL=<owned-disposable-db> go test -count=1 -tags=integration ./internal/config/... ./internal/runtimeconfig ./internal/controlplane ./internal/contracts/... ./internal/settingsstore
+  - command: CONTRACTOR_TEST_DATABASE_URL=<owned-disposable-db> go test -count=1 -tags=integration ./internal/config/... ./internal/runtimeconfig ./internal/controlplane ./internal/contracts/... ./internal/settingsstore ./internal/scheduler ./internal/httpapi/public ./internal/planner/streamline
     covers: [A1, A2, A3]
+  - command: node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("v540-model-selection", "Inherited model selection", ["e2e/model-selection.spec.ts"]);'
+    covers: [A3]
+results:
+  - 'The live demo already selects qwen4-orcarouter at revision 2; readback and LM Studio models endpoint verified after implementation. Deployment is recorded under V540-003.'
+  - 'Full touched Go packages passed against owned PostgreSQL contractor_test_v540; a follow-up full config/public API package run passed after the final inheritance and history tests.'
+  - 'Full Runtime: 7275 passed, 151 declared skips. Focused source/capacity/digest/routing/allocation/compaction checks: 238 passed.'
+  - 'make lint, verify-public-api and ui-verify passed. UI: 2701 passed, 1 expected failure; static server: 17 passed. The three 390 px model-selection browser cases passed in light/dark/black and screenshots were inspected.'
+  - 'Shipped config validation with the catalog lock passed: 65 Workflows, 60 AgentTemplates and 16 ModelPolicies. Existing Workflow and policy identities remain unchanged; no Workflow migration was needed.'

@@ -241,7 +241,8 @@ class AllocationSpec(VersionedWireModel):
             and self.agent_template.runtime.version == "1"
         ):
             if (
-                not self.model_policy.max_output_tokens
+                self.model_policy.model_source is not None
+                or not self.model_policy.max_output_tokens
                 or not self.model_policy.max_model_calls
                 or not self.model_policy.max_worker_calls
                 or not self.model_policy.max_total_tokens

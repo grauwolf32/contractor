@@ -79,6 +79,13 @@
         "supportsImages": {"type": ["boolean", "null"], "description": "Operator-confirmed image input support for the pinned model on its selected Gateway route. Null or absent means unconfirmed."},
         "ref": {"$ref": "#/$defs/modelPolicyRef"},
         "model": {"type": "string", "minLength": 1},
+        "modelSource": {
+          "description": "Exact auxiliary inference policy supplying model, capabilities and context; outer policy retains its spending limits. One level only.",
+          "allOf": [
+            {"$ref": "#/$defs/resolvedModelPolicy"},
+            {"required": ["contextWindowTokens"], "not": {"required": ["modelSource"]}}
+          ]
+        },
         "contextWindowTokens": {"type": "integer", "minimum": 1, "maximum": 100000000},
         "maxOutputTokens": {"type": "integer", "minimum": 1},
         "maxModelCalls": {"type": "integer", "minimum": 1, "maximum": 1000},

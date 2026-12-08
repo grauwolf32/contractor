@@ -23,6 +23,13 @@ func (s *Snapshot) validatePinnedWorkflow(pinned resolved.ResolvedWorkflow) erro
 		if policy.IsZero() {
 			return nil
 		}
+		if source := policy.ModelSource; source != nil {
+			current, err := s.ModelPolicy(source.Ref.PolicyID + "@" + source.Ref.Version)
+			if err != nil || !reflect.DeepEqual(current, *source) {
+				return fmt.Errorf("%w: pinned modelSource no longer matches the catalog", contentdigest.ErrPinnedSelectionChanged)
+			}
+			policy.ModelSource = nil
+		}
 		current, err := s.ModelPolicy(policy.Ref.PolicyID + "@" + policy.Ref.Version)
 		if err != nil || !reflect.DeepEqual(current, policy) {
 			return fmt.Errorf("%w: pinned ModelPolicy no longer matches the catalog", contentdigest.ErrPinnedSelectionChanged)
@@ -143,6 +150,7 @@ func (s *Snapshot) ResolvePinnedAuditProfile(_ context.Context, pinned auditprof
 			}
 			stage.ModelDefaults = retained.ModelDefaults
 			resolved.ApplyStageModelDefaults(&stage)
+			restoreCapturedModelSources(&stage, retained)
 			catalogBinding.Stages[name] = stage
 		}
 		if err := resolved.ResolveEscalationVariants(&catalogBinding); err != nil {
@@ -166,4 +174,49 @@ func (m *Manager) ResolvePinnedAuditProfile(ctx context.Context, pinned auditpro
 
 func (m *Manager) ResolvePinnedRunWorkflow(ctx context.Context, pinned resolved.ResolvedWorkflow, credentials resolved.CredentialLookup) (resolved.ResolvedWorkflow, error) {
 	return m.Snapshot().ResolvePinnedRunWorkflow(ctx, pinned, credentials)
+}
+
+// restoreCapturedModelSources replays only composition metadata whose complete
+// policy bodies have already been checked against the immutable catalog.
+func restoreCapturedModelSources(stage *resolved.ResolvedStage, retained resolved.ResolvedStage) {
+	copySource := func(target, source *contracts.ResolvedModelPolicy) {
+		if target != nil && source != nil && source.ModelSource != nil {
+			copy := source.ModelSource.Clone()
+			target.ModelSource = &copy
+		}
+	}
+	copySelection := func(target *resolved.ResolvedConsumerExecutionConfig, source *resolved.ResolvedConsumerExecutionConfig) {
+		if target == nil || source == nil {
+			return
+		}
+		copySource(target.SummarizerModelPolicy, source.SummarizerModelPolicy)
+		copySource(target.CompactorModelPolicy, source.CompactorModelPolicy)
+	}
+	copySelection(stage.ExecutionConfig.Planner, retained.ExecutionConfig.Planner)
+	for name, selection := range stage.ExecutionConfig.Agents {
+		source := retained.ExecutionConfig.Agents[name]
+		copySelection(&selection, &source)
+		stage.ExecutionConfig.Agents[name] = selection
+	}
+	captured := retained.On.Actions()
+	for _, item := range stage.On.Actions() {
+		if item.Action.Escalate == nil {
+			continue
+		}
+		for _, saved := range captured {
+			if saved.Outcome != item.Outcome || saved.Action.Escalate == nil {
+				continue
+			}
+			target, source := &item.Action.Escalate.ExecutionConfig.Override, saved.Action.Escalate.ExecutionConfig.Override
+			if target.Planner != nil && source.Planner != nil {
+				copySource(target.Planner.CompactorModelPolicy, source.Planner.CompactorModelPolicy)
+			}
+			for name, selection := range target.Agents {
+				original := source.Agents[name]
+				copySource(selection.SummarizerModelPolicy, original.SummarizerModelPolicy)
+				copySource(selection.CompactorModelPolicy, original.CompactorModelPolicy)
+				target.Agents[name] = selection
+			}
+		}
+	}
 }

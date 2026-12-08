@@ -32,12 +32,14 @@ export function compatibleModelSelection(
 ): boolean {
   return (
     models.some((model) => model.id === value.defaultModel) &&
-    MODEL_ROLES.every((role) =>
-      models.some(
-        (model) =>
-          model.id === (value.roles[role] ?? value.defaultModel) &&
-          model.policies[role] !== undefined,
-      ),
+    MODEL_ROLES.every(
+      (role) =>
+        (role === "summarizer" && value.roles[role] === undefined) ||
+        models.some(
+          (model) =>
+            model.id === (value.roles[role] ?? value.defaultModel) &&
+            model.policies[role] !== undefined,
+        ),
     )
   );
 }

@@ -534,7 +534,10 @@
           "uniqueItems": true
         },
         "modelPolicy": {
-          "$ref": "common.schema.json#/$defs/resolvedModelPolicy"
+          "allOf": [
+            {"$ref": "common.schema.json#/$defs/resolvedModelPolicy"},
+            {"not": {"required": ["modelSource"]}}
+          ]
         },
         "runtimeSettings": {
           "$ref": "#/$defs/RuntimeSettings"

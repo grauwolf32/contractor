@@ -5763,9 +5763,11 @@ export interface components {
             modelPolicy?: components["schemas"]["ModelPolicyRef"];
             model?: string;
             summarizerModelPolicy?: components["schemas"]["ModelPolicyRef"];
+            /** @description Summary model alias. Captured executions use the Worker model unless explicitly selected (TPL-R121); catalog views expose the declared policy alias. */
             summarizerModel?: string;
             /** @description Exact tool-free compactor policy of a compact@1 Planner or Worker (TPL-R117); absent for other context strategies. */
             compactorModelPolicy?: components["schemas"]["ModelPolicyRef"];
+            /** @description Compactor model alias. Captured executions use the owning Worker or Planner model unless explicitly selected (TPL-R121); catalog views expose the declared policy alias. */
             compactorModel?: string;
             llmGateway?: components["schemas"]["LLMGatewayConfigRef"];
             credential?: components["schemas"]["CredentialRef"];

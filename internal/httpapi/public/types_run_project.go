@@ -426,12 +426,12 @@ func consumerExecutionConfigRefs(
 	if selection.SummarizerModelPolicy != nil {
 		ref := selection.SummarizerModelPolicy.Ref
 		result.SummarizerModelPolicy = &ref
-		result.SummarizerModel = selection.SummarizerModelPolicy.Model
+		result.SummarizerModel = selection.SummarizerModelPolicy.InferencePolicy().Model
 	}
 	if selection.CompactorModelPolicy != nil {
 		ref := selection.CompactorModelPolicy.Ref
 		result.CompactorModelPolicy = &ref
-		result.CompactorModel = selection.CompactorModelPolicy.Model
+		result.CompactorModel = selection.CompactorModelPolicy.InferencePolicy().Model
 	}
 	if selection.LLMGateway != nil {
 		gateway := selection.LLMGateway.Ref

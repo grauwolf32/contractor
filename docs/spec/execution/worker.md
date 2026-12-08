@@ -1554,7 +1554,9 @@ session compaction remains outside this version.
 `terminal@1` (the template summarizer of WRK-R140 onward) or `compact@1`
 with every behavior member of the binding policy and instruction text. The
 pinned compactor ModelPolicy is the allocation's separate `compactorModelPolicy`,
-captured from Workflow executionConfig; it is required exactly for `compact@1`.
+captured from Workflow executionConfig or its canonical default; it is required
+exactly for `compact@1`. Its optional exact `modelSource` pins inherited inference
+metadata while the outer policy retains auxiliary limits (TPL-R121).
 The behavior branch rejects `modelPolicy`. Server derives the branch from the
 binding and template; the template itself is not rewritten. Go and Runtime validation and
 the allocation schema reject a branch that disagrees with the template

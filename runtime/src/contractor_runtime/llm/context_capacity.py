@@ -21,7 +21,7 @@ class RequestCapacity:
         return auxiliary_request_fits(
             self.input_bytes,
             self.messages,
-            policy.context_window_tokens or 0,
+            policy.inference_policy.context_window_tokens or 0,
             policy.max_output_tokens or 0,
             policy.max_total_tokens or 0,
         )
