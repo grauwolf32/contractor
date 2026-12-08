@@ -102,7 +102,7 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(configRoot, "model-policies/compactor.yaml"), []byte(strings.Replace(string(raw), "name: worker_compactor", "name: compactor", 1)), 0600); err != nil {
+		if err := os.WriteFile(filepath.Join(configRoot, "model-policies/planner_compactor.yaml"), []byte(strings.Replace(string(raw), "name: worker_compactor", "name: compactor", 1)), 0600); err != nil {
 			t.Fatal(err)
 		}
 		path := filepath.Join(configRoot, "workflows/worker_compaction.yaml")
@@ -172,7 +172,7 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 		}
 		expectedOrigin = "workflow.executionConfig.stages.compact.agents.builder"
 	}
-	if layer != "default" && layer != "router" && layer != "streamline" && !retryScenario {
+	if layer == "binding" || layer == "escalation" {
 		policyPath := filepath.Join(configRoot, "model-policies/worker_compactor.yaml")
 		original, err := os.ReadFile(policyPath)
 		if err != nil {

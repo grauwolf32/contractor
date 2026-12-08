@@ -575,7 +575,13 @@ func runSummaryContinuationProcess(t *testing.T, ctx context.Context, server, ru
 		continuedStage.PlannerContextManagement.Strategy != resolved.PlannerContextCompact ||
 		continuedStage.ExecutionConfig.Planner.CompactorModelPolicy == nil ||
 		continuedStage.ExecutionConfig.Planner.CompactorModelPolicy.Ref.PolicyID != "compactor" {
-		t.Fatal("continuation did not preserve its independent Planner compaction selection")
+		t.Fatal("continuation did not preserve its Planner compaction budget policy")
+	}
+	compactor := continuedStage.ExecutionConfig.Planner.CompactorModelPolicy
+	planner := continuedStage.ExecutionConfig.Planner.ModelPolicy
+	if compactor.ModelSource == nil || compactor.ModelSource.Ref != planner.Ref ||
+		compactor.InferencePolicy().ContextWindowTokens != planner.ContextWindowTokens {
+		t.Fatal("continuation compactor did not inherit its Planner model and context")
 	}
 	gateway.mu.Lock()
 	compactions := gateway.compactorCalls
