@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 9 in progress, 44 pending, 1 partial, 17 deferred. 1944 finished: 1922 completed, 22 archived.
+72 open tasks: 9 in progress, 45 pending, 1 partial, 17 deferred. 1944 finished: 1922 completed, 22 archived.
 
 ## In progress
 
@@ -38,6 +38,7 @@ the epics are in [epics.yml](epics.yml).
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
+| [V540-001](v540-001-inherit-auxiliary-models.yml) | feature | P1 | — | Inherit auxiliary models from their owning Worker or Planner |
 
 ### HTTP and Caido tools (`http-tools`)
 
@@ -170,7 +171,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 83 | 55 | 121 |
-| Planners and the Worker model boundary (`planner-worker`) | 6 | 54 | 72 | 58 | 117 |
+| Planners and the Worker model boundary (`planner-worker`) | 7 | 55 | 72 | 58 | 117 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |
