@@ -60,4 +60,6 @@ results:
   - 'make lint passed; full Go contracts and streamline packages passed with owned real PostgreSQL database contractor_test_v540.'
   - 'Initial full Runtime run: 7243 passed, 155 skipped, 20 failed. Three summarizer fixtures predated local context admission; adjusted them to preserve their post-response budget and telemetry scenarios. Seventeen ffuf cases used the host 2.1 executable; rechecked with the provisioned 2.3 executable on PATH.'
   - 'Full affected adk_runtime, telemetry_content and ffuf_engagement modules passed after those corrections. Worker compaction module also passed after asserting non-retryable input_capacity.'
-  - 'Combined Runtime, wire, compaction process and Audit completion gates are running; do not mark complete before their reports pass.'
+  - 'make test-runtime test-wire-cross-language test-worker-compaction-e2e test-audit-completion-e2e passed. Runtime 7267 passed and 151 declared skips; compaction 60 Go, 628 Runtime and 9 process cases passed; Audit completion 241 Go and 525 Runtime cases passed with no selected skips.'
+  - 'Owned disposable PostgreSQL database contractor_test_v540 dropped after all test processes and pools stopped; temporary pgpass removed.'
+  - 'Runtime changes are committed on codex/model-context-inheritance, not merged into main or installed on the demo. V540-001 remains pending on its explicit budget decision.'
