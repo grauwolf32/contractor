@@ -5,7 +5,7 @@ milestone: worker-context-compaction-2026-10
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, python, typescript, yaml]
 goal: Change the primary execution model once and have compaction and terminal summarization follow it, while retaining explicit auxiliary-model selections.
@@ -81,3 +81,5 @@ results:
   - 'Full worker compaction gate passed: 60 selected Go cases, 628 Runtime cases and 10 Server/Runtime/PostgreSQL process cases. The new inherited process case verifies two checkpoints on the Worker model with the independent auxiliary output budget. Two staged-fixture mistakes (duplicate canonical policy and unintended escalation) were fixed before this successful full run.'
   - 'Qwen routing and central selection are live, but the new inheritance/admission Server and Runtime code remains on codex/model-context-inheritance, not merged into main or deployed to the demo.'
   - 'TestWorkerSummarizerProductionBoundaries passed through real Server/Runtime/PostgreSQL. Summary continuation retains the Worker result, then compacts with the Planner model and its 4096-token context while preserving the independent 1024-token output budget; stored source identity and actual Gateway route are asserted.'
+  - 'Owned PostgreSQL contractor_test_v540 had no remaining sessions and was dropped; the temporary pgpass file was removed after all test processes joined.'
+implementation_commit: 947d3f540a2f19d7062ef931ed8e5d3232a9909d
