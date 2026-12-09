@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V544-004]
 languages: [yaml, go, markdown]
 goal: Owners can use bounded structural leads for an interfile source assertion, or run one deterministic Semgrep preparation before source review, while models judge actual reachability, guards and effects against exact source.
@@ -96,3 +96,7 @@ verification:
   native_preview: Complete normalized native predecessor contracts preserve existing policies, effective budgets, tools, summaries and completion except declared graph/reader/method and exact scan handoff. Review model authoring origin is explicitly scoped to the review agent; no model defaults reach scanner.
   cleanup: Owned disposable database removed after all sessions stopped and absence verified.
   limits: No live-model quality claim or default promotion. Two initial fixture assertion failures are retained and corrected; actual production paths and all initial scanner cases already executed. Earlier process subtrees are not counted anew.
+  delivery: Verified and merged into local main; seven owned files published additively on existing demo. Three selectors respond, all 548 previous identities and configured models/business data are preserved, API/UI health succeeds, four Runtimes provide thirteen slots and queue is resumed. Recoverable backup verifies all sixty-one tables and six blobs; no migration or production-code change.
+  demo_evidence: tasks/evidence/v544-005-demo-20261210.json
+
+implementation_commit: ffa1557aab8fb05d10e1be47aca2cb503bbe2452

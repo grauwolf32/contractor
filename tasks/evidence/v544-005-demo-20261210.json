@@ -1,0 +1,114 @@
+{
+  "operation": "source-leads-demo-deployment",
+  "task": "V544-005",
+  "sourceCommit": "5e2c088fc330693c13972bb7cdc9f8b7966fd26a",
+  "readyAt": "2026-12-09T22:35:24.246229+00:00",
+  "newFiles": [
+    {
+      "path": "instructions/audit-source-checker-graph-v1.md",
+      "sha256": "sha256:7f092cabab5c42137bd338c8167054e014f4de33cf0aee13648f12016d539cc1"
+    },
+    {
+      "path": "agent-templates/audit_source_checker_v7.yaml",
+      "sha256": "sha256:1186c6166d202403b117b85c7795bf207f19169aa51e9db6f33e372616d3b378"
+    },
+    {
+      "path": "workflows/audit_source_check_graph.yaml",
+      "sha256": "sha256:c475ed54f84049e721c2977a42ff53a3e33dae06bf8932c6173e3bf32d9bc09d"
+    },
+    {
+      "path": "audit-profiles/source_checklist_graph.yaml",
+      "sha256": "sha256:12166a4abcafad8b803d34334b22906b3cee29f5b2971c4f3857836e516bac33"
+    },
+    {
+      "path": "instructions/source-findings-reviewer-scanner-v1.md",
+      "sha256": "sha256:7f21831ebbeb4b35794f0bfcffef0882da35972a7d5ebcdd5eb2577a74796808"
+    },
+    {
+      "path": "agent-templates/source_findings_reviewer_v6.yaml",
+      "sha256": "sha256:bb28111b7af8f2e52338a2fbb99e94b4307a852dbe56fbc85898e47bbe060d17"
+    },
+    {
+      "path": "workflows/semgrep_source_review.yaml",
+      "sha256": "sha256:6e59fa3ea1afd4301c9667243b01aecf8bdd285131d99a45110d13431194e836"
+    }
+  ],
+  "serverRuntimeUICodeUnchanged": true,
+  "modelsPreserved": true,
+  "nativeContractsPreservedExceptDeclaredGraphAndScannerLeads": true,
+  "selectedTemplatesAndSkillReferencesMatchSource": true,
+  "stageInstructionBytesMatchSource": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false,
+  "backup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-5e2c088fc330-20261209T223504Z",
+    "databaseSHA256": "sha256:222310f6ae0740d8c0cb70501209d16db0ef015ede9581a748839507b9739b80",
+    "filesSHA256": "sha256:0efea2eb13c765f0ed7d451360bd95c96b76235b1b0542a8331b5f6c1c79f79b",
+    "databaseBytes": 326637235,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "priorCatalogFilesPreserved": 772,
+  "priorPublishedIdentitiesPreserved": 548,
+  "verifiedSelectors": {
+    "/v1/workflows/audit-source-check-graph/versions/1": {
+      "ref": {
+        "name": "audit-source-check-graph",
+        "version": "1"
+      },
+      "inputs": [
+        "context",
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/workflows/semgrep-source-review/versions/1": {
+      "ref": {
+        "name": "semgrep-source-review",
+        "version": "1"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "rulepack",
+        "source"
+      ]
+    },
+    "/v1/audit-profiles/source-checklist-graph/versions/1": {
+      "ref": {
+        "name": "source-checklist-graph",
+        "version": "1",
+        "digest": "sha256:52aeaa22ee6bb7104060717a92bb52fed0fec85fa71df67ad071d7690763c7b6"
+      },
+      "inputs": [
+        "checklist",
+        "material",
+        "materials",
+        "source"
+      ]
+    }
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "152",
+    "updatedAt": "2026-12-09T22:35:24.249172Z"
+  },
+  "queueAtIndependentRead": {
+    "paused": false,
+    "revision": "152",
+    "updatedAt": "2026-12-09T22:35:24.249172Z"
+  },
+  "runtimeAgents": 4,
+  "availableSlotsWhenReady": 13,
+  "health": {
+    "http://127.0.0.1:8080/healthz": 200,
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174/": 200
+  },
+  "catalogDeploymentHistoryEntries": 7,
+  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-5e2c088fc330/manifest.json",
+  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-source-leads-20261210/deployment.json"
+}
