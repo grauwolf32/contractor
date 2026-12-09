@@ -1,0 +1,76 @@
+schema_version: '1.0'
+id: V542-006
+title: Enable exact supporting documents across four investigation Workflows
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V542-005]
+languages: [yaml, go, markdown]
+goal: Owners can supply exact policy and architecture documents to ordinary/compact taint tracing, authorized security analysis and Project Finding review, using their existing artifact readers and preserving their evidence and authority boundaries.
+demonstration: Resolve all four new Workflows without changing tools, policies, output or continuation contracts. Execute bounded document-reader scenarios through the actual taint and Project-review templates in real Server/Runtime/PostgreSQL, retain exact selected bytes after current documents advance, and publish verified selectors on the existing demo.
+context:
+  authority: 'User decision 2026-12-09: deploy the verified current main on the existing demo and continue the next small Workflow package. Previous merge authorization remains active for the verified continuation; no origin push or paid model campaign.'
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R96
+    - docs/spec/configuration/catalog.md#CAT-R74
+  boundary: Common Artifact preparation owns exact versions, member rewriting, authority and retention. Stage instructions carry supplementary task context. Existing templates, annotation tools, Project Finding snapshot readers, controlled HTTP/Caido tools and result publication remain in their current owners.
+  decision: Add optional material/materials through four immutable Workflow successors and three instruction successors. All selected templates already have read_artifact, so new templates and tool authority are unnecessary. Supplementary documents clarify declared policy and scope; code/HTTP observations and exact Finding evidence remain primary. Reopen this boundary only for a concrete missing reader capability or a separately approved authority change.
+scope:
+  in:
+    - New versions of taint-trace-from-workspace, taint-trace-from-workspace-compact, security-analysis and project-findings-review.
+    - Optional singleton/material-set bindings, general document-reading method, contract regression, bounded process proof and catalog documentation.
+    - Verified local main integration and additive publication on existing demo with model/data preservation.
+  out:
+    - New tools/templates/Skills, Runtime/API changes, model/budget changes, modified compaction/recovery, actual target traffic, quality promotion and paid Eval campaign. Existing V529 source-review recovery decisions remain untouched.
+requirements:
+  - id: R1
+    text: Each caller maps optional material/materials into its investigation Stage through WFL-R96; absent inputs preserve the existing path without placeholders.
+  - id: R2
+    text: Documents never replace inspected source/HTTP evidence, exact Finding receipts or current metadata/snapshot distinctions; they grant no authority to alter target, authorization_scope, Finding state, source annotations or budget.
+  - id: R3
+    text: All old identities and all non-document contracts remain exact, including compact/recovery settings, target/context parameters, models, tools, Skills, reports, selected findings output and evidence publication.
+failure_outcomes:
+  - operation: Select supplementary investigation documents
+    permanent: Existing Artifact admission rejects foreign, unavailable, malformed and oversized inputs; no latest-revision fallback or invented evidence.
+    retryable: Existing bounded tool/Run retry ownership applies unchanged.
+    ambiguous: Existing Artifact CAS, snapshot and publication receipts reconcile writes; never repeat target traffic for persistence.
+    cancelled: Existing allocation release joins work before workspace cleanup.
+    timeout: Existing Worker/Stage deadlines own timeout; no new model or tool-call allowance.
+cardinality:
+  - collection: Callers and document inputs
+    expected: Four Workflows, one investigation Stage each, one or a few exact documents.
+    maximum: Existing common material-set/Artifact byte and member limits; no additional Stage or Project traversal.
+    bound: Explicit bindings and bounded reader windows; existing Finding pagination stays required, with no automatic whole-document prompt injection.
+lifecycle:
+  - entity: Selected documents and config successors
+    delete: Existing Project/Run authority and drain fences.
+    cascade: Existing Artifact lineage and immutable snapshots; no new entity.
+    retention: Existing source retention and publication receipts; predecessors remain unchanged.
+acceptance_criteria:
+  - id: A1
+    given: Locked shipped catalog
+    when: Resolve and normalize only document inputs and Stage instruction selections
+    then: All four complete contracts equal predecessors; every template already has the reader and no extra active authority is granted.
+  - id: A2
+    given: Real Server/Runtime/PostgreSQL and scripted Gateway
+    when: Exercise source-only and exact singleton/set reading with taint and Project-review templates
+    then: Selected old bytes reach the report after current revisions advance; ordinary report contracts remain satisfied, with no actual target traffic. Catalog equality covers security-analysis bindings while its HTTP/Caido execution remains outside this passive proof.
+  - id: A3
+    given: Verified package
+    when: Run required gates, merge locally and publish on existing demo
+    then: Checks pass, owned test resources are removed, new selectors are visible, and configured models/business data remain preserved; no model-quality improvement is inferred.
+tests:
+  - command: go test -count=1 ./tests/eval/investigation_documents
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$'
+    covers: [A2]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A3]
+  - command: make test-config
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A3]
+  - command: Existing demo additive catalog validation and exact selector reads
+    covers: [A3]
