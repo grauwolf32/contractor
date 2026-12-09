@@ -6,7 +6,7 @@ epic: findings
 kind: defect
 introduced_by: V541-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V541-001]
 languages: [typescript]
 goal: >-
@@ -49,3 +49,10 @@ tests:
     covers: [A3, A4]
   - command: make lint
     covers: [A1, A2, A3, A4]
+
+implementation_commit: b80f074af4825b36986f89d1da2e27d409576724
+verification_results:
+  regression: Both UI defects failed before the fix; all five focused component tests passed after it.
+  ui: VITEST_MAX_WORKERS=2 make ui-verify passed; 240 files, 2706 passing tests and one declared expected failure, plus server tests and production build.
+  browser: All six registered duplicate review scenarios passed at 390 and 1440 px in light, dark and black themes, including refreshed duplicate links and closing review.
+  lint: make lint passed after the review fixes; task and specification checks are consistent.
