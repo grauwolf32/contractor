@@ -6,7 +6,8 @@ epic: operations
 kind: defect
 introduced_by: V458-001
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: f46d4d2c770b4e7dcf87b23cf20c2ec4ddc70f99
 depends_on: []
 languages: [python, go, json, markdown]
 goal: A priced local-model response remains a Gateway estimate in Run totals even when LiteLLM serializes a binary floating-point tail beyond the canonical USD scale.
@@ -19,6 +20,29 @@ context:
     it and merging it into main.
   specification: docs/spec/platform/observability.md#usage-attribution
   severity: medium
+  verification: >-
+    2026-12-09: the regression fails on the unchanged Runtime with 4 priced calls
+    instead of 7. make test-runtime passed 7278 tests with 151 declared Linux,
+    opt-in integration and live-Gateway skips, not passing coverage. Full
+    runservice/telemetry/reporting suites passed against the owned disposable
+    PostgreSQL database (467 passed test/subtest records; one opt-in OTLP
+    collector test skipped). make test-wire-cross-language passed with 449
+    fixtures, 506 Go and 328 Python shared tests; its one optional disk-heavy
+    skip is not passing coverage. make lint passed. The owned test database
+    contractor_test_v540_005_20261209 was explicitly dropped after all checks.
+  live_verification: >-
+    Existing-demo Run run_fa6295a075d33051c8a28a200301f3a5 succeeded and released
+    on v540-qwen-compaction@1 with seven observed/priced calls, zero unknown
+    reports, estimated provenance and complete coverage: USD 0.0015448 total,
+    five main calls USD 0.0012687, one compaction USD 0.0002046 and one
+    finalization USD 0.0000715. All seven successful trace spans use the inherited
+    Qwen4 Worker alias; the compaction matches its native token diagnostics.
+    Debug export flushed without dropped spans. The old partial Run remains
+    unchanged. Evidence: .local/lmstudio-qwen/pricing-fix/live-verification.json
+    on the demo host. Four existing Runtime processes now load immutable commit
+    f46d4d2c770b4e7dcf87b23cf20c2ec4ddc70f99; model selection, placement and
+    slot capacities were preserved, queue admission restored, and Server/UI and
+    database schema were not changed.
   finding: >-
     runtime/src/contractor_runtime/llm/cost.py:40 rejects Decimal exponents below
     -18. A real priced Qwen4 response with 27 input and 16 output tokens returned
