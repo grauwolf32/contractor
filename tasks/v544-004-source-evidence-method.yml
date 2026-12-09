@@ -76,3 +76,10 @@ tests:
     covers: [A1, A3]
   - command: Existing demo additive catalog validation and normalized native predecessor verification
     covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v544-004-source-method-20261210.json
+  checks: Complete six-profile contract comparison passes seven tests including parent. Three real source-checklist Audits load a test-only pseudo-Skill and retain exact old document evidence; five tests including parents pass, zero skips. Config, untagged e2e, generated dependency docs and full lint pass.
+  native_preview: Six complete native predecessor contracts retain every field except declared identities, instructions and one Skill. Published source-review-evidence package exactly matches source; no Skill package is changed.
+  cleanup: Owned disposable database removed after all sessions stopped and absence verified.
+  limits: No live-model quality claim, default promotion or new execution of earlier process subtrees.

@@ -1,0 +1,155 @@
+{
+  "task": "V544-004",
+  "outcome": "Existing source-review-evidence supplementary method selected and activated by four source checking families and six exact-document profile successors.",
+  "checks": {
+    "dependencies": {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 0.84
+    },
+    "config": {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 2.85
+    },
+    "lint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 226.63
+    },
+    "process": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/source-evidence-method$"
+      ],
+      "exitCode": 0,
+      "seconds": 82.16,
+      "testPass": 5,
+      "testSkip": []
+    },
+    "catalog": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/source_evidence_method"
+      ],
+      "exitCode": 0,
+      "seconds": 1.15,
+      "testPass": 7,
+      "testSkip": []
+    },
+    "e2e-unit": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.59
+    }
+  },
+  "process": {
+    "audits": 3,
+    "modes": [
+      "absent",
+      "single",
+      "set"
+    ],
+    "nativePseudoSkillLoaded": true,
+    "exactSelectedDocumentsRetained": true,
+    "runtimeAssembledResults": true,
+    "semanticQualityMeasured": false,
+    "priorSubtreesNotCountedAnew": true
+  },
+  "contracts": {
+    "sourceProfiles": 6,
+    "sourceTemplates": 4,
+    "oldLockedIdentitiesPreserved": 361,
+    "addedLockEntries": 16,
+    "allOtherResolvedContractsUnchanged": true,
+    "sourceChecklistPolicy": "source_checklist_qwen4_32k@1",
+    "outputBudget": 32768,
+    "nativePreview": [
+      {
+        "nativeContractsPreservedExceptDeclaredMethodAndSkill": true,
+        "profile": "source-checklist"
+      },
+      {
+        "nativeContractsPreservedExceptDeclaredMethodAndSkill": true,
+        "profile": "owasp-asvs-5-0-l1-source-pilot"
+      },
+      {
+        "nativeContractsPreservedExceptDeclaredMethodAndSkill": true,
+        "profile": "owasp-asvs-5-0-l1-source-review"
+      },
+      {
+        "nativeContractsPreservedExceptDeclaredMethodAndSkill": true,
+        "profile": "owasp-wstg-4-2-fast-source-review"
+      },
+      {
+        "nativeContractsPreservedExceptDeclaredMethodAndSkill": true,
+        "profile": "owasp-wstg-4-2-source-review"
+      },
+      {
+        "nativeContractsPreservedExceptDeclaredMethodAndSkill": true,
+        "profile": "owasp-top10-2025-source-risk"
+      }
+    ],
+    "nativeSkillPackage": {
+      "name": "source-review-evidence",
+      "sourceMatchesNativePackage": true,
+      "digest": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0",
+      "bytes": 3080,
+      "metadata": {
+        "storageTimestamps": {
+          "scopeCreatedAt": "2026-11-23T14:41:54.327913Z",
+          "blobCreatedAt": "2026-12-01T07:40:18.653011Z",
+          "versionCreatedAt": "2026-12-01T07:40:18.65313Z",
+          "bindingUpdatedAt": "2026-12-01T07:40:18.652947Z"
+        },
+        "artifact": {
+          "namespace": "skills",
+          "name": "source-review-evidence",
+          "revision": "rev_aa851d9b733d32ff143b8df86bfee1f1"
+        },
+        "mediaType": "application/vnd.contractor.agent-skill+zip",
+        "size": 3080,
+        "current": true,
+        "frozen": false,
+        "createdAt": "2026-12-01T07:40:18.653265Z",
+        "canUploadNewVersion": true
+      }
+    }
+  },
+  "cleanup": {
+    "ownedTestDatabaseRemoved": true,
+    "sessionsBeforeDrop": 0,
+    "databaseRemaining": 0
+  },
+  "limits": [
+    "Deterministic delivery proof only; no measured quality gain or default promotion.",
+    "Native Skill disclosure uses a test-only pseudo-Skill in process proof.",
+    "Earlier process subtrees are not counted as new execution."
+  ],
+  "mergedIntoMain": false,
+  "demoDeployed": false
+}

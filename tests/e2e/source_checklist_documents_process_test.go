@@ -21,7 +21,7 @@ import (
 
 // Called by the existing material-set release root so its process inventory stays stable.
 func testSourceChecklistDocuments(t *testing.T) {
-	testSourceDocuments(t, "source-checklist", "5", "", true)
+	testSourceDocuments(t, "source-checklist", "5", "", true, false)
 }
 
 func testSourceStandardDocuments(t *testing.T) {
@@ -33,13 +33,17 @@ func testSourceStandardDocuments(t *testing.T) {
 		{"owasp-top10-2025-source-risk", "owasp_top10_2025_source_risk_v5.yaml", false},
 		{"owasp-asvs-5-0-l1-source-pilot", "owasp_asvs_5_0_l1_source_pilot_v5.yaml", false},
 	} {
-		t.Run(family.name, func(t *testing.T) { testSourceDocuments(t, family.name, "5", family.file, family.textWriter) })
+		t.Run(family.name, func(t *testing.T) { testSourceDocuments(t, family.name, "5", family.file, family.textWriter, false) })
 	}
+}
+
+func testSourceEvidenceMethod(t *testing.T) {
+	testSourceDocuments(t, "source-checklist", "7", "", true, true)
 }
 
 // A standard fixture selects one ordinary entry; catalog tests separately prove
 // every shipped profile retains its complete fixed denominator and mappings.
-func testSourceDocuments(t *testing.T, profileName, version, standardFile string, textWriter bool) {
+func testSourceDocuments(t *testing.T, profileName, version, standardFile string, textWriter, evidenceMethod bool) {
 	for _, mode := range []string{"absent", "single", "set"} {
 		t.Run(mode, func(t *testing.T) {
 			const document = "Pinned policy: only staff can delegate access."
@@ -48,6 +52,11 @@ func testSourceDocuments(t *testing.T, profileName, version, standardFile string
 				stage.tools = slices.DeleteFunc(stage.tools, func(tool string) bool { return tool == "write_text_artifact" })
 			}
 			stage.steps = []domainGatewayStep{toolGatewayStep("read_audit_task", fixedArguments(map[string]any{})), toolGatewayStep("read_file", fixedArguments(map[string]any{"path": "app.py", "start_line": 1, "max_lines": 100}))}
+			if evidenceMethod {
+				read := stage.steps[1]
+				read.validate = requireToolOutput("SOURCE-EVIDENCE-PSEUDO-SKILL")
+				stage.steps = []domainGatewayStep{stage.steps[0], toolGatewayStep("load_skill", fixedArguments(map[string]any{"skill_name": "source-review-evidence"})), read}
+			}
 			if mode == "single" {
 				stage.steps = append(stage.steps, toolGatewayStep("read_artifact", stageReadArguments("material", nil)))
 			}
@@ -104,6 +113,13 @@ func testSourceDocuments(t *testing.T, profileName, version, standardFile string
 				return map[string]any{"item_key": keys[0], "sources": sources, "interpretation": "Inspected the selected source and available exact policy only.", "tested_conditions": []string{"Static fixture; no live request"}, "limitations": []string{"No deployment evidence"}}, nil
 			}), toolGatewayStep("submit_result", auditResultArguments(map[string]any{"verdict": "inconclusive", "rationale": "The selected sources were inspected; this process fixture makes no semantic security judgment.", "limitations": []string{"Scripted model"}})), finalGatewayStep("Recorded exact sources", nil))
 			h := startConfiguredFindingsHarness(t, []domainGatewayStage{stage}, func(root string) {
+				if evidenceMethod {
+					// Exercise native disclosure without testing shipped Skill content.
+					pseudo := "---\nname: source-review-evidence\ndescription: Test-only disclosure fixture\n---\n# SOURCE-EVIDENCE-PSEUDO-SKILL\nNo domain method or authority is supplied by this fixture.\n"
+					if err := os.WriteFile(filepath.Join(root, "skills/source-review-evidence/SKILL.md"), []byte(pseudo), 0600); err != nil {
+						t.Fatal(err)
+					}
+				}
 				if standardFile == "" {
 					return
 				}
