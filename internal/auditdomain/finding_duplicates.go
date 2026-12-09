@@ -21,6 +21,9 @@ type DuplicateReviewInput struct {
 	Truncated   bool              `json:"truncated"`
 	Subject     *FindingSubject   `json:"subject"`
 	Locations   []FindingLocation `json:"locations"`
+	// Null means the complete list exceeded the excerpt budget. An empty list
+	// means the original claim supplied no standard references.
+	StandardRefs []StandardReference `json:"standardRefs"`
 }
 
 type DuplicateReviewPair struct {
@@ -66,6 +69,20 @@ func ReviewDuplicateFindings(inputs []DuplicateReviewInput) []DuplicateReviewGro
 }
 
 func duplicateReviewReasons(a, b DuplicateReviewInput) []string {
+	if a.StandardRefs == nil || b.StandardRefs == nil {
+		return nil
+	}
+	leftKinds, rightKinds := duplicateWeaknessKinds(a), duplicateWeaknessKinds(b)
+	if len(leftKinds) > 0 && len(rightKinds) > 0 && !slices.Equal(leftKinds, rightKinds) {
+		return nil
+	}
+	if slices.Equal(leftKinds, []string{"file-exposure"}) && slices.Equal(leftKinds, rightKinds) {
+		left, right := duplicateExposedResource(a), duplicateExposedResource(b)
+		if left == "" || left != right {
+			return nil
+		}
+		return []string{"Same reported file-exposure family (CWE-530/538/552)", "Same HTTP resource: " + left}
+	}
 	reasons := []string{}
 	if a.Subject != nil && b.Subject != nil && *a.Subject == *b.Subject {
 		reasons = append(reasons, "Same reported subject")
@@ -99,6 +116,44 @@ func duplicateReviewReasons(a, b DuplicateReviewInput) []string {
 		reasons = reasons[:3]
 	}
 	return append(reasons, "Shared title terms: "+strings.Join(shared, ", "))
+}
+
+// Classification is a conservative guard, not a taxonomy or an identity key.
+// Equality of the complete sets prevents a compound claim from bridging kinds.
+func duplicateWeaknessKinds(input DuplicateReviewInput) []string {
+	kinds := []string{}
+	for _, ref := range input.StandardRefs {
+		if ref.Scheme != "CWE" {
+			continue
+		}
+		kind := ref.RequirementID
+		switch kind {
+		case "CWE-530", "CWE-538", "CWE-552":
+			kind = "file-exposure"
+		}
+		kinds = append(kinds, kind)
+	}
+	slices.Sort(kinds)
+	return slices.Compact(kinds)
+}
+
+func duplicateExposedResource(input DuplicateReviewInput) string {
+	// One retrieval coordinate is required. Multiple locations may describe
+	// different files; query values can select a file and must not be discarded.
+	if len(input.Locations) != 1 {
+		return ""
+	}
+	location := input.Locations[0]
+	if location.Method != "GET" && location.Method != "HEAD" {
+		return ""
+	}
+	u, err := url.Parse(location.URL)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
+		return ""
+	}
+	u.Host = strings.ToLower(u.Host)
+	u.Fragment, u.RawFragment = "", ""
+	return u.String()
 }
 
 func sharedDuplicateWords(a, b string) ([]string, bool) {
@@ -148,6 +203,14 @@ func (input DuplicateReviewInput) Validate() error {
 	for _, location := range input.Locations {
 		if err := validateFindingLocation(location); err != nil {
 			return err
+		}
+	}
+	if (input.StandardRefs == nil && !input.Truncated) || len(input.StandardRefs) > 32 {
+		return invalid(CodeInvalid, "duplicate_review.standardRefs")
+	}
+	for _, ref := range input.StandardRefs {
+		if validateIdentifier(ref.Scheme, "standard_refs") != nil || validateText(ref.Version, "standard_refs", true) != nil || validateIdentifier(ref.RequirementID, "standard_refs") != nil {
+			return invalid(CodeInvalid, "duplicate_review.standardRefs")
 		}
 	}
 	return nil

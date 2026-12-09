@@ -14338,7 +14338,8 @@
         "description",
         "truncated",
         "subject",
-        "locations"
+        "locations",
+        "standardRefs"
       ],
       "properties": {
         "findingId": {
@@ -14352,6 +14353,18 @@
         "title": { "type": "string", "maxLength": 256 },
         "description": { "type": "string", "maxLength": 1024 },
         "truncated": { "type": "boolean" },
+        "standardRefs": {
+          "oneOf": [
+            {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/FindingStandardReference"
+              }
+            },
+            { "type": "null" }
+          ]
+        },
         "subject": {
           "oneOf": [
             {

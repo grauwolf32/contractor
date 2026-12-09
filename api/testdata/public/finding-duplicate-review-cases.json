@@ -8,7 +8,8 @@
           "url": "https://app.test/return?to=https://first.test",
           "method": "GET"
         }
-      ]
+      ],
+      "standardRefs": []
     },
     "right": {
       "title": "Open redirect through arbitrary destination parameter",
@@ -17,7 +18,8 @@
           "url": "https://app.test/return?to=https://second.test",
           "method": "POST"
         }
-      ]
+      ],
+      "standardRefs": []
     },
     "candidate": true,
     "maximumSelection": 64
@@ -31,7 +33,8 @@
           "url": "https://app.test/refund",
           "method": "POST"
         }
-      ]
+      ],
+      "standardRefs": []
     },
     "right": {
       "title": "Unlimited repeated refund operations",
@@ -40,7 +43,8 @@
           "url": "https://app.test/refund",
           "method": "POST"
         }
-      ]
+      ],
+      "standardRefs": []
     },
     "candidate": false
   },
@@ -53,7 +57,8 @@
           "file": "service/query.py",
           "line": 8
         }
-      ]
+      ],
+      "standardRefs": []
     },
     "right": {
       "title": "Unsafe SQL query concatenation allows injection",
@@ -62,7 +67,8 @@
           "file": "service/query.py",
           "line": 19
         }
-      ]
+      ],
+      "standardRefs": []
     },
     "candidate": true
   },
@@ -74,7 +80,8 @@
         {
           "file": "service/query.py"
         }
-      ]
+      ],
+      "standardRefs": []
     },
     "right": {
       "title": "Sensitive bearer token written to debug log",
@@ -82,18 +89,571 @@
         {
           "file": "service/query.py"
         }
-      ]
+      ],
+      "standardRefs": []
     },
     "candidate": false
   },
   {
     "name": "text-only-candidate",
     "left": {
-      "title": "Private signing key embedded in application source"
+      "title": "Private signing key embedded in application source",
+      "standardRefs": []
     },
     "right": {
-      "title": "Private signing key embedded in source bundle"
+      "title": "Private signing key embedded in source bundle",
+      "standardRefs": []
     },
     "candidate": true
+  },
+  {
+    "name": "git-config-backup-permission",
+    "left": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-530"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Rogue file permission: .git/config served outside authentication gate",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-538"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": true
+  },
+  {
+    "name": "git-config-backup-sensitive",
+    "left": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-530"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Sensitive .git/config exposed and served to anonymous users (auth-gate bypass)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-538"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": true
+  },
+  {
+    "name": "git-config-permission-sensitive",
+    "left": {
+      "title": "Rogue file permission: .git/config served outside authentication gate",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-538"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Sensitive .git/config exposed and served to anonymous users (auth-gate bypass)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-538"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": true
+  },
+  {
+    "name": "other-exposed-filename",
+    "left": {
+      "title": "Configuration backup left in web root",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-530"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/settings.bak",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Anonymous download of application secrets",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-552"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/settings.bak",
+          "method": "HEAD"
+        }
+      ]
+    },
+    "candidate": true
+  },
+  {
+    "name": "xss-clickjacking-incidental-title-terms",
+    "left": {
+      "title": "Stored note rendered as unescaped HTML with no CSP or frame protections",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-79"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/invoices/102/note",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Missing frame protections on HTML surface /invoices/{id}/note (clickjacking)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-1021"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/invoices/101/note",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "different-type-same-title-and-coordinate",
+    "left": {
+      "title": "Stored HTML rendering lacks frame protections",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-79"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Stored HTML rendering lacks frame protections",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-1021"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "compound-type-same-title-and-coordinate",
+    "left": {
+      "title": "Stored HTML rendering lacks frame protections",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-79"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Stored HTML rendering lacks frame protections",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-79"
+        },
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-1021"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "broad-overlap-same-title-and-coordinate",
+    "left": {
+      "title": "Stored HTML rendering lacks frame protections",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-79"
+        },
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Stored HTML rendering lacks frame protections",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        },
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-1021"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "same-xss-classification",
+    "left": {
+      "title": "Stored note rendered as unescaped HTML with no CSP or frame protections",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-79"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/invoices/102/note",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Stored note rendered as unescaped HTML with no CSP or frame protections",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-79"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/invoices/102/note",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": true
+  },
+  {
+    "name": "exposed-file-different-path",
+    "left": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-530"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-538"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.env",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "exposed-file-different-host",
+    "left": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-530"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-538"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://other.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "exposed-file-different-query",
+    "left": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-530"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-538"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config?file=other",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "file-family-non-retrieval-method",
+    "left": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-530"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-538"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "POST"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "file-family-unrelated-type",
+    "left": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-530"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-89"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "omitted-classification-does-not-qualify",
+    "left": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-530"
+        }
+      ],
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Git repository metadata file exposed at /.git/config (known default file not removed)",
+      "standardRefs": null,
+      "locations": [
+        {
+          "url": "https://app.test/.git/config",
+          "method": "GET"
+        }
+      ],
+      "truncated": true
+    },
+    "candidate": false
   }
 ]

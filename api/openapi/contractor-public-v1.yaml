@@ -19428,7 +19428,7 @@ components:
     FindingDuplicateReviewInput:
       type: object
       additionalProperties: false
-      required: [findingId, revision, title, description, truncated, subject, locations]
+      required: [findingId, revision, title, description, truncated, subject, locations, standardRefs]
       properties:
         findingId:
           $ref: '#/components/schemas/ResourceId'
@@ -19436,6 +19436,14 @@ components:
         title: {type: string, maxLength: 256}
         description: {type: string, maxLength: 1024}
         truncated: {type: boolean}
+        standardRefs:
+          description: Complete source references within 32 entries and 4096 JSON bytes; null when omitted for size (truncated=true), empty when the source has none.
+          oneOf:
+          - type: array
+            maxItems: 32
+            items:
+              $ref: '#/components/schemas/FindingStandardReference'
+          - type: 'null'
         subject:
           oneOf:
           - $ref: '#/components/schemas/FindingSubject'

@@ -2,6 +2,7 @@ package auditservice
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -13,6 +14,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/findingintake"
 )
 
@@ -181,5 +183,85 @@ func TestFindingDuplicateConfirmationBindsProjectRequestPostgres(t *testing.T) {
 	}
 	if replay, err := service.ConfirmFindingDuplicates(ctx, request); err != nil || !replay.Replayed || replay.Target != request.Target {
 		t.Fatalf("original request replay: %+v %v", replay, err)
+	}
+}
+
+func TestSharedFindingDuplicateWeaknessContextPostgres(t *testing.T) {
+	databaseURL := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
+	if databaseURL == "" {
+		t.Skip("CONTRACTOR_TEST_DATABASE_URL is not set")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 90*time.Second)
+	defer cancel()
+	pool := isolatedAuditServicePool(t, ctx, databaseURL)
+	const owner, project, audit = "weakness-owner", "weakness-project", "weakness-audit"
+	createCorrelationAudit(t, ctx, pool, owner, project, audit)
+	service := &Service{pool: pool, storage: artifactpgtest.NewStorage(), now: time.Now}
+	var cases []struct {
+		Name        string
+		Left, Right auditdomain.DuplicateReviewInput
+		Candidate   bool
+	}
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "public", "finding-duplicate-review-cases.json"), &cases); err != nil {
+		t.Fatal(err)
+	}
+	if len(cases) < 20 {
+		t.Fatalf("missing regression cases: %d", len(cases))
+	}
+	for i, tc := range cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			selection := []DuplicateFindingSelection{}
+			for j, input := range []auditdomain.DuplicateReviewInput{tc.Left, tc.Right} {
+				suffix := fmt.Sprintf("weakness-%d-%d", i, j)
+				doc := auditFindingDocument(suffix)
+				doc.Title, doc.Subject, doc.Locations = input.Title, nil, input.Locations
+				doc.StandardRefs = input.StandardRefs
+				if doc.StandardRefs == nil {
+					// A complete large source is omitted by the real bounded read, not by intake.
+					doc.StandardRefs = []auditdomain.StandardReference{{Scheme: "custom", Version: strings.Repeat("v", 4096), RequirementID: "rule"}}
+				}
+				id := seedAuditFindingDocument(t, ctx, pool, project, owner, audit, suffix, doc)
+				selection = append(selection, DuplicateFindingSelection{FindingID: id, Revision: 1})
+			}
+			review, err := service.ReviewFindingDuplicates(ctx, owner, project, selection)
+			if err != nil || (len(review.Groups) > 0) != tc.Candidate {
+				t.Fatalf("review: %+v %v; candidate=%v", review, err, tc.Candidate)
+			}
+			for _, group := range review.Groups {
+				for _, member := range group.Members {
+					if member.StandardRefs == nil || member.Revision != 1 || member.Subject != nil {
+						t.Fatalf("lost claim context: %+v", member)
+					}
+				}
+			}
+		})
+	}
+	// Exercise the entry and byte boundaries through the same PostgreSQL projection.
+	selection := []auditdomain.DuplicateReviewInput{}
+	for i, count := range []int{32, 33, 1} {
+		suffix := fmt.Sprintf("weakness-bound-%d", i)
+		doc := auditFindingDocument(suffix)
+		doc.StandardRefs = make([]auditdomain.StandardReference, count)
+		for j := range doc.StandardRefs {
+			doc.StandardRefs[j] = auditdomain.StandardReference{Scheme: "custom", Version: "1", RequirementID: fmt.Sprintf("rule-%d", j)}
+		}
+		if i == 2 {
+			doc.StandardRefs[0].Version = strings.Repeat("v", 4096)
+		}
+		id := seedAuditFindingDocument(t, ctx, pool, project, owner, audit, suffix, doc)
+		selection = append(selection, auditdomain.DuplicateReviewInput{FindingID: id, Revision: 1})
+	}
+	inputs, err := service.reads().DuplicateReviewInputs(ctx, owner, project, selection)
+	if err != nil || len(inputs) != 3 {
+		t.Fatalf("bounded read: %+v %v", inputs, err)
+	}
+	for _, input := range inputs {
+		if input.FindingID == selection[0].FindingID {
+			if len(input.StandardRefs) != 32 || input.Truncated {
+				t.Fatalf("boundary was truncated: %+v", input)
+			}
+		} else if input.StandardRefs != nil || !input.Truncated {
+			t.Fatalf("oversized references not omitted: %+v", input)
+		}
 	}
 }
