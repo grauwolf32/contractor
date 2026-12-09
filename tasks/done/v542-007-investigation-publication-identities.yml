@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V542-006
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V542-005]
 languages: [yaml, go, markdown]
 goal: Publish all four document-enabled investigation Workflows without overwriting existing demo configurations or changing their exact snapshots.
@@ -49,4 +49,6 @@ verification:
   evidence: tasks/evidence/v542-007-publication-identities-20261209.json
   checks: Corrected catalog and focused real-process commands each pass five tests including parents, zero skips. Untagged e2e package, test-config, generated dependencies and lint pass. Owned disposable test database is dropped and absent.
   identities: All 317 predecessor lock entries retain exact digests; only two new version identities are added. Retired document definitions are absent while their lock entries remain reserved.
-  delivery: Main integration and real demo additive staging remain pending; V542-006 owns subsequent activation.
+  delivery: Corrected package is merged into local main with no-ff. Actual additive staging passes against existing demo operator/managed roots; seven new files, all published identities preserved, no production-code change or migration. V542-006 owns subsequent activation.
+
+implementation_commit: a1d371c739f4bdec395b234e38290239690432a0

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 11 in progress, 44 pending, 1 partial, 17 deferred. 1958 finished: 1936 completed, 22 archived.
+72 open tasks: 10 in progress, 44 pending, 1 partial, 17 deferred. 1959 finished: 1937 completed, 22 archived.
 
 ## In progress
 
@@ -21,7 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
 | [V542-006](v542-006-investigation-document-inputs.yml) | workflows | feature | P1 | Enable exact supporting documents across four investigation Workflows |
-| [V542-007](v542-007-investigation-publication-identities.yml) | workflows | defect | P1 | Avoid occupied demo identities when publishing investigation document Workflows |
 
 ## Pending
 
@@ -181,7 +180,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 33 |
 | Findings tools and collections (`findings`) | 0 | 28 | 25 | 18 | 45 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 31 | 23 | 22 | 38 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 31 | 23 | 22 | 38 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
 | Audits (`audits`) | 10 | 83 | 112 | 47 | 194 |
 | Evaluations (`evals`) | 8 | 29 | 66 | 62 | 79 |

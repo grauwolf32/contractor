@@ -174,8 +174,26 @@
   "scope": "Only two document-caller identifiers changed. Existing shipped baseline templates and all independently published demo callers preserved. Real process proof uses corrected selector; no active HTTP/Caido, compaction-checkpoint or nonempty Finding-validation claim.",
   "delivery": {
     "branch": "codex/investigation-document-inputs-20261209",
-    "mergedIntoMain": false,
+    "mergedIntoMain": true,
     "push": false,
-    "demoStaging": "Pending verified main integration"
-  }
+    "demoStaging": {
+      "exitCode": 0,
+      "sourceCommit": "fb7b27c2a1540c8772117f2abd429cba46b828f3",
+      "newFiles": 7,
+      "oldPublishedIdentitiesPreserved": true,
+      "productionCodeUnchanged": true,
+      "migrationsRequired": [],
+      "liveMutation": false,
+      "catalogLockLogSHA256": "sha256:19e2d04b9fe48c6abb98cc6fd4b87536f5d3b3f9151d771cf994eda9b1fbb8ce",
+      "catalogValidateLogSHA256": "sha256:a844370eb46c28db17cb06cbf7d66f4df1a4546f10d4e7a41bf0fd83d7b53b90"
+    },
+    "implementationCommit": "a1d371c739f4bdec395b234e38290239690432a0",
+    "mainMergeCommit": "fb7b27c2a1540c8772117f2abd429cba46b828f3",
+    "mergeParents": [
+      "6ad7374dc8666c00282e916fae1339b418238fb4",
+      "a1d371c739f4bdec395b234e38290239690432a0"
+    ],
+    "activationOwnedBy": "V542-006"
+  },
+  "implementationCommit": "a1d371c739f4bdec395b234e38290239690432a0"
 }
