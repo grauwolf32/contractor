@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V542-007
+title: Avoid occupied demo identities when publishing investigation document Workflows
+milestone: audit-workflow-composition
+epic: workflows
+kind: defect
+introduced_by: V542-006
+priority: P1
+status: in_progress
+depends_on: [V542-005]
+languages: [yaml, go, markdown]
+goal: Publish all four document-enabled investigation Workflows without overwriting existing demo configurations or changing their exact snapshots.
+context:
+  authority: 'User decision 2026-12-09 authorizes the next small Workflow package, local main merge and demo deployment. Agent proposal: preserve independently qualified Skill callers on demo and allocate free document-successor identities.'
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/configuration/workflows.md#WFL-R96
+  finding: 'configs/workflows/security_analysis_v3.yaml:6 and configs/workflows/project_findings_review_v2.yaml:5 select identities already published with different content on demo. The real additive staging guard rejected before any demo mutation. Existing callers select caido_analyst@3 and project_findings_analyst@2 for a separate Skill qualification; they are outside this package.'
+  siblings: All four Workflow and three instruction additions were inspected in the actual operator catalog. Both taint callers and all instruction paths are free. New security-analysis@4 and project-findings-review@3 are free in both operator and managed roots and locks.
+  decision: Retire the two never-deployed shipped document definitions, preserving their lock history, and publish unchanged document behavior at free numeric versions. Keep the existing shipped baseline templates and the other lane's demo callers exact; do not import unmerged Skill changes. A simpler viable alternative is delivering only the two taint callers, which leaves half the requested package undelivered. Reopen if another writer occupies a candidate before staging; the publication guard must still fail closed.
+scope:
+  in:
+    - Retire conflicting document definitions without rewriting any catalog digest; publish security-analysis@4 and project-findings-review@3 with the same document bindings and baseline templates.
+    - Update catalog/process checks, package selectors, lock and generated dependencies; repeat real-process proof and actual demo staging.
+  out:
+    - Rewriting/removing published demo configs, changing other Skill qualifications, importing unmerged templates, new backend mechanisms, model/budget changes and live quality claims.
+acceptance_criteria:
+  - id: A1
+    text: All 317 existing shipped lock entries remain exact, removed identities remain reserved, and all four active document-enabled Workflows resolve with unchanged non-document contracts.
+  - id: A2
+    text: The focused real Server/Runtime/PostgreSQL document proof passes at corrected selectors, and existing compact history tools remain expected.
+  - id: A3
+    text: The existing additive staging guard accepts the complete package against the actual demo operator/managed roots while preserving all previous published files and identities; lint, config and touched-package checks pass.
+tests:
+  - command: go test -count=1 ./tests/eval/investigation_documents
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/investigation-documents$'
+    covers: [A2]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A3]
+  - command: make test-config
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A3]
+  - command: Existing demo additive catalog staging and validation
+    covers: [A3]
