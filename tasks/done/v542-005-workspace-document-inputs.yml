@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V542-004]
 languages: [yaml, go, markdown]
 goal: Owners can supply exact product and architecture documents to OpenAPI and LikeC4 modeling through both ordinary and Streamline workspace Workflows, reusing the readers and validation tools those Workers already have.
@@ -84,3 +84,5 @@ verification:
   limits: Scripted Gateway verifies plumbing and domain output execution. Streamline model planning and model-quality gain are not measured; no paid Eval campaign or demo deployment.
   cleanup: Owned disposable test database dropped after all sessions stopped; absence verified.
   delivery: Verified continuation is integrated into local main with no-ff under the user's current merge request; no origin push.
+
+implementation_commit: fce57c986f0dc07fbc3d7c6e65df412ec7bd3445

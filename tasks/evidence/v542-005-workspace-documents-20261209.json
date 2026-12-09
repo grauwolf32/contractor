@@ -130,6 +130,13 @@
   "delivery": {
     "branch": "codex/workspace-document-inputs-20261209",
     "push": false,
-    "mainIntegration": "Pending verified no-ff merge under the current user request"
-  }
+    "mainIntegration": "Merged with no-ff",
+    "mainMergeCommit": "cf55a6b11a2189e5296b6d787ff8e11522243975",
+    "mergeParents": [
+      "8b49dfd5923bd872e7792219f34cc2756b45bda2",
+      "fce57c986f0dc07fbc3d7c6e65df412ec7bd3445"
+    ],
+    "mergedIntoMain": true
+  },
+  "implementationCommit": "fce57c986f0dc07fbc3d7c6e65df412ec7bd3445"
 }
