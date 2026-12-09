@@ -193,12 +193,15 @@
     "instructions/project-discovery-planner.md": "sha256:13b1e2895fc2f40fbf9d7e00ed5a948fbfd5bacd8247dff39073a82224f4ae59",
     "instructions/project-facts-extract-stage.md": "sha256:6ccf51f88ca583ef66672a39bc40d6e9d807ea84fbd5b41fc0f08df808fab154",
     "instructions/project-findings-analyst.md": "sha256:a6e4613ef8a5fa0efdb51b6bd81c397c5e2e41281472a2adb58e0cc15612cf9a",
+    "instructions/project-findings-review-documents-v2.md": "sha256:c12c0314ed1bc21c111d8bbe6099eada1518be4329ee2545dec9adf05efb59f4",
     "instructions/report-planner.md": "sha256:abccf51d7c6ee4bdcc27d6948e05818a34929662875c0e3103a018d8ad8e51d9",
     "instructions/scanner-findings.md": "sha256:0998e6d6962cfb98b93f5ef527a7a6bd6c4244f6bef57b73310f666bc52a395d",
+    "instructions/security-analysis-planner-documents-v2.md": "sha256:bbeb689e02a65d99f3f7e05bb70679a844a00d0097e4c1c576c2dda86ffb2108",
     "instructions/security-analysis-planner.md": "sha256:d2406c5a7bb7a61ab7591f9ba6a21e959ebe51484a0197eed453728d3b8af823",
     "instructions/source-findings-reviewer-v4.md": "sha256:bddcf8365f929b3446fa55507fcbb39184e671e29dbd0292621f9716c60c6493",
     "instructions/source-findings-reviewer-v5.md": "sha256:d449a3f7f4aa835ce2d560c9bff030b46d73c71d44d3ff19ed4b8d314af5496b",
     "instructions/source-findings-reviewer.md": "sha256:7c78e947b6c7f2cdaf70b671390c0761d3638c3db64224239e98a711f26dc54a",
+    "instructions/taint-trace-planner-documents-v2.md": "sha256:c79607e4ef05aec7cba7bcabcafe4847134977206378b5627dfa613e7d88196f",
     "instructions/taint-trace-planner.md": "sha256:1109b59750ef54689308646abe1df6f08a092e00e304e7a25e4463ba151dc096",
     "instructions/terminal-summarizer.md": "sha256:c91daffb2d7d095c16d495828987a36c0dcdd7dcf56d963c43c8bf97a8e3cedf",
     "instructions/worker-compaction.md": "sha256:a6e3d0f3ca778bf343dd4d15336ee1e81c85e2af9119e62fa7e5ec028efe7428",
@@ -294,6 +297,7 @@
     "workflows/project-facts-extract@3": "sha256:6178e8f004fba79c7db9e51fda5a965ead8296a2ee2dafb854b6bb1261e3ab64",
     "workflows/project-facts-extract@4": "sha256:6d9270dc618d0162c49ec46e28757e0fc1ae42b531eafe87d59096738d7c2dc0",
     "workflows/project-findings-review@1": "sha256:0b4383871bbae883fcb6d205afe7a863c12ff58ee9c80e5bf8859a8abb8e3d45",
+    "workflows/project-findings-review@2": "sha256:0e3aa6a7653d9c9f6d46afd0fdfdb08c8fcc4428deff6628c08b494c3c8698a1",
     "workflows/project-nuclei-scan@1": "sha256:bbd257e0d1d43b85c499b6845bb1a73d1ebddd8dece1e3593e41b71d482e980b",
     "workflows/project-semgrep-scan@1": "sha256:29cbdc41314a7588525335a1482bc0f77d3007ad041e5834861bbd71add186ac",
     "workflows/project-sqlmap-request-scan@1": "sha256:b1c2b058b9c8b67325f12e4b3ae2fb70b9c1d906a69246d79e939ffbe8ce4966",
@@ -301,6 +305,7 @@
     "workflows/publish-findings@1": "sha256:4d7e14c7778f15b4e37cbb13df8fd9d7ec64698ab85b98d82c9004edbd9154fa",
     "workflows/security-analysis@1": "sha256:9fcd22e764a1a6651360db34cb2f5f7afc599cb3f56ca178b71c8e1fe12fea38",
     "workflows/security-analysis@2": "sha256:9b33210a18de59d7276ba9fcd0db35d71d50c7061703fa31a7dbef15314ff83f",
+    "workflows/security-analysis@3": "sha256:d906401da1fee635537bf8ca4e7a9c9a0fafd7e53227d8dd77c1d93dcb484d52",
     "workflows/semgrep-scan@1": "sha256:596633276fa8c76731ef45280ea2073d058bd4eca2d5edd7f366c87ded5e9ef6",
     "workflows/source-findings-review@1": "sha256:56e1ec95b6d22fb04b3dbfb2e6576949d66b22d682d1b465c4b365cf09be332f",
     "workflows/source-findings-review@2": "sha256:6d1c6bc066ecb5ed36e5430ecdb8606f1a48ccf8ac14c45573bb797178419fda",
@@ -309,7 +314,9 @@
     "workflows/source-openapi-prepare-work@2": "sha256:319d9ab079695232d47c9fc5358cc0bf30a5f55e850f7bc69ae02a2326ef69ab",
     "workflows/taint-trace-from-workspace-compact@1": "sha256:3301ab3621c69922f7425efdf290f91ac12e716d10a2ab2d1aa29f56ca04ec35",
     "workflows/taint-trace-from-workspace-compact@2": "sha256:d3d5d60da6f35ca74f9fdb36126623f4718b09ea1585a0d75dfdbffad4168c54",
+    "workflows/taint-trace-from-workspace-compact@3": "sha256:6484a422a31144f0fcd21d3ed5d7206d4ed72a3f49c283e1d7a60daed264d158",
     "workflows/taint-trace-from-workspace@1": "sha256:bcb6e3bf5c3ee40ab572b7741c9d446b964905cd83d5dcc659faa0db0d4f8110",
-    "workflows/taint-trace-from-workspace@2": "sha256:f9a21d7280621af7572d460e66f69bb724f5eb8169312c001815f6c7074a5543"
+    "workflows/taint-trace-from-workspace@2": "sha256:f9a21d7280621af7572d460e66f69bb724f5eb8169312c001815f6c7074a5543",
+    "workflows/taint-trace-from-workspace@3": "sha256:97ffda1c86ded7e2934e040202ccc6b5ad1f53f694d636bf3cfc465677b4b40a"
   }
 }

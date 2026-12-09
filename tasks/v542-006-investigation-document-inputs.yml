@@ -16,6 +16,7 @@ context:
     - docs/spec/configuration/workflows.md#WFL-R96
     - docs/spec/configuration/catalog.md#CAT-R74
   boundary: Common Artifact preparation owns exact versions, member rewriting, authority and retention. Stage instructions carry supplementary task context. Existing templates, annotation tools, Project Finding snapshot readers, controlled HTTP/Caido tools and result publication remain in their current owners.
+  verification_scope: Use the focused new subtree plus the existing unconditional ordinary material-set proof. The full common material/standard/modeling gate already passed for V542-005 on the same Runtime/Server code; its old cases are not counted as new coverage. Security-analysis receives catalog/authority equality coverage without active HTTP/Caido traffic.
   decision: Add optional material/materials through four immutable Workflow successors and three instruction successors. All selected templates already have read_artifact, so new templates and tool authority are unnecessary. Supplementary documents clarify declared policy and scope; code/HTTP observations and exact Finding evidence remain primary. Reopen this boundary only for a concrete missing reader capability or a separately approved authority change.
 scope:
   in:
@@ -64,7 +65,7 @@ acceptance_criteria:
 tests:
   - command: go test -count=1 ./tests/eval/investigation_documents
     covers: [A1]
-  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$'
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/investigation-documents$'
     covers: [A2]
   - command: go test -count=1 ./tests/e2e
     covers: [A3]
@@ -74,3 +75,11 @@ tests:
     covers: [A1, A3]
   - command: Existing demo additive catalog validation and exact selector reads
     covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v542-006-investigation-documents-20261209.json
+  outcome: Four immutable Workflow successors reuse three instruction successors and existing readers. All 310 predecessor identities remain exact; no new template, tool, model setting or call allowance.
+  process: Focused real Server/Runtime/PostgreSQL command passes five tests including parents, zero skips. Three new scenarios cover source-only taint, selected-set compact taint and singleton Project review; current documents advance before reading while selected old bytes reach ordinary reports. Existing unconditional ordinary material-set proof also executes. Earlier subtrees are excluded and not counted anew.
+  limits: Scripted Gateway verifies document transport and ordinary publication. Security-analysis has complete resolved-contract coverage without HTTP/Caido traffic; no compaction checkpoint, nonempty Finding review or model-quality improvement is claimed.
+  cleanup: Owned disposable database removed after all sessions stopped; absence verified.
+  delivery: Required catalog/process checks, untagged e2e package, test-config, generated dependencies and lint pass. Main integration and additive demo publication remain pending.

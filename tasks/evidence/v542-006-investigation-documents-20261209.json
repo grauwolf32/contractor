@@ -1,0 +1,151 @@
+{
+  "task": "V542-006",
+  "baseMain": "d0e2be05f46e2ca2d37461a0d5f59a6772efe973",
+  "outcome": {
+    "workflows": 4,
+    "newStageInstructions": 3,
+    "newTemplates": 0,
+    "newTools": 0,
+    "liveModelCalls": 0,
+    "liveQualityMeasured": false,
+    "demoDeployment": false
+  },
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/investigation_documents"
+      ],
+      "exitCode": 0,
+      "seconds": 1.61,
+      "testPass": 5,
+      "testSkip": [],
+      "logSHA256": "sha256:1bcc9cebdd0d6dd999652881a881c11aea31b754e3835bd58b130cabdfe83562"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/investigation-documents$"
+      ],
+      "exitCode": 0,
+      "seconds": 78.08,
+      "testPass": 5,
+      "testSkip": [],
+      "logSHA256": "sha256:c8516c7fc84e2061f050fa9f908e72f4df0bb56f126447521105b1ecf19e556f"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.75,
+      "logSHA256": "sha256:31b14e95fadeda4e7896ed1b7ecb76c07e9578cb27d70fd8d68b73dece285041"
+    },
+    {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 3.02,
+      "logSHA256": "sha256:55ea760f47e8588bb214b25c65dd8250a5b558e63eab29ff0852b5b1cbd75b14"
+    },
+    {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 0.83,
+      "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 236.46,
+      "logSHA256": "sha256:3f6c6721a2a810d6d91be7c1d686e93ead902f4bb6e2074edfb6a02837f5ec8b"
+    }
+  ],
+  "proof": {
+    "components": [
+      "real Go Server",
+      "real Python Runtime",
+      "real PostgreSQL"
+    ],
+    "gateway": "deterministic scripted model",
+    "newProcessScenarios": [
+      "taint-trace-from-workspace@3: source-only",
+      "taint-trace-from-workspace-compact@3: exact material set",
+      "project-findings-review@2: exact singleton"
+    ],
+    "currentDocumentAdvancedBeforeDocumentRead": true,
+    "exactSelectedOldBytesReachedOrdinaryReport": true,
+    "unconditionalOrdinaryMaterialSetProofAlsoExecuted": true,
+    "priorSubtreesExcludedAndNotCounted": true,
+    "securityAnalysisCoverage": "All four complete resolved contracts preserve authority; no HTTP/Caido target operation in passive process proof.",
+    "compactionCoverage": "Compact configuration and history reader preserved; no compaction checkpoint was activated in the bounded fixture.",
+    "findingCoverage": "Existing Finding reader contract preserved; empty Project listing used in this document plumbing proof, no new Finding validation claim."
+  },
+  "initialFailure": {
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-tags=e2e",
+      "-count=1",
+      "-timeout=20m",
+      "./tests/e2e",
+      "-run",
+      "^TestWorkflowMaterialSetsAcrossProductionProcesses/investigation-documents$"
+    ],
+    "exitCode": 1,
+    "seconds": 81.62,
+    "testPass": 2,
+    "testSkip": [],
+    "cause": "Test expectation omitted existing compact@1 read_context_history tool; production catalog unchanged. Added expected tool and repeated complete focused process command successfully.",
+    "logSHA256": "sha256:c5d31429df422dd065e62169e54f6421c0b3302395e67b885471503faacc9f15"
+  },
+  "identities": {
+    "predecessorCount": 310,
+    "allPredecessorsPreserved": true,
+    "newIdentities": {
+      "instructions/project-findings-review-documents-v2.md": "sha256:c12c0314ed1bc21c111d8bbe6099eada1518be4329ee2545dec9adf05efb59f4",
+      "instructions/security-analysis-planner-documents-v2.md": "sha256:bbeb689e02a65d99f3f7e05bb70679a844a00d0097e4c1c576c2dda86ffb2108",
+      "instructions/taint-trace-planner-documents-v2.md": "sha256:c79607e4ef05aec7cba7bcabcafe4847134977206378b5627dfa613e7d88196f",
+      "workflows/project-findings-review@2": "sha256:0e3aa6a7653d9c9f6d46afd0fdfdb08c8fcc4428deff6628c08b494c3c8698a1",
+      "workflows/security-analysis@3": "sha256:d906401da1fee635537bf8ca4e7a9c9a0fafd7e53227d8dd77c1d93dcb484d52",
+      "workflows/taint-trace-from-workspace-compact@3": "sha256:6484a422a31144f0fcd21d3ed5d7206d4ed72a3f49c283e1d7a60daed264d158",
+      "workflows/taint-trace-from-workspace@3": "sha256:97ffda1c86ded7e2934e040202ccc6b5ad1f53f694d636bf3cfc465677b4b40a"
+    }
+  },
+  "database": {
+    "name": "contractor_v542_investigation_test",
+    "created": true,
+    "dropped": true,
+    "sessionsBeforeDrop": 0,
+    "remaining": 0
+  },
+  "scope": "Config-only document delivery; no backend/API/model changes, paid Eval or measured quality gain.",
+  "delivery": {
+    "branch": "codex/investigation-document-inputs-20261209",
+    "push": false,
+    "mergedIntoMain": false,
+    "demoPublication": "Pending verified main integration"
+  }
+}

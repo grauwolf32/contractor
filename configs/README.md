@@ -628,3 +628,23 @@ Implemented routes, schemas and components still require workspace evidence;
 unresolved differences and deployment assumptions stay explicit. `existing_openapi`
 and `existing_likec4` remain the separate seed inputs. Omit supplementary documents
 for ordinary source-only work. No new live-model quality result is claimed.
+
+## Supporting documents for investigations
+
+`taint-trace-from-workspace@3`, `taint-trace-from-workspace-compact@3`,
+`security-analysis@3` and `project-findings-review@2` accept optional `material`
+and `materials` using the same exact-document contracts as workspace modeling.
+Their existing `read_artifact` readers inspect relevant selected documents.
+
+Documents clarify declared policy and architecture intent. Taint annotations still
+require inspected workspace source; HTTP conclusions still require actual captures;
+Project Finding reviews preserve exact source receipts, current metadata and the
+selected snapshot. A document does not independently verify a Finding or change its
+state, target or authorization scope. Missing premises and contradictions remain
+explicit report limitations. Omit documents to use the original input path.
+
+The successors retain all templates, tools, Skills, model and call budgets,
+compaction/recovery, result and continuation contracts. The passive process proof
+covers the taint and Project-review readers; security-analysis receives catalog
+and authority-contract checks without performing HTTP/Caido target operations.
+These are capability changes; model-quality gains have not been measured anew.
