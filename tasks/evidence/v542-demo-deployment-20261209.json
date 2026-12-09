@@ -1,0 +1,122 @@
+{
+  "operation": "workflow-catalog-demo-deployment",
+  "sourceCommit": "d0e2be05f46e2ca2d37461a0d5f59a6772efe973",
+  "readyAt": "2026-12-09T19:27:14.125120+00:00",
+  "newFiles": [
+    {
+      "path": "agent-templates/audit_asvs_source_verifier_v5.yaml",
+      "sha256": "sha256:904413b4803d0389fe8628847d3acec0dea4a592e47eafe19f32372d34e5d7b6"
+    },
+    {
+      "path": "agent-templates/audit_risk_source_checker_v5.yaml",
+      "sha256": "sha256:69c28ce1cd458aca2c7b293b8fd75d0458fd270088b8cbce7eb1f9a50be1e150"
+    },
+    {
+      "path": "agent-templates/audit_standard_source_verifier_v5.yaml",
+      "sha256": "sha256:d18f414a72dbce6edd338f4a8b438045e2d4ed6813612709930bddff404d9525"
+    },
+    {
+      "path": "audit-profiles/owasp_asvs_5_0_l1_source_pilot_v5.yaml",
+      "sha256": "sha256:5265e1dd0927a550dc735c31932606470c5527b68ff6c0fd5314ab755865197b"
+    },
+    {
+      "path": "audit-profiles/owasp_asvs_5_0_l1_source_review_v5.yaml",
+      "sha256": "sha256:791e2eb084efbeffb584e71a4a22ca06d63f7040c363e72bc516d81ab5996282"
+    },
+    {
+      "path": "audit-profiles/owasp_top10_2025_source_risk_v5.yaml",
+      "sha256": "sha256:354e661a7661ed006c422819547bcf01a27fab7bdd2ea4ad80ed1f6726585f47"
+    },
+    {
+      "path": "audit-profiles/owasp_wstg_4_2_fast_source_review_v5.yaml",
+      "sha256": "sha256:7b94adbc6db2f9470cc33d4e9485a257d03d3b8c5fda42920fecf53caba36dd7"
+    },
+    {
+      "path": "audit-profiles/owasp_wstg_4_2_source_review_v5.yaml",
+      "sha256": "sha256:c415287f935eb24a0870a10dece8ce8aec5d9fbf4018af4a548a41fa67b77744"
+    },
+    {
+      "path": "instructions/audit-source-standards-worker-v5.md",
+      "sha256": "sha256:d4c9dde53426c2d570c3dfb4ef03f4692b2f6d065fa02d6a5b89cb7a18669300"
+    },
+    {
+      "path": "instructions/likec4-build-planner-documents-v2.md",
+      "sha256": "sha256:e9c7b1a541557a38a77cbb8073838384d6b139cf4eb07bd526d44634c5eedc85"
+    },
+    {
+      "path": "instructions/likec4-validate-planner-documents-v2.md",
+      "sha256": "sha256:4cfd79f712621c2dd8b4d0bbd17643beb7de1ec6cdfa6ad7495ba8941b28339f"
+    },
+    {
+      "path": "instructions/openapi-build-planner-documents-v2.md",
+      "sha256": "sha256:7d2fc9ce581e55fb1781bf1bfa316c4be60f4ccc33473bdfd96977320fa5678f"
+    },
+    {
+      "path": "instructions/openapi-validate-planner-documents-v2.md",
+      "sha256": "sha256:a31a3a82074cd300735f86f0556a7fa6f2c1c56010c25e0525e8cb0e73f73e28"
+    },
+    {
+      "path": "workflows/audit_asvs_source_verification_v5.yaml",
+      "sha256": "sha256:f76acce6c9e990aec97cb20fa0a58f8574f63acd93d7ba854eb0ae0a43348cc8"
+    },
+    {
+      "path": "workflows/audit_standard_source_review_v5.yaml",
+      "sha256": "sha256:02901a99e3b2bf0848c472a3c5ca3f4b223a8c62c70d71663285ef181e9178f8"
+    },
+    {
+      "path": "workflows/audit_top10_source_risk_v5.yaml",
+      "sha256": "sha256:e463617c5c3833ed15fedfe7001224adcdf3b923e2f5538ba41024eb58a2b411"
+    },
+    {
+      "path": "workflows/likec4_from_workspace_streamline_v3.yaml",
+      "sha256": "sha256:2ccd436404a182f70f70fcfb274d15e870d111ebc638d6923e90545037c419c8"
+    },
+    {
+      "path": "workflows/likec4_from_workspace_v3.yaml",
+      "sha256": "sha256:3554fd2752728775b96bfd7188992bd5e87a6cfd7493bab533ba456900df70b6"
+    },
+    {
+      "path": "workflows/openapi_from_workspace_streamline_v3.yaml",
+      "sha256": "sha256:a851e1f53a57b0307ef9f1eb3c4e33fe69adadd4cf3f80b09ac4c88de19af295"
+    },
+    {
+      "path": "workflows/openapi_from_workspace_v3.yaml",
+      "sha256": "sha256:e669836296d4590b876e014be6258c6b02652d1092fdbeed2352870f964c4307"
+    }
+  ],
+  "configurationSourceMatchesMain": true,
+  "serverRuntimeUICodeUnchanged": true,
+  "modelsPreserved": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false,
+  "backup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-d0e2be05f46e-20261209T192652Z",
+    "databaseSHA256": "sha256:ee4950de18a6551b4c0acb5b993a7bd24d304a25d9510a8e6c1365ac2b6a285f",
+    "filesSHA256": "sha256:11e68e1436e5eb3d9f34e8ca141b0a1c042fda4c44d218c3d4e8a7e5b68706ca",
+    "databaseBytes": 324523699,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "138",
+    "updatedAt": "2026-12-09T19:27:14.12862Z"
+  },
+  "runtimeAgentsReady": 4,
+  "availableSlots": 13,
+  "verifiedSelectors": [
+    "/v1/audit-profiles/owasp-asvs-5-0-l1-source-pilot/versions/5",
+    "/v1/audit-profiles/owasp-asvs-5-0-l1-source-review/versions/5",
+    "/v1/audit-profiles/owasp-wstg-4-2-source-review/versions/5",
+    "/v1/audit-profiles/owasp-wstg-4-2-fast-source-review/versions/5",
+    "/v1/audit-profiles/owasp-top10-2025-source-risk/versions/5",
+    "/v1/workflows/openapi-from-workspace/versions/3",
+    "/v1/workflows/openapi-from-workspace-streamline/versions/3",
+    "/v1/workflows/likec4-from-workspace/versions/3",
+    "/v1/workflows/likec4-from-workspace-streamline/versions/3"
+  ],
+  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-d0e2be05f46e/manifest.json",
+  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-workflows-20261209/deployment.json"
+}
