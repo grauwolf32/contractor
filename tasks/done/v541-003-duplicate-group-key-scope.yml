@@ -6,7 +6,7 @@ epic: findings
 kind: defect
 introduced_by: V541-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V541-001]
 languages: [go]
 goal: >-
@@ -47,3 +47,13 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2, A3]
+
+implementation_commit: a9fddfcf7cfecf5f3703b6d9b527c88a84fe1174
+verification_results:
+  regression: Against V541-001, changing the entire group under the same key incorrectly committed a second decision. After the fix, changed target, members and rationale conflict before state checks; a new key succeeds and exact replay remains valid.
+  postgres: Full auditservice and public HTTP package suites passed with one owned disposable PostgreSQL database after the receipt scope and metadata were aligned.
+  go: Final runs of auditdomain, auditstore, auditservice, public HTTP and publicclient contain 2204 passing test results and four named heavy-I/O skips; no failed package remains.
+  environment: The first direct Go run used the default macOS temporary path containing a symlink and failed two filesystem-backed Git-import tests. The documented symlink-free TMPDIR resolved both without code changes.
+  public_api: make verify-public-api passed after the final correction.
+  lint: make lint passed; final task, specification and generated dependency checks passed.
+cleanup: Dropped contractor_test_dedup_review_20261209 after all test pools stopped and removed the temporary connection file. Demo data was unchanged.
