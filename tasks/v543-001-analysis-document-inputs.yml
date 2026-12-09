@@ -76,3 +76,13 @@ tests:
     covers: [A1, A3]
   - command: Existing demo additive catalog validation and exact selector reads
     covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v543-001-analysis-documents-20261209.json
+  outcome: Three Workflow successors and two LikeC4 instruction successors provide exact optional documents to six consumers. OpenAPI instruction resources, all templates/tools and all 319 predecessor digests are reused unchanged.
+  checks: >-
+    Catalog regression passes four tests including parent, zero skips. Focused real-process command passes five tests including parents, zero skips, executing eight modeling Stages and one deterministic Server preparation Stage across three scenarios, plus the unconditional ordinary material-set proof. Untagged e2e package, test-config, generated dependencies and lint pass.
+  proof: Selected old document bytes are read at build and validation after current revisions advance. Ordinary model outputs and one bounded prepared operation retain exact Run provenance and the final OpenAPI digest. No scanner or target traffic.
+  cleanup: Owned disposable database removed after all sessions stopped; absence verified.
+  limits: Scripted Gateway verifies transport, domain tools and preparation. No live-model quality, automatic Audit-profile promotion or paid Eval is claimed.
+  delivery: Verified local main integration and additive demo publication remain pending.

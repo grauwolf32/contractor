@@ -655,3 +655,25 @@ Skill callers. The initial, never-deployed shipped document definitions at
 entries remain reserved. Existing demo definitions at those identities remain
 unchanged. The document successors retain the shipped baseline templates and do
 not import the separate Skill experiment.
+
+## Supporting documents for analysis-based modeling and preparation
+
+`openapi-from-analysis@2` and `likec4-from-analysis@2` accept optional
+`material` and `materials` alongside the exact source archive, selected analysis
+reports and optional domain seed. Both build and validation read the selection
+through their existing artifact tools. LikeC4 keeps its archive readers; OpenAPI
+keeps its hydrated workspace. Documents clarify intended contracts and terminology;
+implementation claims still require source evidence.
+
+`source-openapi-prepare-work@3` accepts the same supplementary documents for its
+OpenAPI build/validation Stages. Dependency/project discovery and the deterministic
+Server preparation operation receive their original context. The exact generated
+OpenAPI and existing selection arguments still bound the prepared work; documents
+supply no scanning or network authority. No scanner runs as part of preparation.
+
+These three successors reuse all templates, tools, Skills, model and call budgets,
+source/report/seed roles, outputs and continuation policies. OpenAPI reuses the
+existing document instructions; two LikeC4 instruction successors refer to the
+selected archive. Real-process checks cover ordinary model outputs and bounded
+operation preparation with scripted model responses. No new model-quality result
+or automatic Audit-profile promotion is claimed.
