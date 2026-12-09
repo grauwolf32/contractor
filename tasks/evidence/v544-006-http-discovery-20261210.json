@@ -195,7 +195,8 @@
     },
     "sourceEvidence": "tasks/evidence/v543-006-vulnerability-chaining-20261210.json",
     "priorProcessCasesNotCountedAnew": true,
-    "firstDemoPublicationPlanned": true
+    "firstDemoPublicationPlanned": false,
+    "firstDemoPublicationComplete": true
   },
   "cleanup": {
     "ownedTestDatabaseRemoved": true,
@@ -209,6 +210,8 @@
     "Existing V410-006/007/025 sitemap release tasks remain pending; this packet does not complete them.",
     "No automatic default or Finding verdict/severity promotion."
   ],
-  "mergedIntoMain": false,
-  "demoDeployed": false
+  "mergedIntoMain": true,
+  "demoDeployed": true,
+  "mainMergeCommit": "aa8d61aa923ceae0ad6fa96d401bb991673e15df",
+  "demoEvidence": "tasks/evidence/v544-006-demo-20261210.json"
 }

@@ -1,0 +1,168 @@
+{
+  "operation": "http-discovery-demo-deployment",
+  "task": "V544-006",
+  "sourceCommit": "aa8d61aa923ceae0ad6fa96d401bb991673e15df",
+  "readyAt": "2026-12-09T22:53:35.072843+00:00",
+  "newFiles": [
+    {
+      "path": "instructions/http-discovery-review-worker-v1.md",
+      "sha256": "sha256:3942f4b5f0daa8f25d745fdadf2a2d9f2b2abaa08babda3bd4fdad60d1bf2b86"
+    },
+    {
+      "path": "agent-templates/vulnerability_chain_verifier_v2.yaml",
+      "sha256": "sha256:165ceefbadc51f4c63827fc4aa309d1345798e61a3d0e80a3b369f4e8b1e6d2f"
+    },
+    {
+      "path": "workflows/web_discovery_review.yaml",
+      "sha256": "sha256:e4cbefb57273868bc8da5f8246c4e9f308c63df5051bbff4b92cf0486bd8ae4b"
+    },
+    {
+      "path": "audit-profiles/web_discovery_review.yaml",
+      "sha256": "sha256:ecc3dec67ad77ecfe30f58348c495d2155204a18cf13988987cb660d0cf564b7"
+    },
+    {
+      "path": "agent-templates/vulnerability_chain_analyst.yaml",
+      "sha256": "sha256:3f14f9a5e1f9cadd56bf864a836cc29a489992bcb5c964befb39614b12076373"
+    },
+    {
+      "path": "agent-templates/vulnerability_chain_verifier.yaml",
+      "sha256": "sha256:af4733cb542e77de8b47369c4bf658001df5ff33f9b29e064248fb17ce044378"
+    },
+    {
+      "path": "instructions/vulnerability-chain-verifier-v1.md",
+      "sha256": "sha256:661394fa5af878e42ceaba3859e38a45dbf2bc8365ad1b10dae7c4e6da9a5105"
+    },
+    {
+      "path": "instructions/vulnerability-chaining-stage-v1.md",
+      "sha256": "sha256:93f240ba97750aca0a601d03c5d524ef614ce9c276bc7e269c76b7a67b6aa9df"
+    },
+    {
+      "path": "instructions/vulnerability-chaining-worker-v1.md",
+      "sha256": "sha256:7d99b36495e2f8cb65e1b81cdcfc9f74d9585baeeb69c2a90caba703d80be4e6"
+    },
+    {
+      "path": "workflows/vulnerability_chain_proposals.yaml",
+      "sha256": "sha256:0973278ddf0a501ac3010e31baafff47e892799f795791c88403d32989e37059"
+    },
+    {
+      "path": "workflows/vulnerability_chaining.yaml",
+      "sha256": "sha256:2a194692ca858220547c086e6cb651844b27f189d6b27e810e3831b4de13a19d"
+    },
+    {
+      "path": "audit-profiles/vulnerability_chaining.yaml",
+      "sha256": "sha256:bf9fc78f392cc36a8dc323b3ea0688393373a1b7c1aab3590bc1b44e410e5c48"
+    }
+  ],
+  "serverRuntimeUICodeUnchanged": true,
+  "modelsPreserved": true,
+  "acceptedDependenciesMatchSource": true,
+  "chainingFirstDemoPublication": true,
+  "canonicalContractsPreservedExceptDeclaredDiscovery": true,
+  "selectedTemplatesAndSkillReferencesMatchSource": true,
+  "stageInstructionBytesMatchSource": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false,
+  "backup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-aa8d61aa923c-20261209T225313Z",
+    "databaseSHA256": "sha256:9e65615abe5a4ece461b0de0b87d31c1bf6684921bb6747707047f722c150526",
+    "filesSHA256": "sha256:66457ecf345e4be098adeb81d4e4fdd3b2b8133fb7bc094e7f878ea5ede12ff0",
+    "databaseBytes": 326637235,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "priorCatalogFilesPreserved": 779,
+  "priorPublishedIdentitiesPreserved": 555,
+  "verifiedSelectors": {
+    "/v1/workflows/web-discovery-review/versions/1": {
+      "ref": {
+        "name": "web-discovery-review",
+        "version": "1"
+      },
+      "inputs": [
+        "brief",
+        "context",
+        "documents",
+        "engagement",
+        "source",
+        "wordlist"
+      ]
+    },
+    "/v1/audit-profiles/web-discovery-review/versions/1": {
+      "ref": {
+        "name": "web-discovery-review",
+        "version": "1",
+        "digest": "sha256:c4f4043c2df3f625fbce9f696e6a049ebd1bf77649f842f47fe464e9a5c07042"
+      },
+      "inputs": [
+        "brief",
+        "engagement",
+        "materials",
+        "source",
+        "wordlist"
+      ]
+    },
+    "/v1/workflows/vulnerability-chaining/versions/1": {
+      "ref": {
+        "name": "vulnerability-chaining",
+        "version": "1"
+      },
+      "inputs": [
+        "brief",
+        "context",
+        "documents",
+        "engagement",
+        "source"
+      ]
+    },
+    "/v1/workflows/vulnerability-chain-proposals/versions/1": {
+      "ref": {
+        "name": "vulnerability-chain-proposals",
+        "version": "1"
+      },
+      "inputs": [
+        "analysis",
+        "context",
+        "engagement",
+        "material",
+        "materials",
+        "results",
+        "source"
+      ]
+    },
+    "/v1/audit-profiles/vulnerability-chaining/versions/1": {
+      "ref": {
+        "name": "vulnerability-chaining",
+        "version": "1",
+        "digest": "sha256:6a7cc7646a3ded1c0b35c4b44d40756bb47b5569e3f157302289cd0b3b1251f3"
+      },
+      "inputs": [
+        "brief",
+        "engagement",
+        "materials",
+        "source"
+      ]
+    }
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "154",
+    "updatedAt": "2026-12-09T22:53:35.075916Z"
+  },
+  "queueAtIndependentRead": {
+    "paused": false,
+    "revision": "154",
+    "updatedAt": "2026-12-09T22:53:35.075916Z"
+  },
+  "runtimeAgents": 4,
+  "availableSlotsWhenReady": 13,
+  "health": {
+    "http://127.0.0.1:8080/healthz": 200,
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174/": 200
+  },
+  "catalogDeploymentHistoryEntries": 8,
+  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-aa8d61aa923c/manifest.json",
+  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-http-discovery-20261210/deployment.json"
+}

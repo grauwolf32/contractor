@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V544-005, V543-006, V543-007]
 languages: [yaml, go, markdown]
 goal: Owners can select an Audit that discovers paths with an exact wordlist, then independently inspects useful observed responses and controls in a bounded HTTP review, retaining exact discovery and HTTP evidence without declaring scanner matches vulnerabilities.
@@ -105,3 +105,7 @@ verification:
   native_preview: Combined catalog validates; eight accepted chaining config files match their tested revision exactly. Canonical verifier tools/Skills/method and effective policy/budgets remain exact except discovery preface; actual installed owner Skill packages match source. The inherited one-hour outer scan Stage ceiling is explicit; its 240/300-second hard invocation deadlines remain unchanged.
   cleanup: Owned disposable database removed after all sessions stopped and absence verified.
   limits: No live-model quality claim/default promotion. Discovery selector is anonymous. Two initial fixture/normalization failures are retained and corrected. Prior chaining process cases are consumed as accepted dependency evidence, not counted anew; existing sitemap release and Katana transport work remain separate.
+  delivery: Verified and merged into local main; four new files and eight unchanged accepted chaining dependencies published additively on existing demo. All five selectors respond, all 555 prior identities and configured models/business data are preserved, API/UI health succeeds, four Runtimes provide thirteen slots and queue is resumed. Recoverable backup verifies all sixty-one tables and six blobs; no migration or production-code change.
+  demo_evidence: tasks/evidence/v544-006-demo-20261210.json
+
+implementation_commit: 8416ac59e0a226a3a6113802df8c063d8322e2d2
