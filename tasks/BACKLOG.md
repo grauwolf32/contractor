@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 11 in progress, 44 pending, 1 partial, 17 deferred. 1967 finished: 1945 completed, 22 archived.
+72 open tasks: 10 in progress, 44 pending, 1 partial, 17 deferred. 1969 finished: 1947 completed, 22 archived.
 
 ## In progress
 
@@ -20,7 +20,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
-| [V543-006](v543-006-vulnerability-chaining-workflow.yml) | workflows | feature | P1 | Explore and verify dynamic web-chain hypotheses through dedicated Workflows |
 | [V544-003](v544-003-openapi-audit-documents.yml) | workflows | feature | P1 | Carry exact supporting documents through OpenAPI operation Audits |
 
 ## Pending
@@ -181,9 +180,9 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 33 |
 | Findings tools and collections (`findings`) | 0 | 28 | 25 | 18 | 45 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 35 | 23 | 22 | 39 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 35 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
-| Audits (`audits`) | 10 | 83 | 112 | 47 | 194 |
+| Audits (`audits`) | 10 | 83 | 113 | 47 | 195 |
 | Evaluations (`evals`) | 8 | 29 | 66 | 62 | 79 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 88 | 49 | 93 |
