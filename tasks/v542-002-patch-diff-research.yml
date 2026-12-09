@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V536-002
+id: V542-002
 title: Add source-only patch and variant research with exact before and after inputs
 milestone: decepticon-skills-first-slice-2026-12
 epic: agent-skills
@@ -15,7 +15,7 @@ goal: Researchers can compare two pinned source artifacts, explain the security 
   causes without executing untrusted builds.
 demonstration: A real opt-in patch-diff-research Workflow receives vulnerable and fixed ZIP inputs, opens
   each through source-analysis@1, and publishes one source-grounded report with both artifact identities
-  and explicit unknowns. Native demo controls are owned by V536-004.
+  and explicit unknowns. Native demo controls are owned by V542-004.
 context:
   specification:
   - docs/spec/tools/skills.md

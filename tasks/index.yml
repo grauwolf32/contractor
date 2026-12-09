@@ -10,7 +10,7 @@ project:
 execution_policy:
   current_delivery_focus: >-
     User decision 2026-12-09 assigns the first-priority Decepticon Skill adaptation
-    slice V536-001 through V536-004: chaining, source-only patch research,
+    slice V542-001 through V542-004: chaining, source-only patch research,
     HTTP session/authorization/state methods and native demo qualification.
     Existing immutable identities, configured models and paused/reserved work
     remain exact. Later-priority and specialized imports are not assigned here.
@@ -448,7 +448,7 @@ execution_policy:
 
 milestones:
   - id: decepticon-skills-first-slice-2026-12
-    exit_task: V536-004
+    exit_task: V542-004
     outcome: >-
       Opt-in ordinary native callers consume evidence-based chaining, source-only
       patch/variant research and HTTP session/authorization/concurrency guidance.

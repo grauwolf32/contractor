@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V536-004
+id: V542-004
 title: Qualify the first Skill slice through native callers and preserve measured limits
 milestone: decepticon-skills-first-slice-2026-12
 epic: agent-skills
@@ -7,9 +7,9 @@ kind: feature
 priority: P1
 status: pending
 depends_on:
-- V536-001
-- V536-002
-- V536-003
+- V542-001
+- V542-002
+- V542-003
 languages:
 - markdown
 - yaml
@@ -74,7 +74,7 @@ lifecycle:
   retention: Exact historical source packages, Run pins and test/eval evidence remain attributable.
 acceptance_criteria:
 - id: A1
-  given: Completed V536-001/002/003 and a valid pinned catalog
+  given: Completed V542-001/002/003 and a valid pinned catalog
   when: the final offline gates run
   then: package digests, exact old identities and native caller selections are reproducible.
 - id: A2

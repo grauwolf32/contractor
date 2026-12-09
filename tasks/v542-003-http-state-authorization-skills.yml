@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V536-003
+id: V542-003
 title: Add session authorization and concurrency methods to opt-in HTTP callers
 milestone: decepticon-skills-first-slice-2026-12
 epic: agent-skills

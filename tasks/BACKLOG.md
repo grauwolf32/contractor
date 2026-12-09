@@ -20,7 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
-| [V536-001](v536-001-vulnerability-chaining-callers.yml) | agent-skills | feature | P1 | Connect evidence-based vulnerability chaining to finding review |
+| [V542-001](v542-001-vulnerability-chaining-callers.yml) | agent-skills | feature | P1 | Connect evidence-based vulnerability chaining to finding review |
 
 ## Pending
 
@@ -44,9 +44,9 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V536-002](v536-002-patch-diff-research.yml) | feature | P1 | — | Add source-only patch and variant research with exact before and after inputs |
-| [V536-003](v536-003-http-state-authorization-skills.yml) | feature | P1 | — | Add session authorization and concurrency methods to opt-in HTTP callers |
-| [V536-004](v536-004-skills-first-slice-qualification.yml) | feature | P1 | V536-001, V536-002, V536-003 | Qualify the first Skill slice through native callers and preserve measured limits |
+| [V542-002](v542-002-patch-diff-research.yml) | feature | P1 | — | Add source-only patch and variant research with exact before and after inputs |
+| [V542-003](v542-003-http-state-authorization-skills.yml) | feature | P1 | — | Add session authorization and concurrency methods to opt-in HTTP callers |
+| [V542-004](v542-004-skills-first-slice-qualification.yml) | feature | P1 | V542-001, V542-002, V542-003 | Qualify the first Skill slice through native callers and preserve measured limits |
 
 ### HTTP and Caido tools (`http-tools`)
 
