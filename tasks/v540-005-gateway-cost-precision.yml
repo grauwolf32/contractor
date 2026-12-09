@@ -6,16 +6,17 @@ epic: operations
 kind: defect
 introduced_by: V458-001
 priority: P1
-status: pending
+status: in_progress
 depends_on: []
-languages: [python, json, markdown]
+languages: [python, go, json, markdown]
 goal: A priced local-model response remains a Gateway estimate in Run totals even when LiteLLM serializes a binary floating-point tail beyond the canonical USD scale.
 context:
   authority: >-
     User 2026-12-09 requested and explicitly selected a synthetic Qwen4 tariff of
     USD 0.10 input / 0.30 output per million tokens. That operational change is
     active on the existing local and cloud gateways. The normalization change
-    below is an agent-proposed follow-up, not a delivered part of the tariff update.
+    below was proposed separately; user 2026-12-09 explicitly requested fixing
+    it and merging it into main.
   specification: docs/spec/platform/observability.md#usage-attribution
   severity: medium
   finding: >-
@@ -45,17 +46,17 @@ context:
     currently validate canonical stored values and must stay strict; they must
     not become lenient external-provider readers. Public cost aggregation and UI
     correctly report partial coverage for the currently rejected observations.
-  decision_needed: >-
-    Settle and document external-estimate precision adaptation before coding.
-    Recommendation: quantize only observed Gateway estimates at their adapter
-    boundary using deterministic decimal arithmetic and the existing 18-place
-    scale; preserve strict report validation and exact provider observations.
-    Define ties, overflow and positive amounts below representable precision
-    explicitly, without turning a missing or unrepresentable charge into free
-    inference. Alternative: require canonical serialization in the upstream
-    gateway, at the cost of managing a gateway change; the installed LiteLLM
-    exposes no response-cost precision setting. Do not silently widen the wire
-    scale, reconstruct observed costs from token counts, or rewrite old totals.
+  decision: >-
+    Quantize only observed Gateway estimates at the existing Runtime adapter
+    boundary to 18 decimal places with Decimal ROUND_HALF_EVEN. Values below
+    1e-18 USD remain unpriced, as do malformed amounts and values that overflow
+    before or after rounding. Provider observations, accumulated sums and all
+    report validators remain exact and strict. This resolves the proposed
+    normalization follow-up without changing schemas or deriving money from
+    tokens. Upstream formatting would require maintaining a gateway change and
+    does not protect other compatible gateways. Reopen this choice if estimates
+    need a finer representable scale or provider-reported money needs adaptation.
+
 scope:
   in:
     - Specify the chosen external Gateway estimate normalization boundary in OBS-R121 and its failure outcomes.

@@ -7,7 +7,7 @@ import re
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
-from decimal import Decimal, InvalidOperation, localcontext
+from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation, localcontext
 from threading import Lock
 from typing import Any
 
@@ -32,15 +32,24 @@ def model_cost_phase(phase: CostPhase) -> Iterator[None]:
         _PHASE.reset(token)
 
 
-def normalize_usd(raw: str) -> str | None:
+def normalize_usd(raw: str, *, round_estimate: bool = False) -> str | None:
     if len(raw) > 80 or _NUMBER.fullmatch(raw) is None:
         return None
     try:
         with localcontext() as context:
             context.prec = 80
             value = Decimal(raw).normalize()
-            if value < 0 or value >= Decimal("1e18") or value.as_tuple().exponent < -18:
+            if value < 0 or value >= Decimal("1e18"):
                 return None
+            if value.as_tuple().exponent < -18:
+                # Gateway float serialization may exceed the report scale. Keep
+                # provider amounts and sums exact; never round tiny charges to free.
+                quantum = Decimal("1e-18")
+                if not round_estimate or value < quantum:
+                    return None
+                value = value.quantize(quantum, rounding=ROUND_HALF_EVEN)
+                if value >= Decimal("1e18"):
+                    return None
             result = format(value, "f")
             return result.rstrip("0").rstrip(".") if "." in result else result
     except (InvalidOperation, ValueError):
@@ -78,7 +87,7 @@ def response_cost(model: str, headers: Mapping[str, str], body: bytes) -> tuple[
     if provider:
         amount = normalize_usd(provider)
         return ("provider", amount) if amount is not None else None
-    amount = normalize_usd(headers.get("x-litellm-response-cost", ""))
+    amount = normalize_usd(headers.get("x-litellm-response-cost", ""), round_estimate=True)
     return ("gateway", amount) if amount is not None else None
 
 
