@@ -1,6 +1,6 @@
 # Source checklist: точные документы на Qwen4/32768
 
-Срез: 9 декабря 2026 года. Задача: [V537-002](../../tasks/v537-002-source-checklist-qwen32k.yml).
+Срез: 9 декабря 2026 года. Задача: [V537-002](../../tasks/done/v537-002-source-checklist-qwen32k.yml).
 Это повтор [первой серии GLM/4096](source-checklist-documents-evaluation-20261209.md)
 по решению пользователя: использовать текущую Qwen4 и увеличить предел ответа
 до 32768 токенов. Исторический результат не переписан.
@@ -191,7 +191,8 @@ input tokens и $0.30 за миллион output tokens. Эти USD показы
 ## Проверки и evidence
 
 `go test -count=1 ./tests/eval/source_checklist_documents`, `make test-config`
-и `make lint` прошли. Схема зависимостей пересобрана `make docs-dependencies`.
+и `make lint` прошли. Схема зависимостей пересобрана `make docs-dependencies`. `build.py --check`
+и все 21 browser test карты прошли (0 skips; 390/760/1440 px, light/dark/black).
 Новая задача меняет конфигурацию и её проверки; дополнительных тестовых БД не
 создавалось. Прежние real-PostgreSQL/process проверки batch и isolated compaction
 сохранены в [диагностике первой серии](source-checklist-documents-evaluation-20261209.md).

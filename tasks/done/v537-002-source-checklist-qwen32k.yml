@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V537-001]
 languages: [yaml, go, python, markdown]
 goal: The source checklist uses the user's current Qwen4 model with a 32768-token response ceiling, and a repeated paired demo comparison shows whether exact documents help when the old GLM/4096 bottleneck is removed.
@@ -89,3 +89,5 @@ verification:
   limits: Familiar authored probes, three repetitions and agent adjudication. Nine production-uncertainty errors per arm, one candidate polarity error, and duplicate records 5 control versus 10 candidate remain. Shared demo Server changed its read-only duplicate-review code before the last pair; Runtime and every actual policy digest were unchanged. Model and budget effects versus the old GLM study are not separately identifiable.
   checks: Catalog regression, test-config and lint passed; final research-map checks recorded in verification evidence. No new test database or container created. Prior batch/isolated-compaction Runtime, process and PostgreSQL checks remain in V537-001 evidence.
   delivery: New immutable identities published on the existing demo; no migrations or business-data deletion. Global model selection unchanged. Branch codex/source-checklist-documents-20261209 is not merged into main or pushed.
+
+implementation_commit: 8917e03f3c00f9b2e58f0627a0dc325ef20dfe0b
