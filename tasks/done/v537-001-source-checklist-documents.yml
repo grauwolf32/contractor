@@ -5,7 +5,8 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 34ce3af5c3fec55ff86d2c2e655f94b91ee4664c
 depends_on: []
 languages: [yaml, go, python, markdown]
 goal: A Project owner can supply optional exact documents with a source checklist and each check can inspect and cite them, while the existing source-only profile remains reproducible. A paired demo comparison measures quality and cost at the same model and execution budgets.
