@@ -1,0 +1,181 @@
+{
+  "task": "V542-007",
+  "introducedBy": "V542-006",
+  "baseMain": "6ad7374dc8666c00282e916fae1339b418238fb4",
+  "outcome": {
+    "activeSelectors": [
+      "taint-trace-from-workspace@3",
+      "taint-trace-from-workspace-compact@3",
+      "security-analysis@4",
+      "project-findings-review@3"
+    ],
+    "retiredNeverDeployedDocumentDefinitions": [
+      "security-analysis@3",
+      "project-findings-review@2"
+    ],
+    "retiredLockHistoryPreserved": true,
+    "newTemplates": 0,
+    "newTools": 0,
+    "modelSettingsChanged": false
+  },
+  "publicationFailureBeforeFix": {
+    "command": "Existing additive demo staging",
+    "exitCode": 1,
+    "liveMutation": false,
+    "error": "Published path drift workflows/project_findings_review_v2.yaml",
+    "allCandidatePathsInspected": [
+      {
+        "path": "workflows/project_findings_review_v2.yaml",
+        "alreadyExists": true,
+        "sha256": "sha256:cd00b7cc1a67dc38402d8cbc61d0fe2d41cc18ce12cef28c2db918afb70933e5",
+        "matchesRepository": false,
+        "metadata": {
+          "name": "project-findings-review",
+          "version": "2"
+        },
+        "inputs": [
+          "check_results"
+        ],
+        "templates": [
+          "project_findings_analyst@2"
+        ]
+      },
+      {
+        "path": "workflows/security_analysis_v3.yaml",
+        "alreadyExists": true,
+        "sha256": "sha256:ac5987e41033da8e3c18a0581f4a213d806983543a751608450a4a83a013aaa2",
+        "matchesRepository": false,
+        "metadata": {
+          "name": "security-analysis",
+          "version": "3"
+        },
+        "inputs": [
+          "context"
+        ],
+        "templates": [
+          "caido_analyst@3"
+        ]
+      },
+      {
+        "path": "workflows/taint_trace_from_workspace_v3.yaml",
+        "alreadyExists": false
+      },
+      {
+        "path": "workflows/taint_trace_from_workspace_compact_v3.yaml",
+        "alreadyExists": false
+      },
+      {
+        "path": "instructions/project-findings-review-documents-v2.md",
+        "alreadyExists": false
+      },
+      {
+        "path": "instructions/security-analysis-planner-documents-v2.md",
+        "alreadyExists": false
+      },
+      {
+        "path": "instructions/taint-trace-planner-documents-v2.md",
+        "alreadyExists": false
+      }
+    ],
+    "cause": "Parallel Skill qualification published different Workflow closures under two candidate identities."
+  },
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/investigation_documents"
+      ],
+      "exitCode": 0,
+      "seconds": 1.32,
+      "testPass": 5,
+      "testSkip": [],
+      "logSHA256": "sha256:bf987c2770c8184413996bfd5852b644afff6e22e7dd8b204f4b4f2b7b2b28a0"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/investigation-documents$"
+      ],
+      "exitCode": 0,
+      "seconds": 80.49,
+      "testPass": 5,
+      "testSkip": [],
+      "logSHA256": "sha256:534a04e3e515fb96330c9b0644d3ee6f539998e16ab3b3850964c7037a35e78f"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.29,
+      "logSHA256": "sha256:9219197f4156fd4ee62c91d563d10c289b866b8870c3d8b093fef9c4dd6ca62e"
+    },
+    {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 2.73,
+      "logSHA256": "sha256:80643ea4d43cfc077a63eeff3f5bde41890c08ae8b4e84e11e40532048bea1a6"
+    },
+    {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 0.86,
+      "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 237.1,
+      "logSHA256": "sha256:f746a0554942ec2ccf3287f1bc0e48be0efad5858f2f6dd9ce5e8960d216e3a3"
+    }
+  ],
+  "identities": {
+    "predecessorCount": 317,
+    "allPredecessorsPreserved": true,
+    "newIdentities": {
+      "workflows/project-findings-review@3": "sha256:24b934ea3cb45192272b2755fcd0f68ae09bef7a741097fda341c213002ea8f8",
+      "workflows/security-analysis@4": "sha256:884c421c8e55d4ca1167921664359fccef301486bb89eae5401921a9606f713b"
+    },
+    "retiredDefinitions": [
+      "workflows/security-analysis@3",
+      "workflows/project-findings-review@2"
+    ],
+    "retiredLockEntriesRetained": true
+  },
+  "database": {
+    "name": "contractor_v542_publication_test",
+    "created": true,
+    "dropped": true,
+    "sessionsBeforeDrop": 0,
+    "remaining": 0
+  },
+  "scope": "Only two document-caller identifiers changed. Existing shipped baseline templates and all independently published demo callers preserved. Real process proof uses corrected selector; no active HTTP/Caido, compaction-checkpoint or nonempty Finding-validation claim.",
+  "delivery": {
+    "branch": "codex/investigation-document-inputs-20261209",
+    "mergedIntoMain": false,
+    "push": false,
+    "demoStaging": "Pending verified main integration"
+  }
+}

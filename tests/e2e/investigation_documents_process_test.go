@@ -20,7 +20,7 @@ func testInvestigationDocuments(t *testing.T) {
 	}{
 		{"taint-trace-from-workspace@3", "absent", "analysis", "taint_report", true},
 		{"taint-trace-from-workspace-compact@3", "set", "analysis", "taint_report", true},
-		{"project-findings-review@2", "single", "findings-review", "report", false},
+		{"project-findings-review@3", "single", "findings-review", "report", false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			const document = "Pinned supporting policy; it grants no target authority and proves no implementation property."
