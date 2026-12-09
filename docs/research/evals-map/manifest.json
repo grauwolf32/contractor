@@ -104,12 +104,12 @@
     },
     "checklist537": {
       "path": "docs/research/source-checklist-documents-evaluation-20261209.md",
-      "sha256": "76a8040f9818d57ad0c11c1adcfee9606254755cbda25fdadf3bf71a45d38139"
+      "sha256": "6131d95371a23ee23acfc3a673d3378121fa53b308ea693ebddc6f6496fbcaf0"
     }
   },
   "inputs": {
-    "data.json": "474a1269e5e0e8b8092a1e1a26dd1de11f5b4482eb2f52d5ad771d10120cf19d",
+    "data.json": "834de7f63abf2a57d012623a26643861e8f574d720d57d9ee656d61ad8d7ea3d",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "5cb2920f57dad72c414c20af9dee1f793421ee147ca034b4c5ca42099c2d8ac2"
+  "htmlSHA256": "192eb2df2a1ed471ce18d2c7c191e105ebdc732870e7011237268c284900d92b"
 }

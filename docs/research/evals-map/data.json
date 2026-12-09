@@ -848,9 +848,9 @@
     {
       "id": "nh",
       "topic": "hyp",
-      "title": "Завершение и перенос",
+      "title": "Qwen4 и больший output",
       "metric": "Следующая проверка",
-      "summary": "Короткий ответ при4096; независимые приложения",
+      "summary": "Повтор checklist при32 768; затем независимый перенос",
       "date": "После среза",
       "sources": [
         "short",
@@ -858,7 +858,7 @@
         "r11",
         "checklist537"
       ],
-      "detail": "Проверить useful count по strata, oracle-backed coverage и полную стоимость. Не ограничиваться permissive binary pass. Перед переносом checklist проверить более короткий ответ при том же4096,batch2 и бюджете; уменьшение batch до1 — отдельная альтернатива с другой стоимостью на checklist. Эти варианты ещё не исполнялись.",
+      "detail": "Проверить useful count по strata, oracle-backed coverage и полную стоимость. Не ограничиваться permissive binary pass. Перед переносом checklist проверить более короткий ответ при том же4096,batch2 и бюджете; уменьшение batch до1 — отдельная альтернатива с другой стоимостью на checklist. Эти варианты ещё не исполнялись. Решение пользователя09.12: следующие два варианта сравнить на текущей Qwen4 при32 768 output tokens. Старый GLM/4096 результат не переносится на Qwen; новая серия ещё не проведена.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -1005,7 +1005,7 @@
       "sources": [
         "checklist537"
       ],
-      "detail": "12/12 Audit завершены,69 Runs,72 фиксированных утверждения; два приложения,три повтора,concurrency4. GLM5.3Flash/4096 одинаковы. Все50 Runs кандидата прочитали точный OpenAPI; контроль документов не получил. У кандидата45 output-limit и2 InvalidGatewayToolArguments отказа,30 пунктов без ответа. Два policy-ответа обоснованы документом; все принятые6 ответов верны, но это6/36 исходных пунктов.",
+      "detail": "12/12 Audit завершены,69 Runs,72 фиксированных утверждения; два приложения,три повтора,concurrency4. GLM5.3Flash/4096 одинаковы. Все50 Runs кандидата прочитали точный OpenAPI; контроль документов не получил. У кандидата45 output-limit и2 InvalidGatewayToolArguments отказа,30 пунктов без ответа. Два policy-ответа обоснованы документом; все принятые6 ответов верны, но это6/36 исходных пунктов. Уточнение по трейсам:45 ответов обрезаны на reasoning до evidence/submit; batch transport не был достигнут, compaction calls=0. Batch/isolated compaction подтверждены повторными Runtime/process/PostgreSQL проверками.",
       "limits": "Знакомые авторские probes; не discovery recall, не held-out benchmark. Agent review не human-review; native human scores unscored. Успешное завершение Audit не означает ответы на все Task. Замена текущего профиля при этом бюджете не рекомендуется. Во время серии изменился Runtime cost accounting; model/budget digests совпали, смена сборки сохранена в отчёте.",
       "native": "inconclusive; human-review unscored",
       "kind": "eval",
