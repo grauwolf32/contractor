@@ -632,7 +632,7 @@ for ordinary source-only work. No new live-model quality result is claimed.
 ## Supporting documents for investigations
 
 `taint-trace-from-workspace@3`, `taint-trace-from-workspace-compact@3`,
-`security-analysis@3` and `project-findings-review@2` accept optional `material`
+`security-analysis@4` and `project-findings-review@3` accept optional `material`
 and `materials` using the same exact-document contracts as workspace modeling.
 Their existing `read_artifact` readers inspect relevant selected documents.
 
@@ -648,3 +648,10 @@ compaction/recovery, result and continuation contracts. The passive process proo
 covers the taint and Project-review readers; security-analysis receives catalog
 and authority-contract checks without performing HTTP/Caido target operations.
 These are capability changes; model-quality gains have not been measured anew.
+
+The document versions use free identities alongside separately qualified demo
+Skill callers. The initial, never-deployed shipped document definitions at
+`security-analysis@3` and `project-findings-review@2` are retired; their lock
+entries remain reserved. Existing demo definitions at those identities remain
+unchanged. The document successors retain the shipped baseline templates and do
+not import the separate Skill experiment.

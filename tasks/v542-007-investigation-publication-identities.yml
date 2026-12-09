@@ -44,3 +44,9 @@ tests:
     covers: [A1, A3]
   - command: Existing demo additive catalog staging and validation
     covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v542-007-publication-identities-20261209.json
+  checks: Corrected catalog and focused real-process commands each pass five tests including parents, zero skips. Untagged e2e package, test-config, generated dependencies and lint pass. Owned disposable test database is dropped and absent.
+  identities: All 317 predecessor lock entries retain exact digests; only two new version identities are added. Retired document definitions are absent while their lock entries remain reserved.
+  delivery: Main integration and real demo additive staging remain pending; V542-006 owns subsequent activation.

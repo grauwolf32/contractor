@@ -1,14 +1,24 @@
 apiVersion: contractor/v1alpha1
 kind: Workflow
+
 metadata:
-  name: project-findings-review
-  version: '2'
+  name: security-analysis
+  version: '4'
+
 spec:
-  parameters: {}
+  parameters:
+    objective:
+      required: true
+    target:
+      required: true
+    authorization_scope:
+      required: true
+
   inputs:
-    check_results:
+    context:
       required: false
-      mediaTypes: [application/json]
+      mediaTypes: [text/plain, text/markdown]
+
     material:
       required: false
       mediaTypes: [text/plain, text/markdown, application/json, application/yaml, text/vnd.likec4]
@@ -18,17 +28,16 @@ spec:
       mediaTypes: ['*/*']
 
   outputs:
-    selection:
-      required: false
-      mediaTypes: [application/vnd.contractor.findings-collection+zip]
-    report:
+    security_report:
       required: true
       primary: true
       mediaTypes: [text/markdown]
+
   executionConfig:
     workers:
       llmGateway: local-litellm@1
       credential: development-worker
+
       modelPolicy: worker@1
     stages:
       analyze:
@@ -38,14 +47,14 @@ spec:
   entryStage: analyze
   stages:
     analyze:
-      objective: Review selected current Project findings and publish a report grounded in exact retained evidence
+      objective: Perform bounded authorized HTTP and Caido analysis and publish an evidence report
       instructions:
-        ref: instructions/project-findings-review-documents-v2.md
+        ref: instructions/security-analysis-planner-documents-v2.md
       planner: passthrough@1
       agents:
         analyst:
-          template: project_findings_analyst@1
-          namespace: findings-review
+          template: caido_analyst@2
+          namespace: security
       context:
         artifacts:
           material:
@@ -56,32 +65,25 @@ spec:
             namespace: inputs
             name: materials
             required: false
-          check_results:
+          context:
             namespace: inputs
-            name: check_results
+            name: context
             required: false
       result:
         artifacts:
-          selection:
-            required: false
-            mediaTypes: [application/vnd.contractor.findings-collection+zip]
-            from: {namespace: findings-review, name: selected-findings}
           report:
             required: true
             mediaTypes: [text/markdown]
-            from: {namespace: findings-review, name: report}
+            from: {namespace: security, name: report}
       workflowOutputs:
-        selection: selection
-        report: report
+        security_report: report
       on:
         succeeded:
           succeed: {}
-        failed: &retry_policy
-          retry:
-            maxAttempts: 2
-            then:
-              fail: {}
-        interrupted: *retry_policy
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
         summarized:
           escalate:
             maxAttempts: 1
