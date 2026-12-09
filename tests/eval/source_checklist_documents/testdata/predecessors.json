@@ -3,5 +3,9 @@
   "configs/workflows/audit_source_check_v4.yaml": "2474036abce835e3a6d04482b4e0e2ea5bca5367c5b43953dae588cd0c7ba816",
   "configs/workflows/audit_source_check_v5.yaml": "cb4054542f27a309a495d5dbd0c6ea84a66007d1643a5f5568b339a9e84e28cf",
   "configs/agent-templates/audit_source_checker_v5.yaml": "e1da8e276c80fc18225d473000f5dab65e484378a563307d89bb170183a5136a",
-  "configs/instructions/audit-source-checker-worker-v5.md": "8bb0fe49ad974289e1fdbf8af9b5f1ca2e5030494f5cb32ab37936d3b1b46801"
+  "configs/instructions/audit-source-checker-worker-v5.md": "8bb0fe49ad974289e1fdbf8af9b5f1ca2e5030494f5cb32ab37936d3b1b46801",
+  "configs/audit-profiles/source_checklist_v5.yaml": "54d6246f75c8ae13f5ce14f4fdfcfa04c54d0472e5338025c68dd57d95f4ffb8",
+  "configs/workflows/audit_source_check_v6.yaml": "5e85b73aa9076523d1b4218cb2b399060c7c0aa6708362346cf3f926d3c74186",
+  "configs/evals/source-checklist-documents/audit-profiles/control.yaml": "be21332d4c7a7344550372037bccfe1ae037208c8f4a110f882fcf78e888c794",
+  "configs/model-policies/audit_completion_worker.yaml": "9038b05ae4b449a7caffe1e29bfdd98dd73d2534c0aa1883999164bc5638a326"
 }

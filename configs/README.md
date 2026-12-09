@@ -570,3 +570,10 @@ The [paired demo study](../docs/research/source-checklist-documents-evaluation-2
 verified exact document reads but retained only6/36 assigned answers versus36/36
 for the old checking closure at GLM/4096. This version is not recommended as a
 replacement at that budget; the study preserves every failed attempt and cost.
+
+`source-checklist@6` → `audit-source-check@7` retains the exact-document path
+and selects `source_checklist_qwen4_32k@1`: the demo's Qwen4 route with a
+32768-token response ceiling and 262144-token context. This explicit policy
+preserves the other invocation and Audit budgets without changing global model
+defaults. The matched eval control is `eval-source-checklist-control@2`, which
+uses the original source-only instructions and the same Qwen4 policy.

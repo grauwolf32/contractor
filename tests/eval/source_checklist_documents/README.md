@@ -10,6 +10,16 @@ arms before dispatch. Live smoke confirms explicit audit_completion_worker@1
 requires the same canonical role revision, so this revision1 pin remains.
 Global demo model settings remain unchanged.
 
+V537-002 repeats the frozen comparison using the current Qwen4 route and the
+user-approved 32768-token response ceiling. Its control is
+`eval-source-checklist-control@2`; its candidate is `source-checklist@6` →
+`audit-source-check@7`. Both resolve `source_checklist_qwen4_32k@1`, with
+262144 context tokens, 16 model calls, 32 tool calls, 25000000 total tokens
+and temperature 0.6. Source/checklist/document bytes, private expectations,
+batch size, attempts, repetitions and concurrency remain identical. Keep the
+original GLM/4096 study separate: this repeat measures document effects within
+Qwen4/32768, and cannot separate model and output-budget effects across studies.
+
 Native Eval supplies every case input to both arms. The eval-only
 `eval-source-checklist-control@1` therefore declares the same optional document
 slots but does not map them into any Worker. Its checking Workflow closure,

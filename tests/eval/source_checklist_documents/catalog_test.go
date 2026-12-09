@@ -21,7 +21,7 @@ func TestExactDocumentsPreserveSourceChecklistBudgets(t *testing.T) {
 	if err := os.CopyFS(root, os.DirFS(filepath.Join(repo, "configs"))); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.CopyFS(filepath.Join(root, "audit-profiles"), os.DirFS(filepath.Join(repo, "configs/evals/source-checklist-documents/audit-profiles"))); err != nil {
+	if err := os.CopyFS(root, os.DirFS(filepath.Join(repo, "configs/evals/source-checklist-documents"))); err != nil {
 		t.Fatal(err)
 	}
 	managed := filepath.Join(t.TempDir(), "managed")
@@ -100,5 +100,65 @@ func TestExactDocumentsPreserveSourceChecklistBudgets(t *testing.T) {
 		if fmt.Sprintf("%x", sha256.Sum256(raw)) != want {
 			t.Fatalf("published predecessor changed: %s", p)
 		}
+	}
+}
+
+func TestQwen32KChecklistComparisonKeepsMatchedBudgets(t *testing.T) {
+	_, source, _, _ := runtime.Caller(0)
+	repo := filepath.Clean(filepath.Join(filepath.Dir(source), "../../.."))
+	root, managed := filepath.Join(t.TempDir(), "configs"), filepath.Join(t.TempDir(), "managed")
+	for _, from := range []string{"configs", "configs/evals/source-checklist-documents"} {
+		if err := os.CopyFS(root, os.DirFS(filepath.Join(repo, from))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := configload.UpdateCatalogLock(root, managed); err != nil {
+		t.Fatal(err)
+	}
+	snapshot, _, err := configload.LoadUnionReadOnly(root, managed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	control, err := snapshot.ResolveAuditProfile(context.Background(), "eval-source-checklist-control@2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	candidate, err := snapshot.ResolveAuditProfile(context.Background(), "source-checklist@6")
+	if err != nil {
+		t.Fatal(err)
+	}
+	old, err := snapshot.ResolveAuditProfile(context.Background(), "source-checklist@5")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := control.Workflows["check"].Stages["check"].ExecutionConfig.Agents["checker"]
+	b := candidate.Workflows["check"].Stages["check"].ExecutionConfig.Agents["checker"]
+	if !reflect.DeepEqual(a, b) {
+		t.Fatal("Qwen comparison execution selections differ")
+	}
+	policy := b.ModelPolicy
+	if policy.Ref.PolicyID != "source_checklist_qwen4_32k" || policy.Ref.Version != "1" || policy.Model != "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model" || policy.MaxOutputTokens != 32768 || policy.ContextWindowTokens != 262144 {
+		t.Fatalf("wrong model/capacity: %+v", policy)
+	}
+	previous := old.Workflows["check"].Stages["check"].ExecutionConfig.Agents["checker"].ModelPolicy
+	if policy.MaxModelCalls != previous.MaxModelCalls || policy.MaxToolCalls != previous.MaxToolCalls || policy.MaxTotalTokens != previous.MaxTotalTokens || !reflect.DeepEqual(policy.Temperature, previous.Temperature) {
+		t.Fatal("non-output invocation budgets changed")
+	}
+	if !reflect.DeepEqual(control.Program.Limits, candidate.Program.Limits) || !reflect.DeepEqual(old.Program.Limits, candidate.Program.Limits) || !reflect.DeepEqual(old.Program.Policy, candidate.Program.Policy) || !reflect.DeepEqual(control.Program.SeedSource, candidate.Program.SeedSource) {
+		t.Fatal("comparison limits, policy or seed changed")
+	}
+	if control.Workflows["check"].Stages["check"].Agents["checker"].Template.Ref.Version != "4" || candidate.Workflows["check"].Stages["check"].Agents["checker"].Template.Ref.Version != "5" {
+		t.Fatal("comparison changed the instruction/template variants")
+	}
+	for _, slot := range []string{"material", "materials"} {
+		if _, present := control.Program.Workflows["check"].Inputs[slot]; present {
+			t.Fatal("control forwards a document")
+		}
+		if !reflect.DeepEqual(old.Program.Workflows["check"].Inputs[slot], candidate.Program.Workflows["check"].Inputs[slot]) {
+			t.Fatal("candidate changed exact document mapping")
+		}
+	}
+	if !candidate.Workflows["check"].Inputs["materials"].MaterialSet {
+		t.Fatal("candidate bypasses common material-set preparation")
 	}
 }
