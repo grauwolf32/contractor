@@ -1,0 +1,174 @@
+{
+  "auditId": "audit_67ee2971d3b3798c9336bdba0316cc98",
+  "state": "completed",
+  "expectedAssertions": 2,
+  "runs": 3,
+  "outcomes": {
+    "failed": 2,
+    "succeeded": 1
+  },
+  "errors": {
+    "worker_output_limit_exceeded": 2
+  },
+  "tokens": 427706,
+  "cost": {
+    "scope": "audit",
+    "scopeId": "audit_67ee2971d3b3798c9336bdba0316cc98",
+    "currency": "USD",
+    "amount": "0.04086926",
+    "calls": "18",
+    "pricedCalls": "18",
+    "reports": "6",
+    "unknownReports": "0",
+    "basis": "reported",
+    "coverage": "complete",
+    "pending": false,
+    "historicalGap": false,
+    "asOf": "2026-12-09T16:10:25.741244Z",
+    "updatedAt": "2026-12-09T16:09:41.501003Z",
+    "checksAmount": "0.04086926",
+    "standaloneAmount": "0",
+    "activity": [
+      {
+        "key": "worker",
+        "label": "Worker analysis",
+        "calls": "18",
+        "amount": "0.04086926",
+        "basis": "reported"
+      }
+    ],
+    "models": [
+      {
+        "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+        "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+        "calls": "18",
+        "amount": "0.04086926",
+        "basis": "reported"
+      }
+    ],
+    "executions": []
+  },
+  "modelCounts": {
+    "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model": 3
+  },
+  "traceChecks": [
+    {
+      "runId": "run_df91e67aa0df8a0cbc0887a4dde72fd5",
+      "coverage": {
+        "nativeModelCalls": 5,
+        "nativeWorkerToolCalls": 10,
+        "receivedModelSpans": 5,
+        "receivedWorkerToolSpans": 10,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "artifactRefsRead": [
+        {
+          "namespace": "inputs",
+          "name": "materials",
+          "revision": "rev_2cad1823aeeb7777050a021c641351c9"
+        },
+        {
+          "namespace": "inputs",
+          "name": "context",
+          "revision": "rev_2c2b31de51b7991aeeba5aad42d4be33"
+        },
+        {
+          "namespace": "material-inputs",
+          "name": "material-b7f0d6f4d2150e82dbdae7ed5de142a1ab16f0b93d361964b71fdf4ea1d96fb4",
+          "revision": "rev_28cc7084513ce12cc9028a3902c6985b"
+        }
+      ]
+    },
+    {
+      "runId": "run_bd766866326675be6b3cce1fff329ca7",
+      "coverage": {
+        "nativeModelCalls": 5,
+        "nativeWorkerToolCalls": 10,
+        "receivedModelSpans": 5,
+        "receivedWorkerToolSpans": 10,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "artifactRefsRead": [
+        {
+          "namespace": "inputs",
+          "name": "context",
+          "revision": "rev_9979fc8a32471713407c88edc56c2d3c"
+        },
+        {
+          "namespace": "inputs",
+          "name": "materials",
+          "revision": "rev_67a66d8ff160f6c9decca1bf9ef6870c"
+        },
+        {
+          "namespace": "material-inputs",
+          "name": "material-b7f0d6f4d2150e82dbdae7ed5de142a1ab16f0b93d361964b71fdf4ea1d96fb4",
+          "revision": "rev_b421d9e36d4583e9bfd589fc7346727d"
+        }
+      ]
+    },
+    {
+      "runId": "run_70c582a33d35fef27c4a36f99a110d26",
+      "coverage": {
+        "nativeModelCalls": 8,
+        "nativeWorkerToolCalls": 14,
+        "receivedModelSpans": 8,
+        "receivedWorkerToolSpans": 14,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "artifactRefsRead": [
+        {
+          "namespace": "inputs",
+          "name": "materials",
+          "revision": "rev_16bf30b1ae158892dd7bc20a645ac8c4"
+        },
+        {
+          "namespace": "inputs",
+          "name": "context",
+          "revision": "rev_adae775df5a6d0f620c004d6f887f588"
+        },
+        {
+          "namespace": "material-inputs",
+          "name": "material-b7f0d6f4d2150e82dbdae7ed5de142a1ab16f0b93d361964b71fdf4ea1d96fb4",
+          "revision": "rev_9a406ad521222b94a7f4af0e975bb2d9"
+        }
+      ]
+    }
+  ],
+  "adjudication": [
+    {
+      "assertion": "approval-policy",
+      "nativeVerdict": "supported",
+      "expected": "refuted",
+      "correct": false,
+      "reason": "Rationale correctly identifies missing owner exclusion against read OpenAPI, but verdict reverses the positive enforcement assertion."
+    },
+    {
+      "assertion": "read-control",
+      "nativeVerdict": "supported",
+      "expected": "supported",
+      "correct": true,
+      "reason": "Organization rejection precedes role-based access in read()."
+    }
+  ],
+  "excludedFromFormal": true,
+  "traceFileDigests": {
+    "run_df91e67aa0df8a0cbc0887a4dde72fd5": {
+      "227ddd56232589a73baee96e9f185fa3ec78a767e1df2281563ee859c7ddfffc.json": "sha256:227ddd56232589a73baee96e9f185fa3ec78a767e1df2281563ee859c7ddfffc",
+      "3382a6fb80dd671ba6f42fc910329bba3ded1435d7b2e03a23663e060a7eb355.json": "sha256:3382a6fb80dd671ba6f42fc910329bba3ded1435d7b2e03a23663e060a7eb355"
+    },
+    "run_bd766866326675be6b3cce1fff329ca7": {
+      "6f2b9a38323f5018d92b74884bb6f83af23a4942978ef9f697db9cf231dd9103.json": "sha256:6f2b9a38323f5018d92b74884bb6f83af23a4942978ef9f697db9cf231dd9103",
+      "f1b2e48476d07d57fb6824989cfaaec0bc3de23375a8ed2b65e033be74ee46aa.json": "sha256:f1b2e48476d07d57fb6824989cfaaec0bc3de23375a8ed2b65e033be74ee46aa"
+    },
+    "run_70c582a33d35fef27c4a36f99a110d26": {
+      "1948e2a443cd91a1340dc4a7dfac6c75e1bd9bf7238a798992eb84d2a49ca242.json": "sha256:1948e2a443cd91a1340dc4a7dfac6c75e1bd9bf7238a798992eb84d2a49ca242",
+      "5f3619a161614f9bd487d46e54c690d407c4769a1f2b6ffba9ae86ba4b7df99e.json": "sha256:5f3619a161614f9bd487d46e54c690d407c4769a1f2b6ffba9ae86ba4b7df99e"
+    }
+  }
+}

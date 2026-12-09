@@ -555,3 +555,60 @@ Its generator reads selected checking conclusions through `read_hypothesis_resul
 including bounded earlier observations retained by continuation. Technical gaps,
 accepted judgments and truncated excerpts remain distinct. This version does not
 add semantic deduplication, retry or stopping rules.
+
+`source-checklist@5` accepts optional exact `material` (text/plain or JSON)
+and `materials` (the ordinary material-set descriptor) alongside `source` and
+`checklist`. Each assigned check receives those selected documents through
+`audit-source-check@6`, the existing document-aware `audit_source_checker@5`
+and common Artifact preparation. Omit supplementary inputs for source-only
+checks; no placeholder is required. Material-set members retain the exact
+selected revisions and must be readable by the selected Artifact tools.
+
+Unlike `audit-source-check@5`, the new Workflow retains the original
+`audit_completion_worker@1` budget, including the 4096-token response ceiling.
+The new profile preserves `source-checklist@4` limits, batching, retries and
+passive policy. Documents supply attributed context, not authority to execute
+requests or proof of a security violation. Missing policy remains uncertainty.
+The [paired demo study](../docs/research/source-checklist-documents-evaluation-20261209.md)
+verified exact document reads but retained only6/36 assigned answers versus36/36
+for the old checking closure at GLM/4096. This version is not recommended as a
+replacement at that budget; the study preserves every failed attempt and cost.
+
+`source-checklist@6` → `audit-source-check@7` retains the exact-document path
+and selects `source_checklist_qwen4_32k@1`: the demo's Qwen4 route with a
+32768-token response ceiling and 262144-token context. This explicit policy
+preserves the other invocation and Audit budgets without changing global model
+defaults. The matched eval control is `eval-source-checklist-control@2`, which
+uses the original source-only instructions and the same Qwen4 policy.
+The [Qwen4 repeat](../docs/research/source-checklist-qwen32k-evaluation-20261209.md)
+retained all 72 answers: 26/36 correct judgments with documents versus 21/36
+without. Policy checks improved; production uncertainty, one inverted verdict
+and redundant Findings remain. This authored probe is not a general quality gate.
+
+## Exact documents for source-standard Audits
+
+The following `@5` profiles accept optional `material` (text/plain or JSON) and
+`materials` (an ordinary exact material-set descriptor), alongside the source ZIP:
+
+| AuditProfile | Checking Workflow | Fixed checks |
+| --- | --- | ---: |
+| `owasp-asvs-5-0-l1-source-pilot@5` | `audit-asvs-source-verification@5` | 5 |
+| `owasp-asvs-5-0-l1-source-review@5` | `audit-standard-source-review@5` | 70 |
+| `owasp-wstg-4-2-fast-source-review@5` | `audit-standard-source-review@5` | 16 |
+| `owasp-wstg-4-2-source-review@5` | `audit-standard-source-review@5` | 94 |
+| `owasp-top10-2025-source-risk@5` | `audit-top10-source-risk@5` | 10 |
+
+The three checking templates select one shared document-reading instruction and
+the existing `read_artifact` tool. Common Artifact preparation pins selected
+versions, checks authority and prepares readable local material-set members.
+Workers compare relevant documents with inspected code and retain both sources
+through ordinary Audit evidence. Omit supplementary inputs for source-only work;
+no placeholder is required. Documents and hypothesis grounds do not grant
+operation authority or prove deployment properties.
+
+These versions preserve the standard packages, seed selection, passive policy,
+workspace and model/Audit budgets of their `@4` predecessors. Fixed check counts
+do not imply complete live-standard coverage. This extends the document-delivery
+capability proven for source-checklist; model quality has not been measured anew
+for these five profiles. Catalog resolution covers every caller, and real process
+checks exercise each shared family with absent, singleton and selected-set inputs.

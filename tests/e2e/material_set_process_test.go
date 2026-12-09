@@ -17,6 +17,8 @@ import (
 )
 
 func TestWorkflowMaterialSetsAcrossProductionProcesses(t *testing.T) {
+	t.Run("source-checklist-documents", testSourceChecklistDocuments)
+	t.Run("source-standard-documents", testSourceStandardDocuments)
 	ordinary := domainGatewayStage{name: "ordinary-material-set", tools: []string{"read_artifact", "write_text_artifact"}}
 	ordinary.steps = materialSetReadSteps()
 	ordinary.steps = append(ordinary.steps, toolGatewayStep("write_text_artifact", fixedArguments(map[string]any{"name": "report", "media_type": "text/plain", "text": "Read exact members from one ordinary set"})), finalGatewayStep("Materials read", map[string]domainArtifactBinding{"report": {namespace: "reader", name: "report"}}))
@@ -69,7 +71,7 @@ func materialSetReadSteps() []domainGatewayStep {
 			if selected.ScopeKind != "run" || selected.Ref.Namespace != "material-inputs" {
 				return nil, fmt.Errorf("member lacks ordinary Run binding")
 			}
-			return map[string]any{"namespace": selected.Ref.Namespace, "name": selected.Ref.Name, "revision": *selected.Ref.Revision}, nil
+			return map[string]any{"namespace": selected.Ref.Namespace, "name": selected.Ref.Name}, nil
 		}))
 	}
 	return steps

@@ -1,0 +1,200 @@
+{
+  "task": "V537-001",
+  "implementationCommit": "c38a7205f2e50c32e200ffaaabc2bddc9a69a7cd",
+  "checks": [
+    {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 7.81,
+      "logSHA256": "sha256:b26ef798b2a3b28e81f7a6217829935c4cd2539f29c4c4049c50696bdc19274d"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.16,
+      "logSHA256": "sha256:11e0def81d9ba7ab32b172c2a2cc1e4ac24eda317843b71738c3750ed23adf58"
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/hypothesis_cycle_followup",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "seconds": 0.04,
+      "logSHA256": "sha256:65378dcad145da2497120819bebfc3c46534dce9714ce064b3d809a56654aca2"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./internal/artifacts/..."
+      ],
+      "exitCode": 0,
+      "seconds": 25.8,
+      "testPass": 256,
+      "testSkip": [
+        "TestPostgresIntegration64MiBPayloadBoundary",
+        "TestPostgresArtifactSelectiveQueryPlans"
+      ],
+      "logSHA256": "sha256:f1ad5bb7ffd3f454ae0fa97cb7c5eb353621f3c40cab640623dd57dfafbcd3c6"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./internal/runservice",
+        "-run",
+        "^TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection$"
+      ],
+      "exitCode": 0,
+      "seconds": 3.59,
+      "logSHA256": "sha256:7ced05508f3a2d7c6ad1516d1c53209ffbd28ca74a36fd666c94eda01efab19a"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=15m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses$"
+      ],
+      "exitCode": 0,
+      "seconds": 81.27,
+      "testPass": 5,
+      "testSkip": [],
+      "logSHA256": "sha256:9b24abde08f762bd07d76f3b0308d87dd462baea8febe446de8de4d38169816d"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 252.66,
+      "logSHA256": "sha256:6e2650b7ac775f30e84c50878a806d68e4434283a73695cecc1dcf44806b554d"
+    },
+    {
+      "command": "go test -count=1 ./tests/eval/source_checklist_documents",
+      "exitCode": 0,
+      "tests": 1,
+      "logSHA256": "sha256:4fe66bdc9447717740972897d76c454b6b84701dd7232b87088b18289dd790b0"
+    },
+    {
+      "command": "python3 -m unittest discover -s tests/eval/source_checklist_documents -p 'test_*.py'",
+      "exitCode": 0,
+      "tests": 5,
+      "skips": 0,
+      "logSHA256": "sha256:6273232de4d3ef7acd4ecafa5c86beeeb974f56586b21089a2990b3f72facbe6"
+    },
+    {
+      "command": "node --test docs/research/evals-map/browser.test.cjs",
+      "exitCode": 0,
+      "tests": 21,
+      "skips": 0,
+      "logSHA256": "sha256:0c572398c25fbf226a09eefe324ea652e6291ba3b1e4b671e923b5eb71afdd94"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 280.84,
+      "logSHA256": "sha256:efcf2eb76dfa4734f8f418e84d41e81189b01cd3adee166d4d2324cc0b988923",
+      "phase": "Final implementation and adjudication-helper verification"
+    },
+    {
+      "command": "node --test --test-reporter=tap docs/research/evals-map/browser.test.cjs",
+      "exitCode": 0,
+      "seconds": 3.05,
+      "summary": [
+        "# tests 21",
+        "# pass 21",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "logSHA256": "sha256:6daf23279595fcf0f4a427984251df9acbefffcc396868b0725827d6f44dd8ba"
+    }
+  ],
+  "database": "owned disposable PostgreSQL; ordinary database tests enabled",
+  "optionalHeavyIO": false,
+  "initialFailures": [
+    {
+      "check": "process fixture",
+      "reason": "Used create-only upload for a revision update; corrected fixture to If-Match CAS."
+    },
+    {
+      "check": "process fixture",
+      "reason": "Member read supplied obsolete revision argument; corrected to model-visible namespace/name API, with exact content verified."
+    },
+    {
+      "check": "ArtifactStore suite",
+      "reason": "macOS symlinked TMPDIR; reran with canonical real path per testing guide."
+    },
+    {
+      "check": "lint",
+      "reason": "Shared node_modules symlink rejected by pnpm; installed workspace-owned dependencies and reran."
+    },
+    {
+      "check": "final map browser regression",
+      "reason": "Long next-question title clipped at760/1440px in three themes; shortened card copy, preserving full detail.",
+      "failedLogSHA256": "sha256:77bdeb65d8dbe4ba6353fea45b6e1e2983021fb2c86fe2c16351bfe19508f33e"
+    }
+  ],
+  "scope": "No backend, wire or API behavior changed. New shipped configs, a catalog equality test, fixed study fixtures and real process handoff regression.",
+  "cleanup": {
+    "database": "contractor_v537_checklist_test",
+    "activeConnectionsBeforeDrop": 0,
+    "remainingDatabaseCount": 0,
+    "at": "2026-12-09T16:52:23.386203+00:00",
+    "otherDatabasesUntouched": true
+  },
+  "liveComparison": {
+    "experimentId": "experiment-e382f1650d96b30b07efdd49f536e4ad",
+    "state": "finished",
+    "members": 12,
+    "expectedAssertions": 72,
+    "reviewedAssertions": 72,
+    "nativeConclusion": "inconclusive",
+    "nativeHumanScores": "unscored",
+    "evidence": "tasks/evidence/v537-001-completion-20261209.json",
+    "map": "docs/research/evals-map/index.html",
+    "successfulOnlyDenominator": false
+  },
+  "delivery": {
+    "branch": "codex/source-checklist-documents-20261209",
+    "merged": false,
+    "pushed": false,
+    "recommendDefaultReplacement": false,
+    "reason": "At original GLM/4096 budget accepted answers fell36/36 to6/36; implementation and comparison criteria completed, quality improvement not established."
+  },
+  "demoManifestUpdate": {
+    "path": "/Users/ruslan/src/contractor/.local/demo/releases/main-qwen4-a1e6359ca9db/manifest.json",
+    "ownedSection": "source_checklist_documents",
+    "otherSectionsPreserved": true,
+    "beforeSHA256": "sha256:e94ddb48a683fe71c39fa7acdab6744e6398093406b53e94bdf4e81df03a0cad",
+    "afterSHA256": "sha256:86c2397f3ea577ab23615f9719e36c4d997eddf9b916f984545470a2bb457e7e"
+  }
+}

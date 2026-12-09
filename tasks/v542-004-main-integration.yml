@@ -1,0 +1,39 @@
+schema_version: '1.0'
+id: V542-004
+title: Integrate the verified source-checklist and source-standard packages into main
+milestone: audit-workflow-composition
+epic: workflows
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V542-001, V542-002, V542-003]
+languages: [yaml, markdown]
+goal: Local main contains the verified exact-document source-checklist and source-standard packages through a two-parent merge while retaining concurrent catalog identities and research records.
+context:
+  authority: 'User decision 2026-12-09: merge into main and continue the next small Workflow package. No origin push or demo deployment requested.'
+  task_identity_reconciliation: Earlier branch-local V537-001 through V537-004 identifiers collided with independently completed main tasks. Reassign this source-workflow lane to V542-001 through V542-004; original native experiment IDs, evidence filenames and frozen evidence content remain historical.
+  boundary: Resolve only integration overlaps, preserve immutable config identities and historical Eval outcomes, and regenerate generated files with their owning scripts.
+scope:
+  in:
+    - Merge the complete codex/source-checklist-documents-20261209 branch into current local main with no fast-forward for the feature integration.
+    - Preserve concurrent catalog/research additions, rebuild backlog and dependency/Eval maps, and verify integrated configuration and material processes.
+  out:
+    - Changing measured historical results, unrelated task scope, origin push, demo deployment and business-data mutation.
+acceptance_criteria:
+  - id: A1
+    text: Main includes all V542-001 through V542-003 implementation/closure commits through a two-parent merge; prior main history and immutable identities remain reachable and unchanged.
+  - id: A2
+    text: Integrated catalog, full touched catalog packages, real material handoff process root, map browser checks and lint pass. Owned disposable test database is dropped; user's checkout files and staged changes are preserved.
+tests:
+  - command: go test -count=1 ./tests/eval/audit_programs ./tests/eval/source_checklist_documents
+    covers: [A2]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$'
+    covers: [A2]
+  - command: make test-config
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A1, A2]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A2]

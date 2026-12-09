@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-03",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 3 декабря 2026 по найденным отчётам. Development-проверки отделены от formal Evals. Это карта исследовательских линий, а не live-состояние демо. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой.",
+  "date": "2026-12-09",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -125,11 +125,23 @@
     "graphdev3data": {
       "path": "tasks/evidence/v539-002-budget-followup.json",
       "sha256": "bea92c6d541f3840cb97cc40e2b521b51d47b5cfd5e2f156679e572dcbcb2093"
+    },
+    "cycle530": {
+      "path": "docs/research/hypothesis-cycle-compact-evaluation-20261202.md",
+      "sha256": "f9c1685028f2764025dfc590f3667c421219716a12cd3f94bfa6d73ac5dd8073"
+    },
+    "checklist537": {
+      "path": "docs/research/source-checklist-documents-evaluation-20261209.md",
+      "sha256": "a3257403eabbe1e527d7574eaecfa145763f548b13690d609d4744919863b279"
+    },
+    "checklistq537": {
+      "path": "docs/research/source-checklist-qwen32k-evaluation-20261209.md",
+      "sha256": "41bf7dfddc5baef9757648093e21f7d7ba5cd099676677c488b1f950dd93dbcc"
     }
   },
   "inputs": {
-    "data.json": "107218e7bd35b63999cf11bec25f727ce74d02dfc231c11e350fc4a4aa1e81e3",
+    "data.json": "e46294d2744d9666a687a9ac13b01ab0d289664b4a999e6839278955575ec504",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "047c9e23d5c5ccb1f40388a276f82f75908b334872b54cc98630e3adbfd6f922"
+  "htmlSHA256": "750b4c48b94668973035a82f33a4f3646117d85ee01d160cae2ee3d126445750"
 }
