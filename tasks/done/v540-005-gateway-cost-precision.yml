@@ -6,18 +6,43 @@ epic: operations
 kind: defect
 introduced_by: V458-001
 priority: P1
-status: pending
+status: completed
+implementation_commit: f46d4d2c770b4e7dcf87b23cf20c2ec4ddc70f99
 depends_on: []
-languages: [python, json, markdown]
+languages: [python, go, json, markdown]
 goal: A priced local-model response remains a Gateway estimate in Run totals even when LiteLLM serializes a binary floating-point tail beyond the canonical USD scale.
 context:
   authority: >-
     User 2026-12-09 requested and explicitly selected a synthetic Qwen4 tariff of
     USD 0.10 input / 0.30 output per million tokens. That operational change is
     active on the existing local and cloud gateways. The normalization change
-    below is an agent-proposed follow-up, not a delivered part of the tariff update.
+    below was proposed separately; user 2026-12-09 explicitly requested fixing
+    it and merging it into main.
   specification: docs/spec/platform/observability.md#usage-attribution
   severity: medium
+  verification: >-
+    2026-12-09: the regression fails on the unchanged Runtime with 4 priced calls
+    instead of 7. make test-runtime passed 7278 tests with 151 declared Linux,
+    opt-in integration and live-Gateway skips, not passing coverage. Full
+    runservice/telemetry/reporting suites passed against the owned disposable
+    PostgreSQL database (467 passed test/subtest records; one opt-in OTLP
+    collector test skipped). make test-wire-cross-language passed with 449
+    fixtures, 506 Go and 328 Python shared tests; its one optional disk-heavy
+    skip is not passing coverage. make lint passed. The owned test database
+    contractor_test_v540_005_20261209 was explicitly dropped after all checks.
+  live_verification: >-
+    Existing-demo Run run_fa6295a075d33051c8a28a200301f3a5 succeeded and released
+    on v540-qwen-compaction@1 with seven observed/priced calls, zero unknown
+    reports, estimated provenance and complete coverage: USD 0.0015448 total,
+    five main calls USD 0.0012687, one compaction USD 0.0002046 and one
+    finalization USD 0.0000715. All seven successful trace spans use the inherited
+    Qwen4 Worker alias; the compaction matches its native token diagnostics.
+    Debug export flushed without dropped spans. The old partial Run remains
+    unchanged. Evidence: .local/lmstudio-qwen/pricing-fix/live-verification.json
+    on the demo host. Four existing Runtime processes now load immutable commit
+    f46d4d2c770b4e7dcf87b23cf20c2ec4ddc70f99; model selection, placement and
+    slot capacities were preserved, queue admission restored, and Server/UI and
+    database schema were not changed.
   finding: >-
     runtime/src/contractor_runtime/llm/cost.py:40 rejects Decimal exponents below
     -18. A real priced Qwen4 response with 27 input and 16 output tokens returned
@@ -45,17 +70,17 @@ context:
     currently validate canonical stored values and must stay strict; they must
     not become lenient external-provider readers. Public cost aggregation and UI
     correctly report partial coverage for the currently rejected observations.
-  decision_needed: >-
-    Settle and document external-estimate precision adaptation before coding.
-    Recommendation: quantize only observed Gateway estimates at their adapter
-    boundary using deterministic decimal arithmetic and the existing 18-place
-    scale; preserve strict report validation and exact provider observations.
-    Define ties, overflow and positive amounts below representable precision
-    explicitly, without turning a missing or unrepresentable charge into free
-    inference. Alternative: require canonical serialization in the upstream
-    gateway, at the cost of managing a gateway change; the installed LiteLLM
-    exposes no response-cost precision setting. Do not silently widen the wire
-    scale, reconstruct observed costs from token counts, or rewrite old totals.
+  decision: >-
+    Quantize only observed Gateway estimates at the existing Runtime adapter
+    boundary to 18 decimal places with Decimal ROUND_HALF_EVEN. Values below
+    1e-18 USD remain unpriced, as do malformed amounts and values that overflow
+    before or after rounding. Provider observations, accumulated sums and all
+    report validators remain exact and strict. This resolves the proposed
+    normalization follow-up without changing schemas or deriving money from
+    tokens. Upstream formatting would require maintaining a gateway change and
+    does not protect other compatible gateways. Reopen this choice if estimates
+    need a finer representable scale or provider-reported money needs adaptation.
+
 scope:
   in:
     - Specify the chosen external Gateway estimate normalization boundary in OBS-R121 and its failure outcomes.
