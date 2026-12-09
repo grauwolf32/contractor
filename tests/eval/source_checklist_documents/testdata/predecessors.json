@@ -1,0 +1,7 @@
+{
+  "configs/audit-profiles/source_checklist_v4.yaml": "3b3c9b5816dd6429a3b7794a122500d369ba3e9b633ea4c4ad45fafb943adc54",
+  "configs/workflows/audit_source_check_v4.yaml": "2474036abce835e3a6d04482b4e0e2ea5bca5367c5b43953dae588cd0c7ba816",
+  "configs/workflows/audit_source_check_v5.yaml": "cb4054542f27a309a495d5dbd0c6ea84a66007d1643a5f5568b339a9e84e28cf",
+  "configs/agent-templates/audit_source_checker_v5.yaml": "e1da8e276c80fc18225d473000f5dab65e484378a563307d89bb170183a5136a",
+  "configs/instructions/audit-source-checker-worker-v5.md": "8bb0fe49ad974289e1fdbf8af9b5f1ca2e5030494f5cb32ab37936d3b1b46801"
+}

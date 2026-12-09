@@ -552,3 +552,18 @@ Its generator reads selected checking conclusions through `read_hypothesis_resul
 including bounded earlier observations retained by continuation. Technical gaps,
 accepted judgments and truncated excerpts remain distinct. This version does not
 add semantic deduplication, retry or stopping rules.
+
+`source-checklist@5` accepts optional exact `material` (text/plain or JSON)
+and `materials` (the ordinary material-set descriptor) alongside `source` and
+`checklist`. Each assigned check receives those selected documents through
+`audit-source-check@6`, the existing document-aware `audit_source_checker@5`
+and common Artifact preparation. Omit supplementary inputs for source-only
+checks; no placeholder is required. Material-set members retain the exact
+selected revisions and must be readable by the selected Artifact tools.
+
+Unlike `audit-source-check@5`, the new Workflow retains the original
+`audit_completion_worker@1` budget, including the 4096-token response ceiling.
+The new profile preserves `source-checklist@4` limits, batching, retries and
+passive policy. Documents supply attributed context, not authority to execute
+requests or proof of a security violation. Missing policy remains uncertainty.
+This configuration change alone establishes no measured quality improvement.
