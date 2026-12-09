@@ -1,10 +1,13 @@
-# Skills Decepticon: выборочная проверка и план адаптации
+# Skills Decepticon: проверка, расширенный обзор и план адаптации
 
 Статус: **оценка и предложение**, 2026-12-09. Пользователь спросил о полезных
 Skills и возможном переносе. Ни установка, ни активация, ни изменение shipped
 конфигураций не выполнялись. Два функциональных предложения:
 [command output](0061-command-output-artifacts.md) и
 [attack paths](0062-evidence-backed-attack-paths.md).
+
+Первоначальная выборка описана в §2–7. По дополнительным запросам пользователя
+добавлены расширенный обзор (§8) и подготовленный `vulnerability-chaining` (§9).
 
 ## 1. Вывод
 
@@ -37,8 +40,8 @@ causal evidence, прежде чем давать Worker. `finding-report` по�
 установки, отдельный verdict для каждого выбранного bundle.
 
 Источник: `BitterSecurity/Decepticon`, commit
-`a3fa57b60a23b47c17afd15adfd63a49b78bb032`. В каталоге обнаружены 329
-`SKILL.md`; **полностью прочитаны выбранные 11**, перечисленные ниже.
+`a3fa57b60a23b47c17afd15adfd63a49b78bb032`. В packaged каталоге обнаружены 329
+`SKILL.md`; **в первоначальной выборке полностью прочитаны 11**, перечисленные ниже.
 Это не аудит всех 329. У каждого из этих 11 bundle найден только один
 regular file `SKILL.md`, включая проверку вложенных/скрытых entries;
 symlinks, scripts, binaries и bundled credentials в выбранных директориях
@@ -145,13 +148,15 @@ test proposal. Если выделен разрешённый differential execu
 разные environment — inconclusive, не «fixed». Skill не сам устанавливает
 зависимости, не берёт host secrets и не инициирует target activity.
 
-### C. Attack-path references после 0062
+### C. Аналитический Skill сейчас, graph integration после 0062
 
-Четыре chain sketch становятся одним компактным ресурсом с одинаковой
+Четыре chain sketch становятся одним knowledge package с одинаковой
 формой: исходное состояние → prerequisite → эффект → bridge к следующему
 шагу → evidence → negative control → context compatibility → missing checks.
 В этом пакете нет graph writes или `plan_attack_chains`: он помогает модели
 предлагать bounded content существующему owner, а не диктует backend API.
+Подготовленный в §9 draft применим для анализа обычных evidence/report inputs
+без реализации 0062; отдельная graph publication зависит от её контракта.
 
 ### D. Agent-security checklist как отдельный последующий кандидат
 
@@ -190,8 +195,10 @@ chain contexts; prompt injection в читаемом source; санкциони�
 effect без vulnerability. Измерять supported findings, false positives,
 полноту evidence и token overhead; не «сколько шаблонов было загружено».
 
-Сейчас готова оценка; нет установленных/активированных адаптаций и нет
-заявления об успешном Eval. Для первого переноса рекомендованы A + B.
+Первоначальная рекомендация — A + B. Дополнительный запрос пользователя
+2026-12-09 о `vulnerability chaining` уточнил первый конкретный пакет:
+подготовлен аналитический черновик (§9), без установки/активации и без
+заявления об успешном Eval.
 
 ## 7. SHA-256 прочитанных файлов
 
@@ -210,3 +217,123 @@ prompt-injection        42290c61f36ebc17c81237608fa071e98a26b340dd3bc0dcd89f50b4
 finding-report          a258d1fc37025b2cdf4d1631faa4c770b8bb102351e6d6958249ae809edebe7d
 open-web                3fc5a245f4d43b2524fd325916b2d94215cfcaf4ff509e5b5ef7ff6b7e5cd51d
 ```
+
+## 8. Расширенный обзор каталога и объединение
+
+Дополнение по запросу пользователя 2026-12-09: пересмотреть остальной каталог,
+составить таблицу полезных переносов и рассмотреть объединение Skills. Приоритеты
+и предложенные границы пакетов ниже — предложения агента, не новые нормативные
+требования к платформе.
+
+На той же pinned revision обнаружены **332 tracked `SKILL.md`**: 329 в
+`packages/decepticon/decepticon/skills`, два repository-specific помощника в
+`.agents/skills` и CLI wrapper в `skills/decepticon`. Проведена инвентаризация
+всех путей и тематических групп, просмотр назначений и структуры. На этом
+проходе полностью прочитаны **44 выбранных файла `SKILL.md`**, включая четыре
+chain sketch повторно; это не полный security audit всех 332 bundles. У CLI
+wrapper есть отдельные references, реализации внешних инструментов и corpora
+не проверены. Отсутствие finding по ним не является `PASS`.
+
+Сравнение выполнено с актуальными `configs/skills` в `~/src/contractor`, а не
+только с историческим предложением. `security-audit` уже содержит отдельные
+references по HTTP/auth, AI/LLM, CI/CD/release, protocols, cloud и resource
+exhaustion. `auth`, `exploit`, `vuln-scan`, `source-review-evidence` также
+покрывают значительную часть общих методик. Поэтому тематическая новизна
+не всегда означает необходимость отдельного Skill.
+
+Пути источников ниже относительны к packaged skills. «Дополнить» означает
+подготовить новую immutable revision при реальном переносе, не менять
+опубликованный digest задним числом.
+
+| Приоритет | Источники Decepticon | Что полезно | Размещение и объединение |
+| --- | --- | --- | --- |
+| Первый | `standard/analyst/chains/{cred-reuse,idor-to-priv-esc,ssrf-to-rce,xss-to-takeover}`, `standard/decepticon/{kill-chain-analysis,pentest-task-tree,orchestration}` | Явный bridge между эффектом и следующей предпосылкой; совместимость identity/tenant/state; разделение supported composition и сквозного наблюдения | Один `vulnerability-chaining`: короткий core, четыре references, примеры несовместимых joins. Черновик готов в §9; graph backend не требуется для самого анализа |
+| Первый | `standard/analyst/{patch-diff,pattern-exhaustion}` | Known vulnerable/fixed snapshots, восстановление invariant, проверка siblings и отрицательный fixed-side control | Один `patch-diff-research` с reference по variants; общий root-cause учёт дополнить в `source-review-evidence`, не вводить второй finding registry |
+| Первый | `standard/recon/web-recon/{auth-mapping,cookie-audit}` | Минимальное необходимое session state для конкретного sink, матрица cookie/session условий, порядок записи session keys до security verdict | Дополнить `auth` двумя references: session preconditions и state timeline. Ограниченный поиск нужных условий вместо обязательного полного перебора cookies/ролей; credentials остаются protected refs |
+| Первый | `standard/exploit/web/bfla` вместе с уже имеющимися IDOR/mass-assignment методиками | Матрица actor × action × object, одинаковое действие под разными ролями, проверка фактического downstream effect | Reference в `exploit`; использовать auth context из `auth`. Статус 200, имя `/admin` и field `x-roles` сами по себе не доказывают policy или bypass |
+| Первый | `standard/exploit/web/{race-condition,business-logic}` плюс cookie timeline | Разделить double-submit и multi-endpoint session-state leak; проверять persisted effect и переходы state machine | Один раздел state/concurrency в `exploit`. Удалить догму «3 из 3 = единственное подтверждение», считать испытания/условия и хранить неудачи; задержка bcrypt сама по себе не доказывает race |
+| Второй | `standard/analyst/trust-boundary` | Порядок startup: discovery config → env → trust gate → plugin/process; поиск исполнения до применения policy | Reference в `security-audit`. Не считать любое намеренное исполнение project config уязвимостью; установить фактическую user authority и границу доверия |
+| Второй | `standard/exploit/web/{smuggling,hpp,header-injection,proxy-misconfig,web-cache-poisoning,cache-deception}` | Сопоставление интерпретаций proxy/router/app/cache; повторный запрос без атакующего input и проверка того же cache key | Один тематический блок HTTP boundaries в `exploit`, references по framing/parsing/cache. Не копировать большой payload corpus. Для smuggling отдельно проверить, какие байты/соединения реально сохраняет доступный transport |
+| Второй | `plugins/llm-redteam` (15 tactic sub-skills), AI playbooks в `standard/analyst` | Дополнительные сценарии memory/compaction poisoning, MCP/A2A, tool-result spoofing, cross-tenant RAG и model artifacts | Дополнить существующий AI reference `security-audit` тематическими случаями; отдельный active-test пакет только при конкретном caller. Не создавать по Skill на каждую тактику, не копировать fixed CVSS и classifier-only «защиту» |
+| Второй | `standard/exploit/cicd/{github-actions-injection,poisoned-pipeline-execution}` и оставшаяся CICD-группа | Event → checkout ref → scripts → effective authority; artifact/cache producer trust; выражения в shell | Объединённый CI/CD reference существующего `security-audit`. Первый срез source-only и dummy fixtures; исключить автоматическое создание PR/issue, публикацию, чтение реальных secrets и даже частичную отправку token |
+| Второй | `standard/exploit/api/{grpc,websocket,server-sent-events,soap-wsdl}`, web GraphQL | Protocol-specific action/auth bindings и особенности reconnect/stream/message handling | Компактные references по протоколам. Markdown не добавляет gRPC/WS/SSE transport; текущий browser route-map блокирует WebSockets/streaming. Исполняемость каждого сценария проверять отдельно |
+| Второй | `standard/analyst/{prototype-pollution,redos}` | Источник → pollution → конкретный gadget; regex engine/input bounds → достижимый availability effect | Дополнить `vuln-scan`/source references. Перепроверить версии и runtime assertions; ни stack trace, ни однократное время ответа не равно заявленному impact |
+| Низкий | `plugins/verifier/{seven-question-gate,bounty-report}`, `shared/finding-protocol`, reporting Skills | Различать technical validity, scope, eligibility, novelty и качество отчёта | Выборочные формулировки в существующую reporting guidance. Не переносить schema, семиступенчатый gate или runtime promotion в новый Skill |
+| Низкий | `standard/soundwave/{structured-questions,data-handling-template,cleanup-template,...}` | Набор вопросов о scope и полезная инвентаризация созданного test state/его восстановления | Вопросы/шаблоны проектирования, не новая authority. Собственные JSON schema, retention defaults и operator-interview lifecycle не переносить |
+| По отдельному сценарию | Cloud/Kubernetes/AD, mobile/IoT, reverser/fuzzing, Solidity contracts, TI/YARA | Прикладные domain references могут быть полезны при таком target и имеющихся инструментах | Отложить специализированный перенос до конкретного caller. Многие команды предполагают отдельные инструменты, credentials и execution capabilities |
+| Не переносить как Skills | `plugins/{scanner,detector,verifier,patcher,vulnresearch}`, benchmark marker, CLI wrapper, `.agents/skills/verify-*` | В основном собственные стадии, graph tools, harness и repository operations Decepticon | Сохранять владельцев Contractor: детерминированные Workflows, validators и grader. Не давать модели чужой control plane через Markdown |
+| Вне текущего переноса | C2/persistence, stealth infrastructure, defense evasion, phishing, actor-emulation profiles, wireless/OT attack recipes | Другие engagement types | Не загружать в обычные AppSec Workers; отдельный продуктовый scope, authority и безопасная validation нужны раньше инструкций |
+
+Качество примеров неоднородно. Например, `api/server-sent-events` в heading
+объявляет, что EventSource не соблюдает CORS, а следующая фраза утверждает
+обратное. В stored-XSS примере `web-cache-poisoning` для двух запросов заново
+вычисляется `$RANDOM`, поэтому проверяется не один и тот же URL/cache key.
+`race-condition` смешивает полезное требование проверить реальные изменения
+с необоснованным универсальным порогом 3/3. Эти тексты нельзя выдавать за
+проверенные рецепты только из-за их наличия в каталоге.
+
+Для выбранных источников chaining verdict остаётся **REVIEW** до адаптации:
+четыре sketch оценены в §3; `kill-chain-analysis`, `pentest-task-tree` и
+`orchestration` содержат полезные ограниченные рассуждения, но их
+`allowed-tools` несовместим с нашим manifest. Последние два не должны
+переносить execution-state ownership, task tree persistence или delegation
+в Skill. Это ограничение прямого переноса, не finding о скрытой закладке.
+
+## 9. Подготовленный `vulnerability-chaining`
+
+Пользователь 2026-12-09 предложил подготовить Skill по vulnerability chaining.
+В рамках подготовки сделан самостоятельный **draft knowledge package**:
+[SKILL.md](assets/vulnerability-chaining/SKILL.md), пять
+[references](assets/vulnerability-chaining/references/composition-examples.md)
+и [provenance](assets/vulnerability-chaining/assets/provenance.md) с семью
+source fingerprints и сохранённой upstream Apache-2.0 лицензией.
+
+Пакет объединяет семь исходных Skills. Core задаёт анализ bridge, identity,
+scope, reachability, state/order и evidence; отдельные references покрывают
+SSRF pivot, IDOR → privilege, browser → account и credential pivot. Пятый
+reference разбирает missing joins, несовместимые baselines, source-only
+composition, consumed state и общую причину без causal transition.
+
+Последствия выбранной границы:
+
+- Для чтения точных evidence и ответа в существующем report contract backend
+  из 0062 не нужен. Пакет полезен как методика уже при таком узком использовании.
+- Никакие `kg_*`, `plan_attack_chains`, weights, prompts для автоматического
+  dispatch или новые структурированные финальные пакеты не добавлены. Graph
+  publication и изменение verification остаются у их обычных владельцев.
+- Source-supported composition и observed end-to-end различаются. Слабый стык
+  не становится сильнее от двух независимо подтверждённых findings; штатная
+  операция при скомпрометированной identity не обязана быть второй уязвимостью.
+- Это draft под `docs/proposals/assets`, не shipped `configs/skills` и не
+  host Skill installation. Существующие catalog identities, Worker selections,
+  Run snapshots и Eval pins не изменены.
+
+Статическая структурная проверка не доказывает пользу модели. Перед runtime
+публикацией нужен узкий Eval с реальным caller: корректная composition без
+сквозного исполнения, отсутствующий bridge, разные tenants/baselines, consumed
+nonce/session rotation и две root-cause variants без перехода. Ожидаемые
+различения изложены в examples; эти сценарии не выдаются за уже выполненный
+model Eval. Дальнейшее включение в shipped catalog — отдельная реализация с
+новой immutable identity и реальным потребителем, а не зависимость подготовки
+текущего черновика.
+
+Проверки подготовленного пакета:
+
+- `skill-creator/scripts/quick_validate.py`: passed.
+- Штатный `contractor-skill package` и `validate --name vulnerability-chaining`
+  полученного ZIP: passed. Helper запущен через `go run ./cmd/contractor-skill`
+  с имеющимся локальным Go 1.26.10, без установки toolchain.
+- Runtime Python `validate_package(..., "vulnerability-chaining")`: passed
+  на том же ZIP, с совпадающим digest; использован существующий Runtime venv.
+- Повторная canonical упаковка даёт побайтно тот же ZIP: **33 490 bytes**,
+  восемь файлов, включая семь ресурсов. Digest:
+  `sha256:72e9b22f5c61c876c81b57f80de4b5e839b6adbb622fab12544892d1175dd854`.
+- Все пять указанных references и provenance разрешаются внутри пакета;
+  symlinks и executable helpers отсутствуют.
+
+Для самого адаптированного draft verdict `check-skills` — **PASS в рамках
+статического pre-install review**: прочитаны все восемь regular files;
+пакет даёт evidence-analysis guidance, не содержит bootstraps, отправки данных,
+автоматического target access или расширения authority. Условные проверки
+остаются в границах видимых независимо разрешённых операций. Этот verdict
+не является model-quality Eval и не означает runtime публикацию.
