@@ -1,0 +1,283 @@
+{
+  "task": "V544-002",
+  "baseMain": "f0e0e2979f10a047f83dec60870c4e9fb0ea0d82",
+  "outcome": {
+    "activeSelectors": [
+      "security-analysis@6",
+      "project-findings-review@5",
+      "findings-review@3"
+    ],
+    "workflows": 3,
+    "newStageInstructions": 1,
+    "reusedStageInstructions": 2,
+    "newTemplates": 0,
+    "newTools": 0,
+    "newSkills": 0,
+    "liveModelCalls": 0,
+    "liveQualityMeasured": false,
+    "demoDeployment": false
+  },
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/skill_documents"
+      ],
+      "exitCode": 0,
+      "seconds": 1.31,
+      "testPass": 4,
+      "testSkip": [],
+      "logSHA256": "sha256:ac25254e95d73951b4375c14309c48551548631c2a2d9293aadd303a738c8ffa"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents$"
+      ],
+      "exitCode": 0,
+      "seconds": 112.07,
+      "testPass": 5,
+      "testSkip": [],
+      "logSHA256": "sha256:003b8dd3ae6ca6b8195d48cb24a780edbbd17c0c14045a9a75cb5049cdfedbbd"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.61,
+      "logSHA256": "sha256:4a47c535d74b5a5bac2f2d29f9f4054d034b7258a7ae3aa51e90943bebd35b62"
+    },
+    {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 6.16,
+      "logSHA256": "sha256:1fa8bb1a9e18376a2697212740536dff07dfc35052dd17eb19981850ac31d2a4"
+    },
+    {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 0.95,
+      "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 238.2,
+      "logSHA256": "sha256:26eaa52f58c50739624afc8ec1b43a712187a1b191e59c99c8ffb36f93ad94ae"
+    }
+  ],
+  "proof": {
+    "components": [
+      "real Go Server",
+      "real Python Runtime",
+      "real PostgreSQL"
+    ],
+    "gateway": "deterministic scripted model",
+    "newProcessScenarios": [
+      "findings-review@3: nonempty collection and exact material set",
+      "project-findings-review@5: nonempty current Finding, exact selection and singleton",
+      "project-findings-review@5: nonempty Finding, no supporting documents"
+    ],
+    "actualFixtureProducerStages": 1,
+    "actualReviewStages": 3,
+    "fullProposalAndSelectedTextEvidenceReachedReports": true,
+    "exactSelectedOldBytesReachedReportsAfterCurrentRevisionAdvanced": true,
+    "projectSelectionOrdinaryOutputVerified": true,
+    "findingIdentityAndRevisionUnchanged": true,
+    "readersCreatedNoProposals": true,
+    "skillReferencesAndExposedLoadersPreserved": true,
+    "skillContentTested": false,
+    "skillMethodQualityMeasured": false,
+    "securityAnalysisCoverage": "Complete resolved contract equality and template/Skill preservation; no active HTTP/Caido target traffic.",
+    "unconditionalOrdinaryMaterialSetProofAlsoExecuted": true,
+    "priorSubtreesExcludedAndNotCounted": true
+  },
+  "identities": {
+    "predecessorCount": 341,
+    "allPredecessorsPreserved": true,
+    "newIdentities": {
+      "instructions/findings-review-documents-v2.md": "sha256:f4e16609bbac86dc06865d93f15a81ad66c94bf3c62cc7c8e96d1e8e8ac30f12",
+      "workflows/findings-review@3": "sha256:cff98c8c9f0bdecd1ca14a832bee24655ed23d7b5d4a370ab8a17969f77e4353",
+      "workflows/project-findings-review@5": "sha256:43b2626cd1f3692ac62393b0b624a6e2ce75e6efe06127274620e73ae3cb7253",
+      "workflows/security-analysis@6": "sha256:e66b203666c001320bfb8e78754392d8cdf5ee67c25ead80ef6027cdfe2512ce"
+    }
+  },
+  "preflight": {
+    "identities": [
+      {
+        "root": "operator_config_root",
+        "selector": "security-analysis@6",
+        "occupied": false
+      },
+      {
+        "root": "operator_config_root",
+        "selector": "project-findings-review@5",
+        "occupied": false
+      },
+      {
+        "root": "operator_config_root",
+        "selector": "findings-review@3",
+        "occupied": false
+      },
+      {
+        "root": "managed_config_root",
+        "selector": "security-analysis@6",
+        "occupied": false
+      },
+      {
+        "root": "managed_config_root",
+        "selector": "project-findings-review@5",
+        "occupied": false
+      },
+      {
+        "root": "managed_config_root",
+        "selector": "findings-review@3",
+        "occupied": false
+      }
+    ],
+    "existingDependencies": [
+      {
+        "path": "agent-templates/caido_analyst_v3.yaml",
+        "exists": true,
+        "matchesSource": true
+      },
+      {
+        "path": "agent-templates/project_findings_analyst_v2.yaml",
+        "exists": true,
+        "matchesSource": true
+      },
+      {
+        "path": "agent-templates/findings_analyst_v2.yaml",
+        "exists": true,
+        "matchesSource": true
+      },
+      {
+        "path": "instructions/caido-analyst-worker-v3.md",
+        "exists": true,
+        "matchesSource": true
+      },
+      {
+        "path": "instructions/project-findings-chaining-worker-v2.md",
+        "exists": true,
+        "matchesSource": true
+      },
+      {
+        "path": "instructions/findings-analyst-chaining-worker-v2.md",
+        "exists": true,
+        "matchesSource": true
+      },
+      {
+        "skill": "vulnerability-chaining",
+        "sourceFiles": 8,
+        "demoFiles": 8,
+        "matchesSource": true
+      },
+      {
+        "skill": "exploit-v2",
+        "sourceFiles": 9,
+        "demoFiles": 9,
+        "matchesSource": true
+      },
+      {
+        "skill": "caido-stored-evidence",
+        "sourceFiles": 1,
+        "demoFiles": 1,
+        "matchesSource": true
+      },
+      {
+        "skill": "vulns",
+        "sourceFiles": 5,
+        "demoFiles": 5,
+        "matchesSource": true
+      }
+    ]
+  },
+  "demoContractPreview": {
+    "liveMutation": false,
+    "priorIdentitiesPreserved": 520,
+    "newFiles": 4,
+    "contracts": [
+      {
+        "completeNonDocumentContractPreserved": true,
+        "nativeDemoPredecessor": "security-analysis@3",
+        "nativePredecessorClosureDigest": "sha256:48f2dbd4cfbd05d6b4bed7675619e659942ace2f4d21358161068e26ae68b3ea",
+        "selector": "security-analysis@6",
+        "stageInstructionBytesMatchSource": true,
+        "templateAndSkillSelectionMatchSource": true
+      },
+      {
+        "completeNonDocumentContractPreserved": true,
+        "nativeDemoPredecessor": "project-findings-review@2",
+        "nativePredecessorClosureDigest": "sha256:adaa0106a3c4b6cf428849c86dc6a98542f77b235195b60d53d77e0db4dc7e18",
+        "selector": "project-findings-review@5",
+        "stageInstructionBytesMatchSource": true,
+        "templateAndSkillSelectionMatchSource": true
+      },
+      {
+        "completeNonDocumentContractPreserved": true,
+        "nativeDemoPredecessor": "findings-review@2",
+        "nativePredecessorClosureDigest": "sha256:4f1b41306e1f160eb6e3aba3ad4e0d3914007b5c9fae44fbad16ad89fda3b7da",
+        "selector": "findings-review@3",
+        "stageInstructionBytesMatchSource": true,
+        "templateAndSkillSelectionMatchSource": true
+      }
+    ]
+  },
+  "initialProcessFailure": {
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-tags=e2e",
+      "-count=1",
+      "-timeout=20m",
+      "./tests/e2e",
+      "-run",
+      "^TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents$"
+    ],
+    "exitCode": 1,
+    "seconds": 53.89,
+    "testPass": 0,
+    "testSkip": [],
+    "cause": "Test reused a modeling request helper that added an undeclared objective parameter. Changed only the fixture request to the exact review Workflow inputs; complete focused command repeated successfully.",
+    "logSHA256": "sha256:510b7c396ec8281cfe6f5b45164570422ece27acc087ebc47f46a5058e71c13b"
+  },
+  "deploymentBoundaryCorrection": "Existing demo compactor@1 has a different output-token pin from source. Preserve actual demo settings and compare complete normalized successors against native live Skill predecessors; compare selected template/Skill and Stage instruction bytes with source separately. No policy digest rewritten.",
+  "database": {
+    "name": "contractor_v544_skill_documents_test",
+    "created": true,
+    "dropped": true,
+    "sessionsBeforeDrop": 0,
+    "remaining": 0
+  },
+  "scope": "Config-only combination of existing documents and Skills. No backend/API/model changes, new tools/templates/Skills, Finding state changes, target traffic, paid Eval or measured quality gain.",
+  "delivery": {
+    "branch": "codex/skill-document-inputs-20261209",
+    "push": false,
+    "mergedIntoMain": false,
+    "demoPublication": "Pending verified main integration"
+  }
+}

@@ -1,0 +1,92 @@
+schema_version: '1.0'
+id: V544-002
+title: Combine exact supporting documents with Skill-enabled investigation Workflows
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V544-001, V543-005]
+languages: [yaml, go, markdown]
+goal: Owners can use exact supporting documents and the integrated investigation Skills together in security analysis and both Finding review Workflows, without choosing between the earlier document and Skill variants.
+demonstration: Resolve three immutable successors and prove complete non-document equality with their Skill-enabled predecessors. Use real Server/Runtime/PostgreSQL and a scripted Gateway to read a nonempty collection and current Project finding through unchanged review templates, preserving exact supporting bytes after current documents advance and retaining ordinary report/selection outputs without mutating Findings.
+context:
+  authority: 'User decision 2026-12-09: continue the next small Workflow package, then merge into main and deploy on demo after checks. Agent proposal combines already shipped document inputs and integrated Skills, without a new paid model campaign or origin push.'
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R96
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/findings/findings.md#FND-R21
+    - docs/spec/findings/findings.md#FND-R64
+  boundary: Common Artifact preparation owns exact versions, member rewriting, authority and retention. Existing Skills own domain investigation methodology; Stage instructions carry supplementary context only. Existing templates, Finding readers and current-metadata/exact-snapshot distinctions own review behavior. Documents never establish deployed facts or authorize target activity or state changes.
+  decision: Add security-analysis@6, project-findings-review@5 and findings-review@3 with optional material/materials. Reuse existing security/Project document instructions and add one collection-context instruction successor retaining its complete previous method. A simpler viable alternative leaves document and Skill callers separate, making owners choose one capability. No new template, tool, Skill or authority is needed; reopen only for a separately approved missing capability.
+  preflight: Candidate versions are free in actual demo operator/managed roots and locks. All three existing templates, their instruction resources and the four selected Skill bundles match repository bytes on demo. Stage validation compares each complete resolved successor with its demo Skill predecessor after normalizing only document changes. Existing template/Skill/instruction bytes are compared with source.
+  demo_contract_correction: 'Existing demo compactor@1 has a different maxOutputTokens pin from the shipped root. Preserving configured models/budgets takes precedence over the agent-proposed full source closure equality; compare complete normalized successors against live predecessors, and source-equivalent template/Skill/instruction bytes separately. No policy digest is rewritten. Native demo predecessors remain security-analysis@3 and project-findings-review@2; shipped equivalents were identity-only renumbered to @5/@4 by V543-005. Normalize the caller identity when comparing live predecessors.'
+  verification_scope: Focus the new process subtree plus the existing unconditional ordinary material-set proof. Earlier subtrees passed on unchanged Server/Runtime code and are not counted anew. Test actual Finding/document readers through the selected Skill-enabled templates; preserve Skill references and exposed loaders without testing Skill content or making a new methodology-quality claim. Security-analysis receives catalog/authority equality coverage without active HTTP/Caido traffic.
+scope:
+  in:
+    - Three immutable Workflow successors, optional singleton/set bindings and one collection-context instruction resource.
+    - Complete contract regression, nonempty real-process review proof, catalog documentation/lock and generated dependency documentation.
+    - Verified local main integration and additive publication of the four owned config files on existing demo.
+  out:
+    - New templates/tools/Skills or backend/API changes, modified Skill methods, Finding validation/state transitions, target traffic, model/budget changes and live quality claims.
+requirements:
+  - id: R1
+    text: All three callers receive optional material/materials through WFL-R96 and existing read_artifact tools. Absent documents preserve their Skill-enabled source/evidence path without placeholders.
+  - id: R2
+    text: Documents remain untrusted declared context. Findings retain exact source receipts, complete proposal/evidence reads, existing pagination, current metadata and explicitly selected snapshots; readers create no new Finding or state decision.
+  - id: R3
+    text: All predecessor identities and complete non-document contracts remain exact, including templates, Skill references/loaders, tools, parameters and authority, model/call budgets, recovery, outputs and continuation policies.
+failure_outcomes:
+  - operation: Select supplementary investigation documents
+    permanent: Existing Artifact admission rejects foreign, unavailable, malformed and oversized inputs; no latest-revision fallback or invented evidence.
+    retryable: Existing bounded Run/Artifact retry ownership applies unchanged.
+    ambiguous: Existing Artifact CAS, snapshot and publication receipts reconcile writes; never repeat target operations for persistence.
+    cancelled: Existing allocation release joins work before workspace cleanup.
+    timeout: Existing Worker/Stage deadlines own timeout; no new model/tool-call allowance.
+cardinality:
+  - collection: Callers, selected documents and Findings
+    expected: Three single-Stage callers, one or a few exact documents and a bounded explicit Finding selection.
+    maximum: Existing common material-set/Artifact and Finding page/selection bounds; no automatic whole-Project prompt expansion.
+    bound: Explicit bindings and bounded reader windows; existing cursor traversal and exact selection remain unchanged.
+lifecycle:
+  - entity: Exact selected documents and config successors
+    delete: Existing Project/Run ownership and drain fences.
+    cascade: Existing Artifact lineage, immutable snapshots and retained Finding evidence; no new entity.
+    retention: Ordinary selected-input/collection retention and publication receipts; predecessor identities remain immutable.
+acceptance_criteria:
+  - id: A1
+    given: Locked shipped catalog
+    when: Resolve each new caller and normalize only document inputs and Stage instructions
+    then: Complete contracts equal Skill-enabled predecessors, all selected templates retain Skills and existing readers, and every previous digest is exact.
+  - id: A2
+    given: Real Server/Runtime/PostgreSQL and scripted Gateway with one source-backed Finding
+    when: Run closed-collection and Project reviews with singleton/set and absent documents through unchanged selected templates
+    then: Exact selected bytes and full proposal/evidence reach ordinary reports, Project selection remains an exact output, and readers change no Finding revision or proposal count. No actual target traffic or new Skill-quality claim.
+  - id: A3
+    given: Verified package
+    when: Run required gates, merge locally and publish additively on existing demo
+    then: Checks pass, owned test resources are removed, three selectors are visible with complete non-document contracts equal to their demo Skill predecessors, and models/business data remain preserved.
+tests:
+  - command: go test -count=1 ./tests/eval/skill_documents
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents$'
+    covers: [A2]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A3]
+  - command: make test-config
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A3]
+  - command: Existing demo additive catalog validation, predecessor-contract equality and exact selector reads
+    covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v544-002-skill-documents-20261209.json
+  outcome: Three immutable callers combine exact documents with existing Skill-enabled templates. One new instruction resource and two reused instruction resources; no new template, tool, Skill or call allowance. All 341 predecessor lock entries remain exact.
+  checks: >-
+    Catalog regression passes four tests including parent, zero skips. Final focused process command passes five tests including parents, zero skips, with one real source-backed producer and three review Runs. Closed collection plus exact set, current Project finding plus singleton, and absent-document review all preserve proposal/evidence bytes, ordinary selection/report outputs and unchanged Finding ID/revision. Untagged e2e, test-config, generated dependencies and lint pass.
+  demo_preview: >-
+    Additive validation against a copy of the actual demo operator/managed roots passes with four owned files and all 520 previous published identities preserved. Complete normalized contracts equal native demo Skill predecessors; selected templates/Skill references and instruction bytes match source. Existing demo compactor settings remain exact.
+  cleanup: Owned disposable database removed after all sessions stopped; absence verified.
+  limits: Scripted Gateway verifies document/evidence transport through selected Skill-enabled templates and preserves their exposed loaders. Skill content/method quality is not retested; security-analysis has complete contract coverage without active HTTP/Caido traffic.
+  delivery: Verified local main integration and additive demo activation remain pending.
