@@ -318,6 +318,19 @@ It has no execution, network or finding-publication tool. Proposed runtime
 comparisons remain proposals; independently assessed variants and coverage gaps
 remain in the report. Source and uploaded revision labels are distinguished.
 
+`auth-v2` and `exploit-v2` are compact rewritten methodology packages for the
+opt-in `audit-wstg-active-http@3` and `security-analysis@3` callers. The former
+selects both packages; the latter adds `exploit-v2` alongside its existing Caido
+and web-class guidance. On-demand references cover session prerequisites and
+commit order, actor/action/object authorization, workflow/replay/concurrency
+checks and calibrated common HTTP oracles. They retain caller-owned result
+schemas and protected session references rather than copying historical verdict
+APIs or storing credentials in Memory. Missing parallel/browser/session tools
+remain gaps; no operation allowlist or model selection is expanded.
+`owasp-wstg-4-2-active-http@3` and `owasp-wstg-4-2-fast-active-http@3` select the
+new check Workflow with unchanged standards and limits. Older packages, profiles
+and Workflow closures remain exact; publication is not a quality-promotion claim.
+
 The four passive source-review Worker templates (`audit_source_checker@3`,
 `audit_risk_source_checker@3`, `audit_standard_source_verifier@3` and
 `audit_asvs_source_verifier@3`) select both `trace` and `vuln-scan`. Their

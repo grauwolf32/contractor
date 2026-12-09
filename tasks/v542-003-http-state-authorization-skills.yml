@@ -5,7 +5,7 @@ milestone: decepticon-skills-first-slice-2026-12
 epic: agent-skills
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: []
 languages:
 - markdown
@@ -28,11 +28,17 @@ context:
   boundary: Existing HTTP/Caido adapters, target policy, credential/session owners and evidence tools
     enforce operations and bounds. Skills supply methods, while caller instructions retain mandatory result
     contracts.
+  decision: Use compact redrafted v2 cores with on-demand thematic references, preserving the original
+    packages and caller contracts. Remove obsolete pseudo-API and status-only proof assumptions rather
+    than copying the old body wholesale; retain broad HTTP class guidance in concise references. This
+    is supplementary methodology, not a new verification policy or transport.
 scope:
   in:
   - Create immutable auth-v2/exploit-v2 revisions preserving native safety, evidence and report contracts.
   - Add on-demand references for session prerequisites/timeline, BFLA and business-state/concurrency checks.
   - Wire new opt-in HTTP templates/Workflows without changing existing defaults or their closures.
+  - New versions of both existing WSTG active-HTTP AuditProfiles select the new check Workflow, preserving
+    their standard packages, scope and limits.
   out:
   - New HTTP engines, raw-socket transport, protocol support, approval policy or target authority.
   - Required exhaustive cookie/role enumeration, fixed 3-of-3 truth gates, or 200-status-only bypass oracles.
