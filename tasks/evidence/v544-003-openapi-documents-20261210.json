@@ -31,10 +31,10 @@
         "./tests/eval/openapi_documents"
       ],
       "exitCode": 0,
-      "seconds": 1.68,
+      "seconds": 1.3,
       "testPass": 3,
       "testSkip": [],
-      "logSHA256": "sha256:2301a479df93fa27828cd7ce32b7a6408a7fcdc0ff1c3388a19d3fcb623a0251"
+      "logSHA256": "sha256:74e132e7ab560b184b7be44fe5e47e5e11c857555559495eb4bedd73898bfc8c"
     },
     {
       "command": [
@@ -62,8 +62,8 @@
         "./tests/e2e"
       ],
       "exitCode": 0,
-      "seconds": 3.27,
-      "logSHA256": "sha256:eb5f19392b168fb4e5b0e0dcbcd39d04c191024f48f5ee269ffd851244b88988"
+      "seconds": 2.99,
+      "logSHA256": "sha256:97ed9a866d821a3ee094996ce49c603590f9b3ca734a9a03945cd38c95d77357"
     },
     {
       "command": [
@@ -80,7 +80,7 @@
         "docs-dependencies"
       ],
       "exitCode": 0,
-      "seconds": 0.87,
+      "seconds": 0.83,
       "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
     },
     {
@@ -89,8 +89,8 @@
         "lint"
       ],
       "exitCode": 0,
-      "seconds": 238.28,
-      "logSHA256": "sha256:fb0031bda3e848afdd1e49c055786ce375d0b0dc417a00252d40b8e1d85f34b1"
+      "seconds": 222.34,
+      "logSHA256": "sha256:9988c60df03aba05c57d8e6d74b4a7cc4722c0bf9381914db55e236d7767cab1"
     }
   ],
   "proof": {
@@ -509,7 +509,9 @@
       "dependencies",
       "lint"
     ],
-    "demoPublicationScope": "Only eight owned config paths; unrelated parallel work is preserved and not deployed by this task."
+    "demoPublicationScope": "Only eight owned config paths; unrelated parallel work is preserved and not deployed by this task.",
+    "lateMain": "ecf13843e4b26311efc84a479360a82278d4c1e9",
+    "lateChanges": "Task closure metadata and unrelated continuation fixture helpers; no production code or selected closure changed."
   },
   "implementationCommit": "e72052002fb82bd93ebeea47417dcdaf5df19670"
 }
