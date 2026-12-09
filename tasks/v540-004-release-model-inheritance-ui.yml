@@ -1,0 +1,27 @@
+schema_version: '1.0'
+id: V540-004
+title: Release the inherited model settings UI
+milestone: ui-design-review
+epic: ui
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V540-001]
+languages: [typescript]
+goal: Identify the newly deployed inherited-model UI as version 0.11.61.
+context:
+  authority: 'User decision 2026-12-09: merge V540 into main, deploy the demo and verify inheritance with real Qwen calls.'
+  finding: 'AGENTS.md requires a version bump for each UI release; the deployed UI and ui/package.json currently both identify version 0.11.60.'
+scope:
+  in: [Bump the UI release version to 0.11.61.]
+  out: [Changes to application behavior or immutable configuration identities.]
+acceptance_criteria:
+  - id: A1
+    text: The package and production UI build report version 0.11.61.
+  - id: A2
+    text: Task bookkeeping is consistent and the UI builds successfully.
+tests:
+  - command: cd ui && corepack pnpm build
+    covers: [A1, A2]
+  - command: python3 scripts/check_tasks.py
+    covers: [A2]
