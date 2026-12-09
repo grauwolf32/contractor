@@ -1,0 +1,87 @@
+schema_version: '1.0'
+id: V537-003
+title: Enable exact documents across the source-standard Audit family
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V537-002]
+languages: [yaml, go, markdown]
+goal: Owners can supply exact policy and architecture documents to five existing ASVS, WSTG and Top 10 source-review profiles through three shared Workflows, using existing Contractor material preparation instead of separate per-profile features.
+demonstration: Resolve all five new immutable profiles, then execute each of the three real Workflow/template families through Server, Runtime and disposable PostgreSQL with documents absent, singleton and selected material-set inputs. Inspect exact reads and accepted source/document evidence after the selected document's current revision advances.
+context:
+  authority: 'User decision 2026-12-09: continue improving more Workflows with less effort. Agent-selected bounded package: extend the proven source-checklist document capability to the three sibling source-standard Workflows and their five profile callers; no separate paid campaign per profile.'
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R96
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/audits/common-contract.md#ACT-R17
+  boundary: Common Artifact preparation owns authorization, exact revisions, local members and retention. AuditProfile forwards optional inputs; Worker reads selected documents with run-artifacts and retains ordinary evidence. Existing Runtime completion assembles results. No new parser, store, transport, model or completion mechanism.
+  decision: Add optional material/materials through new Workflow and profile versions and enable read_artifact in three new templates. Reuse one common instruction resource because the three current instruction bodies differ only in Memory verbosity, not domain rules; the exact standard and evidence contract stay in read_audit_task. A simpler per-profile prompt copy would duplicate the same document method five times. Reopen shared instructions only when an actual family requires different tool methodology. Preserve existing model policies and all invocation/Audit budgets; this is capability delivery, not a claim of measured model-quality gain.
+scope:
+  in:
+    - Three new Workflows and templates plus one shared instruction for exact-document reading.
+    - Five new profiles for ASVS pilot/full, WSTG fast/full and Top 10 source risk.
+    - Catalog regression across every caller, bounded real-process scenarios and catalog/dependency documentation.
+  out:
+    - New live evaluation campaign or demo deployment, global model defaults, standard packages, seed coverage, active HTTP workflows, backend/API changes and unrelated open tasks.
+requirements:
+  - id: R1
+    text: Each profile forwards optional material and materials through its selected Workflow into Stage context; materials uses the common materialSet contract. Absent documents require no placeholders and preserve source-only work.
+  - id: R2
+    text: Each selected Worker exposes read_artifact and one shared general document method; exact sources remain attributable. Missing documents or normative/deployment authority remain uncertainty. Materials never override permissions or standard evidence sufficiency.
+  - id: R3
+    text: All old identities/digests, source workspace, standard selection, fixed denominator, policy, batching, retries, deadlines, tools other than the added reader and model budgets remain exact.
+failure_outcomes:
+  - operation: Select and consume supplementary Audit materials
+    permanent: Existing common admission rejects foreign, unavailable, malformed and oversized selections; no latest-revision fallback or invented evidence.
+    retryable: Existing classified bounded Run/Artifact retries and profile attempt limits apply unchanged.
+    ambiguous: Existing Artifact/Audit/result receipts reconcile accepted writes; do not blindly repeat publication.
+    cancelled: Existing allocation release joins work; no new background execution.
+    timeout: Existing Stage/Worker/Audit deadlines own timeout; no new timeout or budget escalation.
+cardinality:
+  - collection: Catalog family
+    expected: Five profiles over three Workflows/templates, one shared instruction.
+    maximum: The same five callers; existing immutable predecessors retained.
+    bound: Resolution and tests enumerate explicit callers, not unbounded runtime discovery.
+  - collection: Supplementary documents and checks
+    expected: One or a few exact documents; standard seeds remain 5, 10, 16, 70 and 94 checks.
+    maximum: Existing common material-set/Artifact byte and member limits and each unchanged profile task budget.
+    bound: Existing paginated Artifact reads and selected-member byte bounds; no automatic whole-document prompt injection or whole-Project scan.
+lifecycle:
+  - entity: Exact selected documents and new immutable configs
+    delete: Existing Project/Audit/Run deletion authority and drain fences; no new entity.
+    cascade: Existing Artifact lineage and owner lifecycle.
+    retention: Published predecessors and Run snapshots remain exact; common retention owns selected bytes and result sources.
+acceptance_criteria:
+  - id: A1
+    given: Locked shipped catalog
+    when: Resolve all five new profiles and their complete checking closures
+    then: Optional document mappings, reader tools and shared instructions resolve; all non-document contracts and old locked digests remain unchanged.
+  - id: A2
+    given: Actual shipped Workflow/template families in real Server/Runtime processes and disposable PostgreSQL
+    when: Execute absent, singleton and material-set scenarios and advance the selected document's current revision
+    then: Each family accepts source-only work and reads/cites the exact selected old document, including prepared local members. Process fixtures narrow only seed selection to one ordinary standard item; A1 proves shipped denominators unchanged.
+  - id: A3
+    given: Implemented catalog package
+    when: Validate shipped configs, touched package tests, generated dependencies and lint
+    then: Required gates pass, owned test database is dropped, documentation states delivered capability and unmeasured quality, and task/commit evidence is retained.
+tests:
+  - command: go test -count=1 ./tests/eval/audit_programs
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$'
+    covers: [A2]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A3]
+  - command: make test-config
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A3]
+
+verification:
+  evidence: tasks/evidence/v537-003-verification-20261209.json
+  outcome: Three Workflows and three templates now enable optional exact documents through one shared instruction; five new AuditProfile callers retain fixed denominators 5, 10, 16, 70 and 94. All 280 predecessor catalog identities retain their digests; 12 new immutable identities are added.
+  checks: Full tests/eval/audit_programs package passes with real PostgreSQL (14 test cases, zero skips); material-set process root passes all 12 leaf scenarios including nine new family cases (18 tests with parents, zero skips). Actual accepted results retain exact selected document digest/media/size/revision and Audit ownership. Untagged tests/e2e, test-config, generated dependency check and lint pass.
+  limits: Scripted Gateway verifies exact delivery and retention through real components; model quality has not been measured on the five standard profiles. No new live campaign, deployment or new model selection is claimed.
+  cleanup: One owned disposable test database created, all pools/processes stopped, database dropped and absence verified. No live business data changed.
+  delivery: Committed on codex/source-checklist-documents-20261209; main merge, origin push and demo deployment remain outside this task.

@@ -581,3 +581,31 @@ The [Qwen4 repeat](../docs/research/source-checklist-qwen32k-evaluation-20261209
 retained all 72 answers: 26/36 correct judgments with documents versus 21/36
 without. Policy checks improved; production uncertainty, one inverted verdict
 and redundant Findings remain. This authored probe is not a general quality gate.
+
+## Exact documents for source-standard Audits
+
+The following `@5` profiles accept optional `material` (text/plain or JSON) and
+`materials` (an ordinary exact material-set descriptor), alongside the source ZIP:
+
+| AuditProfile | Checking Workflow | Fixed checks |
+| --- | --- | ---: |
+| `owasp-asvs-5-0-l1-source-pilot@5` | `audit-asvs-source-verification@5` | 5 |
+| `owasp-asvs-5-0-l1-source-review@5` | `audit-standard-source-review@5` | 70 |
+| `owasp-wstg-4-2-fast-source-review@5` | `audit-standard-source-review@5` | 16 |
+| `owasp-wstg-4-2-source-review@5` | `audit-standard-source-review@5` | 94 |
+| `owasp-top10-2025-source-risk@5` | `audit-top10-source-risk@5` | 10 |
+
+The three checking templates select one shared document-reading instruction and
+the existing `read_artifact` tool. Common Artifact preparation pins selected
+versions, checks authority and prepares readable local material-set members.
+Workers compare relevant documents with inspected code and retain both sources
+through ordinary Audit evidence. Omit supplementary inputs for source-only work;
+no placeholder is required. Documents and hypothesis grounds do not grant
+operation authority or prove deployment properties.
+
+These versions preserve the standard packages, seed selection, passive policy,
+workspace and model/Audit budgets of their `@4` predecessors. Fixed check counts
+do not imply complete live-standard coverage. This extends the document-delivery
+capability proven for source-checklist; model quality has not been measured anew
+for these five profiles. Catalog resolution covers every caller, and real process
+checks exercise each shared family with absent, singleton and selected-set inputs.

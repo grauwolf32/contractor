@@ -1,0 +1,163 @@
+{
+  "task": "V537-003",
+  "baseCommit": "0cde88a8f30ffb3cbdcc742cd3d43bd6d0a2df39",
+  "outcome": {
+    "workflows": 3,
+    "templates": 3,
+    "auditProfiles": 5,
+    "sharedInstructions": 1,
+    "newBackendMechanisms": 0,
+    "delivered": "Optional exact supplementary documents, reader capability and source/document Audit evidence across the ASVS/WSTG/Top10 source-standard family.",
+    "liveQualityMeasured": false,
+    "liveModelCalls": 0,
+    "demoDeployed": false,
+    "scope": "Capability delivery and deterministic real-process proof. No live evaluation results or model-quality improvement are inferred."
+  },
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/audit_programs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.88,
+      "testPass": 14,
+      "testSkip": [],
+      "logSHA256": "sha256:6f5b740701c3ac829e50ad092925603c133e5a342bdc2963bd9022391188bafc"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses$"
+      ],
+      "exitCode": 0,
+      "seconds": 212.4,
+      "testPass": 18,
+      "testSkip": [],
+      "logSHA256": "sha256:a968d579949e28f119eee0ab3232818e41bca41a14763a57d8451f8b375f9c88"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.28,
+      "logSHA256": "sha256:b87f3e7f490ed8e691c060800b1fff6c31728b731cc1afad77e8b2cd44b35acb"
+    },
+    {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 8.75,
+      "logSHA256": "sha256:68e58e692c19a5ee76e9f3f29a4b64d5ae3afd5b28d78dff603daa66698054fe"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 237.42,
+      "logSHA256": "sha256:146fd7a0b90e3f221fc1d0267bf1e8d3cc48eda2d3b30771921a4a11de881114"
+    },
+    {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 0.78,
+      "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    }
+  ],
+  "processProof": {
+    "gateway": "scripted OpenAI-compatible test endpoint",
+    "components": [
+      "real Go Server",
+      "real Python Runtime",
+      "real PostgreSQL"
+    ],
+    "familyScenarios": [
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-checklist-documents/absent",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-checklist-documents/single",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-checklist-documents/set",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-standard-documents/owasp-wstg-4-2-fast-source-review/absent",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-standard-documents/owasp-wstg-4-2-fast-source-review/single",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-standard-documents/owasp-wstg-4-2-fast-source-review/set",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-standard-documents/owasp-top10-2025-source-risk/absent",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-standard-documents/owasp-top10-2025-source-risk/single",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-standard-documents/owasp-top10-2025-source-risk/set",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-standard-documents/owasp-asvs-5-0-l1-source-pilot/absent",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-standard-documents/owasp-asvs-5-0-l1-source-pilot/single",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/source-standard-documents/owasp-asvs-5-0-l1-source-pilot/set"
+    ],
+    "standardFixtures": "Each representative shipped profile narrows only its seed selection to one ordinary standard entry; all five full denominators and non-document contracts are checked separately in the catalog regression.",
+    "sourceOnly": true,
+    "exactSingleton": true,
+    "exactMaterialSetMember": true,
+    "currentDocumentAdvancedBeforeStart": true,
+    "retainedResultChecks": [
+      "trusted Task origin",
+      "check-specific evidence and tested conditions",
+      "exact old document digest, media type, size, revision and Audit owner"
+    ]
+  },
+  "identities": {
+    "predecessorCount": 280,
+    "predecessorsUnchanged": true,
+    "additions": {
+      "agent-templates/audit_asvs_source_verifier@5": "sha256:9b6c9dacd0cb7d8db91d6c8716c68ea1f5a0a0cc6ebba41ce5a704866fd4784b",
+      "agent-templates/audit_risk_source_checker@5": "sha256:15b5fb0e10d96addaac2b019e04c737ed79806c1dc7359acda9e1c6a83cc95f3",
+      "agent-templates/audit_standard_source_verifier@5": "sha256:47dc238c0dc9e414ff24244e2199e9806b72157292178f3121dda0c3ac3d8583",
+      "audit-profiles/owasp-asvs-5-0-l1-source-pilot@5": "sha256:2bda27ad46cb9fe17e05b49f13af0e752797fb1775d4cee008b14938dc891e45",
+      "audit-profiles/owasp-asvs-5-0-l1-source-review@5": "sha256:e2f2f35aba92ca4a1a3c8586b9fdc39bb68fbde9a08b97f985803900c7425cfc",
+      "audit-profiles/owasp-top10-2025-source-risk@5": "sha256:2fdf0fc29f2938d9f39e30e00d822d795cf9b42229da7066c52c4b5e0ec6afa4",
+      "audit-profiles/owasp-wstg-4-2-fast-source-review@5": "sha256:c99415aa0dbca711aec414a1d273abed2f2cba1ac6e6f927a1f8c79d4a3d3b36",
+      "audit-profiles/owasp-wstg-4-2-source-review@5": "sha256:b00fc8cfb6c5f72b4eac14f648f09b291b6f8fd012204dbf60bfcf6391b79efa",
+      "instructions/audit-source-standards-worker-v5.md": "sha256:d4c9dde53426c2d570c3dfb4ef03f4692b2f6d065fa02d6a5b89cb7a18669300",
+      "workflows/audit-asvs-source-verification@5": "sha256:f8c49f83dc7044065c9bcfa5ce49a3e38a776dfa02c331fb1e40056fc4124b95",
+      "workflows/audit-standard-source-review@5": "sha256:0edd411601cf5d3f3df1157f36b1f8ca9ad0bc5d331b67642b5011b9d5e1e331",
+      "workflows/audit-top10-source-risk@5": "sha256:15969f51215304c07c1fb3cf33455545afc4d98e0cd25dac186fafaa765ccc44"
+    }
+  },
+  "database": {
+    "name": "contractor_v537_standards_test",
+    "created": true,
+    "ownedBy": "V537-003",
+    "dropped": true,
+    "remaining": 0,
+    "sessionsBeforeDrop": 0
+  },
+  "initialFailures": [
+    {
+      "command": "go test -count=1 ./tests/eval/audit_programs",
+      "cause": "Runner set the intended disposable database URL before creating that database; two HTTP engagement subtests correctly failed on unreachable configured DB. Created the owned DB and reran the full package:14 passed,0 skipped. No product code change needed."
+    }
+  ],
+  "delivery": {
+    "branch": "codex/source-checklist-documents-20261209",
+    "mergedIntoMain": false,
+    "pushed": false,
+    "demoDeployment": false
+  },
+  "limits": [
+    "Deterministic gateway proves plumbing and evidence retention, not model reasoning quality.",
+    "No new paid model campaign or global model/budget change.",
+    "Shared common material admission/retention semantics are reused."
+  ]
+}
