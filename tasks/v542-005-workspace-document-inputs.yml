@@ -76,3 +76,11 @@ tests:
     covers: [A1, A3]
   - command: make lint
     covers: [A1, A3]
+
+verification:
+  evidence: tasks/evidence/v542-005-workspace-documents-20261209.json
+  outcome: Four new Workflow versions and four Stage instruction successors deliver optional exact documents to eight build/validation consumers. No new template or tool. All 302 predecessor identities retain their digests.
+  checks: Catalog regression passes all four complete resolved contracts (5 test cases, zero skips); full material process gate passes 22 tests with parents, zero skips. Three new full four-Stage pipelines cover source-only OpenAPI, singleton OpenAPI and material-set LikeC4; all four modeling templates read through existing tools, with selected documents preserved after current revision changes. Untagged e2e, test-config, dependencies and lint pass.
+  limits: Scripted Gateway verifies plumbing and domain output execution. Streamline model planning and model-quality gain are not measured; no paid Eval campaign or demo deployment.
+  cleanup: Owned disposable test database dropped after all sessions stopped; absence verified.
+  delivery: Verified continuation is integrated into local main with no-ff under the user's current merge request; no origin push.

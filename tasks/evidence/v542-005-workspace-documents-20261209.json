@@ -1,0 +1,135 @@
+{
+  "task": "V542-005",
+  "baseMain": "8b49dfd5923bd872e7792219f34cc2756b45bda2",
+  "outcome": {
+    "workflows": 4,
+    "newStageInstructions": 4,
+    "newTemplates": 0,
+    "newTools": 0,
+    "documentConsumers": 8,
+    "actualPipelineScenarios": [
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/workspace-documents/openapi-absent",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/workspace-documents/openapi-single",
+      "TestWorkflowMaterialSetsAcrossProductionProcesses/workspace-documents/likec4-set"
+    ],
+    "realPipelineStagesExecuted": 12,
+    "liveModelCalls": 0,
+    "liveQualityMeasured": false,
+    "demoDeployment": false
+  },
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/workspace_documents"
+      ],
+      "exitCode": 0,
+      "seconds": 1.05,
+      "testPass": 5,
+      "testSkip": [],
+      "logSHA256": "sha256:ffab89194aba60ad6527a5df3ebbcb257526e08e0a467da86ad911e54f700dc2"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses$"
+      ],
+      "exitCode": 0,
+      "seconds": 437.79,
+      "testPass": 22,
+      "testSkip": [],
+      "logSHA256": "sha256:f6d8a74e3832b9f512ce97d9b4a2f956501107b202e8476ce4086d760d7fdfa5"
+    },
+    {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 3.45,
+      "logSHA256": "sha256:8655e85f976159658f79017114ec0ad25a07477ccbf2d9cdf4e1669d48354663"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.64,
+      "logSHA256": "sha256:fd40b2254c8cdf636b2ddf82768df352136a37bf7be9a04c78cc491e5a037b2a"
+    },
+    {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 0.78,
+      "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 246.69,
+      "logSHA256": "sha256:fb741d4029bd4ee0ce9de6c7b5da42455c5a14cdefc483acfa0a675e58a95167"
+    }
+  ],
+  "proof": {
+    "components": [
+      "real Go Server",
+      "real Python Runtime",
+      "real PostgreSQL",
+      "existing OpenAPI and LikeC4 domain tools and validators"
+    ],
+    "gateway": "deterministic scripted model",
+    "exactOldBytesReadAtBuildAndValidation": true,
+    "currentDocumentAdvancedBeforeDocumentConsumersStarted": true,
+    "sourceOnlyOpenAPIPipeline": true,
+    "singletonOpenAPIPipeline": true,
+    "materialSetLikeC4Pipeline": true,
+    "streamlineCoverage": "Four complete resolved Workflow contracts checked; process proof covers the common exact material transport through ordinary Planner modeling templates, not Streamline model planning quality.",
+    "ordinaryOutputContractsRetained": true
+  },
+  "identities": {
+    "predecessorCount": 302,
+    "allPredecessorsPreserved": true,
+    "newIdentities": {
+      "instructions/likec4-build-planner-documents-v2.md": "sha256:e9c7b1a541557a38a77cbb8073838384d6b139cf4eb07bd526d44634c5eedc85",
+      "instructions/likec4-validate-planner-documents-v2.md": "sha256:4cfd79f712621c2dd8b4d0bbd17643beb7de1ec6cdfa6ad7495ba8941b28339f",
+      "instructions/openapi-build-planner-documents-v2.md": "sha256:7d2fc9ce581e55fb1781bf1bfa316c4be60f4ccc33473bdfd96977320fa5678f",
+      "instructions/openapi-validate-planner-documents-v2.md": "sha256:a31a3a82074cd300735f86f0556a7fa6f2c1c56010c25e0525e8cb0e73f73e28",
+      "workflows/likec4-from-workspace-streamline@3": "sha256:f41378b74b860e47554769807d1e2849c682fbe74a6b88590c7a030620f77fa0",
+      "workflows/likec4-from-workspace@3": "sha256:5bce901cc3fda7fa4de16c8e69153d03fbbdd24536ee08356f3a37437550aab8",
+      "workflows/openapi-from-workspace-streamline@3": "sha256:70d9e4d8bca5873f8c647c030312ed02d3decf43df45afb36e1fc88ca1ad5555",
+      "workflows/openapi-from-workspace@3": "sha256:93d1648aacd8c61c01e07e5b905bfe4056ee0ed7aec8725c03b494c57e552825"
+    }
+  },
+  "database": {
+    "name": "contractor_v542_workspace_test",
+    "created": true,
+    "dropped": true,
+    "remaining": 0,
+    "sessionsBeforeDrop": 0
+  },
+  "scope": "Configuration and Stage context method only; no backend/API/model changes, paid Eval or measured quality gain.",
+  "delivery": {
+    "branch": "codex/workspace-document-inputs-20261209",
+    "push": false,
+    "mainIntegration": "Pending verified no-ff merge under the current user request"
+  }
+}

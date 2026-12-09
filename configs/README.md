@@ -612,3 +612,19 @@ do not imply complete live-standard coverage. This extends the document-delivery
 capability proven for source-checklist; model quality has not been measured anew
 for these five profiles. Catalog resolution covers every caller, and real process
 checks exercise each shared family with absent, singleton and selected-set inputs.
+
+## Supporting documents for workspace modeling
+
+`openapi-from-workspace@3`, `openapi-from-workspace-streamline@3`,
+`likec4-from-workspace@3` and `likec4-from-workspace-streamline@3` accept optional
+`material` (text, Markdown, JSON, YAML or LikeC4 text) and `materials` (an exact
+material-set descriptor). Both build and validation Stages receive the selection;
+dependency/project discovery keeps its source/report context.
+
+The existing Workers already select `read_artifact`; these successors reuse their
+templates, domain mutation tools, validators, workspace checkpoints and budgets.
+Documents clarify product terms, intended contracts and architecture constraints.
+Implemented routes, schemas and components still require workspace evidence;
+unresolved differences and deployment assumptions stay explicit. `existing_openapi`
+and `existing_likec4` remain the separate seed inputs. Omit supplementary documents
+for ordinary source-only work. No new live-model quality result is claimed.
