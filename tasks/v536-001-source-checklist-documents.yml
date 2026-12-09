@@ -1,0 +1,91 @@
+schema_version: '1.0'
+id: V536-001
+title: Pass exact documents to source checklist checks and measure their effect
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [yaml, go, python, markdown]
+goal: A Project owner can supply optional exact documents with a source checklist and each check can inspect and cite them, while the existing source-only profile remains reproducible. A paired demo comparison measures quality and cost at the same model and execution budgets.
+demonstration: Start source-checklist@5 with an exact source archive, fixed assertions and selected documents through the real demo Server/Runtime/PostgreSQL. Show the accepted Task inputs, rewritten local material-set members, actual document reads and retained check evidence, then compare repeated identical assertions with source-checklist@4.
+context:
+  authority: 'User decision 2026-12-09 explicitly requests a task, implementation of exact-document delivery for source-checklist, and comparison with the current profile on the existing demo at the same model and budget.'
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R96
+    - docs/spec/audits/common-contract.md#ACT-R17
+    - docs/spec/evals/managed-evals.md
+  boundary: Existing Artifact material-set preparation owns exact selection, authorization, forks and retention. AuditProfile maps optional inputs; the existing audit_source_checker@5 interprets documents and records common evidence/results. No new transport, parser, store, completion strategy or model-generated result package is needed.
+  decision: Reuse the existing document-aware template and instructions, but publish audit-source-check@6 with audit_completion_worker@1, matching the old workflow's 4096-output-token ceiling and all other budgets. Directly selecting @5 would also increase the ceiling to16384 and confound this comparison. New source-checklist@5 preserves all @4 limits, batching, policy and seed semantics.
+  protocol: Agent-selected bounded protocol is two existing authored applications, six fixed assertions per application, three repetitions per arm, twelve native Audit members, frozen concurrency4. Control uses source-checklist@4 and source only; candidate uses @5 with exact documents. Sources and checklist bytes are identical within each pair. A separate smoke proves debug delivery before formal dispatch. This measures the combined document-input/instruction change, not isolated prompt efficacy or vulnerability-discovery recall.
+  baseline: source-checklist@4 and audit-source-check@4; published predecessor identities and digests stay unchanged.
+  exclusions: Existing deferred research campaigns and unrelated in_progress acceptance tasks remain untouched. No new shared analysis producer, Skills, graph tools, model changes, live target traffic, schema migration, main merge or origin push.
+scope:
+  in:
+    - New immutable Workflow and AuditProfile versions using optional material and materials mappings and existing document-aware instructions/template.
+    - Catalog regression for exact input contracts, resolved model/budget parity and unchanged baseline identities; real process coverage of optional absence, singleton and selected material sets.
+    - Bounded fixtures and frozen protocol with private expected judgments outside uploaded source/documents; native demo Eval, evidence, complete cost/failure denominators and agent adjudication.
+    - Catalog documentation, generated dependency view and updated Eval research map with observed outcomes and limitations.
+  out:
+    - Backend/API contracts, automatic discovery, shared mutable Memory, standard-profile expansion, source-review Skill changes and automatic Finding verdicts.
+requirements:
+  - id: R1
+    text: Optional documents map unchanged through common Audit selection and Workflow material-set preparation. Omitting both inputs retains source-only execution; no placeholder or latest-version fallback is introduced.
+  - id: R2
+    text: Exact documents supplement the fixed assertion. Missing policy remains uncertainty; documentary mismatch alone is not a security finding. Runtime assembles accepted evidence and conclusions through the existing completion owner.
+  - id: R3
+    text: Candidate and baseline preserve the same resolved model, response/call/tool/token budgets, Audit limits, batch size and attempts. The study retains all original members and failures without selective replacement.
+failure_outcomes:
+  - operation: Select exact documents and dispatch checks
+    permanent: Existing common admission rejects foreign, unavailable, malformed or oversized selections; no fallback or partial invented evidence.
+    retryable: Existing classified storage/Run retries remain bounded by the unchanged profile and model budgets.
+    ambiguous: Reconcile through existing Audit Task, Run and Artifact receipts; never create replacement members to hide failures.
+    cancelled: Existing Audit/Run drain and allocation cleanup join work; retained materials follow their ordinary owners.
+    timeout: Existing Stage/Worker/Audit deadlines remain unchanged; report the original member as failed or incomplete.
+cardinality:
+  - collection: Checklist assertions and optional exact documents
+    expected: Six assertions and one or two documents per study application.
+    maximum: Existing128-assertion seed bound and common material-set/Artifact byte and member limits; no new bound.
+    bound: Existing bounded Task batches, material preparation and exact read cursors; documents are not copied into every model prompt automatically.
+  - collection: Formal comparison
+    expected: Twelve Audit members,36 initial child Runs at batch_size2.
+    maximum: Twelve members, at most108 child attempts for the selected six assertions; one separate smoke Audit.
+    bound: Frozen concurrency4 and finite experiment wall budget; complete native costs are counted once at the Audit level.
+lifecycle:
+  - entity: Exact selected documents and study Projects/Eval
+    delete: Existing Project/Audit/Run deletion authority and drain fences apply; study results are retained.
+    cascade: Existing Artifact and Eval ownership; no new entities or cleanup controller.
+    retention: Preserve exact input digests, immutable config closure, accepted results and historical failures in native records and repository evidence.
+acceptance_criteria:
+  - id: A1
+    given: Existing locked catalog and new immutable versions
+    when: Resolve both source-checklist profiles
+    then: Optional document mappings resolve and model/budget/policy/batching parity is proven; predecessors retain identical bytes and digests.
+  - id: A2
+    given: Real Server/Runtime and disposable PostgreSQL
+    when: Execute the document handoff scenarios and invalid selections
+    then: Exact selected content is readable and attributable; absence works, stale/foreign or malformed selectors fail through existing ownership paths.
+  - id: A3
+    given: Existing demo with confirmed debug delivery and frozen inputs/configs/model/budgets
+    when: Run all twelve native Audit members
+    then: Every original outcome is retained, actual document delivery/reads are inspected, and quality, duplicates, technical failures and total known/missing costs are reported with limits.
+  - id: A4
+    given: Completed implementation and comparison
+    when: Validate documentation and research map
+    then: The report and rebuilt map preserve native verdicts, unscored human review, all denominators and source links; required checks pass and owned test resources are removed.
+tests:
+  - command: go test -count=1 ./tests/eval/source_checklist_documents
+    covers: [A1]
+  - command: python3 -m unittest discover -s tests/eval/source_checklist_documents -p 'test_*.py'
+    covers: [A3]
+  - command: make test-config
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^(TestWorkflowMaterialSetsAcrossProductionProcesses|TestSourceChecklistDocumentsAcrossProductionProcesses)$'
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A4]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A4]
+  - command: Existing demo frozen twelve-member source-checklist comparison at concurrency4
+    covers: [A3, A4]
