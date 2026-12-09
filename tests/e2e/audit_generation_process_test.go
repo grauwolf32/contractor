@@ -20,6 +20,7 @@ import (
 )
 
 func TestAuditHypothesisContinuationAcrossProductionProcesses(t *testing.T) {
+	t.Run("dynamic-vulnerability-chaining", testDynamicVulnerabilityChaining)
 	t.Run("ordinary-grounded-v2", testGroundedOrdinaryHypothesisWorkflow)
 	for _, initial := range []bool{false, true} {
 		t.Run(fmt.Sprint("initial=", initial), func(t *testing.T) {

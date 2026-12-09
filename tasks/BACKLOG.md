@@ -20,7 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
-| [V543-006](v543-006-vulnerability-chaining-workflow.yml) | workflows | feature | P1 | Propose chain hypotheses and bounded follow-up work through a dedicated Workflow |
+| [V543-006](v543-006-vulnerability-chaining-workflow.yml) | workflows | feature | P1 | Explore and verify dynamic web-chain hypotheses through dedicated Workflows |
 
 ## Pending
 
