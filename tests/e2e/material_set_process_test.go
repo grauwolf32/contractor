@@ -23,6 +23,7 @@ func TestWorkflowMaterialSetsAcrossProductionProcesses(t *testing.T) {
 	t.Run("investigation-documents", testInvestigationDocuments)
 	t.Run("analysis-documents", testAnalysisDocuments)
 	t.Run("skill-documents", testSkillDocuments)
+	t.Run("openapi-documents", testOpenAPIDocuments)
 	ordinary := domainGatewayStage{name: "ordinary-material-set", tools: []string{"read_artifact", "write_text_artifact"}}
 	ordinary.steps = materialSetReadSteps()
 	ordinary.steps = append(ordinary.steps, toolGatewayStep("write_text_artifact", fixedArguments(map[string]any{"name": "report", "media_type": "text/plain", "text": "Read exact members from one ordinary set"})), finalGatewayStep("Materials read", map[string]domainArtifactBinding{"report": {namespace: "reader", name: "report"}}))

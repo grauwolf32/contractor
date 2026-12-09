@@ -743,6 +743,29 @@ readers through the unchanged Skill-enabled templates, with absent and exact
 single/set inputs. Skill content and investigation quality are not re-evaluated;
 security-analysis has contract coverage without active HTTP/Caido traffic.
 
+## Exact supporting documents for OpenAPI operation Audits
+
+`openapi-operation-observe@3` and `openapi-operation-trace@3` accept optional
+`material` (text, Markdown, JSON, YAML or LikeC4 text) and `materials` (an exact
+material-set descriptor) alongside source and OpenAPI. Their checking callers
+are `audit-openapi-operation-observe@3` and `audit-openapi-operation-trace@3`.
+The ordinary deterministic preparation Run receives its original inputs only.
+
+Each version-3 checker template adds the existing `read_artifact` tool to its
+previous selections. Call `read_audit_task` first, inspect relevant exact documents,
+and distinguish declared intent from inspected code and deployment observations.
+Retain useful already read text with the existing Audit `evidence` tool alongside
+source observations; reading alone records no evidence or conclusion.
+
+The successors preserve source/graph methods, the trace Skill, Finding and
+annotation facades, Runtime result assembly and all model/Audit limits. Both
+profiles retain passive policy and the original maximum 256 prepared operations
+and 257 tasks. Three bounded process scenarios execute their complete original
+preparation/check path with absent, singleton and selected-set documents. Exact
+old document bytes remain in Audit evidence after the current Project revision
+advances. No active target operation or new live-model quality measurement is
+part of this package.
+
 ## Dynamic web-chain hypotheses
 
 `vulnerability-chaining@1` is an ordinary dynamic HTTP checking Workflow. Its
