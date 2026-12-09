@@ -5,8 +5,8 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
-depends_on: [V544-006]
+status: pending
+depends_on: [V544-006, V544-008]
 languages: [yaml, go, markdown]
 goal: Owners can select a known bounded HTTP scanner policy rather than inheriting only a missing-headers default or an uncontrolled template selection, while seeing the exact pinned rules, coverage and required method/credential authority.
 demonstration: Through actual Server/Runtime/PostgreSQL and installed Nuclei, inspect an exact selected OpenAPI response with three fixed header/CSP rules and a single Web target with two fixed method rules. Observe native informational results, prove denied methods never reach the target and a package-pin mismatch stops before traffic. Keep all findings unassessed and all model settings unchanged.
@@ -22,6 +22,7 @@ context:
   boundary: Existing Runtime Nuclei adapter owns package validation, source/selection manifests, controlled HTTP admission, normalization and captures. Existing Server scan planning, Audit and Finding owners enforce fixed target/operation identity, authority, bounds, native observations and receipts. Catalog pins choices only; no provider parser or new execution mechanism.
   decision: Add audit-nuclei-scan@2 with the same full installed-package digest already pinned by the Web scanner and an audit-openapi-nuclei-scan@2 caller. Add openapi-nuclei-response-policy@1 with exactly http-missing-security-headers, weak-csp-detect and csp-script-src-wildcard; add web-nuclei-http-methods@1 with exactly http-trace and options-method. Presets expose existing credential and target/operation choices, but no filter or custom rulepack override. Existing generic profiles remain explicit alternatives. Broader tag/severity selections are simpler to author but change with package content and can exceed this known scope; no automatic default promotion.
   inventory: Existing package snapshot has 14413 files and 45925775 bytes, digest sha256:51a3bd4eef14e95bdeb0bad14ca4bd9bd455479a7044b244b76dee8f6dba5014, matching the canonical pin. All five exact files pass current controlled HTTP admission and actual Nuclei v3.11.1 validation. Current cookie rules use JavaScript and CORS uses raw HTTP, so neither is assumed compatible or included.
+  prerequisite: V544-008 owns the separately found Runtime helper-metadata eligibility defect. Full installed-package metadata selection failed before any target traffic; presets remain pending until the strict Runtime fix is verified and deployed. Draft preset files are not merged or published.
 scope:
   in:
     - Four immutable config successors/presets, fixed compatible installed-rule IDs and full package pin, exact ordinary target/OpenAPI/credential bindings.

@@ -1,0 +1,74 @@
+schema_version: '1.0'
+id: V544-008
+title: Exclude non-template YAML helpers from inert Nuclei metadata selection
+milestone: controlled-pentest-scanners-2026-10
+epic: scan-tools
+kind: defect
+introduced_by: V422-003
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, go, markdown]
+goal: A controlled Nuclei scan can select valid pinned HTTP rules from the complete installed package while unrelated YAML helpers remain hashed/copied but are never treated as templates or executed.
+context:
+  authority: 'User decision 2026-12-10: autonomously finish original workflow improvements, merge checked work, deploy on demo and then run Evals. Investigation of V544-007 found a missing Runtime prerequisite; keep that catalog task pending rather than expanding it silently.'
+  specification:
+    - docs/spec/tools/scanners.md#SCN-R227
+    - docs/spec/tools/scanners.md#SCN-R260
+    - docs/spec/tools/scanners.md#SCN-R228
+  finding: 'runtime/src/contractor_runtime/toolsets/scan/nuclei_http.py:123 parses every YAML/YML in the full verified snapshot before establishing template eligibility. The provisioned v10.5.0 package matches the canonical 51a3... pin but contains unrelated .github workflow YAML with aliases; strict rule parsing rejects those helpers with nuclei_selection_invalid before the intended three/five exact HTTP rules are selected. Five selected rules individually pass controlled admission and Nuclei v3.11.1 validation.'
+  siblings: 'Installed controlled selection is affected for fixed IDs, tags and severity alike. Full snapshot hashing/copying and selected_manifest must retain every helper byte and original identity. execution_package and custom rulepacks must retain strict whole-template parsing, unsupported-feature rejection and no fallback. Uncontrolled native selection remains unchanged. No Server interpretation or public enum changes.'
+  boundary: Runtime Nuclei adapter owns eligibility of provider files and strict selected-rule interpretation. Preserve the existing package/Artifact/HTTP owners and all full-package bytes; no model, new parser, registry or authority mechanism.
+  decision: Check for a canonical root id field before full rule parsing for inert installed metadata only. Files without a root template identity are helpers, not selected rules; retain them in the verified package and skip metadata projection. Continue strict parsing for template candidates and every selected execution/custom rulepack. This avoids a .github path special case, a lenient YAML fallback or duplicating the parser. Reopen for a concrete unsupported provider identity form, without admitting it silently.
+scope:
+  in:
+    - Minimal Runtime-owned metadata eligibility guard, preserving full package digest, bounds and strict selected/custom parsing.
+    - Unit regressions for alias-bearing helpers, package-byte participation and malformed real template candidates; actual Server/Runtime/PostgreSQL and Nuclei process regression with helper resources in its verified package.
+    - Owning specification clarification, checked main merge and deployment of the fix to the existing demo Runtime fleet with models, labels, VPN settings, identities and business data preserved.
+  out:
+    - Excluding helper bytes from pins, changing YAML/ID grammar, allowing aliases in selected rules, broad tag promotion, new transport/parser/framework, model changes, live Eval dispatch and V544-007 preset implementation.
+failure_outcomes:
+  - operation: Project inert metadata from a verified package
+    permanent: Template candidates with malformed YAML or unsupported selected content still fail with existing nuclei_selection_invalid; missing/changed package pin still fails before traffic. Helpers without a root template identity are not candidates and create no native selection.
+    retryable: Existing bounded scanner preparation policy only; no fallback, alternate package or repeated target traffic.
+    ambiguous: Existing manifest/invocation/output receipts remain unchanged.
+    cancelled: Existing off-loop thread joins and native process cleanup precede allocation release.
+    timeout: Existing preparation/worker deadlines and file/byte limits remain unchanged.
+cardinality:
+  - collection: Package files and metadata candidates
+    expected: Provisioned package has 14413 files / 45925775 bytes; a few fixed HTTP selections.
+    maximum: Existing 50000 files, 512 MiB aggregate, 16 MiB per file, native metadata/selection bounds.
+    bound: One bounded eligibility read per YAML candidate, off the Runtime event loop in the existing preparation thread; no second tree scan or per-target catalog parsing.
+lifecycle:
+  - entity: Private package and inert metadata files
+    delete: Existing scanner scratch/allocation cleanup owns deletion.
+    cascade: Existing thread/process join and Artifact publication fences; no new state.
+    retention: Original helper bytes remain part of the full verified snapshot/digest and are never published as executable metadata.
+acceptance_criteria:
+  - id: A1
+    given: A verified package containing a valid HTTP template and alias-bearing YAML helpers without root template IDs
+    when: Build inert metadata and run native selection
+    then: Only actual HTTP templates enter metadata; original helpers stay copied/hashed, changed helper bytes change the pin and original variables are not evaluated.
+  - id: A2
+    given: A malformed template candidate or selected/custom unsupported YAML
+    when: Select or admit it
+    then: Existing strict rejection and classifications remain; no helper skip becomes a lenient reader or authority bypass.
+  - id: A3
+    given: Real Server/Runtime/PostgreSQL, real Nuclei and a verified package with helper YAML
+    when: Run the existing full Web scanner process acceptance
+    then: Actual scoped traffic, receipt recovery, invalid pack, cancellation and retention cases pass; the new helper regression fails before the Runtime fix, and full touched Runtime tests/lint pass.
+  - id: A4
+    given: Verified fix
+    when: Merge and deploy on existing demo fleet
+    then: Local and cloud Runtime source copies include the qualified fix, configured models/placement/VPN/identities and business data remain preserved, health/readiness succeeds and no separate live stand is created.
+tests:
+  - command: cd runtime && uv run pytest tests/test_nuclei_http.py tests/test_nuclei_package.py
+    covers: [A1, A2]
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestNucleiWeb(AcrossProductionProcesses|WithDeterministicScannerAcrossProcesses)$'
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+  - command: Complete installed-package metadata/native selection and existing demo Runtime source/readiness verification
+    covers: [A1, A4]
