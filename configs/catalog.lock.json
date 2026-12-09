@@ -69,6 +69,8 @@
     "agent-templates/source_findings_reviewer@3": "sha256:9aaedaf3fcc10bd399cafbcfa774330f8251dddf5a7f197e2a7e839984a11c0f",
     "agent-templates/source_findings_reviewer@4": "sha256:be35731b283826ad4b1ea2b71f4650a1cc24a3a94a6e7c926a8880b3cc7b72b9",
     "agent-templates/source_findings_reviewer@5": "sha256:859a8acebfb3cab0a33a25b1dd2d08b5f1698c685f9d507e45024f6a86b834ef",
+    "agent-templates/vulnerability_chain_analyst@1": "sha256:9a9d4f08b628f4fb53b9baa8a4e5bb5bbd4a0fa6e4a2c28a99b7c8f6476ef8c3",
+    "agent-templates/vulnerability_chain_verifier@1": "sha256:73d98ba6a543e4074ed5689565755e08be081913181fb56572a14916d4c71b19",
     "agent-templates/workspace_likec4_builder@1": "sha256:91a00a6eb70b8f7f778f815f5c1ed2c2e87c96f701269e913b4ae08d973de096",
     "agent-templates/workspace_likec4_validator@1": "sha256:1671c26364da4945b963642ad55ef48798fe7ba336486aa69abc73233e13b1c9",
     "agent-templates/workspace_openapi_builder@1": "sha256:01ff080037003a7c4958cc0a0495e4cc201778df23128fb0b0522ae8828f4f00",
@@ -133,6 +135,7 @@
     "audit-profiles/source-checklist@6": "sha256:81f987b68568abffc4b9eca53e3c9d5ebf6cf573c53690b24cc686d2c0e025d6",
     "audit-profiles/source-openapi-sqlmap-scan@1": "sha256:48b713d3e636a5803cb9a8b20f145d3ace0a1ae341c223466a46ab6fbddf442c",
     "audit-profiles/source-openapi-sqlmap-scan@2": "sha256:d3162e14e89d558dec7ff1b6ee2843d47cf11130ea79b14e2f0f2abf0d86b473",
+    "audit-profiles/vulnerability-chaining@1": "sha256:6a7cc7646a3ded1c0b35c4b44d40756bb47b5569e3f157302289cd0b3b1251f3",
     "audit-profiles/web-ffuf-discovery@1": "sha256:db73f2d524a6c760c61ba9bd9822f67ad6f9058e8aada8815debf81af29f7b59",
     "audit-profiles/web-scan@1": "sha256:e1e8800bfefcf037e90fa6ef495474cb116eb3a93c9527a3f99c7b123398f84b",
     "instructions/artifact-builder-authored-text.md": "sha256:cbb966bb0acd760b67bc5178b2a92d5dad1a7afde53a0510df8f7d20d3799c51",
@@ -219,6 +222,9 @@
     "instructions/taint-trace-planner-documents-v2.md": "sha256:c79607e4ef05aec7cba7bcabcafe4847134977206378b5627dfa613e7d88196f",
     "instructions/taint-trace-planner.md": "sha256:1109b59750ef54689308646abe1df6f08a092e00e304e7a25e4463ba151dc096",
     "instructions/terminal-summarizer.md": "sha256:c91daffb2d7d095c16d495828987a36c0dcdd7dcf56d963c43c8bf97a8e3cedf",
+    "instructions/vulnerability-chain-verifier-v1.md": "sha256:661394fa5af878e42ceaba3859e38a45dbf2bc8365ad1b10dae7c4e6da9a5105",
+    "instructions/vulnerability-chaining-stage-v1.md": "sha256:93f240ba97750aca0a601d03c5d524ef614ce9c276bc7e269c76b7a67b6aa9df",
+    "instructions/vulnerability-chaining-worker-v1.md": "sha256:7d99b36495e2f8cb65e1b81cdcfc9f74d9585baeeb69c2a90caba703d80be4e6",
     "instructions/worker-compaction.md": "sha256:a6e3d0f3ca778bf343dd4d15336ee1e81c85e2af9119e62fa7e5ec028efe7428",
     "instructions/workspace-likec4-builder-worker-memory.md": "sha256:48cdae3ec4908827cdb1f79f82dda80e435bf182608a79c0260fe4376834b3f7",
     "instructions/workspace-likec4-validator-worker-memory.md": "sha256:28475f9147a8463cf1c185a14b45773a976607e80a1de07a4fd338640ac5951a",
@@ -345,6 +351,8 @@
     "workflows/taint-trace-from-workspace-compact@3": "sha256:6484a422a31144f0fcd21d3ed5d7206d4ed72a3f49c283e1d7a60daed264d158",
     "workflows/taint-trace-from-workspace@1": "sha256:bcb6e3bf5c3ee40ab572b7741c9d446b964905cd83d5dcc659faa0db0d4f8110",
     "workflows/taint-trace-from-workspace@2": "sha256:f9a21d7280621af7572d460e66f69bb724f5eb8169312c001815f6c7074a5543",
-    "workflows/taint-trace-from-workspace@3": "sha256:97ffda1c86ded7e2934e040202ccc6b5ad1f53f694d636bf3cfc465677b4b40a"
+    "workflows/taint-trace-from-workspace@3": "sha256:97ffda1c86ded7e2934e040202ccc6b5ad1f53f694d636bf3cfc465677b4b40a",
+    "workflows/vulnerability-chain-proposals@1": "sha256:7ba233f68e9ff23961c3c736acba4ff0c9ca5809b4fa4215def41f36f5a5b608",
+    "workflows/vulnerability-chaining@1": "sha256:9d1507d7751b1f010391c6e5852364e1996aa9356cc44d755a9a4b27a42ba0ae"
   }
 }
