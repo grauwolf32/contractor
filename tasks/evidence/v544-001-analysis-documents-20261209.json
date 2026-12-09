@@ -1,5 +1,5 @@
 {
-  "task": "V543-001",
+  "task": "V544-001",
   "baseMain": "981791e94ebb7054cae33ef2585713e9953ddf32",
   "outcome": {
     "activeSelectors": [
@@ -177,6 +177,8 @@
     "branch": "codex/analysis-document-inputs-20261209",
     "push": false,
     "mergedIntoMain": false,
-    "demoPublication": "Pending verified main integration"
-  }
+    "demoPublication": "Pending verified main integration",
+    "integrationStatus": "Parallel main changes require repeated checks; original checks retained"
+  },
+  "historicalTaskId": "V543-001 (branch-local before parallel integration)"
 }

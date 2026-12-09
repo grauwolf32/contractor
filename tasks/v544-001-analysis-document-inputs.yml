@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V543-001
+id: V544-001
 title: Supply exact supporting documents to analysis-based modeling and work preparation
 milestone: audit-workflow-composition
 epic: workflows
@@ -17,6 +17,7 @@ context:
     - docs/spec/configuration/catalog.md#CAT-R74
   boundary: Common Artifact preparation owns exact versions, member rewriting, authority and retention. Existing modeling tools own source interpretation, mutations and validation. Existing Server openapi-prepare-work operation owns deterministic selection, limits and work publication; supplementary documents are visible only to build/validation Workers.
   decision: Add three immutable Workflow successors; reuse the two existing OpenAPI document instructions and add two LikeC4 instruction successors that name the selected source archive rather than a filesystem workspace. Keep all existing templates and tools. A simpler viable alternative is delivering only the two analysis-based callers, leaving the composite preparation caller without the same capability. No discovery, preparation or scanner input contract changes. Reopen only for a concrete missing reader or separately approved authority change.
+  integration_note: '2026-12-09: parallel Skill integration occupied task IDs V543-001 through V543-005 after this lane began. Rename only this task to V544-001; preserve the other lane and repeat catalog/process gates after integration. Demo publication is restricted to this task’s five config files.'
   identity_preflight: New openapi-from-analysis@2, likec4-from-analysis@2 and source-openapi-prepare-work@3 are free in the actual demo operator and managed roots and locks before implementation. Publication rechecks exact identities and fails closed on concurrent drift.
   verification_scope: Focus the new process subtree plus the existing unconditional ordinary material-set proof. Earlier material/standard/modeling/investigation subtrees already passed on unchanged Server/Runtime code and are not counted anew. No live model or target traffic.
 scope:
@@ -78,7 +79,7 @@ tests:
     covers: [A3]
 
 verification:
-  evidence: tasks/evidence/v543-001-analysis-documents-20261209.json
+  evidence: tasks/evidence/v544-001-analysis-documents-20261209.json
   outcome: Three Workflow successors and two LikeC4 instruction successors provide exact optional documents to six consumers. OpenAPI instruction resources, all templates/tools and all 319 predecessor digests are reused unchanged.
   checks: >-
     Catalog regression passes four tests including parent, zero skips. Focused real-process command passes five tests including parents, zero skips, executing eight modeling Stages and one deterministic Server preparation Stage across three scenarios, plus the unconditional ordinary material-set proof. Untagged e2e package, test-config, generated dependencies and lint pass.
