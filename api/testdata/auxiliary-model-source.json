@@ -1,0 +1,165 @@
+{
+  "valid": [
+    {
+      "contextWindowTokens": 131072,
+      "maxModelCalls": 1,
+      "maxOutputTokens": 2048,
+      "model": "worker-summarizer-model",
+      "ref": {
+        "digest": "sha256:55788bce43cad4ff515823b933910cd347a66efdb42641db7b7f09f1eb855970",
+        "policyId": "terminal_summarizer",
+        "version": "1"
+      },
+      "temperature": 0.1,
+      "modelSource": {
+        "contextWindowTokens": 131072,
+        "maxModelCalls": 8,
+        "maxOutputTokens": 4096,
+        "maxToolCalls": 16,
+        "maxTotalTokens": 32768,
+        "model": "worker-model",
+        "ref": {
+          "digest": "sha256:78460f8520d0ab876b164e4876fe2cfb9a2b8b54326ede4572c00614de6faf5c",
+          "policyId": "worker",
+          "version": "1"
+        },
+        "temperature": 0.1
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "contextWindowTokens": 131072,
+      "maxModelCalls": 1,
+      "maxOutputTokens": 2048,
+      "model": "worker-summarizer-model",
+      "ref": {
+        "digest": "sha256:55788bce43cad4ff515823b933910cd347a66efdb42641db7b7f09f1eb855970",
+        "policyId": "terminal_summarizer",
+        "version": "1"
+      },
+      "temperature": 0.1,
+      "modelSource": {
+        "contextWindowTokens": 131072,
+        "maxModelCalls": 8,
+        "maxOutputTokens": 4096,
+        "maxToolCalls": 16,
+        "maxTotalTokens": 32768,
+        "model": "worker-model",
+        "ref": {
+          "digest": "sha256:78460f8520d0ab876b164e4876fe2cfb9a2b8b54326ede4572c00614de6faf5c",
+          "policyId": "worker",
+          "version": "1"
+        },
+        "temperature": 0.1,
+        "modelSource": {
+          "contextWindowTokens": 131072,
+          "maxModelCalls": 8,
+          "maxOutputTokens": 4096,
+          "maxToolCalls": 16,
+          "maxTotalTokens": 32768,
+          "model": "worker-model",
+          "ref": {
+            "digest": "sha256:78460f8520d0ab876b164e4876fe2cfb9a2b8b54326ede4572c00614de6faf5c",
+            "policyId": "worker",
+            "version": "1"
+          },
+          "temperature": 0.1
+        }
+      }
+    },
+    {
+      "contextWindowTokens": 131072,
+      "maxModelCalls": 1,
+      "maxOutputTokens": 2048,
+      "model": "worker-summarizer-model",
+      "ref": {
+        "digest": "sha256:55788bce43cad4ff515823b933910cd347a66efdb42641db7b7f09f1eb855970",
+        "policyId": "terminal_summarizer",
+        "version": "1"
+      },
+      "temperature": 0.1,
+      "modelSource": {
+        "maxModelCalls": 8,
+        "maxOutputTokens": 4096,
+        "maxToolCalls": 16,
+        "maxTotalTokens": 32768,
+        "model": "worker-model",
+        "ref": {
+          "digest": "sha256:78460f8520d0ab876b164e4876fe2cfb9a2b8b54326ede4572c00614de6faf5c",
+          "policyId": "worker",
+          "version": "1"
+        },
+        "temperature": 0.1
+      }
+    },
+    {
+      "contextWindowTokens": 131072,
+      "maxModelCalls": 1,
+      "maxOutputTokens": 2048,
+      "model": "worker-summarizer-model",
+      "ref": {
+        "digest": "sha256:55788bce43cad4ff515823b933910cd347a66efdb42641db7b7f09f1eb855970",
+        "policyId": "terminal_summarizer",
+        "version": "1"
+      },
+      "temperature": 0.1,
+      "modelSource": null
+    },
+    {
+      "contextWindowTokens": 131072,
+      "maxModelCalls": 1,
+      "maxOutputTokens": 2048,
+      "model": "worker-summarizer-model",
+      "ref": {
+        "digest": "sha256:55788bce43cad4ff515823b933910cd347a66efdb42641db7b7f09f1eb855970",
+        "policyId": "terminal_summarizer",
+        "version": "1"
+      },
+      "temperature": 0.1,
+      "modelSource": {
+        "contextWindowTokens": 131072,
+        "maxModelCalls": 8,
+        "maxOutputTokens": 4096,
+        "maxToolCalls": 16,
+        "maxTotalTokens": 32768,
+        "model": "worker-model",
+        "ref": {
+          "digest": "sha256:78460f8520d0ab876b164e4876fe2cfb9a2b8b54326ede4572c00614de6faf5c",
+          "policyId": "worker",
+          "version": "1"
+        },
+        "temperature": 0.1,
+        "unknown": 1
+      }
+    }
+  ],
+  "invariantInvalid": [
+    {
+      "contextWindowTokens": 131072,
+      "maxModelCalls": 1,
+      "maxOutputTokens": 2048,
+      "model": "worker-summarizer-model",
+      "ref": {
+        "digest": "sha256:55788bce43cad4ff515823b933910cd347a66efdb42641db7b7f09f1eb855970",
+        "policyId": "terminal_summarizer",
+        "version": "1"
+      },
+      "temperature": 0.1,
+      "modelSource": {
+        "contextWindowTokens": 2048,
+        "maxModelCalls": 8,
+        "maxOutputTokens": 4096,
+        "maxToolCalls": 16,
+        "maxTotalTokens": 32768,
+        "model": "worker-model",
+        "ref": {
+          "digest": "sha256:78460f8520d0ab876b164e4876fe2cfb9a2b8b54326ede4572c00614de6faf5c",
+          "policyId": "worker",
+          "version": "1"
+        },
+        "temperature": 0.1
+      }
+    }
+  ]
+}

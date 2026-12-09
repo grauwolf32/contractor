@@ -246,7 +246,9 @@ class AdkWorkerRuntime:
             response_recovery=context.response_recovery == "document@1",
             state=self._worker_state,
             compactor_model_alias=(
-                context.compactor_model_policy.model if context.compactor_model_policy else None
+                context.compactor_model_policy.inference_policy.model
+                if context.compactor_model_policy
+                else None
             ),
             execution=self._resources.execution,
             budget=lambda: self._invocation.budget,

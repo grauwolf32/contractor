@@ -1794,3 +1794,33 @@ def test_reused_isolated_worker_starts_fresh_call_windows(tmp_path):
             await finish(runtime)
 
     asyncio.run(scenario())
+
+
+def test_compactor_rejects_complete_request_before_admission_or_provider() -> None:
+    async def scenario() -> None:
+        model = scripted_model([summary("unused")], model=COMPACTOR_MODEL)
+
+        class Observer:
+            async def before_context_compactor_call(self, **kwargs):
+                pytest.fail("capacity rejection must precede call admission")
+
+            async def after_context_compactor_call(self, **kwargs):
+                pytest.fail("unstarted call must not charge usage")
+
+            async def on_context_compactor_error(self, **kwargs):
+                pytest.fail("unstarted call has no observer attempt")
+
+        with pytest.raises(WorkerCompactionError) as caught:
+            await compaction_module.run_compactor(
+                model=model,
+                config=compaction(),
+                policy=compactor_policy(),
+                document="история " * 20_000,
+                invocation_id="oversized-compactor",
+                observer=Observer(),
+            )
+        assert caught.value.cause == "input_capacity"
+        assert not caught.value.retryable
+        assert model.requests == []
+
+    asyncio.run(scenario())

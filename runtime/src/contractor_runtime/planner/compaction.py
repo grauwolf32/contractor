@@ -12,10 +12,10 @@ from pydantic import BaseModel, ConfigDict
 
 from contractor_runtime.adapters.content import bounded_content, model_request_content
 from contractor_runtime.contracts.planner import PlannerCompaction
+from contractor_runtime.llm.context_capacity import measure_auxiliary_request
 from contractor_runtime.llm.cost import model_cost_phase
 from contractor_runtime.llm.errors import GatewayModelError
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
-from contractor_runtime.llm.request import completion_request
 from contractor_runtime.llm.usage import valid_token_usage
 from contractor_runtime.planner.host import PlannerStoppedError
 from contractor_runtime.threads import to_thread_until_done
@@ -211,18 +211,9 @@ class Conversation:
 
         async def before_model(callback_context, llm_request):
             nonlocal capture
-            payload = await to_thread_until_done(
-                completion_request, model.model, llm_request, name="planner-compactor-admission"
-            )
-            size = len(
-                await to_thread_until_done(encoded, payload, name="planner-compactor-request-size")
-            )
-            messages = len(payload["messages"])
-            framing = 1024 + (128 * messages if messages > 8 else 0)
-            required = size + framing + config.policy.max_output_tokens
-            if size > 4 * 1024 * 1024 or required > min(
-                config.policy.context_window_tokens, config.policy.max_total_tokens
-            ):
+            capacity = await measure_auxiliary_request(model.model, llm_request)
+            size, messages = capacity.input_bytes, capacity.messages
+            if size > 4 * 1024 * 1024 or not capacity.fits(config.policy):
                 raise failed("input_capacity")
             if self.retained + context["retainedBytes"] + 2 * size > PEAK_BYTES:
                 raise failed("peak", limit=True)

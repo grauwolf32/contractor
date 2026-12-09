@@ -51,12 +51,18 @@ function ConsumerConfigView({
       </span>
       {config.model === undefined ? null : (
         <span>
-          Requested model <code>{config.model}</code>
+          {exact ? "Requested model" : "Catalog model"}{" "}
+          <code>{config.model}</code>
         </span>
       )}
       {config.summarizerModel === undefined ? null : (
         <span>
-          Summarizer <code>{config.summarizerModel}</code>
+          Summarizer{" "}
+          {!exact && config.summarizerModelPolicy?.policyId === "summarizer" ? (
+            "follows Worker model by default"
+          ) : (
+            <code>{config.summarizerModel}</code>
+          )}
         </span>
       )}
       {config.compactorModelPolicy === undefined ? null : (
@@ -69,7 +75,12 @@ function ConsumerConfigView({
           {config.compactorModel === undefined ? null : (
             <>
               {" "}
-              <code>{config.compactorModel}</code>
+              {!exact &&
+              config.compactorModelPolicy.policyId === "compactor" ? (
+                "uses the same model"
+              ) : (
+                <code>{config.compactorModel}</code>
+              )}
             </>
           )}
           {exact ? (

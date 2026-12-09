@@ -34,12 +34,12 @@ func reservationModelRoutes(ownerID string, reservation controlplane.Reservation
 	// Auxiliary consumers share the Worker route except for their model alias.
 	for _, auxiliary := range []*contracts.ResolvedModelPolicy{runtimeConfig.SummarizerModelPolicy, runtimeConfig.CompactorModelPolicy} {
 		if auxiliary == nil || slices.ContainsFunc(routes, func(existing gatewayrecovery.Route) bool {
-			return existing.Model == auxiliary.Model
+			return existing.Model == auxiliary.InferencePolicy().Model
 		}) {
 			continue
 		}
 		next := route
-		next.Model = auxiliary.Model
+		next.Model = auxiliary.InferencePolicy().Model
 		routes = append(routes, next)
 	}
 	return routes

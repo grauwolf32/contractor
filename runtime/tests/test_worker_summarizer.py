@@ -261,23 +261,36 @@ def test_summary_uses_literal_configured_instructions() -> None:
     asyncio.run(scenario())
 
 
-def test_summary_sends_large_projection_without_local_context_trimming() -> None:
+@pytest.mark.parametrize("fits", [False, True])
+def test_summary_admits_complete_request_against_selected_context(fits: bool) -> None:
     import asyncio
 
     from fakes.model import json_result, scripted_model
     from fakes.spec import summarizer_config
 
-    from contractor_runtime.worker.summarizer import TerminalSummarizer
+    from contractor_runtime.worker.summarizer import SummarizerFailure, TerminalSummarizer
 
     async def scenario() -> None:
         model = scripted_model([json_result({"subtaskId": "1", "result": "summary"})])
         config = summarizer_config()
         assert config is not None
-        # Below 512 KiB, but above the removed byte-based admission allowance.
+        # The transcript byte bound alone does not establish context capacity.
         prompt = "история " * 20_000
+        if fits:
+            config.model_policy = config.model_policy.model_copy(
+                update={"context_window_tokens": 1_000_000, "max_total_tokens": 1_000_000}
+            )
         summarizer = TerminalSummarizer(
             model=model, policy=config.model_policy, include_reasoning=False
         )
+        if not fits:
+            with pytest.raises(SummarizerFailure) as caught:
+                await summarizer.run(prompt=prompt, invocation_id="large-summary")
+            assert caught.value.code == "input_capacity"
+            assert not caught.value.retryable
+            assert model.requests == []
+            assert summarizer.usage.model_calls == 0
+            return
         await summarizer.run(prompt=prompt, invocation_id="large-summary")
         assert len(model.requests) == 1
         assert model.requests[0]["contentText"] == prompt

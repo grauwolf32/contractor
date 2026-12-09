@@ -55,12 +55,7 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 			return nil, nil, compactionLimit("cycle")
 		}
 		policy := c.settings.compactor
-		framing := int64(compactorFramingTokens)
-		if args.Messages > compactorFramingMessages {
-			framing += int64(compactorTokensPerMessage * args.Messages)
-		}
-		required := args.Input + framing + int64(policy.MaxOutputTokens)
-		if args.Input > maxGatewayRequestBytes || required > int64(policy.ContextWindowTokens) || required > int64(policy.MaxTotalTokens) {
+		if args.Input > maxGatewayRequestBytes || !contracts.AuxiliaryRequestFits(args.Input, args.Messages, policy.InferencePolicy().ContextWindowTokens, policy.MaxOutputTokens, policy.MaxTotalTokens) {
 			return nil, nil, compactionFailed(compactionReasonInputCapacity)
 		}
 		if args.Retained+c.retainedLocked()+2*args.Input > maxCompactionPeakBytes {
@@ -70,7 +65,7 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 			return nil, nil, failure
 		}
 		h.modelPhase = "compaction"
-		return map[string]any{"captureContent": h.startModel("model.compact", policy.Model)}, nil, nil
+		return map[string]any{"captureContent": h.startModel("model.compact", policy.InferencePolicy().Model)}, nil, nil
 	case "after_compactor":
 		var args struct {
 			Input   int32              `json:"inputTokens" strictjson:"required"`

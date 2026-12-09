@@ -143,9 +143,9 @@ func (g *summarizerGateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	model = strings.TrimPrefix(model, "openai/")
-	if model == "planner-compactor-model" {
-		if !requestHasNoModelTools(request) {
-			g.fail(w, http.StatusBadRequest, "Planner compactor received tools")
+	if model == "planner-model" && requestHasNoModelTools(request) {
+		if request["response_format"] == nil || requestInteger(request, "max_completion_tokens", "max_tokens") != 1024 {
+			g.fail(w, http.StatusBadRequest, "inherited Planner compactor lost its independent output policy")
 			return
 		}
 		g.mu.Lock()

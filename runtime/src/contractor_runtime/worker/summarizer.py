@@ -32,6 +32,7 @@ from contractor_runtime.contracts import (
     WorkerModelResult,
     WorkerObservations,
 )
+from contractor_runtime.llm.context_capacity import measure_auxiliary_request
 from contractor_runtime.llm.image_parts import image_response_metadata
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
 from contractor_runtime.llm.usage import project_token_usage
@@ -295,14 +296,19 @@ class TerminalSummarizer:
     async def run(self, *, prompt: str, invocation_id: str) -> str | None:
         span = None
 
-        def before_model(callback_context: Any, llm_request: LlmRequest) -> None:
+        async def before_model(callback_context: Any, llm_request: LlmRequest) -> None:
             nonlocal span
+            if self._check_admission is not None:
+                self._check_admission()
+            capacity = await measure_auxiliary_request(self._model.model, llm_request)
+            if not capacity.fits(self._policy):
+                raise SummarizerFailure("input_capacity", retryable=False)
             if self._check_admission is not None:
                 self._check_admission()
             span = start_isolated_span(
                 self._instrumentation,
                 "contractor.worker.model",
-                {"operation.kind": "model", "model.alias": self._policy.model},
+                {"operation.kind": "model", "model.alias": self._policy.inference_policy.model},
             )
             with contextlib.suppress(Exception):
                 capture_span_content(span, input=lambda: model_request_content(llm_request))

@@ -1,0 +1,67 @@
+schema_version: '1.0'
+id: V540-003
+title: Compile local LM Studio profiles for central model selection
+milestone: model-policy-runtime-correctness
+epic: planner-worker
+kind: feature
+priority: P1
+status: completed
+depends_on: []
+languages: [python, yaml, markdown]
+goal: Select the user's local Qwen4 OrcaRouter model centrally for new Workflow executions without rewriting Workflow manifests.
+demonstration: Compile the local model profile into immutable role routes, deploy those routes and policies on the existing demo, and select the profile through Operations with an observed Qwen response.
+context:
+  authority: 'User decision 2026-12-09: use Qwen4 OrcaRouter served by LM Studio at 192.168.1.217:1234 as the primary Workflow model now.'
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R80
+    - docs/spec/configuration/catalog.md#CAT-R81
+    - docs/spec/configuration/catalog.md#CAT-R82
+  boundary: 'Deployment profiles own upstream adaptation. Permit plain HTTP only for explicitly selected lm_studio providers on loopback/private IP literals or localhost/host.containers.internal; other providers retain HTTPS. The existing managed SSH forward exposes the LAN endpoint on host loopback port 1236. Existing policy identities and historical routes remain exact.'
+scope:
+  in:
+    - Local LM Studio profile validation, fixture-only generator tests and additive Qwen policies/routes.
+    - Demo model-catalog deployment, scoped credential authorization and central default selection through the existing API.
+  out:
+    - Auxiliary inheritance, active Run/Eval pin changes, provider discovery or a new tokenizer.
+failure_outcomes:
+  - operation: Offline profile compilation
+    permanent: Invalid or unsafe source rejects before file writes; no source values are logged.
+    retryable: None.
+    ambiguous: Existing atomic replacement and check-mode drift detection.
+    cancelled: Existing generator process ownership.
+    timeout: No provider call during generation; live smoke uses bounded Gateway timeout.
+cardinality:
+  - collection: Model profiles
+    expected: Two profiles on this deployment.
+    maximum: Existing 32-profile and 64-KiB-source limits.
+    bound: Existing generator output and catalog limits.
+lifecycle:
+  - entity: Local model profile and immutable role policies
+    delete: Operator removes unused profile after pinned consumers retire.
+    cascade: No new persistence entity.
+    retention: Existing immutable catalog and Run snapshots.
+acceptance_criteria:
+  - id: A1
+    text: Private/loopback LM Studio HTTP profiles compile; public HTTP, non-LM-Studio HTTP, malformed URLs and embedded credentials reject before writes.
+  - id: A2
+    text: Existing canonical policy digests remain unchanged and new Qwen policies validate with the catalog lock.
+  - id: A3
+    text: Demo Operations reports Qwen as the central default and the exact generated route returns a successful response through the configured Gateway; existing snapshots retain their policies.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s scripts -p test_generate_model_config.py
+    covers: [A1, A2]
+  - command: make model-config-check
+    covers: [A1, A2]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A2]
+  - command: bounded live Gateway smoke and Operations selection readback
+    covers: [A3]
+results:
+  - 'Generator unit suite: 17 tests passed, including local LM Studio allow/reject cases.'
+  - 'make model-config-check passed; contractor-server config validate --root ./configs --require-catalog-lock passed, with 16 policies and unchanged previous identities.'
+  - 'make lint passed after regenerating the configuration dependency graph.'
+  - 'Demo selected qwen4-orcarouter at revision 2; exact worker alias returned OK through local and cloud LiteLLM. Loaded context 262144. Existing cloud Runtime agents remained fenced; their execution is not claimed.'
+  - 'Operator evidence: /Users/ruslan/src/contractor/.local/lmstudio-qwen/workflow/OPERATIONS.txt and selection.json. Both credential label bindings preserve previous model access; no schema migration or old Run/Eval pin change.'
+  - 'Corrected existing CAT-R81/LIM-CAT-8 drift to the compiler existing five-role, 167-output bound; runtime selection still has four roles until V540-001.'
+  - 'Qwen emitted a valid tool_call in Runtime AUTO mode; forced named tool_choice returned HTTP 400 and is not used by current Worker/Planner production callers.'
+implementation_commit: 04dbb902f8d222a896dbf36b1c6948095bd948b6

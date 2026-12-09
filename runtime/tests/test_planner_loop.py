@@ -188,9 +188,11 @@ def compaction_input():
 
 @pytest.mark.parametrize("protected_bytes", [0, 101000])
 @pytest.mark.parametrize("rejected_after_checkpoint", [False, True])
+@pytest.mark.parametrize("rejected_at_admission", [False, True])
 def test_planner_compacts_with_local_host_and_injected_models_without_server(
     rejected_after_checkpoint,
     protected_bytes,
+    rejected_at_admission,
 ):
     async def scenario():
         calls = []
@@ -215,6 +217,9 @@ def test_planner_compacts_with_local_host_and_injected_models_without_server(
                 )
 
         invocation = compaction_input()
+        if rejected_at_admission:
+            invocation.compaction.policy.context_window_tokens = 4096
+            invocation.compaction.instructions = "инструкция " * 500
         invocation.input = json.dumps(
             {
                 "objective": "Inspect and finish",
@@ -235,6 +240,16 @@ def test_planner_compacts_with_local_host_and_injected_models_without_server(
         summary.finish_reason = types.FinishReason.STOP
         compactor = scripted_model([summary], model="compactor-test-model")
         loop = PlannerLoop(model, Host(), planner_policy(), compactor=compactor)
+        if rejected_at_admission:
+            with pytest.raises(PlannerStoppedError, match="input_capacity") as error:
+                await loop.run(invocation, "Inspect and finish")
+            assert error.value.code == "planner_compaction_failed"
+            assert not error.value.retryable
+            assert not compactor.requests
+            assert "before_compactor" not in calls
+            assert "checkpoint" not in calls
+            assert "finish" not in calls
+            return
         if rejected_after_checkpoint:
             with pytest.raises(PlannerStoppedError, match="ineffective") as error:
                 await loop.run(invocation, "Inspect and finish")

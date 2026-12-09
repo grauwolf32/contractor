@@ -38,10 +38,75 @@ func (l *loader) resolveWorkflowExecutionConfig(
 	if err := l.applyExecutionConfigPatch(workflow, patch, originWorkflowPrefix); err != nil {
 		return fmt.Errorf("spec.executionConfig: %w", err)
 	}
+	if err := l.defaultAuxiliaryPolicies(workflow); err != nil {
+		return err
+	}
 	if err := resolved.ValidateWorkflowExecutionConfigs(*workflow); err != nil {
 		return err
 	}
 	return resolved.ResolveEscalationVariants(workflow)
+}
+
+// defaultAuxiliaryPolicies fills omitted selections only for enabled behaviors.
+// Route inheritance is captured later, at new Run/Audit resolution; loading a
+// catalog never changes an existing canonical policy's identity or body.
+func (l *loader) defaultAuxiliaryPolicies(workflow *resolved.ResolvedWorkflow) error {
+	fill := func(policy **contracts.ResolvedModelPolicy, origin *string, role string) error {
+		if *policy != nil {
+			return nil
+		}
+		selected, ok := l.policies[role+"@1"]
+		if !ok {
+			return fmt.Errorf("omitted %sModelPolicy requires %s@1 in the catalog", role, role)
+		}
+		copy := selected.Clone()
+		*policy = &copy
+		*origin = "default." + role + "@1"
+		return nil
+	}
+	for name, stage := range workflow.Stages {
+		if resolved.PlannerCompactsContext(stage) && stage.ExecutionConfig.Planner != nil {
+			selection := stage.ExecutionConfig.Planner
+			if err := fill(&selection.CompactorModelPolicy, &selection.Origins.CompactorModelPolicy, "compactor"); err != nil {
+				return err
+			}
+		}
+		for name, binding := range stage.Agents {
+			if binding.Template.IsToolWorker() {
+				continue
+			}
+			selection := stage.ExecutionConfig.Agents[name]
+			if binding.ContextManagement.IsCompact() {
+				if err := fill(&selection.CompactorModelPolicy, &selection.Origins.CompactorModelPolicy, "compactor"); err != nil {
+					return err
+				}
+			} else if binding.Template.Summarizer != nil {
+				if err := fill(&selection.SummarizerModelPolicy, &selection.Origins.SummarizerModelPolicy, "summarizer"); err != nil {
+					return err
+				}
+			}
+			stage.ExecutionConfig.Agents[name] = selection
+		}
+		for _, item := range stage.On.Actions() {
+			escalation := item.Action.Escalate
+			if escalation == nil || escalation.PlannerContextManagement == nil {
+				continue
+			}
+			patch := escalation.ExecutionConfig.Override.Planner
+			if patch == nil || patch.CompactorModelPolicy != nil {
+				continue
+			}
+			// A continuation that introduces a Planner has no base compactor.
+			if stage.ExecutionConfig.Planner == nil || stage.ExecutionConfig.Planner.CompactorModelPolicy == nil {
+				var origin string
+				if err := fill(&patch.CompactorModelPolicy, &origin, "compactor"); err != nil {
+					return err
+				}
+			}
+		}
+		workflow.Stages[name] = stage
+	}
+	return nil
 }
 
 // ResolveRunWorkflow captures deployment choices in a caller-owned clone and

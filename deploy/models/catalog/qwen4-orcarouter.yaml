@@ -1,0 +1,7 @@
+# LM Studio on 192.168.1.217:1234, through the managed host-loopback SSH forward.
+# Pin the loaded operating window, not the model's advertised maximum.
+model: lm_studio/qwen4-35b-a3b-abliterated
+apiBase: http://host.containers.internal:1236/v1
+apiKeyEnv: LM_STUDIO_API_KEY
+contextWindowTokens: 262144
+maxOutputTokens: 32768

@@ -1418,13 +1418,13 @@ Tool payloads remain subject to their existing model-visible bounds. Runtime
 records the projection only for a Worker whose pinned AgentTemplate has a
 summarizer; without one it records no transcript (WRK-R132).
 
-**WRK-R148.** The 512 KiB projection is the only local
-document-size admission; it does not establish that the complete request fits
-the summarizer model's context. There is no additional byte-to-token estimate,
-framing reserve or context-based history trimming. Runtime sends the bounded
-projection with the pinned instructions and output schema, and the Gateway
-decides context acceptance. Context failures keep their non-retryable
-classification (WRK-R18).
+**WRK-R148.** After the 512 KiB projection and final ADK request construction,
+the summarizer uses the common auxiliary context admission rule (PLN-R128),
+including its pinned instructions, response schema and output reserve. A request
+that does not fit returns non-retryable `worker_summarization_failed` with
+cause `input_capacity`, before provider dispatch or usage charge. Runtime does
+not trim more history, substitute a model or retry the call after rejection.
+Provider context failures keep their non-retryable classification (WRK-R18).
 
 **WRK-R181.** An AgentTemplate summarizer with `includeReasoning: true`
 (TPL-R47) adds provider reasoning to the summarizer input. Authoring omission
@@ -1554,7 +1554,9 @@ session compaction remains outside this version.
 `terminal@1` (the template summarizer of WRK-R140 onward) or `compact@1`
 with every behavior member of the binding policy and instruction text. The
 pinned compactor ModelPolicy is the allocation's separate `compactorModelPolicy`,
-captured from Workflow executionConfig; it is required exactly for `compact@1`.
+captured from Workflow executionConfig or its canonical default; it is required
+exactly for `compact@1`. Its optional exact `modelSource` pins inherited inference
+metadata while the outer policy retains auxiliary limits (TPL-R121).
 The behavior branch rejects `modelPolicy`. Server derives the branch from the
 binding and template; the template itself is not rewritten. Go and Runtime validation and
 the allocation schema reject a branch that disagrees with the template
@@ -1601,6 +1603,11 @@ WRK-R185. It also stays within the compactor policy's own `maxModelCalls: 1`
 and `maxTotalTokens`. Exhausting the owning invocation's budget returns
 `worker_budget_exhausted`; exceeding the compactor's own limits returns
 `worker_compaction_failed`.
+Before provider dispatch or usage charge, the final ADK request must pass
+the common auxiliary context admission rule (PLN-R128). A rejection is
+non-retryable `worker_compaction_failed` with cause `input_capacity`; no
+checkpoint or renewed call window is produced. Existing history and peak-memory
+bounds still apply, and no truncation or alternate model repairs the rejection.
 
 #### History and selection
 
@@ -1704,7 +1711,8 @@ checkpoint.
 **WRK-R194.** Compaction failures use two codes. `worker_compaction_failed`
 covers unsafe history, compactor provider and output failures, stale
 selections and marker commit outcomes; it is retryable except when it wraps a
-permanent Gateway failure, whose retryability it preserves (FAIL-WRK-8).
+permanent Gateway failure, whose retryability it preserves, or rejects local
+request capacity (`input_capacity`, WRK-R186; FAIL-WRK-8).
 `worker_context_limit_exceeded` covers the bounds of WRK-R187 and is not
 retryable, because a new attempt would reach the same bound. Messages carry
 only the bounded cause, never content.

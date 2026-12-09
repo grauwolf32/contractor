@@ -472,9 +472,11 @@ pin resolved policies under [TPL-R79](agent-templates.md); an opaque route does
 not prove a provider weights revision ([EVM-R61](../evals/managed-evals.md)).
 
 **CAT-R81.** Model compilation accepts at most 32 profiles (LIM-CAT-6), reads
-at most 64 KiB per source (LIM-CAT-7), and supports exactly four roles: Planner,
-Worker, summarizer and Audit completion Worker. It generates up to four compatible model-specific
-policies per profile and six shared outputs, at most 134 files of at most 1 MiB
+at most 64 KiB per source (LIM-CAT-7), and generates policies for Planner,
+Worker, summarizer, Audit completion Worker and compactor. The first four roles
+participate in deployment selection; compactor selection belongs to execution
+configuration. It generates up to five compatible model-specific
+policies per profile and seven shared outputs, at most 167 files of at most 1 MiB
 each (LIM-CAT-8); cleanup examines at most 256 generated policy files to recover
 an interrupted generation (LIM-CAT-9). Unknown fields, duplicate keys, YAML
 indirection, invalid capabilities/budgets, unsafe endpoints, missing selections
@@ -486,6 +488,12 @@ atomic; check mode detects an interrupted multi-file write or drift and the
 operator reruns generation before deployment. Generation never contacts a
 provider or changes a running service. The role-policy directory dedicated to
 generation contains no operator-authored files; unexpected files prevent cleanup.
+Upstream API bases require HTTPS, except an explicitly selected `lm_studio/`
+provider may use HTTP with a loopback, RFC1918 or IPv6 ULA literal, `localhost`
+or `host.containers.internal`. Public and arbitrary DNS HTTP endpoints are
+rejected. Both schemes forbid embedded credentials, query and fragment, and
+require a valid nonzero port when present. This is offline profile validation;
+the operator owns network reachability and any local tunnel lifecycle.
 
 **CAT-R82.** Profile IDs use lowercase ASCII letters/digits, dots and hyphens,
 start with a letter or digit and have the [LIM-CAT-10](../platform/limits.md)

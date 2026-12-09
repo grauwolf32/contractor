@@ -98,6 +98,10 @@ func TestDeploymentModelSelectionAuditDraftStartsWithCapturedProfile(t *testing.
 		profile.Workflows["check"].Stages["copy"].ModelDefaults["worker"].ContextWindowTokens != 131072 {
 		t.Fatalf("start lost captured model or digest: %v", err)
 	}
+	selection := profile.Workflows["check"].Stages["copy"].ExecutionConfig.Agents["builder"]
+	if selection.SummarizerModelPolicy == nil || selection.SummarizerModelPolicy.ModelSource == nil || selection.SummarizerModelPolicy.InferencePolicy().Ref != selection.ModelPolicy.Ref {
+		t.Fatal("stored Audit lost parent-model inheritance")
+	}
 	if !reflect.DeepEqual(started.Audit.ProfileSnapshot, stored.ProfileSnapshot) {
 		t.Fatal("start rewrote the retained profile")
 	}

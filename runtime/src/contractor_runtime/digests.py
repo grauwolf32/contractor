@@ -49,6 +49,8 @@ def verify_compaction_digests(compaction: CompactWorkerContextManagement) -> Non
 
 
 def verify_model_policy_digest(policy: ResolvedModelPolicy) -> None:
+    if policy.model_source is not None:
+        verify_model_policy_digest(policy.model_source)
     if _model_policy_digest(policy) != policy.ref.digest:
         raise TemplateDigestMismatch("resolved ModelPolicy digest does not match its body")
 

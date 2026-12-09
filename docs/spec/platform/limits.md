@@ -363,7 +363,7 @@ its owning requirement.
 | `LIM-CAT-5` | 4 MiB (4,194,304 bytes) per file | One YAML manifest, instruction resource or catalog lock read by the configuration loader | Server configuration loader at startup, on the reload before a managed publication and in config validate | [CAT-R77](../configuration/catalog.md) |
 | `LIM-CAT-6` | at most 32 profiles | Deployment model profile catalog | Offline model compiler | [CAT-R81](../configuration/catalog.md) |
 | `LIM-CAT-7` | 64 KiB per source | Deployment model selection, role budgets and each model profile | Offline model compiler bounded reads | [CAT-R81](../configuration/catalog.md) |
-| `LIM-CAT-8` | at most 134 outputs, at most 1 MiB each | Four model-specific policies per profile and six shared model configuration outputs | Offline model compiler | [CAT-R81](../configuration/catalog.md) |
+| `LIM-CAT-8` | at most 167 outputs, at most 1 MiB each | Five model-specific policies per profile and seven shared model configuration outputs | Offline model compiler | [CAT-R81](../configuration/catalog.md) |
 | `LIM-CAT-10` | 75 ASCII characters | Deployment model profile ID | Model compiler, Go settings validator, PostgreSQL constraint and public schema; shared ID fixture | [CAT-R82](../configuration/catalog.md) |
 | `LIM-CAT-11` | 1 MiB | Compiled model-choice catalog read | Server bounded secure file read | [CAT-R82](../configuration/catalog.md) |
 | `LIM-CAT-12` | 256 versions | All managed Workflow name/version identities | Shared configuration startup/publication validation | [CAT-R85](../configuration/catalog.md) |

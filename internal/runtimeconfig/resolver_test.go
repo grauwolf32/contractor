@@ -651,3 +651,34 @@ func TestRuntimeOriginsRejectRemovedRunExecutionLayer(t *testing.T) {
 		t.Fatal("removed Run execution layer was accepted")
 	}
 }
+
+func TestAuxiliaryCredentialAuthorizesActualSourceOnly(t *testing.T) {
+	for _, compactor := range []bool{false, true} {
+		input := resolverInput()
+		input.ModelPolicy.ContextWindowTokens = 65536
+		source := input.ModelPolicy.Clone()
+		auxiliary := contracts.ResolvedModelPolicy{
+			Ref:   contracts.ModelPolicyRef{PolicyID: "auxiliary", Version: "1", Digest: testDigest("b")},
+			Model: "unused-budget-route", ContextWindowTokens: 131072, MaxOutputTokens: 1024,
+			MaxModelCalls: 1, MaxTotalTokens: 140000, ModelSource: &source,
+		}
+		if compactor {
+			input.CompactorModelPolicy = &auxiliary
+		} else {
+			input.SummarizerModelPolicy = &auxiliary
+		}
+		input.Default.Spec.Worker.LLMGateway.Credential = credentialField("agent-key")
+		input.LLMCredentials["agent-key"] = authorization(input, "agent-key", testGatewayRef("primary", "1"))
+		result, err := ResolveRuntimeConfig(input)
+		if err != nil || result.Validate() != nil {
+			t.Fatalf("authorized parent route: %v", err)
+		}
+		source.Model = "ungranted-route"
+		_, err = ResolveRuntimeConfig(input)
+		assertResolutionError(t, err, ResolutionModelUnauthorized, "worker.llmGateway.credential")
+		source.Model = input.ModelPolicy.Model
+		source.Ref.PolicyID = "ungranted-policy"
+		_, err = ResolveRuntimeConfig(input)
+		assertResolutionError(t, err, ResolutionModelUnauthorized, "worker.llmGateway.credential")
+	}
+}

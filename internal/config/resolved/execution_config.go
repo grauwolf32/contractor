@@ -147,7 +147,7 @@ func applyResolvedExecutionSelectionOverride(
 		if err := override.ModelPolicy.Validate(); err != nil {
 			return fmt.Errorf("modelPolicy is invalid: %w", err)
 		}
-		selection.ModelPolicy = override.ModelPolicy.Clone()
+		setConsumerModelPolicy(selection, *override.ModelPolicy)
 		selection.Origins.ModelPolicy = origin
 	}
 	if override.SummarizerModelPolicy != nil {

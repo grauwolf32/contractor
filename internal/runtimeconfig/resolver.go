@@ -186,7 +186,7 @@ func (r ResolvedRuntimeConfig) Validate() error {
 			return resolutionError(ResolutionInvalid, "modelFree", ErrInvalid)
 		}
 	} else {
-		if err := r.ModelPolicy.Validate(); err != nil {
+		if err := r.ModelPolicy.Validate(); err != nil || r.ModelPolicy.ModelSource != nil {
 			return resolutionError(ResolutionInvalid, "modelPolicy", ErrInvalid)
 		}
 		if err := r.LLMGateway.Validate(); err != nil || r.LLMGateway.Protocol != llmgateway.OpenAICompatibleProtocol {
@@ -244,7 +244,7 @@ func ResolveRuntimeConfig(input ResolveRuntimeConfigInput) (ResolvedRuntimeConfi
 		input.RunLabels = withoutWorkerModels(input.RunLabels)
 		input.AgentLabels = withoutWorkerModels(input.AgentLabels)
 	} else {
-		if err := input.ModelPolicy.Validate(); err != nil {
+		if err := input.ModelPolicy.Validate(); err != nil || input.ModelPolicy.ModelSource != nil {
 			return ResolvedRuntimeConfig{}, resolutionError(ResolutionInvalid, "modelPolicy", ErrInvalid)
 		}
 	}
@@ -571,9 +571,13 @@ func validateLLMRoute(
 		)
 	}
 	for _, auxiliary := range []*contracts.ResolvedModelPolicy{input.SummarizerModelPolicy, input.CompactorModelPolicy} {
-		if !authorization.Unrestricted && auxiliary != nil &&
-			(!containsModelPolicy(authorization.ModelPolicies, auxiliary.Ref) ||
-				!slices.Contains(authorization.Models, auxiliary.Model)) {
+		if auxiliary == nil {
+			continue
+		}
+		inference := auxiliary.InferencePolicy()
+		if !authorization.Unrestricted &&
+			(!containsModelPolicy(authorization.ModelPolicies, inference.Ref) ||
+				!slices.Contains(authorization.Models, inference.Model)) {
 			return resolutionError(
 				ResolutionModelUnauthorized, "worker.llmGateway.credential", ErrInvalid,
 			)

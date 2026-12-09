@@ -425,8 +425,8 @@ agents:
       maxCompactions: 8          # default
 ```
 
-**WFL-R92.** `compact@1` requires an exact `compactorModelPolicy` selected
-through Workflow executionConfig (TPL-R117), an `instructions.ref` resource and an explicit YAML boolean
+**WFL-R92.** `compact@1` resolves an exact `compactorModelPolicy` through
+Workflow executionConfig or its canonical default (TPL-R117), an `instructions.ref` resource and an explicit YAML boolean
 `includeReasoning`; a quoted or otherwise textual value is invalid.
 `contextWindowRatio` (LIM-WFL-11), `keepRecentGroups` (LIM-WFL-10) and
 `maxCompactions` (LIM-WFL-9) default during resolution and are explicit
@@ -655,7 +655,7 @@ The optional `plannerContextManagement` controls only the target Planner. It
 uses the closed `none`/`compact@1` policy and bounds of WFL-R90; authoring
 omission or `none` leaves target compaction off. In this escalation scope the
 compactor ModelPolicy is selected through the existing
-`executionConfig.planner.compactorModelPolicy` (TPL-R117), including when an
+`executionConfig.planner.compactorModelPolicy` or its canonical default (TPL-R117), including when an
 inline execution selection supplies it. A `modelPolicy` inside the context block is
 invalid here. Compact instructions and every threshold are resolved and pinned
 in the transition, then copied to the target StageSpec. Null or malformed

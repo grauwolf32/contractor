@@ -17199,11 +17199,11 @@ components:
         modelPolicy: {$ref: '#/components/schemas/ModelPolicyRef'}
         model: {type: string, minLength: 1}
         summarizerModelPolicy: {$ref: '#/components/schemas/ModelPolicyRef'}
-        summarizerModel: {type: string, minLength: 1}
+        summarizerModel: {type: string, minLength: 1, description: "Summary model alias. Captured executions use the Worker model unless explicitly selected (TPL-R121); catalog views expose the declared policy alias."}
         compactorModelPolicy:
           $ref: '#/components/schemas/ModelPolicyRef'
           description: Exact tool-free compactor policy of a compact@1 Planner or Worker (TPL-R117); absent for other context strategies.
-        compactorModel: {type: string, minLength: 1}
+        compactorModel: {type: string, minLength: 1, description: "Compactor model alias. Captured executions use the owning Worker or Planner model unless explicitly selected (TPL-R121); catalog views expose the declared policy alias."}
         llmGateway: {$ref: '#/components/schemas/LLMGatewayConfigRef'}
         credential: {$ref: '#/components/schemas/CredentialRef'}
         origins:

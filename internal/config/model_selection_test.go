@@ -153,7 +153,7 @@ func TestDeploymentModelSelectionPinsMainSummaryPlannerAndExplicitVariants(t *te
 		t.Fatal("Planner did not use the selected model")
 	}
 	main := stage.ExecutionConfig.Agents["builder"]
-	if main.ModelPolicy.ContextWindowTokens != 131072 || main.SummarizerModelPolicy == nil || main.SummarizerModelPolicy.Model != "fixture/fixture-a@"+strings.Repeat("a", 16)+"/summarizer" {
+	if main.ModelPolicy.ContextWindowTokens != 131072 || main.SummarizerModelPolicy == nil || main.SummarizerModelPolicy.InferencePolicy().Ref != main.ModelPolicy.Ref {
 		t.Fatalf("initial selection: %+v", main)
 	}
 	info, err := manager.GetModelSelection(t.Context())
@@ -173,7 +173,7 @@ func TestDeploymentModelSelectionPinsMainSummaryPlannerAndExplicitVariants(t *te
 	}
 	after := resolve()
 	selected := after.Stages["copy"].ExecutionConfig.Agents["builder"]
-	if changed.Revision != "2" || selected.ModelPolicy.ContextWindowTokens != 65536 || selected.ModelPolicy.MaxTotalTokens != 32768 || selected.SummarizerModelPolicy.Model != main.SummarizerModelPolicy.Model {
+	if changed.Revision != "2" || selected.ModelPolicy.ContextWindowTokens != 65536 || selected.ModelPolicy.MaxTotalTokens != 32768 || selected.SummarizerModelPolicy.InferencePolicy().Model != "fixture/fixture-a@"+strings.Repeat("a", 16)+"/summarizer" {
 		t.Fatal("model change changed spend or lost summary override")
 	}
 	if !reflect.DeepEqual(stage.Agents["builder"].Template, after.Stages["copy"].Agents["builder"].Template) {

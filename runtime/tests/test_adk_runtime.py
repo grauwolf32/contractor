@@ -2923,7 +2923,8 @@ def test_terminal_summarizer_enforces_its_independent_total_budget(
         normal_model = scripted_model([tool_call("probe", {}, call_id="budget-probe")])
         summary_response = structured_result("Summary beyond its own budget")
         assert summary_response.usage_metadata is not None
-        summary_response.usage_metadata.total_token_count = 11
+        summary_response.usage_metadata.prompt_token_count = 32766
+        summary_response.usage_metadata.total_token_count = 32769
         summary_model = scripted_model([summary_response], model="worker-summary-model")
         runtime = await create_runtime(
             tmp_path,
@@ -2931,7 +2932,7 @@ def test_terminal_summarizer_enforces_its_independent_total_budget(
             {"probe": probe},
             normal_model,
             summary_model=summary_model,
-            summary_max_total_tokens=10,
+            summary_max_total_tokens=32768,
             cumulative_budget=10,
         )
 
@@ -2944,7 +2945,7 @@ def test_terminal_summarizer_enforces_its_independent_total_budget(
         ).metrics.summarizer
         assert summary is not None
         assert summary.model_calls == 1
-        assert summary.total_tokens == 11
+        assert summary.total_tokens == 32769
         assert summary.failure_codes == {"budget_exhausted": 1}
         await runtime.abort(datetime.now(UTC) + timedelta(seconds=1))
 

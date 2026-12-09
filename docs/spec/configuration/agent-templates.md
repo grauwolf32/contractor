@@ -600,9 +600,11 @@ strategy/version discriminator in authoring and a strategy-specific closed
 schema.
 
 **TPL-R49.** The summarizer uses the same pinned Worker LLMGatewayConfig and
-credential as the normal Worker, but its own exact ModelPolicy and model alias,
-selected by Workflow `summarizerModelPolicy`, which must be a Worker summarizer
-policy (TPL-R31). Several consumers may reuse one exact common policy.
+credential as the normal Worker. Its exact auxiliary budget policy is selected
+by Workflow `summarizerModelPolicy` or the canonical default (TPL-R112) and must
+be a Worker summarizer policy (TPL-R31). Its model/context follow the Worker
+unless another model is selected explicitly (TPL-R121). Several consumers may
+reuse one exact common budget policy.
 
 **TPL-R50.** Configured summarizer instructions must contain non-blank text of
 at most 8,000 Unicode characters, including whitespace and newlines
@@ -939,7 +941,8 @@ snapshot ([Skills](../tools/skills.md)).
 
 **TPL-R111.** At new Run resolution the Server reads the durable deployment
 selection once. A Stage captures up to four
-complete role policies in `modelDefaults`. A canonical role policy (same ID and
+complete role policies in `modelDefaults` (the summarizer role is captured only
+when explicitly overridden). A canonical role policy (same ID and
 version as the compiled role budget) is replaced by its selected model-specific
 policy; other exact policies remain explicit. Captured defaults also materialize
 canonical policies in escalation and terminal-summary continuation variants,
@@ -953,11 +956,13 @@ to a tool Worker or a Passthrough Planner.
 one-shot summary policy for a Worker whose AgentTemplate already enables terminal
 summarization. It cannot enable a summary, alter its instructions, ratio or
 cumulative trigger, and is invalid for a Planner or model-free Worker. Every
-terminal consumer requires an explicit effective Workflow selection; there is
-no template fallback. Explicit canonical role refs may materialize captured
-deployment defaults. Workflow defaults and escalation follow TPL-R79 and
+terminal consumer has an exact effective policy: omission selects the catalog
+`summarizer@1` budget policy and fails if it is unavailable. At new Run/Audit
+resolution, canonical `summarizer` policies inherit their owning Worker model
+and context under TPL-R121 unless the operator explicitly selected the
+deployment summarizer role. Model-specific or custom policies stay explicit. Workflow defaults and escalation follow TPL-R79 and
 TPL-R80. Credential
-model authorization checks both effective main and summary policies. The
+model authorization checks the main policy and actual summary inference source. The
 AgentTemplate body and its digest remain unchanged. A Workflow binding that
 selects `compact@1` replaces the template summarizer for that binding
 ([WFL-R92](workflows.md)), so a `summarizerModelPolicy` selection for it is
@@ -975,8 +980,10 @@ policy of a `compact@1` Planner ([PLN-R125](../execution/planners.md)) or
 Worker binding ([WFL-R92](workflows.md)). The effective selection comes only
 from Workflow executionConfig (Workflow-wide `planner`/`workers`, Stage
 Planner or Agent binding leaves) and the corresponding inline escalation selection,
-with the precedence of TPL-R79 and TPL-R80. `compact@1` requires an explicit
-compatible selection; `plannerContextManagement` and Worker
+with the precedence of TPL-R79 and TPL-R80. Omission selects the catalog
+`compactor@1` budget policy and fails if it is unavailable. Canonical `compactor`
+policies inherit the owning Worker/Planner model at new Run/Audit resolution
+(TPL-R121); model-specific or custom selections remain explicit. `plannerContextManagement` and Worker
 `contextManagement` own only behavior and reject `modelPolicy`, including null
 and a field inherited through YAML merge. Ordinary Stages and summary continuations use the same closed
 context grammar. A Planner
@@ -988,9 +995,8 @@ Worker selections on terminal, none or model-free bindings are invalid. It canno
 alter its instructions or thresholds. A summary-continuation target may select
 its own Planner context policy on `on.summarized.escalate` (WFL-R86); its exact
 compactor policy uses that transition's existing Planner execution selection.
-There is no deployment model-selection role for it. The catalog's generated
-`compactor@1` policy and Gateway route use the deployment source's `defaultModel`
-at generation time; Planner and Worker execution selections remain independent.
+There is no separate deployment model-selection role for it; the default follows
+each consumer, including captured main-model escalation overrides.
 The compactor uses its owning Planner or Worker's effective LLMGatewayConfig
 and credential. Consumer projections expose the requested compactor alias,
 exact policy ref and origin beside the main model's (TPL-R113). The resolved
@@ -1373,3 +1379,23 @@ Operators own the assertion and use it only with verified Gateway routes. Provid
 incompatibility uses ordinary classified Gateway failures. Reopen the capability
 source when an actual deployment needs different capabilities for one policy on
 different routes.
+
+**TPL-R121.** An inherited auxiliary policy retains its exact budget-policy body
+and ref/digest and captures one complete `modelSource` ModelPolicy. The source
+supplies the requested model alias, image capability and context window; the
+outer policy supplies output/call/total-token limits and temperature. Both policy
+digests are verified independently. A source must have a positive context window
+larger than the auxiliary output limit, cannot contain another `modelSource`, and
+cannot appear on a primary Worker or Planner policy. Credentials authorize the
+source's exact ref and alias; the unused budget-policy route needs no grant.
+This composition is captured only for new executions, including escalation
+variants. Changing the parent in a captured escalation retargets its inherited
+source; explicit auxiliary selections remain pinned. Catalog load keeps existing
+policy and Workflow identities unchanged. Retained Run/Audit/Eval compositions
+are validated and replayed exactly, never reinterpreted from current defaults.
+
+The default budgets remain the shipped one-shot auxiliary policies (8192 output
+tokens); using a Worker's model does not copy its output or cumulative budget.
+This avoids replacing a policy body under an existing digest, generating a policy
+per Workflow, or editing Workflows at every model switch. Revisit this composition
+only if auxiliary spending needs a separately authored non-policy contract.

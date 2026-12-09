@@ -173,6 +173,9 @@ func (m *deploymentModelSelection) validate(value settingsstore.ModelSelectionVa
 		return settingsstore.ErrModelSelectionInvalid
 	}
 	for _, role := range modelRoles {
+		if role == "summarizer" && value.Roles[role] == "" {
+			continue
+		}
 		if _, err := m.selected(value, role); err != nil {
 			return err
 		}
@@ -262,6 +265,9 @@ func (m *Manager) modelDefaults(ctx context.Context) (map[string]contracts.Resol
 	defaults := make(map[string]contracts.ResolvedModelPolicy, 4)
 	snapshot := m.Snapshot()
 	for _, role := range modelRoles {
+		if role == "summarizer" && value.Value.Roles[role] == "" {
+			continue
+		}
 		model, err := m.modelSelection.selected(value.Value, role)
 		if err != nil {
 			return nil, err
@@ -276,9 +282,6 @@ func (m *Manager) modelDefaults(ctx context.Context) (map[string]contracts.Resol
 }
 
 func applyModelDefaults(workflow *resolved.ResolvedWorkflow, defaults map[string]contracts.ResolvedModelPolicy) {
-	if len(defaults) == 0 {
-		return
-	}
 	for name, stage := range workflow.Stages {
 		modeled := stage.ExecutionConfig.Planner != nil
 		for _, binding := range stage.Agents {
@@ -290,11 +293,15 @@ func applyModelDefaults(workflow *resolved.ResolvedWorkflow, defaults map[string
 		if !modeled {
 			continue
 		}
-		stage.ModelDefaults = make(map[string]contracts.ResolvedModelPolicy, len(defaults))
+		stage.ModelDefaults = nil
+		if len(defaults) > 0 {
+			stage.ModelDefaults = make(map[string]contracts.ResolvedModelPolicy, len(defaults))
+		}
 		for role, policy := range defaults {
 			stage.ModelDefaults[role] = policy.Clone()
 		}
 		resolved.ApplyStageModelDefaults(&stage)
+		resolved.ApplyStageAuxiliaryModels(&stage)
 		workflow.Stages[name] = stage
 	}
 }
@@ -327,7 +334,22 @@ func (m *Manager) ResolveAuditProfile(ctx context.Context, raw string) (auditpro
 	return profile, nil
 }
 
-// ResolveAuditProfile on an offline Snapshot has no deployment setting.
+// ResolveAuditProfile on an offline Snapshot still captures parent inheritance.
 func (s *Snapshot) ResolveAuditProfile(_ context.Context, raw string) (auditprofile.PinnedProgram, error) {
-	return s.AuditProfile(raw)
+	profile, err := s.AuditProfile(raw)
+	if err != nil {
+		return profile, err
+	}
+	for role, binding := range profile.Workflows {
+		applyModelDefaults(&binding, nil)
+		if err := resolved.ValidateWorkflowExecutionConfigs(binding); err != nil {
+			return profile, err
+		}
+		if err := resolved.ResolveEscalationVariants(&binding); err != nil {
+			return profile, err
+		}
+		profile.Workflows[role] = binding
+	}
+	profile.Ref.Digest, err = profile.Digest()
+	return profile, err
 }

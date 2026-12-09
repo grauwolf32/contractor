@@ -1043,12 +1043,23 @@ request bounds add limits but no second total budget. The original Planner
 deadline bounds the call, and each request also obeys its executor's effective Gateway operation timeout, the
 same as a main model request.
 
-**PLN-R128.** Before transport, the complete serialized compactor request in
-bytes (including its response schema), plus a framing reserve of 1,024 tokens
-(1,024 + 128 per message above eight messages) and the compactor
-`maxOutputTokens`, must fit both the
-compactor `contextWindowTokens` and its `maxTotalTokens`, and the request must
-fit the 4 MiB Gateway request bound; otherwise the invocation ends with
+**PLN-R128.** Every auxiliary model call (Planner compaction, Worker compaction
+and terminal summarization) uses the same conservative context admission rule
+before transport. Measure the complete final ADK request using the Gateway
+encoder, including model, instructions and response schema, off the event loop.
+Its UTF-8 byte length, plus 1,024 framing tokens (and another 128 times the
+message count when that count exceeds eight) and the selected policy's
+`maxOutputTokens`, must fit its `contextWindowTokens` and, when present, its
+`maxTotalTokens`. Equality is admitted; the message count must be 1..4096.
+This is a conservative admission estimate, not exact provider tokenization;
+provider context failures retain their Gateway classification. Runtime owns
+request measurement; the Planner host verifies the same arithmetic from numeric
+admission data. The shared boundary cases are
+`api/testdata/auxiliary-context-capacity.json`.
+
+Each caller also retains its existing document, request and memory bounds.
+For Planner compaction the request must fit the 4 MiB Gateway request bound;
+otherwise the invocation ends with
 `planner_compaction_failed` (input_capacity), without truncating a group or
 substituting a model. The compactor input carries the canonical Stage objective,
 previous summary, plan projection and selected earlier history. The protected initial Stage input
