@@ -1,0 +1,179 @@
+{
+  "task": "V544-005",
+  "outcome": "Explicit graph checklist and one-model-free-scan ordinary source review, with existing source-supported judgement and unchanged effective review budgets.",
+  "checks": {
+    "catalog": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/source_leads"
+      ],
+      "exitCode": 0,
+      "seconds": 1.18,
+      "testPass": 3,
+      "testSkip": []
+    },
+    "process": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/source-leads$"
+      ],
+      "exitCode": 0,
+      "seconds": 147.08,
+      "testPass": 7,
+      "testSkip": []
+    },
+    "config": {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 3.02
+    },
+    "e2e-unit": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.12
+    },
+    "dependencies": {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 1.24
+    },
+    "lint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 221.97
+    }
+  },
+  "initialProcessFailures": [
+    {
+      "record": {
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-tags=e2e",
+          "-count=1",
+          "-timeout=20m",
+          "./tests/e2e",
+          "-run",
+          "^TestWorkflowMaterialSetsAcrossProductionProcesses/source-leads$"
+        ],
+        "exitCode": 1,
+        "seconds": 148.86,
+        "testPass": 3,
+        "testSkip": []
+      },
+      "cause": "Test incorrectly assumed exactly two retained artifacts and called an Audit-specific GET helper for Project Findings. Actual graph lookup and all scanner/review cases executed; fixed fixture assertions."
+    },
+    {
+      "record": {
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-tags=e2e",
+          "-count=1",
+          "-timeout=20m",
+          "./tests/e2e",
+          "-run",
+          "^TestWorkflowMaterialSetsAcrossProductionProcesses/source-leads$"
+        ],
+        "exitCode": 1,
+        "seconds": 148.31,
+        "testPass": 4,
+        "testSkip": []
+      },
+      "cause": "Test incorrectly counted every JSON artifact as one of two code-region proofs; shared workspace snapshot is retained too. Corrected assertion retains at least both exact code selections."
+    }
+  ],
+  "priorLint": {
+    "command": [
+      "make",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 229.71
+  },
+  "process": {
+    "graphAudit": 1,
+    "graphCrossFileCallerResolved": true,
+    "graphSourceCallerAndGuardRead": true,
+    "auditOwnedExactEvidenceRetained": true,
+    "ordinaryScannerRuns": 3,
+    "reviewCalls": 2,
+    "scannerStagesPerRun": 1,
+    "scannerModelCalls": 0,
+    "cases": [
+      "two_matches_guarded_and_unrestricted",
+      "empty_matches",
+      "invalid_rulepack_no_review"
+    ],
+    "currentSourceAdvancedBeforeLaunch": true,
+    "exactOriginalSourceDigestVerified": true,
+    "automaticFindings": 0,
+    "earlierProcessSubtreesNotCountedAnew": true
+  },
+  "contracts": {
+    "priorShippedLockEntriesPreserved": 377,
+    "newLockEntries": 7,
+    "graphTools": [
+      "graph_summary",
+      "find_symbol",
+      "find_callers",
+      "find_callees",
+      "paths_between",
+      "entrypoint_paths_to"
+    ],
+    "reviewAddedTool": "read_artifact",
+    "graphPolicy": "source_checklist_qwen4_32k@1",
+    "graphOutputBudget": 32768,
+    "semgrepTemplateUnchanged": "semgrep-scan@1",
+    "reviewEffectiveModelBudgetsUnchanged": true,
+    "modelSelectionAuthoringOrigin": "Scoped from Workflow workers to review agent to keep model defaults off scanner; effective values and summary continuation remain equal.",
+    "nativePreview": [
+      {
+        "case": "graph",
+        "nativeContractsPreservedExceptDeclaredGraphAndScannerLeads": true
+      },
+      {
+        "case": "one-scan-review",
+        "nativeContractsPreservedExceptDeclaredGraphAndScannerLeads": true
+      }
+    ]
+  },
+  "cleanup": {
+    "ownedTestDatabaseRemoved": true,
+    "sessionsBeforeDrop": 0,
+    "databaseRemaining": 0
+  },
+  "limits": [
+    "Deterministic delivery and contract proof, not semantic quality gain.",
+    "Graph requires positive local capability; empty/incomplete results do not prove safety.",
+    "No automatic default promotion, new parser/controller or model budget."
+  ],
+  "mergedIntoMain": false,
+  "demoDeployed": false
+}
