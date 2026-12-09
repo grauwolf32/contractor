@@ -117,3 +117,5 @@ delivery:
     make lint passed; old package bytes and 284 earlier identities preserved.
   authority: Operation allowlists, sandbox profiles, standards, limits and model selections are unchanged.
   semantic_scope: No active target execution or model-quality claim; V543-004 owns bounded native qualification.
+  main_integration_task: V543-005
+  main_merge_commit: baf1f0a6c0a7eacf62c87828f84cbb63983963aa

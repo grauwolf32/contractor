@@ -4,7 +4,7 @@
   "date": "2026-12-09",
   "baseMain": "981791e94ebb7054cae33ef2585713e9953ddf32",
   "featureHead": "5d79f555143909dd15d392b613fd186903082713",
-  "state": "validated before no-ff merge",
+  "state": "merged into local main",
   "conflicts": {
     "immutableWorkflowKeys": [
       "workflows/security-analysis@3",
@@ -95,6 +95,13 @@
   },
   "delivery": {
     "primaryUserCheckoutChanged": false,
-    "remotePush": false
-  }
+    "remotePush": false,
+    "mergedIntoLocalMain": true,
+    "mainWorktree": "/Users/ruslan/src/contractor-v514-main"
+  },
+  "mergeCommit": "baf1f0a6c0a7eacf62c87828f84cbb63983963aa",
+  "mergeParents": [
+    "981791e94ebb7054cae33ef2585713e9953ddf32",
+    "5d79f555143909dd15d392b613fd186903082713"
+  ]
 }

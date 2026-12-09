@@ -106,3 +106,5 @@ delivery:
   validation: Go and Runtime Python package validation, creator validation, required locked catalog validation
     and make lint passed; old identities unchanged.
   semantic_scope: Authored source counterexamples reviewed; live model qualification remains V543-004.
+  main_integration_task: V543-005
+  main_merge_commit: baf1f0a6c0a7eacf62c87828f84cbb63983963aa

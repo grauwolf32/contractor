@@ -6,7 +6,7 @@ epic: agent-skills
 kind: defect
 introduced_by: V542-007
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V543-001, V543-002, V543-003, V543-004, V542-007]
 languages: [yaml, markdown]
 goal: Local main contains the first Skill slice alongside all existing document-enabled callers, immutable catalog history and research outcomes.
@@ -45,3 +45,12 @@ tests:
     covers: [A2]
   - command: node --test docs/research/evals-map/browser.test.cjs
     covers: [A2]
+
+implementation_commit: baf1f0a6c0a7eacf62c87828f84cbb63983963aa
+delivery:
+  evidence: tasks/evidence/v543-005-main-integration-20261209.json
+  main_merge_commit: baf1f0a6c0a7eacf62c87828f84cbb63983963aa
+  merged_into_main: true
+  result: Local main contains both parents through a no-ff merge; all 319 main catalog digests and historical native outcomes are preserved.
+  validation: Locked catalog, full config/configload packages, five investigation document tests, nine unchanged native fixtures, map build/check, 21 browser checks and make lint pass.
+  limits: No new live-model/target calls, demo deployment, migration or remote push. Two Skill-specific callers use new identities only; document callers remain separate and exact.
