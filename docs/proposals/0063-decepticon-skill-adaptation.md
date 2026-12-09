@@ -337,3 +337,38 @@ model Eval. Дальнейшее включение в shipped catalog — от�
 автоматического target access или расширения authority. Условные проверки
 остаются в границах видимых независимо разрешённых операций. Этот verdict
 не является model-quality Eval и не означает runtime публикацию.
+
+## 10. Реализация первой очереди — 9 декабря 2026
+
+Первая очередь реализована как opt-in каталог Contractor, с сохранением
+опубликованных старых идентичностей и прежних operation allowlists:
+
+| Методика | Пакет | Реальный потребитель |
+| --- | --- | --- |
+| Композиция находок | `vulnerability-chaining` | `findings-review@2`, `project-findings-review@2` |
+| Сравнение патча и независимых вариантов | `patch-diff-research` + прежний `source-review-evidence` | `patch-diff-research@1`; два точных ZIP inputs и необязательный advisory |
+| Session preconditions и state timeline | `auth-v2` | `audit-wstg-active-http@3` |
+| Авторизация, фактический эффект, состояние и concurrency | `exploit-v2` | `audit-wstg-active-http@3`, `security-analysis@3`; полный/fast WSTG AuditProfile версии 3 |
+
+Пакеты переписаны под доступные операции Contractor. Скрипты и payload corpora
+Decepticon не перенесены. Native Runtime владеет загрузкой, progressive
+disclosure и Skill snapshots; Skills не добавляют transport, полномочия,
+новый finding registry или право менять verdict/severity. Старые `auth` и
+`exploit` сохранены побайтно. Новые WSTG Profile используют прежние standards,
+limits и policy; новые Workflow не меняют model policies предыдущих версий.
+
+У `project_findings_analyst@2` убран несовместимый opt-in
+`responseRecovery: document@1`: новая версия использует обычный Worker result
+path. Сам recovery owner и его eligibility не расширялись. Source reader
+поддерживает один активный архив, поэтому patch caller явно переоткрывает
+нужную сторону при каждом переключении.
+
+Точная реализация и структурная приёмка:
+[V542-001](../../tasks/done/v542-001-vulnerability-chaining-callers.yml),
+[V542-002](../../tasks/done/v542-002-patch-diff-research.yml),
+[V542-003](../../tasks/done/v542-003-http-state-authorization-skills.yml).
+Исходный draft в §9 остаётся историческим: его digest отличается от shipped
+пакета из-за обновлённого provenance. Проверки package/catalog не доказывают
+качество модели. Отдельная ограниченная demo-квалификация оформляется в
+[исследовании](../research/skill-adaptation-20261209/README.md).
+Вторая очередь из §8 остаётся предложением.

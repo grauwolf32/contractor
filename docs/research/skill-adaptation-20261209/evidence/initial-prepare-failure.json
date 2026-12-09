@@ -1,0 +1,118 @@
+{
+  "experiment": {
+    "experimentId": "experiment-a6896b556876079a182fdfd5508dfe77",
+    "portableExperimentId": "eval-9563cc0bf4074383d47cd8ba8caadf31",
+    "projectId": "project_be1f14c32bb4bc801b62ceef4f17b22e",
+    "name": "V542 chain identical-arm qualification",
+    "controlMode": "server",
+    "executionKind": "workflow",
+    "state": "draft",
+    "revision": 2,
+    "planSha256": null,
+    "viewSnapshot": null,
+    "summary": null,
+    "updatedAt": "2026-12-09T19:36:42.567878Z",
+    "lastProducerActivityAt": null,
+    "draft": {
+      "dataset": {
+        "id": "v542-chain",
+        "revision": "revision-05905652b8e6b18555b753b0caf47330"
+      },
+      "caseIds": [
+        "c01",
+        "c02",
+        "c03",
+        "c04",
+        "c05",
+        "c06"
+      ],
+      "variants": [
+        {
+          "id": "repeat-a",
+          "kind": "workflow",
+          "selector": "v542-chain-qualification@1",
+          "runtimeLabels": [
+            "planner-worker-stress-debug"
+          ],
+          "inputMapping": {
+            "findings": "findings"
+          }
+        },
+        {
+          "id": "repeat-b",
+          "kind": "workflow",
+          "selector": "v542-chain-qualification@1",
+          "runtimeLabels": [
+            "planner-worker-stress-debug"
+          ],
+          "inputMapping": {
+            "findings": "findings"
+          }
+        }
+      ],
+      "repetitions": 1,
+      "order": {
+        "kind": "alternating"
+      },
+      "checks": [
+        {
+          "id": "content-review",
+          "evaluator": "human-review@1",
+          "required": true,
+          "rubricRevision": "v542-r1"
+        }
+      ],
+      "comparison": {
+        "baseline": "repeat-a",
+        "candidate": "repeat-b",
+        "gates": {
+          "minCandidateEndToEndPass": 1,
+          "maxQualityDrop": 0
+        },
+        "requiredEqual": [
+          "source",
+          "tasks"
+        ],
+        "allowedDifferences": []
+      },
+      "budgets": {
+        "maxMembers": 12,
+        "maxInFlight": 4,
+        "wallMs": 14400000,
+        "maxObservedTotalTokens": 12000000
+      }
+    },
+    "expectedMembers": 12,
+    "allowedCommands": [
+      "prepare",
+      "duplicate"
+    ],
+    "diagnostics": [
+      {
+        "code": "eval_not_ready",
+        "field": "",
+        "recovery": "edit_draft"
+      }
+    ],
+    "startedAt": null,
+    "deadlineAt": null,
+    "observedTokens": 0,
+    "deletionRequestedAt": null
+  },
+  "command": {
+    "commandId": "command-edb03e9b31f08cfe6595c32ece20a8a6",
+    "diagnostics": [
+      {
+        "code": "eval_not_ready",
+        "field": "",
+        "recovery": "edit_draft"
+      }
+    ],
+    "experimentId": "experiment-a6896b556876079a182fdfd5508dfe77",
+    "experimentRevision": 2,
+    "kind": "prepare",
+    "planSha256": null,
+    "state": "failed"
+  },
+  "cause": "Authoring omitted the private rubric required by native human-review. Rejected before frozen plan/Run/model dispatch. Corrected in revision 2; historical draft retained."
+}

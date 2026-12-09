@@ -1,0 +1,100 @@
+{
+  "schema": "v542-first-slice-qualification/v1",
+  "date": "2026-12-09",
+  "status": "observed qualification; no quality/default promotion",
+  "report": "docs/research/skill-adaptation-20261209/README.md",
+  "researchMap": "docs/research/evals-map/index.html",
+  "projectId": "project_be1f14c32bb4bc801b62ceef4f17b22e",
+  "experiments": {
+    "chain": {
+      "id": "experiment-4156310201307ad5512a90c8846b576f",
+      "planSha256": "sha256:9beec896a65a5a631eab55b857f0d7fe27cf8ef725c5a69911d3e967f0fa298d",
+      "expected": 12,
+      "state": "finished",
+      "nativeConclusion": "inconclusive"
+    },
+    "patch": {
+      "id": "experiment-3db54bdd7cca3b0fd479319bea46d66e",
+      "planSha256": "sha256:e76ea33ea61049f6720dcfe50fc451fd853263e5c0c9366c5f9452adc8f03081",
+      "expected": 6,
+      "state": "finished",
+      "nativeConclusion": "inconclusive"
+    }
+  },
+  "formal": {
+    "expected": 18,
+    "submitted": 18,
+    "succeeded": 18,
+    "released": 18,
+    "missing": 0,
+    "unrun": 0,
+    "scoredHuman": 0,
+    "nativeEndToEnd": {
+      "numerator": 0,
+      "denominator": 18
+    },
+    "conditionalQuality": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+    },
+    "observedTotalTokens": 975271,
+    "tokensCoverage": "18/18 complete",
+    "estimatedUSD": "0.1135821",
+    "costCoverage": "18/18 complete",
+    "primaryAttributedDistinctionMet": 16,
+    "oracleUnderSpecified": 2
+  },
+  "pilot": {
+    "expected": 1,
+    "succeeded": 1,
+    "released": 1,
+    "spans": 21,
+    "estimatedUSD": "0.0069713"
+  },
+  "initialPreparation": {
+    "frozenMembers": 0,
+    "modelCalls": 0,
+    "nativeDiagnostic": "eval_not_ready",
+    "retained": true,
+    "reason": "Missing private human-review rubric in initial authoring, corrected before model dispatch."
+  },
+  "mechanism": {
+    "actualInputBytesMatch": 18,
+    "actualSkillForkSetsMatch": 18,
+    "workersWithLoadSkill": 18,
+    "formalSpans": 397,
+    "formalToolErrorSpans": 7,
+    "configuredModelUnchanged": true,
+    "newStandCreated": false,
+    "migrationsApplied": [],
+    "activeHTTPorAuditMeasured": false,
+    "oldSkillBytesPreserved": true,
+    "baseCatalogIdentitiesPreserved": 275,
+    "demoOldCatalogIdentitiesPreserved": 489
+  },
+  "validation": {
+    "fixtureMaterialization": "passed; production collection decoder; nine cases byte-reproduced",
+    "lockedCatalog": "passed",
+    "makeLint": "passed",
+    "researchMapBuildAndCheck": "passed",
+    "mapBrowser": "passed; 21 tests, 0 failures/skips; 390/760/1440 px, light/dark/black"
+  },
+  "validationLogSHA256": {
+    "v542-final-fixtures.log": "sha256:6c43f12e7b16927da0e153f58484cde78f91b735f5ecf9d7b07bb3510a45ef37",
+    "v542-final-config.log": "sha256:55c49ea555f437c0e1cd780da5b6f35e5797cbe9222b40fb88482d48a73b0264",
+    "v542-final-lint.log": "sha256:3012efc1809c4d72f0e3f462bbc8c1067f075aedc5f465e1dccf6a617cc1956a"
+  },
+  "limits": [
+    "Identical arms; no no-Skill baseline or causal improvement inference.",
+    "Same author/reviewer; targeted chain sections and complete patch reports, no full report-citation audit.",
+    "p01 frozen expectation stronger than supplied caller/policy evidence; two members retained without semantic score.",
+    "Human review unscored; native inconclusive remains unchanged.",
+    "Missing exact model revision/runtime-build/tool-docstring pins.",
+    "No active HTTP, live Audit, exploit verification, project-findings caller or scale qualification."
+  ],
+  "delivery": {
+    "branch": "codex/skill-adaptation",
+    "mergedIntoPrimary": false
+  }
+}

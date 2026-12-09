@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-02",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 1 декабря 2026 по найденным отчётам. Отдельные development-проверки объединены в узлы. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
+  "date": "2026-12-09",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 1 декабря 2026 по найденным отчётам. Отдельные development-проверки объединены в узлы. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Добавлена отдельная квалификация Skills 9 декабря: 18 native members и pilot; это не полный импорт остальных декабрьских исследований и не A/B quality benchmark.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -97,11 +97,19 @@
     "p20": {
       "path": "docs/research/planner-worker-output24k-20261130/README.md",
       "sha256": "2b37cf68381d96e7a52ad7e139fe251ecc6d20fe55c6d28b4d511eacd6f92eec"
+    },
+    "skill1": {
+      "path": "docs/research/skill-adaptation-20261209/README.md",
+      "sha256": "68f7e08fbc0ffe941aae3c0c2f947406cc8f94c482b11e895f469d5cc92ce741"
+    },
+    "skill1data": {
+      "path": "docs/research/skill-adaptation-20261209/evidence/attributed-review.json",
+      "sha256": "0a1a1c5eaf3bb1cc2a3b67b01464b5d074bca3902846531d1b25f9651dda7f6b"
     }
   },
   "inputs": {
-    "data.json": "78e92391847b2198290c26a529d1a1735c014f9b5d37d87b05565d04d2f78fe8",
+    "data.json": "8f66f0dc7b93d686ca0d6634cb5e6da99b7e431fea5723df7872d4af8a08e4e2",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "5e19a039b23133449ef63454fa19426a1a1a07891abbb7ed8eed786ccc6ad968"
+  "htmlSHA256": "942b258311cb137210f3922ae09afa1968376689105f324aabbd503345fd1677"
 }

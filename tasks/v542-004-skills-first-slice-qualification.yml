@@ -5,7 +5,7 @@ milestone: decepticon-skills-first-slice-2026-12
 epic: agent-skills
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on:
 - V542-001
 - V542-002
@@ -14,6 +14,7 @@ languages:
 - markdown
 - yaml
 - go
+- python
 goal: The first-slice delivery has reproducible native package/catalog evidence and a bounded existing-demo
   qualification of chain and patch reasoning, without claiming general model improvement.
 demonstration: On the existing demo with unchanged configured model and verified debug delivery, run repeated
@@ -23,6 +24,9 @@ context:
   specification:
   - docs/spec/tools/skills.md
   - docs/spec/configuration/catalog.md#CAT-R74
+  - docs/spec/evals/managed-evals.md
+  - docs/spec/evals/format.md
+  - docs/research/evals-map/README.md
   proposal: docs/proposals/0063-decepticon-skill-adaptation.md
   authority: 'User decision 2026-12-09: implement the first-priority Skill adaptation plan from proposal
     0063, starting with vulnerability chaining. Preserve configured models, immutable identities and existing
@@ -88,6 +92,8 @@ acceptance_criteria:
   then: supported composition, missing joins, incompatible context and state/variant counterexamples are
     distinguished without claiming statistical improvement; research map links actual evidence.
 tests:
+- command: PYTHONPATH=runtime/src runtime/.venv/bin/python tests/eval/skill_adaptation/recipe.py --output /tmp/v542-skill-cases
+  covers: [A1, A3]
 - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
   covers:
   - A1
