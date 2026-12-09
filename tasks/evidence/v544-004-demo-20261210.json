@@ -1,0 +1,234 @@
+{
+  "operation": "source-evidence-method-demo-deployment",
+  "task": "V544-004",
+  "sourceCommit": "6a3b35a7b6810051db013c77ed7ca326b6d58000",
+  "readyAt": "2026-12-09T22:16:11.776677+00:00",
+  "newFiles": [
+    {
+      "path": "instructions/audit-source-checker-worker-v6.md",
+      "sha256": "sha256:db8fbb2ec2518d5774337adcef728326792ad0ed1ed8de63b629ba92da93334d"
+    },
+    {
+      "path": "instructions/audit-source-standards-worker-v6.md",
+      "sha256": "sha256:5991b52318a6cc081150dbf840e5493fd7e2453129b720c586fad43ba4decb79"
+    },
+    {
+      "path": "agent-templates/audit_source_checker_v6.yaml",
+      "sha256": "sha256:c752c15d4bfd898e4f4d9f89c331b1f6da36dfcdbcd4434a612776344c2371b5"
+    },
+    {
+      "path": "agent-templates/audit_asvs_source_verifier_v6.yaml",
+      "sha256": "sha256:261865058990d9d36a643e7544118eb325a316371c0f3408ac966c8dc05f6d41"
+    },
+    {
+      "path": "agent-templates/audit_standard_source_verifier_v6.yaml",
+      "sha256": "sha256:38b38cf4eb667bc3afd487df7f6c6592f0681a905fcd901cb01ad5ad571d4bc3"
+    },
+    {
+      "path": "agent-templates/audit_risk_source_checker_v6.yaml",
+      "sha256": "sha256:9e300c80b8e34e6b35a3ce088a5ed4d7f2468954b368ab548f8f098ced7d0d73"
+    },
+    {
+      "path": "workflows/audit_source_check_v8.yaml",
+      "sha256": "sha256:3e0251add15276b149bc9e8cd917b370c74942ec314c4aa14441d9c60cfd6695"
+    },
+    {
+      "path": "workflows/audit_asvs_source_verification_v6.yaml",
+      "sha256": "sha256:391ee0759c93e78b6f10c9b2e46f29a3da69f798209e2edb64847ead62a1527d"
+    },
+    {
+      "path": "workflows/audit_standard_source_review_v6.yaml",
+      "sha256": "sha256:e9bd4d758454be655e2085935faf216e4cd030e1d8f2b47f2345efa527b4833a"
+    },
+    {
+      "path": "workflows/audit_top10_source_risk_v6.yaml",
+      "sha256": "sha256:d2ee9291bf4f5443c5e509aafce2b4909d5f0263fd8bd91a9c841b7300644c4c"
+    },
+    {
+      "path": "audit-profiles/source_checklist_v7.yaml",
+      "sha256": "sha256:eeba1ed15cc346b929b941d9c78c0ec9679256639c53b0e5f33da7c5b1f0277a"
+    },
+    {
+      "path": "audit-profiles/owasp_asvs_5_0_l1_source_pilot_v6.yaml",
+      "sha256": "sha256:319b9d57dc8e30ea51eba249d24e4132f6c7625208ebd97ac5a6240e2460bd4d"
+    },
+    {
+      "path": "audit-profiles/owasp_asvs_5_0_l1_source_review_v6.yaml",
+      "sha256": "sha256:9b3ed23d36fe2a65ae445e00c8558e433242ff7862cc9d78ec2e892245ca3a23"
+    },
+    {
+      "path": "audit-profiles/owasp_wstg_4_2_fast_source_review_v6.yaml",
+      "sha256": "sha256:24c541c1030f46107bdfdcc08f29f56c9616b597eb0445e66c8fef5f2ffe0400"
+    },
+    {
+      "path": "audit-profiles/owasp_wstg_4_2_source_review_v6.yaml",
+      "sha256": "sha256:02fd0824fbdb3249bbe6be113dd5d5167aa9eee6ebdd8b64292ee5ee300404cd"
+    },
+    {
+      "path": "audit-profiles/owasp_top10_2025_source_risk_v6.yaml",
+      "sha256": "sha256:1b5ae8645e50cc5b029bf2494ed0262e1f861a98c076381b54da34e673c8da82"
+    }
+  ],
+  "serverRuntimeUICodeUnchanged": true,
+  "modelsPreserved": true,
+  "nativeContractsPreservedExceptDeclaredMethodAndSkill": true,
+  "selectedTemplatesAndSkillReferencesMatchSource": true,
+  "stageInstructionBytesMatchSource": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false,
+  "backup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-6a3b35a7b681-20261209T221553Z",
+    "databaseSHA256": "sha256:c1a0a8dee9614641a8b0965f5d1c29073dce450e8e5ae9eeb0f41d22de72463d",
+    "filesSHA256": "sha256:02fcbdc767b08fede4aa042f284583fd4a7b721f7dce2172fee5d541d078bcd4",
+    "databaseBytes": 326637235,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "priorCatalogFilesPreserved": 756,
+  "priorPublishedIdentitiesPreserved": 532,
+  "verifiedSelectors": {
+    "/v1/workflows/audit-source-check/versions/8": {
+      "ref": {
+        "name": "audit-source-check",
+        "version": "8"
+      },
+      "inputs": [
+        "context",
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/workflows/audit-asvs-source-verification/versions/6": {
+      "ref": {
+        "name": "audit-asvs-source-verification",
+        "version": "6"
+      },
+      "inputs": [
+        "context",
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/workflows/audit-standard-source-review/versions/6": {
+      "ref": {
+        "name": "audit-standard-source-review",
+        "version": "6"
+      },
+      "inputs": [
+        "context",
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/workflows/audit-top10-source-risk/versions/6": {
+      "ref": {
+        "name": "audit-top10-source-risk",
+        "version": "6"
+      },
+      "inputs": [
+        "context",
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/audit-profiles/source-checklist/versions/7": {
+      "ref": {
+        "name": "source-checklist",
+        "version": "7",
+        "digest": "sha256:820251443d7afe55fbbd9d7e639dc9a78aadfbf765c1154c6b46dde27ad9003d"
+      },
+      "inputs": [
+        "checklist",
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/audit-profiles/owasp-asvs-5-0-l1-source-pilot/versions/6": {
+      "ref": {
+        "name": "owasp-asvs-5-0-l1-source-pilot",
+        "version": "6",
+        "digest": "sha256:d1429077e3f29dd3ea4cbb898e8bb9d2b225e661735506852df4f003b4af69f9"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/audit-profiles/owasp-asvs-5-0-l1-source-review/versions/6": {
+      "ref": {
+        "name": "owasp-asvs-5-0-l1-source-review",
+        "version": "6",
+        "digest": "sha256:265267986441decf5d596eee35f1fcfb2cfe6db807653693bc4d833fd4f9d693"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/audit-profiles/owasp-wstg-4-2-fast-source-review/versions/6": {
+      "ref": {
+        "name": "owasp-wstg-4-2-fast-source-review",
+        "version": "6",
+        "digest": "sha256:8de1c75aa2b648b76cdcbb414862eca89224789cc4392fde73e9600761fb3038"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/audit-profiles/owasp-wstg-4-2-source-review/versions/6": {
+      "ref": {
+        "name": "owasp-wstg-4-2-source-review",
+        "version": "6",
+        "digest": "sha256:4b9b6e8c3e6407e12690cf03748ee234b823ab73e022192e4ba3eae1f8bf4664"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/audit-profiles/owasp-top10-2025-source-risk/versions/6": {
+      "ref": {
+        "name": "owasp-top10-2025-source-risk",
+        "version": "6",
+        "digest": "sha256:15b6a6daf475f80f9f29d6a0529039c5908d5762b30dc6fb21d22f2dc0b395b0"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "source"
+      ]
+    }
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "150",
+    "updatedAt": "2026-12-09T22:16:11.77974Z"
+  },
+  "queueAtIndependentRead": {
+    "paused": false,
+    "revision": "150",
+    "updatedAt": "2026-12-09T22:16:11.77974Z"
+  },
+  "runtimeAgents": 4,
+  "availableSlotsWhenReady": 13,
+  "health": {
+    "http://127.0.0.1:8080/healthz": 200,
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174/": 200
+  },
+  "catalogDeploymentHistoryEntries": 6,
+  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-6a3b35a7b681/manifest.json",
+  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-source-method-20261210/deployment.json"
+}

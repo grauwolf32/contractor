@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V544-003]
 languages: [yaml, go, markdown]
 goal: Source Audit users can select checks that distinguish evidenced security effects, narrow controls and unresolved premises, and group variants of one causal defect, while retaining exact documents and existing result contracts.
@@ -83,3 +83,7 @@ verification:
   native_preview: Six complete native predecessor contracts retain every field except declared identities, instructions and one Skill. Published source-review-evidence package exactly matches source; no Skill package is changed.
   cleanup: Owned disposable database removed after all sessions stopped and absence verified.
   limits: No live-model quality claim, default promotion or new execution of earlier process subtrees.
+  delivery: Verified and merged into local main; sixteen owned files published additively on existing demo. All ten selectors respond, all 532 previous identities and configured models/business data are preserved, API/UI health succeeds, four Runtimes provide thirteen slots and queue is resumed. Recoverable backup verified by restoring all sixty-one tables and six blobs; no migration or production-code change.
+  demo_evidence: tasks/evidence/v544-004-demo-20261210.json
+
+implementation_commit: 9bc4efa386f284f9735859b7283c20b8fa641bbf

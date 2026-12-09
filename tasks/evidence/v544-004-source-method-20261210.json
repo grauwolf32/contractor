@@ -150,6 +150,8 @@
     "Native Skill disclosure uses a test-only pseudo-Skill in process proof.",
     "Earlier process subtrees are not counted as new execution."
   ],
-  "mergedIntoMain": false,
-  "demoDeployed": false
+  "mergedIntoMain": true,
+  "demoDeployed": true,
+  "mainMergeCommit": "6a3b35a7b6810051db013c77ed7ca326b6d58000",
+  "demoEvidence": "tasks/evidence/v544-004-demo-20261210.json"
 }
