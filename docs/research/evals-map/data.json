@@ -1,6 +1,6 @@
 {
   "title": "Карта проведённых evals Contractor",
-  "date": "2026-12-02",
+  "date": "2026-12-09",
   "timezone": "Europe/Moscow",
   "topics": [
     {
@@ -960,6 +960,64 @@
       "aux": false,
       "status": "Предложение",
       "stats": []
+    },
+    {
+      "id": "cycle530",
+      "topic": "hyp",
+      "title": "Компактный цикл · точный OpenAPI",
+      "metric": "8/8 Audit · 87/88 Runs",
+      "summary": "Политика помогает проверке, формальные связи важны",
+      "date": "2026-12-02",
+      "sources": [
+        "cycle530"
+      ],
+      "detail": "Восемь Audit,57 гипотез. С OpenAPI содержательно покрыты8/8 заданных механизмов, без него6/8; строгая Task→hypothesis метрика8/8 против4/8. Все23 продолжения прочитали выбранную историю. 16 reviewer Runs дали отчёты для пяти из восьми участников; все57 утверждений разобраны агентом.",
+      "limits": "Два знакомых авторских приложения, два повтора, одновременные изменения нескольких деталей. 60 Finding records не означают60 уязвимостей. Human-review unscored.",
+      "native": "inconclusive",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": [
+        [
+          "Formal tokens",
+          "16 401 775"
+        ],
+        [
+          "Formal reported cost",
+          "$0.984032172"
+        ],
+        [
+          "Все расходы с smoke/reviews",
+          "$1.334391006"
+        ]
+      ]
+    },
+    {
+      "id": "checklist537",
+      "topic": "hyp",
+      "title": "Source checklist · точные документы",
+      "metric": "12 Audit / 72 фиксированных утверждения",
+      "summary": "Парное сравнение ещё выполняется",
+      "date": "2026-12-09",
+      "sources": [
+        "checklist537"
+      ],
+      "detail": "source-checklist@4 closure против@5; два приложения,три повтора,concurrency4. Явно закреплённые GLM5.3Flash и4096 совпадают. Smoke доказал точное чтение material-set и полную доставку debug; два отказа по лимиту ответа и одна инверсия verdict сохранены.",
+      "limits": "Знакомые авторские probes; не discovery recall, не held-out benchmark. Agent review не human-review. Формальные результаты пока не получены.",
+      "native": "inconclusive; серия выполняется",
+      "kind": "eval",
+      "aux": false,
+      "status": "Выполняется",
+      "stats": [
+        [
+          "Smoke tokens",
+          "427 706"
+        ],
+        [
+          "Smoke reported cost",
+          "$0.04086926"
+        ]
+      ]
     }
   ],
   "edges": [
@@ -1438,6 +1496,20 @@
       "label": "handle diagnostics",
       "type": "theme",
       "basis": "synthesis"
+    },
+    {
+      "source": "g7",
+      "target": "cycle530",
+      "label": "материалы и цикл проверки",
+      "type": "theme",
+      "basis": "synthesis"
+    },
+    {
+      "source": "cycle530",
+      "target": "checklist537",
+      "label": "те же приложения,фиксированные утверждения",
+      "type": "theme",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -1536,9 +1608,17 @@
     "p20": {
       "title": "R20: output-budget comparison",
       "href": "../planner-worker-output24k-20261130/README.md"
+    },
+    "cycle530": {
+      "title": "Компактный цикл гипотез и точные документы, 2 декабря",
+      "href": "../hypothesis-cycle-compact-evaluation-20261202.md"
+    },
+    "checklist537": {
+      "title": "Source checklist с точными документами, 9 декабря",
+      "href": "../source-checklist-documents-evaluation-20261209.md"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 1 декабря 2026 по найденным отчётам. Отдельные development-проверки объединены в узлы. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
   "overview": [
     {
       "topic": "hyp",
@@ -1549,9 +1629,11 @@
         "h9",
         "h11",
         "s6",
-        "g7"
+        "g7",
+        "cycle530",
+        "checklist537"
       ],
-      "chain": "R8 → R9 → R11 → S6 → G7"
+      "chain": "R8 → R9 → R11 → S6 → G7 → compact cycle → checklist"
     },
     {
       "topic": "context",
@@ -1626,7 +1708,9 @@
       "h9",
       "h11",
       "s6",
-      "g7"
+      "g7",
+      "cycle530",
+      "checklist537"
     ],
     "context": [
       "c123",

@@ -4,8 +4,11 @@ V537-001 compares the unchanged checking closure of `source-checklist@4` with
 `source-checklist@5` → `audit-source-check@6`. The candidate reuses the existing
 `audit_source_checker@5` document guidance while keeping the original authored
 ModelPolicy, all Audit limits, batch size2 and three attempts. The study preserves
-the demo's current configured model selection and freezes the effective policy
-for both arms before dispatch; a normal model-choice override must be identical.
+the original profile's configured model and freezes the effective policy for both
+arms before dispatch. Live smoke confirms explicit audit_completion_worker@1
+(GLM 5.3 Flash,4096). Global Qwen defaults select role revision2; replacement
+requires the same canonical role revision, so this revision1 pin remains.
+Global demo model settings remain unchanged.
 
 Native Eval supplies every case input to both arms. The eval-only
 `eval-source-checklist-control@1` therefore declares the same optional document

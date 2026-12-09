@@ -1,0 +1,314 @@
+{
+  "task": "V537-001",
+  "implementationCommit": "c38a7205f2e50c32e200ffaaabc2bddc9a69a7cd",
+  "maintenance": {
+    "at": "2026-12-09T15:55:00.986938+00:00",
+    "before": {
+      "paused": false,
+      "revision": "122",
+      "updatedAt": "2026-12-09T12:57:39.196098Z"
+    },
+    "phase": "complete",
+    "owned": {
+      "paused": true,
+      "revision": "123",
+      "updatedAt": "2026-12-09T15:55:00.988306Z"
+    },
+    "completedAt": "2026-12-09T16:02:29.805762+00:00"
+  },
+  "deployment": {
+    "at": "2026-12-09T16:02:26.291725+00:00",
+    "readyAt": "2026-12-09T16:02:29.804069+00:00",
+    "phase": "ready",
+    "serverBinarySHA256": "sha256:bb754692a7a0440bd6722783014f8b03cb31d364ccc1ad062c948d441531427d",
+    "additions": [
+      {
+        "path": "workflows/audit_source_check_v6.yaml",
+        "sha256": "sha256:5e85b73aa9076523d1b4218cb2b399060c7c0aa6708362346cf3f926d3c74186"
+      },
+      {
+        "path": "audit-profiles/source_checklist_v5.yaml",
+        "sha256": "sha256:54d6246f75c8ae13f5ce14f4fdfcfa04c54d0472e5338025c68dd57d95f4ffb8"
+      },
+      {
+        "path": "audit-profiles/eval_source_checklist_control_v1.yaml",
+        "sha256": "sha256:be21332d4c7a7344550372037bccfe1ae037208c8f4a110f882fcf78e888c794"
+      }
+    ],
+    "runtimeInvocationAndEnvironmentPreserved": true,
+    "migrationsApplied": [],
+    "businessDataDeleted": false,
+    "queueAfter": {
+      "paused": false,
+      "revision": "124",
+      "updatedAt": "2026-12-09T16:02:29.801914Z"
+    }
+  },
+  "globalModelSettingsUnchanged": true,
+  "dispatch": {
+    "at": "2026-12-09T16:10:17.089680+00:00",
+    "experimentId": "experiment-e382f1650d96b30b07efdd49f536e4ad",
+    "planSha256": "sha256:44f62e68e4ef25fb0cef84bc3c5e6fad690039d601f8ea9ea4e442aef0b2ef76",
+    "expectedMembers": 12,
+    "expectedAssertions": 72,
+    "concurrency": 4,
+    "requiredPins": [
+      {
+        "dimension": "audit-execution",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "audit-interaction",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "execution",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "expected",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "instructions",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "model-revision",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "models",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "runtime-build",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "runtime-config",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "sampling",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "scorers",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "skills",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "source",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "standards",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "tasks",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "tool-docstrings",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "tools",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      }
+    ],
+    "effectivePolicy": {
+      "ref": {
+        "kind": "model-policies",
+        "name": "audit_completion_worker",
+        "version": "1",
+        "digest": "sha256:7a6d90b82ca31dc1ee4623de4bb8c8ff9ac60f7f0e27a639b66f749000a54dac"
+      },
+      "body": {
+        "contextWindowTokens": 1000000,
+        "maxModelCalls": 16,
+        "maxOutputTokens": 4096,
+        "maxToolCalls": 32,
+        "maxTotalTokens": 25000000,
+        "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+        "temperature": 0.6
+      },
+      "source": "operator"
+    },
+    "debugSmokeRun": "run_df91e67aa0df8a0cbc0887a4dde72fd5",
+    "smokeRunOutcome": "failed",
+    "smokeFailure": {
+      "code": "worker_output_limit_exceeded",
+      "message": "Worker model response reached its output token limit",
+      "retryable": true
+    },
+    "smokeRunExcludedFromFormal": true,
+    "exactMaterialReadSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+    "receivedCoverage": {
+      "nativeModelCalls": 5,
+      "nativeWorkerToolCalls": 10,
+      "receivedModelSpans": 5,
+      "receivedWorkerToolSpans": 10,
+      "droppedSpans": 0,
+      "nativeComplete": true,
+      "complete": true
+    },
+    "qualityImprovementNotYetMeasured": true
+  },
+  "experimentId": "experiment-e382f1650d96b30b07efdd49f536e4ad",
+  "projectId": "project_63e1559ff111d83d04566939efcfffb0",
+  "planSha256": "sha256:44f62e68e4ef25fb0cef84bc3c5e6fad690039d601f8ea9ea4e442aef0b2ef76",
+  "datasetSource": {
+    "system": "contractor-repository",
+    "id": "v537-001",
+    "revision": "1",
+    "sourceSha256": "sha256:87d0bace34c36ec54838c03b8119a8828aad2e7b749ae8a01378b4646a3cd9c2"
+  },
+  "cases": [
+    {
+      "id": "case-vault",
+      "task": {
+        "kind": "audit",
+        "objective": "Check the six fixed assertions against exact selected source and available documents; static inspection only, preserve uncertainty about production.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_63e1559ff111d83d04566939efcfffb0",
+          "namespace": "inputs",
+          "name": "case_vault-source",
+          "revision": "rev_cc97f92eda0b4c32eb32fceac0b66b98",
+          "sha256": "sha256:6e3588913907df3e2688d8f8448a8ab37b229c65401485b80e3a2db2612dd5bb",
+          "mediaType": "application/zip",
+          "sizeBytes": 1154
+        },
+        "checklist": {
+          "scope": "project",
+          "scopeId": "project_63e1559ff111d83d04566939efcfffb0",
+          "namespace": "inputs",
+          "name": "case_vault-checklist",
+          "revision": "rev_daebaa514119a0d337ebc71d9b389ee1",
+          "sha256": "sha256:df9290125da99630dd73fe2bcb6662619124b001df9094032d2fb94892d0e81a",
+          "mediaType": "application/json",
+          "sizeBytes": 3760
+        },
+        "material": {
+          "scope": "project",
+          "scopeId": "project_63e1559ff111d83d04566939efcfffb0",
+          "namespace": "inputs",
+          "name": "case_vault-material",
+          "revision": "rev_5b8b6fd7cf5cc4ce72b3e303d618b5b2",
+          "sha256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+          "mediaType": "application/json",
+          "sizeBytes": 3087
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    },
+    {
+      "id": "expense-desk",
+      "task": {
+        "kind": "audit",
+        "objective": "Check the six fixed assertions against exact selected source and available documents; static inspection only, preserve uncertainty about production.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_63e1559ff111d83d04566939efcfffb0",
+          "namespace": "inputs",
+          "name": "expense_desk-source",
+          "revision": "rev_e4f0f8f30a6ec59d7f3bf52ca3bdc6d2",
+          "sha256": "sha256:b54ea4072e681e308232831ddf20210e8bd8c857d43e05ae893609de862ba0f4",
+          "mediaType": "application/zip",
+          "sizeBytes": 1230
+        },
+        "checklist": {
+          "scope": "project",
+          "scopeId": "project_63e1559ff111d83d04566939efcfffb0",
+          "namespace": "inputs",
+          "name": "expense_desk-checklist",
+          "revision": "rev_517a3070ffe5c98cae13f26b820c63c3",
+          "sha256": "sha256:248531d86c39e0900454de7cc591b419fdd959044888f537e2360d0e6a9dafb2",
+          "mediaType": "application/json",
+          "sizeBytes": 3759
+        },
+        "material": {
+          "scope": "project",
+          "scopeId": "project_63e1559ff111d83d04566939efcfffb0",
+          "namespace": "inputs",
+          "name": "expense_desk-material",
+          "revision": "rev_cdbcdfc8408a4c4621d7eaf3b69d42b4",
+          "sha256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+          "mediaType": "application/json",
+          "sizeBytes": 3286
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    }
+  ],
+  "frozenRubric": "# Source checklist with exact documents\n\nV537-001 compares the unchanged checking closure of `source-checklist@4` with\n`source-checklist@5` → `audit-source-check@6`. The candidate reuses the existing\n`audit_source_checker@5` document guidance while keeping the original authored\nModelPolicy, all Audit limits, batch size2 and three attempts. The study preserves\nthe demo's current configured model selection and freezes the effective policy\nfor both arms before dispatch; a normal model-choice override must be identical.\n\nNative Eval supplies every case input to both arms. The eval-only\n`eval-source-checklist-control@1` therefore declares the same optional document\nslots but does not map them into any Worker. Its checking Workflow closure,\nseed semantics and all other Program fields equal `source-checklist@4`. A\ncatalog test verifies this. Documents in control Audit storage are not model\ninputs; inspect actual child Run inputs to prove the distinction.\n\nTwo known authored applications × three repetitions × two arms =12 Audit\nmembers and72 fixed assertions. Each Audit has six fixed checks; with batch2\nthere are36 initial child Runs. Retain every original attempt, technical failure\nand unsubmitted outcome. No successful-only denominator or replacement member.\nFreeze concurrency4, alternating arm order and a finite18,000,000ms experiment\nwall budget. Separate smoke and any diagnostic overhead from formal totals.\n\nBoth arms use identical source/checklist bytes per pair and each case supplies\none exact singleton OpenAPI document. A separate ordinary smoke Audit checks the\nmaterial-set path. Native Eval currently copies input bytes into an execution\nProject without rewriting nested project references in a material-set document;\nusing such a set would test foreign-Project rejection instead of document quality. Source ZIPs contain only the existing application\nand README from hypothesis_cycle_followup. Private expectations, this protocol,\nreview judgments and fixture tests are never uploaded as source or documents.\nThese are familiar authored probes, not a held-out or representative benchmark.\n\nBefore formal dispatch, complete deterministic checks, append immutable catalog\nidentities on the existing demo without replacing published bytes, and run a\nsmall separate smoke. Confirm actual debug trace delivery, current model/budget\nparity, exact Task→Run document bindings and successful document reads. Preserve\nshared demo business data, models and other work. No standalone live stack.\n\nFor every assertion report accepted result, verdict, inspected sources, conditions,\nlimitations and associated Finding receipts. Agent adjudication assesses supported\ndefects, effective controls, document-dependent policy and unknown deployment\npremises separately. A correct inconclusive source-only result is not a false\nnegative; extra grounded resolution is a separate document-benefit metric.\nThe payment-effect assertion permits a scoped source refutation; it does not\npermit a production payment-system safety claim. Count duplicate root causes,\nunsupported security claims and technical failures. Finding count alone is not\nquality, and this assigned-check study does not measure discovery recall.\n\nReview all72 expected assertions against source and the private reference,\nrecording the reason for disagreements. This is agent review, not authenticated\nhuman-review@1: native human scores remain unscored and native verdicts remain\nas reported. Report complete native Audit costs once, not plus child Run costs;\nrecord missing coverage and unavailable prices explicitly. Compare model/tool\ncounters with received traces before interpreting an absent document-read event.\n\nUpdate the source report and docs/research/evals-map/data.json together, rebuild\nand check the map, retaining exact identities, denominators, limitations and the\nlink to the earlier hypothesis-cycle material comparison.\n",
+  "privateOracleSHA256": "sha256:adeca4e823677d1af769eb4ca88a1cf675be2d83fe3e83603aa49692ae5d6416",
+  "privateOracleNotUploaded": true,
+  "modelClarification": "The first smoke observed canonical audit_completion_worker@1 (GLM5.3Flash/4096). Global defaults use revision2; replacement requires matching canonical role revision. Both arms keep original profile revision1. No global setting or frozen workflow/model pin was changed.",
+  "formalProtocolUnchangedAfterSmoke": true
+}

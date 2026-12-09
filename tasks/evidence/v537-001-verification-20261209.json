@@ -1,0 +1,140 @@
+{
+  "task": "V537-001",
+  "implementationCommit": "c38a7205f2e50c32e200ffaaabc2bddc9a69a7cd",
+  "checks": [
+    {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 7.81,
+      "logSHA256": "sha256:b26ef798b2a3b28e81f7a6217829935c4cd2539f29c4c4049c50696bdc19274d"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.16,
+      "logSHA256": "sha256:11e0def81d9ba7ab32b172c2a2cc1e4ac24eda317843b71738c3750ed23adf58"
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/hypothesis_cycle_followup",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "seconds": 0.04,
+      "logSHA256": "sha256:65378dcad145da2497120819bebfc3c46534dce9714ce064b3d809a56654aca2"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./internal/artifacts/..."
+      ],
+      "exitCode": 0,
+      "seconds": 25.8,
+      "testPass": 256,
+      "testSkip": [
+        "TestPostgresIntegration64MiBPayloadBoundary",
+        "TestPostgresArtifactSelectiveQueryPlans"
+      ],
+      "logSHA256": "sha256:f1ad5bb7ffd3f454ae0fa97cb7c5eb353621f3c40cab640623dd57dfafbcd3c6"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./internal/runservice",
+        "-run",
+        "^TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection$"
+      ],
+      "exitCode": 0,
+      "seconds": 3.59,
+      "logSHA256": "sha256:7ced05508f3a2d7c6ad1516d1c53209ffbd28ca74a36fd666c94eda01efab19a"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=15m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses$"
+      ],
+      "exitCode": 0,
+      "seconds": 81.27,
+      "testPass": 5,
+      "testSkip": [],
+      "logSHA256": "sha256:9b24abde08f762bd07d76f3b0308d87dd462baea8febe446de8de4d38169816d"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 252.66,
+      "logSHA256": "sha256:6e2650b7ac775f30e84c50878a806d68e4434283a73695cecc1dcf44806b554d"
+    },
+    {
+      "command": "go test -count=1 ./tests/eval/source_checklist_documents",
+      "exitCode": 0,
+      "tests": 1,
+      "logSHA256": "sha256:4fe66bdc9447717740972897d76c454b6b84701dd7232b87088b18289dd790b0"
+    },
+    {
+      "command": "python3 -m unittest discover -s tests/eval/source_checklist_documents -p 'test_*.py'",
+      "exitCode": 0,
+      "tests": 5,
+      "skips": 0,
+      "logSHA256": "sha256:6273232de4d3ef7acd4ecafa5c86beeeb974f56586b21089a2990b3f72facbe6"
+    },
+    {
+      "command": "node --test docs/research/evals-map/browser.test.cjs",
+      "exitCode": 0,
+      "tests": 21,
+      "skips": 0,
+      "logSHA256": "sha256:0c572398c25fbf226a09eefe324ea652e6291ba3b1e4b671e923b5eb71afdd94"
+    }
+  ],
+  "database": "owned disposable PostgreSQL; ordinary database tests enabled",
+  "optionalHeavyIO": false,
+  "initialFailures": [
+    {
+      "check": "process fixture",
+      "reason": "Used create-only upload for a revision update; corrected fixture to If-Match CAS."
+    },
+    {
+      "check": "process fixture",
+      "reason": "Member read supplied obsolete revision argument; corrected to model-visible namespace/name API, with exact content verified."
+    },
+    {
+      "check": "ArtifactStore suite",
+      "reason": "macOS symlinked TMPDIR; reran with canonical real path per testing guide."
+    },
+    {
+      "check": "lint",
+      "reason": "Shared node_modules symlink rejected by pnpm; installed workspace-owned dependencies and reran."
+    }
+  ],
+  "scope": "No backend, wire or API behavior changed. New shipped configs, a catalog equality test, fixed study fixtures and real process handoff regression."
+}
