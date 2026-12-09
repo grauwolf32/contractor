@@ -137,7 +137,7 @@ func (s *Service) ConfirmFindingDuplicates(ctx context.Context, p ConfirmFinding
 				saved.Members = append(saved.Members, DuplicateFindingSelection{FindingID: finding.FindingID, Revision: finding.Revision})
 			}
 			raw, err := json.Marshal(saved)
-			return persistencepostgres.Receipt{Operation: "finding.duplicates", ResourceID: p.Target.FindingID, OwnerID: p.OwnerID, ProjectID: p.ProjectID, Response: raw}, err
+			return persistencepostgres.Receipt{Operation: "finding.duplicates", ResourceID: p.ProjectID, OwnerID: p.OwnerID, ProjectID: p.ProjectID, Response: raw}, err
 		})
 		if errors.Is(err, persistencepostgres.ErrReceiptMismatch) {
 			return contracts.ErrIdempotencyConflict
@@ -145,7 +145,7 @@ func (s *Service) ConfirmFindingDuplicates(ctx context.Context, p ConfirmFinding
 		if err != nil {
 			return err
 		}
-		if receipt.Operation != "finding.duplicates" || receipt.OwnerID != p.OwnerID || receipt.ProjectID != p.ProjectID || receipt.ResourceID != p.Target.FindingID || strictjson.Decode(receipt.Response, &result) != nil || !validDuplicateSelection(append(slices.Clone(result.Members), result.Target)) || result.Target != p.Target || len(result.Members) != len(p.Members) {
+		if receipt.Operation != "finding.duplicates" || receipt.OwnerID != p.OwnerID || receipt.ProjectID != p.ProjectID || receipt.ResourceID != p.ProjectID || strictjson.Decode(receipt.Response, &result) != nil || !validDuplicateSelection(append(slices.Clone(result.Members), result.Target)) || result.Target != p.Target || len(result.Members) != len(p.Members) {
 			return errors.New("invalid duplicate-group receipt")
 		}
 		for i, member := range result.Members {
