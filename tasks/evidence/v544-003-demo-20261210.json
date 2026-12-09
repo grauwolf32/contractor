@@ -1,0 +1,135 @@
+{
+  "operation": "openapi-audit-document-demo-deployment",
+  "task": "V544-003",
+  "sourceCommit": "910422ed134add779bfde54ed556ba28715b1c3c",
+  "readyAt": "2026-12-09T22:04:37.154608+00:00",
+  "newFiles": [
+    {
+      "path": "instructions/audit-openapi-operation-observer-worker-v3.md",
+      "sha256": "sha256:9157b31f19fe8c392e900dbbd96a30d916cfc42a6dfeafc5f9ba752bf4a06ee7"
+    },
+    {
+      "path": "agent-templates/audit_openapi_operation_observer_v3.yaml",
+      "sha256": "sha256:2db27a6ad4214724e92d41e1e73c93258137b20164240e084211690e250df5be"
+    },
+    {
+      "path": "workflows/audit_openapi_operation_observe_v3.yaml",
+      "sha256": "sha256:0bbc45f92c640e8fee15c5f07bd7ad9300a6fab6139889bdbef5b22e48d0bcd4"
+    },
+    {
+      "path": "audit-profiles/openapi_operation_observe_v3.yaml",
+      "sha256": "sha256:29f0a8b9a6f6a28c0bc92d7569c2f4c6e2f2a07c7a66ea720ed2b3e9b451ddf7"
+    },
+    {
+      "path": "instructions/audit-openapi-operation-tracer-worker-v3.md",
+      "sha256": "sha256:b1a61d7ba0e4dd9e6c0b5f71e14a15c87e470a3cb02a810d227e9db1dc18a4ac"
+    },
+    {
+      "path": "agent-templates/audit_openapi_operation_tracer_v3.yaml",
+      "sha256": "sha256:646c0fba1b3276c58e5d8b46b656f7ba8f265d2baa5eb7369527d4a1c0086f06"
+    },
+    {
+      "path": "workflows/audit_openapi_operation_trace_v3.yaml",
+      "sha256": "sha256:a63b8b487fdad45e1fbb327ce05ac3b156d8489fd1000fa8226a93640ad7fcbd"
+    },
+    {
+      "path": "audit-profiles/openapi_operation_trace_v3.yaml",
+      "sha256": "sha256:c4f7af9b2ee5054043c3097c21e04796c24e7930c35b949d29871c55d48daa7a"
+    }
+  ],
+  "serverRuntimeUICodeUnchanged": true,
+  "modelsPreserved": true,
+  "nativeContractsPreservedExceptDeclaredDocumentReader": true,
+  "selectedTemplatesAndSkillReferencesMatchSource": true,
+  "stageInstructionBytesMatchSource": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false,
+  "backup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-910422ed134a-20261209T220417Z",
+    "databaseSHA256": "sha256:fd96cb94c3e07523252b4d2626f1595820b32cd1bb893ace829a957fcc69c4cd",
+    "filesSHA256": "sha256:1a912d526b0df954db8f646bd735cc6e2d7bb5061d200b3b6d9f52854e97133f",
+    "databaseBytes": 326637235,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "priorCatalogFilesPreserved": 748,
+  "priorPublishedIdentitiesPreserved": 524,
+  "verifiedSelectors": {
+    "/v1/workflows/audit-openapi-operation-observe/versions/3": {
+      "ref": {
+        "name": "audit-openapi-operation-observe",
+        "version": "3"
+      },
+      "inputs": [
+        "context",
+        "material",
+        "materials",
+        "openapi",
+        "operation",
+        "source"
+      ]
+    },
+    "/v1/workflows/audit-openapi-operation-trace/versions/3": {
+      "ref": {
+        "name": "audit-openapi-operation-trace",
+        "version": "3"
+      },
+      "inputs": [
+        "context",
+        "material",
+        "materials",
+        "openapi",
+        "operation",
+        "source"
+      ]
+    },
+    "/v1/audit-profiles/openapi-operation-observe/versions/3": {
+      "ref": {
+        "name": "openapi-operation-observe",
+        "version": "3",
+        "digest": "sha256:6ccc6ff09ab08e528b2c88bc965479d63caa391e6879af849eb7bbaff62cb504"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "openapi",
+        "source"
+      ]
+    },
+    "/v1/audit-profiles/openapi-operation-trace/versions/3": {
+      "ref": {
+        "name": "openapi-operation-trace",
+        "version": "3",
+        "digest": "sha256:b1a2dd13a250c0bf0232271ff4d6409a0159aa38ec30031ad7e8d8ad7571186d"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "openapi",
+        "source"
+      ]
+    }
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "148",
+    "updatedAt": "2026-12-09T22:04:37.157542Z"
+  },
+  "queueAtIndependentRead": {
+    "paused": false,
+    "revision": "148",
+    "updatedAt": "2026-12-09T22:04:37.157542Z"
+  },
+  "runtimeAgents": 4,
+  "availableSlotsWhenReady": 13,
+  "health": {
+    "http://127.0.0.1:8080/healthz": 200,
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174/": 200
+  },
+  "catalogDeploymentHistoryEntries": 5,
+  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-910422ed134a/manifest.json",
+  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-openapi-documents-20261210/deployment.json"
+}

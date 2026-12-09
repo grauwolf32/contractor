@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V544-002]
 languages: [yaml, go, markdown]
 goal: Owners can supply exact policy and architecture documents to OpenAPI observe/trace Audits and retain relevant selected text alongside inspected source in ordinary check evidence.
@@ -88,4 +88,8 @@ verification:
   demo_preview: Additive validation against actual demo root copies preserves all 524 published identities. Complete native program, preparation, bounds, policy and normalized checking contracts remain exact except the declared reader/documents; new templates and instructions match source.
   cleanup: Owned disposable database removed after all sessions stopped; absence verified.
   limits: One operation per process fixture; catalog regression preserves original 256-operation/257-task bounds. No active target calls, Skill-content test, paid Eval or measured quality gain. Initial stale dependency graph was rebuilt by its generator before final lint.
-  delivery: Parallel main was integrated with both lock histories preserved. Own config/test/closure bytes and production code remain exact; original successful process proof is retained without recounting. Catalog, config, untagged e2e, dependencies and lint pass again. Late main task closures and unrelated continuation fixture corrections are also integrated; final catalog, untagged e2e, dependencies and lint pass. Main landing and additive demo activation remain pending.
+  delivery: >-
+    Verified package is merged into local main with no-ff and deployed on existing demo. Eight owned files preserve all 524 prior published identities, model settings and business data. Native profile/preparation/budget/policy contracts and normalized checking contracts remain exact except the declared reader/documents. Four new Workflow/Profile selectors respond, API/UI health succeeds, queue is resumed, all 61 backup tables are restore-verified and no migration was needed.
+  demo_evidence: tasks/evidence/v544-003-demo-20261210.json
+
+implementation_commit: e72052002fb82bd93ebeea47417dcdaf5df19670

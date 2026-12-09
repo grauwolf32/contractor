@@ -19,7 +19,7 @@
     "newSkills": 0,
     "liveModelCalls": 0,
     "liveQualityMeasured": false,
-    "demoDeployment": false
+    "demoDeployment": true
   },
   "checks": [
     {
@@ -241,8 +241,19 @@
   "delivery": {
     "branch": "codex/openapi-audit-documents-20261210",
     "push": false,
-    "mergedIntoMain": false,
-    "demoPublication": "Pending verified main integration"
+    "mergedIntoMain": true,
+    "demoPublication": "Completed; eight owned files only, configured models and native contracts preserved except declared documents/reader",
+    "implementationCommit": "e72052002fb82bd93ebeea47417dcdaf5df19670",
+    "featureHead": "b87a2b889362ddfdaee531ebc2b03afa2580aa50",
+    "mainMergeCommit": "910422ed134add779bfde54ed556ba28715b1c3c",
+    "mergeParents": [
+      "ecf13843e4b26311efc84a479360a82278d4c1e9",
+      "b87a2b889362ddfdaee531ebc2b03afa2580aa50"
+    ],
+    "mainIntegration": "Merged with no-ff after preserving parallel main",
+    "demoSourceCommit": "910422ed134add779bfde54ed556ba28715b1c3c",
+    "demoReadyAt": "2026-12-09T22:04:37.154608+00:00",
+    "demoEvidence": "tasks/evidence/v544-003-demo-20261210.json"
   },
   "beforeParallelIntegration": {
     "task": "V544-003",
@@ -513,5 +524,23 @@
     "lateMain": "ecf13843e4b26311efc84a479360a82278d4c1e9",
     "lateChanges": "Task closure metadata and unrelated continuation fixture helpers; no production code or selected closure changed."
   },
-  "implementationCommit": "e72052002fb82bd93ebeea47417dcdaf5df19670"
+  "implementationCommit": "e72052002fb82bd93ebeea47417dcdaf5df19670",
+  "demoContractVerification": [
+    {
+      "nativeCheckingContractPreservedExceptDeclaredReaderAndDocuments": true,
+      "nativePredecessor": "openapi-operation-observe@2",
+      "nativeProgramAndPreparationPreserved": true,
+      "onlyAddedTool": "read_artifact",
+      "profile": "openapi-operation-observe@3",
+      "selectedTemplateAndStageInstructionsMatchSource": true
+    },
+    {
+      "nativeCheckingContractPreservedExceptDeclaredReaderAndDocuments": true,
+      "nativePredecessor": "openapi-operation-trace@2",
+      "nativeProgramAndPreparationPreserved": true,
+      "onlyAddedTool": "read_artifact",
+      "profile": "openapi-operation-trace@3",
+      "selectedTemplateAndStageInstructionsMatchSource": true
+    }
+  ]
 }
