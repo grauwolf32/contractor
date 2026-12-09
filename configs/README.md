@@ -801,3 +801,24 @@ a supported finding, scoped control and unresolved premise, and group variants
 of one causal defect. The original trace/vuln-scan methods and exact evidence
 contracts remain authoritative. Skill loading consumes the existing allowance.
 These are opt-in method variants; delivery checks establish no quality gain.
+
+## Bounded graph and scanner leads for source review
+
+`source-checklist-graph@1` selects `audit-source-check-graph@1` and
+`audit_source_checker@7`. It preserves `source-checklist@7` inputs, passive
+policy, batch/evidence rules and Qwen4/32768 budget, adding six read-only graph
+operations for bounded interfile questions. Select it when structural links
+are useful and graph-capable local Runtime capacity is available. The Scheduler
+requires those capabilities. Missing or truncated graph results require source
+inspection and uncertainty; they do not prove safety.
+
+`semgrep-source-review@1` runs the existing model-free `semgrep-scan@1` once,
+then one ordinary source review using `source_findings_reviewer@6`. Supply an
+exact source ZIP and optional exact rulepack and supporting documents. Its
+Markdown `report` and JSON `scan_report` are ordinary exact outputs. The scanner
+retains its installed-rule digest pin and 300/330-second deadlines. Review uses
+the unchanged configured worker policy and completion budget, plus one Artifact
+reader. Failed preparation fails without invoking review. No scanner candidate
+is automatically published; matches and empty scans both require interpretation
+against actual source, controls and truthful coverage gaps. These selectors
+provide capabilities; live quality is measured separately.

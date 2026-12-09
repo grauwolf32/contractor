@@ -21,7 +21,7 @@ context:
     - docs/spec/tools/scanners.md#SCN-R22
     - docs/spec/configuration/catalog.md#CAT-R74
   boundary: Runtime code-analysis owns structural interpretation and capability placement. Existing Semgrep adapter owns parsing, provenance and report normalization. Ordinary Workflow stages sequence exact artifacts; the model reads bounded normalized leads and existing source tools, with original evidence/publication/result owners. No new Server parser, Runtime API, store or controller.
-  decision: Add an explicit graph checklist selector and a separate one-scan ordinary source-review Workflow. Graph adds six read-only tools to the method checker and keeps source inspection for incomplete graph results; Scheduler still requires selected positive graph capability. Semgrep runs once before one ordinary reviewer, using unchanged scanner template and source-review method plus one Artifact reader. Alternative scanning per checklist item repeats full-project work up to 128 times; automatic whole-project graph adds unnecessary default cost. New variants remain opt-in.
+  decision: Add an explicit graph checklist selector and a separate one-scan ordinary source-review Workflow. Graph adds six read-only tools to the method checker and keeps source inspection for incomplete graph results; Scheduler still requires selected positive graph capability. Semgrep runs once before one ordinary reviewer, using unchanged scanner template and source-review method plus one Artifact reader. Alternative scanning per checklist item repeats full-project work up to 128 times; automatic whole-project graph adds unnecessary default cost. New variants remain opt-in. Mixed tool/model Workflow scopes the same model selection to the review agent, so no model defaults reach the scanner; resolved values/budgets remain exact while authoring-origin paths change explicitly.
 scope:
   in:
     - Graph checker template/instruction successor, audit-source-check-graph@1 and source-checklist-graph@1 preserving source-checklist@7 contracts except declared graph capability and method.
@@ -89,3 +89,10 @@ tests:
     covers: [A1, A3]
   - command: Existing demo additive catalog and complete native predecessor validation
     covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v544-005-source-leads-20261210.json
+  checks: Complete graph and one-scan review contract regressions pass three tests including parent. Real Server/Runtime/PostgreSQL and installed Semgrep pass seven focused tests including parents, zero skips. Actual cross-file caller is resolved and inspected with guard source; three ordinary Runs cover guarded/unrestricted matches, empty results and invalid rules without review. Scanner telemetry proves one invocation and zero model calls. Untagged e2e, shipped config, generated dependencies and full lint pass.
+  native_preview: Complete normalized native predecessor contracts preserve existing policies, effective budgets, tools, summaries and completion except declared graph/reader/method and exact scan handoff. Review model authoring origin is explicitly scoped to the review agent; no model defaults reach scanner.
+  cleanup: Owned disposable database removed after all sessions stopped and absence verified.
+  limits: No live-model quality claim or default promotion. Two initial fixture assertion failures are retained and corrected; actual production paths and all initial scanner cases already executed. Earlier process subtrees are not counted anew.
