@@ -6,7 +6,7 @@ epic: findings
 kind: defect
 introduced_by: V541-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V541-001, V541-002, V541-003]
 languages: [go, typescript]
 goal: >-
@@ -79,9 +79,14 @@ implementation_notes:
     A read-only local replay of all 53 captured Audit claims produces eight groups
     covering 32 findings. The three Git config claims form one group; the former
     mixed XSS/clickjacking group disappears; all seven other original groups,
-    including 13 XSS and six redirects, retain their exact membership. Live demo
-    verification remains pending until deployment from main.
-  delivery: Implementation is in progress until full checks and live verification complete.
+    including 13 XSS and six redirects, retain their exact membership. The same
+    result is now verified through the live demo public API, including
+    deterministic repeat and stale read/confirmation rejection.
+  delivery: >-
+    Implementation 4482181b09875f7438537de6a7131841d0081316 merged into main
+    at 23160a64a639571e4683e5c3b20861ab5c9f9e79 and deployed as UI 0.11.63.
+    Queue admission drained safely and resumed; backup restore verified; no schema
+    change, cancelled Run, finding decision or configured-model change.
 
 verification_results:
   go: 2241 passing test results with real PostgreSQL and four explicitly disabled disk-heavy fixtures.
@@ -89,3 +94,11 @@ verification_results:
   ui: VITEST_MAX_WORKERS=2 make ui-verify passed; 240 files, 2706 passing tests and one declared expected failure.
   browser: Six passing finding-duplicates browser scenarios at 390/1440 px in light/dark/black themes.
   lint: make lint passed, including task/spec checks, generated contracts, layers and unused exports.
+  live_demo: >-
+    All 53 original findings at Audit revision 609 / Project revision 177 reviewed.
+    Eight groups contain 32 findings; Git config group contains all three claims;
+    zero mixed XSS/clickjacking groups; seven other original groups unchanged.
+    First Check page has 50 selected / eight groups / 30 grouped. Finding rows
+    match the preceding deployment baseline. No duplicate decision was recorded.
+  cleanup: Owned test database and restore-verification database dropped after use.
+implementation_commit: 4482181b09875f7438537de6a7131841d0081316
