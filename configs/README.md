@@ -765,3 +765,23 @@ preparation/check path with absent, singleton and selected-set documents. Exact
 old document bytes remain in Audit evidence after the current Project revision
 advances. No active target operation or new live-model quality measurement is
 part of this package.
+
+## Dynamic web-chain hypotheses
+
+`vulnerability-chaining@1` is an ordinary dynamic HTTP checking Workflow. Its
+`vulnerability_chain_verifier@1` uses existing HTTP/session/capture operations,
+chaining/auth/exploit Skills and Runtime-owned Audit conclusions. It keeps a
+whole-chain sequence inside one verification Run, and optional source/docs are
+supporting data rather than live proof. It publishes native conclusions and may save a supplementary Run-local Markdown
+note before final submission; it has no finding mutations or proposal tools.
+
+The `vulnerability-chaining@1` AuditProfile binds a required brief and engagement,
+optional source/documents, initial dynamic observations and bounded native
+continuation. `vulnerability-chain-proposals@1` passively proposes ordinary chain
+and bridge Hypotheses from exact settled observations; Audit owns identity and
+checking admission. Empty decisions are valid and all work shares six Task/Run
+slots. Scoped bridge results do not implicitly confirm a parent chain.
+
+See [the web-chain guide](../docs/guides/vulnerability-chaining.md) for inputs,
+execution and evidence limits. These additions do not change existing callers,
+model defaults, Skill package bytes or historical qualification outcomes.
