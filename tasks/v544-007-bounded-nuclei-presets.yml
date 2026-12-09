@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: V544-007
+title: Ship explicit bounded Nuclei response-policy and HTTP-method presets
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V544-006]
+languages: [yaml, go, markdown]
+goal: Owners can select a known bounded HTTP scanner policy rather than inheriting only a missing-headers default or an uncontrolled template selection, while seeing the exact pinned rules, coverage and required method/credential authority.
+demonstration: Through actual Server/Runtime/PostgreSQL and installed Nuclei, inspect an exact selected OpenAPI response with three fixed header/CSP rules and a single Web target with two fixed method rules. Observe native informational results, prove denied methods never reach the target and a package-pin mismatch stops before traffic. Keep all findings unassessed and all model settings unchanged.
+context:
+  authority: 'User decision 2026-12-10: autonomously finish original improvements, merge checked packets, deploy on demo and then run Evals. Agent proposal implements the remaining explicit-scanner-preset slice using already installed compatible rules, without a new parser, model or global/default selection.'
+  specification:
+    - docs/spec/tools/scanners.md#SCN-R226
+    - docs/spec/tools/scanners.md#SCN-R227
+    - docs/spec/tools/scanners.md#SCN-R228
+    - docs/spec/tools/scanners.md#SCN-R229
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/audits/common-contract.md#ACT-R2
+  boundary: Existing Runtime Nuclei adapter owns package validation, source/selection manifests, controlled HTTP admission, normalization and captures. Existing Server scan planning, Audit and Finding owners enforce fixed target/operation identity, authority, bounds, native observations and receipts. Catalog pins choices only; no provider parser or new execution mechanism.
+  decision: Add audit-nuclei-scan@2 with the same full installed-package digest already pinned by the Web scanner and an audit-openapi-nuclei-scan@2 caller. Add openapi-nuclei-response-policy@1 with exactly http-missing-security-headers, weak-csp-detect and csp-script-src-wildcard; add web-nuclei-http-methods@1 with exactly http-trace and options-method. Presets expose existing credential and target/operation choices, but no filter or custom rulepack override. Existing generic profiles remain explicit alternatives. Broader tag/severity selections are simpler to author but change with package content and can exceed this known scope; no automatic default promotion.
+  inventory: Existing package snapshot has 14413 files and 45925775 bytes, digest sha256:51a3bd4eef14e95bdeb0bad14ca4bd9bd455479a7044b244b76dee8f6dba5014, matching the canonical pin. All five exact files pass current controlled HTTP admission and actual Nuclei v3.11.1 validation. Current cookie rules use JavaScript and CORS uses raw HTTP, so neither is assumed compatible or included.
+scope:
+  in:
+    - Four immutable config successors/presets, fixed compatible installed-rule IDs and full package pin, exact ordinary target/OpenAPI/credential bindings.
+    - Explicit documentation of selected observations, noncoverage, informational severity and TRACE/OPTIONS authority requirements.
+    - Complete contract regression, real installed-engine controlled-target proof, additive checked main/demo delivery and owned resource cleanup.
+  out:
+    - New rules/parsers/tools, JavaScript/raw/callback/browser emulation, changing installed rules, custom rulepack preset override, broad vulnerability coverage or exploit claims, changed model/budget, automatic Finding assessment/default promotion and live Evals within this task.
+requirements:
+  - id: R1
+    text: Response-policy preset selects exactly three compatible GET rules over prepared exact OpenAPI URLs. Method preset selects exactly two compatible TRACE/OPTIONS rules over one explicit Web target. Fixed empty tag/severity filters preserve their native informational observations; no preset parameter or material can widen rule selection.
+  - id: R2
+    text: Both paths require the existing full installed package digest, verified before traffic. New OpenAPI scanner template changes only identity, description and templates_digest; new Workflow changes only identity/template selection. Preserve original scan planning, evidence, operation/cardinality, deadline/retry and credential policies.
+  - id: R3
+    text: Controlled engagement remains authoritative for every target/method and credential. Method permission is explicit; a preset does not grant TRACE/OPTIONS. Empty/informational findings do not establish safety, coverage or exploitable impact. Native reports retain actual matches, selected count, pin, outcomes and gaps without a model.
+failure_outcomes:
+  - operation: Resolve installed rules and execute selected controlled scans
+    permanent: Existing package mismatch/unavailable/selection errors stop before traffic; no unpinned fallback or custom replacement. Target/method/credential denial follows existing controlled HTTP classification, retains a gap and sends no denied request.
+    retryable: Existing bounded scan/Audit policy and original keys; no new whole-batch retry or higher deadline.
+    ambiguous: Existing invocation, output and collection receipts reconcile without new target traffic for persistence.
+    cancelled: Existing allocation, native process, bridge and output cleanup are joined before release.
+    timeout: Existing 300-second OpenAPI / 300-second adapter and 330-second Web Worker deadlines, plus existing per-job/Stage/Audit bounds.
+cardinality:
+  - collection: Prepared operation tasks and fixed rules
+    expected: A selected operation and three response-policy rules, or one Web target and two method rules.
+    maximum: Existing OpenAPI max_items 16/max_tasks 17 and original task/run/attempt bounds; Web max_tasks 1. Three/two fixed rules within one-job scanner bounds; existing 50000-file/512-MiB package bounds.
+    bound: No implicit endpoint discovery or tag expansion. Existing exact selection manifests, native report limits and controlled HTTP/tool deadlines; model calls remain zero.
+lifecycle:
+  - entity: Pinned scanner outputs, captures and new selectors
+    delete: Existing ordinary Project/Audit/Run authority, holds and drain fences.
+    cascade: Existing native observation/Finding and Artifact owners; no new entity or cleanup controller.
+    retention: Existing exact source/selection/report and accepted evidence receipts; all prior identities and package bytes remain exact.
+acceptance_criteria:
+  - id: A1
+    given: Locked shipped catalog and existing generic profiles
+    when: Compare complete resolved closures after normalizing only declared pin, description, selector and fixed preset inputs
+    then: Old digests remain exact; scanner tools, model absence, planning, scopes, deadlines, retries and credentials remain unchanged; preset selection cannot be overridden through template filters or rulepack input.
+  - id: A2
+    given: Real Server/Runtime/PostgreSQL, installed pinned package/engine and owned HTTP fixture
+    when: Execute response-policy and permitted methods presets
+    then: Actual selected rules and counts, package digest, target/operation and native observations are retained, no model runs, no informational match creates an assessed Finding, and requests stay in exact scope.
+  - id: A3
+    given: Denied TRACE/OPTIONS or mismatched package pin
+    when: Execute through the same actual paths
+    then: No denied/unverified target traffic occurs, ordinary native failure/gap remains truthful and no alternate package/filter or model is used. Owned test resources are removed.
+  - id: A4
+    given: Verified package
+    when: Merge and publish task-owned files additively to existing demo
+    then: New selectors resolve, prior identities/configured models/business data remain preserved and API/UI health succeeds.
+tests:
+  - command: go test -count=1 ./tests/eval/nuclei_presets
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/nuclei-presets$'
+    covers: [A2, A3]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A4]
+  - command: make test-config
+    covers: [A1, A4]
+  - command: make lint
+    covers: [A1, A4]
+  - command: Existing demo additive catalog and complete native predecessor validation
+    covers: [A4]
