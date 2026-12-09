@@ -5,6 +5,7 @@ package e2e
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"maps"
 	"net/http"
 	"os"
@@ -42,10 +43,12 @@ func TestAuditResearchUIAcrossProductionProcesses(t *testing.T) {
 func exerciseAuditHypothesisContinuation(t *testing.T, initial, browser, grounded bool) {
 	t.Helper()
 	stages := []domainGatewayStage{}
+	observations := 0
 	if !initial {
 		stages = append(stages, hypothesisFindingSeedStage(), generationCheckStage("refuted"))
+		observations = 1
 	}
-	stages = append(stages, generationProposalStage(!initial, false, !initial && !grounded), generationCheckStage("inconclusive"), generationProposalStage(true, true, !initial && !grounded))
+	stages = append(stages, generationProposalStage(observations, false, !initial && !grounded), generationCheckStage("inconclusive"), generationProposalStage(observations+1, true, !initial && !grounded))
 	if grounded {
 		for i := range stages {
 			if strings.HasPrefix(stages[i].name, "generation/") {
@@ -123,7 +126,7 @@ func exerciseAuditHypothesisContinuation(t *testing.T, initial, browser, grounde
 	if browser {
 		runResearchBrowser(t, h, project.ProjectID, id, "continuation")
 	} else {
-		basicAuditRequest(t, h, http.MethodPost, "/v1/audits/"+id+"/resume", nil, "generation-resume", uint64(current["revision"].(float64)), http.StatusOK)
+		resumeGenerationAudit(t, h, id)
 	}
 	total := 4
 	if initial {
@@ -194,7 +197,46 @@ func generationCheckStage(verdict string) domainGatewayStage {
 	return stage
 }
 
-func generationProposalStage(prior, empty, exploratory bool) domainGatewayStage {
+func resumeGenerationAudit(t *testing.T, h *findingsHarness, id string) {
+	t.Helper()
+	for range 16 {
+		current := basicAuditGet(t, h, id)
+		if current["state"] != "paused" {
+			t.Fatalf("restart changed paused Audit state: %v", current["state"])
+		}
+		revision := uint64(current["revision"].(float64))
+		request, err := http.NewRequestWithContext(h.ctx, http.MethodPost, h.baseURL+"/v1/audits/"+id+"/resume", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.Header.Set("Authorization", "Bearer "+publicToken)
+		request.Header.Set("Idempotency-Key", fmt.Sprintf("basic-generation-resume-%d", revision))
+		request.Header.Set("If-Match", fmt.Sprintf(`"%d"`, revision))
+		response, err := h.client.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := io.ReadAll(io.LimitReader(response.Body, 1<<20))
+		response.Body.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if response.StatusCode == http.StatusPreconditionFailed {
+			// Recovery can advance the revision after GET. This definite
+			// rejection made no mutation; read a fresh precondition first.
+			basicPoll(t, h)
+			continue
+		}
+		if response.StatusCode != http.StatusOK {
+			t.Fatalf("resume HTTP %d: %s", response.StatusCode, data)
+		}
+		return
+	}
+	t.Fatal("bounded resume admission did not settle")
+}
+
+func generationProposalStage(observations int, empty, exploratory bool) domainGatewayStage {
+	prior := observations > 0
 	contextSlot, resultSlot, resultName := "analysis", "proposals", "proposals"
 	if exploratory {
 		contextSlot, resultSlot, resultName = "research", "draft_report", "drafts"
@@ -213,7 +255,7 @@ func generationProposalStage(prior, empty, exploratory bool) domainGatewayStage 
 				return nil, err
 			}
 			var selected auditcontract.ProposalContext
-			if json.Unmarshal(raw, &selected) != nil || len(selected.Observations) != 1 {
+			if json.Unmarshal(raw, &selected) != nil || len(selected.Observations) != observations {
 				return nil, fmt.Errorf("missing exact observation")
 			}
 			ref := selected.Materials[selected.Observations[0].Key].Ref
@@ -282,8 +324,11 @@ func generationProposalStage(prior, empty, exploratory bool) domainGatewayStage 
 		if json.Unmarshal(data, &selected) != nil || selected.Schema != auditcontract.ProposalContextSchema || selected.Program.Workflows["check"].Ref != "basic-check@1" {
 			return nil, fmt.Errorf("wrong pinned program")
 		}
+		if len(selected.Observations) != observations {
+			return nil, fmt.Errorf("retained observation count=%d, want %d", len(selected.Observations), observations)
+		}
 		if prior {
-			if len(reads) != map[bool]int{true: 3, false: 4}[empty] || len(selected.Observations) != 1 {
+			if len(reads) != map[bool]int{true: 3, false: 4}[empty] {
 				return nil, fmt.Errorf("missing selected ordinary result")
 			}
 			negative, err := artifactTextBytes(reads[2]["text"])
