@@ -30,7 +30,7 @@ export function DuplicateReview({
     <section className="duplicate-review" aria-label="Duplicate review">
       <Button
         size="sm"
-        disabled={eligible.length < 2}
+        disabled={!open && eligible.length < 2}
         onClick={() => setOpen(!open)}
       >
         {open ? "Close duplicate review" : "Review duplicates"}
@@ -240,6 +240,7 @@ function GroupReview({
       <select
         id={`${id}-target`}
         value={targetId}
+        disabled={mutation.isError}
         onChange={(event) => {
           setTargetId(event.target.value);
           setIncluded(new Set([...included, event.target.value]));
@@ -257,7 +258,7 @@ function GroupReview({
             <input
               type="checkbox"
               checked={included.has(item.findingId)}
-              disabled={item.findingId === targetId}
+              disabled={item.findingId === targetId || mutation.isError}
               onChange={() => {
                 const next = new Set(included);
                 if (next.has(item.findingId)) next.delete(item.findingId);
@@ -284,6 +285,7 @@ function GroupReview({
       <textarea
         id={`${id}-rationale`}
         value={rationale}
+        disabled={mutation.isError}
         maxLength={65536}
         onChange={(event) => setRationale(event.target.value)}
       />

@@ -1,4 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { expect, it, vi } from "vitest";
 import cases from "../../../../api/testdata/public/finding-duplicate-review-cases.json";
 import type { ProjectFindingSummary } from "../../api/audits";
@@ -130,14 +131,26 @@ it("retains the exact body and key after an ambiguous failure", async () => {
       );
     },
   });
-  const view = renderWithAPI(
-    <DuplicateReview
-      projectId="project-one"
-      findings={findings()}
-      onRefresh={vi.fn()}
-    />,
-    { server },
-  );
+  function Subject() {
+    const [rows, setRows] = useState(findings);
+    return (
+      <>
+        <button
+          onClick={() =>
+            setRows(rows.map((item) => ({ ...item, revision: 2 })))
+          }
+        >
+          Update findings
+        </button>
+        <DuplicateReview
+          projectId="project-one"
+          findings={rows}
+          onRefresh={vi.fn()}
+        />
+      </>
+    );
+  }
+  const view = renderWithAPI(<Subject />, { server });
   await view.user.click(
     screen.getByRole("button", { name: "Review duplicates" }),
   );
@@ -149,12 +162,62 @@ it("retains the exact body and key after an ambiguous failure", async () => {
   await view.user.click(
     screen.getByRole("button", { name: "Mark 2 as duplicates" }),
   );
+  await screen.findByRole("button", { name: "Retry this decision" });
+  expect(screen.getByRole("combobox")).toBeDisabled();
+  expect(screen.getByRole("textbox")).toBeDisabled();
+  for (const box of screen.getAllByRole("checkbox").slice(3))
+    expect(box).toBeDisabled();
+  await view.user.click(
+    screen.getByRole("button", { name: "Update findings" }),
+  );
   await view.user.click(
     await screen.findByRole("button", { name: "Retry this decision" }),
   );
   await waitFor(() => expect(writes).toHaveLength(2));
   expect(writes[0]!.key).toBeTruthy();
   expect(writes[1]).toEqual(writes[0]);
+});
+
+it("can close review after refreshed decisions leave only the original eligible", async () => {
+  function Subject() {
+    const [rows, setRows] = useState(findings);
+    return (
+      <>
+        <button
+          onClick={() =>
+            setRows(
+              rows.map((item, i) => ({
+                ...item,
+                duplicateTargetId: i === 0 ? null : "finding-a",
+                revision: i === 0 ? 1 : 2,
+              })),
+            )
+          }
+        >
+          Update findings
+        </button>
+        <DuplicateReview
+          projectId="project-one"
+          findings={rows}
+          onRefresh={vi.fn()}
+        />
+      </>
+    );
+  }
+  const view = renderWithAPI(<Subject />);
+  await view.user.click(
+    screen.getByRole("button", { name: "Review duplicates" }),
+  );
+  await view.user.click(
+    screen.getByRole("button", { name: "Update findings" }),
+  );
+  await view.user.click(
+    screen.getByRole("button", { name: "Close duplicate review" }),
+  );
+  expect(
+    screen.getByRole("button", { name: "Review duplicates" }),
+  ).toBeDisabled();
+  expect(screen.queryByText(/selected of/)).toBeNull();
 });
 
 it("requires a fresh review when a member revision changed", async () => {

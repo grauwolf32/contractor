@@ -1,0 +1,51 @@
+schema_version: "1.0"
+id: V541-002
+title: Keep duplicate confirmation retries consistent with the displayed decision
+milestone: finding-correlation-2026-10
+epic: findings
+kind: defect
+introduced_by: V541-001
+priority: P2
+status: in_progress
+depends_on: [V541-001]
+languages: [typescript]
+goal: >-
+  A retry always describes the exact decision it will resend, and an open duplicate
+  review can be closed after confirmation leaves fewer than two eligible findings.
+context:
+  authority: User requested review and main integration on 2026-12-09.
+  specification: docs/spec/findings/findings.md#FND-R259
+  severity: medium
+  finding: >-
+    ui/src/routes/issues/duplicate-review.tsx:227 only disables the group while
+    pending or conflicted. After a network failure its target, member checkboxes
+    and rationale remain editable, but Retry this decision resends the old body.
+    At line 34 the close button is also disabled after refreshed duplicate links
+    leave fewer than two eligible findings.
+  siblings: >-
+    The shared DuplicateReview component serves both Project and Check findings;
+    both are fixed together. Existing single-finding commands and finding export
+    own separate drafts and are unchanged. Server receipt replay is already exact.
+scope:
+  in:
+    - Freeze submitted group fields after failure while keeping exact retry available.
+    - Permit closing an open review regardless of remaining eligible findings.
+    - Regression tests for displayed retry intent and refreshed successful decisions.
+  out:
+    - Candidate heuristics, server mutation semantics, cross-navigation draft persistence and deployment.
+acceptance_criteria:
+  - id: A1
+    text: After an ambiguous failure, target, member selection and rationale stay frozen until the saved decision is retried or a new review replaces it.
+  - id: A2
+    text: Retry submits the same body and key and remains usable after current finding revisions change.
+  - id: A3
+    text: After confirming the last eligible group and refreshing its links, the user can close review; reopening with fewer than two findings is disabled.
+  - id: A4
+    text: Regression cases fail against V541-001, pass after the shared component fix, and registered browser scenarios cover the actual refresh.
+tests:
+  - command: VITEST_MAX_WORKERS=2 make ui-verify
+    covers: [A1, A2, A3, A4]
+  - command: node --input-type=module -e 'const {runBrowserGate} = await import("./ui/server/browser-gate.mjs"); await runBrowserGate("finding-duplicates", "Duplicate review", ["e2e/finding-duplicates.spec.ts"]);'
+    covers: [A3, A4]
+  - command: make lint
+    covers: [A1, A2, A3, A4]

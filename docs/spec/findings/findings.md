@@ -2521,8 +2521,11 @@ classes apply. Ordinary single-Finding assessment can revise each duplicate link
 explicitly showing selected and loaded counts. Analysts can change the bounded
 selection, inspect each claim and evidence, choose the original Finding, exclude
 members and provide rationale before one group command. Failed ambiguous commands
-retain their exact body and key for retry. A revision conflict requires refreshing
-and reviewing the group again. Rendering a candidate never changes a Finding.
+retain their exact body and key for retry; the submitted group fields remain
+frozen so the displayed decision agrees with that retry. An open review remains
+closable after confirmation leaves fewer than two eligible findings. A revision
+conflict requires refreshing and reviewing the group again. Rendering a candidate
+never changes a Finding.
 
 Boundary decision (user direction, 2026-12-09; implementation proposal): retain
 strict automatic equality and introduce analyst-approved advisory groups over

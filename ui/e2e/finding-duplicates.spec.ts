@@ -75,6 +75,17 @@ for (const width of [390, 1440]) {
           expect(body.members).toHaveLength(2);
           expect(body.rationale).toBe("Same destination validation failure.");
           expect(request.headers()["idempotency-key"]).toBeTruthy();
+          for (const member of body.members) {
+            const item = current.find(
+              (item) => item.findingId === member.findingId,
+            )!;
+            Object.assign(item, {
+              state: "duplicate",
+              analystVerdict: "duplicate",
+              duplicateTargetId: body.target.findingId,
+              revision: member.revision + 1,
+            });
+          }
           return fulfillJSON(route, {
             target: body.target,
             members: body.members.map(
@@ -139,6 +150,13 @@ for (const width of [390, 1440]) {
         .getByRole("button", { name: "Mark 2 as duplicates", exact: true })
         .click();
       await expect(page.getByText(/Saved 2 duplicate decisions/)).toBeVisible();
+      await expect(page.getByText(/1 selected of 1 loaded/)).toBeVisible();
+      await page
+        .getByRole("button", { name: "Close duplicate review", exact: true })
+        .click();
+      await expect(
+        page.getByRole("button", { name: "Review duplicates", exact: true }),
+      ).toBeDisabled();
       expect(writes).toBe(1);
     });
   }
