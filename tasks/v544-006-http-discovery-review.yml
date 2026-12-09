@@ -1,0 +1,100 @@
+schema_version: '1.0'
+id: V544-006
+title: Follow controlled HTTP discovery with bounded evidence-based review
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V544-005, V543-006, V543-007]
+languages: [yaml, go, markdown]
+goal: Owners can select an Audit that discovers paths with an exact wordlist, then independently inspects useful observed responses and controls in a bounded HTTP review, retaining exact discovery and HTTP evidence without declaring scanner matches vulnerabilities.
+demonstration: A real controlled Audit runs one model-free ffuf Stage then one HTTP reviewer on an owned target, retains the exact report and fresh request captures, handles wildcard/soft-404 matches as uncertain observations and preserves scan failure without a review call. Verify the existing Finding source validation/retest paths and publish the already verified dynamic-chain dependency closure on demo.
+context:
+  authority: 'User decision 2026-12-10: autonomously finish original improvements, merge checked packets, deploy on demo and then run Evals. Agent proposal implements a small first slice of HTTP discovery plus existing independent verification/retest delivery, using current controls; no model/budget change or default promotion.'
+  specification:
+    - docs/spec/audits/common-contract.md#ACT-R2
+    - docs/spec/tools/scanners.md#SCN-R1
+    - docs/spec/tools/scanners.md#SCN-R83
+    - docs/spec/tools/code-analysis.md#CAN-R146
+    - docs/spec/configuration/catalog.md#CAT-R74
+  boundary: Existing ffuf adapter owns transport, normalized observations and exact report production. Ordinary Workflow stages hand that exact report to the existing HTTP checker; controlled HTTP owns authority, credentials and captures. Audit owns ordinary accepted result/evidence. Existing Finding checks separately own trusted proposal/source/baseline history; their templates are not blindly bound into an AuditProfile.
+  decision: Add one four-file opt-in closure, web-discovery-review@1 Workflow/Profile and vulnerability_chain_verifier@2 with a discovery preface. A one-task Audit runs one scan then one review, avoiding repeated discovery per checklist assertion; use the existing independent vulnerability-chaining program for subsequent assertion checks. Keep verifier tools/Skills/method and effective policy unchanged, scoping model selection to its agent in the mixed Workflow. Alternative embedding discovery into every checklist check repeats target work, while a generic Audit DAG would add an unnecessary mechanism. Research verdict remains absent for the exploratory task.
+  scope_boundary: Existing V410-006/007/025 retain standalone sitemap reconciliation, broad scale/lifecycle qualification and later Audit-specific publication. This task adds no sitemap snapshot/import/reconciliation contract and does not complete them. Katana currently lacks the controlled allocation HTTP adapter required by ScanToolset.create; adding it requires a separate prerequisite and is not hidden in a catalog packet. Browser/callback support is not emulated.
+  dependency_delivery: Eight unchanged configs from completed V543-006 are needed for visible independent chain verification on demo. Its evidence records eight real process cases, including all three dynamic target scenarios, without skips. Recheck exact bytes against that accepted revision and validate the combined closure; do not claim those process cases anew.
+scope:
+  in:
+    - New immutable Workflow/Profile sequencing unchanged engagement-controlled ffuf once and an existing HTTP checker with exact discovery-report context.
+    - Checker instruction/template successor retaining all existing tools/Skills and dynamic evidence rules; scanner observations remain leads and report coverage remains explicit.
+    - Real ffuf/HTTP process scenarios, full resolved contract comparison, native Finding source validation/retest readiness checks and an operational guide for independent checks and new-baseline retest.
+    - Checked main merge and additive demo publication of four new files plus the eight accepted chaining dependency files.
+  out:
+    - New discovery transport, Katana binding that bypasses engagement, callback/browser/parallel emulation, generic DAG/controller/parser, sitemap release acceptance, changed model/budget, automatic Finding assessment and live Evals within this task.
+requirements:
+  - id: R1
+    text: One Task/Run sequences one unchanged ffuf Stage using exact selected wordlist, target and engagement, then one HTTP review. No automatic Stage retry. Required exact discovery report and native JSON result are outputs; scanner failure fails child Run and yields the existing Audit gap without review or false success.
+  - id: R2
+    text: Reviewer reads the report, preserves incomplete/failed/skipped/truncated coverage, and inspects actual HTTP controls and effects before drawing bounded conclusions. Wildcard/soft-404, status codes, scanner matches and optional source are not vulnerability proof. Retain discovery report and fresh actual captures through accepted Audit evidence; no cross-Run request identity or session splicing.
+  - id: R3
+    text: Keep all original verifier tools, Skills, dynamic method, scope/credential rules and effective worker policy/budgets. Model configuration is authored only for review, leaving tool allocation model-free. Exploratory results omit verdict; accepted receipts and ordinary Runtime result assembly remain authoritative.
+  - id: R4
+    text: Deliver the existing independent chain-check closure unchanged and document ordinary explicit assertion checks and Finding validation/retest with original evidence, exact new source/baseline and scoped supported/refuted/inconclusive results. No result or retest sets analyst verdict/severity or retroactively rewrites historical reproduction.
+failure_outcomes:
+  - operation: Controlled discovery and HTTP review
+    permanent: Existing engagement, target, credential, wordlist and Artifact validation rejects unauthorized/unavailable input; no redirect, transport, latest revision or request-authority bypass. Invalid discovery fails before review.
+    retryable: Existing bounded transport policy only; no new Stage retry or whole-discovery replay.
+    ambiguous: Preserve request_may_have_been_sent and existing output/evidence receipts. Never repeat an effect or scanner to repair persistence.
+    cancelled: Existing allocation release joins scanner process, bridge, HTTP captures and cleanup.
+    timeout: Existing ffuf 240-second scan/300-second tool deadline and independent one-hour checking Stage; no new model allowance.
+  - operation: Independent assertion check or Finding source retest
+    permanent: Existing exact proposal/source/baseline, Project authority and stale-revision rejection; missing support remains inconclusive, never an implicit analyst approval.
+    retryable: Existing bounded Run/Finding evidence/result recovery under pinned context.
+    ambiguous: Existing trusted Finding-check and Audit publication receipts reconcile without new target traffic or a second canonical decision.
+    cancelled: Existing Finding/Audit/Run allocation and drain fences.
+    timeout: Existing check/Run deadlines retain partial accepted evidence and scoped limitations.
+cardinality:
+  - collection: Discovery/check work and exact report leads
+    expected: One Task, one scanner invocation and one review; a few relevant paths and negative controls.
+    maximum: One Task/Run, one attempt; existing 1 MiB/10000-line wordlist and native ffuf report bounds. Existing worker model/tool/HTTP limits bound review; instruction asks for a small relevant sample without claiming discovery exhaustion.
+    bound: No whole-Project scan loop, per-assertion discovery, automatic target fan-out, new HTTP quota or prompt injection of the full report.
+  - collection: Independent checks and retained original/new-baseline evidence
+    expected: Existing selected chain assertions or one existing Finding retest.
+    maximum: Unchanged completed chaining profile six-task/eight-hypothesis limits and existing Finding source/evidence bounds.
+    bound: Existing selected exact materials and native provenance; no general finding traversal or automatic canonical assessment.
+lifecycle:
+  - entity: Exact discovery report, fresh captures and check/retest results
+    delete: Existing ordinary Project/Audit/Run authority, holds and drain fences.
+    cascade: Existing report/evidence and Finding history ownership; no new entity or cleanup controller.
+    retention: Preserve exact accepted original evidence and independent new-baseline result through existing Artifact/receipt mechanisms. Prior catalog identities remain exact.
+acceptance_criteria:
+  - id: A1
+    given: Locked shipped catalog and accepted dependency closure
+    when: Compare complete scanner/checker contracts and new composition
+    then: Scanner remains model-free and unchanged, verifier differs only by discovery instructions/identity, effective models/budgets and all tools/Skills remain exact, and all old digests/dependency bytes are preserved.
+  - id: A2
+    given: Real Server/Runtime/PostgreSQL, real ffuf and owned HTTP fixture
+    when: Run ordinary discovery/review, wildcard/soft-404 and malformed exact wordlist scenarios
+    then: Exact selected report and actual bounded HTTP evidence are retained, exploratory results omit verdict, scope is respected, discovery occurs once and failed preparation invokes no review. Owned test resources are removed.
+  - id: A3
+    given: Existing native Finding source validation and retest callers
+    when: Execute their real process gates with supported, refuted, unknown, stale/foreign and retention cases
+    then: Original evidence and exact new baseline remain independent, trust/receipt/lifecycle boundaries hold and no automatic analyst assessment appears.
+  - id: A4
+    given: Verified packet and accepted unchanged chaining closure
+    when: Merge and publish additively to existing demo
+    then: New and independent-check selectors resolve, prior identities/configured models/business data remain preserved and API/UI health succeeds.
+tests:
+  - command: go test -count=1 ./tests/eval/http_discovery
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/http-discovery$'
+    covers: [A2]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestFindingSource(ValidationAndRetest|DiscoveryRetest)AcrossProcesses$'
+    covers: [A3]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A4]
+  - command: make test-config
+    covers: [A1, A4]
+  - command: make lint
+    covers: [A1, A4]
+  - command: Existing demo additive catalog, exact dependency verification and effective contract checks
+    covers: [A4]
