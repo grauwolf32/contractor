@@ -431,6 +431,16 @@ overflow and excess groups leave the affected calls unpriced. An absent
 monetary observation never establishes a free call. Shared cost fixtures pin
 the Go and Python validators and normalization boundary.
 
+At the external Gateway observation boundary only, a Gateway estimate may
+contain a floating-point serialization tail beyond this scale. Runtime rounds
+that estimate to 18 fractional places using decimal round-half-to-even before
+strict canonical validation. A positive estimate below `0.000000000000000001`
+USD remains unpriced; it never becomes a known zero. Values outside the amount
+bound before or after rounding remain unpriced. Provider-reported observations,
+including forwarded provider headers and body amounts, accumulated sums and
+stored/wire reports are not rounded or accepted leniently. This adaptation
+preserves Gateway provenance and never computes money from token counts.
+
 **OBS-R122.** Capture cost before provider adaptation discards headers or
 usage extensions, once per actual transport attempt, including unsuccessful,
 retried and received-but-rejected responses. Auxiliary calls belong to the
