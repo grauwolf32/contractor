@@ -1,0 +1,98 @@
+{
+  "operation": "skill-document-workflow-demo-deployment",
+  "task": "V544-002",
+  "sourceCommit": "b421e6b0f629863735a613f48c14b8a82b89734b",
+  "readyAt": "2026-12-09T20:50:23.439672+00:00",
+  "newFiles": [
+    {
+      "path": "instructions/findings-review-documents-v2.md",
+      "sha256": "sha256:f4e16609bbac86dc06865d93f15a81ad66c94bf3c62cc7c8e96d1e8e8ac30f12"
+    },
+    {
+      "path": "workflows/security_analysis_v6.yaml",
+      "sha256": "sha256:eb0659f3a0367c9c8da42f327250dd211c54513ad4fbd490bed81e92889b65a0"
+    },
+    {
+      "path": "workflows/project_findings_review_v5.yaml",
+      "sha256": "sha256:249e93a0472690a5bf946d6dee46c9c6a12e0426926fd21bbf0c9f8ca54d613e"
+    },
+    {
+      "path": "workflows/findings_review_v3.yaml",
+      "sha256": "sha256:bce516ba196e314f7b4756fdaed7ddf5c956bfe9a15f93e4651767e3e51feaac"
+    }
+  ],
+  "serverRuntimeUICodeUnchanged": true,
+  "modelsPreserved": true,
+  "nonDocumentDemoContractsPreserved": true,
+  "selectedTemplatesAndSkillReferencesMatchSource": true,
+  "stageInstructionBytesMatchSource": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false,
+  "backup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-b421e6b0f629-20261209T205003Z",
+    "databaseSHA256": "sha256:550fa3c82faa12f550a793dd5bef9a6f1ef0172a7bb6756b7371ca25f17499b6",
+    "filesSHA256": "sha256:c1e3216bb8eb420aabf725d355a0eda4a93e6b9d6e7c4268746d359cc7e24d0f",
+    "databaseBytes": 326637235,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "priorCatalogFilesPreserved": 744,
+  "priorPublishedIdentitiesPreserved": 520,
+  "verifiedSelectors": {
+    "/v1/workflows/security-analysis/versions/6": {
+      "ref": {
+        "name": "security-analysis",
+        "version": "6"
+      },
+      "inputs": [
+        "context",
+        "material",
+        "materials"
+      ]
+    },
+    "/v1/workflows/project-findings-review/versions/5": {
+      "ref": {
+        "name": "project-findings-review",
+        "version": "5"
+      },
+      "inputs": [
+        "check_results",
+        "material",
+        "materials"
+      ]
+    },
+    "/v1/workflows/findings-review/versions/3": {
+      "ref": {
+        "name": "findings-review",
+        "version": "3"
+      },
+      "inputs": [
+        "findings",
+        "material",
+        "materials"
+      ]
+    }
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "146",
+    "updatedAt": "2026-12-09T20:50:23.442721Z"
+  },
+  "queueAtIndependentRead": {
+    "paused": false,
+    "revision": "146",
+    "updatedAt": "2026-12-09T20:50:23.442721Z"
+  },
+  "runtimeAgents": 4,
+  "availableSlotsWhenReady": 13,
+  "health": {
+    "http://127.0.0.1:8080/healthz": 200,
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174/": 200
+  },
+  "catalogDeploymentHistoryEntries": 4,
+  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-b421e6b0f629/manifest.json",
+  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-skill-documents-20261209/deployment.json"
+}

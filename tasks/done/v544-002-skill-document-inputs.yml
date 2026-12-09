@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V544-001, V543-005]
 languages: [yaml, go, markdown]
 goal: Owners can use exact supporting documents and the integrated investigation Skills together in security analysis and both Finding review Workflows, without choosing between the earlier document and Skill variants.
@@ -89,4 +89,8 @@ verification:
     Additive validation against a copy of the actual demo operator/managed roots passes with four owned files and all 520 previous published identities preserved. Complete normalized contracts equal native demo Skill predecessors; selected templates/Skill references and instruction bytes match source. Existing demo compactor settings remain exact.
   cleanup: Owned disposable database removed after all sessions stopped; absence verified.
   limits: Scripted Gateway verifies document/evidence transport through selected Skill-enabled templates and preserves their exposed loaders. Skill content/method quality is not retested; security-analysis has complete contract coverage without active HTTP/Caido traffic.
-  delivery: Verified local main integration and additive demo activation remain pending.
+  delivery: >-
+    Verified package is merged into local main with no-ff and deployed on existing demo. Four owned files preserve all 520 previous published identities, configured model settings, compactor budget and business data. The complete non-document contracts equal native Skill predecessors; selected templates/Skill references and Stage instructions match source. API/UI health succeeds, queue is resumed, all 61 backup tables are restore-verified and no migration was needed.
+  demo_evidence: tasks/evidence/v544-002-demo-20261209.json
+
+implementation_commit: b92f16661b1ced3528682e0ae95842c04cbb2a75

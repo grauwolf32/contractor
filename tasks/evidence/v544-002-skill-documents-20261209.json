@@ -15,7 +15,7 @@
     "newSkills": 0,
     "liveModelCalls": 0,
     "liveQualityMeasured": false,
-    "demoDeployment": false
+    "demoDeployment": true
   },
   "checks": [
     {
@@ -277,7 +277,44 @@
   "delivery": {
     "branch": "codex/skill-document-inputs-20261209",
     "push": false,
-    "mergedIntoMain": false,
-    "demoPublication": "Pending verified main integration"
-  }
+    "mergedIntoMain": true,
+    "demoPublication": "Completed; four owned files only, configured models and complete native predecessor contracts preserved",
+    "implementationCommit": "b92f16661b1ced3528682e0ae95842c04cbb2a75",
+    "mainMergeCommit": "b421e6b0f629863735a613f48c14b8a82b89734b",
+    "mergeParents": [
+      "f0e0e2979f10a047f83dec60870c4e9fb0ea0d82",
+      "b92f16661b1ced3528682e0ae95842c04cbb2a75"
+    ],
+    "mainIntegration": "Merged with no-ff",
+    "demoSourceCommit": "b421e6b0f629863735a613f48c14b8a82b89734b",
+    "demoReadyAt": "2026-12-09T20:50:23.439672+00:00",
+    "demoEvidence": "tasks/evidence/v544-002-demo-20261209.json"
+  },
+  "implementationCommit": "b92f16661b1ced3528682e0ae95842c04cbb2a75",
+  "demoContractVerification": [
+    {
+      "completeNonDocumentContractPreserved": true,
+      "nativeDemoPredecessor": "security-analysis@3",
+      "nativePredecessorClosureDigest": "sha256:48f2dbd4cfbd05d6b4bed7675619e659942ace2f4d21358161068e26ae68b3ea",
+      "selector": "security-analysis@6",
+      "stageInstructionBytesMatchSource": true,
+      "templateAndSkillSelectionMatchSource": true
+    },
+    {
+      "completeNonDocumentContractPreserved": true,
+      "nativeDemoPredecessor": "project-findings-review@2",
+      "nativePredecessorClosureDigest": "sha256:adaa0106a3c4b6cf428849c86dc6a98542f77b235195b60d53d77e0db4dc7e18",
+      "selector": "project-findings-review@5",
+      "stageInstructionBytesMatchSource": true,
+      "templateAndSkillSelectionMatchSource": true
+    },
+    {
+      "completeNonDocumentContractPreserved": true,
+      "nativeDemoPredecessor": "findings-review@2",
+      "nativePredecessorClosureDigest": "sha256:4f1b41306e1f160eb6e3aba3ad4e0d3914007b5c9fae44fbad16ad89fda3b7da",
+      "selector": "findings-review@3",
+      "stageInstructionBytesMatchSource": true,
+      "templateAndSkillSelectionMatchSource": true
+    }
+  ]
 }
