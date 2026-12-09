@@ -1,6 +1,6 @@
 {
   "task": "V544-001",
-  "baseMain": "981791e94ebb7054cae33ef2585713e9953ddf32",
+  "baseMain": "8361d3e796c73905a9a9f54d747d15a66a52cec2",
   "outcome": {
     "activeSelectors": [
       "openapi-from-analysis@2",
@@ -29,10 +29,10 @@
         "./tests/eval/analysis_documents"
       ],
       "exitCode": 0,
-      "seconds": 0.89,
+      "seconds": 0.92,
       "testPass": 4,
       "testSkip": [],
-      "logSHA256": "sha256:69f608275f6d67b4ea135c498e633b62963370b5a69807e6516bde517ecdbad7"
+      "logSHA256": "sha256:907ee2aac0c1c6d7b837670028a13c46de03e48e1293052734f2e80bd974762d"
     },
     {
       "command": [
@@ -47,10 +47,10 @@
         "^TestWorkflowMaterialSetsAcrossProductionProcesses/analysis-documents$"
       ],
       "exitCode": 0,
-      "seconds": 184.19,
+      "seconds": 178.82,
       "testPass": 5,
       "testSkip": [],
-      "logSHA256": "sha256:3e722824a8dbff5a9a89e1cdf0e6828164aa9534ba8dc678ea054db1e6953ed1"
+      "logSHA256": "sha256:f0b3df2a10271546d9735c7e5083fb0cc33efda227e53881b2ac14faf25509e4"
     },
     {
       "command": [
@@ -60,8 +60,8 @@
         "./tests/e2e"
       ],
       "exitCode": 0,
-      "seconds": 3.67,
-      "logSHA256": "sha256:7c6009b2764442ea9b91d4fe18eacfba849a0475e55ee12e32abb9561d9d77ea"
+      "seconds": 3.24,
+      "logSHA256": "sha256:9e182efb98d7af42cedd8bf6c1f6fd9ce9dc4f874fe641391be0188298f1efa0"
     },
     {
       "command": [
@@ -69,8 +69,8 @@
         "test-config"
       ],
       "exitCode": 0,
-      "seconds": 3.12,
-      "logSHA256": "sha256:158835e2c642af3b3f2b7e8386cdbc099c96909907db0bd547b9a7ff2c1364ea"
+      "seconds": 2.75,
+      "logSHA256": "sha256:891f174f8e6da121bf0b4dc5f28fbfcedf2766079d46813c1873d211cab44ab7"
     },
     {
       "command": [
@@ -78,7 +78,7 @@
         "docs-dependencies"
       ],
       "exitCode": 0,
-      "seconds": 0.97,
+      "seconds": 0.85,
       "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
     },
     {
@@ -87,8 +87,8 @@
         "lint"
       ],
       "exitCode": 0,
-      "seconds": 244.86,
-      "logSHA256": "sha256:cf5c0c1bec049f72eec93fa3876b6826afbc3187be8b2a04c5c54528f75b5751"
+      "seconds": 236.72,
+      "logSHA256": "sha256:61d156ebb03b4aa812fed04b1140b636312d322cb28dad6d0710437b9ed02c4c"
     }
   ],
   "proof": {
@@ -117,7 +117,7 @@
     "automaticAuditProfilePromotion": false
   },
   "identities": {
-    "predecessorCount": 319,
+    "predecessorCount": 336,
     "allPredecessorsPreserved": true,
     "newIdentities": {
       "instructions/likec4-analysis-build-planner-documents-v2.md": "sha256:a006de83248bc73a2c9272b1242abead5ec0d2167f9b2132af9bb6a4eed9b0ff",
@@ -169,6 +169,7 @@
     "name": "contractor_v543_analysis_test",
     "created": true,
     "dropped": true,
+    "recreatedForIntegrationRepeat": true,
     "sessionsBeforeDrop": 0,
     "remaining": 0
   },
@@ -177,8 +178,209 @@
     "branch": "codex/analysis-document-inputs-20261209",
     "push": false,
     "mergedIntoMain": false,
-    "demoPublication": "Pending verified main integration",
-    "integrationStatus": "Parallel main changes require repeated checks; original checks retained"
+    "demoPublication": "Pending verified main integration"
   },
-  "historicalTaskId": "V543-001 (branch-local before parallel integration)"
+  "beforeParallelIntegration": {
+    "task": "V544-001",
+    "baseMain": "981791e94ebb7054cae33ef2585713e9953ddf32",
+    "outcome": {
+      "activeSelectors": [
+        "openapi-from-analysis@2",
+        "likec4-from-analysis@2",
+        "source-openapi-prepare-work@3"
+      ],
+      "workflows": 3,
+      "newStageInstructions": 2,
+      "reusedStageInstructions": 2,
+      "newTemplates": 0,
+      "newTools": 0,
+      "documentConsumers": 6,
+      "actualModelingStages": 8,
+      "actualServerPreparationStages": 1,
+      "liveModelCalls": 0,
+      "liveQualityMeasured": false,
+      "demoDeployment": false
+    },
+    "checks": [
+      {
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-count=1",
+          "./tests/eval/analysis_documents"
+        ],
+        "exitCode": 0,
+        "seconds": 0.89,
+        "testPass": 4,
+        "testSkip": [],
+        "logSHA256": "sha256:69f608275f6d67b4ea135c498e633b62963370b5a69807e6516bde517ecdbad7"
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-tags=e2e",
+          "-count=1",
+          "-timeout=20m",
+          "./tests/e2e",
+          "-run",
+          "^TestWorkflowMaterialSetsAcrossProductionProcesses/analysis-documents$"
+        ],
+        "exitCode": 0,
+        "seconds": 184.19,
+        "testPass": 5,
+        "testSkip": [],
+        "logSHA256": "sha256:3e722824a8dbff5a9a89e1cdf0e6828164aa9534ba8dc678ea054db1e6953ed1"
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./tests/e2e"
+        ],
+        "exitCode": 0,
+        "seconds": 3.67,
+        "logSHA256": "sha256:7c6009b2764442ea9b91d4fe18eacfba849a0475e55ee12e32abb9561d9d77ea"
+      },
+      {
+        "command": [
+          "make",
+          "test-config"
+        ],
+        "exitCode": 0,
+        "seconds": 3.12,
+        "logSHA256": "sha256:158835e2c642af3b3f2b7e8386cdbc099c96909907db0bd547b9a7ff2c1364ea"
+      },
+      {
+        "command": [
+          "make",
+          "docs-dependencies"
+        ],
+        "exitCode": 0,
+        "seconds": 0.97,
+        "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+      },
+      {
+        "command": [
+          "make",
+          "lint"
+        ],
+        "exitCode": 0,
+        "seconds": 244.86,
+        "logSHA256": "sha256:cf5c0c1bec049f72eec93fa3876b6826afbc3187be8b2a04c5c54528f75b5751"
+      }
+    ],
+    "proof": {
+      "components": [
+        "real Go Server",
+        "real Python Runtime",
+        "real PostgreSQL",
+        "existing OpenAPI/LikeC4 mutations and validators",
+        "existing deterministic openapi-prepare-work Server operation"
+      ],
+      "gateway": "deterministic scripted model",
+      "newProcessScenarios": [
+        "openapi-from-analysis@2: absent documents",
+        "likec4-from-analysis@2: exact material set",
+        "source-openapi-prepare-work@3: exact singleton"
+      ],
+      "exactSelectedOldBytesReadAtBuildAndValidation": true,
+      "currentDocumentAdvancedBeforeDocumentConsumersStarted": true,
+      "ordinaryModelOutputsRetained": true,
+      "preparedWorkItems": 1,
+      "preparedWorkWorkflow": "trace",
+      "preparedWorkExactOpenAPIDigestVerified": true,
+      "unconditionalOrdinaryMaterialSetProofAlsoExecuted": true,
+      "priorSubtreesExcludedAndNotCounted": true,
+      "targetTraffic": false,
+      "automaticAuditProfilePromotion": false
+    },
+    "identities": {
+      "predecessorCount": 319,
+      "allPredecessorsPreserved": true,
+      "newIdentities": {
+        "instructions/likec4-analysis-build-planner-documents-v2.md": "sha256:a006de83248bc73a2c9272b1242abead5ec0d2167f9b2132af9bb6a4eed9b0ff",
+        "instructions/likec4-analysis-validate-planner-documents-v2.md": "sha256:373cab0965a94497acc25fe1744e0babf560de7c5a42024e2caf35917fd83ce5",
+        "workflows/likec4-from-analysis@2": "sha256:4de7b060f9def3c7364a37b5e7c2e05c4e556f04304c71af466359943fd59ac7",
+        "workflows/openapi-from-analysis@2": "sha256:ca5a88c9816c4cb586fc1552b5f951ad41956c16c02d8786b4fab0de6845eea3",
+        "workflows/source-openapi-prepare-work@3": "sha256:951c8ccba8811e35a91b447e3e9c6f644fc6d5b3cf16570864a3e8a523c73bc6"
+      }
+    },
+    "identityPreflight": [
+      {
+        "root": "operator_config_root",
+        "selector": "openapi-from-analysis@2",
+        "lockOccupied": false,
+        "manifest": null
+      },
+      {
+        "root": "operator_config_root",
+        "selector": "likec4-from-analysis@2",
+        "lockOccupied": false,
+        "manifest": null
+      },
+      {
+        "root": "operator_config_root",
+        "selector": "source-openapi-prepare-work@3",
+        "lockOccupied": false,
+        "manifest": null
+      },
+      {
+        "root": "managed_config_root",
+        "selector": "openapi-from-analysis@2",
+        "lockOccupied": false,
+        "manifest": null
+      },
+      {
+        "root": "managed_config_root",
+        "selector": "likec4-from-analysis@2",
+        "lockOccupied": false,
+        "manifest": null
+      },
+      {
+        "root": "managed_config_root",
+        "selector": "source-openapi-prepare-work@3",
+        "lockOccupied": false,
+        "manifest": null
+      }
+    ],
+    "database": {
+      "name": "contractor_v543_analysis_test",
+      "created": true,
+      "dropped": true,
+      "sessionsBeforeDrop": 0,
+      "remaining": 0
+    },
+    "scope": "Config-only exact document transport. No backend/API/model changes, new tools/templates, scanner execution, paid Eval or measured quality gain. Discovery and deterministic preparation bindings/arguments remain exact.",
+    "delivery": {
+      "branch": "codex/analysis-document-inputs-20261209",
+      "push": false,
+      "mergedIntoMain": false,
+      "demoPublication": "Pending verified main integration",
+      "integrationStatus": "Parallel main changes require repeated checks; original checks retained"
+    },
+    "historicalTaskId": "V543-001 (branch-local before parallel integration)"
+  },
+  "integrationNote": "Parallel main Skill changes were merged; regenerate common docs and preserve both lock histories. Task renamed from branch-local V543-001 to V544-001. Repeat all checks; deploy only the five owned files.",
+  "implementationCommit": "b7aefb86a2e33760add260aad117cc758c65366d",
+  "parallelIntegration": {
+    "incomingMain": "8361d3e796c73905a9a9f54d747d15a66a52cec2",
+    "integrationMergeCommit": "fd81b20b6d32328f4cc28a57fb805fefa4cf12fc",
+    "ownImplementationCommit": "b7aefb86a2e33760add260aad117cc758c65366d",
+    "ownConfigAndTestBytesUnchanged": true,
+    "incomingIdentitiesPreserved": 336,
+    "combinedIdentities": 341,
+    "productionCodeUnchanged": true,
+    "repeatedChecksRequiredByCombinedCatalog": true,
+    "demoPublicationScope": "Only five owned config files; preserve unrelated Skill publications"
+  },
+  "initialIntegrationAttempt": {
+    "expectedMain": "981791e94ebb7054cae33ef2585713e9953ddf32",
+    "result": "Stopped because parallel main advanced",
+    "subsequentStagingAttempt": "Failed reading a newly merged file absent from the preintegration worktree before any live mutation",
+    "liveMutation": false
+  }
 }
