@@ -1,0 +1,68 @@
+{
+  "task": "V537-002",
+  "implementationCommit": "279836d311132b24061d7984a2132332f8aedb60",
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/source_checklist_documents"
+      ],
+      "exitCode": 0,
+      "seconds": 1.3,
+      "logSHA256": "sha256:2deec6f20a046216bf8d9ef56f3892785882e9024aeddce629ffc969eb69b105"
+    },
+    {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 8.03,
+      "logSHA256": "sha256:1f83e9ef1023c4ea3026a2b66c7435c72f7a74dd888dc302eacaf2a0d19cb6a9"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 224.91,
+      "logSHA256": "sha256:b2851a54493d74788317c3219618fa794052befc81fb4e12cf586796de1e414e"
+    },
+    {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 0.73,
+      "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    }
+  ],
+  "database": {
+    "created": false,
+    "reason": "Configuration-only extension; no persistence implementation changed. Prior batch/compaction PostgreSQL regressions retained in V537-001 diagnostics."
+  },
+  "optionalHeavyIO": {
+    "enabled": false,
+    "countedAsPass": false
+  },
+  "initialFailures": [
+    {
+      "kind": "operator-script interpreter",
+      "detail": "System python lacked psutil before any live mutation; reran using existing Runtime virtualenv."
+    }
+  ],
+  "scope": "New immutable configs, focused catalog regressions and documentation. No backend/public API/Runtime changes.",
+  "liveComparison": {
+    "experimentId": "experiment-be84554b800d51378aa8b1186b85ad27",
+    "state": "running"
+  },
+  "delivery": {
+    "branch": "codex/source-checklist-documents-20261209",
+    "merged": false,
+    "pushed": false
+  }
+}

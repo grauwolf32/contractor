@@ -850,15 +850,16 @@
       "topic": "hyp",
       "title": "Qwen4 и больший output",
       "metric": "Следующая проверка",
-      "summary": "Повтор checklist при32 768; затем независимый перенос",
+      "summary": "Повтор Qwen4/32768 запущен; затем независимый перенос",
       "date": "После среза",
       "sources": [
         "short",
         "gm2",
         "r11",
-        "checklist537"
+        "checklist537",
+        "checklistq537"
       ],
-      "detail": "Проверить useful count по strata, oracle-backed coverage и полную стоимость. Не ограничиваться permissive binary pass. Перед переносом checklist проверить более короткий ответ при том же4096,batch2 и бюджете; уменьшение batch до1 — отдельная альтернатива с другой стоимостью на checklist. Эти варианты ещё не исполнялись. Решение пользователя09.12: следующие два варианта сравнить на текущей Qwen4 при32 768 output tokens. Старый GLM/4096 результат не переносится на Qwen; новая серия ещё не проведена.",
+      "detail": "Повтор checklist на текущей Qwen4 при 32768 output tokens запущен по решению пользователя 09.12. Сохранены исходные 72 пункта, три повтора и одинаковые бюджеты. После полного разбора оценить перенос на независимые приложения. Более короткий ответ при прежнем GLM/4096 и batch1 остаются неисполненными альтернативами; их не смешивают с новым сравнением.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -1031,6 +1032,33 @@
         [
           "Received model / tool spans",
           "471/471 · 751/751"
+        ]
+      ]
+    },
+    {
+      "id": "checklistq537",
+      "topic": "hyp",
+      "title": "Source checklist · Qwen4/32768",
+      "metric": "12 members · 72 утверждения",
+      "summary": "Повтор на текущей модели с одинаковым увеличенным output budget",
+      "date": "2026-12-09",
+      "sources": [
+        "checklistq537"
+      ],
+      "detail": "Те же source/checklist/OpenAPI bytes и закрытый эталон, два приложения, три повтора, batch2, concurrency4. Control source-only и candidate с точными документами закреплены на одной политике Qwen4/32768. Smoke2/2 верен, один submit_results, точный документ прочитан; трассы7/7 model и14/14 tools. Формальная серия запущена; её качество ещё не оценено.",
+      "limits": "Результата formal comparison пока нет. Знакомые авторские probes; не held-out benchmark. Agent review не human-review. Смена модели и output budget относительно GLM не позволяет разделить их эффекты. USD Qwen — synthetic gateway estimate, не invoice.",
+      "native": "running; human-review ещё не оценён",
+      "kind": "eval",
+      "aux": false,
+      "status": "Выполняется",
+      "stats": [
+        [
+          "Smoke tokens",
+          "186 986"
+        ],
+        [
+          "Smoke estimated USD · complete",
+          "$0.0195152"
         ]
       ]
     }
@@ -1539,6 +1567,13 @@
       "label": "польза и полнота результата",
       "type": "supports",
       "basis": "synthesis"
+    },
+    {
+      "source": "checklist537",
+      "target": "checklistq537",
+      "label": "повтор на текущей Qwen4/32768",
+      "type": "theme",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -1645,9 +1680,13 @@
     "checklist537": {
       "title": "Source checklist с точными документами, 9 декабря",
       "href": "../source-checklist-documents-evaluation-20261209.md"
+    },
+    "checklistq537": {
+      "title": "Source checklist на Qwen4/32768, 9 декабря",
+      "href": "../source-checklist-qwen32k-evaluation-20261209.md"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его запущенный повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
   "overview": [
     {
       "topic": "hyp",
@@ -1660,9 +1699,10 @@
         "s6",
         "g7",
         "cycle530",
-        "checklist537"
+        "checklist537",
+        "checklistq537"
       ],
-      "chain": "R8 → R9 → R11 → S6 → G7 → compact cycle → checklist"
+      "chain": "R8 → R9 → R11 → S6 → G7 → compact cycle → checklist → Qwen4/32768"
     },
     {
       "topic": "context",
@@ -1739,7 +1779,8 @@
       "s6",
       "g7",
       "cycle530",
-      "checklist537"
+      "checklist537",
+      "checklistq537"
     ],
     "context": [
       "c123",
