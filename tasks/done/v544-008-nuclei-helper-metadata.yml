@@ -6,7 +6,7 @@ epic: scan-tools
 kind: defect
 introduced_by: V422-003
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, go, markdown]
 goal: A controlled Nuclei scan can select valid pinned HTTP rules from the complete installed package while unrelated YAML helpers remain hashed/copied but are never treated as templates or executed.
@@ -72,3 +72,12 @@ tests:
     covers: [A1, A2, A3]
   - command: Complete installed-package metadata/native selection and existing demo Runtime source/readiness verification
     covers: [A1, A4]
+
+verification:
+  evidence: tasks/evidence/v544-008-nuclei-metadata-20261210.json
+  checks: Focused units pass twenty-two cases. Final complete Runtime passes 7294 with 151 declared skips; compaction report validates 628 selected cases. Both real/deterministic Nuclei process roots pass fourteen cases including parents, zero skips. Untagged e2e and full lint pass; complete installed package selects exactly five rules and preserves its full 14413-file digest.
+  cleanup: Owned disposable database removed with zero sessions and absence verified.
+  limits: No live-model quality claim or native Runtime build attestation. Selected/custom whole-rule limits stay strict; inert projection does not authorize requests.
+  delivery: Merged into local main and deployed on four existing Runtime processes, with 338 source/dependency files verified per process. Four processes provide thirteen slots; configured models, scheduler, debug, placement, VPN and credentials are preserved, Server/UI processes and schema ledger remain unchanged and queue resumes. Bind the already provisioned exact package to the two local Runtime processes because their default package path was absent. One failed operator environment-preservation check rolled back before retry; Darwin Apple process metadata was misread as environment by the old private helper, now captured with psutil without logging values.
+  demo_evidence: tasks/evidence/v544-008-demo-20261210.json
+implementation_commit: 9be549fa40d6a42bc9b530b028fade1890998013

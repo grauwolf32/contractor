@@ -1,0 +1,153 @@
+{
+  "task": "V544-008",
+  "sourceCommit": "9be549fa40d6a42bc9b530b028fade1890998013",
+  "state": "ready",
+  "readyAt": "2026-12-09T23:47:35.658300+00:00",
+  "fleetProcesses": 4,
+  "capacitySlots": 13,
+  "availableSlots": 13,
+  "modelsSchedulerDebugPreserved": true,
+  "queueAfter": {
+    "paused": false,
+    "revision": "156",
+    "updatedAt": "2026-12-09T23:47:35.650623Z"
+  },
+  "sourceVerification": {
+    "verification": "operator files and active invocation paths, not native build attestation",
+    "hosts": {
+      "cloudru1": {
+        "filesMatched": 338,
+        "sourceCommit": "9be549fa40d6a42bc9b530b028fade1890998013",
+        "serviceActive": true,
+        "configuredInvocationPreserved": true
+      },
+      "cloudru2": {
+        "filesMatched": 338,
+        "sourceCommit": "9be549fa40d6a42bc9b530b028fade1890998013",
+        "serviceActive": true,
+        "configuredInvocationPreserved": true
+      },
+      "runtime-local-1": {
+        "filesMatched": 338,
+        "sourceCommit": "9be549fa40d6a42bc9b530b028fade1890998013",
+        "processActive": true,
+        "configuredInvocationPreserved": true
+      },
+      "runtime-local-2": {
+        "filesMatched": 338,
+        "sourceCommit": "9be549fa40d6a42bc9b530b028fade1890998013",
+        "processActive": true,
+        "configuredInvocationPreserved": true
+      }
+    }
+  },
+  "cloudPackages": {
+    "cloudru1": {
+      "engineVersion": "v3.11.1",
+      "packageDigest": "sha256:51a3bd4eef14e95bdeb0bad14ca4bd9bd455479a7044b244b76dee8f6dba5014",
+      "fileCount": 14413,
+      "selectedPaths": [
+        "http/miscellaneous/http-trace.yaml",
+        "http/miscellaneous/options-method.yaml",
+        "http/misconfiguration/csp-script-src-wildcard.yaml",
+        "http/misconfiguration/http-missing-security-headers.yaml",
+        "http/misconfiguration/weak-csp-detect.yaml"
+      ],
+      "controlledAdmissionPassed": true,
+      "targetTraffic": false
+    },
+    "cloudru2": {
+      "engineVersion": "v3.11.1",
+      "packageDigest": "sha256:51a3bd4eef14e95bdeb0bad14ca4bd9bd455479a7044b244b76dee8f6dba5014",
+      "fileCount": 14413,
+      "selectedPaths": [
+        "http/miscellaneous/http-trace.yaml",
+        "http/miscellaneous/options-method.yaml",
+        "http/misconfiguration/csp-script-src-wildcard.yaml",
+        "http/misconfiguration/http-missing-security-headers.yaml",
+        "http/misconfiguration/weak-csp-detect.yaml"
+      ],
+      "controlledAdmissionPassed": true,
+      "targetTraffic": false
+    }
+  },
+  "localPackages": {
+    "runtime-local-1": {
+      "packageDigest": "sha256:51a3bd4eef14e95bdeb0bad14ca4bd9bd455479a7044b244b76dee8f6dba5014",
+      "fileCount": 14413,
+      "selectedPaths": [
+        "http/miscellaneous/http-trace.yaml",
+        "http/miscellaneous/options-method.yaml",
+        "http/misconfiguration/csp-script-src-wildcard.yaml",
+        "http/misconfiguration/http-missing-security-headers.yaml",
+        "http/misconfiguration/weak-csp-detect.yaml"
+      ],
+      "controlledAdmissionPassed": true,
+      "targetTraffic": false,
+      "explicitProviderBindingRequired": true
+    },
+    "runtime-local-2": {
+      "packageDigest": "sha256:51a3bd4eef14e95bdeb0bad14ca4bd9bd455479a7044b244b76dee8f6dba5014",
+      "fileCount": 14413,
+      "selectedPaths": [
+        "http/miscellaneous/http-trace.yaml",
+        "http/miscellaneous/options-method.yaml",
+        "http/misconfiguration/csp-script-src-wildcard.yaml",
+        "http/misconfiguration/http-missing-security-headers.yaml",
+        "http/misconfiguration/weak-csp-detect.yaml"
+      ],
+      "controlledAdmissionPassed": true,
+      "targetTraffic": false,
+      "explicitProviderBindingRequired": true
+    }
+  },
+  "localProviderBinding": {
+    "key": "NUCLEI_TEMPLATES_DIR",
+    "packageDigest": "sha256:51a3bd4eef14e95bdeb0bad14ca4bd9bd455479a7044b244b76dee8f6dba5014",
+    "reason": "Existing installed canonical package was not bound to local Runtime; no default path existed",
+    "otherEnvironmentPreserved": true
+  },
+  "serverAndUIProcessesPreserved": true,
+  "businessCountsBefore": {
+    "projects": 347,
+    "workflow_runs": 1517,
+    "audits": 289,
+    "project_findings": 400,
+    "finding_proposal_receipts": 402,
+    "project_finding_sources": 402
+  },
+  "businessCountsAfter": {
+    "projects": 347,
+    "workflow_runs": 1517,
+    "audits": 289,
+    "project_findings": 400,
+    "finding_proposal_receipts": 402,
+    "project_finding_sources": 402
+  },
+  "schemaLedgerPreserved": true,
+  "migrationsApplied": [],
+  "recoveries": [
+    {
+      "state": "rolled-back",
+      "reason": "Legacy private Darwin KERN_PROCARGS helper interpreted post-environment Apple process metadata as environment. Switched operator capture to psutil environ; no values logged.",
+      "oneShotPreservationCheckPassed": true,
+      "previousInvocationsRestored": true
+    }
+  ],
+  "previousRecoverableBackup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-aa8d61aa923c-20261209T225313Z",
+    "databaseSHA256": "sha256:9e65615abe5a4ece461b0de0b87d31c1bf6684921bb6747707047f722c150526",
+    "filesSHA256": "sha256:66457ecf345e4be098adeb81d4e4fdd3b2b8133fb7bc094e7f878ea5ede12ff0",
+    "databaseBytes": 326637235,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "healthHTTP": {
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174": 200
+  },
+  "privateDeploymentRecord": "/Users/ruslan/.codex/worktrees/nuclei-metadata-20261210/contractor/.local/demo-nuclei-metadata-20261210/deployment.json",
+  "nativeBuildAttestationAvailable": false
+}
