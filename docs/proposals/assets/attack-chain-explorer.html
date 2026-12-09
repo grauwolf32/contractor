@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Как строится цепочка атаки — Decepticon и Contractor</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#f7f8fa;--fg:#172332;--panel:#fff;--muted:#526174;--line:#cbd3dd;--accent:#245ac7;--soft:#eaf0fc;--ok:#176744;--okbg:#e6f4ec;--gap:#805210;--gapbg:#fff2d6;--bad:#a12840;--badbg:#fcebf0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+    @media(prefers-color-scheme:dark){:root{--bg:#131922;--fg:#e4ebf5;--panel:#1b2430;--muted:#adbacd;--line:#405066;--accent:#94b8ff;--soft:#243757;--ok:#8cdbb5;--okbg:#1e3b30;--gap:#f1ca7e;--gapbg:#3b321e;--bad:#ff9faf;--badbg:#482633}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,select{color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 13px}button{cursor:pointer}button:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{opacity:.5;cursor:default}a{color:var(--accent);text-underline-offset:3px}code,pre{font-family:var(--mono)}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;padding:16px;background:var(--bg);border-left:3px solid var(--line);font-size:13px;line-height:1.6}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,44px);line-height:1.15;font-weight:600;letter-spacing:-.03em;max-width:900px}h2{font-size:25px;line-height:1.25;font-weight:600;margin-bottom:12px}h3{font-size:18px;font-weight:600;margin-bottom:8px}p+p{margin-top:12px}ul,ol{padding-left:22px;margin:12px 0}li+li{margin-top:7px}.wrap{max-width:1120px;padding:44px 28px 60px;margin:auto}.eyebrow{font:12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}.lead{max-width:870px;color:var(--muted);font-size:18px;margin-top:18px}.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tag{font-size:12px;padding:4px 9px;border:1px solid var(--line);border-radius:5px}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:32px 0 25px;padding-bottom:15px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:transparent}.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}[hidden]{display:none!important}.section{margin-top:28px}.surface{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}.small{font-size:13px;color:var(--muted)}.note{padding:14px 18px;border-left:3px solid var(--accent);background:var(--soft);margin-top:18px}.note.warn{border-color:var(--gap);background:var(--gapbg)}.source{font-size:13px;color:var(--muted);margin-top:18px}.source a{margin-right:12px}.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}.flow button{text-align:left;min-height:95px;display:grid;gap:4px;align-content:start}.flow button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent)}.flow .number{font:12px var(--mono);color:var(--muted)}.flow .name{font-weight:600}.flow .sub{font-size:12px;color:var(--muted)}.detail{min-height:230px}.detail h3{margin-bottom:10px}.detail .columns{margin-top:15px}.detail dt{font-weight:600}.detail dd{margin:4px 0 12px;color:var(--muted)}.toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin:20px 0}.field{display:grid;gap:5px}.field label{font-size:13px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}.check{display:flex;align-items:center;gap:8px;font-size:13px}.check input{width:18px;height:18px;accent-color:var(--accent)}.graph{display:block;width:100%;height:330px;margin-top:12px}.graph text{fill:var(--fg);font:13px system-ui,sans-serif}.graph .edge{stroke:var(--line);stroke-width:1.5;fill:none}.graph .path{stroke:var(--accent);stroke-width:3}.graph .edge-label{fill:var(--muted);font:12px var(--mono);paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}.graph circle{fill:var(--panel);stroke:var(--line);stroke-width:1.5}.graph .settled circle{fill:var(--soft);stroke:var(--accent)}.graph .frontier circle{stroke:var(--gap);stroke-dasharray:4 3}.graph .node-id{font:13px var(--mono);font-weight:600}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border:1px solid var(--line);border-radius:50%;margin-right:6px}.legend .done::before{background:var(--soft);border-color:var(--accent)}.legend .queue::before{border-color:var(--gap);border-style:dashed}.live{min-height:58px;font-size:15px;padding:12px 0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--muted)}td:first-child,th:first-child{padding-left:0}td:last-child,th:last-child{padding-right:0}.num{font-variant-numeric:tabular-nums;font-family:var(--mono)}.good{color:var(--ok);background:var(--okbg)}.unknown{color:var(--gap);background:var(--gapbg)}.refuted{color:var(--bad);background:var(--badbg)}.status{display:inline-block;font-size:12px;padding:3px 8px;border-radius:4px;white-space:normal}.scenario{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}.chain{display:grid;gap:0}.condition{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.condition .small{grid-column:1 / -1}.connector{color:var(--muted);font:12px var(--mono);padding-top:8px}.outcome{margin-top:18px;padding:15px 18px;background:var(--soft);border-left:3px solid var(--accent)}.outcome h3{margin-bottom:6px}.outcome .status{margin:5px 5px 5px 0}.timeline{display:grid;grid-template-columns:100px minmax(0,1fr);gap:0 20px;margin-top:22px}.timeline .owner{font:12px var(--mono);color:var(--muted);padding:17px 0}.timeline .event{padding:14px 0 20px 20px;border-left:2px solid var(--line);position:relative}.timeline .event::before{content:"";position:absolute;left:-5px;top:24px;width:8px;height:8px;background:var(--accent);border-radius:50%}.timeline h3{margin-bottom:4px}.footer{margin-top:38px;border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted)}details{margin-top:16px}summary{cursor:pointer;font-weight:600}.split-label{font:12px var(--mono);color:var(--muted);margin-bottom:10px}noscript{display:block;padding:18px;border:1px solid var(--line);margin:20px 0}
+    .columns>div,.scenario>div,.surface,.table-wrap,.toolbar>.field{min-width:0;max-width:100%}.field select{min-width:0;max-width:100%;width:100%}.timeline .event{min-width:0;overflow-wrap:anywhere}
+    @media(max-width:720px){.wrap{padding:28px 18px 40px}.columns,.scenario{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.surface{padding:17px}.detail{min-height:0}.timeline{grid-template-columns:75px minmax(0,1fr);gap:0 10px}.condition{grid-template-columns:1fr}.condition .status{justify-self:start}.tabs button{padding:8px 10px}.lead{font-size:16px}h2{font-size:22px}}
+    @media print{body{background:white;color:black}.wrap{max-width:none;padding:0}.tabs,.toolbar,.flow{display:none}[role="tabpanel"][hidden]{display:block!important}[role="tabpanel"]{break-before:page}.surface{break-inside:avoid}.graph{max-height:300px}a{color:inherit}}
+  </style>
+</head>
+<body>
+<main class="wrap" id="chain-explorer">
+  <header>
+    <p class="eyebrow">Contractor · исследовательская записка · 9 декабря 2026</p>
+    <h1>Как из наблюдений получается цепочка атаки</h1>
+    <p class="lead">Сначала записать факты и предположения, затем найти маршрут, затем проверить условия его переходов. Эти три операции дают разные уровни знания.</p>
+    <div class="tags"><span class="tag">Decepticon: проверенный исходный код</span><span class="tag">Contractor: предлагаемый дизайн</span><span class="tag">Примеры синтетические · без сетевых вызовов</span></div>
+  </header>
+  <noscript><style>[role="tabpanel"][hidden]{display:block!important}.tabs{display:none}</style>Для интерактивных примеров включите JavaScript. Статические описания алгоритмов, источников и жизненного цикла доступны ниже; подробный текст — в proposal 0062.</noscript>
+  <nav class="tabs" role="tablist" aria-label="Разделы объяснения">
+    <button id="tab-data" role="tab" type="button" aria-controls="panel-data" aria-selected="true">1. Сбор данных</button>
+    <button id="tab-search" role="tab" type="button" aria-controls="panel-search" aria-selected="false">2. Поиск маршрута</button>
+    <button id="tab-proof" role="tab" type="button" aria-controls="panel-proof" aria-selected="false">3. Проверка цепочки</button>
+    <button id="tab-life" role="tab" type="button" aria-controls="panel-life" aria-selected="false">4. Жизненный цикл</button>
+  </nav>
+
+  <section id="panel-data" role="tabpanel" aria-labelledby="tab-data">
+    <p class="split-label">DECEPTICON · реализовано в проверенном snapshot</p>
+    <h2>Граф появляется только после записи наблюдений</h2>
+    <p>Наличие результата в диалоге ещё не означает, что он попал в Neo4j. Агент или scanner adapter должен явно создать узлы и связи. Выберите этап, чтобы проследить преобразование данных.</p>
+    <div class="flow" id="pipeline" aria-label="Этапы сбора и обработки">
+      <button type="button" data-stage="0" aria-pressed="true"><span class="number">01 →</span><span class="name">Получить материал</span><span class="sub">Source · HTTP · scanner output</span></button>
+      <button type="button" data-stage="1" aria-pressed="false"><span class="number">02 →</span><span class="name">Выделить наблюдения</span><span class="sub">Adapter или суждение агента</span></button>
+      <button type="button" data-stage="2" aria-pressed="false"><span class="number">03 →</span><span class="name">Записать в KG</span><span class="sub">Typed keys · provenance · engagement</span></button>
+      <button type="button" data-stage="3" aria-pressed="false"><span class="number">04 →</span><span class="name">Связать переходы</span><span class="sub">Entrypoint → … → CrownJewel</span></button>
+      <button type="button" data-stage="4" aria-pressed="false"><span class="number">05 →</span><span class="name">Найти и ранжировать</span><span class="sub">Dijkstra / shortestPath</span></button>
+      <button type="button" data-stage="5" aria-pressed="false"><span class="number">06</span><span class="name">Предложить работу</span><span class="sub">Draft objectives · optional AttackPath</span></button>
+    </div>
+    <div class="surface detail" id="stage-detail" aria-live="polite"></div>
+    <div class="note warn"><strong>Наблюдение не равно доказанному переходу.</strong> Сканер может записать Vulnerability; агент может соединить её с Credential. Поиск использует эту связь, но сам не устанавливает, что credential действительно доступен через конкретную уязвимость.</div>
+    <div class="section columns">
+      <div><h3>Два пути ingestion</h3><p><code>kg_add_node / kg_add_edge</code> — research surface. <code>kg_record / kg_ingest</code> — условный middleware; его доступность зависит от роли. Nmap, Nuclei, HTTPX и SARIF имеют adapters, но не один универсальный IO binding для всех старых функций.</p></div>
+      <div><h3>Какие данные нужны для связности</h3><p>Недостаточно набора Host, Service и Vulnerability. Нужно обозначить вход, цель и attack-progression связи. Часть инфраструктурных связей или отношений из Skills planner вообще не обходит.</p></div>
+    </div>
+    <details><summary>Пример нормализованного наблюдения</summary><pre><code>{
+  "kind": "Vulnerability",
+  "key": "demo::ssrf::baseline-a",
+  "label": "Проверяемая SSRF-гипотеза",
+  "props": {"severity": "high"},
+  "edges_out": [{
+    "to_key": "demo::identity",
+    "kind": "ENABLES",
+    "weight": 0.8
+  }]
+}</code></pre><p class="small">Упрощённая форма kg_record. Engagement и provenance задаёт middleware. Сам JSON не содержит доказательства причинности ENABLES; корректность этого утверждения требует отдельной проверки.</p></details>
+    <p class="source">Источники: <a href="https://github.com/BitterSecurity/Decepticon/blob/a3fa57b60a23b47c17afd15adfd63a49b78bb032/docs/knowledge-graph.md">KG contract</a><a href="https://github.com/BitterSecurity/Decepticon/blob/a3fa57b60a23b47c17afd15adfd63a49b78bb032/packages/decepticon/decepticon/middleware/kg_internal/tools.py">middleware tools</a><a href="https://github.com/BitterSecurity/Decepticon/blob/a3fa57b60a23b47c17afd15adfd63a49b78bb032/packages/decepticon/decepticon/middleware/kg_internal/ingest.py">adapters</a></p>
+  </section>
+
+  <section id="panel-search" role="tabpanel" aria-labelledby="tab-search" hidden>
+    <p class="split-label">DECEPTICON · алгоритм и ограничения реализации</p>
+    <h2>Дешёвый маршрут и короткий маршрут могут различаться</h2>
+    <p>Dijkstra выбирает минимальную сумму неотрицательных стоимостей. Fallback <code>shortestPath</code> сначала минимизирует число переходов. Здесь значения <code>cost</code> заданы явно для учебного примера; это не результат работы сканера.</p>
+    <div class="toolbar">
+      <div class="field"><label for="algorithm">Алгоритм демонстрации</label><select id="algorithm"><option value="dijkstra">Dijkstra: сумма cost</option><option value="bfs">Fallback: число переходов</option></select></div>
+      <div class="actions"><button type="button" id="previous">Назад</button><button type="button" class="primary" id="next">Следующий шаг</button><button type="button" id="restart">Сначала</button></div>
+      <label class="check"><input type="checkbox" id="depth-filter">Post-filter: максимум 2 перехода</label>
+    </div>
+    <div class="surface">
+      <svg class="graph" id="route-graph" role="img" aria-label="Учебный граф из пяти узлов и шести направленных связей"></svg>
+      <div class="legend"><span class="done">Узел обработан</span><span class="queue">В очереди</span><span>Числа на стрелках — cost</span></div>
+      <div class="live" id="search-state" aria-live="polite"></div>
+      <div class="table-wrap"><table aria-label="Текущее состояние поиска"><thead><tr><th>Узел</th><th id="distance-heading">Лучшая стоимость</th><th>Предок</th><th>Состояние</th></tr></thead><tbody id="distances"></tbody></table></div>
+      <div class="outcome" id="route-result" aria-live="polite"></div>
+    </div>
+    <div class="section columns">
+      <div><h3>Что делает реальный запрос</h3><ol><li>Пары Entrypoint × CrownJewel текущего engagement.</li><li>APOC Dijkstra с relationship property <code>cost</code>.</li><li>Проверка cost, depth и engagement возвращённого пути.</li><li>Сортировка и общий <code>LIMIT top_k</code>.</li></ol><p>Defaults: depth ≤ 8, cost ≤ 20, top K = 10. Это не перечисление K альтернатив для каждой пары. Неподошедший самый дешёвый путь может быть отфильтрован без поиска следующей альтернативы.</p></div>
+      <div><h3>Что реально подключено к cost</h3><p>Есть helper <code>max(weight, .05) × severity × validated</code>. Однако production-вызовов helper в проверенном дереве не найдено; обычная запись ребра сохраняет <code>weight</code>, а planner читает <code>cost</code>.</p><div class="note warn">Нельзя обещать автоматическое влияние severity/PoC на маршрут. Fallback использует 1.0 при отсутствии cost; поведение APOC без cost этим исследованием не проверено.</div></div>
+    </div>
+    <details><summary>Формулы и алгоритмическая сложность</summary><pre><code>helper edgeCost = max(baseWeight, 0.05) × severityMultiplier × validationMultiplier
+severityMultiplier: critical .4 | high .6 | medium 1 | low 1.6 | info 2.5
+validationMultiplier: validated .5 | иначе 1
+
+objectiveScore = .6 × (10 / max(totalCost, .1)) + .4 × worstSeverityScore
+worstSeverityScore: info 0 | low 3 | medium 5.5 | high 7.5 | critical 9.5</code></pre><p>Эти величины — эвристики приоритета, не вероятность эксплуатации и не общий CVSS. Теоретический Dijkstra с heap: O((V + E) log V), BFS: O(V + E). Фактический Neo4j query plan здесь не профилировался; pairing входов и целей добавляет работу. Top K в конце не гарантирует малую стоимость всего запроса.</p></details>
+    <div class="note">Связи planner: EXPLOITS, ENABLES, LEAKS, LEADS_TO, PIVOTS_TO, ESCALATES_TO, HAS_VULN, CAN_ACCESS, ADMIN_TO. Наличие GRANTS или CHAINS_TO в тексте Skill не означает, что этот planner их использует.</div>
+    <p class="source">Источники: <a href="https://github.com/BitterSecurity/Decepticon/blob/a3fa57b60a23b47c17afd15adfd63a49b78bb032/packages/decepticon/decepticon/tools/research/chain.py">chain.py</a><a href="https://github.com/BitterSecurity/Decepticon/blob/a3fa57b60a23b47c17afd15adfd63a49b78bb032/packages/decepticon/decepticon/tools/research/_state.py">persistence</a><a href="https://github.com/BitterSecurity/Decepticon/blob/a3fa57b60a23b47c17afd15adfd63a49b78bb032/packages/decepticon-core/decepticon_core/types/kg.py">type/cost constants</a></p>
+  </section>
+
+  <section id="panel-proof" role="tabpanel" aria-labelledby="tab-proof" hidden>
+    <p class="split-label">CONTRACTOR · предлагается в proposal 0062 · ещё не реализовано</p>
+    <h2>Проверять не только шаги, но и стыки между ними</h2>
+    <p>Пример цели: получить определённый тестовый объект через SSRF и workload identity. Каждый вывод привязан к точным материалам и context. Измените сценарий: структура графа та же, но обоснованный итог меняется.</p>
+    <div class="toolbar"><div class="field"><label for="scenario">Состояние доказательств</label><select id="scenario">
+      <option value="gap">SSRF и права identity известны; получение credential не проверено</option>
+      <option value="compatible">Все условия поддержаны в одном context</option>
+      <option value="mismatch">Права подтверждены для другого tenant</option>
+      <option value="conflict">По одному условию есть противоречащие результаты</option>
+      <option value="refuted">Обязательный стык опровергнут scoped-контролем</option>
+      <option value="observed">Есть отдельная сквозная проверка и exact evidence</option>
+    </select></div></div>
+    <div class="scenario">
+      <div class="surface"><h3>Условия выбранного маршрута</h3><div class="chain" id="proof-chain"></div><div class="outcome" id="proof-outcome" aria-live="polite"></div></div>
+      <div><h3>Как обрабатываются данные</h3><ol><li><strong>Resolve:</strong> owner разрешает exact Hypothesis revision, result generation и Artifact refs. Receipt подтверждает происхождение, не истинность текста.</li><li><strong>Validate:</strong> строгая схема, scope, лимиты, dangling refs и cycle detection. Модель предлагает content через handles; authority и identity не назначает.</li><li><strong>Context:</strong> baseline, deployment, principal, tenant, session и validity window сопоставляются до агрегации.</li><li><strong>Evaluate:</strong> topological order по DAG; AND/OR распространяют supported / refuted / unknown, сохраняя witnesses и причины.</li><li><strong>Suggest:</strong> capped gaps идут через обычный candidate intake. Ни создание проекции, ни её чтение не выполняют атаку.</li></ol></div>
+    </div>
+    <div class="section"><h3>Данные текущего сценария</h3><div class="table-wrap"><table aria-label="Синтетическое происхождение доказательств"><thead><tr><th>Материал</th><th>Точный выбор</th><th>Context</th><th>Что поддерживает</th></tr></thead><tbody id="evidence-table"></tbody></table></div><p class="small">Учебные псевдоидентификаторы. Они показывают поля provenance; это не действительные ArtifactRef и не собранные в проекте результаты.</p></div>
+    <div class="section columns">
+      <div><h3>AND / OR в одном context</h3><div class="table-wrap"><table><thead><tr><th>Gate</th><th>Supported</th><th>Refuted</th><th>Unknown</th></tr></thead><tbody><tr><td>AND</td><td>Все обязательные входы поддержаны и совместимы</td><td>Есть опровергнутый обязательный вход</td><td>Остальные случаи</td></tr><tr><td>OR</td><td>Есть поддержанная альтернатива</td><td>Все объявленные альтернативы опровергнуты</td><td>Остальные случаи</td></tr></tbody></table></div><p class="small">Conflict распространяется как unknown с причиной. OR-refuted относится только к перечисленным вариантам, не доказывает безопасность объекта.</p></div>
+      <div><h3>Не допускаем ложную композицию</h3><p>Сначала выбирается совместимый context, затем gates. Нельзя взять SSRF из tenant A, права из tenant B, выдать двум узлам true и перемножить «confidence».</p><p>Для статического DAG — O(V + E) после bounded evidence resolution. Shared node оценивается один раз. Не перечисляем все пути AND/OR; сохраняем ограниченный witness. Циклы и stateful/consuming transitions в v1 не поддержаны.</p></div>
+    </div>
+    <div class="note"><strong>Два независимых признака:</strong> «композиция аналитически поддержана» и «цепочка наблюдалась end-to-end». Даже первый не меняет verification Finding. Сквозной статус требует отдельного exact материала, связывающего вход, последовательность, identity и эффект.</div>
+    <p class="source">Контракт и ограничения: <a href="../0062-evidence-backed-attack-paths.md">proposal 0062</a><a href="../0060-hypothesis-centered-audit-structure.md">proposal 0060</a><a href="../../../tasks/v64-017-audit-attack-tree-projection.yml">V64-017 · pending</a></p>
+  </section>
+
+  <section id="panel-life" role="tabpanel" aria-labelledby="tab-life" hidden>
+    <p class="split-label">CONTRACTOR · предлагаемый реальный путь через существующих владельцев</p>
+    <h2>Одна проекция, точные источники, обычное исполнение</h2>
+    <p>Новая графовая БД не нужна. Сохраняется analytical Artifact над существующими гипотезами и материалами. После новой проверки строится новая версия проекции; старый снимок не переписывается.</p>
+    <div class="timeline">
+      <div class="owner">Audit owner</div><div class="event"><h3>1. Зафиксировать selection</h3><p>Scope/Objective из baseline, exact Hypothesis revisions, result generations, разрешённые Artifact refs. Один выбранный bounded context; не обход всего Project.</p></div>
+      <div class="owner">Worker</div><div class="event"><h3>2. Предложить структуру</h3><p>Обычный analysis Workflow: conditions, transitions, AND/OR, missing checks. Модель выбирает локальные handles и rationale, не назначает provenance или verdict authority.</p></div>
+      <div class="owner">Runtime + Audit</div><div class="event"><h3>3. Разрешить и оценить</h3><p>Trusted code разрешает handles, проверяет strict schema, источники, bounds, DAG и совместимость. Домен Audit владеет правилами; operation adapter использует существующий execution mechanism.</p></div>
+      <div class="owner">ArtifactStore</div><div class="event"><h3>4. Опубликовать exact snapshot</h3><p>Обычный analytical Artifact, digest и existing source holds. Предлагаемые пределы из V64-017: 100 узлов, 200 связей, 256 KiB. Evidence bodies не встраиваются.</p></div>
+      <div class="owner">Audit UI</div><div class="event"><h3>5. Объяснить итог</h3><p>Conditions, support, conflicts, gaps, ссылки на точные материалы и отдельный end-to-end статус. Без проекции Audit продолжает работать.</p></div>
+      <div class="owner">Candidate intake</div><div class="event"><h3>6. Превратить gap в проверку</h3><p>Не более пяти drafts: конкретный вопрос, доступные входы и ожидаемый различающий результат. Обычная проверка scope/budget/duplicates/claims перед новым Task и Run. Никакого прямого dispatch из графа.</p></div>
+      <div class="owner">Run → Audit</div><div class="event"><h3>7. Получить новую evidence</h3><p>Обычное исполнение даёт retained conclusion/materials. Следующая проекция явно выбирает новую generation. Внешний effect не повторяется для исправления потери storage acknowledgement.</p></div>
+    </div>
+    <div class="section table-wrap"><table><thead><tr><th>Ситуация</th><th>Что происходит</th><th>Чего из этого не следует</th></tr></thead><tbody>
+      <tr><td>Нет материала на стык</td><td>Unknown + missing-condition suggestion</td><td>Не refuted и не «объект безопасен»</td></tr>
+      <tr><td>Разные identity / tenant / baseline</td><td>Не совместимы; сохраняется причина</td><td>Нельзя сложить независимые supported узлы</td></tr>
+      <tr><td>Старый вывод и новый вывод противоречат</td><td>Conflict с обоими exact источниками</td><td>Не «последний результат всегда прав»</td></tr>
+      <tr><td>Некорректный ref / cycle / oversized</td><td>Permanent validation failure до authoritative публикации</td><td>Нет молчаливого частичного «полного» графа</td></tr>
+      <tr><td>Timeout / cancelled / fence</td><td>Обычный owner deadline и join/drain, нет новой работы вне authority</td><td>Не разрешение на повтор target activity</td></tr>
+      <tr><td>Потерян acknowledgement Artifact PUT</td><td>Reconcile ту же запись, inputs и bytes</td><td>Не второй логический результат и не повтор PoC</td></tr>
+      <tr><td>Удаление Run / Audit / Project</td><td>Existing holds и owning deletion lifecycle</td><td>Нет второго cleanup owner или host scratch</td></tr>
+    </tbody></table></div>
+    <div class="section columns"><div><h3>Что заимствуем</h3><p>Связное представление «вход → prerequisites → effect → цель», gap-driven next checks, понятную визуализацию и ссылки на материалы.</p></div><div><h3>Что меняем для Contractor</h3><p>Exact immutable selection вместо mutable KG; AND/OR и context вместо одной стоимости; tri-state и witnesses вместо псевдовероятностей; existing Tasks/Artifacts вместо нового executor/store.</p></div></div>
+  </section>
+
+  <footer class="footer"><p>Проверенный Decepticon: <code>a3fa57b60a23b47c17afd15adfd63a49b78bb032</code>. База Contractor: <code>309cdd94b281314c52125370fea39d74a8b08e00</code>. Статический анализ, без запуска upstream.</p><p><a href="../0062-evidence-backed-attack-paths.md">Подробный proposal цепочек</a> · <a href="../0061-command-output-artifacts.md">Большие выводы команд</a> · <a href="../0063-decepticon-skill-adaptation.md">Оценка 11 Skills</a></p></footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('chain-explorer');
+  const q = id => document.getElementById(id);
+  const tabs = [...root.querySelectorAll('[role="tab"]')];
+  function chooseTab(tab, focus = false) {
+    for (const t of tabs) { const active = t === tab; t.setAttribute('aria-selected', String(active)); q(t.getAttribute('aria-controls')).hidden = !active; }
+    if (focus) tab.focus();
+    if (tab.id === 'tab-search') drawGraph();
+  }
+  for (const t of tabs) {
+    t.addEventListener('click', () => chooseTab(t));
+    t.addEventListener('keydown', e => {
+      let i = tabs.indexOf(t);
+      if (e.key === 'ArrowRight') i = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') i = (i + tabs.length - 1) % tabs.length;
+      else if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = tabs.length - 1;
+      else return;
+      e.preventDefault(); chooseTab(tabs[i], true);
+    });
+  }
+  const stages = [
+    {title:'01. Получить материал', input:'HTTP responses, source, scanner artifacts, PoC outputs.', operation:'Инструмент или специалист получает данные. Их содержимое остаётся недоверенным; transcript сам не заполняет KG.', output:'Файл/наблюдение для дальнейшего разбора, не автоматически подтверждённая vulnerability.', gap:'Если результат не записали в KG, planner его не видит.'},
+    {title:'02. Выделить typed observations', input:'Например, Nmap XML, Nuclei JSONL, HTTPX JSONL или SARIF.', operation:'Adapter извлекает Host/Service/URL/Vulnerability/CodeLocation; либо агент предлагает запись вручную.', output:'kind + deterministic key + label + props + edges_out.', gap:'Scanner severity и название template не являются доказательством exploitation.'},
+    {title:'03. Записать наблюдения в Neo4j', input:'Batch observations через kg_record или research node/edge tools.', operation:'Middleware задаёт engagement, created_by и source_episode_id; reserved provenance не берётся из model props. Batch kg_record записывается транзакционно.', output:'Узлы/связи текущего engagement, слияние по key и graph revision.', gap:'Это изменяемый research graph; logical partition не равен отдельной базе или immutable evidence snapshot.'},
+    {title:'04. Связать вход, промежуточные состояния и цель', input:'Entrypoint, Vulnerability, Credential/User и CrownJewel.', operation:'Записать причинно осмысленные attack edges. Только whitelist типов участвует в planner.', output:'Потенциально связный маршрут от входа к цели.', gap:'Связь ENABLES может быть предположением. Planner не проверяет tenant, principal, TTL и AND-пререквизиты.'},
+    {title:'05. Поиск и ранжирование', input:'Пары Entrypoint × CrownJewel, relationship cost, depth/cost/top-K bounds.', operation:'APOC Dijkstra; при exception — unweighted shortestPath. Фильтры и сортировка применяются к найденным путям.', output:'Chain: упорядоченные шаги, total_cost, length. Затем optional heuristic critical_path_score.', gap:'Не k-shortest-paths для каждой пары. Cost helper существует, но его production ingestion wiring не найден.'},
+    {title:'06. Draft objectives и optional promotion', input:'Найденные цепочки.', operation:'suggest_objectives_from_chains формирует drafts. promote_chain может MERGE AttackPath со STARTS_AT, REACHES и STEP.', output:'Предложения работы; materialized AttackPath получает validated=false.', gap:'Draft tool не вызывает commit_opplan. Identity promoted path основана на паре вход/цель, не фиксирует все альтернативные маршруты.'}
+  ];
+  function showStage(index) {
+    const s = stages[index];
+    for (const b of q('pipeline').querySelectorAll('button')) b.setAttribute('aria-pressed',String(Number(b.dataset.stage) === index));
+    const target = q('stage-detail'); target.replaceChildren();
+    const h = document.createElement('h3'); h.textContent = s.title; target.append(h);
+    const dl = document.createElement('dl');
+    for (const [label,key] of [['Вход','input'],['Обработка','operation'],['Выход','output'],['Граница знания','gap']]) { const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=s[key];dl.append(dt,dd); }
+    target.append(dl);
+  }
+  q('pipeline').addEventListener('click',e=>{const b=e.target.closest('button[data-stage]');if(b)showStage(Number(b.dataset.stage));});showStage(0);
+
+  const nodes=[{id:'S',label:'Вход'},{id:'A',label:'SSRF'},{id:'B',label:'Identity'},{id:'C',label:'API'},{id:'T',label:'Цель'}];
+  const edges=[{a:'S',b:'A',cost:.4},{a:'A',b:'B',cost:.7},{a:'B',b:'T',cost:.6},{a:'S',b:'C',cost:1.2},{a:'C',b:'T',cost:.9},{a:'S',b:'T',cost:3.4}];
+  const round = x => Math.round(x*1000)/1000;
+  function searchTrace(mode) {
+    const distance=Object.fromEntries(nodes.map(n=>[n.id,Infinity])),parent={},settled=new Set(),pending=['S'],trace=[];
+    distance.S=0;
+    const snap=message=>trace.push({distance:{...distance},parent:{...parent},settled:[...settled],pending:[...pending],message});
+    snap('Начало: известен только вход S. Остальные расстояния пока бесконечны.');
+    while(pending.length) {
+      if(mode==='dijkstra')pending.sort((a,b)=>distance[a]-distance[b]||a.localeCompare(b));
+      const current=pending.shift();settled.add(current);
+      if(current==='T'){snap('Цель T извлечена из очереди. Восстанавливаем маршрут по предкам.');break;}
+      const changed=[];
+      for(const edge of edges.filter(e=>e.a===current)) {
+        const candidate=round(distance[current]+(mode==='dijkstra'?edge.cost:1));
+        if(candidate<distance[edge.b]&&!settled.has(edge.b)){distance[edge.b]=candidate;parent[edge.b]=current;if(!pending.includes(edge.b))pending.push(edge.b);changed.push(edge.b+'='+candidate);}
+      }
+      snap('Обработан '+current+'. '+(changed.length?'Обновлены: '+changed.join(', ')+'.':'Новых улучшений нет.'));
+    }
+    return trace;
+  }
+  function pathFor(state){if(!state.settled.includes('T'))return [];const path=['T'];let v='T';for(let i=0;i<nodes.length&&v!=='S';i++){v=state.parent[v];if(!v)return [];path.unshift(v);}return path[0]==='S'?path:[];}
+  let step=0,mode='dijkstra',trace=searchTrace(mode);
+  const ns='http://www.w3.org/2000/svg';
+  function svgEl(tag,attrs={},text){const el=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))el.setAttribute(k,String(v));if(text!==undefined)el.textContent=text;return el;}
+  function drawGraph(){
+    const svg=q('route-graph'),w=Math.max(240,svg.getBoundingClientRect().width),narrow=w<560,h=narrow?560:330;
+    svg.style.height=h+'px';svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren(svgEl('title',{},'Учебный направленный граф. S-A-B-T стоит 1.7; S-C-T стоит 2.1; S-T стоит 3.4.'));
+    const defs=svgEl('defs'),marker=svgEl('marker',{id:'arrow-head',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});marker.append(svgEl('path',{d:'M 1 1 L 9 5 L 1 9',fill:'none',stroke:'var(--muted)','stroke-width':1.4}));defs.append(marker);svg.append(defs);
+    const pos=narrow?{S:[65,40],A:[65,165],B:[65,300],C:[w-55,245],T:[65,495]}:{S:[48,155],A:[w*.34,55],B:[w*.67,55],C:[w*.5,255],T:[w-50,155]};
+    const state=trace[step],path=pathFor(state),pathPairs=new Set(path.slice(1).map((id,i)=>path[i]+'-'+id));
+    for(const edge of edges){
+      const [x1,y1]=pos[edge.a],[x2,y2]=pos[edge.b],direct=edge.a==='S'&&edge.b==='T';
+      let d,lx,ly;
+      if(direct&&narrow){d='M '+(x1-17)+' '+(y1+5)+' C 9 '+y1+' 9 '+y2+' '+(x2-17)+' '+(y2-5);lx=23;ly=385;}
+      else if(direct){d='M '+(x1+21)+' '+y1+' L '+(x2-23)+' '+y2;lx=w*.5;ly=y1-9;}
+      else{const len=Math.hypot(x2-x1,y2-y1),dx=(x2-x1)/len,dy=(y2-y1)/len;d='M '+(x1+dx*23)+' '+(y1+dy*23)+' L '+(x2-dx*25)+' '+(y2-dy*25);lx=(x1+x2)/2+(narrow?13:0);ly=(y1+y2)/2-9;}
+      svg.append(svgEl('path',{d,class:'edge'+(pathPairs.has(edge.a+'-'+edge.b)?' path':''),'marker-end':'url(#arrow-head)'}),svgEl('text',{x:lx,y:ly,'text-anchor':'middle',class:'edge-label'},String(edge.cost)));
+    }
+    for(const node of nodes){const [x,y]=pos[node.id],g=svgEl('g',{class:state.settled.includes(node.id)?'settled':state.pending.includes(node.id)?'frontier':''});g.append(svgEl('circle',{cx:x,cy:y,r:21}),svgEl('text',{x,y:y+4,'text-anchor':'middle',class:'node-id'},node.id),svgEl('text',{x:x+((narrow&&node.id!=='C')?36:0),y:y+((narrow&&node.id!=='C')?5:42),'text-anchor':(narrow&&node.id!=='C')?'start':'middle'},node.label));svg.append(g);}
+  }
+  function renderSearch(){
+    const s=trace[step];q('search-state').textContent='Шаг '+step+' / '+(trace.length-1)+'. '+s.message;q('previous').disabled=step===0;q('next').disabled=step===trace.length-1;
+    q('distance-heading').textContent=mode==='dijkstra'?'Лучшая стоимость':'Число переходов';
+    const body=q('distances');body.replaceChildren();
+    for(const n of nodes){const tr=document.createElement('tr');for(const text of [n.id+' · '+n.label,Number.isFinite(s.distance[n.id])?String(s.distance[n.id]):'∞',s.parent[n.id]||'—',s.settled.includes(n.id)?'Обработан':s.pending.includes(n.id)?'В очереди':'Не открыт']){const td=document.createElement('td');td.textContent=text;tr.append(td);}body.append(tr);}
+    const path=pathFor(s),result=q('route-result');
+    if(!path.length)result.textContent='Путь пока не завершён: наличие T в очереди ещё не означает окончательного выбора Dijkstra.';
+    else {const cost=round(path.slice(1).reduce((sum,b,i)=>sum+edges.find(e=>e.a===path[i]&&e.b===b).cost,0)),hops=path.length-1,filtered=q('depth-filter').checked&&hops>2;
+      result.textContent=path.join(' → ')+' · cost '+cost+' · переходов '+hops+'. '+(filtered?'Post-filter отклоняет этот путь. Более дорогой S → T подходит по depth, но второй поиск альтернативы для этой пары не выполняется.':'Найден маршрут по выбранному критерию. Он не подтверждает выполнимость переходов.');
+    }
+    drawGraph();
+  }
+  q('next').addEventListener('click',()=>{step=Math.min(step+1,trace.length-1);renderSearch();});q('previous').addEventListener('click',()=>{step=Math.max(step-1,0);renderSearch();});q('restart').addEventListener('click',()=>{step=0;renderSearch();});q('algorithm').addEventListener('change',()=>{mode=q('algorithm').value;step=0;trace=searchTrace(mode);renderSearch();});q('depth-filter').addEventListener('change',renderSearch);
+  new ResizeObserver(()=>{if(!q('panel-search').hidden)drawGraph();}).observe(q('route-graph'));
+  renderSearch();
+
+  const names={supported:'Поддержано',unknown:'Неизвестно',refuted:'Опровергнуто',conflict:'Противоречие'};
+  const styles={supported:'good',unknown:'unknown',refuted:'refuted',conflict:'unknown'};
+  function allGate(states){return states.includes('refuted')?'refuted':states.every(x=>x==='supported')?'supported':'unknown';}
+  function anyGate(states){return states.includes('supported')?'supported':states.every(x=>x==='refuted')?'refuted':'unknown';}
+  function scenarioData(key){
+    const conditions=[{id:'H1',name:'SSRF достигает нужного endpoint',state:'supported',detail:'baseline-a · tenant-a · session-s1',material:'demo-http@r3',selection:'H1 revision 2 · result generation 3'},
+      {id:'B1',name:'Ответ даёт пригодный credential identity-i',state:'unknown',detail:'Не проверены получение, audience и применимость credential',material:'нет выбранного материала',selection:'bridge condition B1'},
+      {id:'H2',name:'identity-i имеет право читать объект-o',state:'supported',detail:'baseline-a · tenant-a · identity-i',material:'demo-policy@r2',selection:'H2 revision 1 · result generation 2'}];
+    let endToEnd=false,reason='Не проверен переход от сетевого доступа к пригодной identity. Следующая проверка должна различить «endpoint доступен» и «credential действительно получен и применим».',suggestion='Проверить получение и применимость тестового credential в том же context; без расширения scope.';
+    if(key!=='gap'){conditions[1].state='supported';conditions[1].detail='baseline-a · tenant-a · identity-i · audience подходящий';conditions[1].material='demo-identity@r4';}
+    if(key==='compatible')reason='Все выбранные условия и bridge поддержаны одним context. Материала отдельного сквозного прогона нет; аналитическая композиция не равна наблюдённой атаке.';
+    if(key==='mismatch'){conditions[2].state='unknown';conditions[2].detail='Материал относится к tenant-b: не удовлетворяет условию tenant-a';reason='Вывод о правах поддержан отдельно, но для другого tenant. Он не участвует как supported вход этого AND.';suggestion='Проверить права identity-i для tenant-a либо выбрать отдельный маршрут tenant-b.';}
+    if(key==='conflict'){conditions[1].state='conflict';conditions[1].detail='demo-identity@r4 и demo-denial@r5 дают противоречащие scoped результаты';reason='Оба материала сохранены. Conflict распространяется как unknown до проверки условий расхождения.';suggestion='Сопоставить конфигурацию и повторить различающий контроль, не выбирать удобный verdict.';}
+    if(key==='refuted'){conditions[1].state='refuted';conditions[1].detail='В этом context bridge опровергнут корректным scoped-контролем';conditions[1].material='demo-negative-control@r5';reason='Опровергнута обязательная предпосылка выбранного маршрута. Это не глобальный вывод об отсутствии других вариантов.';suggestion='Сохранить отрицательное покрытие и ограничения. Другой маршрут требует собственных оснований.';}
+    if(key==='observed'){endToEnd=true;reason='Добавлен отдельный exact материал demo-e2e@r1: вход, последовательность, identity-i и конечное чтение объекта связаны в одном context. Finding verification всё равно принадлежит своему процессу.';suggestion='Передать материал в существующую проверку findings; граф сам verdict не меняет.';}
+    const outcome=allGate(conditions.map(x=>x.state));if(key==='compatible')suggestion='При необходимости спланировать отдельную сквозную проверку через обычный Workflow.';
+    return {conditions,outcome,endToEnd,reason,suggestion};
+  }
+  function renderProof(){
+    const data=scenarioData(q('scenario').value),chain=q('proof-chain');chain.replaceChildren();
+    data.conditions.forEach((c,i)=>{if(i){const arrow=document.createElement('div');arrow.className='connector';arrow.textContent=i===1?'↓ требует доказанного стыка':'↓ AND с правом нужного principal';chain.append(arrow);}const row=document.createElement('div');row.className='condition';const title=document.createElement('div');title.textContent=c.id+' · '+c.name;const status=document.createElement('span');status.className='status '+styles[c.state];status.textContent=names[c.state];const detail=document.createElement('div');detail.className='small';detail.textContent=c.detail;row.append(title,status,detail);chain.append(row);});
+    const out=q('proof-outcome');out.replaceChildren();const h=document.createElement('h3');h.textContent='Итог AND';const status=document.createElement('span');status.className='status '+styles[data.outcome];status.textContent=names[data.outcome];const observed=document.createElement('span');observed.className='status '+(data.endToEnd?'good':'unknown');observed.textContent=data.endToEnd?'End-to-end наблюдалось':'End-to-end не подтверждено';const p=document.createElement('p');p.textContent=data.reason;const next=document.createElement('p');next.className='small';next.textContent='Следующий шаг: '+data.suggestion;out.append(h,status,observed,p,next);
+    const body=q('evidence-table');body.replaceChildren();for(const c of data.conditions){const tr=document.createElement('tr');for(const val of [c.material,c.selection,c.detail,c.name]){const td=document.createElement('td');td.textContent=val;tr.append(td);}body.append(tr);}if(data.endToEnd){const tr=document.createElement('tr');for(const val of ['demo-e2e@r1','exact material selection · synthetic','baseline-a / tenant-a / identity-i / session-s1','Вся последовательность и конечный эффект']){const td=document.createElement('td');td.textContent=val;tr.append(td);}body.append(tr);}
+  }
+  q('scenario').addEventListener('change',renderProof);renderProof();
+  // Exposed pure functions allow offline verification of the documentation examples.
+  window.chainExplorer={searchTrace,pathFor,scenarioData,allGate,anyGate};
+})();
+</script>
+</body>
+</html>

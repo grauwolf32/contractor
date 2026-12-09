@@ -789,16 +789,17 @@
       "title": "Правильный source ещё не делает верный Finding",
       "metric": "S1: 20/24 content · 8/24 E2E",
       "summary": "Нужны эффект, guard и все предпосылки",
-      "date": "Синтез на 02.12.2026",
+      "date": "Синтез на 09.12.2026",
       "sources": [
         "r8",
         "r11",
         "cal",
         "short",
-        "shortdata"
+        "shortdata",
+        "skill1"
       ],
-      "detail": "Calibration: одна target false allegation; S1: unknown→Finding; S2: stale docs→Finding; S4: один root cause разбит на дубли.",
-      "limits": "Metadata privacy, framework defaults и условные угрозы нельзя превращать в доказанные дефекты.",
+      "detail": "Calibration: одна target false allegation; S1: unknown→Finding; S2: stale docs→Finding; S4: один root cause разбит на дубли. Skills qualification: явные bridge/state различия выдержаны на малых синтетических cases, но rubric p01 сама переобещала vulnerability без policy/caller.",
+      "limits": "Metadata privacy, framework defaults и условные угрозы нельзя превращать в доказанные дефекты. Пакет/Run success не доказывают качество; два under-specified p01 сохранены без оценки.",
       "native": "Синтез",
       "kind": "learning",
       "aux": false,
@@ -919,14 +920,15 @@
       "topic": "causal",
       "title": "Измерить новую методологию",
       "metric": "Следующая проверка",
-      "summary": "Новый review Skill пока без quality eval",
+      "summary": "Зафиксировать policy и сравнить со старым caller",
       "date": "После среза",
       "sources": [
         "short",
         "gm2",
-        "r11"
+        "r11",
+        "skill1"
       ],
-      "detail": "Нужны vulnerable/protected/unknown и действительные counterfactuals по writes/aliases/signs. Исправленные parser и prompts — новый эксперимент.",
+      "detail": "Нужны vulnerable/protected/unknown и действительные counterfactuals по writes/aliases/signs. Исправленные parser и prompts — новый эксперимент. После Skills qualification предложены новый p01 с policy/trusted actor/caller и независимые неочевидные цепочки, затем A/B при одинаковой модели. Первый срез не измеряет выигрыш от Skills.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -1139,6 +1141,25 @@
           "277/277 · 449/449"
         ]
       ]
+    },
+    {
+      "id": "skill1",
+      "topic": "causal",
+      "title": "Skills · chaining и patch diff",
+      "metric": "18/18 execution · human unscored",
+      "summary": "12 chain + 6 patch, одинаковые arms; 2 oracle gaps",
+      "date": "2026-12-09",
+      "sources": [
+        "skill1",
+        "skill1data"
+      ],
+      "detail": "На существующем demo с текущим Qwen: 18/18 succeeded и released; exact inputs/Skills и load_skill проверены. Узкие различия выдержаны в 16/18, два p01 не оцениваются из-за отсутствующей policy/caller в fixture. 975271 formal tokens, estimated USD 0.1135821 с complete coverage; с отдельным pilot USD 0.1205534. Native E2E 0/18, conditional quality 0/0 (null), human unscored; обе native conclusions inconclusive.",
+      "limits": "Два одинаковых arms — повторные наблюдения, не сравнение со старыми Skills. Синтетические source/capture assertions, тот же автор/reviewer; targeted review, без независимого human, active HTTP/Audit и exploit verification. Оговорки и 7 tool error spans сохранены.",
+      "native": "inconclusive",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
     }
   ],
   "edges": [
@@ -1708,6 +1729,27 @@
       "label": "policy benefit при полной доставке batch",
       "type": "supports",
       "basis": "synthesis"
+    },
+    {
+      "source": "cal",
+      "target": "skill1",
+      "label": "негативные chain controls",
+      "type": "theme",
+      "basis": "synthesis"
+    },
+    {
+      "source": "skill1",
+      "target": "ls",
+      "label": "oracle должен задавать policy",
+      "type": "theme",
+      "basis": "documented"
+    },
+    {
+      "source": "skill1",
+      "target": "ns",
+      "label": "новая policy и A/B",
+      "type": "theme",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -1846,9 +1888,17 @@
     "checklistq537": {
       "title": "Source checklist на Qwen4/32768, 9 декабря",
       "href": "../source-checklist-qwen32k-evaluation-20261209.md"
+    },
+    "skill1": {
+      "title": "Первая очередь Skills: native квалификация 20261209",
+      "href": "../skill-adaptation-20261209/README.md"
+    },
+    "skill1data": {
+      "title": "Атрибутированный review 18 Skills members",
+      "href": "../skill-adaptation-20261209/evidence/attributed-review.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark.",
   "overview": [
     {
       "topic": "hyp",
@@ -1905,9 +1955,10 @@
         "cal",
         "s1",
         "s2",
-        "s4"
+        "s4",
+        "skill1"
       ],
-      "chain": "Calibration · S1 · S2 · S4"
+      "chain": "Calibration · S1 · S2 · S4 · Skills 18"
     },
     {
       "topic": "publish",
@@ -1977,7 +2028,8 @@
       "s1",
       "s2",
       "s4",
-      "meth"
+      "meth",
+      "skill1"
     ],
     "publish": [
       "f36",

@@ -1,0 +1,222 @@
+{
+  "sourceCommit": "d0e2be05f46e2ca2d37461a0d5f59a6772efe973",
+  "runtimeCommit": "f46d4d2c770b4e7dcf87b23cf20c2ec4ddc70f99",
+  "serverBinarySHA256": "sha256:f34c16ab963d736ff1181e77708fdb82afb8c3a3d2f260a89cbce4c82f5f11c2",
+  "historicalManifestBinarySHA256": "bb754692a7a0440bd6722783014f8b03cb31d364ccc1ad062c948d441531427d",
+  "manifestBinaryHashStale": true,
+  "settingsPreserved": true,
+  "countsBefore": {
+    "projects": 346,
+    "workflow_runs": 1498,
+    "audits": 289,
+    "eval_experiments": 57
+  },
+  "countsAfter": {
+    "projects": 346,
+    "workflow_runs": 1498,
+    "audits": 289,
+    "eval_experiments": 57
+  },
+  "migrationsApplied": [],
+  "oldIdentityCount": 489,
+  "newIdentityCount": 508,
+  "oldIdentitiesPreserved": true,
+  "oldLockSHA256": "sha256:ff4166a7e8f0529fdf3c96641c0fcae519e09a3bb6c0f506e517ca63b8057b11",
+  "newLockSHA256": "sha256:57c188e291dbbc9503863d0ecf3fa7670ea6023210abcda443b38b8165408094",
+  "queueBefore": {
+    "paused": false,
+    "revision": "138",
+    "updatedAt": "2026-12-09T19:27:14.12862Z"
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "140",
+    "updatedAt": "2026-12-09T19:34:53.559879Z"
+  },
+  "additions": [
+    {
+      "path": "agent-templates/audit_wstg_http_verifier_v3.yaml",
+      "sha256": "sha256:4a9ce51fba41e8aa7bda3e9cadb5a1613ae8bb230c57658e812cfaa85f3c8746"
+    },
+    {
+      "path": "agent-templates/caido_analyst_v3.yaml",
+      "sha256": "sha256:f5bba57b2467719b8ae008296d4e741381ad5209c5c2225d689f978a58dafd5b"
+    },
+    {
+      "path": "agent-templates/findings_analyst_v2.yaml",
+      "sha256": "sha256:4fd87d71c0075e2cbd1100bfd38b25d14a8af7a5896540a203cab32c585f80db"
+    },
+    {
+      "path": "agent-templates/patch_diff_researcher.yaml",
+      "sha256": "sha256:b3002811adbc58acc96c6b0778e0e0bc36975f11512afa3305366d051083b143"
+    },
+    {
+      "path": "agent-templates/project_findings_analyst_v2.yaml",
+      "sha256": "sha256:a2e78e3566c1dfaafc496a6cd63ac378bbcf31806bb5ec49f8a2f0b15d6f25d5"
+    },
+    {
+      "path": "audit-profiles/owasp_wstg_4_2_active_http_v3.yaml",
+      "sha256": "sha256:36b7ae242063c51b61e52b6f0f3ebd15530de84684505ad3ab4dc2d22edf95d7"
+    },
+    {
+      "path": "audit-profiles/owasp_wstg_4_2_fast_active_http_v3.yaml",
+      "sha256": "sha256:50c0a6a59deb03798021ba9a523fe6137f0d1a4169b63fe771159c7a2562f6da"
+    },
+    {
+      "path": "instructions/audit-wstg-http-verifier-worker-v3.md",
+      "sha256": "sha256:d84b2d7698e26b0c78d48fbf8f3053f15b91269445fcd5a5ec48705d3f0731db"
+    },
+    {
+      "path": "instructions/caido-analyst-worker-v3.md",
+      "sha256": "sha256:0c1be827ca503c4c7f2158fb41c7e011cd21620d134b7026cea54fd40b90af78"
+    },
+    {
+      "path": "instructions/findings-analyst-chaining-worker-v2.md",
+      "sha256": "sha256:9d8103bd206d9c5cd106ec944256f6ed2f8c3d6464366deee30341b3a1700a25"
+    },
+    {
+      "path": "instructions/patch-diff-research-worker-v1.md",
+      "sha256": "sha256:112088aef38753cd2031c2b604d914d4f04e2b5ab59bb889284e7e7178b6c670"
+    },
+    {
+      "path": "instructions/project-findings-chaining-worker-v2.md",
+      "sha256": "sha256:ad4de799d25e0e17d7943b29d84e3e549aff22f68e2825819bf14e0df03d273d"
+    },
+    {
+      "path": "skills/auth-v2/SKILL.md",
+      "sha256": "sha256:79c845b6395194698124fefe1167293820de67814faedd12f3e4ac1162e62ecb"
+    },
+    {
+      "path": "skills/auth-v2/assets/license.txt",
+      "sha256": "sha256:74a1b4f3a7a3eaf7d284275c223cfc7d16a08a03e0775351daf0a246a6a4791d"
+    },
+    {
+      "path": "skills/auth-v2/assets/provenance.md",
+      "sha256": "sha256:4cfa08c4534be30782dbe74f593101a6936f2da17c78f502871c83f89849f0b6"
+    },
+    {
+      "path": "skills/auth-v2/references/session-preconditions.md",
+      "sha256": "sha256:42e8dff55a3acc2275f08560e6091f974393a600f4e55e7170dbd6104bde54a0"
+    },
+    {
+      "path": "skills/auth-v2/references/session-state-timeline.md",
+      "sha256": "sha256:282b7643a48aec8616e79943d5919d6fd83bdbe12233f3751a6fd3a757398047"
+    },
+    {
+      "path": "skills/exploit-v2/SKILL.md",
+      "sha256": "sha256:de0e8f27a17dbef55f12c3103ccb74b431fc3e6f83c870ff98c656707d14bb05"
+    },
+    {
+      "path": "skills/exploit-v2/assets/license.txt",
+      "sha256": "sha256:74a1b4f3a7a3eaf7d284275c223cfc7d16a08a03e0775351daf0a246a6a4791d"
+    },
+    {
+      "path": "skills/exploit-v2/assets/provenance.md",
+      "sha256": "sha256:78a6582f96b6cbbfed21e6e8e1a4c5da7975d2b817124514dce7e707267e8a49"
+    },
+    {
+      "path": "skills/exploit-v2/references/authorization.md",
+      "sha256": "sha256:18aaf3c074922dbcbf9880be54ac93e1711cf817db97a95733fbac3cf116cfd8"
+    },
+    {
+      "path": "skills/exploit-v2/references/browser-and-oob.md",
+      "sha256": "sha256:5d6812aa86fe9a589ce94b5b7d3ace119ca65747867b184dc9d2a3ce43f7a81f"
+    },
+    {
+      "path": "skills/exploit-v2/references/file-and-data.md",
+      "sha256": "sha256:119588fc28b92268b4d03b83902b6e0169501e606f18b3f13441e8686565b4d7"
+    },
+    {
+      "path": "skills/exploit-v2/references/injection-oracles.md",
+      "sha256": "sha256:7c2b3e5d6d5dde386d82024da60892275131cb80a5f33746d9bf6bbf488bcf83"
+    },
+    {
+      "path": "skills/exploit-v2/references/rate-and-cost.md",
+      "sha256": "sha256:cba5dbe735f0e9d5d1529d46ec6ed79196aa4b315682d068522632dc687318e0"
+    },
+    {
+      "path": "skills/exploit-v2/references/state-and-concurrency.md",
+      "sha256": "sha256:47581b8480de382d359009198c91c49aa14c9eca5335216105e350147a15c4d1"
+    },
+    {
+      "path": "skills/patch-diff-research/SKILL.md",
+      "sha256": "sha256:1688a320d6ebe51ab50b58b6dc1a8e9f526ecbe92226d56c5f44ee6a6c2ac949"
+    },
+    {
+      "path": "skills/patch-diff-research/assets/license.txt",
+      "sha256": "sha256:74a1b4f3a7a3eaf7d284275c223cfc7d16a08a03e0775351daf0a246a6a4791d"
+    },
+    {
+      "path": "skills/patch-diff-research/assets/provenance.md",
+      "sha256": "sha256:f290f04899f01ac2b5ea8a215013d90c32504de3130586abb8b05786ad11a0b8"
+    },
+    {
+      "path": "skills/patch-diff-research/references/comparison-examples.md",
+      "sha256": "sha256:ec30845df28091fb37d245fd659f6281c4e27ac09cbf45b27af7332922eb5c08"
+    },
+    {
+      "path": "skills/patch-diff-research/references/variant-investigation.md",
+      "sha256": "sha256:715e8a53f49e344a8e917df95511c1933cbdf4c553290f3376e2fa2883a493d8"
+    },
+    {
+      "path": "skills/vulnerability-chaining/SKILL.md",
+      "sha256": "sha256:965f13d053fa6aef2a3ca0f8991de8960602e87445d9f14e85e7ce4a638c068e"
+    },
+    {
+      "path": "skills/vulnerability-chaining/assets/license.txt",
+      "sha256": "sha256:74a1b4f3a7a3eaf7d284275c223cfc7d16a08a03e0775351daf0a246a6a4791d"
+    },
+    {
+      "path": "skills/vulnerability-chaining/assets/provenance.md",
+      "sha256": "sha256:ecbe0e6040b37e125cca44a889ec1d4daabf138adcd60b1d0aabbc7ac7a8ab21"
+    },
+    {
+      "path": "skills/vulnerability-chaining/references/browser-account.md",
+      "sha256": "sha256:bd3ebdca14f3149d32d8acbdedd012d43a78b40412a69498c1edf341d700a54c"
+    },
+    {
+      "path": "skills/vulnerability-chaining/references/composition-examples.md",
+      "sha256": "sha256:71b8aa550ace1edc25c2364140dd77acda69fde5436919677de5345b9a646b4a"
+    },
+    {
+      "path": "skills/vulnerability-chaining/references/credential-pivot.md",
+      "sha256": "sha256:c94551e1c2ba9d89230a94cde18542168ee685884114664f835bbff1ca2c1263"
+    },
+    {
+      "path": "skills/vulnerability-chaining/references/idor-privilege.md",
+      "sha256": "sha256:985285c3bdaa135a9b8b10adb2c53027381118d65544cb8b0bc44756bf93a330"
+    },
+    {
+      "path": "skills/vulnerability-chaining/references/ssrf-pivot.md",
+      "sha256": "sha256:0e2d330aabd1e0196ed87f97af3c45279e445710ff88e89bf82db91bbb87236a"
+    },
+    {
+      "path": "workflows/audit_wstg_active_http_v3.yaml",
+      "sha256": "sha256:c1459aca1cda7fb48a15bf1924a72c54efd64c59a18fc41303a7da2fe372dbe8"
+    },
+    {
+      "path": "workflows/findings_review_v2.yaml",
+      "sha256": "sha256:737d8a73bb5bf67e6e9beb2128b23dc022709f278fe3ebb9ac51ff17676f7bfa"
+    },
+    {
+      "path": "workflows/patch_diff_research.yaml",
+      "sha256": "sha256:82dedbf9322a87ba05b5c6c2a232dddd705c51c1b8566352fd313992f4de2410"
+    },
+    {
+      "path": "workflows/project_findings_review_v2.yaml",
+      "sha256": "sha256:cd00b7cc1a67dc38402d8cbc61d0fe2d41cc18ce12cef28c2db918afb70933e5"
+    },
+    {
+      "path": "workflows/security_analysis_v3.yaml",
+      "sha256": "sha256:ac5987e41033da8e3c18a0581f4a213d806983543a751608450a4a83a013aaa2"
+    },
+    {
+      "path": "workflows/v542_chain_qualification.yaml",
+      "sha256": "sha256:e487e72ecdc87da18dd43fa9e35ec4fca51dc307ef37d499490271df8c5a5518"
+    },
+    {
+      "path": "workflows/v542_patch_qualification.yaml",
+      "sha256": "sha256:f9954423932aa4e07e2ba5193d8741d164ca519037cb5b3c2200ff04a95389b2"
+    }
+  ]
+}

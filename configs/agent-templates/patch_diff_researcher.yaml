@@ -1,0 +1,34 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata:
+  name: patch_diff_researcher
+  version: '1'
+spec:
+  description: Compares exact before/after source snapshots and reports security deltas and independently
+    assessed variants without execution
+  runtime: adk@1
+  instructions:
+    ref: instructions/patch-diff-research-worker-v1.md
+  summarizer:
+    instructions:
+      ref: instructions/terminal-summarizer.md
+    contextWindowRatio: 0.8
+  toolsets:
+  - ref: source-analysis@1
+    tools:
+    - open_source_archive
+    - list_source_files
+    - read_source
+    - search_source
+  - ref: run-artifacts@1
+    tools:
+    - read_artifact
+  - ref: text-artifacts@1
+    tools:
+    - write_text_artifact
+  sandboxProfile: local-workdir@1
+  skills:
+  - namespace: skills
+    name: patch-diff-research
+  - namespace: skills
+    name: source-review-evidence
