@@ -1,0 +1,119 @@
+{
+  "operation": "investigation-workflow-demo-deployment",
+  "task": "V542-006",
+  "correctionTask": "V542-007",
+  "sourceCommit": "fb7b27c2a1540c8772117f2abd429cba46b828f3",
+  "readyAt": "2026-12-09T19:53:52.234092+00:00",
+  "newFiles": [
+    {
+      "path": "instructions/project-findings-review-documents-v2.md",
+      "sha256": "sha256:c12c0314ed1bc21c111d8bbe6099eada1518be4329ee2545dec9adf05efb59f4"
+    },
+    {
+      "path": "instructions/security-analysis-planner-documents-v2.md",
+      "sha256": "sha256:bbeb689e02a65d99f3f7e05bb70679a844a00d0097e4c1c576c2dda86ffb2108"
+    },
+    {
+      "path": "instructions/taint-trace-planner-documents-v2.md",
+      "sha256": "sha256:c79607e4ef05aec7cba7bcabcafe4847134977206378b5627dfa613e7d88196f"
+    },
+    {
+      "path": "workflows/project_findings_review_v3.yaml",
+      "sha256": "sha256:c0bf2c6b848cebce7ce8d66fc3b285da4cbab085bab33864d24e04e8a053eac0"
+    },
+    {
+      "path": "workflows/security_analysis_v4.yaml",
+      "sha256": "sha256:f60545c45fd68db543823e2a5ffd5bf89d92cad264692da522d0de8b010ceb51"
+    },
+    {
+      "path": "workflows/taint_trace_from_workspace_compact_v3.yaml",
+      "sha256": "sha256:b0bcdf71a13a237107c389fabbd9fd7fdf1b03c165e8b32c109bdfa73e519aec"
+    },
+    {
+      "path": "workflows/taint_trace_from_workspace_v3.yaml",
+      "sha256": "sha256:fcefefa6df690c92083342b79aae00338a9ea7f40de611a9e42ef06f5d9718e7"
+    }
+  ],
+  "serverRuntimeUICodeUnchanged": true,
+  "modelsPreserved": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false,
+  "backup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-fb7b27c2a154-20261209T195332Z",
+    "databaseSHA256": "sha256:b7e285c47ccb7fea3e26c101232337985eed30d6b66008beceb8a034a69988d8",
+    "filesSHA256": "sha256:9be933bcff4731075c67b220be9e98d55ede719c7c6a63a5f2bcb998a499fd41",
+    "databaseBytes": 326637235,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "priorCatalogFilesPreserved": 732,
+  "priorPublishedIdentitiesPreserved": 508,
+  "verifiedSelectors": {
+    "/v1/workflows/taint-trace-from-workspace/versions/3": {
+      "ref": {
+        "name": "taint-trace-from-workspace",
+        "version": "3"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/workflows/taint-trace-from-workspace-compact/versions/3": {
+      "ref": {
+        "name": "taint-trace-from-workspace-compact",
+        "version": "3"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "source"
+      ]
+    },
+    "/v1/workflows/security-analysis/versions/4": {
+      "ref": {
+        "name": "security-analysis",
+        "version": "4"
+      },
+      "inputs": [
+        "context",
+        "material",
+        "materials"
+      ]
+    },
+    "/v1/workflows/project-findings-review/versions/3": {
+      "ref": {
+        "name": "project-findings-review",
+        "version": "3"
+      },
+      "inputs": [
+        "check_results",
+        "material",
+        "materials"
+      ]
+    }
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "142",
+    "updatedAt": "2026-12-09T19:53:52.236949Z"
+  },
+  "queueAtIndependentRead": {
+    "paused": false,
+    "revision": "142",
+    "updatedAt": "2026-12-09T19:53:52.236949Z"
+  },
+  "runtimeAgents": 4,
+  "availableSlotsWhenReady": 13,
+  "health": {
+    "http://127.0.0.1:8080/healthz": 200,
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174/": 200
+  },
+  "catalogDeploymentHistoryEntries": 2,
+  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-fb7b27c2a154/manifest.json",
+  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-investigation-20261209/deployment.json"
+}

@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V542-005, V542-007]
 languages: [yaml, go, markdown]
 goal: Owners can supply exact policy and architecture documents to ordinary/compact taint tracing, authorized security analysis and Project Finding review, using their existing artifact readers and preserving their evidence and authority boundaries.
@@ -83,4 +83,8 @@ verification:
   process: Focused real Server/Runtime/PostgreSQL command passes five tests including parents, zero skips. Three new scenarios cover source-only taint, selected-set compact taint and singleton Project review; current documents advance before reading while selected old bytes reach ordinary reports. Existing unconditional ordinary material-set proof also executes. Earlier subtrees are excluded and not counted anew.
   limits: Scripted Gateway verifies document transport and ordinary publication. Security-analysis has complete resolved-contract coverage without HTTP/Caido traffic; no compaction checkpoint, nonempty Finding review or model-quality improvement is claimed.
   cleanup: Owned disposable database removed after all sessions stopped; absence verified.
-  delivery: Initial package checks pass and it is merged locally; demo staging rejected occupied identities before mutation. Corrected selectors, repeated checks and publication are tracked by V542-007.
+  delivery: Corrected package is merged locally with no-ff and deployed on the existing demo. Four active document selectors are taint-trace-from-workspace@3, taint-trace-from-workspace-compact@3, security-analysis@4 and project-findings-review@3. Seven new files preserve 508 previously published identities, Qwen4 settings and business data. API/UI health succeeds, queue is resumed, all 61 backup tables are restore-verified and no migration was needed.
+  corrected_checks: V542-007 repeats catalog/process, untagged e2e, test-config, dependencies and lint successfully at the corrected selectors; both owned test databases are absent.
+  demo_evidence: tasks/evidence/v542-006-demo-20261209.json
+
+implementation_commit: f23926ef7550cba7e6eac120cd71da16c6fa257e

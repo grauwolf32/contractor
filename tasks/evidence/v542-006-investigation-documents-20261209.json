@@ -8,7 +8,13 @@
     "newTools": 0,
     "liveModelCalls": 0,
     "liveQualityMeasured": false,
-    "demoDeployment": false
+    "demoDeployment": true,
+    "activeSelectors": [
+      "taint-trace-from-workspace@3",
+      "taint-trace-from-workspace-compact@3",
+      "security-analysis@4",
+      "project-findings-review@3"
+    ]
   },
   "checks": [
     {
@@ -100,7 +106,8 @@
     "priorSubtreesExcludedAndNotCounted": true,
     "securityAnalysisCoverage": "All four complete resolved contracts preserve authority; no HTTP/Caido target operation in passive process proof.",
     "compactionCoverage": "Compact configuration and history reader preserved; no compaction checkpoint was activated in the bounded fixture.",
-    "findingCoverage": "Existing Finding reader contract preserved; empty Project listing used in this document plumbing proof, no new Finding validation claim."
+    "findingCoverage": "Existing Finding reader contract preserved; empty Project listing used in this document plumbing proof, no new Finding validation claim.",
+    "coverageNote": "Original check records describe the initial candidate. The same full focused process command passed again using corrected project-findings-review@3; see correction.repeatedChecks. Security-analysis@4 remains catalog/authority coverage only."
   },
   "initialFailure": {
     "command": [
@@ -145,7 +152,116 @@
   "delivery": {
     "branch": "codex/investigation-document-inputs-20261209",
     "push": false,
-    "mergedIntoMain": false,
-    "demoPublication": "Pending verified main integration"
+    "mergedIntoMain": true,
+    "demoPublication": "Completed on existing demo; seven files added, no code/model/budget/schema changes",
+    "mainIntegration": "Merged with no-ff, then corrected without rewriting published identities",
+    "initialMainMergeCommit": "6ad7374dc8666c00282e916fae1339b418238fb4",
+    "correctedMainMergeCommit": "fb7b27c2a1540c8772117f2abd429cba46b828f3",
+    "demoSourceCommit": "fb7b27c2a1540c8772117f2abd429cba46b828f3",
+    "demoEvidence": "tasks/evidence/v542-006-demo-20261209.json",
+    "demoReadyAt": "2026-12-09T19:53:52.234092+00:00"
+  },
+  "implementationCommit": "f23926ef7550cba7e6eac120cd71da16c6fa257e",
+  "correction": {
+    "task": "V542-007",
+    "evidence": "tasks/evidence/v542-007-publication-identities-20261209.json",
+    "implementationCommit": "a1d371c739f4bdec395b234e38290239690432a0",
+    "reason": "Two initial candidate identities collided with separately published Skill qualification callers. Those shipped definitions were retired before demo deployment, with their lock history retained; corrected free versions preserve the shipped baseline templates.",
+    "initialCandidateSelectorsNeverDeployed": [
+      "security-analysis@3",
+      "project-findings-review@2"
+    ],
+    "repeatedChecks": [
+      {
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-count=1",
+          "./tests/eval/investigation_documents"
+        ],
+        "exitCode": 0,
+        "seconds": 1.32,
+        "testPass": 5,
+        "testSkip": [],
+        "logSHA256": "sha256:bf987c2770c8184413996bfd5852b644afff6e22e7dd8b204f4b4f2b7b2b28a0"
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-tags=e2e",
+          "-count=1",
+          "-timeout=20m",
+          "./tests/e2e",
+          "-run",
+          "^TestWorkflowMaterialSetsAcrossProductionProcesses/investigation-documents$"
+        ],
+        "exitCode": 0,
+        "seconds": 80.49,
+        "testPass": 5,
+        "testSkip": [],
+        "logSHA256": "sha256:534a04e3e515fb96330c9b0644d3ee6f539998e16ab3b3850964c7037a35e78f"
+      },
+      {
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./tests/e2e"
+        ],
+        "exitCode": 0,
+        "seconds": 3.29,
+        "logSHA256": "sha256:9219197f4156fd4ee62c91d563d10c289b866b8870c3d8b093fef9c4dd6ca62e"
+      },
+      {
+        "command": [
+          "make",
+          "test-config"
+        ],
+        "exitCode": 0,
+        "seconds": 2.73,
+        "logSHA256": "sha256:80643ea4d43cfc077a63eeff3f5bde41890c08ae8b4e84e11e40532048bea1a6"
+      },
+      {
+        "command": [
+          "make",
+          "docs-dependencies"
+        ],
+        "exitCode": 0,
+        "seconds": 0.86,
+        "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+      },
+      {
+        "command": [
+          "make",
+          "lint"
+        ],
+        "exitCode": 0,
+        "seconds": 237.1,
+        "logSHA256": "sha256:f746a0554942ec2ccf3287f1bc0e48be0efad5858f2f6dd9ce5e8960d216e3a3"
+      }
+    ],
+    "identities": {
+      "predecessorCount": 317,
+      "allPredecessorsPreserved": true,
+      "newIdentities": {
+        "workflows/project-findings-review@3": "sha256:24b934ea3cb45192272b2755fcd0f68ae09bef7a741097fda341c213002ea8f8",
+        "workflows/security-analysis@4": "sha256:884c421c8e55d4ca1167921664359fccef301486bb89eae5401921a9606f713b"
+      },
+      "retiredDefinitions": [
+        "workflows/security-analysis@3",
+        "workflows/project-findings-review@2"
+      ],
+      "retiredLockEntriesRetained": true
+    },
+    "ownedDatabase": {
+      "name": "contractor_v542_publication_test",
+      "created": true,
+      "dropped": true,
+      "sessionsBeforeDrop": 0,
+      "remaining": 0
+    }
   }
 }
