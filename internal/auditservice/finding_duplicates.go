@@ -102,7 +102,9 @@ func (s *Service) ConfirmFindingDuplicates(ctx context.Context, p ConfirmFinding
 		return result, err
 	}
 	err = persistencepostgres.InTxWithRetry(ctx, s.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
-		key := persistencepostgres.ProjectReceiptKey(p.OwnerID, p.ProjectID, p.Target.FindingID, "finding.duplicates", p.IdempotencyKey)
+		// The endpoint addresses the Project. The target is request content, so
+		// changing it with the same key must conflict with the original receipt.
+		key := persistencepostgres.ProjectReceiptKey(p.OwnerID, p.ProjectID, p.ProjectID, "finding.duplicates", p.IdempotencyKey)
 		receipt, replayed, err := persistencepostgres.KeyedMutation(ctx, tx, key, digest, func() (persistencepostgres.Receipt, error) {
 			// Share the ordinary assessment lock domain before checking target revision.
 			// Assessments take the same fence before modifying duplicate edges.

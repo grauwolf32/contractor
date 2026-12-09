@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V541-003
+title: Bind duplicate group idempotency to the addressed Project
+milestone: finding-correlation-2026-10
+epic: findings
+kind: defect
+introduced_by: V541-001
+priority: P2
+status: in_progress
+depends_on: [V541-001]
+languages: [go]
+goal: >-
+  Reusing a duplicate-group request key with a changed target returns the same
+  permanent idempotency conflict as changing its members or rationale.
+context:
+  authority: User requested review and main integration on 2026-12-09.
+  specification: docs/spec/api/public-api.md#API-R69
+  severity: medium
+  finding: >-
+    internal/auditservice/finding_duplicates.go:105 includes the target from the
+    request body in ProjectReceiptKey's resource scope. A changed target at the
+    same Project endpoint therefore bypasses the existing receipt and can apply
+    a second decision with the same key instead of returning idempotency_conflict.
+  siblings: >-
+    Single-Finding assessment addresses its finding in the URL and correctly
+    scopes to that resource. Project sitemap mutations already scope to Project.
+    Duplicate-group confirmation is the affected Project-wide endpoint; UI and
+    generated clients already supply one exact key per request draft.
+scope:
+  in:
+    - Scope duplicate-group keys to the addressed Project and operation.
+    - Keep the selected target in the request digest and response receipt.
+    - PostgreSQL regression for target, member and rationale changes under the same key.
+  out:
+    - New receipt mechanisms, compatibility for unreleased receipts and deployment.
+acceptance_criteria:
+  - id: A1
+    text: Reusing a successful group key with any changed target, members or rationale returns idempotency_conflict before live-state validation and changes no finding.
+  - id: A2
+    text: Exact replay still returns the stored result after later edits, and a fresh key can apply a different valid group decision.
+  - id: A3
+    text: The changed-target real PostgreSQL regression fails against V541-001 and passes with the corrected Project scope.
+tests:
+  - command: go test -count=1 ./internal/auditservice ./internal/httpapi/public
+    covers: [A1, A2, A3]
+  - command: make verify-public-api
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2, A3]

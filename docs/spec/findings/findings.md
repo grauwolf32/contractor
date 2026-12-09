@@ -2509,7 +2509,9 @@ analyst assessment and qualified automatic identities retain their existing owne
 
 **FND-R258.** An explicit analyst duplicate-group command selects one retained
 same-Project target and 1–63 distinct members, each at an expected revision, plus
-rationale and one idempotency key. It uses the existing Project correlation fence,
+rationale and one idempotency key, scoped to the owner, Project and group operation.
+The target is request content: changing it under the same key is an idempotency
+conflict. It uses the existing Project correlation fence,
 keyed mutation receipt, ordinary assessment operation and frozen analyst history
 in one transaction. Target revision and non-duplicate status are checked before
 member edits. Any stale member or invalid duplicate path rolls back every edit.

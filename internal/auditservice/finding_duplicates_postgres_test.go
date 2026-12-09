@@ -126,3 +126,60 @@ func TestFindingDuplicateReviewAndAtomicConfirmationPostgres(t *testing.T) {
 		t.Fatalf("source count %d: %v", sources, err)
 	}
 }
+
+func TestFindingDuplicateConfirmationBindsProjectRequestPostgres(t *testing.T) {
+	url := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("CONTRACTOR_TEST_DATABASE_URL is not set")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 90*time.Second)
+	defer cancel()
+	pool := isolatedAuditServicePool(t, ctx, url)
+	const owner, project, audit = "duplicate-key-owner", "duplicate-key-project", "duplicate-key-audit"
+	createCorrelationAudit(t, ctx, pool, owner, project, audit)
+	service := &Service{pool: pool, storage: artifactpgtest.NewStorage(), now: time.Now}
+	selection := make([]DuplicateFindingSelection, 4)
+	for i := range selection {
+		suffix := fmt.Sprintf("duplicate-key-%d", i)
+		id := seedAuditFindingDocument(t, ctx, pool, project, owner, audit, suffix, auditFindingDocument(suffix))
+		selection[i] = DuplicateFindingSelection{FindingID: id, Revision: 1}
+	}
+	request := ConfirmFindingDuplicatesParams{OwnerID: owner, ProjectID: project,
+		Target: selection[0], Members: []DuplicateFindingSelection{selection[1]},
+		Rationale: "Same underlying rule.", IdempotencyKey: "one-project-request"}
+	if _, err := service.ConfirmFindingDuplicates(ctx, request); err != nil {
+		t.Fatal(err)
+	}
+	for _, change := range []struct {
+		name  string
+		apply func(*ConfirmFindingDuplicatesParams)
+	}{
+		{"target", func(p *ConfirmFindingDuplicatesParams) { p.Target = selection[2] }},
+		{"members", func(p *ConfirmFindingDuplicatesParams) { p.Members = []DuplicateFindingSelection{selection[3]} }},
+		{"rationale", func(p *ConfirmFindingDuplicatesParams) { p.Rationale = "Changed rule." }},
+		{"entire group", func(p *ConfirmFindingDuplicatesParams) {
+			p.Target = selection[2]
+			p.Members = []DuplicateFindingSelection{selection[3]}
+		}},
+	} {
+		t.Run(change.name, func(t *testing.T) {
+			changed := request
+			change.apply(&changed)
+			if _, err := service.ConfirmFindingDuplicates(ctx, changed); !errors.Is(err, contracts.ErrIdempotencyConflict) {
+				t.Fatalf("changed request must conflict before live-state validation: %v", err)
+			}
+		})
+	}
+	untouched, err := service.reads().GetProjectFinding(ctx, owner, project, selection[3].FindingID)
+	if err != nil || untouched.Revision != 1 || untouched.DuplicateTargetID != nil {
+		t.Fatalf("changed-key request applied a second decision: %+v %v", untouched, err)
+	}
+	other := request
+	other.Target, other.Members, other.IdempotencyKey = selection[2], []DuplicateFindingSelection{selection[3]}, "another-project-request"
+	if result, err := service.ConfirmFindingDuplicates(ctx, other); err != nil || result.Replayed || result.Members[0].Revision != 2 {
+		t.Fatalf("fresh key: %+v %v", result, err)
+	}
+	if replay, err := service.ConfirmFindingDuplicates(ctx, request); err != nil || !replay.Replayed || replay.Target != request.Target {
+		t.Fatalf("original request replay: %+v %v", replay, err)
+	}
+}
