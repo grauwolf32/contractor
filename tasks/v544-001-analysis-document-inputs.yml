@@ -1,0 +1,89 @@
+schema_version: '1.0'
+id: V544-001
+title: Supply exact supporting documents to analysis-based modeling and work preparation
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V542-006]
+languages: [yaml, go, markdown]
+goal: Owners can supply exact product and architecture documents to OpenAPI/LikeC4 modeling from selected analysis reports and to source-based OpenAPI work preparation, retaining source evidence and the existing deterministic planning boundary.
+demonstration: Run the three new Workflow versions through real Server/Runtime/PostgreSQL with a scripted Gateway. Exercise absent, singleton and selected-set documents at both build and validation, advance current documents after input selection and retain exact old bytes. The preparation scenario also completes the existing Server operation and publishes bounded operation work without contacting targets.
+context:
+  authority: 'User decision 2026-12-09: continue the next small Workflow package with less implementation effort. Earlier authorization covers verified local main integration and additive demo deployment; no origin push or paid model campaign. Agent proposal selects three remaining modeling siblings with existing artifact readers.'
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R96
+    - docs/spec/configuration/catalog.md#CAT-R74
+  boundary: Common Artifact preparation owns exact versions, member rewriting, authority and retention. Existing modeling tools own source interpretation, mutations and validation. Existing Server openapi-prepare-work operation owns deterministic selection, limits and work publication; supplementary documents are visible only to build/validation Workers.
+  decision: Add three immutable Workflow successors; reuse the two existing OpenAPI document instructions and add two LikeC4 instruction successors that name the selected source archive rather than a filesystem workspace. Keep all existing templates and tools. A simpler viable alternative is delivering only the two analysis-based callers, leaving the composite preparation caller without the same capability. No discovery, preparation or scanner input contract changes. Reopen only for a concrete missing reader or separately approved authority change.
+  integration_note: '2026-12-09: parallel Skill integration occupied task IDs V543-001 through V543-005 after this lane began. Rename only this task to V544-001; preserve the other lane and repeat catalog/process gates after integration. Demo publication is restricted to this task’s five config files.'
+  identity_preflight: New openapi-from-analysis@2, likec4-from-analysis@2 and source-openapi-prepare-work@3 are free in the actual demo operator and managed roots and locks before implementation. Publication rechecks exact identities and fails closed on concurrent drift.
+  verification_scope: Focus the new process subtree plus the existing unconditional ordinary material-set proof. Earlier material/standard/modeling/investigation subtrees already passed on unchanged Server/Runtime code and are not counted anew. No live model or target traffic.
+scope:
+  in:
+    - Optional material/materials inputs to three new Workflow versions, bound only to six build/validation consumers.
+    - Reused OpenAPI instruction resources, two archive-specific LikeC4 instruction successors, exact catalog regression and real process proof.
+    - Catalog lock, generated dependency documentation, verified local main integration and additive publication on existing demo.
+  out:
+    - New templates/tools/Skills or backend/API changes, modified source reports/seeds, changed discovery or deterministic work preparation, scanner execution, model/budget changes and live quality claims.
+requirements:
+  - id: R1
+    text: All three callers accept optional material/materials using WFL-R96 and existing read_artifact tools. Absent documents preserve the original source/report/seed path without placeholders.
+  - id: R2
+    text: Only build/validation consume documents. They clarify declared intent, never establish implementation or operation authority, and never replace caller-selected source, analysis reports or domain seeds.
+  - id: R3
+    text: All predecessor identities and complete non-document contracts remain exact, including templates, tools, Skills, model and call budgets, discovery context, workspace state, output publication, retry/continuation and Server preparation arguments/bindings.
+failure_outcomes:
+  - operation: Select supplementary Run documents
+    permanent: Existing Artifact admission rejects foreign, unavailable, malformed and oversized selections; no latest-revision fallback or invented implementation.
+    retryable: Existing bounded Run and Artifact retries apply unchanged.
+    ambiguous: Existing Artifact CAS and publication receipts reconcile writes; never repeat target traffic for persistence.
+    cancelled: Existing allocation release joins work before workspace cleanup.
+    timeout: Existing Worker/Stage deadlines own timeout; no new model allowance or deadline.
+cardinality:
+  - collection: Callers and document consumers
+    expected: Three Workflows with two document-consuming Stages each, one or a few exact documents.
+    maximum: Six consumers, existing common material-set/Artifact bounds and existing preparation max_items; no extra Stage or Project traversal.
+    bound: Explicit bindings and bounded reader windows; no automatic whole-document prompt injection or expanded discovery/preparation context.
+lifecycle:
+  - entity: Exact selected documents and immutable config successors
+    delete: Existing Project/Run ownership and drain fences.
+    cascade: Existing Artifact lineage and snapshots; no new entity.
+    retention: Ordinary selected-input retention and output receipts; predecessor identities stay immutable.
+acceptance_criteria:
+  - id: A1
+    given: Locked shipped catalog
+    when: Resolve the three successors and normalize only document inputs and Stage instructions
+    then: Complete contracts equal predecessors, all six consumers already have a reader, and discovery/preparation receive no documents. Every previous digest remains exact.
+  - id: A2
+    given: Real Server/Runtime/PostgreSQL and scripted Gateway
+    when: Execute two analysis pipelines and the composite preparation pipeline with absent, singleton and selected-set inputs
+    then: Exact selected old documents are read at build and validation after current revisions advance; ordinary domain outputs and bounded prepared work are published without target traffic.
+  - id: A3
+    given: Verified package
+    when: Run required gates, merge locally and publish additively on existing demo
+    then: Checks pass, owned test resources are removed, new selectors are visible and configured models/business data remain preserved; no model-quality improvement is inferred.
+tests:
+  - command: go test -count=1 ./tests/eval/analysis_documents
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/analysis-documents$'
+    covers: [A2]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A3]
+  - command: make test-config
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A3]
+  - command: Existing demo additive catalog validation and exact selector reads
+    covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v544-001-analysis-documents-20261209.json
+  outcome: Three Workflow successors and two LikeC4 instruction successors provide exact optional documents to six consumers. OpenAPI instruction resources, all templates/tools and all 319 initial predecessor digests are reused unchanged; after parallel integration all 336 incoming main digests also remain exact.
+  checks: >-
+    Catalog regression passes four tests including parent, zero skips. Focused real-process command passes five tests including parents, zero skips, executing eight modeling Stages and one deterministic Server preparation Stage across three scenarios, plus the unconditional ordinary material-set proof. Untagged e2e package, test-config, generated dependencies and lint pass.
+  proof: Selected old document bytes are read at build and validation after current revisions advance. Ordinary model outputs and one bounded prepared operation retain exact Run provenance and the final OpenAPI digest. No scanner or target traffic.
+  cleanup: Owned disposable database removed after all sessions stopped; absence verified.
+  limits: Scripted Gateway verifies transport, domain tools and preparation. No live-model quality, automatic Audit-profile promotion or paid Eval is claimed.
+  delivery: Catalog/process, untagged e2e, test-config, dependencies and lint pass again after merging parallel main changes. The implementation and test bytes remain exact. Local main integration and additive demo publication remain pending; publication selects only the five owned files.
