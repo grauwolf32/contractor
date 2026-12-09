@@ -1,0 +1,86 @@
+schema_version: '1.0'
+id: V542-005
+title: Pass exact supporting documents to four workspace modeling Workflows
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V542-004]
+languages: [yaml, go, markdown]
+goal: Owners can supply exact product and architecture documents to OpenAPI and LikeC4 modeling through both ordinary and Streamline workspace Workflows, reusing the readers and validation tools those Workers already have.
+demonstration: Resolve all four new Workflows and prove that only their build/validation Stages receive optional exact documents through the common Artifact mechanism. Exercise the selected build/validation templates through a bounded real-process proof of the document handoff while preserving source evidence and ordinary output contracts.
+context:
+  authority: 'User decision 2026-12-09: merge the previous package and continue improving more Workflows with less effort. Agent-selected next package: four workspace modeling callers using already selected read_artifact tools.'
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R96
+    - docs/spec/configuration/catalog.md#CAT-R74
+  boundary: Common Run Artifact preparation owns exact versions, member rewriting and authority. Existing OpenAPI/LikeC4 tools own document mutation and validation. Stage instructions own supplementary task context; templates, domain parsers, schemas and result assembly remain in their current owners.
+  decision: Add optional material/materials inputs and bindings to build and validation Stages only, using four short instruction successors that retain their domain-specific build/repair rules. Reusing the unchanged reader-equipped templates is smaller than adding new templates or a shared producer. Supplementary documents clarify intent and terminology but cannot establish implemented routes or deployed components without source evidence. Do not feed documents to dependency/project discovery or expand its scope. Reopen this boundary if a concrete discovery task requires documentary interpretation.
+scope:
+  in:
+    - New immutable versions of openapi-from-workspace, openapi-from-workspace-streamline, likec4-from-workspace and likec4-from-workspace-streamline.
+    - Optional singleton and material-set input forwarding to build/validation, instruction successors and focused catalog/process checks.
+    - Catalog lock and dependency documentation.
+  out:
+    - Model or budget changes, new tools/templates/Skills, backend/API changes, discovery-stage changes, live quality claims, paid Eval campaign and demo deployment.
+requirements:
+  - id: R1
+    text: All four Workflows accept optional material and materials; material sets follow WFL-R96. Only build/validation context receives those exact inputs. Absent materials retain the source/report/seed path without placeholders.
+  - id: R2
+    text: Preserve exact source provenance, domain-owned mutations, build and bounded repair validation rules. Documents never replace implementation evidence, operation authority or required outputs; unresolved conflicts remain explicit uncertainty.
+  - id: R3
+    text: Old identities, templates, tools, Skills, model and call budgets, discovery context, workspace checkpoints, output publication, retry and continuation transitions stay exact.
+failure_outcomes:
+  - operation: Select supplementary Run documents
+    permanent: Existing Artifact admission rejects foreign, unavailable, malformed and oversized selections; no latest-revision fallback or invented implementation.
+    retryable: Existing bounded Run and Artifact retries apply unchanged.
+    ambiguous: Existing exact Artifact CAS and publication receipts reconcile writes; never repeat target traffic for persistence.
+    cancelled: Existing allocation release joins work; selected document retention follows ordinary Artifact lineage.
+    timeout: Existing per-Stage and Worker deadlines bound work; no new timeout or budget escalation.
+cardinality:
+  - collection: Workflow callers and document consumers
+    expected: Four Workflows with two document-consuming Stages each.
+    maximum: Same four callers and eight build/validation Stages; no new Stage.
+    bound: Explicit bindings and bounded read_artifact windows; no automatic whole-Project scan or full-document prompt injection.
+  - collection: Supplementary documents
+    expected: One or a few exact text/JSON/YAML documents.
+    maximum: Existing common material-set/Artifact byte and member limits.
+    bound: Reuse common selection and paginated readers; only relevant members are inspected.
+lifecycle:
+  - entity: Selected documents and immutable config successors
+    delete: Existing Run/Project ownership and drain fences.
+    cascade: Existing Artifact lineage; no new entity or cleanup loop.
+    retention: Exact Run snapshots and selected source bytes follow ordinary retention; predecessor identities remain immutable.
+acceptance_criteria:
+  - id: A1
+    given: Locked shipped catalog
+    when: Resolve all four new Workflows and normalize only document inputs and instruction selections
+    then: All remaining contracts equal their predecessors, every consumer already has read_artifact, discovery receives no documents and previous digests remain exact.
+  - id: A2
+    given: Common real Server/Runtime/PostgreSQL material path and selected modeling templates
+    when: Read singleton or material-set documents at build and validation boundaries and advance current source documents
+    then: Exact selected bytes remain readable at both boundaries; source-only execution remains possible and ordinary domain output contracts are retained.
+  - id: A3
+    given: Verified configuration package
+    when: Validate catalog, touched test packages, generated dependencies and lint
+    then: Required gates pass and owned disposable test resources are removed; capability delivery is distinguished from unmeasured model-quality improvement.
+tests:
+  - command: go test -count=1 ./tests/eval/workspace_documents
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$'
+    covers: [A2]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A3]
+  - command: make test-config
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A3]
+
+verification:
+  evidence: tasks/evidence/v542-005-workspace-documents-20261209.json
+  outcome: Four new Workflow versions and four Stage instruction successors deliver optional exact documents to eight build/validation consumers. No new template or tool. All 302 predecessor identities retain their digests.
+  checks: Catalog regression passes all four complete resolved contracts (5 test cases, zero skips); full material process gate passes 22 tests with parents, zero skips. Three new full four-Stage pipelines cover source-only OpenAPI, singleton OpenAPI and material-set LikeC4; all four modeling templates read through existing tools, with selected documents preserved after current revision changes. Untagged e2e, test-config, dependencies and lint pass.
+  limits: Scripted Gateway verifies plumbing and domain output execution. Streamline model planning and model-quality gain are not measured; no paid Eval campaign or demo deployment.
+  cleanup: Owned disposable test database dropped after all sessions stopped; absence verified.
+  delivery: Verified continuation is integrated into local main with no-ff under the user's current merge request; no origin push.
