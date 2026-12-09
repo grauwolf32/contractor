@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V543-007
+title: Align continuation process fixtures with retained observations and restart revisions
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: defect
+introduced_by: V528-003
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go]
+goal: Existing continuation process gates accept exact bounded retained history and reconcile a definite stale resume precondition after restart.
+context:
+  authority: 'User decision 2026-12-10: merge the dynamic chaining implementation into main and continue checks. V543-006 process acceptance exposed existing fixture defects; this task repairs only their test contract.'
+  specification:
+    - docs/spec/audits/hypotheses.md#HG-R4
+    - docs/spec/audits/audits.md#AUD-R205
+  finding: 'tests/e2e/audit_generation_process_test.go:216,290 assume exactly one selected observation even after a second check. V528-003 (2a53bac71f / 5c8fc847) changed HG-R4 to carry bounded earlier observations, so ordinary-grounded-v2 and initial=false fail at the final generation. Line 126 also assumes the revision read immediately after Server restart cannot advance; initial=true instead observes a definite HTTP 412 before any resume mutation.'
+  siblings: 'The same generationProposalStage feeds ordinary, grounded, initial and browser continuation cases. Audit incremental-evidence cancellation already bounds and reconciles stale revision rejections (audit_incremental_evidence_process_test.go:255-299). Start/pause occur while the scripted first model request is blocked. New dynamic chaining fixtures already expect the two retained observations. The restart race predates V528-003 in baseline 14dddad61; introduced_by identifies the traceable retained-context regression, not a new Server defect.'
+  decision: 'Keep exact expected counts for each scenario and read the selected newest result. For resume, re-read only after a definite HTTP 412, keep a bounded number of attempts and the existing logical idempotency key, and fail transport/other responses. Never blindly replay an ambiguous command or relax Server preconditions.'
+scope:
+  in:
+    - Fix both stale observation-count assertions for all shared generation fixture callers while preserving exact sources and verdict assertions.
+    - Bound resume admission across restart recovery revisions without changing Runtime, Server or public API behavior.
+    - Run the real PostgreSQL Server/Runtime continuation root and its shared browser consumers, then the ordinary package and lint gates.
+  out:
+    - New retries for target actions, changed continuation selection, production retry owners, API or model/Skill/catalog changes.
+acceptance_criteria:
+  - id: A1
+    text: Ordinary-grounded and alternate-input continuation retain both selected check observations and publish exactly one checking decision without a duplicate producer.
+  - id: A2
+    text: Initial generation resumes after restart using current preconditions; only definite stale rejections permit a bounded re-read and transport failures still fail.
+  - id: A3
+    text: Shared ordinary, grounded, initial, dynamic and browser process consumers pass with actual Server, Runtime and disposable PostgreSQL; zero selected tests or skipped database execution do not count as passing.
+  - id: A4
+    text: The recorded pre-fix process run fails in all three former continuation cases, and production/catalog/Skill bytes remain unchanged by this correction.
+tests:
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestAudit(HypothesisContinuation|ResearchUI)AcrossProductionProcesses$'
+    covers: [A1, A2, A3, A4]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A3]
+  - command: make lint
+    covers: [A3, A4]
