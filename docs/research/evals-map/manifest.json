@@ -1,6 +1,6 @@
 {
   "date": "2026-12-09",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его запущенный повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -108,12 +108,12 @@
     },
     "checklistq537": {
       "path": "docs/research/source-checklist-qwen32k-evaluation-20261209.md",
-      "sha256": "aec21c9caca5389a9848ce27300a886dbb1bb74f0e9bd188d52304dd84c57ff5"
+      "sha256": "88c3ee41ff101883fd794fd41723da53fb14c343c1d69702bb66d898c0ab485b"
     }
   },
   "inputs": {
-    "data.json": "0b7cec8b09432e111d47e8fa80f51197875ee9c89c56ebe17c3897515d80d4ad",
+    "data.json": "a58389a968cb57bc1cf2d80a65730cca45ce1d7c79fd62c936ef26f6f2defb6f",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "1503b04ac12f6e82b6960908d7faa6556e42f32b4d7535fe50d45fe643697f23"
+  "htmlSHA256": "4ceac750301edbf60fb6f8eab44ade3a7368801b821f1cba87925f93151db95b"
 }

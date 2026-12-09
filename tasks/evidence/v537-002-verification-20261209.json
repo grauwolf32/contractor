@@ -28,8 +28,8 @@
         "lint"
       ],
       "exitCode": 0,
-      "seconds": 224.91,
-      "logSHA256": "sha256:b2851a54493d74788317c3219618fa794052befc81fb4e12cf586796de1e414e"
+      "seconds": 231.1,
+      "logSHA256": "sha256:327f18ae2c40fbf4e8c0ca40cc57ff6e1fd3fc5ede659a3697dbcb62bf925ee7"
     },
     {
       "command": [
@@ -37,8 +37,30 @@
         "docs-dependencies"
       ],
       "exitCode": 0,
-      "seconds": 0.73,
+      "seconds": 0.75,
       "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "docs/research/evals-map/browser.test.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 3.06,
+      "logSHA256": "sha256:714ff926a5a6fd478fce3048b142f513d4cddeaeccd88a650f108466d8f8e49d",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": [
+        "python3",
+        "docs/research/evals-map/build.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "result": "Generated map, source digests and repository-relative links current"
     }
   ],
   "database": {
@@ -53,16 +75,58 @@
     {
       "kind": "operator-script interpreter",
       "detail": "System python lacked psutil before any live mutation; reran using existing Runtime virtualenv."
+    },
+    {
+      "kind": "final lint generated dependency guard",
+      "exitCode": 2,
+      "reason": "configs/README.md changed after dependency graph generation; regenerated with make docs-dependencies and reran full lint successfully."
+    },
+    {
+      "kind": "map browser layout",
+      "passed": 15,
+      "failed": 6,
+      "reason": "Long new learning-card title/metric clipped at 760/1440 px; shortened card text, preserved full detail, rebuilt and all21 cases passed in light/dark/black."
+    },
+    {
+      "kind": "read-only observer interruption",
+      "reason": "External Server release switch briefly refused API reads. Resumed observing the same experiment; no repeated dispatch or replacement members."
     }
   ],
   "scope": "New immutable configs, focused catalog regressions and documentation. No backend/public API/Runtime changes.",
   "liveComparison": {
     "experimentId": "experiment-be84554b800d51378aa8b1186b85ad27",
-    "state": "running"
+    "state": "finished",
+    "freshness": "current",
+    "audits": 12,
+    "runs": 36,
+    "expectedAssertions": 72,
+    "acceptedAssertions": 72,
+    "controlCorrect": 21,
+    "candidateCorrect": 26,
+    "outputLimitFailures": 0,
+    "costCoverage": "complete",
+    "nativeConclusion": "inconclusive",
+    "humanReview": "unscored",
+    "traceCoverage": {
+      "modelCalls": 277,
+      "workerToolCalls": 449,
+      "complete": true
+    }
   },
   "delivery": {
     "branch": "codex/source-checklist-documents-20261209",
     "merged": false,
     "pushed": false
+  },
+  "demoManifestUpdate": {
+    "section": "source_checklist_qwen32k",
+    "currentRelease": "main-dedup-23160a64a639",
+    "otherSectionsPreserved": true,
+    "evaluationPending": false
+  },
+  "cleanup": {
+    "newTestDatabases": 0,
+    "newTestContainers": 0,
+    "oldOwnedDatabasesAlreadyRemoved": true
   }
 }

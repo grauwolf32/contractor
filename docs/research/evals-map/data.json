@@ -712,9 +712,9 @@
     {
       "id": "lh",
       "topic": "hyp",
-      "title": "Польза guidance не гарантирует завершение",
-      "metric": "G7:37→44 useful · checklist:24→6/36 верных",
-      "summary": "Материалы помогают policy-check, но важен полный знаменатель",
+      "title": "Документы помогают policy",
+      "metric": "Qwen:21→26/36 · ответы72/72",
+      "summary": "Неопределённость и дубли остаются",
       "date": "Синтез на 09.12.2026",
       "sources": [
         "r8",
@@ -724,10 +724,11 @@
         "shortdata",
         "g7data",
         "cycle530",
-        "checklist537"
+        "checklist537",
+        "checklistq537"
       ],
-      "detail": "R9: 25→31; R11: 24→26; S6: 27→33; G7: 37→44 полезных. Стоимость ниже в каждом срезе. Compact cycle: документы помогают проверке политики. Source-checklist при том же GLM/4096: принятые ответы36→6/36, корректные24→6/36;45 output-limit отказов у кандидата. Это разные workflow и метрики, их нельзя складывать.",
-      "limits": "R11 сохранил docs-only регрессию 14→12. Положительные controls включены в usefulness; это не vulnerability recall. Новая доставка документов подтверждена, но прежний budget не обеспечил завершение checklist; принятие только успешных ответов скрыло бы регрессию.",
+      "detail": "R9: 25→31; R11: 24→26; S6: 27→33; G7: 37→44 полезных. Стоимость ниже в каждом срезе. Compact cycle: документы помогают проверке политики. Source-checklist при том же GLM/4096: принятые ответы36→6/36, корректные24→6/36;45 output-limit отказов у кандидата. Это разные workflow и метрики, их нельзя складывать. Повтор Qwen4/32768: все 72 ответа приняты, верные 21→26/36 благодаря policy-check; 0 output-limit. Остались 18 ошибочных production-выводов на два варианта и 1 инверсия verdict у кандидата; повторные Findings 5→10.",
+      "limits": "R11 сохранил docs-only регрессию 14→12. Положительные controls включены в usefulness; это не vulnerability recall. Новая доставка документов подтверждена, но прежний budget не обеспечил завершение checklist; принятие только успешных ответов скрыло бы регрессию. Новая Qwen-серия не разделяет эффект модели и output budget относительно прежней GLM. USD Qwen — synthetic gateway estimate.",
       "native": "Синтез",
       "kind": "learning",
       "aux": false,
@@ -848,9 +849,9 @@
     {
       "id": "nh",
       "topic": "hyp",
-      "title": "Qwen4 и больший output",
+      "title": "Неопределённость, вердикт и дубли",
       "metric": "Следующая проверка",
-      "summary": "Повтор Qwen4/32768 запущен; затем независимый перенос",
+      "summary": "Сохранить неизвестные deployment-предпосылки и убрать повторные claims",
       "date": "После среза",
       "sources": [
         "short",
@@ -859,7 +860,7 @@
         "checklist537",
         "checklistq537"
       ],
-      "detail": "Повтор checklist на текущей Qwen4 при 32768 output tokens запущен по решению пользователя 09.12. Сохранены исходные 72 пункта, три повтора и одинаковые бюджеты. После полного разбора оценить перенос на независимые приложения. Более короткий ответ при прежнем GLM/4096 и batch1 остаются неисполненными альтернативами; их не смешивают с новым сравнением.",
+      "detail": "После завершённого Qwen4/32768 повтора отдельно проверить калибровку unknown для production cache/audit-log, согласованность supported/refuted с положительной формулировкой утверждения и сокращение incidental Findings с одной причиной. Затем перенос на независимые приложения и reviewer. Эти изменения ещё не реализованы и не измерены; короткий ответ при GLM/4096 и batch1 также остаются неисполненными альтернативами.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -1039,26 +1040,38 @@
       "id": "checklistq537",
       "topic": "hyp",
       "title": "Source checklist · Qwen4/32768",
-      "metric": "12 members · 72 утверждения",
-      "summary": "Повтор на текущей модели с одинаковым увеличенным output budget",
+      "metric": "Принято 36→36/36 · верно 21→26/36",
+      "summary": "Документы добавили 5 верных policy-ответов; batch завершён полностью",
       "date": "2026-12-09",
       "sources": [
         "checklistq537"
       ],
-      "detail": "Те же source/checklist/OpenAPI bytes и закрытый эталон, два приложения, три повтора, batch2, concurrency4. Control source-only и candidate с точными документами закреплены на одной политике Qwen4/32768. Smoke2/2 верен, один submit_results, точный документ прочитан; трассы7/7 model и14/14 tools. Формальная серия запущена; её качество ещё не оценено.",
-      "limits": "Результата formal comparison пока нет. Знакомые авторские probes; не held-out benchmark. Agent review не human-review. Смена модели и output budget относительно GLM не позволяет разделить их эффекты. USD Qwen — synthetic gateway estimate, не invoice.",
-      "native": "running; human-review ещё не оценён",
+      "detail": "12/12 Audit завершены, 36/36 Runs успешны, 72/72 ответа приняты. Тот же source/checklist/OpenAPI и rubric, Qwen4/32768 в обоих вариантах. Все 18 candidate Runs прочитали точный документ; контроль документов не получил. Policy-verdicts 0→5/6; source defects 6/6 и controls 12/12 в обоих. В каждом варианте 9 ошибок о production cache/audit-log; у candidate ещё одна инверсия verdict при верном объяснении. Output-limit 0, все 277 model и 449 Worker tool spans получены. Batch 35 успешных submit_results плюс 2 scalar submissions; 4 validation errors исправлены в тех же Runs.",
+      "limits": "Знакомые авторские probes; agent review не authenticated human-review; native inconclusive/unscored. Не выделен эффект output budget отдельно от смены GLM на Qwen. Qwen USD — synthetic gateway estimate, не invoice. Во время серии Server обновлён в read-only duplicate-review; последняя пара стартовала после обновления, Runtime/model/input сохранены. Findings 21→25, повторных записей 5→10; это не discovery recall.",
+      "native": "inconclusive; human-review unscored",
       "kind": "eval",
       "aux": false,
-      "status": "Выполняется",
+      "status": "Завершено",
       "stats": [
         [
-          "Smoke tokens",
-          "186 986"
+          "Control / candidate tokens",
+          "3 419 307 / 3 736 600"
         ],
         [
-          "Smoke estimated USD · complete",
-          "$0.0195152"
+          "Control / candidate estimated USD",
+          "$0.3585947 / $0.3916112"
+        ],
+        [
+          "Formal estimate · complete",
+          "$0.7502059"
+        ],
+        [
+          "С smoke · complete",
+          "$0.7697211"
+        ],
+        [
+          "Received model / tool spans",
+          "277/277 · 449/449"
         ]
       ]
     }
@@ -1574,6 +1587,13 @@
       "label": "повтор на текущей Qwen4/32768",
       "type": "theme",
       "basis": "documented"
+    },
+    {
+      "source": "checklistq537",
+      "target": "lh",
+      "label": "policy benefit при полной доставке batch",
+      "type": "supports",
+      "basis": "synthesis"
     }
   ],
   "sources": {
@@ -1686,7 +1706,7 @@
       "href": "../source-checklist-qwen32k-evaluation-20261209.md"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его запущенный повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо.",
   "overview": [
     {
       "topic": "hyp",

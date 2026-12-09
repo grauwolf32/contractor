@@ -17,14 +17,14 @@ context:
     - docs/spec/audits/common-contract.md#ACT-R17
     - docs/spec/audits/worker-completion.md#AWC-R130
     - docs/spec/evals/managed-evals.md
-  research: docs/research/source-checklist-documents-evaluation-20261209.md
+  research: docs/research/source-checklist-qwen32k-evaluation-20261209.md
   boundary: Reuse common Artifact input preparation, Audit batching, result receipts and existing document-aware template. Publish an explicit model-specific policy for the already configured Qwen4 route; do not mutate global model selection, role defaults, Runtime code or immutable predecessor identities.
   decision: Pin the selected Qwen4 profile route and current context capacity in source_checklist_qwen4_32k@1, changing only the output ceiling relative to its current audit-role policy. Both new control and candidate workflows use this exact policy. Updating the canonical audit role version would change the deployment's one-role default mapping and stop substituting older canonical versions; that broader model-default redesign is not required for this bounded comparison. An explicit model-specific policy is an existing supported selection, not a new inheritance mechanism.
   protocol: Same two authored cases, six fixed assertions, three repetitions, 12 Audit members, 72 judgments, batch 2, max_attempts 3, concurrency 4, wall 18000000ms. Preserve original GLM/4096 results separately; the new study compares documents within Qwen4/32768 and cannot isolate a model-versus-budget effect across the two studies. Reuse fixed private rubric and immutable dataset bytes. No oracle or review is uploaded to Workers.
   baseline: Control copies source-checklist@4 checking instructions and seed behavior with the new Qwen policy; candidate copies source-checklist@5 document delivery with that same policy. Eval-only control accepts but does not forward documents.
 scope:
   in:
-    - New immutable Qwen4/32768 ModelPolicy,document-aware Workflow and source-checklist profile, plus an eval-only matched source-only control.
+    - New immutable Qwen4/32768 ModelPolicy, document-aware Workflow and source-checklist profile, plus an eval-only matched source-only control.
     - Catalog checks for exact selected model, all unchanged non-output budgets, identical limits and input contracts, and preserved predecessors.
     - Safe additive publication on existing demo, traced smoke, frozen native comparison, full outcome/cost/trace review and research-map update.
   out:
@@ -33,19 +33,19 @@ requirements:
   - id: R1
     text: Both comparison arms resolve the exact currently configured Qwen4 route with 32768 maxOutputTokens; context capacity, temperature, model/tool call caps, total-token cap, Audit limits and batch size are identical.
   - id: R2
-    text: Candidate passes exact optional documents through the existing common material mechanism; control has no document Worker input. Old profile,Workflow,policy and dataset identities remain unchanged.
+    text: Candidate passes exact optional documents through the existing common material mechanism; control has no document Worker input. Old profile, Workflow, policy and dataset identities remain unchanged.
   - id: R3
     text: Debug delivery and actual effective policy are verified before formal dispatch. Report all original72 expected judgments, technical gaps, duplicates, semantic errors, actual document reads and complete/missing cost coverage without selective replacement.
 failure_outcomes:
   - operation: Publish immutable configs and run paired comparison
     permanent: Existing catalog or exact-input admission rejects conflicting/foreign/malformed content; fix preparation without modifying published identities or inventing a model conclusion.
     retryable: Keep existing classified Run attempts and admission bounds; no hidden replacement member or automatic budget escalation.
-    ambiguous: Reconcile through existing catalog identity,Audit/Run receipts and Eval plan hash before retrying a mutation.
+    ambiguous: Reconcile through existing catalog identity, Audit/Run receipts and Eval plan hash before retrying a mutation.
     cancelled: Existing controllers and allocation cleanup join work; retain every original interrupted outcome.
     timeout: Preserve the finite experiment wall budget and existing Stage/Worker deadlines; failures stay in the original denominator.
 cardinality:
   - collection: Formal comparison
-    expected: Twelve Audit members, 72 fixed assertions,36 initial child Runs.
+    expected: Twelve Audit members, 72 fixed assertions, 36 initial child Runs.
     maximum: At most108 child attempts, plus one ordinary two-assertion smoke with at most3 attempts.
     bound: Native maxMembers 12, maxInFlight 4, finite wall budget and bounded paginated evidence collection.
 lifecycle:
@@ -65,7 +65,7 @@ acceptance_criteria:
   - id: A3
     given: Finished comparison
     when: Publish evidence, report and generated research map
-    then: Report observed quality,technical failures,limits and native unscored verdict without unsupported default promotion; required checks pass and owned test resources are removed.
+    then: Report observed quality, technical failures, limits and native unscored verdict without unsupported default promotion; required checks pass and owned test resources are removed.
 tests:
   - command: go test -count=1 ./tests/eval/source_checklist_documents
     covers: [A1]
@@ -79,3 +79,13 @@ tests:
     covers: [A3]
   - command: node --test docs/research/evals-map/browser.test.cjs
     covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v537-002-verification-20261209.json
+  comparison: tasks/evidence/v537-002-completion-20261209.json
+  report: docs/research/source-checklist-qwen32k-evaluation-20261209.md
+  outcome: All 12 Audit members completed and all 36 Runs succeeded and released. All 72 assertions reviewed; accepted answers 36/36 in both arms, correct judgments 21/36 control versus 26/36 candidate. Every candidate Run read the exact document; no control Run received it. No output-limit failures. The result completes the implementation and comparison, not a general quality-promotion gate.
+  costs: Formal 7155907 tokens and estimated USD 0.750205899999999998; with smoke 7342893 tokens and USD 0.769721099999999998. Complete coverage. Qwen uses synthetic gateway pricing, not a provider invoice. Native conclusion inconclusive and human-review unscored are retained.
+  limits: Familiar authored probes, three repetitions and agent adjudication. Nine production-uncertainty errors per arm, one candidate polarity error, and duplicate records 5 control versus 10 candidate remain. Shared demo Server changed its read-only duplicate-review code before the last pair; Runtime and every actual policy digest were unchanged. Model and budget effects versus the old GLM study are not separately identifiable.
+  checks: Catalog regression, test-config and lint passed; final research-map checks recorded in verification evidence. No new test database or container created. Prior batch/isolated-compaction Runtime, process and PostgreSQL checks remain in V537-001 evidence.
+  delivery: New immutable identities published on the existing demo; no migrations or business-data deletion. Global model selection unchanged. Branch codex/source-checklist-documents-20261209 is not merged into main or pushed.

@@ -577,3 +577,7 @@ and selects `source_checklist_qwen4_32k@1`: the demo's Qwen4 route with a
 preserves the other invocation and Audit budgets without changing global model
 defaults. The matched eval control is `eval-source-checklist-control@2`, which
 uses the original source-only instructions and the same Qwen4 policy.
+The [Qwen4 repeat](../docs/research/source-checklist-qwen32k-evaluation-20261209.md)
+retained all 72 answers: 26/36 correct judgments with documents versus 21/36
+without. Policy checks improved; production uncertainty, one inverted verdict
+and redundant Findings remain. This authored probe is not a general quality gate.
