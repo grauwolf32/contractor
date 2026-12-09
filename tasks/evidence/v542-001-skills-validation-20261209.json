@@ -1,0 +1,43 @@
+{
+  "schema": "contractor.skill-adaptation-validation/v1",
+  "task": "V542-001",
+  "date": "2026-12-09",
+  "base_commit": "309cdd94b",
+  "package": {
+    "name": "vulnerability-chaining",
+    "digest": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+    "stored_bytes": 33585,
+    "resources": 7,
+    "go_validation": "passed",
+    "runtime_python_validation": "passed"
+  },
+  "catalog": {
+    "old_entries_unchanged": 275,
+    "new_entries": [
+      "agent-templates/findings_analyst@2",
+      "agent-templates/project_findings_analyst@2",
+      "instructions/findings-analyst-chaining-worker-v2.md",
+      "instructions/project-findings-chaining-worker-v2.md",
+      "workflows/findings-review@2",
+      "workflows/project-findings-review@2"
+    ]
+  },
+  "checks": [
+    {
+      "command": "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock",
+      "exit_code": 0,
+      "log_sha256": "f52482b36ee5dd06abb197376af906b6bf77a3f82f66ddb487d953c3f7c0aad7"
+    },
+    {
+      "command": "make lint",
+      "exit_code": 0,
+      "log_sha256": "d8b00a790940e1c5f1e2fa94ea6e9b8b2b9cf4f6172eee068be30ec2be279931"
+    }
+  ],
+  "reasoning_review": {
+    "basis": "authored composition examples and static review",
+    "live_model_execution": false,
+    "qualification_task": "V542-004"
+  },
+  "boundary": "Ordinary exact finding readers and Markdown publisher; no graph, target authority or document@1 eligibility expansion"
+}

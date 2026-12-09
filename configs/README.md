@@ -296,6 +296,18 @@ capability requirements are recorded in its `assets/provenance.md`. It is seeded
 into the owner Skill catalog without changing existing Workflow selections.
 See [the Skill guide](../docs/guides/agent-skills.md) for selection and execution.
 
+`skills/vulnerability-chaining/` supplies evidence-based composition analysis to
+the opt-in `findings-review@2` and `project-findings-review@2` Workflows. Their
+new analyst templates keep exact finding selections, evidence paging and the
+ordinary Markdown report output. The package checks each capability-to-condition
+bridge, compatible identity/tenant/baseline/session state and missing evidence;
+analytical support is separate from an observed end-to-end sequence. It adds no
+target activity, graph publication or finding-verification authority.
+`project_findings_analyst@2` uses ordinary Worker response handling: the separate
+`document@1` recovery mode does not admit Skills. Existing caller identities and
+the old recovery selection stay exact. These additions are opt-in methodology,
+not evidence of improved model quality; native qualification is recorded separately.
+
 The four passive source-review Worker templates (`audit_source_checker@3`,
 `audit_risk_source_checker@3`, `audit_standard_source_verifier@3` and
 `audit_asvs_source_verifier@3`) select both `trace` and `vuln-scan`. Their
