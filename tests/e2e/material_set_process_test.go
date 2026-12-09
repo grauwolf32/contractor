@@ -20,6 +20,7 @@ func TestWorkflowMaterialSetsAcrossProductionProcesses(t *testing.T) {
 	t.Run("source-checklist-documents", testSourceChecklistDocuments)
 	t.Run("source-evidence-method", testSourceEvidenceMethod)
 	t.Run("source-leads", testSourceLeads)
+	t.Run("http-discovery", testHTTPDiscovery)
 	t.Run("source-standard-documents", testSourceStandardDocuments)
 	t.Run("workspace-documents", testWorkspaceDocuments)
 	t.Run("investigation-documents", testInvestigationDocuments)

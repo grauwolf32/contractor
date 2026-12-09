@@ -822,3 +822,21 @@ reader. Failed preparation fails without invoking review. No scanner candidate
 is automatically published; matches and empty scans both require interpretation
 against actual source, controls and truthful coverage gaps. These selectors
 provide capabilities; live quality is measured separately.
+
+## Controlled HTTP discovery followed by review
+
+`web-discovery-review@1` is an explicit one-task AuditProfile. Supply exact
+`brief`, `engagement` and `wordlist` inputs plus required `target` containing
+`FUZZ`; optional source and exact `materials` remain supporting context. Its
+ordinary `web-discovery-review@1` Workflow runs the existing controlled ffuf once
+then one HTTP checker, retaining JSON `discovery_report` and native `result`.
+The scanner remains model-free; the checker preserves its configured policy,
+tools, Skills and budget. Failed discovery invokes no review.
+
+Matches, wildcard/soft-404 responses and optional source are not verified effects.
+The reviewer reads the exact report, inspects fresh scoped controls and bodies,
+and records the report with actual captures as accepted evidence. This initial
+task is exploration and has no verdict. Use `vulnerability-chaining@1` for
+separate assertion checks, and native Finding checks for source/new-baseline
+retest; see [independent verification](../docs/guides/discovery-verification-retest.md).
+No new transport, sitemap release guarantee or automatic analyst decision is added.

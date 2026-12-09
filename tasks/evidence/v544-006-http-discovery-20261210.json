@@ -1,0 +1,214 @@
+{
+  "task": "V544-006",
+  "outcome": "One engagement-controlled ffuf discovery followed by one bounded HTTP review with exact report and fresh accepted captures; independent chain and native Finding retest delivery without implicit analyst approval.",
+  "checks": {
+    "catalog": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/http_discovery"
+      ],
+      "exitCode": 0,
+      "seconds": 0.84,
+      "testPass": 2,
+      "testSkip": []
+    },
+    "process": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/http-discovery$"
+      ],
+      "exitCode": 0,
+      "seconds": 122.75,
+      "testPass": 5,
+      "testSkip": []
+    },
+    "finding-retest": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestFindingSource(ValidationAndRetest|DiscoveryRetest)AcrossProcesses$"
+      ],
+      "exitCode": 0,
+      "seconds": 313.51,
+      "testPass": 28,
+      "testSkip": []
+    },
+    "config": {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 2.97
+    },
+    "e2e-unit": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.49
+    },
+    "dependencies": {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 0.84
+    },
+    "lint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 225.46
+    }
+  },
+  "initialFailures": [
+    {
+      "record": {
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-count=1",
+          "./tests/eval/http_discovery"
+        ],
+        "exitCode": 1,
+        "seconds": 0.94,
+        "testPass": 1,
+        "testSkip": []
+      },
+      "cause": "Contract comparison did not yet normalize the explicitly inherited one-hour outer Stage ceiling. Scanner hard 240/300-second deadlines and model absence remain exact; checker effective budget remains equal."
+    },
+    {
+      "record": {
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-tags=e2e",
+          "-count=1",
+          "-timeout=20m",
+          "./tests/e2e",
+          "-run",
+          "^TestWorkflowMaterialSetsAcrossProductionProcesses/http-discovery$"
+        ],
+        "exitCode": 1,
+        "seconds": 123.38,
+        "testPass": 2,
+        "testSkip": []
+      },
+      "cause": "Fixture expected a report after native malformed-wordlist rejection; actual tool_input_invalid occurs before report publication. Positive and wildcard cases already passed; corrected fixture asserts trusted diagnostics, no target traffic and no review."
+    }
+  ],
+  "process": {
+    "audits": 3,
+    "cases": [
+      "observed_path_and_negative_control",
+      "wildcard_identical_body",
+      "invalid_wordlist_no_traffic_or_review"
+    ],
+    "exactWordlistSelectedBeforeCurrentAdvanced": true,
+    "scannerInvocationsPerAudit": 1,
+    "scannerModelCalls": 0,
+    "reviewerInvocations": 2,
+    "actualControlAndEffectCapturesRetained": true,
+    "exactDiscoveryReportRetainedInAudit": true,
+    "exploratoryVerdictOmitted": true,
+    "scopePreserved": true,
+    "priorSubtreesNotCountedAnew": true
+  },
+  "findingReadiness": {
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-tags=e2e",
+      "-count=1",
+      "-timeout=20m",
+      "./tests/e2e",
+      "-run",
+      "^TestFindingSource(ValidationAndRetest|DiscoveryRetest)AcrossProcesses$"
+    ],
+    "passedIncludingParents": 28,
+    "skips": [],
+    "productionPathChanged": false,
+    "originalEvidenceNewSourceAndBaselineRemainIndependent": true,
+    "noImplicitAnalystAssessment": true
+  },
+  "contracts": {
+    "priorShippedLockEntriesPreserved": 384,
+    "newLockEntries": 4,
+    "verifierToolsSkillsAndEffectiveBudgetsUnchanged": true,
+    "outerStageCeilingSeconds": 3600,
+    "scannerToolTimeoutSeconds": 300,
+    "scannerAdapterTimeoutSeconds": 240,
+    "nativePreview": {
+      "canonicalVerifierContractPreservedExceptDiscoveryMethod": true,
+      "oneTaskOneScanOneReview": true,
+      "outerStageCeilingInheritedFromChecker": true,
+      "reviewEffectiveModelBudgetsUnchanged": true,
+      "scannerNativeContractAndDeadlinesPreserved": true
+    },
+    "skillPackages": {
+      "sourceMatchesNativePackages": true,
+      "digests": {
+        "auth-v2": "sha256:46e26a5a3595315afba1d735573ecf160e51845db47532de87b5eced96a02df7",
+        "exploit-v2": "sha256:220e8d49c03724731e9d6608b2c90fcb6d6a854049a41776475c8d4ee45daf68",
+        "vulnerability-chaining": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+      }
+    }
+  },
+  "acceptedDependencyDelivery": {
+    "task": "V543-006",
+    "acceptedTestedCommit": "5b5ec70ba18ecfcc566b0cf11d55c419977e5653",
+    "files": {
+      "agent-templates/vulnerability_chain_analyst.yaml": "sha256:3f14f9a5e1f9cadd56bf864a836cc29a489992bcb5c964befb39614b12076373",
+      "agent-templates/vulnerability_chain_verifier.yaml": "sha256:af4733cb542e77de8b47369c4bf658001df5ff33f9b29e064248fb17ce044378",
+      "instructions/vulnerability-chain-verifier-v1.md": "sha256:661394fa5af878e42ceaba3859e38a45dbf2bc8365ad1b10dae7c4e6da9a5105",
+      "instructions/vulnerability-chaining-stage-v1.md": "sha256:93f240ba97750aca0a601d03c5d524ef614ce9c276bc7e269c76b7a67b6aa9df",
+      "instructions/vulnerability-chaining-worker-v1.md": "sha256:7d99b36495e2f8cb65e1b81cdcfc9f74d9585baeeb69c2a90caba703d80be4e6",
+      "workflows/vulnerability_chain_proposals.yaml": "sha256:0973278ddf0a501ac3010e31baafff47e892799f795791c88403d32989e37059",
+      "workflows/vulnerability_chaining.yaml": "sha256:2a194692ca858220547c086e6cb651844b27f189d6b27e810e3831b4de13a19d",
+      "audit-profiles/vulnerability_chaining.yaml": "sha256:bf9fc78f392cc36a8dc323b3ea0688393373a1b7c1aab3590bc1b44e410e5c48"
+    },
+    "sourceEvidence": "tasks/evidence/v543-006-vulnerability-chaining-20261210.json",
+    "priorProcessCasesNotCountedAnew": true,
+    "firstDemoPublicationPlanned": true
+  },
+  "cleanup": {
+    "ownedTestDatabaseRemoved": true,
+    "sessionsBeforeDrop": 0,
+    "databaseRemaining": 0
+  },
+  "limits": [
+    "Deterministic delivery and boundary checks, not measured model quality.",
+    "Discovery uses unchanged anonymous ffuf selector; engagement permission does not create login.",
+    "Katana lacks controlled HTTP adapter; browser/callback emulation is absent.",
+    "Existing V410-006/007/025 sitemap release tasks remain pending; this packet does not complete them.",
+    "No automatic default or Finding verdict/severity promotion."
+  ],
+  "mergedIntoMain": false,
+  "demoDeployed": false
+}
