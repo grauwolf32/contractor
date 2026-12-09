@@ -5,7 +5,7 @@ milestone: decepticon-skills-first-slice-2026-12
 epic: agent-skills
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - markdown
@@ -108,3 +108,11 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: e0e0e294a72b5072b7880dc03393e69e8cfcda90
+delivery:
+  evidence: tasks/evidence/v542-003-skills-validation-20261209.json
+  result: Compact auth-v2/exploit-v2, opt-in WSTG/security-analysis@3 and full/fast WSTG Profile@3 successors.
+  validation: Both native Go and Runtime Python package validators, creator checks, locked catalog and
+    make lint passed; old package bytes and 284 earlier identities preserved.
+  authority: Operation allowlists, sandbox profiles, standards, limits and model selections are unchanged.
+  semantic_scope: No active target execution or model-quality claim; V542-004 owns bounded native qualification.
