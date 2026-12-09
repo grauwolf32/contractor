@@ -566,4 +566,7 @@ Unlike `audit-source-check@5`, the new Workflow retains the original
 The new profile preserves `source-checklist@4` limits, batching, retries and
 passive policy. Documents supply attributed context, not authority to execute
 requests or proof of a security violation. Missing policy remains uncertainty.
-This configuration change alone establishes no measured quality improvement.
+The [paired demo study](../docs/research/source-checklist-documents-evaluation-20261209.md)
+verified exact document reads but retained only6/36 assigned answers versus36/36
+for the old checking closure at GLM/4096. This version is not recommended as a
+replacement at that budget; the study preserves every failed attempt and cost.

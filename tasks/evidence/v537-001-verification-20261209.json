@@ -114,6 +114,28 @@
       "tests": 21,
       "skips": 0,
       "logSHA256": "sha256:0c572398c25fbf226a09eefe324ea652e6291ba3b1e4b671e923b5eb71afdd94"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 280.84,
+      "logSHA256": "sha256:efcf2eb76dfa4734f8f418e84d41e81189b01cd3adee166d4d2324cc0b988923",
+      "phase": "Final implementation and adjudication-helper verification"
+    },
+    {
+      "command": "node --test --test-reporter=tap docs/research/evals-map/browser.test.cjs",
+      "exitCode": 0,
+      "seconds": 3.05,
+      "summary": [
+        "# tests 21",
+        "# pass 21",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "logSHA256": "sha256:6daf23279595fcf0f4a427984251df9acbefffcc396868b0725827d6f44dd8ba"
     }
   ],
   "database": "owned disposable PostgreSQL; ordinary database tests enabled",
@@ -134,7 +156,45 @@
     {
       "check": "lint",
       "reason": "Shared node_modules symlink rejected by pnpm; installed workspace-owned dependencies and reran."
+    },
+    {
+      "check": "final map browser regression",
+      "reason": "Long next-question title clipped at760/1440px in three themes; shortened card copy, preserving full detail.",
+      "failedLogSHA256": "sha256:77bdeb65d8dbe4ba6353fea45b6e1e2983021fb2c86fe2c16351bfe19508f33e"
     }
   ],
-  "scope": "No backend, wire or API behavior changed. New shipped configs, a catalog equality test, fixed study fixtures and real process handoff regression."
+  "scope": "No backend, wire or API behavior changed. New shipped configs, a catalog equality test, fixed study fixtures and real process handoff regression.",
+  "cleanup": {
+    "database": "contractor_v537_checklist_test",
+    "activeConnectionsBeforeDrop": 0,
+    "remainingDatabaseCount": 0,
+    "at": "2026-12-09T16:52:23.386203+00:00",
+    "otherDatabasesUntouched": true
+  },
+  "liveComparison": {
+    "experimentId": "experiment-e382f1650d96b30b07efdd49f536e4ad",
+    "state": "finished",
+    "members": 12,
+    "expectedAssertions": 72,
+    "reviewedAssertions": 72,
+    "nativeConclusion": "inconclusive",
+    "nativeHumanScores": "unscored",
+    "evidence": "tasks/evidence/v537-001-completion-20261209.json",
+    "map": "docs/research/evals-map/index.html",
+    "successfulOnlyDenominator": false
+  },
+  "delivery": {
+    "branch": "codex/source-checklist-documents-20261209",
+    "merged": false,
+    "pushed": false,
+    "recommendDefaultReplacement": false,
+    "reason": "At original GLM/4096 budget accepted answers fell36/36 to6/36; implementation and comparison criteria completed, quality improvement not established."
+  },
+  "demoManifestUpdate": {
+    "path": "/Users/ruslan/src/contractor/.local/demo/releases/main-qwen4-a1e6359ca9db/manifest.json",
+    "ownedSection": "source_checklist_documents",
+    "otherSectionsPreserved": true,
+    "beforeSHA256": "sha256:e94ddb48a683fe71c39fa7acdab6744e6398093406b53e94bdf4e81df03a0cad",
+    "afterSHA256": "sha256:86c2397f3ea577ab23615f9719e36c4d997eddf9b916f984545470a2bb457e7e"
+  }
 }

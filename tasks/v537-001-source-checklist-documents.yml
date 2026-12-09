@@ -91,3 +91,13 @@ tests:
     covers: [A4]
   - command: Existing demo frozen twelve-member source-checklist comparison at concurrency4
     covers: [A3, A4]
+
+verification:
+  evidence: tasks/evidence/v537-001-verification-20261209.json
+  comparison: tasks/evidence/v537-001-completion-20261209.json
+  report: docs/research/source-checklist-documents-evaluation-20261209.md
+  outcome: All12 native Audit members and69 child Runs settled; all72 expected assertions reviewed. Exact documents were available and read in50/50 candidate Runs and absent from19 control Runs. At the same effective GLM5.3Flash/4096 policy, accepted answers fell36/36 to6/36 and correct accepted judgments24/36 to6/36. This completes the requested implementation and comparison, not a quality-promotion gate.
+  costs: Formal11336388 tokens and USD0.780254619; with smoke11764094 tokens and USD0.821123879,reported/complete. Native conclusion remains inconclusive and human-review unscored.
+  limits: Known authored fixtures,three repeats,one non-blind agent reviewer; shared demo changed Runtime cost-accounting code during the series. Model and budget digests remained equal; the source delta and five subsequent Runs are retained in evidence. No default replacement is recommended at this budget.
+  checks: Catalog and fixture tests,test-config,full untagged e2e package,real Server/Runtime/PostgreSQL material handoff,ArtifactStore,negative Run admission,final lint and21 map browser cases passed. Two explicitly disabled heavy-I/O tests are skips,not passing coverage. Owned disposable database removed and absence verified.
+  delivery: Immutable configs published on the existing demo; no migrations or business-data deletion. Branch codex/source-checklist-documents-20261209 is not merged into main or pushed.

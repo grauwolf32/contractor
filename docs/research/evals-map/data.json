@@ -712,20 +712,22 @@
     {
       "id": "lh",
       "topic": "hyp",
-      "title": "Grounded guidance перспективно",
-      "metric": "G7: 37 → 44 useful · cost −50.0%",
-      "summary": "Выигрыш повторился, общий эффект ещё не доказан",
-      "date": "Синтез на 02.12.2026",
+      "title": "Польза guidance не гарантирует завершение",
+      "metric": "G7:37→44 useful · checklist:24→6/36 верных",
+      "summary": "Материалы помогают policy-check, но важен полный знаменатель",
+      "date": "Синтез на 09.12.2026",
       "sources": [
         "r8",
         "r9",
         "r11",
         "short",
         "shortdata",
-        "g7data"
+        "g7data",
+        "cycle530",
+        "checklist537"
       ],
-      "detail": "R9: 25→31; R11: 24→26; S6: 27→33; G7: 37→44 полезных. Стоимость ниже в каждом срезе.",
-      "limits": "R11 сохранил docs-only регрессию 14→12. Положительные controls включены в usefulness; это не vulnerability recall.",
+      "detail": "R9: 25→31; R11: 24→26; S6: 27→33; G7: 37→44 полезных. Стоимость ниже в каждом срезе. Compact cycle: документы помогают проверке политики. Source-checklist при том же GLM/4096: принятые ответы36→6/36, корректные24→6/36;45 output-limit отказов у кандидата. Это разные workflow и метрики, их нельзя складывать.",
+      "limits": "R11 сохранил docs-only регрессию 14→12. Положительные controls включены в usefulness; это не vulnerability recall. Новая доставка документов подтверждена, но прежний budget не обеспечил завершение checklist; принятие только успешных ответов скрыло бы регрессию.",
       "native": "Синтез",
       "kind": "learning",
       "aux": false,
@@ -846,16 +848,17 @@
     {
       "id": "nh",
       "topic": "hyp",
-      "title": "Независимый перенос",
+      "title": "Завершение и перенос",
       "metric": "Следующая проверка",
-      "summary": "Новые приложения + второй reviewer",
+      "summary": "Короткий ответ при4096; независимые приложения",
       "date": "После среза",
       "sources": [
         "short",
         "gm2",
-        "r11"
+        "r11",
+        "checklist537"
       ],
-      "detail": "Проверить useful count по strata, oracle-backed coverage и полную стоимость. Не ограничиваться permissive binary pass.",
+      "detail": "Проверить useful count по strata, oracle-backed coverage и полную стоимость. Не ограничиваться permissive binary pass. Перед переносом checklist проверить более короткий ответ при том же4096,batch2 и бюджете; уменьшение batch до1 — отдельная альтернатива с другой стоимостью на checklist. Эти варианты ещё не исполнялись.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -996,26 +999,38 @@
       "id": "checklist537",
       "topic": "hyp",
       "title": "Source checklist · точные документы",
-      "metric": "12 Audit / 72 фиксированных утверждения",
-      "summary": "Парное сравнение ещё выполняется",
+      "metric": "Принято 36→6/36 · верно 24→6/36",
+      "summary": "Точная доставка работает; завершение при4096 ухудшилось",
       "date": "2026-12-09",
       "sources": [
         "checklist537"
       ],
-      "detail": "source-checklist@4 closure против@5; два приложения,три повтора,concurrency4. Явно закреплённые GLM5.3Flash и4096 совпадают. Smoke доказал точное чтение material-set и полную доставку debug; два отказа по лимиту ответа и одна инверсия verdict сохранены.",
-      "limits": "Знакомые авторские probes; не discovery recall, не held-out benchmark. Agent review не human-review. Формальные результаты пока не получены.",
-      "native": "inconclusive; серия выполняется",
+      "detail": "12/12 Audit завершены,69 Runs,72 фиксированных утверждения; два приложения,три повтора,concurrency4. GLM5.3Flash/4096 одинаковы. Все50 Runs кандидата прочитали точный OpenAPI; контроль документов не получил. У кандидата45 output-limit и2 InvalidGatewayToolArguments отказа,30 пунктов без ответа. Два policy-ответа обоснованы документом; все принятые6 ответов верны, но это6/36 исходных пунктов.",
+      "limits": "Знакомые авторские probes; не discovery recall, не held-out benchmark. Agent review не human-review; native human scores unscored. Успешное завершение Audit не означает ответы на все Task. Замена текущего профиля при этом бюджете не рекомендуется. Во время серии изменился Runtime cost accounting; model/budget digests совпали, смена сборки сохранена в отчёте.",
+      "native": "inconclusive; human-review unscored",
       "kind": "eval",
       "aux": false,
-      "status": "Выполняется",
+      "status": "Завершено",
       "stats": [
         [
-          "Smoke tokens",
-          "427 706"
+          "Control / candidate tokens",
+          "5 380 618 / 5 955 770"
         ],
         [
-          "Smoke reported cost",
-          "$0.04086926"
+          "Control / candidate reported USD",
+          "$0.392238819 / $0.388015800"
+        ],
+        [
+          "Formal cost · complete",
+          "$0.780254619"
+        ],
+        [
+          "С smoke · complete",
+          "$0.821123879"
+        ],
+        [
+          "Received model / tool spans",
+          "471/471 · 751/751"
         ]
       ]
     }
@@ -1510,6 +1525,20 @@
       "label": "те же приложения,фиксированные утверждения",
       "type": "theme",
       "basis": "documented"
+    },
+    {
+      "source": "cycle530",
+      "target": "lh",
+      "label": "польза и полнота результата",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "checklist537",
+      "target": "lh",
+      "label": "польза и полнота результата",
+      "type": "supports",
+      "basis": "synthesis"
     }
   ],
   "sources": {
