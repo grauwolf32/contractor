@@ -76,14 +76,16 @@
   "validation": {
     "fixtureMaterialization": "passed; production collection decoder; nine cases byte-reproduced",
     "lockedCatalog": "passed",
-    "makeLint": "passed",
+    "makeLint": "passed, including repeat after final research/map edits",
     "researchMapBuildAndCheck": "passed",
-    "mapBrowser": "passed; 21 tests, 0 failures/skips; 390/760/1440 px, light/dark/black"
+    "mapBrowser": "passed; 21 tests, 0 failures/skips; 390/760/1440 px, light/dark/black",
+    "newMapCard": "passed; causal filter, chaining search, card and two source links"
   },
   "validationLogSHA256": {
     "v542-final-fixtures.log": "sha256:6c43f12e7b16927da0e153f58484cde78f91b735f5ecf9d7b07bb3510a45ef37",
     "v542-final-config.log": "sha256:55c49ea555f437c0e1cd780da5b6f35e5797cbe9222b40fb88482d48a73b0264",
-    "v542-final-lint.log": "sha256:3012efc1809c4d72f0e3f462bbc8c1067f075aedc5f465e1dccf6a617cc1956a"
+    "v542-final-lint.log": "sha256:3012efc1809c4d72f0e3f462bbc8c1067f075aedc5f465e1dccf6a617cc1956a",
+    "v542-final-docs-lint.log": "sha256:8102dd04cd4a4c65f6c38ed4ab4b21e29d103732ec352fd0ee6369b149fed0b1"
   },
   "limits": [
     "Identical arms; no no-Skill baseline or causal improvement inference.",
