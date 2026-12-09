@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V542-001, V542-002, V542-003]
 languages: [yaml, markdown]
 goal: Local main contains the verified exact-document source-checklist and source-standard packages through a two-parent merge while retaining concurrent catalog identities and research records.
@@ -37,3 +37,10 @@ tests:
     covers: [A1, A2]
   - command: node --test docs/research/evals-map/browser.test.cjs
     covers: [A2]
+
+implementation_commit: b2c2e1a13f0410dafc995d34e5d52eb9b4525854
+verification:
+  evidence: tasks/evidence/v542-004-main-integration-20261209.json
+  outcome: Verified two-parent merge retains both histories and all immutable catalog identities. Source lane task IDs reassigned to V542 because unrelated main tasks own V537; native Eval/evidence identities remain historical.
+  checks: Both catalog packages with real PostgreSQL (16 passed, zero skips), material process gate (18 passed, zero skips), test-config, lint, map build check and all 21 map browser cases passed.
+  cleanup: Owned test database dropped and absence verified. Primary checkout untouched; no origin push or demo deployment.
