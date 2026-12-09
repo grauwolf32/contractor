@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V537-002]
 languages: [yaml, go, markdown]
 goal: Owners can supply exact policy and architecture documents to five existing ASVS, WSTG and Top 10 source-review profiles through three shared Workflows, using existing Contractor material preparation instead of separate per-profile features.
@@ -85,3 +85,5 @@ verification:
   limits: Scripted Gateway verifies exact delivery and retention through real components; model quality has not been measured on the five standard profiles. No new live campaign, deployment or new model selection is claimed.
   cleanup: One owned disposable test database created, all pools/processes stopped, database dropped and absence verified. No live business data changed.
   delivery: Committed on codex/source-checklist-documents-20261209; main merge, origin push and demo deployment remain outside this task.
+
+implementation_commit: b4f2023b508c109434a7cbf08ecb8ca371b7c911
