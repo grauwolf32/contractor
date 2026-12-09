@@ -1,0 +1,108 @@
+{
+  "operation": "analysis-workflow-demo-deployment",
+  "task": "V544-001",
+  "sourceCommit": "59e6d0de47ccc82d74573fce8d3ee657f45c081b",
+  "readyAt": "2026-12-09T20:18:50.432056+00:00",
+  "newFiles": [
+    {
+      "path": "instructions/likec4-analysis-build-planner-documents-v2.md",
+      "sha256": "sha256:a006de83248bc73a2c9272b1242abead5ec0d2167f9b2132af9bb6a4eed9b0ff"
+    },
+    {
+      "path": "instructions/likec4-analysis-validate-planner-documents-v2.md",
+      "sha256": "sha256:373cab0965a94497acc25fe1744e0babf560de7c5a42024e2caf35917fd83ce5"
+    },
+    {
+      "path": "workflows/openapi_from_analysis_v2.yaml",
+      "sha256": "sha256:9b20ab148e2f454da106c488a3f8a19f824d95ea8d688a058aae4c3543d46b15"
+    },
+    {
+      "path": "workflows/likec4_from_analysis_v2.yaml",
+      "sha256": "sha256:ccdb21c9a3a15408cd30e6369006b38a79c07bd0bdf5dd2cbf1471413c9e913d"
+    },
+    {
+      "path": "workflows/source_openapi_prepare_work_v3.yaml",
+      "sha256": "sha256:3d0f339fdfa55beed1b66816f056d83192ab8e8e3ff337052a9795b4fc59a3c1"
+    }
+  ],
+  "serverRuntimeUICodeUnchanged": true,
+  "modelsPreserved": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false,
+  "backup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-59e6d0de47cc-20261209T201830Z",
+    "databaseSHA256": "sha256:813ba54871c864c8e81e0218393ee144ac3957ac947be048285950e5daa459a9",
+    "filesSHA256": "sha256:d1a871093fd130114bb08e211dfdbded829ca92827b473a58067872c2a00d9e5",
+    "databaseBytes": 326637235,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "priorCatalogFilesPreserved": 739,
+  "priorPublishedIdentitiesPreserved": 515,
+  "verifiedSelectors": {
+    "/v1/workflows/openapi-from-analysis/versions/2": {
+      "ref": {
+        "name": "openapi-from-analysis",
+        "version": "2"
+      },
+      "inputs": [
+        "dependency_report",
+        "existing_openapi",
+        "material",
+        "materials",
+        "project_report",
+        "source"
+      ]
+    },
+    "/v1/workflows/likec4-from-analysis/versions/2": {
+      "ref": {
+        "name": "likec4-from-analysis",
+        "version": "2"
+      },
+      "inputs": [
+        "dependency_report",
+        "existing_likec4",
+        "material",
+        "materials",
+        "project_report",
+        "source"
+      ]
+    },
+    "/v1/workflows/source-openapi-prepare-work/versions/3": {
+      "ref": {
+        "name": "source-openapi-prepare-work",
+        "version": "3"
+      },
+      "inputs": [
+        "engagement",
+        "existing_openapi",
+        "material",
+        "materials",
+        "request_values",
+        "source"
+      ]
+    }
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "144",
+    "updatedAt": "2026-12-09T20:18:50.434946Z"
+  },
+  "queueAtIndependentRead": {
+    "paused": false,
+    "revision": "144",
+    "updatedAt": "2026-12-09T20:18:50.434946Z"
+  },
+  "runtimeAgents": 4,
+  "availableSlotsWhenReady": 13,
+  "health": {
+    "http://127.0.0.1:8080/healthz": 200,
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174/": 200
+  },
+  "catalogDeploymentHistoryEntries": 3,
+  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-59e6d0de47cc/manifest.json",
+  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-analysis-20261209/deployment.json"
+}

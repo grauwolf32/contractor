@@ -17,7 +17,7 @@
     "actualServerPreparationStages": 1,
     "liveModelCalls": 0,
     "liveQualityMeasured": false,
-    "demoDeployment": false
+    "demoDeployment": true
   },
   "checks": [
     {
@@ -177,8 +177,19 @@
   "delivery": {
     "branch": "codex/analysis-document-inputs-20261209",
     "push": false,
-    "mergedIntoMain": false,
-    "demoPublication": "Pending verified main integration"
+    "mergedIntoMain": true,
+    "demoPublication": "Completed; five owned files only, prior configurations and settings preserved",
+    "implementationCommit": "b7aefb86a2e33760add260aad117cc758c65366d",
+    "featureHead": "d4d79ec9b95abaea7bbe78eaba4f3dce96b30997",
+    "mainMergeCommit": "59e6d0de47ccc82d74573fce8d3ee657f45c081b",
+    "mergeParents": [
+      "8361d3e796c73905a9a9f54d747d15a66a52cec2",
+      "d4d79ec9b95abaea7bbe78eaba4f3dce96b30997"
+    ],
+    "mainIntegration": "Merged with no-ff after preserving parallel main changes",
+    "demoSourceCommit": "59e6d0de47ccc82d74573fce8d3ee657f45c081b",
+    "demoReadyAt": "2026-12-09T20:18:50.432056+00:00",
+    "demoEvidence": "tasks/evidence/v544-001-demo-20261209.json"
   },
   "beforeParallelIntegration": {
     "task": "V544-001",
