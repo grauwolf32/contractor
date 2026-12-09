@@ -1,3 +1,4 @@
+import { DuplicateReview } from "../../issues/duplicate-review";
 import { useId } from "react";
 import { useParams } from "react-router";
 import { ErrorNotice } from "../../../app/error-notice";
@@ -119,6 +120,11 @@ export function ProjectFindingsRoute() {
           </Button>
         )}
       </div>
+      <DuplicateReview
+        projectId={projectId}
+        findings={visible}
+        onRefresh={refresh}
+      />
       {findings.isPending ? (
         <p role="status">Loading possible issues…</p>
       ) : null}

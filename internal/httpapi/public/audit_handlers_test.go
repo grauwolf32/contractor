@@ -627,3 +627,10 @@ func (f *fakeAuditManagement) Materials(context.Context, auditstore.MaterialList
 func (f *fakeAuditManagement) TaskAttempts(context.Context, auditstore.TaskAttemptListParams) (auditstore.TaskAttemptPage, error) {
 	return auditstore.TaskAttemptPage{Items: []auditstore.TaskAttempt{}, AuditRevision: 1}, nil
 }
+
+func (f *fakeAuditManagement) ReviewFindingDuplicates(context.Context, string, string, []auditservice.DuplicateFindingSelection) (auditservice.DuplicateReviewResult, error) {
+	return auditservice.DuplicateReviewResult{}, f.err
+}
+func (f *fakeAuditManagement) ConfirmFindingDuplicates(context.Context, auditservice.ConfirmFindingDuplicatesParams) (auditservice.ConfirmFindingDuplicatesResult, error) {
+	return auditservice.ConfirmFindingDuplicatesResult{}, f.err
+}

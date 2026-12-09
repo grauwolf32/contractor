@@ -2618,6 +2618,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{projectId}/findings/duplicate-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review explained candidate groups in an explicit finding selection */
+        post: operations["reviewFindingDuplicates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/findings/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Atomically mark selected findings as duplicates of one retained target */
+        post: operations["confirmFindingDuplicates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{projectId}/findings": {
         parameters: {
             query?: never;
@@ -7163,6 +7201,46 @@ export interface components {
         };
         EditProjectFindingResult: {
             finding: components["schemas"]["ProjectFinding"];
+            replayed: boolean;
+        };
+        DuplicateFindingSelection: {
+            findingId: components["schemas"]["ResourceId"];
+            revision: number;
+        };
+        FindingDuplicateReviewRequest: {
+            findings: components["schemas"]["DuplicateFindingSelection"][];
+        };
+        FindingDuplicateReviewInput: {
+            findingId: components["schemas"]["ResourceId"];
+            revision: number;
+            title: string;
+            description: string;
+            truncated: boolean;
+            subject: components["schemas"]["FindingSubject"] | null;
+            locations: components["schemas"]["FindingLocation"][];
+        };
+        FindingDuplicateReviewPair: {
+            leftId: components["schemas"]["ResourceId"];
+            rightId: components["schemas"]["ResourceId"];
+            reasons: string[];
+        };
+        FindingDuplicateReviewGroup: {
+            members: components["schemas"]["FindingDuplicateReviewInput"][];
+            pairs: components["schemas"]["FindingDuplicateReviewPair"][];
+        };
+        FindingDuplicateReviewResult: {
+            projectRevision: number;
+            selectedCount: number;
+            groups: components["schemas"]["FindingDuplicateReviewGroup"][];
+        };
+        ConfirmFindingDuplicatesRequest: {
+            target: components["schemas"]["DuplicateFindingSelection"];
+            members: components["schemas"]["DuplicateFindingSelection"][];
+            rationale: components["schemas"]["DecisionRationale"];
+        };
+        ConfirmFindingDuplicatesResult: {
+            target: components["schemas"]["DuplicateFindingSelection"];
+            members: components["schemas"]["DuplicateFindingSelection"][];
             replayed: boolean;
         };
         ProjectFindingSourcePreview: {
@@ -13842,6 +13920,95 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["FindingCorrelationStale"];
+            422: components["responses"]["FindingCorrelationItemTooLarge"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    reviewFindingDuplicates: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required with exact allowlist match when sessionCookie authenticates an unsafe request. */
+                Origin?: components["parameters"]["OptionalOrigin"];
+                /** @description Required for sessionCookie authentication; omitted for bearerAuth. */
+                "X-CSRF-Token"?: components["parameters"]["OptionalCSRFToken"];
+            };
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingDuplicateReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Review explained candidate groups in an explicit finding selection */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingDuplicateReviewResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
+            413: components["responses"]["PayloadTooLarge"];
+            422: components["responses"]["FindingCorrelationItemTooLarge"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    confirmFindingDuplicates: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required with exact allowlist match when sessionCookie authenticates an unsafe request. */
+                Origin?: components["parameters"]["OptionalOrigin"];
+                /** @description Required for sessionCookie authentication; omitted for bearerAuth. */
+                "X-CSRF-Token"?: components["parameters"]["OptionalCSRFToken"];
+                /** @description Binds this exact request. Repeating it with the same key replays the original result; sending a different request with the key is the permanent 409 `idempotency_conflict` (retryable false), and only a new key can carry the changed request. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmFindingDuplicatesRequest"];
+            };
+        };
+        responses: {
+            /** @description Atomically mark selected findings as duplicates of one retained target */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "Idempotency-Replayed": components["headers"]["IdempotencyReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmFindingDuplicatesResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
+            413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["FindingCorrelationItemTooLarge"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["StorageTransactionConflict"];

@@ -7964,6 +7964,20 @@ type ConfigurationResource_Body struct {
 // ConfigurationResourceSource defines model for ConfigurationResource.Source.
 type ConfigurationResourceSource string
 
+// ConfirmFindingDuplicatesRequest defines model for ConfirmFindingDuplicatesRequest.
+type ConfirmFindingDuplicatesRequest struct {
+	Members   []DuplicateFindingSelection `json:"members"`
+	Rationale DecisionRationale           `json:"rationale"`
+	Target    DuplicateFindingSelection   `json:"target"`
+}
+
+// ConfirmFindingDuplicatesResult defines model for ConfirmFindingDuplicatesResult.
+type ConfirmFindingDuplicatesResult struct {
+	Members  []DuplicateFindingSelection `json:"members"`
+	Replayed bool                        `json:"replayed"`
+	Target   DuplicateFindingSelection   `json:"target"`
+}
+
 // ConsumerExecutionConfig defines model for ConsumerExecutionConfig.
 type ConsumerExecutionConfig struct {
 	// CompactorModel Compactor model alias. Captured executions use the owning Worker or Planner model unless explicitly selected (TPL-R121); catalog views expose the declared policy alias.
@@ -8290,6 +8304,12 @@ type DroppedSpanDiagnosticCounts struct {
 
 	// Shutdown Canonical decimal uint64, at most 18446744073709551615. Never parse through a JavaScript number.
 	Shutdown DiagnosticUnsignedDecimal `json:"shutdown"`
+}
+
+// DuplicateFindingSelection defines model for DuplicateFindingSelection.
+type DuplicateFindingSelection struct {
+	FindingId ResourceId `json:"findingId"`
+	Revision  int        `json:"revision"`
 }
 
 // EditProjectFindingRequest defines model for EditProjectFindingRequest.
@@ -9717,6 +9737,42 @@ type FindingCorrelationReadScope2 struct {
 
 // FindingCorrelationReadScope2Kind defines model for FindingCorrelationReadScope.2.Kind.
 type FindingCorrelationReadScope2Kind string
+
+// FindingDuplicateReviewGroup defines model for FindingDuplicateReviewGroup.
+type FindingDuplicateReviewGroup struct {
+	Members []FindingDuplicateReviewInput `json:"members"`
+	Pairs   []FindingDuplicateReviewPair  `json:"pairs"`
+}
+
+// FindingDuplicateReviewInput defines model for FindingDuplicateReviewInput.
+type FindingDuplicateReviewInput struct {
+	Description string                            `json:"description"`
+	FindingId   ResourceId                        `json:"findingId"`
+	Locations   []FindingLocation                 `json:"locations"`
+	Revision    int                               `json:"revision"`
+	Subject     nullable.Nullable[FindingSubject] `json:"subject"`
+	Title       string                            `json:"title"`
+	Truncated   bool                              `json:"truncated"`
+}
+
+// FindingDuplicateReviewPair defines model for FindingDuplicateReviewPair.
+type FindingDuplicateReviewPair struct {
+	LeftId  ResourceId `json:"leftId"`
+	Reasons []string   `json:"reasons"`
+	RightId ResourceId `json:"rightId"`
+}
+
+// FindingDuplicateReviewRequest defines model for FindingDuplicateReviewRequest.
+type FindingDuplicateReviewRequest struct {
+	Findings []DuplicateFindingSelection `json:"findings"`
+}
+
+// FindingDuplicateReviewResult defines model for FindingDuplicateReviewResult.
+type FindingDuplicateReviewResult struct {
+	Groups          []FindingDuplicateReviewGroup `json:"groups"`
+	ProjectRevision int                           `json:"projectRevision"`
+	SelectedCount   int                           `json:"selectedCount"`
+}
 
 // FindingExactArtifact defines model for FindingExactArtifact.
 type FindingExactArtifact struct {
@@ -13643,6 +13699,27 @@ type ListProjectFindingsParams struct {
 	ProjectRevision *int    `form:"projectRevision,omitempty" json:"projectRevision,omitempty"`
 }
 
+// ReviewFindingDuplicatesParams defines parameters for ReviewFindingDuplicates.
+type ReviewFindingDuplicatesParams struct {
+	// Origin Required with exact allowlist match when sessionCookie authenticates an unsafe request.
+	Origin *OptionalOrigin `json:"Origin,omitempty"`
+
+	// XCSRFToken Required for sessionCookie authentication; omitted for bearerAuth.
+	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
+}
+
+// ConfirmFindingDuplicatesParams defines parameters for ConfirmFindingDuplicates.
+type ConfirmFindingDuplicatesParams struct {
+	// Origin Required with exact allowlist match when sessionCookie authenticates an unsafe request.
+	Origin *OptionalOrigin `json:"Origin,omitempty"`
+
+	// XCSRFToken Required for sessionCookie authentication; omitted for bearerAuth.
+	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Binds this exact request. Repeating it with the same key replays the original result; sending a different request with the key is the permanent 409 `idempotency_conflict` (retryable false), and only a new key can carry the changed request.
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
 // EditProjectFindingParams defines parameters for EditProjectFinding.
 type EditProjectFindingParams struct {
 	// IdempotencyKey Binds this exact request. Repeating it with the same key replays the original result; sending a different request with the key is the permanent 409 `idempotency_conflict` (retryable false), and only a new key can carry the changed request.
@@ -13988,6 +14065,12 @@ type ImportEvalDatasetJSONRequestBody = EvalDatasetInput
 
 // CreateEvalExperimentJSONRequestBody defines body for CreateEvalExperiment for application/json ContentType.
 type CreateEvalExperimentJSONRequestBody = EvalCreateExperiment
+
+// ReviewFindingDuplicatesJSONRequestBody defines body for ReviewFindingDuplicates for application/json ContentType.
+type ReviewFindingDuplicatesJSONRequestBody = FindingDuplicateReviewRequest
+
+// ConfirmFindingDuplicatesJSONRequestBody defines body for ConfirmFindingDuplicates for application/json ContentType.
+type ConfirmFindingDuplicatesJSONRequestBody = ConfirmFindingDuplicatesRequest
 
 // EditProjectFindingJSONRequestBody defines body for EditProjectFinding for application/json ContentType.
 type EditProjectFindingJSONRequestBody = EditProjectFindingRequest
@@ -19521,6 +19604,34 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/projects/{projectId}/findings (the `ListProjectFindings` operationId).
 	ListProjectFindings(ctx context.Context, projectId ProjectId, params *ListProjectFindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ReviewFindingDuplicatesWithBody Review explained candidate groups in an explicit finding selection
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/projects/{projectId}/findings/duplicate-review (the `ReviewFindingDuplicates` operationId).
+	ReviewFindingDuplicatesWithBody(ctx context.Context, projectId ProjectId, params *ReviewFindingDuplicatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReviewFindingDuplicates Review explained candidate groups in an explicit finding selection
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/projects/{projectId}/findings/duplicate-review (the `ReviewFindingDuplicates` operationId).
+	ReviewFindingDuplicates(ctx context.Context, projectId ProjectId, params *ReviewFindingDuplicatesParams, body ReviewFindingDuplicatesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmFindingDuplicatesWithBody Atomically mark selected findings as duplicates of one retained target
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/projects/{projectId}/findings/duplicates (the `ConfirmFindingDuplicates` operationId).
+	ConfirmFindingDuplicatesWithBody(ctx context.Context, projectId ProjectId, params *ConfirmFindingDuplicatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmFindingDuplicates Atomically mark selected findings as duplicates of one retained target
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/projects/{projectId}/findings/duplicates (the `ConfirmFindingDuplicates` operationId).
+	ConfirmFindingDuplicates(ctx context.Context, projectId ProjectId, params *ConfirmFindingDuplicatesParams, body ConfirmFindingDuplicatesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetProjectFinding Read one canonical Project Finding and its immutable problem claim
 	//
 	// Corresponds with GET /v1/projects/{projectId}/findings/{findingId} (the `GetProjectFinding` operationId).
@@ -22551,6 +22662,74 @@ func (c *Client) ListProjectFindingSourceHistory(ctx context.Context, projectId 
 // Corresponds with GET /v1/projects/{projectId}/findings (the `ListProjectFindings` operationId).
 func (c *Client) ListProjectFindings(ctx context.Context, projectId ProjectId, params *ListProjectFindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListProjectFindingsRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReviewFindingDuplicatesWithBody Review explained candidate groups in an explicit finding selection
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/projects/{projectId}/findings/duplicate-review (the `ReviewFindingDuplicates` operationId).
+func (c *Client) ReviewFindingDuplicatesWithBody(ctx context.Context, projectId ProjectId, params *ReviewFindingDuplicatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReviewFindingDuplicatesRequestWithBody(c.Server, projectId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReviewFindingDuplicates Review explained candidate groups in an explicit finding selection
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/projects/{projectId}/findings/duplicate-review (the `ReviewFindingDuplicates` operationId).
+func (c *Client) ReviewFindingDuplicates(ctx context.Context, projectId ProjectId, params *ReviewFindingDuplicatesParams, body ReviewFindingDuplicatesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReviewFindingDuplicatesRequest(c.Server, projectId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmFindingDuplicatesWithBody Atomically mark selected findings as duplicates of one retained target
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/projects/{projectId}/findings/duplicates (the `ConfirmFindingDuplicates` operationId).
+func (c *Client) ConfirmFindingDuplicatesWithBody(ctx context.Context, projectId ProjectId, params *ConfirmFindingDuplicatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmFindingDuplicatesRequestWithBody(c.Server, projectId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmFindingDuplicates Atomically mark selected findings as duplicates of one retained target
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/projects/{projectId}/findings/duplicates (the `ConfirmFindingDuplicates` operationId).
+func (c *Client) ConfirmFindingDuplicates(ctx context.Context, projectId ProjectId, params *ConfirmFindingDuplicatesParams, body ConfirmFindingDuplicatesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmFindingDuplicatesRequest(c.Server, projectId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -32317,6 +32496,161 @@ func NewListProjectFindingsRequest(server string, projectId ProjectId, params *L
 	return req, nil
 }
 
+// NewReviewFindingDuplicatesRequest calls the generic ReviewFindingDuplicates builder with application/json body
+func NewReviewFindingDuplicatesRequest(server string, projectId ProjectId, params *ReviewFindingDuplicatesParams, body ReviewFindingDuplicatesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewReviewFindingDuplicatesRequestWithBody(server, projectId, params, "application/json", bodyReader)
+}
+
+// NewReviewFindingDuplicatesRequestWithBody constructs an http.Request for the ReviewFindingDuplicates method, with any body, and a specified content type
+func NewReviewFindingDuplicatesRequestWithBody(server string, projectId ProjectId, params *ReviewFindingDuplicatesParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "projectId", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects/%s/findings/duplicate-review", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.Origin != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Origin", *params.Origin, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uri"})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Origin", headerParam0)
+		}
+
+		if params.XCSRFToken != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-CSRF-Token", *params.XCSRFToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-CSRF-Token", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewConfirmFindingDuplicatesRequest calls the generic ConfirmFindingDuplicates builder with application/json body
+func NewConfirmFindingDuplicatesRequest(server string, projectId ProjectId, params *ConfirmFindingDuplicatesParams, body ConfirmFindingDuplicatesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConfirmFindingDuplicatesRequestWithBody(server, projectId, params, "application/json", bodyReader)
+}
+
+// NewConfirmFindingDuplicatesRequestWithBody constructs an http.Request for the ConfirmFindingDuplicates method, with any body, and a specified content type
+func NewConfirmFindingDuplicatesRequestWithBody(server string, projectId ProjectId, params *ConfirmFindingDuplicatesParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "projectId", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects/%s/findings/duplicates", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.Origin != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Origin", *params.Origin, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uri"})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Origin", headerParam0)
+		}
+
+		if params.XCSRFToken != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-CSRF-Token", *params.XCSRFToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-CSRF-Token", headerParam1)
+		}
+
+		var headerParam2 string
+
+		headerParam2, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam2)
+
+	}
+
+	return req, nil
+}
+
 // NewGetProjectFindingRequest constructs an http.Request for the GetProjectFinding method
 func NewGetProjectFindingRequest(server string, projectId ProjectId, findingId FindingId) (*http.Request, error) {
 	var err error
@@ -36095,6 +36429,34 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/projects/{projectId}/findings (the `ListProjectFindings` operationId).
 	ListProjectFindingsWithResponse(ctx context.Context, projectId ProjectId, params *ListProjectFindingsParams, reqEditors ...RequestEditorFn) (*ListProjectFindingsResponse, error)
+
+	// ReviewFindingDuplicatesWithBodyWithResponse Review explained candidate groups in an explicit finding selection
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/projects/{projectId}/findings/duplicate-review (the `ReviewFindingDuplicates` operationId).
+	ReviewFindingDuplicatesWithBodyWithResponse(ctx context.Context, projectId ProjectId, params *ReviewFindingDuplicatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReviewFindingDuplicatesResponse, error)
+
+	// ReviewFindingDuplicatesWithResponse Review explained candidate groups in an explicit finding selection
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/projects/{projectId}/findings/duplicate-review (the `ReviewFindingDuplicates` operationId).
+	ReviewFindingDuplicatesWithResponse(ctx context.Context, projectId ProjectId, params *ReviewFindingDuplicatesParams, body ReviewFindingDuplicatesJSONRequestBody, reqEditors ...RequestEditorFn) (*ReviewFindingDuplicatesResponse, error)
+
+	// ConfirmFindingDuplicatesWithBodyWithResponse Atomically mark selected findings as duplicates of one retained target
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/projects/{projectId}/findings/duplicates (the `ConfirmFindingDuplicates` operationId).
+	ConfirmFindingDuplicatesWithBodyWithResponse(ctx context.Context, projectId ProjectId, params *ConfirmFindingDuplicatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmFindingDuplicatesResponse, error)
+
+	// ConfirmFindingDuplicatesWithResponse Atomically mark selected findings as duplicates of one retained target
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/projects/{projectId}/findings/duplicates (the `ConfirmFindingDuplicates` operationId).
+	ConfirmFindingDuplicatesWithResponse(ctx context.Context, projectId ProjectId, params *ConfirmFindingDuplicatesParams, body ConfirmFindingDuplicatesJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmFindingDuplicatesResponse, error)
 
 	// GetProjectFindingWithResponse Read one canonical Project Finding and its immutable problem claim
 	//
@@ -55161,6 +55523,389 @@ func (r ListProjectFindingsResponse) ContentType() string {
 	return ""
 }
 
+// ReviewFindingDuplicatesResponse200Headers the declared response headers of an HTTP 200 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse200Headers struct {
+	CacheControl string
+	XRequestID   RequestId
+}
+
+// ReviewFindingDuplicatesResponse400Headers the declared response headers of an HTTP 400 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// ReviewFindingDuplicatesResponse401Headers the declared response headers of an HTTP 401 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// ReviewFindingDuplicatesResponse403Headers the declared response headers of an HTTP 403 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// ReviewFindingDuplicatesResponse404Headers the declared response headers of an HTTP 404 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse404Headers struct {
+	XRequestID RequestId
+}
+
+// ReviewFindingDuplicatesResponse409Headers the declared response headers of an HTTP 409 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse409Headers struct {
+	XRequestID RequestId
+}
+
+// ReviewFindingDuplicatesResponse412Headers the declared response headers of an HTTP 412 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse412Headers struct {
+	XRequestID RequestId
+}
+
+// ReviewFindingDuplicatesResponse413Headers the declared response headers of an HTTP 413 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse413Headers struct {
+	XRequestID RequestId
+}
+
+// ReviewFindingDuplicatesResponse422Headers the declared response headers of an HTTP 422 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse422Headers struct {
+	XRequestID RequestId
+}
+
+// ReviewFindingDuplicatesResponse500Headers the declared response headers of an HTTP 500 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse500Headers struct {
+	XRequestID RequestId
+}
+
+// ReviewFindingDuplicatesResponse503Headers the declared response headers of an HTTP 503 response for ReviewFindingDuplicates
+type ReviewFindingDuplicatesResponse503Headers struct {
+	XRequestID RequestId
+}
+
+type ReviewFindingDuplicatesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *FindingDuplicateReviewResult
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON412 the response for an HTTP 412 `application/json` response
+	JSON412 *PreconditionFailed
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *PayloadTooLarge
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *FindingCorrelationItemTooLarge
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *StorageTransactionConflict
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ReviewFindingDuplicatesResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ReviewFindingDuplicatesResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ReviewFindingDuplicatesResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *ReviewFindingDuplicatesResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *ReviewFindingDuplicatesResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ReviewFindingDuplicatesResponse409Headers
+	// Headers412 the parsed response headers for an HTTP 412 response
+	Headers412 *ReviewFindingDuplicatesResponse412Headers
+	// Headers413 the parsed response headers for an HTTP 413 response
+	Headers413 *ReviewFindingDuplicatesResponse413Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *ReviewFindingDuplicatesResponse422Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *ReviewFindingDuplicatesResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *ReviewFindingDuplicatesResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON200() *FindingDuplicateReviewResult {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON412 returns the response for an HTTP 412 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON412() *PreconditionFailed {
+	return r.JSON412
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON413() *PayloadTooLarge {
+	return r.JSON413
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON422() *FindingCorrelationItemTooLarge {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ReviewFindingDuplicatesResponse) GetJSON503() *StorageTransactionConflict {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ReviewFindingDuplicatesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReviewFindingDuplicatesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReviewFindingDuplicatesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReviewFindingDuplicatesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ConfirmFindingDuplicatesResponse200Headers the declared response headers of an HTTP 200 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse200Headers struct {
+	CacheControl        string
+	IdempotencyReplayed *string
+	XRequestID          RequestId
+}
+
+// ConfirmFindingDuplicatesResponse400Headers the declared response headers of an HTTP 400 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// ConfirmFindingDuplicatesResponse401Headers the declared response headers of an HTTP 401 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// ConfirmFindingDuplicatesResponse403Headers the declared response headers of an HTTP 403 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// ConfirmFindingDuplicatesResponse404Headers the declared response headers of an HTTP 404 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse404Headers struct {
+	XRequestID RequestId
+}
+
+// ConfirmFindingDuplicatesResponse409Headers the declared response headers of an HTTP 409 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse409Headers struct {
+	XRequestID RequestId
+}
+
+// ConfirmFindingDuplicatesResponse412Headers the declared response headers of an HTTP 412 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse412Headers struct {
+	XRequestID RequestId
+}
+
+// ConfirmFindingDuplicatesResponse413Headers the declared response headers of an HTTP 413 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse413Headers struct {
+	XRequestID RequestId
+}
+
+// ConfirmFindingDuplicatesResponse422Headers the declared response headers of an HTTP 422 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse422Headers struct {
+	XRequestID RequestId
+}
+
+// ConfirmFindingDuplicatesResponse500Headers the declared response headers of an HTTP 500 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse500Headers struct {
+	XRequestID RequestId
+}
+
+// ConfirmFindingDuplicatesResponse503Headers the declared response headers of an HTTP 503 response for ConfirmFindingDuplicates
+type ConfirmFindingDuplicatesResponse503Headers struct {
+	XRequestID RequestId
+}
+
+type ConfirmFindingDuplicatesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ConfirmFindingDuplicatesResult
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON412 the response for an HTTP 412 `application/json` response
+	JSON412 *PreconditionFailed
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *PayloadTooLarge
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *FindingCorrelationItemTooLarge
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *StorageTransactionConflict
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ConfirmFindingDuplicatesResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ConfirmFindingDuplicatesResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ConfirmFindingDuplicatesResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *ConfirmFindingDuplicatesResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *ConfirmFindingDuplicatesResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ConfirmFindingDuplicatesResponse409Headers
+	// Headers412 the parsed response headers for an HTTP 412 response
+	Headers412 *ConfirmFindingDuplicatesResponse412Headers
+	// Headers413 the parsed response headers for an HTTP 413 response
+	Headers413 *ConfirmFindingDuplicatesResponse413Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *ConfirmFindingDuplicatesResponse422Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *ConfirmFindingDuplicatesResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *ConfirmFindingDuplicatesResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON200() *ConfirmFindingDuplicatesResult {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON412 returns the response for an HTTP 412 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON412() *PreconditionFailed {
+	return r.JSON412
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON413() *PayloadTooLarge {
+	return r.JSON413
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON422() *FindingCorrelationItemTooLarge {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ConfirmFindingDuplicatesResponse) GetJSON503() *StorageTransactionConflict {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ConfirmFindingDuplicatesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ConfirmFindingDuplicatesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConfirmFindingDuplicatesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ConfirmFindingDuplicatesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetProjectFindingResponse200Headers the declared response headers of an HTTP 200 response for GetProjectFinding
 type GetProjectFindingResponse200Headers struct {
 	CacheControl string
@@ -62138,6 +62883,58 @@ func (c *ClientWithResponses) ListProjectFindingsWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseListProjectFindingsResponse(rsp)
+}
+
+// ReviewFindingDuplicatesWithBodyWithResponse Review explained candidate groups in an explicit finding selection
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/projects/{projectId}/findings/duplicate-review (the `ReviewFindingDuplicates` operationId).
+func (c *ClientWithResponses) ReviewFindingDuplicatesWithBodyWithResponse(ctx context.Context, projectId ProjectId, params *ReviewFindingDuplicatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReviewFindingDuplicatesResponse, error) {
+	rsp, err := c.ReviewFindingDuplicatesWithBody(ctx, projectId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReviewFindingDuplicatesResponse(rsp)
+}
+
+// ReviewFindingDuplicatesWithResponse Review explained candidate groups in an explicit finding selection
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/projects/{projectId}/findings/duplicate-review (the `ReviewFindingDuplicates` operationId).
+func (c *ClientWithResponses) ReviewFindingDuplicatesWithResponse(ctx context.Context, projectId ProjectId, params *ReviewFindingDuplicatesParams, body ReviewFindingDuplicatesJSONRequestBody, reqEditors ...RequestEditorFn) (*ReviewFindingDuplicatesResponse, error) {
+	rsp, err := c.ReviewFindingDuplicates(ctx, projectId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReviewFindingDuplicatesResponse(rsp)
+}
+
+// ConfirmFindingDuplicatesWithBodyWithResponse Atomically mark selected findings as duplicates of one retained target
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/projects/{projectId}/findings/duplicates (the `ConfirmFindingDuplicates` operationId).
+func (c *ClientWithResponses) ConfirmFindingDuplicatesWithBodyWithResponse(ctx context.Context, projectId ProjectId, params *ConfirmFindingDuplicatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmFindingDuplicatesResponse, error) {
+	rsp, err := c.ConfirmFindingDuplicatesWithBody(ctx, projectId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmFindingDuplicatesResponse(rsp)
+}
+
+// ConfirmFindingDuplicatesWithResponse Atomically mark selected findings as duplicates of one retained target
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/projects/{projectId}/findings/duplicates (the `ConfirmFindingDuplicates` operationId).
+func (c *ClientWithResponses) ConfirmFindingDuplicatesWithResponse(ctx context.Context, projectId ProjectId, params *ConfirmFindingDuplicatesParams, body ConfirmFindingDuplicatesJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmFindingDuplicatesResponse, error) {
+	rsp, err := c.ConfirmFindingDuplicates(ctx, projectId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmFindingDuplicatesResponse(rsp)
 }
 
 // GetProjectFindingWithResponse Read one canonical Project Finding and its immutable problem claim
@@ -85841,6 +86638,473 @@ func ParseListProjectFindingsResponse(rsp *http.Response) (*ListProjectFindingsR
 		response.Headers500 = &headers
 	case rsp.StatusCode == 503:
 		var headers ListProjectFindingsResponse503Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseReviewFindingDuplicatesResponse parses an HTTP response from a ReviewFindingDuplicatesWithResponse call
+func ParseReviewFindingDuplicatesResponse(rsp *http.Response) (*ReviewFindingDuplicatesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReviewFindingDuplicatesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FindingDuplicateReviewResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest PreconditionFailed
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest PayloadTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest FindingCorrelationItemTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest StorageTransactionConflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ReviewFindingDuplicatesResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers ReviewFindingDuplicatesResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ReviewFindingDuplicatesResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers ReviewFindingDuplicatesResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers ReviewFindingDuplicatesResponse404Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers ReviewFindingDuplicatesResponse409Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 412:
+		var headers ReviewFindingDuplicatesResponse412Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers412 = &headers
+	case rsp.StatusCode == 413:
+		var headers ReviewFindingDuplicatesResponse413Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers413 = &headers
+	case rsp.StatusCode == 422:
+		var headers ReviewFindingDuplicatesResponse422Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 500:
+		var headers ReviewFindingDuplicatesResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers ReviewFindingDuplicatesResponse503Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseConfirmFindingDuplicatesResponse parses an HTTP response from a ConfirmFindingDuplicatesWithResponse call
+func ParseConfirmFindingDuplicatesResponse(rsp *http.Response) (*ConfirmFindingDuplicatesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConfirmFindingDuplicatesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ConfirmFindingDuplicatesResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest PreconditionFailed
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest PayloadTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest FindingCorrelationItemTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest StorageTransactionConflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ConfirmFindingDuplicatesResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = value
+		}
+		if values := rsp.Header.Values("Idempotency-Replayed"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Idempotency-Replayed", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.IdempotencyReplayed = &value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers ConfirmFindingDuplicatesResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ConfirmFindingDuplicatesResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers ConfirmFindingDuplicatesResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers ConfirmFindingDuplicatesResponse404Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers ConfirmFindingDuplicatesResponse409Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 412:
+		var headers ConfirmFindingDuplicatesResponse412Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers412 = &headers
+	case rsp.StatusCode == 413:
+		var headers ConfirmFindingDuplicatesResponse413Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers413 = &headers
+	case rsp.StatusCode == 422:
+		var headers ConfirmFindingDuplicatesResponse422Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 500:
+		var headers ConfirmFindingDuplicatesResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers ConfirmFindingDuplicatesResponse503Headers
 		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
 			var value RequestId
 			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {

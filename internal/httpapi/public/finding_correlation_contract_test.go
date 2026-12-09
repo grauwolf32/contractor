@@ -30,6 +30,12 @@ func (*correlationContractService) CompareFindings(context.Context, auditservice
 	return auditservice.FindingComparisonPage{PolicyVersion: auditdomain.FindingCorrelationPolicy, Scope: auditservice.FindingCorrelationScope{Kind: "audit-pair", ProjectID: "project-one", AuditIDs: []string{"audit-one", "audit-two"}}, Fence: correlationContractFence("audit-one", "audit-two"), LeftAuditID: "audit-one", RightAuditID: "audit-two", Limitations: []string{"absence-is-not-remediation"}, Items: []auditservice.FindingComparisonRow{}}, nil
 }
 
+func (*correlationContractService) ReviewFindingDuplicates(context.Context, string, string, []auditservice.DuplicateFindingSelection) (auditservice.DuplicateReviewResult, error) {
+	return auditservice.DuplicateReviewResult{ProjectRevision: 3, SelectedCount: 2, Groups: []auditdomain.DuplicateReviewGroup{}}, nil
+}
+func (*correlationContractService) ConfirmFindingDuplicates(context.Context, auditservice.ConfirmFindingDuplicatesParams) (auditservice.ConfirmFindingDuplicatesResult, error) {
+	return auditservice.ConfirmFindingDuplicatesResult{Target: auditservice.DuplicateFindingSelection{FindingID: "finding-one", Revision: 1}, Members: []auditservice.DuplicateFindingSelection{{FindingID: "finding-two", Revision: 2}}}, nil
+}
 func conformFindingCorrelationOperations(t *testing.T, router routers.Router) {
 	t.Helper()
 	fixture := newHandlerFixtureWithAuth(t, "../../config/testdata/valid", newTestAuthentication(t), mustTestOrigins(t), false, nil, func(services *testServices) { services.Audits = &correlationContractService{&fakeAuditManagement{}} })
@@ -39,6 +45,8 @@ func conformFindingCorrelationOperations(t *testing.T, router routers.Router) {
 	} {
 		contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodGet, path, ""), http.StatusOK)
 	}
+	contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodPost, "/v1/projects/project-one/findings/duplicate-review", `{"findings":[{"findingId":"finding-one","revision":1},{"findingId":"finding-two","revision":1}]}`), http.StatusOK)
+	contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodPost, "/v1/projects/project-one/findings/duplicates", `{"target":{"findingId":"finding-one","revision":1},"members":[{"findingId":"finding-two","revision":1}],"rationale":"Same rule"}`, "Idempotency-Key", "duplicate-contract"), http.StatusOK)
 }
 
 func TestFindingCorrelationCursorIsBoundedAndQueryBound(t *testing.T) {

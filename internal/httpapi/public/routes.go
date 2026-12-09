@@ -111,6 +111,8 @@ func (c contextHandlers) routes() []route {
 		{"GET", "/v1/audits/{auditId}/findings/{findingId}/duplicate-candidates", "listFindingDuplicateCandidates", serve(c.audits.listFindingDuplicateCandidates)},
 		{"GET", "/v1/projects/{projectId}/finding-comparisons", "listProjectFindingComparisons", serve(c.audits.listProjectFindingComparisons)},
 		{"GET", "/v1/findings", "listOwnerFindings", serve(c.audits.listOwnerFindings)},
+		{"POST", "/v1/projects/{projectId}/findings/duplicate-review", "reviewFindingDuplicates", serve(c.audits.reviewFindingDuplicates)},
+		{"POST", "/v1/projects/{projectId}/findings/duplicates", "confirmFindingDuplicates", serve(c.audits.confirmFindingDuplicates)},
 		{"GET", "/v1/projects/{projectId}/findings", "listProjectFindings", serve(c.audits.listProjectFindings)},
 		{"GET", "/v1/projects/{projectId}/findings/{findingId}", "getProjectFinding", serve(c.audits.getProjectFinding)},
 		{"PATCH", "/v1/projects/{projectId}/findings/{findingId}", "editProjectFinding", serve(c.audits.editProjectFinding)},
