@@ -1,0 +1,248 @@
+{
+  "task": "V544-003",
+  "baseMain": "7c998129673582ad75770d946afb2cae6c5282a0",
+  "outcome": {
+    "activeWorkflowSelectors": [
+      "audit-openapi-operation-observe@3",
+      "audit-openapi-operation-trace@3"
+    ],
+    "activeProfileSelectors": [
+      "openapi-operation-observe@3",
+      "openapi-operation-trace@3"
+    ],
+    "workflows": 2,
+    "profiles": 2,
+    "newTemplates": 2,
+    "newStageAndTemplateInstructionResources": 2,
+    "onlyAddedSelectedTool": "run-artifacts@1/read_artifact",
+    "newToolImplementations": 0,
+    "newSkills": 0,
+    "liveModelCalls": 0,
+    "liveQualityMeasured": false,
+    "demoDeployment": false
+  },
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/openapi_documents"
+      ],
+      "exitCode": 0,
+      "seconds": 1.0,
+      "testPass": 3,
+      "testSkip": [],
+      "logSHA256": "sha256:4e65667e3742049269fd4f6884f791efca4b3cddf3a0ade6ddb0b7d2c69169cb"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/openapi-documents$"
+      ],
+      "exitCode": 0,
+      "seconds": 84.18,
+      "testPass": 5,
+      "testSkip": [],
+      "logSHA256": "sha256:09386377fb860063c9eb8ab0ee490ff11bdc53c2bf32f1e4b3b1b9e5b2958524"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.76,
+      "logSHA256": "sha256:167560c5ff9114afa879ef867c5d169bb75dea12d170c712feae1568bc4e6b93"
+    },
+    {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 2.77,
+      "logSHA256": "sha256:2891a326e41ad4e18fecaa6630dfe3e422d46542c942d77dd84e02efa59760b8"
+    },
+    {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 0.87,
+      "logSHA256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 233.01,
+      "logSHA256": "sha256:03616e3ea71c186e7ebac7888faa5712321d8cbb720f510b476002ae35794800"
+    }
+  ],
+  "proof": {
+    "components": [
+      "real Go Server",
+      "real Python Runtime",
+      "real PostgreSQL",
+      "ordinary deterministic OpenAPI preparation operation",
+      "existing Audit evidence/result assembly and collection"
+    ],
+    "gateway": "deterministic scripted model",
+    "newProcessScenarios": [
+      "openapi-operation-observe@3: absent documents",
+      "openapi-operation-observe@3: exact singleton",
+      "openapi-operation-trace@3: exact material set"
+    ],
+    "actualAudits": 3,
+    "actualRuns": 6,
+    "preparedOperationsPerAudit": 1,
+    "originalMaximumOperations": 256,
+    "originalMaximumTasks": 257,
+    "currentDocumentAdvancedAfterAuditSelectionBeforeStart": true,
+    "exactSelectedOldDocumentRetainedInAuditEvidence": true,
+    "sourceEvidenceAndTestedConditionsRetained": true,
+    "exploratoryResultWithoutVerdict": true,
+    "preparationReceivedNoDocuments": true,
+    "traceSkillAndAllOtherToolsPreserved": true,
+    "unconditionalOrdinaryMaterialSetProofAlsoExecuted": true,
+    "priorSubtreesExcludedAndNotCounted": true,
+    "activeTargetTraffic": false
+  },
+  "identities": {
+    "predecessorCount": 345,
+    "allPredecessorsPreserved": true,
+    "newIdentities": {
+      "agent-templates/audit_openapi_operation_observer@3": "sha256:d79cc3de2cef046f06368b67fb30e3c86c61f21abb18c59c138e95b4314d5d43",
+      "agent-templates/audit_openapi_operation_tracer@3": "sha256:b2b8f71d192a68e02100751bc21890b55f7925306f9d2278a8acf075bd4f7d76",
+      "audit-profiles/openapi-operation-observe@3": "sha256:6ccc6ff09ab08e528b2c88bc965479d63caa391e6879af849eb7bbaff62cb504",
+      "audit-profiles/openapi-operation-trace@3": "sha256:b1a2dd13a250c0bf0232271ff4d6409a0159aa38ec30031ad7e8d8ad7571186d",
+      "instructions/audit-openapi-operation-observer-worker-v3.md": "sha256:9157b31f19fe8c392e900dbbd96a30d916cfc42a6dfeafc5f9ba752bf4a06ee7",
+      "instructions/audit-openapi-operation-tracer-worker-v3.md": "sha256:b1a61d7ba0e4dd9e6c0b5f71e14a15c87e470a3cb02a810d227e9db1dc18a4ac",
+      "workflows/audit-openapi-operation-observe@3": "sha256:a2050a588131735985da5021eb03e1898d1b21bc07392fd01848a4bb2cde92d5",
+      "workflows/audit-openapi-operation-trace@3": "sha256:905c3eeb68c99b716199359a24b869d6a7e309f1ba39d2340f1624eb284b0889"
+    }
+  },
+  "preflight": [
+    {
+      "root": "operator_config_root",
+      "identity": "workflows/audit-openapi-operation-observe@3",
+      "occupied": false
+    },
+    {
+      "root": "operator_config_root",
+      "identity": "workflows/audit-openapi-operation-trace@3",
+      "occupied": false
+    },
+    {
+      "root": "operator_config_root",
+      "identity": "agent-templates/audit_openapi_operation_observer@3",
+      "occupied": false
+    },
+    {
+      "root": "operator_config_root",
+      "identity": "agent-templates/audit_openapi_operation_tracer@3",
+      "occupied": false
+    },
+    {
+      "root": "operator_config_root",
+      "identity": "audit-profiles/openapi-operation-observe@3",
+      "occupied": false
+    },
+    {
+      "root": "operator_config_root",
+      "identity": "audit-profiles/openapi-operation-trace@3",
+      "occupied": false
+    },
+    {
+      "root": "managed_config_root",
+      "identity": "workflows/audit-openapi-operation-observe@3",
+      "occupied": false
+    },
+    {
+      "root": "managed_config_root",
+      "identity": "workflows/audit-openapi-operation-trace@3",
+      "occupied": false
+    },
+    {
+      "root": "managed_config_root",
+      "identity": "agent-templates/audit_openapi_operation_observer@3",
+      "occupied": false
+    },
+    {
+      "root": "managed_config_root",
+      "identity": "agent-templates/audit_openapi_operation_tracer@3",
+      "occupied": false
+    },
+    {
+      "root": "managed_config_root",
+      "identity": "audit-profiles/openapi-operation-observe@3",
+      "occupied": false
+    },
+    {
+      "root": "managed_config_root",
+      "identity": "audit-profiles/openapi-operation-trace@3",
+      "occupied": false
+    }
+  ],
+  "demoContractPreview": {
+    "liveMutation": false,
+    "priorIdentitiesPreserved": 524,
+    "newFiles": 8,
+    "contracts": [
+      {
+        "nativeCheckingContractPreservedExceptDeclaredReaderAndDocuments": true,
+        "nativePredecessor": "openapi-operation-observe@2",
+        "nativeProgramAndPreparationPreserved": true,
+        "onlyAddedTool": "read_artifact",
+        "profile": "openapi-operation-observe@3",
+        "selectedTemplateAndStageInstructionsMatchSource": true
+      },
+      {
+        "nativeCheckingContractPreservedExceptDeclaredReaderAndDocuments": true,
+        "nativePredecessor": "openapi-operation-trace@2",
+        "nativeProgramAndPreparationPreserved": true,
+        "onlyAddedTool": "read_artifact",
+        "profile": "openapi-operation-trace@3",
+        "selectedTemplateAndStageInstructionsMatchSource": true
+      }
+    ]
+  },
+  "initialLintFailure": {
+    "command": [
+      "make",
+      "lint"
+    ],
+    "exitCode": 2,
+    "seconds": 10.27,
+    "cause": "Dependency graph was generated before the final catalog README update. Regenerated through make docs-dependencies and reran lint; no generated file edited by hand.",
+    "logSHA256": "sha256:d2f43c98f833c6508d3be0516e015f95da2e24fd6ff43421577cb28f45e4ed4b"
+  },
+  "database": {
+    "name": "contractor_v544_openapi_documents_test",
+    "created": true,
+    "dropped": true,
+    "sessionsBeforeDrop": 0,
+    "remaining": 0
+  },
+  "scope": "Config-only document input forwarding with one existing read_artifact selection added to each checker template. No backend/API changes, new tool implementation or Skill, model/budget/policy change, target traffic, paid Eval or measured quality gain. Full original operation selection/preparation and bounds preserved.",
+  "delivery": {
+    "branch": "codex/openapi-audit-documents-20261210",
+    "push": false,
+    "mergedIntoMain": false,
+    "demoPublication": "Pending verified main integration"
+  }
+}

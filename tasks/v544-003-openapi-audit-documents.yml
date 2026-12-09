@@ -78,3 +78,13 @@ tests:
     covers: [A1, A3]
   - command: Existing demo additive validation, native predecessor normalization and exact Workflow/Profile reads
     covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v544-003-openapi-documents-20261210.json
+  outcome: Two Workflow/Profile/Template successors and two instruction resources carry exact supporting documents only to OpenAPI checking Runs. Each checker adds only the existing read_artifact selection; all 345 predecessor identities remain exact.
+  checks: >-
+    Catalog regression passes three tests including parent, zero skips. Focused real-process command passes five tests including parents, zero skips. Three complete passive Audits each run original preparation and one operation check; exact selected old text is retained with source evidence and tested conditions, and Runtime assembles exploratory results without verdict. Untagged e2e, test-config, regenerated dependencies and final lint pass.
+  demo_preview: Additive validation against actual demo root copies preserves all 524 published identities. Complete native program, preparation, bounds, policy and normalized checking contracts remain exact except the declared reader/documents; new templates and instructions match source.
+  cleanup: Owned disposable database removed after all sessions stopped; absence verified.
+  limits: One operation per process fixture; catalog regression preserves original 256-operation/257-task bounds. No active target calls, Skill-content test, paid Eval or measured quality gain. Initial stale dependency graph was rebuilt by its generator before final lint.
+  delivery: Verified local main integration and additive demo activation remain pending.
