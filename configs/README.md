@@ -308,6 +308,16 @@ target activity, graph publication or finding-verification authority.
 the old recovery selection stay exact. These additions are opt-in methodology,
 not evidence of improved model quality; native qualification is recorded separately.
 
+`patch-diff-research@1` is an opt-in source-only comparison Workflow. It requires
+an `objective` and two source ZIPs named `vulnerable` and `fixed`, and accepts
+optional advisory text. Those names label the sides rather than attest a defect
+or a complete fix. Its `patch_diff_researcher@1` selects `patch-diff-research`
+and `source-review-evidence`, reads the two exact artifacts through the existing
+single-active-archive source reader, and writes one Markdown `report`.
+It has no execution, network or finding-publication tool. Proposed runtime
+comparisons remain proposals; independently assessed variants and coverage gaps
+remain in the report. Source and uploaded revision labels are distinguished.
+
 The four passive source-review Worker templates (`audit_source_checker@3`,
 `audit_risk_source_checker@3`, `audit_standard_source_verifier@3` and
 `audit_asvs_source_verifier@3`) select both `trace` and `vuln-scan`. Their

@@ -1,0 +1,41 @@
+{
+  "schema": "contractor.skill-adaptation-validation/v1",
+  "task": "V542-002",
+  "date": "2026-12-09",
+  "base_commit": "bfa9e423fa346653c07272656a60e9ef88572236",
+  "package": {
+    "name": "patch-diff-research",
+    "digest": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd",
+    "stored_bytes": 21243,
+    "resources": 4,
+    "go_validation": "passed",
+    "runtime_python_validation": "passed",
+    "creator_validation": "passed"
+  },
+  "catalog": {
+    "old_entries_unchanged": 281,
+    "new_entries": [
+      "agent-templates/patch_diff_researcher@1",
+      "instructions/patch-diff-research-worker-v1.md",
+      "workflows/patch-diff-research@1"
+    ]
+  },
+  "checks": [
+    {
+      "command": "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock",
+      "exit_code": 0,
+      "log_sha256": "03b5aa3e3288df215c8d609342e82341435079d3ebb46d06e708a10dede674fa"
+    },
+    {
+      "command": "make lint",
+      "exit_code": 0,
+      "log_sha256": "d80d956eb627ca6eecb73a294167013e84af53d5641fe6e94bf6e9510f256886"
+    }
+  ],
+  "reasoning_review": {
+    "basis": "authored source comparison counterexamples and static review",
+    "live_model_execution": false,
+    "qualification_task": "V542-004"
+  },
+  "boundary": "Single-active-archive source-analysis reader and existing Markdown publisher; no execution or finding-publication tools"
+}
