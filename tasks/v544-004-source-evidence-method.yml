@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: V544-004
+title: Apply source-supported finding and control criteria to source Audit families
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V544-003]
+languages: [yaml, go, markdown]
+goal: Source Audit users can select checks that distinguish evidenced security effects, narrow controls and unresolved premises, and group variants of one causal defect, while retaining exact documents and existing result contracts.
+demonstration: A real Server/Runtime/PostgreSQL Audit loads a test-only pseudo-Skill through the new checking closure, reads exact source and optional documents and seals ordinary evidence-bound conclusions. Resolve all six profiles to prove unchanged standard coverage, scope, model and invocation budgets. Measure semantic quality later on the existing demo.
+context:
+  authority: 'User decision 2026-12-10: autonomously finish the initially proposed improvements, verify and merge into main, deploy on demo, then run Evals. Agent proposal implements direction two using the existing source-review-evidence Skill; no model or budget change.'
+  specification:
+    - docs/spec/tools/skills.md#SKL-R6
+    - docs/spec/tools/skills.md#SKL-R12
+    - docs/spec/tools/skills.md#SKL-R13
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/audits/audits.md#AUD-R35
+  boundary: Existing Runtime Skill disclosure supplies supplementary criteria. Mandatory judgement and activation instructions stay in checking instructions. Existing source tools own inspection; Artifact and Audit owners keep exact selection, evidence retention, authority, publication and Runtime result assembly. No new parser, state or controller.
+  decision: Add source-review-evidence to four template successors, two instruction successors, four Workflow and six profile successors. Keep trace/vuln-scan, all tools, budgets and source-checklist Qwen4/32768 policy. Alternative copying the entire Skill into every instruction duplicates its method. Reopen only when measured Evals show an actionable gap; no implicit promotion.
+scope:
+  in:
+    - New immutable opt-in source-checklist and five source-standard profile closures, one existing supplementary Skill and explicit activation/assessment instructions.
+    - Complete resolved contract comparison, real process proof with a test-only pseudo-Skill, catalog lock/docs, checked main merge and additive demo delivery.
+  out:
+    - Skill package edits, new tools, runtime/backend/API changes, scanner or graph preparation, active checks, changed budgets, quality/default promotion and live Evals within this task.
+requirements:
+  - id: R1
+    text: Four templates add exactly source-review-evidence to their previous Skills and new instructions. Assess actor authority, controlled input, actual guard and security effect; distinguish evidenced finding, scoped control and open premise, and group variants by causal mechanism. Scope and evidence/result contracts remain authoritative.
+  - id: R2
+    text: Six profile programs, four checking Workflows and all templates remain completely equal to their predecessors after normalizing only identities, instruction selection and the one Skill ref. Source-checklist keeps its existing Qwen4/32768 policy; standard denominators, all limits and passive policy remain exact.
+  - id: R3
+    text: Use native bounded Skill tools, exact evidence and ordinary submission. Zero findings is valid. Skill guidance widens no authority and reading does not record evidence. Preserve every old catalog digest.
+failure_outcomes:
+  - operation: Resolve and disclose the selected Skill and retain source conclusions
+    permanent: Existing Skill/Artifact admission rejects missing, malformed, foreign or over-budget content before use; no fallback to another method or latest selection.
+    retryable: Existing bounded Run initialization and publication retry policy, unchanged.
+    ambiguous: Existing Artifact/publication/result receipts reconcile writes; never repeat target operations to repair persistence.
+    cancelled: Existing allocation release joins Skill/Worker operations and cleanup.
+    timeout: Skill calls share the original tool/model/Stage deadlines and allowances.
+cardinality:
+  - collection: Selected source checks and Skills
+    expected: Four checking families and six callers, three supplementary Skills per Worker.
+    maximum: Existing profile task and byte bounds, up to 94 standard checks; source-checklist max_tasks 128 and batch_size 2; three Skills within native limits.
+    bound: No new Stage, model or per-task allowance; disclose only selected guidance and relevant source windows.
+lifecycle:
+  - entity: Immutable config successors and pinned Skill packages
+    delete: Existing catalog and Run/Audit Artifact ownership and drain fences.
+    cascade: Existing exact package and evidence lineage; no new entity.
+    retention: Existing snapshot retention, accepted evidence and publication receipts; predecessor identities remain exact.
+acceptance_criteria:
+  - id: A1
+    given: Locked shipped catalog and previous profiles
+    when: Resolve and compare all new closures with only declared changes normalized
+    then: All tools, model policies, budgets, standard coverage, documents, workspace and result contracts are unchanged; exactly one supplementary Skill is added to each checker and its method is explicitly activated.
+  - id: A2
+    given: Real Server/Runtime/PostgreSQL and scripted Gateway with test-only pseudo-Skill
+    when: Execute new source-checklist without documents, with singleton and with selected set
+    then: Native Skill loading, exact old source/document evidence and Runtime-assembled conclusions succeed under unchanged tools and ordinary budgets. This is delivery proof, not semantic quality evidence.
+  - id: A3
+    given: Verified package
+    when: Run gates, merge locally and publish additively to existing demo
+    then: New selectors are available, native predecessor contracts and configured models/business data are preserved, and owned disposable test resources are removed.
+tests:
+  - command: go test -count=1 ./tests/eval/source_evidence_method
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/source-evidence-method$'
+    covers: [A2]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A3]
+  - command: make test-config
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A3]
+  - command: Existing demo additive catalog validation and normalized native predecessor verification
+    covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v544-004-source-method-20261210.json
+  checks: Complete six-profile contract comparison passes seven tests including parent. Three real source-checklist Audits load a test-only pseudo-Skill and retain exact old document evidence; five tests including parents pass, zero skips. Config, untagged e2e, generated dependency docs and full lint pass.
+  native_preview: Six complete native predecessor contracts retain every field except declared identities, instructions and one Skill. Published source-review-evidence package exactly matches source; no Skill package is changed.
+  cleanup: Owned disposable database removed after all sessions stopped and absence verified.
+  limits: No live-model quality claim, default promotion or new execution of earlier process subtrees.

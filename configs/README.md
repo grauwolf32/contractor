@@ -785,3 +785,19 @@ slots. Scoped bridge results do not implicitly confirm a parent chain.
 See [the web-chain guide](../docs/guides/vulnerability-chaining.md) for inputs,
 execution and evidence limits. These additions do not change existing callers,
 model defaults, Skill package bytes or historical qualification outcomes.
+
+## Source finding, control and open-premise method
+
+`source-checklist@7` selects `audit-source-check@8`, with the same Qwen4/32768
+policy and exact document inputs as `source-checklist@6`. The five source-standard
+profiles in the table above also have explicit `@6` successors, selecting the
+three checking Workflows at `@6`. Their fixed checks, standard packages, model
+and invocation budgets, passive policy and result assembly remain unchanged.
+
+Four checker templates at `@6` add the existing `source-review-evidence` Skill
+and instructions to load it after reading the assigned task. Inspect actor
+authority, controlled input, actual guard order and security effect; distinguish
+a supported finding, scoped control and unresolved premise, and group variants
+of one causal defect. The original trace/vuln-scan methods and exact evidence
+contracts remain authoritative. Skill loading consumes the existing allowance.
+These are opt-in method variants; delivery checks establish no quality gain.
