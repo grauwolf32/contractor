@@ -5,7 +5,7 @@ milestone: decepticon-skills-first-slice-2026-12
 epic: agent-skills
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - markdown
@@ -97,3 +97,11 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: f983d3d90501f1b7f945cc3fe6d863eb88dca802
+delivery:
+  evidence: tasks/evidence/v542-002-skills-validation-20261209.json
+  result: Compact patch-diff package and native source-only patch-diff-research@1 with two exact inputs
+    and ordinary Markdown output.
+  validation: Go and Runtime Python package validation, creator validation, required locked catalog validation
+    and make lint passed; old identities unchanged.
+  semantic_scope: Authored source counterexamples reviewed; live model qualification remains V542-004.
