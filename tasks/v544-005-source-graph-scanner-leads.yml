@@ -1,0 +1,91 @@
+schema_version: '1.0'
+id: V544-005
+title: Add opt-in structural graph and one-scan source review workflows
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V544-004]
+languages: [yaml, go, markdown]
+goal: Owners can use bounded structural leads for an interfile source assertion, or run one deterministic Semgrep preparation before source review, while models judge actual reachability, guards and effects against exact source.
+demonstration: Execute an opt-in graph checklist on an actual cross-file fixture with source evidence. Execute a two-Stage ordinary Workflow with real offline Semgrep and scripted review of its exact report/source; guarded and unguarded matches remain leads, empty output does not certify coverage, invalid rulepacks fail before review. No scanner invocation is repeated per Audit item.
+context:
+  authority: 'User decision 2026-12-10: autonomously finish original improvements, verify, merge and deploy packets, then run Evals. Agent proposal implements direction three with existing read-only graph tools and model-free Semgrep; no budget/model change or default promotion.'
+  specification:
+    - docs/spec/tools/code-analysis.md#CAN-R6
+    - docs/spec/tools/code-analysis.md#CAN-R16
+    - docs/spec/tools/code-analysis.md#CAN-R146
+    - docs/spec/tools/scanners.md#SCN-R1
+    - docs/spec/tools/scanners.md#SCN-R12
+    - docs/spec/tools/scanners.md#SCN-R22
+    - docs/spec/configuration/catalog.md#CAT-R74
+  boundary: Runtime code-analysis owns structural interpretation and capability placement. Existing Semgrep adapter owns parsing, provenance and report normalization. Ordinary Workflow stages sequence exact artifacts; the model reads bounded normalized leads and existing source tools, with original evidence/publication/result owners. No new Server parser, Runtime API, store or controller.
+  decision: Add an explicit graph checklist selector and a separate one-scan ordinary source-review Workflow. Graph adds six read-only tools to the method checker and keeps source inspection for incomplete graph results; Scheduler still requires selected positive graph capability. Semgrep runs once before one ordinary reviewer, using unchanged scanner template and source-review method plus one Artifact reader. Alternative scanning per checklist item repeats full-project work up to 128 times; automatic whole-project graph adds unnecessary default cost. New variants remain opt-in.
+scope:
+  in:
+    - Graph checker template/instruction successor, audit-source-check-graph@1 and source-checklist-graph@1 preserving source-checklist@7 contracts except declared graph capability and method.
+    - semgrep-source-review@1 with existing model-free scanner, an ordinary reviewer successor adding only read_artifact and lead-handling instructions, exact optional documents and preserved review budget/result completion.
+    - Catalog preservation/regression, actual graph/Semgrep process proof, docs, additive checked main/demo delivery.
+  out:
+    - Repeated scanner per assertion, automatic publication of scanner candidates, new parsers/tools, graph storage, model or budget changes, live targets, Skill package edits, semantic quality/default promotion and live Evals within this task.
+requirements:
+  - id: R1
+    text: Graph variant retains complete source-checklist@7 program, documents, Qwen4/32768 policy, batch and evidence/result semantics; add only graph_summary, find_symbol, find_callers, find_callees, paths_between and entrypoint_paths_to. Inspect actual source around structural leads; absent/truncated graph results are uncertainty, never proof of safety or unavailable capacity fallback.
+  - id: R2
+    text: Semgrep uses unchanged semgrep-scan@1 once on the selected archive/rulepack, then reviews its exact normalized report and original source. Findings require independent source-supported consequence; rule matches do not self-publish or establish reachability. Retain all coverage gaps and source areas not covered by rules.
+  - id: R3
+    text: Existing ordinary review tools, Skill, model configuration, completion, summarizer and budgets remain unchanged except one read_artifact selection and explicit lead method. Required original source, report and optional supporting documents use ordinary exact Artifact preparation. Scanner failure fails the Workflow without a review call or false success.
+failure_outcomes:
+  - operation: Graph analysis or source review
+    permanent: Existing capability placement/Artifact admission and read errors apply; unsupported or truncated graph results retain uncertainty and permitted source inspection. No silent graph-to-shallow placement fallback.
+    retryable: Existing bounded ordinary Run/Worker recovery applies without new allowance.
+    ambiguous: Existing evidence/Finding/result receipts reconcile accepted writes; reading leads does not create evidence.
+    cancelled: Existing allocation release joins graph child and Worker cleanup.
+    timeout: Original model/tool/Stage deadlines, unchanged.
+  - operation: One offline Semgrep preparation
+    permanent: Invalid/unavailable exact source, rulepack, installed digest or tool capability fails through existing scanner error. No review or automatic publication after failure.
+    retryable: Ordinary existing tool invocation policy; no new retries or repeated whole-project scan per checklist task.
+    ambiguous: Existing tool invocation/output receipts reconcile; no new logical scan to repair publication.
+    cancelled: Existing scanner cancellation joins child and output cleanup before release.
+    timeout: Existing 300-second scan/330-second tool deadline, independent of ordinary review.
+cardinality:
+  - collection: Graph queries and selected Audit items
+    expected: One bounded cross-file assertion or a small batch.
+    maximum: Unchanged source-checklist max_tasks 128, batch_size 2 and 16 model/32 tool calls; native graph row/byte/query limits.
+    bound: No whole-project prompt injection or added per-item allowance. Explicit graph selector requires compatible local capacity.
+  - collection: Scanner source, rules and review leads
+    expected: One exact archive/rulepack, one scanner report and one review.
+    maximum: Existing source archive and Semgrep limits, up to 10000 rules/files, plus ordinary model/Artifact bounds.
+    bound: Exactly one scan Stage per successful Run, no automatic Stage retry; reviewer uses bounded report windows and inspects source before any publication.
+lifecycle:
+  - entity: Graph/Semgrep output and immutable successors
+    delete: Existing ordinary Run/Audit/Project ownership and cleanup fences.
+    cascade: Existing exact source/report/Skill snapshot and evidence lineage; no new entity.
+    retention: Existing Artifact output and accepted Finding/evidence retention; predecessors unchanged.
+acceptance_criteria:
+  - id: A1
+    given: Locked shipped catalog
+    when: Compare complete graph and reviewer closures against predecessors
+    then: Only declared graph tools, reader, lead instructions and exact Stage handoff are added; budgets, methods, evidence and all old digests remain exact, with no scanner auto-publication.
+  - id: A2
+    given: Real Server/Runtime/PostgreSQL and scripted Gateway
+    when: Inspect graph links on cross-file source and run actual Semgrep before source review on matched, empty and invalid-rulepack cases
+    then: Exact report/source evidence is available, source controls are inspected independently of matches, scan is once per Run, no model runs during scan and failed preparation invokes no review. Owned test resources are removed.
+  - id: A3
+    given: Verified package
+    when: Merge and publish task-owned files additively to existing demo
+    then: Selectors resolve, configured models and previous identities/business data remain preserved and API/UI health succeeds.
+tests:
+  - command: go test -count=1 ./tests/eval/source_leads
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/source-leads$'
+    covers: [A2]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A3]
+  - command: make test-config
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A3]
+  - command: Existing demo additive catalog and complete native predecessor validation
+    covers: [A3]
