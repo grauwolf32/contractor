@@ -1,0 +1,105 @@
+schema_version: '1.0'
+id: V536-004
+title: Qualify the first Skill slice through native callers and preserve measured limits
+milestone: decepticon-skills-first-slice-2026-12
+epic: agent-skills
+kind: feature
+priority: P1
+status: pending
+depends_on:
+- V536-001
+- V536-002
+- V536-003
+languages:
+- markdown
+- yaml
+- go
+goal: The first-slice delivery has reproducible native package/catalog evidence and a bounded existing-demo
+  qualification of chain and patch reasoning, without claiming general model improvement.
+demonstration: On the existing demo with unchanged configured model and verified debug delivery, run repeated
+  task-owned synthetic cases through the new native chain/patch callers. Retain every outcome, exact inputs/config/Skill
+  pins and attributed rubric review; update the Eval research map for actual live outcomes.
+context:
+  specification:
+  - docs/spec/tools/skills.md
+  - docs/spec/configuration/catalog.md#CAT-R74
+  proposal: docs/proposals/0063-decepticon-skill-adaptation.md
+  authority: 'User decision 2026-12-09: implement the first-priority Skill adaptation plan from proposal
+    0063, starting with vulnerability chaining. Preserve configured models, immutable identities and existing
+    evidence/execution owners. Agent proposal: use opt-in caller versions and a separate native demo qualification
+    gate; no default quality promotion.'
+  boundary: Existing demo execution and native Eval/Run receipts, exact Artifact inputs and native accounting
+    remain owners. Any missing common capability is recorded before expanding scope; no parallel scheduler,
+    truth-filter model or live target stack is introduced.
+scope:
+  in:
+  - Freeze authored positive, missing-bridge, incompatible-context, state-consumption and shared-root-cause
+    controls outside agent inputs.
+  - Use existing ordinary Project/Run/Eval and Artifact APIs on the demo; task-owned identities only.
+  - Record release/trace delivery, complete denominators, native outcomes, known cost and unavailable
+    measurements.
+  - Validate the complete first-slice catalog and document opt-in use, unresolved limits and branch delivery.
+  out:
+  - New Server/Runtime/PostgreSQL/catalog stand, changed model, default promotion or regrading historical
+    Evals.
+  - Unrequested live target exploit campaign, general recall claims or a new evaluator backend.
+requirements:
+- id: R1
+  text: Actual workflow execution and structural validation are reported separately from semantic content
+    review and end-to-end exploit claims.
+- id: R2
+  text: For an OpenRouter route choose and freeze concurrency 4 within admission/capacity; verify debug
+    delivery before repeated dispatch.
+- id: R3
+  text: A failing semantic control remains a failure and is not removed from the denominator. The research
+    map is updated only with observed outcomes and exact source evidence.
+failure_outcomes:
+- operation: Native package validation, catalog loading and ordinary Skill snapshot resolution
+  permanent: Existing skill_* or configuration validation rejection; no partial activation or guessed
+    evidence. Old immutable catalog entries remain exact.
+  retryable: Existing artifact/scheduler recovery only; no new retry owner.
+  ambiguous: Existing artifact CAS and Run snapshot receipts; no repeated target interactions.
+  cancelled: Existing Worker/allocation release joins and discards disclosure state.
+  timeout: Existing Stage, tool and package limits; no independent executor.
+cardinality:
+- collection: Skill resources and selected packages per Worker
+  expected: One chaining package, one patch package, or two HTTP methodology packages in this first slice
+  maximum: Existing LIM-SKL package/member/disclosure and per-template selection bounds
+  bound: Native package validation and ordinary progressive disclosure; no full Project traversal or unbounded
+    target loop is added.
+lifecycle:
+- entity: Immutable Skill packages and new opt-in caller versions
+  delete: Existing Artifact/catalog authority; no deletion of old identities.
+  cascade: Existing Run snapshot and allocation lifecycle; no new store.
+  retention: Exact historical source packages, Run pins and test/eval evidence remain attributable.
+acceptance_criteria:
+- id: A1
+  given: Completed V536-001/002/003 and a valid pinned catalog
+  when: the final offline gates run
+  then: package digests, exact old identities and native caller selections are reproducible.
+- id: A2
+  given: Existing demo authority and configured model
+  when: new task-owned repeated cases execute
+  then: all expected outcomes including failures/unrun are recorded, debug/release are inspected, and
+    model settings remain unchanged.
+- id: A3
+  given: Collected case reports and private controls
+  when: the attributed review is recorded
+  then: supported composition, missing joins, incompatible context and state/variant counterexamples are
+    distinguished without claiming statistical improvement; research map links actual evidence.
+tests:
+- command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+- command: python3 docs/research/evals-map/build.py --check
+  covers:
+  - A1
+  - A2
+  - A3

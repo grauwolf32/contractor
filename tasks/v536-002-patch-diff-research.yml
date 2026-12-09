@@ -1,0 +1,99 @@
+schema_version: '1.0'
+id: V536-002
+title: Add source-only patch and variant research with exact before and after inputs
+milestone: decepticon-skills-first-slice-2026-12
+epic: agent-skills
+kind: feature
+priority: P1
+status: pending
+depends_on: []
+languages:
+- markdown
+- yaml
+- go
+goal: Researchers can compare two pinned source artifacts, explain the security delta and inspect sibling
+  causes without executing untrusted builds.
+demonstration: A real opt-in patch-diff-research Workflow receives vulnerable and fixed ZIP inputs, opens
+  each through source-analysis@1, and publishes one source-grounded report with both artifact identities
+  and explicit unknowns. Native demo controls are owned by V536-004.
+context:
+  specification:
+  - docs/spec/tools/skills.md
+  - docs/spec/configuration/catalog.md#CAT-R74
+  proposal: docs/proposals/0063-decepticon-skill-adaptation.md
+  authority: 'User decision 2026-12-09: implement the first-priority Skill adaptation plan from proposal
+    0063, starting with vulnerability chaining. Preserve configured models, immutable identities and existing
+    evidence/execution owners. Agent proposal: use opt-in caller versions and a separate native demo qualification
+    gate; no default quality promotion.'
+  boundary: Runtime source-analysis owns ZIP interpretation and one active read-only archive; ArtifactStore
+    owns exact bytes and snapshots. The model performs bounded comparison and writes existing Markdown
+    output, without inventing a final structured package.
+scope:
+  in:
+  - Create a compact patch-diff-research Skill with bounded variant investigation reference and provenance.
+  - Create one source-only Worker/Workflow with two required source ZIPs and optional advisory text.
+  - 'Use the existing single-active-archive reader explicitly: reopen the selected side before reads and
+    preserve side-qualified exact evidence in the report.'
+  out:
+  - Builds, test execution, dependency installation, automated patch generation or new source-reader handles.
+  - Converting all sibling similarities into findings or attack edges.
+requirements:
+- id: R1
+  text: The changed security invariant is assessed with callers, controls and unchanged surrounding code;
+    formatting-only diffs need not contain a vulnerability.
+- id: R2
+  text: Each sibling has its own reachability, authority, controls and outcome. Search budget exhaustion
+    remains a coverage gap.
+- id: R3
+  text: Provided revision labels are caller assertions; exact Artifact refs pin bytes. Incompatible environments
+    and missing sides stay inconclusive rather than fixed.
+failure_outcomes:
+- operation: Native package validation, catalog loading and ordinary Skill snapshot resolution
+  permanent: Existing skill_* or configuration validation rejection; no partial activation or guessed
+    evidence. Old immutable catalog entries remain exact.
+  retryable: Existing artifact/scheduler recovery only; no new retry owner.
+  ambiguous: Existing artifact CAS and Run snapshot receipts; no repeated target interactions.
+  cancelled: Existing Worker/allocation release joins and discards disclosure state.
+  timeout: Existing Stage, tool and package limits; no independent executor.
+cardinality:
+- collection: Skill resources and selected packages per Worker
+  expected: One chaining package, one patch package, or two HTTP methodology packages in this first slice
+  maximum: Existing LIM-SKL package/member/disclosure and per-template selection bounds
+  bound: Native package validation and ordinary progressive disclosure; no full Project traversal or unbounded
+    target loop is added.
+lifecycle:
+- entity: Immutable Skill packages and new opt-in caller versions
+  delete: Existing Artifact/catalog authority; no deletion of old identities.
+  cascade: Existing Run snapshot and allocation lifecycle; no new store.
+  retention: Exact historical source packages, Run pins and test/eval evidence remain attributable.
+acceptance_criteria:
+- id: A1
+  given: Two exact source ZIPs
+  when: the native caller is resolved and exercised
+  then: both sides are readable through existing grants and the required report is bound through the ordinary
+    output publisher.
+- id: A2
+  given: A protected sibling or a cosmetic change
+  when: the methodology compares the supplied evidence
+  then: similarity is not promoted to a new vulnerability and unsupported fix/impact claims remain explicit.
+- id: A3
+  given: A read fails or the archive side is switched
+  when: the Worker continues within existing bounds
+  then: it reopens the intended side and labels evidence correctly; missing data is not treated as an
+    empty or repaired source tree.
+tests:
+- command: go run ./cmd/contractor-skill validate configs/skills/patch-diff-research
+  covers:
+  - A1
+  - A2
+  - A3
+- command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-70 open tasks: 9 in progress, 43 pending, 1 partial, 17 deferred. 1930 finished: 1908 completed, 22 archived.
+74 open tasks: 10 in progress, 46 pending, 1 partial, 17 deferred. 1930 finished: 1908 completed, 22 archived.
 
 ## In progress
 
@@ -20,6 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
+| [V536-001](v536-001-vulnerability-chaining-callers.yml) | agent-skills | feature | P1 | Connect evidence-based vulnerability chaining to finding review |
 
 ## Pending
 
@@ -38,6 +39,14 @@ the epics are in [epics.yml](epics.yml).
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
+
+### Agent Skills (`agent-skills`)
+
+| Task | Kind | Priority | Waiting for | Title |
+| --- | --- | --- | --- | --- |
+| [V536-002](v536-002-patch-diff-research.yml) | feature | P1 | — | Add source-only patch and variant research with exact before and after inputs |
+| [V536-003](v536-003-http-state-authorization-skills.yml) | feature | P1 | — | Add session authorization and concurrency methods to opt-in HTTP callers |
+| [V536-004](v536-004-skills-first-slice-qualification.yml) | feature | P1 | V536-001, V536-002, V536-003 | Qualify the first Skill slice through native callers and preserve measured limits |
 
 ### HTTP and Caido tools (`http-tools`)
 
@@ -172,7 +181,7 @@ tasks in `introduced_by`.
 | Planners and the Worker model boundary (`planner-worker`) | 6 | 53 | 70 | 57 | 115 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
-| Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |
+| Agent Skills (`agent-skills`) | 4 | 19 | 5 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 19 | 8 | 20 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 39 | 19 | 41 |
