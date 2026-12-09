@@ -1,0 +1,91 @@
+schema_version: "1.0"
+id: V541-004
+title: Respect weakness context and exact exposed resources in duplicate review
+milestone: finding-correlation-2026-10
+epic: findings
+kind: defect
+introduced_by: V541-001
+priority: P1
+status: in_progress
+depends_on: [V541-001, V541-002, V541-003]
+languages: [go, typescript]
+goal: >-
+  Duplicate review suggests the three differently worded exposed .git/config
+  observations together and keeps XSS separate from clickjacking.
+context:
+  authority: User decision 2026-12-09 requests both fixes and a repeat on the original demo Audit.
+  specification: docs/spec/findings/findings.md#FND-R257
+  severity: medium
+  finding: >-
+    internal/auditdomain/finding_duplicates.go:76 ignores structured weakness
+    references, missing three same-resource CWE-530/538 observations while
+    grouping CWE-79 with CWE-1021 through shared incidental title words.
+    internal/auditstore/internal/pgstore/finding_duplicates_sql.go:6 omits those
+    references from immutable report excerpts.
+  siblings: >-
+    The domain policy is shared by Check and Project review. Extend its PostgreSQL
+    projection, public schema, both generated clients, API fixtures and UI mocks.
+    Automatic correlation, assessment and atomic confirmation remain correct.
+  decision: >-
+    Agent implementation proposal: retain bounded source standard references.
+    When both claims have CWE classifications, require equal normalized sets;
+    only CWE-530/538/552 share the narrow file-exposure family. That family needs
+    one identical GET/HEAD HTTP resource (including query), and can match without
+    shared title wording. Unknown classification retains the existing title rule;
+    omitted oversized classification cannot qualify. This conservative policy may
+    miss differently classified duplicates; reopen aliases only with labelled
+    examples. Lowering the global lexical threshold would admit unrelated issues.
+scope:
+  in:
+    - Bounded classification context and deterministic explanatory candidate matching.
+    - Shared positive and negative examples, including compound classifications and different resources.
+    - Real PostgreSQL intake-to-review regression and bounded omission coverage.
+    - Deploy main and repeat read-only review of all 53 findings in the original Audit.
+  out:
+    - Automatic merging, evidence rewriting, model comparison and a general CWE taxonomy engine.
+acceptance_criteria:
+  - id: A1
+    text: Three paraphrased exposed Git config claims form one group; analogous other filenames work; different hosts, paths and query-selected files stay separate.
+  - id: A2
+    text: XSS and clickjacking stay separate even with identical titles or coordinates; compound CWE claims cannot bridge different classifications; existing redirect and XSS examples retain candidates.
+  - id: A3
+    text: Real PostgreSQL reads preserve at most 32 standard references within 4096 bytes, omit larger lists as null with truncated=true, and never use partial classification to qualify a group.
+  - id: A4
+    text: Updated public contracts and clients pass; deployed review on the original Audit confirms both corrections without changing finding decisions or revisions.
+tests:
+  - command: go test -count=1 ./internal/auditdomain ./internal/auditstore/... ./internal/auditservice ./internal/httpapi/public ./internal/publicclient/...
+    covers: [A1, A2, A3]
+  - command: make verify-public-api
+    covers: [A3, A4]
+  - command: VITEST_MAX_WORKERS=2 make ui-verify
+    covers: [A4]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+  - command: Existing demo cookie/CSRF API duplicate-review over all 53 original Audit findings
+    covers: [A1, A2, A4]
+
+implementation_notes:
+  policy: >-
+    The domain reads original CWE reference sets, requires equal normalized sets
+    when both are known, and matches CWE-530/538/552 only on a single identical
+    GET/HEAD HTTP resource. Standard references remain exact; no title-derived
+    subject, finding identity or assessment is written.
+  regression_evidence: >-
+    The extended shared fixture failed on the previous implementation, including
+    all three Git config pairings and XSS/clickjacking. Its 20 labelled pairs now
+    pass in domain and real PostgreSQL intake/read tests. Boundary tests exercise
+    32 and 33 references, a byte-oversized list, and compound classifications.
+  candidate_quality: >-
+    A read-only local replay of all 53 captured Audit claims produces eight groups
+    covering 32 findings. The three Git config claims form one group; the former
+    mixed XSS/clickjacking group disappears; all seven other original groups,
+    including 13 XSS and six redirects, retain their exact membership. Live demo
+    verification remains pending until deployment from main.
+  delivery: Implementation is in progress until full checks and live verification complete.
+
+verification_results:
+  go: 2241 passing test results with real PostgreSQL and four explicitly disabled disk-heavy fixtures.
+  public_api: make verify-public-api passed.
+  ui: VITEST_MAX_WORKERS=2 make ui-verify passed; 240 files, 2706 passing tests and one declared expected failure.
+  browser: Six passing finding-duplicates browser scenarios at 390/1440 px in light/dark/black themes.
+  lint: make lint passed, including task/spec checks, generated contracts, layers and unused exports.

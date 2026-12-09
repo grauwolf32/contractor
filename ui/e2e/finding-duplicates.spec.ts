@@ -47,6 +47,7 @@ for (const width of [390, 1440]) {
             subject: null,
             locations: item.claim!.locations!,
             truncated: false,
+            standardRefs: [],
           }));
           return fulfillJSON(
             route,

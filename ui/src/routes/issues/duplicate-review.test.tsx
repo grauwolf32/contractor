@@ -18,6 +18,7 @@ const members = ["finding-a", "finding-b", "finding-c"].map((findingId, i) => ({
   subject: null,
   locations: [{ url: "https://app.test/return", method: "GET" }],
   truncated: false,
+  standardRefs: [],
 }));
 function findings(): ProjectFindingSummary[] {
   return members.map((item) =>

@@ -2491,8 +2491,8 @@ Already marked duplicates are excluded from review selection. The result states
 its selected count and Project revision. It describes only the explicit selection.
 
 **FND-R257.** Review derives advisory candidate groups from reported subjects,
-exact HTTP origin/path with query values omitted, source files and shared title
-terms. It leaves unknown subjects unknown. Case-fold Unicode letter/number title
+exact HTTP origin/path with query values omitted, source files, source standard
+references and shared title terms. It leaves unknown subjects unknown. Case-fold Unicode letter/number title
 tokens, omit tokens shorter than three bytes and the fixed common-word list,
 strip a trailing plural `s` from words longer than four bytes, and compare token
 sets. At least two shared terms and Dice similarity of 0.45 qualify when a
@@ -2500,6 +2500,21 @@ coordinate or subject agrees; text-only candidates additionally require four
 shared terms. Description excerpts aid analyst inspection and do not enter this
 heuristic. Methods, source snapshots and issue context may differ and remain
 visible through exact source details. These are candidate reasons only.
+
+Before title matching, compare the complete sets of reported CWE identities. When
+both sets are nonempty they must agree, after normalizing CWE-530, CWE-538 and
+CWE-552 into one file-exposure family. Other standards and CWE versions do not
+change this advisory comparison. A compound classification does not match a
+subset; sharing one broad CWE is insufficient. An empty CWE set retains the title
+rule. Omitted oversized standard references cannot qualify a candidate.
+
+Two claims classified solely in the file-exposure family instead require exactly
+one GET/HEAD HTTP(S) location each, with equal scheme, case-folded host, escaped
+path and query (fragment excluded, credentials forbidden). This narrower resource
+rule replaces title similarity for that family; identical titles cannot merge
+different exposed resources. It is independent of filename and Project. Exact
+reported CWE identities remain available in the returned references; family and
+resource agreement are explanations, not confirmation of the underlying issue.
 
 Sort selected Finding IDs lexically, then place each observation in the first
 group with a direct match to every member, or create a new group. Return groups
@@ -2536,3 +2551,12 @@ arbitrarily large Projects and historical null-subject findings. A simpler per-c
 candidate list would repeat review effort across duplicates. Whole-Project semantic
 comparison needs a separate measured execution design. Reopen candidate policy when
 labelled HTTP/code examples show missed duplicates or unrelated suggestions.
+
+Candidate-policy decision (2026-12-09, user request and implementation
+proposal): reported CWE sets guard incompatible issue kinds; the narrowly supported
+file-exposure family handles differently worded observations of one resource.
+Lowering the global lexical threshold would admit unrelated issues. This policy
+may miss duplicates classified under other different CWEs, or incomplete/mixed
+claims. The findings domain owns this bound and policy; shared labelled fixtures
+and a real-store regression detect drift. Reopen family normalization only with
+additional labelled examples; no claim of general semantic precision or recall.

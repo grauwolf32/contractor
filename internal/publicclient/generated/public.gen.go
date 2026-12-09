@@ -9746,13 +9746,16 @@ type FindingDuplicateReviewGroup struct {
 
 // FindingDuplicateReviewInput defines model for FindingDuplicateReviewInput.
 type FindingDuplicateReviewInput struct {
-	Description string                            `json:"description"`
-	FindingId   ResourceId                        `json:"findingId"`
-	Locations   []FindingLocation                 `json:"locations"`
-	Revision    int                               `json:"revision"`
-	Subject     nullable.Nullable[FindingSubject] `json:"subject"`
-	Title       string                            `json:"title"`
-	Truncated   bool                              `json:"truncated"`
+	Description string            `json:"description"`
+	FindingId   ResourceId        `json:"findingId"`
+	Locations   []FindingLocation `json:"locations"`
+	Revision    int               `json:"revision"`
+
+	// StandardRefs Complete source references within 32 entries and 4096 JSON bytes; null when omitted for size (truncated=true), empty when the source has none.
+	StandardRefs nullable.Nullable[[]FindingStandardReference] `json:"standardRefs"`
+	Subject      nullable.Nullable[FindingSubject]             `json:"subject"`
+	Title        string                                        `json:"title"`
+	Truncated    bool                                          `json:"truncated"`
 }
 
 // FindingDuplicateReviewPair defines model for FindingDuplicateReviewPair.

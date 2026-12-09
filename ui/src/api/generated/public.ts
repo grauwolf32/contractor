@@ -7216,6 +7216,8 @@ export interface components {
             title: string;
             description: string;
             truncated: boolean;
+            /** @description Complete source references within 32 entries and 4096 JSON bytes; null when omitted for size (truncated=true), empty when the source has none. */
+            standardRefs: components["schemas"]["FindingStandardReference"][] | null;
             subject: components["schemas"]["FindingSubject"] | null;
             locations: components["schemas"]["FindingLocation"][];
         };
