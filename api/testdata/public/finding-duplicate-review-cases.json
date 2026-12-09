@@ -1,0 +1,99 @@
+[
+  {
+    "name": "http-null-subject-query-values",
+    "left": {
+      "title": "Open redirect through destination parameter",
+      "locations": [
+        {
+          "url": "https://app.test/return?to=https://first.test",
+          "method": "GET"
+        }
+      ]
+    },
+    "right": {
+      "title": "Open redirect through arbitrary destination parameter",
+      "locations": [
+        {
+          "url": "https://app.test/return?to=https://second.test",
+          "method": "POST"
+        }
+      ]
+    },
+    "candidate": true,
+    "maximumSelection": 64
+  },
+  {
+    "name": "same-endpoint-different-refund-rule",
+    "left": {
+      "title": "Negative refund amount changes balance",
+      "locations": [
+        {
+          "url": "https://app.test/refund",
+          "method": "POST"
+        }
+      ]
+    },
+    "right": {
+      "title": "Unlimited repeated refund operations",
+      "locations": [
+        {
+          "url": "https://app.test/refund",
+          "method": "POST"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "same-code-file",
+    "left": {
+      "title": "Unsafe SQL query concatenation",
+      "locations": [
+        {
+          "file": "service/query.py",
+          "line": 8
+        }
+      ]
+    },
+    "right": {
+      "title": "Unsafe SQL query concatenation allows injection",
+      "locations": [
+        {
+          "file": "service/query.py",
+          "line": 19
+        }
+      ]
+    },
+    "candidate": true
+  },
+  {
+    "name": "same-file-different-security-rule",
+    "left": {
+      "title": "Missing ownership predicate on invoice lookup",
+      "locations": [
+        {
+          "file": "service/query.py"
+        }
+      ]
+    },
+    "right": {
+      "title": "Sensitive bearer token written to debug log",
+      "locations": [
+        {
+          "file": "service/query.py"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "text-only-candidate",
+    "left": {
+      "title": "Private signing key embedded in application source"
+    },
+    "right": {
+      "title": "Private signing key embedded in source bundle"
+    },
+    "candidate": true
+  }
+]

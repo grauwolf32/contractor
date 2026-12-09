@@ -19,6 +19,8 @@ import (
 )
 
 type AuditManagement interface {
+	ReviewFindingDuplicates(context.Context, string, string, []auditservice.DuplicateFindingSelection) (auditservice.DuplicateReviewResult, error)
+	ConfirmFindingDuplicates(context.Context, auditservice.ConfirmFindingDuplicatesParams) (auditservice.ConfirmFindingDuplicatesResult, error)
 	Materials(context.Context, auditstore.MaterialListParams) (auditstore.MaterialPage, error)
 	TaskAttempts(context.Context, auditstore.TaskAttemptListParams) (auditstore.TaskAttemptPage, error)
 	WriteHypothesis(context.Context, auditservice.HypothesisMutationParams) (auditstore.HypothesisAcceptance, bool, error)

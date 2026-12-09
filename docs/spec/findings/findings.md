@@ -2479,3 +2479,55 @@ is unchanged. Original discovery is a historical claim, not a synthetic common
 checking conclusion. Its proposal/provenance and a new accepted source result
 form the explicit comparison, retained by ordinary Project bindings after Run
 purge. Reopen this narrowly supported family only for a concrete additional caller.
+
+## Analyst review of possible duplicates
+
+**FND-R256.** An owner may request duplicate review for an explicit selection of
+2–64 distinct Project Finding identities and expected revisions under LIM-FND-64.
+The read uses the existing Project correlation fence and immutable first-source
+report projections. A foreign or missing identity returns 404, a changed revision
+returns 409, and an oversized result uses `finding_correlation_item_too_large`.
+Already marked duplicates are excluded from review selection. The result states
+its selected count and Project revision. It describes only the explicit selection.
+
+**FND-R257.** Review derives advisory candidate groups from reported subjects,
+exact HTTP origin/path with query values omitted, source files and shared title
+terms. It leaves unknown subjects unknown. Case-fold Unicode letter/number title
+tokens, omit tokens shorter than three bytes and the fixed common-word list,
+strip a trailing plural `s` from words longer than four bytes, and compare token
+sets. At least two shared terms and Dice similarity of 0.45 qualify when a
+coordinate or subject agrees; text-only candidates additionally require four
+shared terms. Description excerpts aid analyst inspection and do not enter this
+heuristic. Methods, source snapshots and issue context may differ and remain
+visible through exact source details. These are candidate reasons only.
+
+Sort selected Finding IDs lexically, then place each observation in the first
+group with a direct match to every member, or create a new group. Return groups
+with at least two members and anchor-to-member explanations. This deterministic
+complete-link rule prevents transitive bridges. Original claims, exact evidence,
+analyst assessment and qualified automatic identities retain their existing owners.
+
+**FND-R258.** An explicit analyst duplicate-group command selects one retained
+same-Project target and 1–63 distinct members, each at an expected revision, plus
+rationale and one idempotency key. It uses the existing Project correlation fence,
+keyed mutation receipt, ordinary assessment operation and frozen analyst history
+in one transaction. Target revision and non-duplicate status are checked before
+member edits. Any stale member or invalid duplicate path rolls back every edit.
+Replay returns the recorded compact target/member revisions before current-state
+checks. Existing 400/404/409/412 and retryable `storage_transaction_conflict` 503
+classes apply. Ordinary single-Finding assessment can revise each duplicate link.
+
+**FND-R259.** Check and Project findings expose duplicate review for loaded rows,
+explicitly showing selected and loaded counts. Analysts can change the bounded
+selection, inspect each claim and evidence, choose the original Finding, exclude
+members and provide rationale before one group command. Failed ambiguous commands
+retain their exact body and key for retry. A revision conflict requires refreshing
+and reviewing the group again. Rendering a candidate never changes a Finding.
+
+Boundary decision (user direction, 2026-12-09; implementation proposal): retain
+strict automatic equality and introduce analyst-approved advisory groups over
+existing report projections. The selected-input design provides bounded work for
+arbitrarily large Projects and historical null-subject findings. A simpler per-card
+candidate list would repeat review effort across duplicates. Whole-Project semantic
+comparison needs a separate measured execution design. Reopen candidate policy when
+labelled HTTP/code examples show missed duplicates or unrelated suggestions.

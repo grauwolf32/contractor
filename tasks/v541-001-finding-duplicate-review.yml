@@ -1,0 +1,130 @@
+schema_version: "1.0"
+id: V541-001
+title: Review explainable groups of possible duplicate findings in one action
+milestone: finding-correlation-2026-10
+epic: findings
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, typescript]
+goal: >-
+  Analysts can review a bounded selection of existing Project findings as explainable
+  possible-duplicate groups and mark selected members as duplicates of a chosen
+  finding with one atomic command, preserving each source and independent result.
+demonstration: >-
+  Publish independent HTTP observations with null subjects, open a Check's findings,
+  request duplicate review, inspect matching reasons and exclude unrelated members,
+  then confirm a group. All chosen duplicate links appear together in ordinary
+  Project and Check reads. A stale member rejects the whole command.
+context:
+  specification: docs/spec/findings/findings.md#FND-R180
+  authority: >-
+    User decision 2026-12-09 accepts broader candidate retrieval, explainable groups
+    and one analyst action per group. Strict qualified keys continue automatic
+    correlation; model comparison is a later measured stage. Agent proposal:
+    explicitly review at most 64 loaded findings using existing immutable report
+    projections, coordinate and text hints, without persistent provisional groups.
+scope:
+  in:
+    - Bounded Project-authorized review of explicit finding/revision selections, including historical null subjects.
+    - Shared domain matching for HTTP, source and explicit subjects, with honest candidate reasons and non-transitive grouping.
+    - Atomic revision-checked group duplicate command using existing analyst edits and keyed mutation receipts.
+    - Check and Project findings UI with exclusions, representative selection, rationale, retry and stale-state handling.
+    - Shared examples, real PostgreSQL regression, public API contract, generated clients and UI checks.
+  out:
+    - Model comparison, automatic semantic merging and live-model evaluation.
+    - Cross-Project identity, new clustering storage, deployment and rewriting historical evidence.
+requirements:
+  - id: R1
+    text: Review only explicit same-Project findings with expected revisions, at most 64, under one Project revision fence.
+  - id: R2
+    text: Coordinate and text hints suggest candidates without changing subject, identity, triage or source history. Match each member directly against every other member of a suggested group.
+  - id: R3
+    text: Analyst chooses a retained target and member subset, supplies rationale, and commits all duplicate decisions atomically through existing assessment/history mechanisms.
+  - id: R4
+    text: Replays return the original result. Foreign identities, stale revisions, cycles and invalid selections commit no decisions. Existing single-finding reopen can reverse each duplicate decision.
+failure_outcomes:
+  - operation: Read duplicate review selection
+    permanent: Invalid selection is 400, foreign or missing finding is 404, stale selection is 409.
+    retryable: Existing storage_transaction_conflict 503 and ordinary explicit UI retry.
+    ambiguous: Read-only operation may be repeated.
+    cancelled: Request context cancels and joins database work.
+    timeout: Existing public request and database budgets own the request.
+  - operation: Confirm duplicate group
+    permanent: Invalid group is 400, foreign target/member is 404, stale revisions are 412, changed idempotency content is 409.
+    retryable: Existing bounded transaction retry and storage_transaction_conflict 503.
+    ambiguous: Replay the same keyed mutation with byte-identical selection and rationale.
+    cancelled: Existing transaction context rolls back or replay reconciles a committed result.
+    timeout: Existing public mutation and transaction budgets own the request.
+cardinality:
+  - collection: Explicit review selection within an arbitrarily large Project
+    expected: 32 findings
+    maximum: 64 findings
+    bound: One authorized batch, bounded compact excerpts, at most 2016 pair comparisons, 256 KiB response.
+  - collection: Selected duplicate decisions
+    expected: 2 to 8 members
+    maximum: 63 members and one target
+    bound: One transaction, existing 127-record duplicate-path bound per member, compact response and bounded rationale.
+lifecycle:
+  - entity: Provisional review group
+    delete: Derived request result expires when selected revisions change.
+    cascade: No new stored entity or retention hold.
+    retention: Existing immutable sources and analyst-edit history own evidence and accepted decisions.
+acceptance_criteria:
+  - id: A1
+    given: Independent null-subject HTTP or code observations in a Project
+    when: Analyst requests review of their exact revisions
+    then: Explained candidates are reachable without synthesizing subjects, bridging groups transitively or claiming confirmation.
+  - id: A2
+    given: A selected target and duplicate members
+    when: Analyst confirms with a rationale and idempotency key
+    then: Every member links to the target atomically, each original source remains readable, and replay adds no history.
+  - id: A3
+    given: A foreign, stale, cyclic or invalid selection
+    when: Read or confirmation executes, including a stale final member
+    then: Authorization and revision errors are classified, and no partial duplicate decision commits.
+  - id: A4
+    given: More findings than the review selection bound, a failed request or changed revision
+    when: User opens review in Check or Project findings
+    then: UI states the selection scope, permits exclusions and target choice, and retains exact mutation retry or requires refresh after conflict.
+tests:
+  - command: go test ./internal/auditdomain ./internal/auditstore/... ./internal/auditservice ./internal/httpapi/public ./internal/publicclient/...
+    covers: [A1, A2, A3]
+  - command: make verify-public-api
+    covers: [A1, A2, A3]
+  - command: VITEST_MAX_WORKERS=2 make ui-verify
+    covers: [A1, A2, A3, A4]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+
+implementation_notes:
+  behavior: >-
+    Check and Project findings expose Review duplicates over up to 64 explicitly
+    selected loaded rows. Candidate matching reads bounded immutable excerpts in
+    one batch. Confirmation records ordinary duplicate assessments and history
+    atomically under one existing keyed receipt. Every original source survives.
+  quality_limit: >-
+    Coordinate/title matching is advisory. On the captured 32-card example it
+    proposed five groups, including seven of eight HTML/XSS observations and four
+    of five redirects. It missed the three .git/config observations. No semantic
+    precision, complete recall or model-quality result is claimed.
+  validation_environment: >-
+    Reused one owned disposable database contractor_test_finding_dedup_20261209
+    with CONTRACTOR_TEST_DATABASE_URL set. Four named disk-heavy fixtures remain
+    skipped without CONTRACTOR_TEST_HEAVY_IO=1. The default local UI parallel run
+    timed out in the existing 256-material evidence test; that test passes alone,
+    and VITEST_MAX_WORKERS=2 runs the complete unchanged suite within its timeouts.
+  browser: >-
+    The registered finding-duplicates browser spec passes all six cases at
+    390/1440 px in light/dark/black themes, including one atomic confirmation.
+  delivery: >-
+    Branch codex/finding-dedup-review is based on main a1e6359ca. Main integration
+    and demo deployment are separate delivery steps.
+
+verification_results:
+  go: 2199 passing test results and four explicit disk-heavy skips with the disposable PostgreSQL URL set.
+  public_api: make verify-public-api passed with operation coverage enabled.
+  ui: VITEST_MAX_WORKERS=2 make ui-verify passed; 2705 tests passed and one declared expected failure.
+  browser: Six passing finding-duplicates browser scenarios across both widths and all three themes.
+  lint: make lint passed, including layers, generated contracts, task/spec checks and unused exports.

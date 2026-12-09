@@ -103,3 +103,17 @@ func (s *OwnerTxStore) AssessProjectFinding(ctx context.Context, edit auditstore
 	}
 	return result, nil
 }
+
+// LockDuplicateReview authorizes an analyst group command in the same lock
+// domain used by ordinary single-Finding assessments.
+func (s *OwnerTxStore) LockDuplicateReview(ctx context.Context, owner, project string) error {
+	var active bool
+	err := s.tx.QueryRow(ctx, `SELECT true FROM projects WHERE owner_id=$1 AND project_id=$2 AND kind='project' AND lifecycle_state='active'`, owner, project).Scan(&active)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return auditstore.ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+	return NewFindingEventsTx(s.tx, s.storage).LockFindingCorrelationFence(ctx, project)
+}

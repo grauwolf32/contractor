@@ -7104,6 +7104,107 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/StorageTransactionConflict'
+  /v1/projects/{projectId}/findings/duplicate-review:
+    parameters:
+    - $ref: '#/components/parameters/ProjectId'
+    post:
+      operationId: reviewFindingDuplicates
+      tags: [Projects, Findings]
+      summary: Review explained candidate groups in an explicit finding selection
+      parameters:
+      - $ref: '#/components/parameters/OptionalOrigin'
+      - $ref: '#/components/parameters/OptionalCSRFToken'
+      x-max-request-body-bytes: 1048576
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FindingDuplicateReviewRequest'
+      responses:
+        '200':
+          description: Review explained candidate groups in an explicit finding selection
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FindingDuplicateReviewResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/FindingCorrelationItemTooLarge'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/StorageTransactionConflict'
+  /v1/projects/{projectId}/findings/duplicates:
+    parameters:
+    - $ref: '#/components/parameters/ProjectId'
+    post:
+      operationId: confirmFindingDuplicates
+      tags: [Projects, Findings]
+      summary: Atomically mark selected findings as duplicates of one retained target
+      parameters:
+      - $ref: '#/components/parameters/OptionalOrigin'
+      - $ref: '#/components/parameters/OptionalCSRFToken'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      x-max-request-body-bytes: 1048576
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmFindingDuplicatesRequest'
+      responses:
+        '200':
+          description: Atomically mark selected findings as duplicates of one retained target
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/IdempotencyReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfirmFindingDuplicatesResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/FindingCorrelationItemTooLarge'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/StorageTransactionConflict'
   /v1/projects/{projectId}/findings:
     parameters:
     - $ref: '#/components/parameters/ProjectId'
@@ -19305,6 +19406,117 @@ components:
           $ref: '#/components/schemas/ProjectFinding'
         replayed:
           type: boolean
+    DuplicateFindingSelection:
+      type: object
+      additionalProperties: false
+      required: [findingId, revision]
+      properties:
+        findingId:
+          $ref: '#/components/schemas/ResourceId'
+        revision: {type: integer, minimum: 1, maximum: 9007199254740991}
+    FindingDuplicateReviewRequest:
+      type: object
+      additionalProperties: false
+      required: [findings]
+      properties:
+        findings:
+          type: array
+          minItems: 2
+          maxItems: 64
+          items:
+            $ref: '#/components/schemas/DuplicateFindingSelection'
+    FindingDuplicateReviewInput:
+      type: object
+      additionalProperties: false
+      required: [findingId, revision, title, description, truncated, subject, locations]
+      properties:
+        findingId:
+          $ref: '#/components/schemas/ResourceId'
+        revision: {type: integer, minimum: 1, maximum: 9007199254740991}
+        title: {type: string, maxLength: 256}
+        description: {type: string, maxLength: 1024}
+        truncated: {type: boolean}
+        subject:
+          oneOf:
+          - $ref: '#/components/schemas/FindingSubject'
+          - type: 'null'
+        locations:
+          type: array
+          maxItems: 32
+          items:
+            $ref: '#/components/schemas/FindingLocation'
+    FindingDuplicateReviewPair:
+      type: object
+      additionalProperties: false
+      required: [leftId, rightId, reasons]
+      properties:
+        leftId:
+          $ref: '#/components/schemas/ResourceId'
+        rightId:
+          $ref: '#/components/schemas/ResourceId'
+        reasons:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items: {type: string}
+    FindingDuplicateReviewGroup:
+      type: object
+      additionalProperties: false
+      required: [members, pairs]
+      properties:
+        members:
+          type: array
+          minItems: 2
+          maxItems: 64
+          items:
+            $ref: '#/components/schemas/FindingDuplicateReviewInput'
+        pairs:
+          type: array
+          minItems: 1
+          maxItems: 63
+          items:
+            $ref: '#/components/schemas/FindingDuplicateReviewPair'
+    FindingDuplicateReviewResult:
+      type: object
+      additionalProperties: false
+      required: [projectRevision, selectedCount, groups]
+      properties:
+        projectRevision: {type: integer, minimum: 1, maximum: 9007199254740991}
+        selectedCount: {type: integer, minimum: 2, maximum: 64}
+        groups:
+          type: array
+          maxItems: 32
+          items:
+            $ref: '#/components/schemas/FindingDuplicateReviewGroup'
+    ConfirmFindingDuplicatesRequest:
+      type: object
+      additionalProperties: false
+      required: [target, members, rationale]
+      properties:
+        target:
+          $ref: '#/components/schemas/DuplicateFindingSelection'
+        members:
+          type: array
+          minItems: 1
+          maxItems: 63
+          items:
+            $ref: '#/components/schemas/DuplicateFindingSelection'
+        rationale:
+          $ref: '#/components/schemas/DecisionRationale'
+    ConfirmFindingDuplicatesResult:
+      type: object
+      additionalProperties: false
+      required: [target, members, replayed]
+      properties:
+        target:
+          $ref: '#/components/schemas/DuplicateFindingSelection'
+        members:
+          type: array
+          minItems: 1
+          maxItems: 63
+          items:
+            $ref: '#/components/schemas/DuplicateFindingSelection'
+        replayed: {type: boolean}
     ProjectFindingSourcePreview:
       type: object
       additionalProperties: false

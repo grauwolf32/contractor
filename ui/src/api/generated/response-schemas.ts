@@ -567,6 +567,14 @@ export type PublicSchemaName =
   | "DecisionRationale"
   | "EditProjectFindingRequest"
   | "EditProjectFindingResult"
+  | "DuplicateFindingSelection"
+  | "FindingDuplicateReviewRequest"
+  | "FindingDuplicateReviewInput"
+  | "FindingDuplicateReviewPair"
+  | "FindingDuplicateReviewGroup"
+  | "FindingDuplicateReviewResult"
+  | "ConfirmFindingDuplicatesRequest"
+  | "ConfirmFindingDuplicatesResult"
   | "ProjectFindingSourcePreview"
   | "ProjectFindingSourcePage"
   | "ProjectFindingSourceHistoryPage"
@@ -2166,6 +2174,32 @@ export const RESPONSE_SCHEMAS = {
     "500": "Error",
     "503": "Error",
   },
+  "POST /v1/projects/{projectId}/findings/duplicate-review": {
+    "200": "FindingDuplicateReviewResult",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "409": "Error",
+    "412": "Error",
+    "413": "Error",
+    "422": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "POST /v1/projects/{projectId}/findings/duplicates": {
+    "200": "ConfirmFindingDuplicatesResult",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "409": "Error",
+    "412": "Error",
+    "413": "Error",
+    "422": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
   "GET /v1/projects/{projectId}/findings": {
     "200": "ProjectFindingPage",
     "400": "Error",
@@ -2526,6 +2560,15 @@ export const REQUEST_HEADER_SCHEMAS = {
     Origin: "OriginHeader",
     "Sec-WebSocket-Protocol":
       "connectEventsWebSocketSecWebSocketProtocolHeader",
+  },
+  "POST /v1/projects/{projectId}/findings/duplicate-review": {
+    Origin: "OptionalOriginHeader",
+    "X-CSRF-Token": "OptionalCSRFTokenHeader",
+  },
+  "POST /v1/projects/{projectId}/findings/duplicates": {
+    Origin: "OptionalOriginHeader",
+    "X-CSRF-Token": "OptionalCSRFTokenHeader",
+    "Idempotency-Key": "IdempotencyKeyHeader",
   },
   "PATCH /v1/projects/{projectId}/findings/{findingId}": {
     "Idempotency-Key": "IdempotencyKeyHeader",
