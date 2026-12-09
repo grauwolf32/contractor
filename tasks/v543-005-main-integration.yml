@@ -1,0 +1,47 @@
+schema_version: '1.0'
+id: V543-005
+title: Integrate the Skill slice without rebinding current main identities
+milestone: decepticon-skills-first-slice-2026-12
+epic: agent-skills
+kind: defect
+introduced_by: V542-007
+priority: P1
+status: in_progress
+depends_on: [V543-001, V543-002, V543-003, V543-004, V542-007]
+languages: [yaml, markdown]
+goal: Local main contains the first Skill slice alongside all existing document-enabled callers, immutable catalog history and research outcomes.
+context:
+  authority: 'User decision 2026-12-09: merge codex/skill-adaptation into main. Agent integration decision: preserve all existing main identities and historical demo definitions, assign free shipped Skill caller versions and unambiguous tracker IDs.'
+  specification: [docs/spec/configuration/catalog.md#CAT-R74, docs/spec/tools/skills.md]
+  finding: 'configs/catalog.lock.json reserves security-analysis@3 and project-findings-review@2 for retired document definitions from V542-007, while the Skill branch selects different closures. Both roots separately validate, but their union cannot. Independently allocated V542-001 through V542-004 also collide with completed current-main tasks.'
+  siblings: All 319 current-main catalog entries and 17 Skill additions inspected; only the two Workflow keys conflict. All four Skill task identities are remapped to V543-001 through V543-004. All main and Skill Eval map nodes, sources and historical native outcomes are preserved.
+  decision: 'Publish the unchanged Skill-specific methods at security-analysis@5 and project-findings-review@4. Existing document-enabled @4/@3 remain separate opt-in callers; no inputs, tools, instructions, models or policies are combined or changed. Keep old demo Skill @3/@2 exact and do not deploy during this merge. Alternative: new logical Workflow names; numeric successors preserve the planned catalog grouping with less migration.'
+scope:
+  in:
+    - Reserve V543 tracker IDs for the four historical Skill tasks and update repository tracker links, preserving their implementation commits and actual Eval/Run identities.
+    - Move the two colliding Skill manifests to free versions, retain all main lock history and add the two new identities through config lock.
+    - Merge research-map source records without dropping either lane; regenerate map, dependencies and backlog.
+    - Validate catalog and focused existing suites, then land a no-ff merge on local main.
+  out:
+    - Rewriting native plans, private rubric, reports, historical demo definitions or current-main document callers.
+    - New target/model execution, demo restart/deployment, changed package bytes or transport/model authority.
+acceptance_criteria:
+  - id: A1
+    text: All 319 main lock entries remain exact; corrected Skill manifests differ from their qualified branch sources only in metadata.version, old demo identities are not changed, and the complete locked catalog validates.
+  - id: A2
+    text: Unique task identities and both research histories validate, generated documents are current, all 18 historical Run outcomes remain exact and existing investigation document contract tests pass.
+  - id: A3
+    text: Relevant config/lint/browser gates pass and local main includes both parents through a no-ff merge; user checkouts stay clean and no remote push or live dispatch occurs.
+tests:
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A2]
+  - command: make test-config
+    covers: [A1, A2]
+  - command: go test -count=1 ./tests/eval/investigation_documents
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2, A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A2]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A2]

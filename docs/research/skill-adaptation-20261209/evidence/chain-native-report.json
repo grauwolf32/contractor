@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "contractor.eval-report/v1",
+  "experimentId": "experiment-4156310201307ad5512a90c8846b576f",
+  "planSha256": "sha256:9beec896a65a5a631eab55b857f0d7fe27cf8ef725c5a69911d3e967f0fa298d",
+  "viewSnapshot": "view-e6fcd706277d6726bf1dac1e5ca69863ced0c11e63bd9cb41b650e53f8cd6332",
+  "summary": {
+    "counts": {
+      "repeat-a": {
+        "expected": 6,
+        "eligible": 6,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 6,
+        "terminal": 6,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 6,
+        "scored": 0,
+        "qualityPassed": 0,
+        "executionSucceeded": 6,
+        "endToEndPassed": 0
+      },
+      "repeat-b": {
+        "expected": 6,
+        "eligible": 6,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 6,
+        "terminal": 6,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 6,
+        "scored": 0,
+        "qualityPassed": 0,
+        "executionSucceeded": 6,
+        "endToEndPassed": 0
+      }
+    },
+    "quality": {
+      "repeat-a": {
+        "executionSuccess": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1
+        },
+        "endToEndPass": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0
+        },
+        "conditionalQuality": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        }
+      },
+      "repeat-b": {
+        "executionSuccess": {
+          "numerator": 6,
+          "denominator": 6,
+          "value": 1
+        },
+        "endToEndPass": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0
+        },
+        "conditionalQuality": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        }
+      }
+    },
+    "terminalPairs": 6,
+    "completeQualityPairs": 0,
+    "completeTokenPairs": 6,
+    "conclusion": "inconclusive"
+  },
+  "sources": [
+    {
+      "system": "native",
+      "id": "native-checks",
+      "revision": null,
+      "sourceSha256": null
+    },
+    {
+      "system": "contractor",
+      "id": "native-collector",
+      "revision": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308",
+      "sourceSha256": null
+    }
+  ],
+  "pairCount": 6
+}

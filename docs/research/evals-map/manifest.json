@@ -1,6 +1,6 @@
 {
   "date": "2026-12-09",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -137,11 +137,19 @@
     "checklistq537": {
       "path": "docs/research/source-checklist-qwen32k-evaluation-20261209.md",
       "sha256": "41bf7dfddc5baef9757648093e21f7d7ba5cd099676677c488b1f950dd93dbcc"
+    },
+    "skill1": {
+      "path": "docs/research/skill-adaptation-20261209/README.md",
+      "sha256": "5257daab79807a13609919e416af68cccfa3dd4414b397a56afc7a5b58f5cd0f"
+    },
+    "skill1data": {
+      "path": "docs/research/skill-adaptation-20261209/evidence/attributed-review.json",
+      "sha256": "0a1a1c5eaf3bb1cc2a3b67b01464b5d074bca3902846531d1b25f9651dda7f6b"
     }
   },
   "inputs": {
-    "data.json": "e46294d2744d9666a687a9ac13b01ab0d289664b4a999e6839278955575ec504",
+    "data.json": "17414e092a907614e171f5771180a50d705faba08f316f05bc8ceefbdcf69755",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "750b4c48b94668973035a82f33a4f3646117d85ee01d160cae2ee3d126445750"
+  "htmlSHA256": "49c1f6d4c315ead5bf10a3c92c35481589d917683dffed48d837e4eb4950c63d"
 }

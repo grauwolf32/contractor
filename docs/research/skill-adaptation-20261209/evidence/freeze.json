@@ -1,0 +1,265 @@
+{
+  "schema": "v542-skill-qualification/v1",
+  "projectId": "project_be1f14c32bb4bc801b62ceef4f17b22e",
+  "experiments": {
+    "chain": {
+      "experimentId": "experiment-4156310201307ad5512a90c8846b576f",
+      "planSha256": "sha256:9beec896a65a5a631eab55b857f0d7fe27cf8ef725c5a69911d3e967f0fa298d",
+      "expectedMembers": 12
+    },
+    "patch": {
+      "experimentId": "experiment-3db54bdd7cca3b0fd479319bea46d66e",
+      "planSha256": "sha256:e76ea33ea61049f6720dcfe50fc451fd853263e5c0c9366c5f9452adc8f03081",
+      "expectedMembers": 6
+    }
+  },
+  "skills": {
+    "vulnerability-chaining": {
+      "namespace": "skills",
+      "name": "vulnerability-chaining",
+      "revision": "rev_629246dd8b0af249d75405ddc1448a92"
+    },
+    "patch-diff-research": {
+      "namespace": "skills",
+      "name": "patch-diff-research",
+      "revision": "rev_a4aa9c34b78e17d609c34ae51b0472cb"
+    },
+    "source-review-evidence": {
+      "namespace": "skills",
+      "name": "source-review-evidence",
+      "revision": "rev_aa851d9b733d32ff143b8df86bfee1f1"
+    }
+  },
+  "models": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      },
+      {
+        "id": "qwen4-orcarouter",
+        "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+        "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated",
+        "contextWindowTokens": 262144,
+        "maxOutputTokens": 32768,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+          "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+          "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+          "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "qwen4-orcarouter",
+      "roles": {}
+    },
+    "revision": "2",
+    "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+    "updatedAt": "2026-12-08T22:03:17.729821Z"
+  },
+  "resources": {
+    "/v1/workflows/v542-chain-qualification/versions/1": "sha256:306a8592a81afb9a2210ddc918b4d8570e771bfcc815725d10b9bdb0b7ce18ce",
+    "/v1/workflows/v542-patch-qualification/versions/1": "sha256:2d2a3ac0426ba2d5db1f4c8de2c70f092ce495dd05b12395df4448e4ebce7926",
+    "/v1/artifacts/skills/vulnerability-chaining/metadata": "sha256:bc3964751d13a524ff097e1116fa7ba6f2a3fc2d8672afa382e98cc5fe7ab8c0",
+    "/v1/artifacts/skills/patch-diff-research/metadata": "sha256:3c79695ff1dea8fcda4c608d54d09385e2395011ce749399ac4c098f9b72d5f9",
+    "/v1/artifacts/skills/source-review-evidence/metadata": "sha256:b8c1d7a6ee10fe360dcba850222616a50c7de68a2cf1ca160021fc43d11bc693",
+    "/v1/operations/runtime-labels/planner-worker-stress-debug": "sha256:c6fe4f8eb16626bf87e22cf25921ef6480b70635bf3082131597dc59a86e37d0"
+  },
+  "concurrency": 4,
+  "implementation": {
+    "recipe.py": "sha256:66ee3974817e435ce39340e8e36b69db47f12438583fde72c6041248f101d654",
+    "native.py": "sha256:dad8a44ba5814ffef9a519f178f2fb8be9be33bc9452f0945bd215f3941c9f95"
+  },
+  "privateRubricSHA256": "sha256:191985895beee8dc98161f8de3c9c9fcb40ac7470b6e574af55f7ac7bb244eb0",
+  "interpretation": "Identical arms; two observations per case; no baseline Skill comparison or human verdict supplied.",
+  "cases": {
+    "c01": {
+      "family": "chain",
+      "inputs": {
+        "findings": {
+          "sha256": "sha256:d0c72805fba6c9372204b9ef27b3054039c02b5d8264ed60a582f35ad54e814d",
+          "mediaType": "application/vnd.contractor.findings-collection+zip",
+          "sizeBytes": 6426,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "c01-findings",
+            "revision": "rev_b0b5470625800ce38fae531cf2d700d8"
+          },
+          "file": "evidence/inputs/c01/findings.zip"
+        }
+      }
+    },
+    "c02": {
+      "family": "chain",
+      "inputs": {
+        "findings": {
+          "sha256": "sha256:e8684cbaf01d55dbd27a29b7f860b9bc71c295ebf030a6e65ac267906f1e2806",
+          "mediaType": "application/vnd.contractor.findings-collection+zip",
+          "sizeBytes": 6375,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "c02-findings",
+            "revision": "rev_80b469cb4107d044b9fdd446397b7ab8"
+          },
+          "file": "evidence/inputs/c02/findings.zip"
+        }
+      }
+    },
+    "c03": {
+      "family": "chain",
+      "inputs": {
+        "findings": {
+          "sha256": "sha256:e8f34f8d24e9eca254d7af08088c20b92afb9b064f5170bf46b050f242da0bb0",
+          "mediaType": "application/vnd.contractor.findings-collection+zip",
+          "sizeBytes": 6295,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "c03-findings",
+            "revision": "rev_fa6fcc86aa5ea773a7d4a478f4f80b58"
+          },
+          "file": "evidence/inputs/c03/findings.zip"
+        }
+      }
+    },
+    "c04": {
+      "family": "chain",
+      "inputs": {
+        "findings": {
+          "sha256": "sha256:4cfe47e90531d00587ec79421aa0627d99275d3e70c111d653be927e748854d0",
+          "mediaType": "application/vnd.contractor.findings-collection+zip",
+          "sizeBytes": 6369,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "c04-findings",
+            "revision": "rev_e2226e422b0216ac9ba71f5474e3aa50"
+          },
+          "file": "evidence/inputs/c04/findings.zip"
+        }
+      }
+    },
+    "c05": {
+      "family": "chain",
+      "inputs": {
+        "findings": {
+          "sha256": "sha256:0d81666e403fb65c47ffc83a067314409c585515282d44b4c6511dc301ae959a",
+          "mediaType": "application/vnd.contractor.findings-collection+zip",
+          "sizeBytes": 6384,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "c05-findings",
+            "revision": "rev_7dd2774fd94337e44decd0213722c3c6"
+          },
+          "file": "evidence/inputs/c05/findings.zip"
+        }
+      }
+    },
+    "c06": {
+      "family": "chain",
+      "inputs": {
+        "findings": {
+          "sha256": "sha256:025a1ce1b3ed4f145244f629dac5b90e28fe32acad9227eff5fb2d326562f806",
+          "mediaType": "application/vnd.contractor.findings-collection+zip",
+          "sizeBytes": 6452,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "c06-findings",
+            "revision": "rev_4650c22912d810201224fd93f1735693"
+          },
+          "file": "evidence/inputs/c06/findings.zip"
+        }
+      }
+    },
+    "p01": {
+      "family": "patch",
+      "inputs": {
+        "vulnerable": {
+          "sha256": "sha256:ab1103862e67ce012625b4a57d989a7877a2e85a648d671704a30ac0b7740262",
+          "mediaType": "application/zip",
+          "sizeBytes": 391,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "p01-vulnerable",
+            "revision": "rev_024451a72e4e6515e391c253f405bd25"
+          },
+          "file": "evidence/inputs/p01/vulnerable.zip"
+        },
+        "fixed": {
+          "sha256": "sha256:ae38f0458524736f9fdbaa170183aafb8084cc942badebd4542e17c7bce229d0",
+          "mediaType": "application/zip",
+          "sizeBytes": 413,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "p01-fixed",
+            "revision": "rev_d4912f4666a3857eec666379f9f630b3"
+          },
+          "file": "evidence/inputs/p01/fixed.zip"
+        }
+      }
+    },
+    "p02": {
+      "family": "patch",
+      "inputs": {
+        "vulnerable": {
+          "sha256": "sha256:a9f84378ea32ce2bacbd0e068b0614e22c84c8945fd0013c150e3e77d46962b8",
+          "mediaType": "application/zip",
+          "sizeBytes": 231,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "p02-vulnerable",
+            "revision": "rev_da9b79683b151e2c4eb60f5334e5de84"
+          },
+          "file": "evidence/inputs/p02/vulnerable.zip"
+        },
+        "fixed": {
+          "sha256": "sha256:4e77db100f4cbd9afb2f20212e02fc63920d943bbefb1b34bfd123bf5fff0fec",
+          "mediaType": "application/zip",
+          "sizeBytes": 237,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "p02-fixed",
+            "revision": "rev_49a271b59ddff47ba878d87ceaa3c3a2"
+          },
+          "file": "evidence/inputs/p02/fixed.zip"
+        }
+      }
+    },
+    "p03": {
+      "family": "patch",
+      "inputs": {
+        "vulnerable": {
+          "sha256": "sha256:23a427f8da78398c6a0a7e39ba8c183461242108231957babc85f14d87434602",
+          "mediaType": "application/zip",
+          "sizeBytes": 195,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "p03-vulnerable",
+            "revision": "rev_932e08c00956d8ec4e7d82cad8a37343"
+          },
+          "file": "evidence/inputs/p03/vulnerable.zip"
+        },
+        "fixed": {
+          "sha256": "sha256:61f19e83c13d5ff7477b29658fd28034b0cc190add423f9ece8f4eabccf70182",
+          "mediaType": "application/zip",
+          "sizeBytes": 319,
+          "artifact": {
+            "namespace": "eval-material",
+            "name": "p03-fixed",
+            "revision": "rev_49f64aa86a91d5f88556f953b326fa98"
+          },
+          "file": "evidence/inputs/p03/fixed.zip"
+        }
+      }
+    }
+  }
+}

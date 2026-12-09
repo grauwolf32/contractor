@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 9 in progress, 44 pending, 1 partial, 17 deferred. 1960 finished: 1938 completed, 22 archived.
+72 open tasks: 10 in progress, 44 pending, 1 partial, 17 deferred. 1964 finished: 1942 completed, 22 archived.
 
 ## In progress
 
@@ -20,6 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
+| [V543-005](v543-005-main-integration.yml) | agent-skills | defect | P1 | Integrate the Skill slice without rebinding current main identities |
 
 ## Pending
 
@@ -173,13 +174,13 @@ tasks in `introduced_by`.
 | Planners and the Worker model boundary (`planner-worker`) | 6 | 57 | 72 | 58 | 117 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
-| Agent Skills (`agent-skills`) | 0 | 15 | 5 | 2 | 6 |
+| Agent Skills (`agent-skills`) | 1 | 19 | 6 | 2 | 6 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 19 | 8 | 20 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 15 | 13 | 33 |
 | Findings tools and collections (`findings`) | 0 | 28 | 25 | 18 | 45 |
-| Workflow catalog and document workflows (`workflows`) | 6 | 31 | 23 | 22 | 38 |
+| Workflow catalog and document workflows (`workflows`) | 6 | 31 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
 | Audits (`audits`) | 10 | 83 | 112 | 47 | 194 |
 | Evaluations (`evals`) | 8 | 29 | 66 | 62 | 79 |

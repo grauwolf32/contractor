@@ -1,0 +1,100 @@
+{
+  "schema": "skill-slice-main-integration/v1",
+  "task": "V543-005",
+  "date": "2026-12-09",
+  "baseMain": "981791e94ebb7054cae33ef2585713e9953ddf32",
+  "featureHead": "5d79f555143909dd15d392b613fd186903082713",
+  "state": "validated before no-ff merge",
+  "conflicts": {
+    "immutableWorkflowKeys": [
+      "workflows/security-analysis@3",
+      "workflows/project-findings-review@2"
+    ],
+    "taskIDs": {
+      "V542-001": "V543-001",
+      "V542-002": "V543-002",
+      "V542-003": "V543-003",
+      "V542-004": "V543-004"
+    },
+    "resolution": "Retain main retired reservations; publish identical Skill methods at security-analysis@5 and project-findings-review@4. Preserve historical demo/Run/plan/Skill bytes."
+  },
+  "catalog": {
+    "mainEntries": 319,
+    "mergedEntries": 336,
+    "allMainDigestsPreserved": true,
+    "newIdentities": [
+      "agent-templates/audit_wstg_http_verifier@3",
+      "agent-templates/caido_analyst@3",
+      "agent-templates/findings_analyst@2",
+      "agent-templates/patch_diff_researcher@1",
+      "agent-templates/project_findings_analyst@2",
+      "audit-profiles/owasp-wstg-4-2-active-http@3",
+      "audit-profiles/owasp-wstg-4-2-fast-active-http@3",
+      "instructions/audit-wstg-http-verifier-worker-v3.md",
+      "instructions/caido-analyst-worker-v3.md",
+      "instructions/findings-analyst-chaining-worker-v2.md",
+      "instructions/patch-diff-research-worker-v1.md",
+      "instructions/project-findings-chaining-worker-v2.md",
+      "workflows/audit-wstg-active-http@3",
+      "workflows/findings-review@2",
+      "workflows/patch-diff-research@1",
+      "workflows/project-findings-review@4",
+      "workflows/security-analysis@5"
+    ],
+    "methodChanges": [
+      "metadata.version only for two colliding manifests"
+    ]
+  },
+  "researchMap": {
+    "mainNodes": 51,
+    "mergedNodes": 52,
+    "mainNativeAndMetricsPreserved": true,
+    "skillNodeRetained": "skill1"
+  },
+  "checks": {
+    "preCorrectionNativeValidation": "failed as expected: catalog lock drift at workflows/security-analysis@3",
+    "configLockAndValidation": "passed",
+    "makeTestConfig": "passed; config, auditprofile, resolved, configload; helper has no tests",
+    "investigationDocuments": "5 tests passed; 0 skipped",
+    "mapBuildAndCheck": "passed",
+    "mapBrowser": "21 passed; 0 skipped",
+    "fixtureBytes": "all 9 cases native-decode and match frozen input hashes",
+    "makeLint": "passed"
+  },
+  "logs": {
+    "main-pre-correction.log": {
+      "sha256": "sha256:6df0a9105e79768bb3a3d5791c83c1aa6f1e55e66ba98f1d6cd8b794acfc7214"
+    },
+    "main-config-lock.log": {
+      "sha256": "sha256:ce0d73c668281cb3d046a3688c66c897f2cd2b9539aac40f70c0ba0ec387d784"
+    },
+    "main-config-validate.log": {
+      "sha256": "sha256:75b1376ecafaf2d1323b826929779744f01b77d5eb207e98283c5f8cd0a380dd"
+    },
+    "main-test-config.log": {
+      "sha256": "sha256:cccad015f9a5793aa35314e21b652c881dd29ff89265f8571f68b5f7726978d4"
+    },
+    "main-investigation-tests.jsonl": {
+      "sha256": "sha256:e1a4abec4af3513b7a6a88b855684b1953e5bf01ffa75e429bb90cc1ab4485d3"
+    },
+    "main-map-browser.log": {
+      "sha256": "sha256:cde3adf48876e16f2fa0090b14fee8853cad5a8641aa1398dc94e8ca49f0f93e"
+    },
+    "main-fixtures.log": {
+      "sha256": "sha256:6c43f12e7b16927da0e153f58484cde78f91b735f5ecf9d7b07bb3510a45ef37"
+    },
+    "main-lint.log": {
+      "sha256": "sha256:4d57d5ffced464da6d183ac1abdb1e2043dd63b1525524e6b7366ecd71725aab"
+    }
+  },
+  "liveExecution": {
+    "newModelCalls": 0,
+    "demoCatalogMutated": false,
+    "migrationsApplied": [],
+    "deployment": false
+  },
+  "delivery": {
+    "primaryUserCheckoutChanged": false,
+    "remotePush": false
+  }
+}

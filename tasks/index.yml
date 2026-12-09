@@ -9,6 +9,12 @@ project:
 
 execution_policy:
   current_delivery_focus: >-
+    User decision 2026-12-09 assigns the first-priority Decepticon Skill adaptation
+    slice V543-001 through V543-004: chaining, source-only patch research,
+    HTTP session/authorization/state methods and native demo qualification.
+    Existing immutable identities, configured models and paused/reserved work
+    remain exact. Later-priority and specialized imports are not assigned here.
+    Earlier delivery history follows.
     User decision 2026-12-03 updates task scheduling only. V425-043 is archived
     after V480-001 retired the incompatible demo history. V40-002/003 are
     deferred until an unanswered question and current-contract redesign are
@@ -441,6 +447,13 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: decepticon-skills-first-slice-2026-12
+    exit_task: V543-005
+    outcome: >-
+      Opt-in ordinary native callers consume evidence-based chaining, source-only
+      patch/variant research and HTTP session/authorization/concurrency guidance.
+      Old packages and catalog identities remain exact; bounded existing-demo
+      qualification records actual outcomes without model/default promotion.
   - id: dynamic-workflow-publication-2026-11
     title: Publish immutable Workflows without restarting Server
     exit_task: V513-003

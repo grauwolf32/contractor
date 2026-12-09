@@ -299,6 +299,41 @@ capability requirements are recorded in its `assets/provenance.md`. It is seeded
 into the owner Skill catalog without changing existing Workflow selections.
 See [the Skill guide](../docs/guides/agent-skills.md) for selection and execution.
 
+`skills/vulnerability-chaining/` supplies evidence-based composition analysis to
+the opt-in `findings-review@2` and `project-findings-review@4` Workflows. Their
+new analyst templates keep exact finding selections, evidence paging and the
+ordinary Markdown report output. The package checks each capability-to-condition
+bridge, compatible identity/tenant/baseline/session state and missing evidence;
+analytical support is separate from an observed end-to-end sequence. It adds no
+target activity, graph publication or finding-verification authority.
+`project_findings_analyst@2` uses ordinary Worker response handling: the separate
+`document@1` recovery mode does not admit Skills. Existing caller identities and
+the old recovery selection stay exact. These additions are opt-in methodology,
+not evidence of improved model quality; native qualification is recorded separately.
+
+`patch-diff-research@1` is an opt-in source-only comparison Workflow. It requires
+an `objective` and two source ZIPs named `vulnerable` and `fixed`, and accepts
+optional advisory text. Those names label the sides rather than attest a defect
+or a complete fix. Its `patch_diff_researcher@1` selects `patch-diff-research`
+and `source-review-evidence`, reads the two exact artifacts through the existing
+single-active-archive source reader, and writes one Markdown `report`.
+It has no execution, network or finding-publication tool. Proposed runtime
+comparisons remain proposals; independently assessed variants and coverage gaps
+remain in the report. Source and uploaded revision labels are distinguished.
+
+`auth-v2` and `exploit-v2` are compact rewritten methodology packages for the
+opt-in `audit-wstg-active-http@3` and `security-analysis@5` callers. The former
+selects both packages; the latter adds `exploit-v2` alongside its existing Caido
+and web-class guidance. On-demand references cover session prerequisites and
+commit order, actor/action/object authorization, workflow/replay/concurrency
+checks and calibrated common HTTP oracles. They retain caller-owned result
+schemas and protected session references rather than copying historical verdict
+APIs or storing credentials in Memory. Missing parallel/browser/session tools
+remain gaps; no operation allowlist or model selection is expanded.
+`owasp-wstg-4-2-active-http@3` and `owasp-wstg-4-2-fast-active-http@3` select the
+new check Workflow with unchanged standards and limits. Older packages, profiles
+and Workflow closures remain exact; publication is not a quality-promotion claim.
+
 The four passive source-review Worker templates (`audit_source_checker@3`,
 `audit_risk_source_checker@3`, `audit_standard_source_verifier@3` and
 `audit_asvs_source_verifier@3`) select both `trace` and `vuln-scan`. Their
@@ -655,3 +690,12 @@ Skill callers. The initial, never-deployed shipped document definitions at
 entries remain reserved. Existing demo definitions at those identities remain
 unchanged. The document successors retain the shipped baseline templates and do
 not import the separate Skill experiment.
+
+
+The integrated Skill callers use `security-analysis@5` and
+`project-findings-review@4`: earlier branch/demo Skill versions @3/@2 overlap
+retired, reserved document identities in the shipped lock. Their methods,
+templates, inputs, tools and model policies are unchanged; only the two shipped
+version identities move. The existing document callers @4/@3 stay exact and
+separate. Historical demo Skill definitions and qualification Runs are not
+rewritten by this integration.
