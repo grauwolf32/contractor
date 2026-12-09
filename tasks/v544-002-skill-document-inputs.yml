@@ -19,7 +19,8 @@ context:
     - docs/spec/findings/findings.md#FND-R64
   boundary: Common Artifact preparation owns exact versions, member rewriting, authority and retention. Existing Skills own domain investigation methodology; Stage instructions carry supplementary context only. Existing templates, Finding readers and current-metadata/exact-snapshot distinctions own review behavior. Documents never establish deployed facts or authorize target activity or state changes.
   decision: Add security-analysis@6, project-findings-review@5 and findings-review@3 with optional material/materials. Reuse existing security/Project document instructions and add one collection-context instruction successor retaining its complete previous method. A simpler viable alternative leaves document and Skill callers separate, making owners choose one capability. No new template, tool, Skill or authority is needed; reopen only for a separately approved missing capability.
-  preflight: Candidate versions are free in actual demo operator/managed roots and locks. All three existing templates, their instruction resources and the four selected Skill bundles match repository bytes on demo. Stage validation rechecks selected Workflow closure digests before activation.
+  preflight: Candidate versions are free in actual demo operator/managed roots and locks. All three existing templates, their instruction resources and the four selected Skill bundles match repository bytes on demo. Stage validation compares each complete resolved successor with its demo Skill predecessor after normalizing only document changes. Existing template/Skill/instruction bytes are compared with source.
+  demo_contract_correction: 'Existing demo compactor@1 has a different maxOutputTokens pin from the shipped root. Preserving configured models/budgets takes precedence over the agent-proposed full source closure equality; compare complete normalized successors against live predecessors, and source-equivalent template/Skill/instruction bytes separately. No policy digest is rewritten. Native demo predecessors remain security-analysis@3 and project-findings-review@2; shipped equivalents were identity-only renumbered to @5/@4 by V543-005. Normalize the caller identity when comparing live predecessors.'
   verification_scope: Focus the new process subtree plus the existing unconditional ordinary material-set proof. Earlier subtrees passed on unchanged Server/Runtime code and are not counted anew. Test actual Finding/document readers through the selected Skill-enabled templates; preserve Skill references and exposed loaders without testing Skill content or making a new methodology-quality claim. Security-analysis receives catalog/authority equality coverage without active HTTP/Caido traffic.
 scope:
   in:
@@ -64,7 +65,7 @@ acceptance_criteria:
   - id: A3
     given: Verified package
     when: Run required gates, merge locally and publish additively on existing demo
-    then: Checks pass, owned test resources are removed, three selectors and their source-equivalent closures are visible, and models/business data remain preserved.
+    then: Checks pass, owned test resources are removed, three selectors are visible with complete non-document contracts equal to their demo Skill predecessors, and models/business data remain preserved.
 tests:
   - command: go test -count=1 ./tests/eval/skill_documents
     covers: [A1]
@@ -76,5 +77,16 @@ tests:
     covers: [A1, A3]
   - command: make lint
     covers: [A1, A3]
-  - command: Existing demo additive catalog validation, closure-digest equality and exact selector reads
+  - command: Existing demo additive catalog validation, predecessor-contract equality and exact selector reads
     covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v544-002-skill-documents-20261209.json
+  outcome: Three immutable callers combine exact documents with existing Skill-enabled templates. One new instruction resource and two reused instruction resources; no new template, tool, Skill or call allowance. All 341 predecessor lock entries remain exact.
+  checks: >-
+    Catalog regression passes four tests including parent, zero skips. Final focused process command passes five tests including parents, zero skips, with one real source-backed producer and three review Runs. Closed collection plus exact set, current Project finding plus singleton, and absent-document review all preserve proposal/evidence bytes, ordinary selection/report outputs and unchanged Finding ID/revision. Untagged e2e, test-config, generated dependencies and lint pass.
+  demo_preview: >-
+    Additive validation against a copy of the actual demo operator/managed roots passes with four owned files and all 520 previous published identities preserved. Complete normalized contracts equal native demo Skill predecessors; selected templates/Skill references and instruction bytes match source. Existing demo compactor settings remain exact.
+  cleanup: Owned disposable database removed after all sessions stopped; absence verified.
+  limits: Scripted Gateway verifies document/evidence transport through selected Skill-enabled templates and preserves their exposed loaders. Skill content/method quality is not retested; security-analysis has complete contract coverage without active HTTP/Caido traffic.
+  delivery: Verified local main integration and additive demo activation remain pending.

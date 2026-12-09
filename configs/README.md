@@ -721,3 +721,24 @@ templates, inputs, tools and model policies are unchanged; only the two shipped
 version identities move. The existing document callers @4/@3 stay exact and
 separate. Historical demo Skill definitions and qualification Runs are not
 rewritten by this integration.
+
+## Combined document and Skill investigation callers
+
+`security-analysis@6`, `project-findings-review@5` and `findings-review@3`
+accept optional `material` and `materials` while retaining the templates and
+Skills of their integrated Skill predecessors (`@5`, `@4` and `@2`). Owners can
+use selected documents and the existing investigation method in one Run.
+
+Supplementary documents remain declared context. They do not prove a deployed
+property, independently verify a Finding or authorize a new target, operation or
+state decision. Collection/Project readers still inspect full exact proposals
+and evidence, preserve receipt inventory and distinguish current metadata from
+an explicitly retained snapshot. Report recommendations do not mutate Findings.
+
+The three successors add no template, tool, Skill, model or call allowance.
+Security and Project review reuse existing document instruction resources; the
+closed-collection caller adds one Stage context instruction retaining its entire
+previous collection method. Process checks exercise nonempty Finding/evidence
+readers through the unchanged Skill-enabled templates, with absent and exact
+single/set inputs. Skill content and investigation quality are not re-evaluated;
+security-analysis has contract coverage without active HTTP/Caido traffic.
