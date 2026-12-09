@@ -1,6 +1,6 @@
 schema_version: '1.0'
 id: V544-008
-title: Exclude non-template YAML helpers from inert Nuclei metadata selection
+title: Bound inert Nuclei metadata independently of unselected package bodies
 milestone: controlled-pentest-scanners-2026-10
 epic: scan-tools
 kind: defect
@@ -19,17 +19,17 @@ context:
   finding: 'runtime/src/contractor_runtime/toolsets/scan/nuclei_http.py:123 parses every YAML/YML in the full verified snapshot before establishing template eligibility. The provisioned v10.5.0 package matches the canonical 51a3... pin but contains unrelated .github workflow YAML with aliases; strict rule parsing rejects those helpers with nuclei_selection_invalid before the intended three/five exact HTTP rules are selected. Five selected rules individually pass controlled admission and Nuclei v3.11.1 validation.'
   siblings: 'Installed controlled selection is affected for fixed IDs, tags and severity alike. Full snapshot hashing/copying and selected_manifest must retain every helper byte and original identity. execution_package and custom rulepacks must retain strict whole-template parsing, unsupported-feature rejection and no fallback. Uncontrolled native selection remains unchanged. No Server interpretation or public enum changes.'
   boundary: Runtime Nuclei adapter owns eligibility of provider files and strict selected-rule interpretation. Preserve the existing package/Artifact/HTTP owners and all full-package bytes; no model, new parser, registry or authority mechanism.
-  decision: Check for a canonical root id field before full rule parsing for inert installed metadata only. Files without a root template identity are helpers, not selected rules; retain them in the verified package and skip metadata projection. Continue strict parsing for template candidates and every selected execution/custom rulepack. This avoids a .github path special case, a lenient YAML fallback or duplicating the parser. Reopen for a concrete unsupported provider identity form, without admitting it silently.
+  decision: Project only root ID/info and HTTP presence through bounded non-constructing YAML events, then validate projected metadata with the existing strict reader. Stop before original request bodies once these fields are known. Helpers remain hashed/copied. Every selected/custom original still passes the unchanged full strict parser. Full-package qualification exposed the optional native v10.5.2 catalog banner (while engine stays v3.11.1) plus two valid but unselected 1.2/10 MB WordPress bodies exceeding the execution parser budget; retain their inert metadata without increasing execution limits or parsing their bodies. This Runtime-owned prerequisite growth was reported before implementation; no provider-path exception, new format parser or authority grant.
 scope:
   in:
     - Minimal Runtime-owned metadata eligibility guard, preserving full package digest, bounds and strict selected/custom parsing.
-    - Unit regressions for alias-bearing helpers, package-byte participation and malformed real template candidates; actual Server/Runtime/PostgreSQL and Nuclei process regression with helper resources in its verified package.
+    - Unit regressions for alias-bearing helpers, package-byte participation, malformed metadata, large unselected bodies and strict rejection if selected; a shared bounded native listing reader accepts the supported engine catalog-version banner in both controlled and uncontrolled paths; actual Server/Runtime/PostgreSQL and Nuclei process regression with helper resources in its verified package.
     - Owning specification clarification, checked main merge and deployment of the fix to the existing demo Runtime fleet with models, labels, VPN settings, identities and business data preserved.
   out:
     - Excluding helper bytes from pins, changing YAML/ID grammar, allowing aliases in selected rules, broad tag promotion, new transport/parser/framework, model changes, live Eval dispatch and V544-007 preset implementation.
 failure_outcomes:
   - operation: Project inert metadata from a verified package
-    permanent: Template candidates with malformed YAML or unsupported selected content still fail with existing nuclei_selection_invalid; missing/changed package pin still fails before traffic. Helpers without a root template identity are not candidates and create no native selection.
+    permanent: Malformed projected metadata or malformed/unsupported selected content still fail with existing nuclei_selection_invalid; missing/changed package pin still fails before traffic. Helpers without a root template identity are not candidates and create no native selection.
     retryable: Existing bounded scanner preparation policy only; no fallback, alternate package or repeated target traffic.
     ambiguous: Existing manifest/invocation/output receipts remain unchanged.
     cancelled: Existing off-loop thread joins and native process cleanup precede allocation release.
@@ -50,7 +50,7 @@ acceptance_criteria:
     when: Build inert metadata and run native selection
     then: Only actual HTTP templates enter metadata; original helpers stay copied/hashed, changed helper bytes change the pin and original variables are not evaluated.
   - id: A2
-    given: A malformed template candidate or selected/custom unsupported YAML
+    given: Malformed identity/info metadata or selected/custom unsupported YAML
     when: Select or admit it
     then: Existing strict rejection and classifications remain; no helper skip becomes a lenient reader or authority bypass.
   - id: A3

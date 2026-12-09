@@ -90,7 +90,20 @@ else:
 		if err := os.WriteFile(path, data, 0600); err != nil {
 			t.Fatal(err)
 		}
-		manifest := map[string]any{"schemaVersion": 1, "files": []map[string]any{{"path": "fixture.yaml", "digest": contentdigest.Bytes(data), "size": len(data)}}}
+		// The complete installed package includes non-template YAML resources.
+		// Their aliases are valid helper data, but forbidden in actual rules.
+		helper := []byte("name: Helper fixture\nsettings: &shared {VALUE: fixture}\njobs:\n  check:\n    id: nested-step\n    settings: *shared\n")
+		helperPath := filepath.Join(h.temporaryRoot, "nuclei-templates", "helpers", "ci.yml")
+		if err := os.MkdirAll(filepath.Dir(helperPath), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(helperPath, helper, 0600); err != nil {
+			t.Fatal(err)
+		}
+		manifest := map[string]any{"schemaVersion": 1, "files": []map[string]any{
+			{"path": "fixture.yaml", "digest": contentdigest.Bytes(data), "size": len(data)},
+			{"path": "helpers/ci.yml", "digest": contentdigest.Bytes(helper), "size": len(helper)},
+		}}
 		canonical, err := strictjson.Canonical(manifest)
 		if err != nil {
 			t.Fatal(err)

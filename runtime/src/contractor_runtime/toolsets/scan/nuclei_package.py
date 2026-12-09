@@ -148,6 +148,30 @@ def snapshot_package(source: Path, destination: Path, deadline: float) -> Packag
         raise PackageError("nuclei_package_invalid") from None
 
 
+def selection_lines(output: bytes, deadline: float):
+    """Normalize the supported engine's optional catalog-version banner once."""
+    banner_seen = False
+    paths_seen = False
+    try:
+        lines = output.decode("utf-8", errors="strict").splitlines()
+    except UnicodeError:
+        raise PackageError("nuclei_selection_invalid") from None
+    for line in lines:
+        _check_deadline(deadline)
+        line = line.strip()
+        if not line:
+            continue
+        if re.fullmatch(
+            r"Listing available (?:v[0-9]+\.[0-9]+\.[0-9]+)? nuclei templates for .+", line
+        ):
+            if banner_seen or paths_seen:
+                raise PackageError("nuclei_selection_invalid")
+            banner_seen = True
+            continue
+        paths_seen = True
+        yield line
+
+
 def selected_manifest(
     snapshot: PackageSnapshot,
     output: bytes,
@@ -161,11 +185,7 @@ def selected_manifest(
     index = {record["path"]: record for record in snapshot.files}
     selected = {}
     try:
-        for line in output.decode("utf-8", errors="strict").splitlines():
-            _check_deadline(deadline)
-            line = line.strip()
-            if not line or line.startswith("Listing available  nuclei templates for "):
-                continue
+        for line in selection_lines(output, deadline):
             path = Path(line)
             if path.is_absolute():
                 line = path.relative_to(snapshot.root).as_posix()
