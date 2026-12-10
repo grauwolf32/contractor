@@ -1,0 +1,222 @@
+{
+  "schema": "passive-api-identity-skill-verification/v1",
+  "task": "V543-009",
+  "date": "2026-12-10",
+  "baseContractor": "6ca89adc675b8fbbb3f610c188e5df4499d23096",
+  "skills": [
+    {
+      "name": "graphql-policy-review",
+      "digest": "sha256:e8f5c5b9e04be4d9d76203d21789cb3b2c78907d076a8d09dbcfabce925d9e9b",
+      "manifest": {
+        "name": "graphql-policy-review",
+        "description": "Passively review GraphQL authorization claims using supplied schema, operation, policy and response evidence. Distinguish object/field/operation access, partial results and unobserved effects.",
+        "license": "Apache-2.0",
+        "metadata": {
+          "compatibility": "Contractor native Artifact/collection readers and caller-owned report; no target execution"
+        }
+      },
+      "resources": [
+        {
+          "path": "assets/license.txt",
+          "size": 11348
+        },
+        {
+          "path": "assets/provenance.md",
+          "size": 1171
+        },
+        {
+          "path": "references/authorization.md",
+          "size": 2044
+        },
+        {
+          "path": "references/response-semantics.md",
+          "size": 1784
+        }
+      ]
+    },
+    {
+      "name": "auth-v3",
+      "digest": "sha256:3b3d1dec0f2ff6aaa9c3a29d610cb2d3012cfce6690ed8c3053984efe28f50f9",
+      "manifest": {
+        "name": "auth-v3",
+        "description": "Review selected authentication/session and OAuth/OIDC evidence. Attribute principal, issuer, client and lifecycle bindings; distinguish accepted identity/link changes from claims or redirects.",
+        "license": "Apache-2.0",
+        "metadata": {
+          "adaptation": "Immutable evidence-review successor to auth-v2; preserved session references and new federation resources",
+          "compatibility": "Contractor native evidence/report operations; passive caller, protected credential references"
+        }
+      },
+      "resources": [
+        {
+          "path": "assets/license.txt",
+          "size": 11348
+        },
+        {
+          "path": "assets/provenance.md",
+          "size": 1708
+        },
+        {
+          "path": "references/account-linking.md",
+          "size": 2346
+        },
+        {
+          "path": "references/oidc-bindings.md",
+          "size": 2449
+        },
+        {
+          "path": "references/session-preconditions.md",
+          "size": 1821
+        },
+        {
+          "path": "references/session-state-timeline.md",
+          "size": 1885
+        }
+      ]
+    }
+  ],
+  "predecessorPreservation": {
+    "base": "6ca89adc675b8fbbb3f610c188e5df4499d23096",
+    "preservedCatalogEntries": 395,
+    "catalogEntries": 398,
+    "addedCatalogEntries": [
+      "agent-templates/findings_analyst@4",
+      "instructions/findings-analyst-api-identity-worker-v4.md",
+      "workflows/findings-review@5"
+    ],
+    "preservedSkillFiles": 124
+  },
+  "checks": {
+    "packageAndAuthoringValidation": "passed for both packages",
+    "nativeCatalogAndConfigPackages": "passed",
+    "resolvedPassiveContractAndPackageTests": "passed; graphql_oidc_review, http_boundary_review and skill_documents full packages",
+    "ordinaryE2EPackage": "passed",
+    "process": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/(graphql-oidc-review|http-boundary-review|skill-documents)$"
+      ],
+      "exitCode": 0,
+      "seconds": 469.39,
+      "logSHA256": "sha256:ff483d7ba6f8715af267bb7da8921cc33657e72118ad5978f42dfcc0a1f97be5"
+    },
+    "processTerminalOutcomes": [
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/graphql-oidc-review/graphql",
+        "Elapsed": 88.5
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/graphql-oidc-review/federation",
+        "Elapsed": 134.89
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/graphql-oidc-review",
+        "Elapsed": 223.39
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/http-boundary-review",
+        "Elapsed": 134.92
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents/findings-review@3-set",
+        "Elapsed": 19.57
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents/project-findings-review@5-single",
+        "Elapsed": 20.31
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents/project-findings-review@5-absent",
+        "Elapsed": 19.98
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents",
+        "Elapsed": 74.03
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses",
+        "Elapsed": 466.19
+      },
+      {
+        "Action": "pass",
+        "Elapsed": 466.713
+      }
+    ],
+    "lint": "passed",
+    "lintScriptTests": {
+      "run": 239,
+      "skipped": 4,
+      "passed": 235,
+      "skipReason": "Optional PostgreSQL/storage checks: CONTRACTOR_TEST_DATABASE_URL and CONTRACTOR_TEST_STORAGE_PODMAN_IMAGE unset in the lint lane. These skips are not counted as coverage. Process tests use their own configured PostgreSQL database and skip none."
+    }
+  },
+  "scope": {
+    "passiveToolsPreserved": true,
+    "existingFindingRevisionsPreserved": true,
+    "syntheticPublicCases": 9,
+    "privateGroundTruthDisclosed": false,
+    "targetRequestsAdded": false,
+    "liveModelCalls": 0,
+    "demoDeployment": false,
+    "mainMerged": false
+  },
+  "knownLimits": [
+    "Scripted Gateway proves native core/reference disclosure, exact reads and report publication; it does not grade semantic model quality.",
+    "Private expectations are prepared and pinned, but no live-model assessment or benchmark score is claimed.",
+    "Only Contractor changes; no Playground targets, transport, finding mutation or new persistence/grader owner."
+  ],
+  "resources": {
+    "ownedTestDatabase": "contractor_test_v543_graphql_oidc",
+    "state": "explicitly dropped after all process harnesses joined"
+  },
+  "logs": {
+    "graphql-authoring-validation.log": {
+      "sha256": "sha256:db349825903d66adffea3ecf1bd8e1803043e8a71cf1a051235dabc5371f5bb0"
+    },
+    "auth-authoring-validation.log": {
+      "sha256": "sha256:db349825903d66adffea3ecf1bd8e1803043e8a71cf1a051235dabc5371f5bb0"
+    },
+    "graphql-package.json": {
+      "sha256": "sha256:3e45ea7ffb5dd898a7ab6b2a871e4332660a6a1ab58db96a6d57dae554aef78a"
+    },
+    "auth-package.json": {
+      "sha256": "sha256:cd841e1ee278f31cd773fa532e3c4a286666fa787aae189fe6752a4274b04a11"
+    },
+    "config-validation.log": {
+      "sha256": "sha256:52d86ac17cb1151d88d18de5d71097ad585aac1ec75a32cf20f1887ec365e33e"
+    },
+    "test-config.log": {
+      "sha256": "sha256:ba129263d96315552afd63f7a8e377ec5465d8a23727b4b15b2e5eda55f5874e"
+    },
+    "catalog-and-fixture-tests.log": {
+      "sha256": "sha256:536410e40b68a3bf2d76f945fe9213471357d7d0013d07bba3898e50a923f628"
+    },
+    "ordinary-e2e.log": {
+      "sha256": "sha256:27dee189a92563e087bcf703431a878afb96c56d4a2583d40cd9db74e852bdc4"
+    },
+    "process-tests.jsonl": {
+      "sha256": "sha256:ff483d7ba6f8715af267bb7da8921cc33657e72118ad5978f42dfcc0a1f97be5"
+    },
+    "lint.log": {
+      "sha256": "sha256:85a712a4484d1af91a07fa9232695ff2c59ce2a6c2ee8757376a47b67313bff8"
+    },
+    "docs-dependencies.log": {
+      "sha256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    }
+  }
+}
