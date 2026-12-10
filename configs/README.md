@@ -898,3 +898,16 @@ Supply retained observations as optional exact materials; source stays optional.
 See the [GraphQL/OIDC review guide](../docs/guides/graphql-oidc-review.md) for
 input examples, private synthetic expectations and process-test limits. This
 selection adds no target transport or automatic Finding decision.
+
+## Passive browser and WebSocket/SSE evidence review
+
+`findings-review@6` / `findings_analyst@5` adds two separate Skills:
+`browser-evidence-review` for context/capture and client/server effects, and
+`websocket-sse-review` for connection/message policy and actual event delivery.
+Their four references load only for the selected claim. Tools, models, budgets,
+collection/materials, report and transitions remain the exact `@5` contract.
+
+Source remains optional. These methods interpret retained evidence; they add
+no browser automation, stream client, target traffic or Finding mutation. See
+the [browser/stream guide](../docs/guides/browser-stream-review.md) for inputs,
+synthetic controls, private expectations and process-proof limits.
