@@ -5,7 +5,7 @@ milestone: browser-stream-evidence-review-2026-12
 epic: agent-skills
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V543-009
 languages:
@@ -146,3 +146,22 @@ tests:
   - A1
   - A2
   - A5
+implementation_commit: 0d5ecc579af2b8defc5a800be77606d49a876e10
+delivery:
+  evidence: tasks/evidence/v543-010-browser-stream-review-20261211.json
+  branch: codex/browser-stream-skills
+  merged_into_main: false
+  outcome: Two separate native Skills browser-evidence-review and websocket-sse-review are selected by
+    passive findings-review@6 / findings_analyst@5, with four optional references and source optional.
+    Nine synthetic records and separate private expectations cover browser display, WebSocket topic delivery
+    and SSE script-readable delivery.
+  verification: Both authoring/native package validators, locked catalog, make test-config, all four related
+    eval packages, real Server/Runtime new and GraphQL/OIDC predecessor processes, ordinary e2e package
+    and full make lint passed. All 398 predecessor catalog digests and 136 existing Skill files remain
+    exact. Process checks skip none. Lint reports four optional DB/storage skips, excluded from coverage.
+  limitations: Scripted Gateway validates disclosure, exact reads and report publication, not semantic
+    model quality. Existing image delivery needs confirmed supportsImages; process evidence is text/JSON,
+    not image-quality qualification. No browser/stream transport, live-model Eval, target traffic, Finding
+    mutation, Playground change or deployment.
+  cleanup: Owned disposable database contractor_test_v543_browser_stream explicitly dropped after all
+    process harnesses joined; demo business data and user checkouts unchanged.
