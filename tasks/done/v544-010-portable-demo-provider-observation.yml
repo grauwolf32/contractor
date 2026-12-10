@@ -6,7 +6,7 @@ epic: evals
 kind: defect
 introduced_by: V544-009
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V544-008]
 languages: [python, markdown]
 goal: Observe the current demo's released Run and Audit outcomes truthfully through the task-owned portable client, preserving earlier unknown observations and frozen campaign identities.
@@ -40,3 +40,4 @@ tests:
     covers: [A1, A2, A3]
   - command: python3 docs/research/evals-map/build.py --check
     covers: [A3]
+implementation_commit: 0fe60b1c40afb16a3cd12449b736670488f4cb6f
