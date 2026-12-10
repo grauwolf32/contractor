@@ -114,3 +114,38 @@ retains all assertion origins, native summary, usage and graph observations.
 - `source-graph`: `finished`, execution states `{"succeeded": 12}`,12 expected members/72 assertions. Native verdict `inconclusive`; human unscored.
 
 Both native source series are finally collected; portable families remain unrun. [Current evidence](workflow-improvements-20261210/evidence/source-state.json).
+
+## Portable preparation and client interruption
+
+Six Eval-only config identities were merged in main and published additively to
+demo at2026-12-10T01:26:24Z. All571 prior identities and795 prior catalog files
+were preserved; Server/Runtime/UI code and configured models stayed unchanged.
+A recoverable backup was restored and all61 table signatures and6 blobs verified;
+no migration or business-data deletion occurred. Ordinary local placement is
+explicit. HTTP uses exact one-task Audit wrappers so Server owns task context
+and evidence authority. Source scan uses fresh ordinary Projects per member.
+
+The initial portable plans froze40 formal members: source-scan12,HTTP12,
+Nuclei-response8 and Nuclei-methods8, plus a separate paired2-member source smoke.
+The archived provider could not read current offset timestamps and called the
+obsolete Audit `/items` path. Its clients were stopped after one native source
+pilot Run and one formal response-control `openapi-nuclei-scan@1` Audit had completed and released. Their
+original portable outcomes remain `unknown`; one pilot and seven response members
+remain unsubmitted. The other32 formal members were only prepared and withdrawn
+before dispatch. This is a provider observation defect, not a model or Gateway
+failure, and no budget was raised.
+
+V544-010 adds an exact task-owned patch for UTC normalization of valid aware
+RFC3339 values, strict current Task/attempt pagination and native release gating.
+Seven offline provider tests pass, including co-batched Tasks referencing one Run
+without double-counting, invalid/naive timestamps and bounded malformed metadata.
+Read-only reconciliation of the two existing executions through the patched
+observer reports `succeeded` for each, matching native released state; it creates
+no new sample. The external primary repository remains unchanged.
+
+[Initial frozen denominators and reconciliation](workflow-improvements-20261210/evidence/portable-initial-interruption.json)
+retain every member, original unknown state, costs and the corrected native read.
+R2 will use new experiment identities and adapter build pins. Native portable
+model/revision/runtime pins remain unavailable: an explicit operator config and
+released-policy qualification is separately required. Structural output checks
+are not semantic quality scores or a Managed Eval verdict.

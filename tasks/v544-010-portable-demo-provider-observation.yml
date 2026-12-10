@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V544-010
+title: Qualify portable provider observations against current demo API
+milestone: agent-instruction-evaluation
+epic: evals
+kind: defect
+introduced_by: V544-009
+priority: P1
+status: in_progress
+depends_on: [V544-008]
+languages: [python, markdown]
+goal: Observe the current demo's released Run and Audit outcomes truthfully through the task-owned portable client, preserving earlier unknown observations and frozen campaign identities.
+context:
+  authority: 'User decision 2026-12-10: autonomously finish workflow improvements and run new workflow Evals on demo while AFK. This is a prerequisite discovered during V544-009, not a platform/API or global model change.'
+  finding: 'The V544-009 archive of security-playground fefe64e8273f7c18683e2ba266ff808b5c41cfd1 rejects valid offset timestamps in adapters/contractor_usage.py:21 and requests the obsolete /items collection in contractor_v2.py:353. Its observer expects list-valued attempts, while the current Task has an attempts count and a separate paginated attempts endpoint. The first pilot Run run_1fc4c40fa44ed95b41c6fc813fe50c46 and formal scanner Audit audit_a07f7c41cde3baa7b272f0e90a95e3be are succeeded/completed and released natively, but portable observations stay unknown. The campaign selected this unqualified archive in V544-009; the upstream source implementation task is outside this repository.'
+  siblings: 'Run and Audit timestamps, Task/attempt pagination and all child Run usage attribution, terminal release gating, malformed/naive dates and bounded metadata failures. Existing metrics deduplicate native stage attempts; retain that owner. Server and Runtime already expose correct data and remain unchanged. The external primary security-playground checkout remains untouched.'
+  specification:
+    - docs/spec/evals/format.md#EVF-R233
+  decision: 'Patch only the task-owned pinned provider archive and track its exact source diff/build digest. Accept current RFC3339 offset timestamps by normalizing to UTC; reject naive/malformed values. Read current Tasks and bounded paginated attempts, without legacy fallbacks or guessed child IDs. Wait for native release before terminal collection. Re-freeze revised series under new identities; retain every original unknown/unsubmitted member and cost separately.'
+scope:
+  in:
+    - Timestamp normalization, current Task/attempt reader and terminal release qualification in the isolated portable provider archive; bounded to seventeen Tasks and forty-eight attempts for this campaign.
+    - Regression tests against the actual patched provider, adversarial offset/naive timestamps, current Task pagination and bound rejection, and released native Run/Audit captures from the existing demo.
+    - Preserve first interrupted plans/journals, actual native outcomes, trace/cost coverage and unsubmitted denominators; update source report and research map together.
+  out:
+    - Server/Runtime/public API changes, new execution engine, fallback readers, model/default changes, replacing original samples, native human scoring and edits to the external primary repository.
+acceptance_criteria:
+  - id: A1
+    text: Current offset timestamps normalize correctly, naive/malformed timestamps remain unavailable, and a natively terminal execution cannot be reported released until its release field confirms it.
+  - id: A2
+    text: Current paginated Tasks and attempts produce exact child Run identities and usage without duplicate counting; bounded metadata rejects oversized or malformed collections and never guesses a Run.
+  - id: A3
+    text: Actual released initial Run/Audit observations are read through the patched adapter and agree with public native state and child identities. The old unknown records remain retained; new plans have new identities/build pins and configured models remain unchanged.
+tests:
+  - command: Focused provider regression suite against the pinned patched client archive
+    covers: [A1, A2]
+  - command: Read-only patched-provider observation of released initial demo Run and Audit
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]

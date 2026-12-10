@@ -36,7 +36,7 @@ original closures except declared treatment and compatibility fields.
 Native variants currently have no ordinary placement-label field. Source native
 experiments need no target network and retain ordinary admission. Source-scan/HTTP/scanner
 series use the existing portable execution core and an explicitly fingerprinted
-29-line operator patch to an immutable archive of the existing provider client,
+small operator patch to an immutable archive of the existing provider client,
 forwarding `local=""` placement and Audit parameters before canonical request
 hashing. Every member creates its own ordinary Project, so Finding/fact intake
 uses the production caller contract. Native Workflow evaluation Projects reject
@@ -64,3 +64,16 @@ public Workflow projection. Keep those native dimensions unavailable. An explici
 operator qualification over exact resolved config identities and released Run
 policies gates modelled dispatch; record that proof separately from native build
 or backend weight attestation. Do not silently relax required equality.
+
+The initial portable preparation is retained separately after a provider read
+interruption (V544-010): valid offset timestamps were rejected and `/items` no
+longer described the current Audit API. Apply `portable_current_api.patch` after
+the initial `portable_adapter.patch` to a separate archive. It normalizes aware
+timestamps to UTC, reads bounded current Tasks and their paginated attempts and
+waits for native release. No legacy fallback is added. Both diffs use zero context;
+verify the exact source digests and apply with `git apply --unidiff-zero` in an
+isolated archive, never the external primary checkout. New plans use R2 identities;
+old unknown observations, original costs and all unsubmitted members stay retained.
+`retained-output@1` checks only presence/encoding/syntax. Security quality still
+requires separate grounded review; a structural pass cannot establish a finding,
+clean target, human score or native Managed verdict.

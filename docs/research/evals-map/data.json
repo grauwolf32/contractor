@@ -1202,6 +1202,25 @@
       "aux": false,
       "status": "Завершено",
       "stats": []
+    },
+    {
+      "id": "w544portable0",
+      "topic": "context",
+      "title": "Workflow portable · client interruption",
+      "metric": "Audit1/8 · pilot Run1/2",
+      "summary": "Native released; original portable unknown",
+      "date": "2026-12-10",
+      "sources": [
+        "workflow544",
+        "workflow544portable0"
+      ],
+      "detail": "Original40 formal members frozen: response1/8 native completed/released,7 unsubmitted; source12/HTTP12/methods8 prepared-withdrawn before dispatch. Separate pilot1/2 Run succeeded/released,1 unsubmitted. Provider offset-time and obsolete Audit items reader caused portable unknown; clients stopped. Old records/plans/costs retained. Patched read-only reconciliation observes both executions succeeded without new samples. R2 requires new IDs/build pins; no model/budget change.",
+      "limits": "Infrastructure observation interruption; no semantic score or native Managed verdict. Initial costs stay separate; prepared and executed denominators never pooled.",
+      "native": "native executions released; original portable unknown",
+      "kind": "pilot",
+      "aux": true,
+      "status": "Остановлено",
+      "stats": []
     }
   ],
   "edges": [
@@ -1806,6 +1825,13 @@
       "label": "@7 как baseline graph",
       "type": "sequence",
       "basis": "documented"
+    },
+    {
+      "source": "w544method",
+      "target": "w544portable0",
+      "label": "следующие семейства · provider qualification",
+      "type": "sequence",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -1972,9 +1998,13 @@
     "workflow544graph": {
       "title": "Source-graph final native outcome and graph consumption",
       "href": "../workflow-improvements-20261210/evidence/source-graph-results.json"
+    },
+    "workflow544portable0": {
+      "title": "Portable initial interruption, all original members and read-only reconciliation",
+      "href": "../workflow-improvements-20261210/evidence/portable-initial-interruption.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009: method12/12 Audits,72 accepted,36 complete traces, native inconclusive/human unscored; agent reference27/36 each, deployment uncertainty0/9 each, estimated USD0.7693601. Graph12/12 released,72 accepted,36 complete traces, native inconclusive; graph summary4, no edge queries. Portable families unrun.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009: method12/12 Audits,72 accepted,36 complete traces, native inconclusive/human unscored; agent reference27/36 each, deployment uncertainty0/9 each, estimated USD0.7693601. Graph12/12 released,72 accepted,36 complete traces, native inconclusive; graph summary4, no edge queries. Portable families unrun. Portable initial response1/8 and separate pilot1/2 released natively, portable unknown; rest unsubmitted/prepared-withdrawn; operator client correction, R2 not yet dispatched.",
   "overview": [
     {
       "topic": "hyp",
@@ -2091,7 +2121,8 @@
       "p19",
       "p20",
       "p21",
-      "p22"
+      "p22",
+      "w544portable0"
     ],
     "graph": [
       "t10",

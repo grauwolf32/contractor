@@ -1,0 +1,1479 @@
+{
+  "at": "2026-12-10T01:37:37.191920+00:00",
+  "reason": "Provider rejects valid offset timestamps and reads obsolete Audit items path; native execution did not fail.",
+  "originalLibraryCommit": "fefe64e8273f7c18683e2ba266ff808b5c41cfd1",
+  "originalPatch": "../../../../tests/eval/workflow_improvements/portable_adapter.patch",
+  "currentAPIPatch": "../../../../tests/eval/workflow_improvements/portable_current_api.patch",
+  "originalPlans": [
+    {
+      "study": "source-scan",
+      "planSha256": "sha256:5843c85e39473a47ae5a2b1829f7fcd9ef24706bb0c1f0205a34ce87731bdded",
+      "experimentId": "workflow-improvements-source-scan-20261210",
+      "expectedMembers": 12,
+      "submittedMembers": 0,
+      "originalPortableOutcomes": {
+        "unsubmitted": 12
+      },
+      "status": "prepared-withdrawn-before-dispatch",
+      "originalJournalRetained": true,
+      "members": [
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "8f1c9f7229ad68187297f1997af3ab5048fc947033b8f2a000600c5b362bfc82",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "b69c2e265a8da7d104590106d37db569df743d49772118157786ef955158e196",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "014e8ce161f5505f04408a523b15213d4626c7da9a51fb4c6d1a40c39e0e3aad",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "a10aed2eea69e6e24c7d6329b4e546bbeb8e5d64708fbb54c9f036d13c60aa76",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "bdc116979e9b169dee5feb0cce86f2b39275b93a3ecc81a9de862efbf9679dae",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "527665432453963ce96e393b51c55b954ad95031c00e3be8aa6bb7b2ac3bb9a6",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "6202bd2b84ccb70ee3e2e501a01a37c5260c4ef7d02889d17b122c919d13ffce",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "a8798dbbab05eba8d654f3668ee21f3218abce64e8bfcd286db95033b31679d4",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "835dcc7bb0db4b11e9f9b0c803b01fd83dd664784d3f780e2a8072980ab34236",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "840ccbee443285f69f3ccae4b592cfaa9bef76e17424d650cc905286e8bd03fa",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "6ffc00d59a7f73af10b3b6584451e2a6e3e661fd14f9bc18669d421c70b3a603",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "0ba5ccc602b93e5b1ab5324747a542dcbc898ddfeba9f0a9f21c85af4c409622",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 12,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      }
+    },
+    {
+      "study": "http-discovery",
+      "planSha256": "sha256:3fde2d1ac87070de61207e3aeea66f9257969f69b70a63f26f7ed0c206bfa410",
+      "experimentId": "workflow-improvements-http-discovery-20261210",
+      "expectedMembers": 12,
+      "submittedMembers": 0,
+      "originalPortableOutcomes": {
+        "unsubmitted": 12
+      },
+      "status": "prepared-withdrawn-before-dispatch",
+      "originalJournalRetained": true,
+      "members": [
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "e1cc8dc8f19af1f58f10950e5a15a819bc9f742f936b96dec9e3b2518539e2a2",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "c198f6bb1600e06794eb1ed0e3b76dc49033c2c4129288697fcef03b7ee60fa4",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "0aaf38b56daffe66b7ed58aca705db9410ed55a5643da10dc706390e333beac4",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "046e4997a00163cb15c5d629f7df6614e400c9bc9076856e2db5965d637933bc",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "caed128f66ad0e52622609eef90b62d61d862a7ea60fa7b73638c590d75119f8",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "f5a64f353c042563a722770cc0fb82e5c8c2220cd270ffcea84eb5650a256656",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "67d51e63ccf6fa5cc8a1ffc97657c33d20d836f638ec87367764232ae85fb99e",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "2cd56aa465a19ed997371f66b10a7cc3cf86582122812023d5cf2ee90523dd53",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "2b37aa6380b176bd8c967330f64b4ae9cfcb63e6b7f97350e6c8be90a1b8a666",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "21423f5635b8fb8307d3e46b064d9065e1ab540f4532c03a831c228a3b7936cf",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "a445a79b3d39020a5725f1745b1ffab90dfbb47bea83f7bf3d7af8cc731813b3",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "677446f94af0253e989f38757617731afe8ae3365559ca566e66104fae2227cf",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 12,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      }
+    },
+    {
+      "study": "nuclei-response",
+      "planSha256": "sha256:16fd91bd85c167a202da762328a6c56382bdcaae12a89b83a5dffd85c6e73933",
+      "experimentId": "workflow-improvements-nuclei-response-20261210",
+      "expectedMembers": 8,
+      "submittedMembers": 1,
+      "originalPortableOutcomes": {
+        "unknown": 1,
+        "unsubmitted": 7
+      },
+      "status": "client-interrupted",
+      "originalJournalRetained": true,
+      "members": [
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "submitted": true,
+          "portableExecution": {
+            "finished_at": null,
+            "reason": "provider_observation_incomplete",
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                "kind": "audit",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": null,
+            "state": "unknown"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "05a416ae9a3609b202e019bfb1eb10196d7a62646de820a9eda273eeaa623c7f",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "a77d21eb11bf663171b29f89be9b407d16c3b0fc3755f1b8caa333f403fd7805",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "17b8d8a00027452b54a9208b6ad09f568427aa333e73d9089131225a4d12d553",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "6e209a05c857570bb5c1349fa60286a1412c7fbf2879a099af8c74d56f9d5f57",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "61a347ec0e11e4f91a0f4dda67a7700a092c33d1bbd79ac43a427886cbd12753",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "bf71461b234eda5cbe11fd7225115e6755796b95108fff9a13462c2580e41dc6",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "60b570be8626b2f93064d78b3c08760dfcd2753d93e49b75177f6f5fc82e7f0b",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 8,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      }
+    },
+    {
+      "study": "nuclei-methods",
+      "planSha256": "sha256:96fc5d7612f0af9f54b8149a096f18f0fa2c5c623b5cc21b7686bbc067722b57",
+      "experimentId": "workflow-improvements-nuclei-methods-20261210",
+      "expectedMembers": 8,
+      "submittedMembers": 0,
+      "originalPortableOutcomes": {
+        "unsubmitted": 8
+      },
+      "status": "prepared-withdrawn-before-dispatch",
+      "originalJournalRetained": true,
+      "members": [
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "df5f0963abb96d60d665fa94c1f6e18567104553d11324da837ca583160f3669",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "64a2f08fc2dec5763fefcc5137c5e448d9b52fd6443a19a3cda4a7ef4c587358",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "7f9258b6e1b051dacc39b53b723b5c89e85b3f753fec70da76086880f6f97ebe",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "271c9228fc19f45f10bce2aacb16bc03087d6c00b43fbf3d8e4bba602be9db10",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "20ebb49e06ab8a18704b042aa407be4eaa3c8aa464e09a35e5bcb41432ffc6fe",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "4f16be0e936c6e5224dd2184df0cdb3ce9438f7093cd7c9a949fc51f9733f2f0",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "70467eae3a7957b85c08e60244c821fbd9e3122e8ad7c3fe80678fe9b271df5a",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "027fa0de2189ecabfd3bd6889c99d2845e849db379ddff905f65aa95c28c4495",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 8,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      }
+    },
+    {
+      "study": "source-scan-pilot",
+      "planSha256": "sha256:70cbc5f43c24589aa99be3a89019378b416c439487cdf02b82ef29d4e2d747f2",
+      "experimentId": "workflow-improvements-source-scan-pilot-20261210",
+      "expectedMembers": 2,
+      "submittedMembers": 1,
+      "originalPortableOutcomes": {
+        "unknown": 1,
+        "unsubmitted": 1
+      },
+      "status": "client-interrupted",
+      "originalJournalRetained": true,
+      "members": [
+        {
+          "binding_sha256": "sha256:748b7178094ede2feaa3c417813d9742caba25ca855f44b3de7353e013daf50d",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan-pilot",
+          "variant_id": "control",
+          "submitted": true,
+          "portableExecution": {
+            "finished_at": null,
+            "reason": "provider_observation_incomplete",
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": null,
+            "state": "unknown"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:f498d23200a80fc16b3349f307d6d03cc9d94d6292445e90f1452a0937ef5ca0",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "57052bc0bf9043495a4623a00c6f1dffaaed88a00ae75cec5c3c70a2bc956d4f",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan-pilot",
+          "variant_id": "candidate",
+          "submitted": false,
+          "portableExecution": null,
+          "collection": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 2,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      }
+    }
+  ],
+  "readOnlyReconciliation": {
+    "at": "2026-12-10T01:36:17.694109+00:00",
+    "adapterBuild": "sha256:0c64c4ed5c01158dbffb2e0cc7928364cc54b98df7524f6a13260d31def75d43",
+    "readOnlyReconciliation": true,
+    "newSamples": 0,
+    "records": [
+      {
+        "study": "source-scan-pilot",
+        "memberId": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+        "originalPortableOutcome": "unknown",
+        "originalRecordsUnchanged": true,
+        "correctedReadOnlyObservation": {
+          "execution": {
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "state": "succeeded",
+            "started_at": "2026-12-10T01:29:13.139483Z",
+            "finished_at": "2026-12-10T01:29:28.753988Z",
+            "reason": null
+          },
+          "usage": {
+            "input_tokens": {
+              "value": 63282,
+              "unit": "tokens",
+              "completeness": "complete",
+              "source_refs": [
+                {
+                  "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                  "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+                }
+              ],
+              "scope": {
+                "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                    "kind": "run",
+                    "provider": "contractor@1"
+                  }
+                ],
+                "missing": [],
+                "interval": null
+              }
+            },
+            "output_tokens": {
+              "value": 2671,
+              "unit": "tokens",
+              "completeness": "complete",
+              "source_refs": [
+                {
+                  "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                  "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+                }
+              ],
+              "scope": {
+                "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                    "kind": "run",
+                    "provider": "contractor@1"
+                  }
+                ],
+                "missing": [],
+                "interval": null
+              }
+            },
+            "total_tokens": {
+              "value": 65953,
+              "unit": "tokens",
+              "completeness": "complete",
+              "source_refs": [
+                {
+                  "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                  "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+                }
+              ],
+              "scope": {
+                "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                    "kind": "run",
+                    "provider": "contractor@1"
+                  }
+                ],
+                "missing": [],
+                "interval": null
+              }
+            },
+            "cached_input_tokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "source_refs": [],
+              "scope": {
+                "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                    "kind": "run",
+                    "provider": "contractor@1"
+                  }
+                ],
+                "missing": [
+                  "provider does not expose cached tokens"
+                ],
+                "interval": null
+              }
+            },
+            "model_calls": {
+              "value": 8,
+              "unit": "calls",
+              "completeness": "complete",
+              "source_refs": [
+                {
+                  "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                  "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+                }
+              ],
+              "scope": {
+                "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                    "kind": "run",
+                    "provider": "contractor@1"
+                  }
+                ],
+                "missing": [],
+                "interval": null
+              }
+            },
+            "tool_calls": {
+              "value": 10,
+              "unit": "calls",
+              "completeness": "complete",
+              "source_refs": [
+                {
+                  "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                  "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+                }
+              ],
+              "scope": {
+                "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                    "kind": "run",
+                    "provider": "contractor@1"
+                  }
+                ],
+                "missing": [],
+                "interval": null
+              }
+            },
+            "tool_failures": {
+              "value": 1,
+              "unit": "calls",
+              "completeness": "complete",
+              "source_refs": [
+                {
+                  "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                  "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+                }
+              ],
+              "scope": {
+                "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                    "kind": "run",
+                    "provider": "contractor@1"
+                  }
+                ],
+                "missing": [],
+                "interval": null
+              }
+            },
+            "wall_ms": {
+              "value": 15614,
+              "unit": "milliseconds",
+              "completeness": "complete",
+              "source_refs": [
+                {
+                  "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                  "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+                }
+              ],
+              "scope": {
+                "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                    "kind": "run",
+                    "provider": "contractor@1"
+                  }
+                ],
+                "missing": [],
+                "interval": {
+                  "start": "2026-12-10T01:29:13.139483Z",
+                  "end": "2026-12-10T01:29:28.753988Z"
+                }
+              }
+            }
+          },
+          "diagnostics": [
+            "usage_incomplete"
+          ]
+        },
+        "native": {
+          "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+          "kind": "run",
+          "state": "succeeded",
+          "released": true,
+          "requiredPlacementLabels": [
+            "local"
+          ],
+          "projectKind": "project",
+          "traceComplete": true,
+          "modelCalls": 8,
+          "cost": {
+            "scope": "run",
+            "scopeId": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+            "currency": "USD",
+            "amount": "0.0071295",
+            "calls": "8",
+            "pricedCalls": "8",
+            "reports": "2",
+            "unknownReports": "0",
+            "basis": "estimated",
+            "coverage": "complete",
+            "pending": false,
+            "historicalGap": false,
+            "asOf": "2026-12-10T01:36:17.62711Z",
+            "updatedAt": "2026-12-10T01:29:28.722976Z",
+            "checksAmount": "0",
+            "standaloneAmount": "0.0071295",
+            "activity": [
+              {
+                "key": "finalization",
+                "label": "Finalization",
+                "calls": "1",
+                "amount": "0.000192",
+                "basis": "estimated"
+              },
+              {
+                "key": "worker",
+                "label": "Worker analysis",
+                "calls": "7",
+                "amount": "0.0069375",
+                "basis": "estimated"
+              }
+            ],
+            "models": [
+              {
+                "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+                "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+                "calls": "8",
+                "amount": "0.0071295",
+                "basis": "estimated"
+              }
+            ],
+            "executions": []
+          }
+        }
+      },
+      {
+        "study": "nuclei-response",
+        "memberId": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+        "originalPortableOutcome": "unknown",
+        "originalRecordsUnchanged": true,
+        "correctedReadOnlyObservation": {
+          "execution": {
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "provider": "contractor@1",
+                "connection_id": "demo",
+                "kind": "run",
+                "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+              },
+              {
+                "provider": "contractor@1",
+                "connection_id": "demo",
+                "kind": "run",
+                "id": "run_893c869790b3cbcb1813df50f171cd1c"
+              }
+            ],
+            "state": "succeeded",
+            "started_at": "2026-12-10T01:29:34.723962Z",
+            "finished_at": "2026-12-10T01:29:55.633375Z",
+            "reason": null
+          },
+          "usage": {
+            "input_tokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "source_refs": [
+                {
+                  "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                  "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+                },
+                {
+                  "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                  "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+                },
+                {
+                  "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                  "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+                },
+                {
+                  "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                  "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+                }
+              ],
+              "scope": {
+                "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                    "kind": "audit",
+                    "provider": "contractor@1"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                  }
+                ],
+                "missing": [
+                  "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                  "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "output_tokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "source_refs": [
+                {
+                  "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                  "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+                },
+                {
+                  "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                  "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+                },
+                {
+                  "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                  "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+                },
+                {
+                  "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                  "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+                }
+              ],
+              "scope": {
+                "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                    "kind": "audit",
+                    "provider": "contractor@1"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                  }
+                ],
+                "missing": [
+                  "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                  "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "total_tokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "source_refs": [
+                {
+                  "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                  "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+                },
+                {
+                  "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                  "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+                },
+                {
+                  "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                  "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+                },
+                {
+                  "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                  "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+                }
+              ],
+              "scope": {
+                "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                    "kind": "audit",
+                    "provider": "contractor@1"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                  }
+                ],
+                "missing": [
+                  "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                  "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "cached_input_tokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "source_refs": [],
+              "scope": {
+                "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                    "kind": "audit",
+                    "provider": "contractor@1"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                  }
+                ],
+                "missing": [
+                  "provider does not expose cached tokens"
+                ],
+                "interval": null
+              }
+            },
+            "model_calls": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "source_refs": [
+                {
+                  "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                  "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+                },
+                {
+                  "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                  "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+                },
+                {
+                  "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                  "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+                },
+                {
+                  "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                  "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+                }
+              ],
+              "scope": {
+                "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                    "kind": "audit",
+                    "provider": "contractor@1"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                  }
+                ],
+                "missing": [
+                  "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                  "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "tool_calls": {
+              "value": 3,
+              "unit": "calls",
+              "completeness": "partial",
+              "source_refs": [
+                {
+                  "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                  "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+                },
+                {
+                  "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                  "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+                },
+                {
+                  "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                  "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+                },
+                {
+                  "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                  "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+                }
+              ],
+              "scope": {
+                "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                    "kind": "audit",
+                    "provider": "contractor@1"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                  }
+                ],
+                "missing": [
+                  "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                  "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "tool_failures": {
+              "value": 2,
+              "unit": "calls",
+              "completeness": "partial",
+              "source_refs": [
+                {
+                  "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                  "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+                },
+                {
+                  "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                  "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+                },
+                {
+                  "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                  "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+                },
+                {
+                  "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                  "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+                }
+              ],
+              "scope": {
+                "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                    "kind": "audit",
+                    "provider": "contractor@1"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                  }
+                ],
+                "missing": [
+                  "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                  "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "wall_ms": {
+              "value": 20909,
+              "unit": "milliseconds",
+              "completeness": "complete",
+              "source_refs": [
+                {
+                  "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                  "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+                },
+                {
+                  "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                  "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+                },
+                {
+                  "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                  "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+                },
+                {
+                  "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                  "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+                }
+              ],
+              "scope": {
+                "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+                "execution_refs": [
+                  {
+                    "connection_id": "demo",
+                    "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                    "kind": "audit",
+                    "provider": "contractor@1"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                  },
+                  {
+                    "provider": "contractor@1",
+                    "connection_id": "demo",
+                    "kind": "run",
+                    "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                  }
+                ],
+                "missing": [],
+                "interval": {
+                  "start": "2026-12-10T01:29:34.723962Z",
+                  "end": "2026-12-10T01:29:55.633375Z"
+                }
+              }
+            }
+          },
+          "diagnostics": [
+            "usage_incomplete"
+          ]
+        },
+        "native": {
+          "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+          "kind": "audit",
+          "state": "completed",
+          "released": true,
+          "requiredPlacementLabels": [
+            "local"
+          ],
+          "summary": {
+            "auditId": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 2,
+            "taskRoles": {
+              "prepare": 1,
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1,
+              "prepared": 1
+            },
+            "hypotheses": 0,
+            "runs": 2,
+            "runOutcomes": {
+              "succeeded": 1,
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        }
+      }
+    ]
+  },
+  "nativeResourcesCancelledOrDeleted": false,
+  "originalUnknownObservationsRewritten": false,
+  "replacementSamples": false,
+  "revisedCampaign": "New R2 experiment IDs and adapter build pins; no initial member is relabelled as an R2 sample.",
+  "limits": "The original8-member response series has1 completed/released native Audit and7 unsubmitted; its portable outcome remains unknown. The separate2-member pilot has1 succeeded/released Run and1 unsubmitted. Other initial32 formal members were prepared, never submitted, and withdrawn before dispatch. Costs remain separate from R2."
+}

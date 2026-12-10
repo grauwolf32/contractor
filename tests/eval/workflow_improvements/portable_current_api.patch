@@ -1,0 +1,57 @@
+--- a/evals/src/playground_evals/adapters/contractor_usage.py
++++ b/evals/src/playground_evals/adapters/contractor_usage.py
+@@ -5 +5 @@
+-from datetime import datetime
++from datetime import UTC, datetime
+@@ -25 +25 @@
+-        if stamp.tzinfo is None or stamp.utcoffset().total_seconds() != 0:
++        if stamp.tzinfo is None or stamp.utcoffset() is None:
+@@ -27 +27 @@
+-        return stamp.isoformat().replace("+00:00", "Z")
++        return stamp.astimezone(UTC).isoformat().replace("+00:00", "Z")
+--- a/evals/src/playground_evals/contractor_v2.py
++++ b/evals/src/playground_evals/contractor_v2.py
+@@ -354 +354,21 @@
+-        return self._list_audit_collection(audit_id, "items")
++        # Current Task contract: attempts is a count; rows have their own endpoint.
++        prefix = f"/v1/audits/{_segment(audit_id)}/tasks"
++        tasks = self._list_collection(prefix, max_items=17)
++        seen = set()
++        total = 0
++        result = []
++        for task in tasks:
++            document = task.get("document")
++            if not isinstance(document, dict) or document.get("audit_id") != audit_id:
++                raise ContractorError("Invalid current Audit Task document")
++            task_id = document.get("task_id")
++            count = task.get("attempts")
++            if not isinstance(task_id, str) or not task_id or task_id in seen or type(count) is not int or not 0 <= count <= 3:
++                raise ContractorError("Invalid current Audit Task identity/count")
++            seen.add(task_id)
++            attempts = self._list_collection(prefix + f"/{_segment(task_id)}/attempts", max_items=min(3, 48 - total))
++            total += len(attempts)
++            if total > 48:
++                raise ContractorError("Audit attempts exceed campaign bound")
++            result.append({**task, "attempts": attempts})
++        return result
+@@ -373 +393 @@
+-    def _list_collection(self, path: str) -> list[dict[str, Any]]:
++    def _list_collection(self, path: str, *, max_items: int = MAX_COLLECTION_ITEMS) -> list[dict[str, Any]]:
+@@ -379 +399 @@
+-            params: dict[str, str | int] = {"limit": 100}
++            params: dict[str, str | int] = {"limit": min(100, max_items + 1 - len(result))}
+@@ -388 +408 @@
+-            if len(result) > MAX_COLLECTION_ITEMS or len(seen) >= 1024:
++            if len(result) > max_items or len(seen) >= min(1024, max_items + 1):
+@@ -393 +413 @@
+-            next_cursor = page.get("nextCursor") or page.get("next_cursor")
++            next_cursor = page.get("nextCursor")
+--- a/evals/src/playground_evals/adapters/contractor.py
++++ b/evals/src/playground_evals/adapters/contractor.py
+@@ -535,0 +536,6 @@
++        if state in TERMINAL and (
++            (ref["kind"] == "run" and remote.get("deletable") is not True)
++            or (ref["kind"] == "audit" and remote.get("holdState") != "released")
++        ):
++            state = "running"
++            diagnostics.append("native_release_pending")
