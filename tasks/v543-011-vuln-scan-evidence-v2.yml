@@ -1,0 +1,162 @@
+schema_version: '1.0'
+id: V543-011
+title: Ground vulnerability review and control absence in exact evidence
+milestone: vuln-scan-evidence-review-2026-12
+epic: agent-skills
+kind: feature
+priority: P2
+status: in_progress
+depends_on:
+- V543-010
+languages:
+- markdown
+- yaml
+- go
+- json
+goal: Reviewers distinguish an established missing control, an effective control and an unobserved premise,
+  while retaining actual actor/policy/effect evidence across source and passive observation review.
+demonstration: Real Server/Runtime source checklist, graph, WSTG, ASVS and Top10 successors load both
+  new Skills and retain native evidence/results. Passive findings-review@7 reads twelve synthetic positive/control/incomplete
+  records, publishes an ordinary report and leaves Finding revisions unchanged; source is optional in
+  this passive path.
+context:
+  authority: 'User decisions 2026-12-11: implement the Visa comparison recommendation, beginning with
+    immutable vuln-scan-v2, and explicitly select new source-checker versions plus findings-review. Agent
+    slice: vuln-scan-v2 and a consistent trace-evidence-v2, preserving existing identities and evidence/tool/result
+    owners.'
+  specification:
+  - docs/spec/tools/skills.md
+  - docs/spec/configuration/catalog.md#CAT-R74
+  boundary: Skills own bounded interpretation only. Native Artifact, workspace, graph, annotation, Audit
+    task/result and Finding owners retain formats, authority, identity, validation, snapshots, receipts
+    and retention. No new status/enum, reader, network, scanner, grader, annotation grammar or persistence
+    owner.
+  decision: Create opt-in immutable successors for five source Workflows (ordinary checklist, graph, WSTG/ASVS
+    standard, ASVS pilot and Top10 risk), seven AuditProfiles and the passive findings reviewer. Source
+    templates replace trace/vuln-scan with trace-evidence-v2/vuln-scan-v2; the passive reviewer adds only
+    vuln-scan-v2. Existing models, tools, seed standards/entry lists, input/result mappings, limits and
+    policies stay exact.
+  sources: 'Independently authored evidence methodology informed by Visa harness at 2b4248bd0c91764b0f47ee9dd2f8d985e6ae04e5:
+    missing-controls, templates, batch-etl and generic CWE checks. Do not copy probe scripts, hardcoded
+    scores, future-auth exemptions, stub-as-real-sink rules or one-finding-per-line mandates.'
+  scope_note: This first implementation owns control/effect review and its real callers. Patch-fix completeness
+    remains a separate method owned by patch-diff-research; no JIRA/scoring/merge-readiness contract is
+    introduced here.
+scope:
+  in:
+  - Two native text-only Skill successors with short cores and selected evidence/control, rendering, dataflow/exposure
+    and import/export references.
+  - New source and passive caller versions with unchanged native contracts; preserve every existing Skill
+    file and all 401 predecessor catalog entries.
+  - Twelve synthetic evidence records/private expectations, structural/native package and resolved-caller
+    checks, real Server/Runtime source and passive process proof, guide and generated dependency update.
+  out:
+  - Target execution, active requests, browser actions, probes, dependency installation, generation of
+    exploitation payloads or additional tool authority.
+  - Runtime/public API, annotation grammar, control/verdict enums, registry mutation rules or new result/coverage
+    schema.
+  - Live-model Eval, deployment, Playground changes, bulk migration of persisted Runs/configs or default
+    model change.
+  - A patch-fix validation workflow, fixed weighted scoring, JIRA status or automatic merge decision.
+requirements:
+- id: R1
+  text: A missing-control claim names the relevant actor, protected asset, required policy, reachable
+    operation and actual enforcement path. No search hit, absent library, unread code, partial log or
+    unseen proxy control alone establishes absence.
+- id: R2
+  text: Controls are property/path/context specific. An opaque helper or constant/stub output does not
+    establish a real sink/effect; framework guards, source evidence and observed effects remain distinct.
+    Unknown stays an explicit unresolved premise, never a forced absent native annotation.
+- id: R3
+  text: Rendering context, stored/second-order data, real sensitive content/recipient and import/export
+    integrity use meaningful controls and scoped counterevidence, without universal severity or per-line
+    finding quotas.
+- id: R4
+  text: Every new source/policy closure preserves predecessor tools, models, materials, completion/evidence
+    operations, standard packages, entry denominators, limits and active_operations policy. Passive review
+    has optional source context and cannot mutate Findings.
+- id: R5
+  text: Published predecessor packages and all 401 catalog digests remain exact; references follow native
+    progressive disclosure. Native labels, argument/sink/control grammar and Runtime-owned results are
+    unchanged.
+- id: R6
+  text: Private expected conclusions stay outside model inputs and Skills. Scripted process proof is not
+    semantic model quality, live exploit verification or benchmark coverage.
+failure_outcomes:
+- operation: Native source/Skill/Artifact reads, evidence and existing report/result publication
+  permanent: Existing native validation/read errors remain errors/gaps, never guessed controls, safe/empty
+    evidence or invented verification; no latest-revision fallback.
+  retryable: Existing bounded read/publication retry policies; no new retry or execution owner.
+  ambiguous: Existing exact Artifact revisions, receipts and Audit result idempotency; no blind append
+    or repeated possibly committed target action.
+  cancelled: Existing Worker/Run cleanup and retention; no new external process/network owner.
+  timeout: Existing Stage/Run deadline owns bounded interpretation and publication.
+cardinality:
+- collection: Selected evidence, domain resources and test records
+  expected: Two Skills, six templates/Workflows including passive review, seven AuditProfiles; twelve
+    public records across four families
+  maximum: Fixture documents at most 64 KiB with at most 16 observations; existing Skill/resource, source
+    read, caller call/byte/deadline budgets
+  bound: Bounded assigned source/task/collection; actual coverage gaps stay explicit. No whole-repository
+    completion mandate, target crawl, transport or unbounded join.
+lifecycle:
+- entity: Ordinary Skill snapshots, selected inputs and report
+  delete: Existing Artifact/Run/Project owners
+  cascade: Existing holds and purge; no new entity or state
+  retention: Exact selected evidence and Skill provenance retain native lifecycle semantics.
+acceptance_criteria:
+- id: A1
+  text: Both native packages validate; their exact text resources and preserved syntax/taxonomy resources
+    are reviewed. Invisible control/code is an unresolved premise, not forced absence; source-supported
+    defects do not universally require an executed exploit.
+- id: A2
+  text: Resolved six Workflow successors differ only in declared template identities, instructions and
+    Skill selections. Seven Profile successors differ only in identity and selected Workflow closure;
+    all tools, models, input/output/standard mappings, counts, policies and budgets remain exact.
+- id: A3
+  text: Real Server/Runtime process tests disclose the new source Skills, retain exact source and optional
+    material in ordinary/graph/standard/ASVS/Top10 Audit results, and read all twelve public passive cases
+    with both controls and gaps, publishing reports without Finding revision changes/new review proposals.
+- id: A4
+  text: Four evidence families each have supported/protected/incomplete cases; exact pins, observation
+    citations and private separation hold. No script pass is represented as semantic quality.
+- id: A5
+  text: Both authoring/native package validators, locked catalog, full related fixture/catalog packages,
+    source/passive process consumers, ordinary e2e package and full lint pass; old Skill bytes and all
+    401 entries remain exact.
+tests:
+- command: go run ./cmd/contractor-skill validate --name vuln-scan-v2 configs/skills/vuln-scan-v2
+  covers:
+  - A1
+  - A5
+- command: go run ./cmd/contractor-skill validate --name trace-evidence-v2 configs/skills/trace-evidence-v2
+  covers:
+  - A1
+  - A5
+- command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+  covers:
+  - A2
+  - A5
+- command: make test-config
+  covers:
+  - A2
+  - A5
+- command: go test -count=1 ./tests/eval/vuln_scan_review ./tests/eval/source_evidence_method ./tests/eval/source_leads
+    ./tests/eval/skill_documents ./tests/eval/browser_stream_review
+  covers:
+  - A1
+  - A2
+  - A4
+  - A5
+- command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/(vuln-scan-review|source-evidence-method|source-leads)$'
+  covers:
+  - A3
+  - A5
+- command: go test -count=1 ./tests/e2e
+  covers:
+  - A5
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A5
