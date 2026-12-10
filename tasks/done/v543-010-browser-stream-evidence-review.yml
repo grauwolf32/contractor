@@ -149,8 +149,8 @@ tests:
 implementation_commit: 0d5ecc579af2b8defc5a800be77606d49a876e10
 delivery:
   evidence: tasks/evidence/v543-010-browser-stream-review-20261211.json
-  branch: codex/browser-stream-skills
-  merged_into_main: false
+  branch: main; source branch codex/browser-stream-skills retained
+  merged_into_main: true
   outcome: Two separate native Skills browser-evidence-review and websocket-sse-review are selected by
     passive findings-review@6 / findings_analyst@5, with four optional references and source optional.
     Nine synthetic records and separate private expectations cover browser display, WebSocket topic delivery
@@ -165,3 +165,5 @@ delivery:
     mutation, Playground change or deployment.
   cleanup: Owned disposable database contractor_test_v543_browser_stream explicitly dropped after all
     process harnesses joined; demo business data and user checkouts unchanged.
+  main_merge_commit: fb7f66b2a6851be4a19d84a4536553d8f32245e6
+  merge_evidence: tasks/evidence/v543-010-main-merge-20261211.json
