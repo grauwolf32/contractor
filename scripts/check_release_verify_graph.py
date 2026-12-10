@@ -130,7 +130,7 @@ OPT_IN_E2E_TESTS = {
     ),
     "TestNucleiWebAcrossProductionProcesses": (
         "test-nuclei-web-installed",
-        "requires the real nuclei scanner on PATH",
+        "requires the real nuclei scanner and full pinned package via CONTRACTOR_TEST_NUCLEI_TEMPLATES_DIR",
     ),
     "TestAuditCompositionAcrossProductionProcesses": (
         "test-audit-composition-e2e",

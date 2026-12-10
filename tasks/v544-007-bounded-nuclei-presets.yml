@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V544-006, V544-008]
 languages: [yaml, go, markdown]
 goal: Owners can select a known bounded HTTP scanner policy rather than inheriting only a missing-headers default or an uncontrolled template selection, while seeing the exact pinned rules, coverage and required method/credential authority.
@@ -21,8 +21,9 @@ context:
     - docs/spec/audits/common-contract.md#ACT-R2
   boundary: Existing Runtime Nuclei adapter owns package validation, source/selection manifests, controlled HTTP admission, normalization and captures. Existing Server scan planning, Audit and Finding owners enforce fixed target/operation identity, authority, bounds, native observations and receipts. Catalog pins choices only; no provider parser or new execution mechanism.
   decision: Add audit-nuclei-scan@2 with the same full installed-package digest already pinned by the Web scanner and an audit-openapi-nuclei-scan@2 caller. Add openapi-nuclei-response-policy@1 with exactly http-missing-security-headers, weak-csp-detect and csp-script-src-wildcard; add web-nuclei-http-methods@1 with exactly http-trace and options-method. Presets expose existing credential and target/operation choices, but no filter or custom rulepack override. Existing generic profiles remain explicit alternatives. Broader tag/severity selections are simpler to author but change with package content and can exceed this known scope; no automatic default promotion.
+  external_gate: The existing opt-in real-Nuclei gate also requires CONTRACTOR_TEST_NUCLEI_TEMPLATES_DIR pointing to the full operator-provisioned pinned package; it fails on missing material and never downloads rules. Default release-verify keeps its deterministic scanner gate and catalog contracts.
   inventory: Existing package snapshot has 14413 files and 45925775 bytes, digest sha256:51a3bd4eef14e95bdeb0bad14ca4bd9bd455479a7044b244b76dee8f6dba5014, matching the canonical pin. All five exact files pass current controlled HTTP admission and actual Nuclei v3.11.1 validation. Current cookie rules use JavaScript and CORS uses raw HTTP, so neither is assumed compatible or included.
-  prerequisite: V544-008 owns the separately found Runtime helper-metadata eligibility defect. Full installed-package metadata selection failed before any target traffic; presets remain pending until the strict Runtime fix is verified and deployed. Draft preset files are not merged or published.
+  prerequisite: V544-008 owns the separately found Runtime helper-metadata eligibility defect. Full installed-package metadata selection failed before any target traffic. That prerequisite is now completed, merged and deployed on all four existing demo Runtime processes; exact package/engine selection and local provider bindings are verified. Resume this task without changing the draft identities.
 scope:
   in:
     - Four immutable config successors/presets, fixed compatible installed-rule IDs and full package pin, exact ordinary target/OpenAPI/credential bindings.
@@ -74,7 +75,9 @@ acceptance_criteria:
 tests:
   - command: go test -count=1 ./tests/eval/nuclei_presets
     covers: [A1]
-  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/nuclei-presets$'
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestNucleiWebAcrossProductionProcesses/shipped-presets$'
+    covers: [A2, A3]
+  - command: make test-nuclei-web-installed
     covers: [A2, A3]
   - command: go test -count=1 ./tests/e2e
     covers: [A4]

@@ -840,3 +840,33 @@ task is exploration and has no verdict. Use `vulnerability-chaining@1` for
 separate assertion checks, and native Finding checks for source/new-baseline
 retest; see [independent verification](../docs/guides/discovery-verification-retest.md).
 No new transport, sitemap release guarantee or automatic analyst decision is added.
+
+## Explicit Nuclei HTTP presets
+
+`openapi-nuclei-response-policy@1` selects three fixed GET rules for the exact
+prepared OpenAPI URLs: `http-missing-security-headers`, `weak-csp-detect` and
+`csp-script-src-wildcard`. It uses `audit-openapi-nuclei-scan@2` and
+`audit-nuclei-scan@2`, pinning the same complete installed package as the Web
+scanner. Existing sixteen-operation/task, scan, credential and deadline bounds
+remain unchanged. Supply the original exact OpenAPI/engagement and required
+`server`/`operations`; `credential_id` and request values retain existing rules.
+
+`web-nuclei-http-methods@1` selects exactly `http-trace` and `options-method`
+over one exact Web target using the unchanged Web scanner. Engagement must
+explicitly permit the actual TRACE/OPTIONS requests; selecting the preset grants
+no method or credential authority.
+
+Both presets freeze the installed package digest
+`sha256:51a3bd4eef14e95bdeb0bad14ca4bd9bd455479a7044b244b76dee8f6dba5014`
+and expose no template/tag/severity or custom-rulepack override. Use the existing
+generic profiles for a separately chosen rule selection. All five rules are
+informational observations: header/CSP posture or advertised methods do not
+establish an exploitable defect, standard coverage or security. No model is
+invoked and no analyst verdict is set. Current cookie JavaScript and raw-HTTP
+CORS templates are outside these controlled presets. Package drift stops before
+traffic; missing/denied/partial outcomes remain explicit native gaps.
+
+The opt-in native gate `make test-nuclei-web-installed` includes shipped-preset
+conformance against that complete package. Set
+`CONTRACTOR_TEST_NUCLEI_TEMPLATES_DIR` to its already provisioned directory;
+the gate fails when it is missing and does not download or update rules.

@@ -622,7 +622,12 @@ protocol fixture through the actual shipped Workflow, Server, Scheduler and
 Runtime. It also launches a seven-Project client sweep and drops one committed
 create acknowledgement to prove replay and stable membership. It is selected
 by the consolidated release process group C without host scanner requirements.
-`make test-nuclei-web-installed` is the explicit real Nuclei engine smoke for
+`make test-nuclei-web-installed` requires the full operator-provisioned pinned
+package through `CONTRACTOR_TEST_NUCLEI_TEMPLATES_DIR`; it never downloads or
+updates rules and fails when the package is absent. Its shipped-preset cases
+verify exact response-policy and method selection, denied methods, pin mismatch
+and native informational observations without a model. It is the explicit real
+Nuclei engine smoke for
 all individual knobs, exact package/template provenance, invalid admission and
 changed-package refusal.
 

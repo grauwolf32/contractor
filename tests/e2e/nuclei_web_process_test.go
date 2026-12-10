@@ -21,6 +21,7 @@ import (
 // Nuclei engine. Only the operator package pin changes to the local fixture.
 func TestNucleiWebAcrossProductionProcesses(t *testing.T) {
 	runNucleiWebProcessAcceptance(t, false)
+	t.Run("shipped-presets", testNucleiPresets)
 }
 
 func TestNucleiWebWithDeterministicScannerAcrossProcesses(t *testing.T) {
