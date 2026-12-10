@@ -163,8 +163,8 @@ tests:
 implementation_commit: b3abe942b5f22da8423b1346b3bd822d588a9d51
 delivery:
   evidence: tasks/evidence/v543-011-vuln-scan-evidence-20261211.json
-  branch: codex/vuln-scan-evidence-v2
-  merged_into_main: false
+  branch: main; source branch codex/vuln-scan-evidence-v2 retained
+  merged_into_main: true
   outcome: vuln-scan-v2 and trace-evidence-v2 distinguish supported violations/controls from unseen premises.
     Six Workflow and seven Profile successors preserve native contracts; passive findings-review@7 keeps
     source optional. Twelve public records and separate private expectations cover controls, rendering,
@@ -180,3 +180,5 @@ delivery:
   cleanup: Owned disposable database contractor_test_v543_vuln_scan explicitly dropped after joined processes.
     Initial predecessor Semgrep PATH failure retained; the full gate passed after adding the already installed
     pinned Semgrep 1.187.0 to the test-only PATH. User checkouts/demo business data unchanged.
+  main_merge_commit: f306152e056f3312d14d95025ece31e5f9f1ba67
+  merge_evidence: tasks/evidence/v543-011-main-merge-20261211.json
