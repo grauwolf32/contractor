@@ -1,0 +1,11 @@
+--- a/evals/src/playground_evals/adapters/contractor.py
++++ b/evals/src/playground_evals/adapters/contractor.py
+@@ -274,0 +275,2 @@
++        require("cloud" not in labels and labels.get("local", "") == "", "local study placement conflict")
++        labels = {**labels, "local": ""}
+@@ -289 +291 @@
+-            "kind": "evaluation" if mode == "workflow" else "project",
++            "kind": "project",
+@@ -354,0 +357,2 @@
++            "parameters": dict(case["task"]["parameters"]),
++            "labels": dict(labels),

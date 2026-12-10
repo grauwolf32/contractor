@@ -1165,40 +1165,42 @@
       "id": "w544method",
       "topic": "hyp",
       "title": "Source checklist · evidence method",
-      "metric": "0/12 terminal · running",
-      "summary": "Smoke2/2, trace complete; formal outcome pending",
+      "metric": "12/12 terminal · finished",
+      "summary": "27/36 reference в обеих руках; uncertainty0/9",
       "date": "2026-12-10",
       "sources": [
         "workflow544",
+        "workflow544method",
         "workflow544prep",
         "workflow544state"
       ],
-      "detail": "source-checklist@6 против @7:12 expected Audit members и72 assertions; новая evidence method/Skill при том же Qwen4/32768. Все required-equal pins совпадают. Серия запущена после успешного trace/model/material smoke; formal outcome пока не получен.",
+      "detail": "12/12 Audits completed/released,72 accepted,36 child Runs succeeded and trace-complete. Native inconclusive, human0 scored. Agent reference27/36 each, scoped payment refutations accepted; unknown deployment assertions0/9 each. Findings31→25, unsupported deployment claims3→3; duplicate grounded claims16→10. Skill loads0→18, exact doc reads18/18 Runs each. Model calls135→137, total tokens3,610,804→3,716,329. Estimated USD0.7693601, complete12/12 parent costs. Familiar authored fixtures; no promotion.",
       "limits": "Два знакомых authored приложения, не held-out benchmark. Model-revision/runtime-build pins unavailable. Human unscored; no quality/default promotion; smoke excluded.",
-      "native": "unavailable",
+      "native": "inconclusive; human unscored",
       "kind": "eval",
       "aux": false,
-      "status": "Запущено",
+      "status": "Завершено",
       "stats": []
     },
     {
       "id": "w544graph",
       "topic": "graph",
       "title": "Source checklist · graph leads",
-      "metric": "0/12 terminal · ready",
-      "summary": "Ready; sequential dispatch after method",
+      "metric": "12/12 terminal · inconclusive",
+      "summary": "27/36 each; graph_summary4, no edge queries",
       "date": "2026-12-10",
       "sources": [
         "workflow544",
+        "workflow544graph",
         "workflow544prep",
         "workflow544state"
       ],
-      "detail": "source-checklist@7 против source-checklist-graph@1:12 expected Audit members и72 assertions; optional read-only graph leads и обязательная проверка исходников. Все required-equal pins совпадают. Это отдельный узкий source-only путь, не повтор большого producer/consumer preflight.",
+      "detail": "12/12 Audits released,72 accepted,36 Runs/trace complete. Native inconclusive; human0 scored. Agent reference27/36 and deployment uncertainty0/9 each. Graph summary4 calls in4/18 candidate Runs, no callers/callees/trace query. Model calls147→155, tokens4036753→4512763. Estimated USD0.891802799999999999, complete12/12 parent costs. Familiar single-module fixtures do not test cross-file benefit; no promotion.",
       "limits": "Два знакомых authored приложения, не held-out benchmark. Model-revision/runtime-build pins unavailable. Human unscored; no quality/default promotion; smoke excluded.",
-      "native": "unavailable",
+      "native": "inconclusive; human unscored",
       "kind": "eval",
       "aux": false,
-      "status": "Подготовлено",
+      "status": "Завершено",
       "stats": []
     }
   ],
@@ -1962,9 +1964,17 @@
     "workflow544state": {
       "title": "Current source state and verified smoke",
       "href": "../workflow-improvements-20261210/evidence/source-state.json"
+    },
+    "workflow544method": {
+      "title": "Source-method final native outcome and separate agent review",
+      "href": "../workflow-improvements-20261210/evidence/source-method-results.json"
+    },
+    "workflow544graph": {
+      "title": "Source-graph final native outcome and graph consumption",
+      "href": "../workflow-improvements-20261210/evidence/source-graph-results.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 source-method запущен, source-graph ready и ждёт; smoke2/2 принят и released,8 model/15 tool spans complete, estimated USD0.0214991 отдельно. Formal outcome/cost ещё собираются; качество не установлено.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009: method12/12 Audits,72 accepted,36 complete traces, native inconclusive/human unscored; agent reference27/36 each, deployment uncertainty0/9 each, estimated USD0.7693601. Graph12/12 released,72 accepted,36 complete traces, native inconclusive; graph summary4, no edge queries. Portable families unrun.",
   "overview": [
     {
       "topic": "hyp",

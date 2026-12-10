@@ -20,7 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
-| [V544-009](v544-009-workflow-improvements-evals.yml) | evals | chore | P1 | Compare shipped workflow improvements through bounded native demo Evals |
+| [V544-009](v544-009-workflow-improvements-evals.yml) | evals | chore | P1 | Compare shipped workflow improvements through bounded demo Evals |
 
 ## Pending
 

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 source-method запущен, source-graph ready и ждёт; smoke2/2 принят и released,8 model/15 tool spans complete, estimated USD0.0214991 отдельно. Formal outcome/cost ещё собираются; качество не установлено.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009: method12/12 Audits,72 accepted,36 complete traces, native inconclusive/human unscored; agent reference27/36 each, deployment uncertainty0/9 each, estimated USD0.7693601. Graph12/12 released,72 accepted,36 complete traces, native inconclusive; graph summary4, no edge queries. Portable families unrun.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -148,7 +148,7 @@
     },
     "workflow544": {
       "path": "docs/research/workflow-improvements-20261210.md",
-      "sha256": "3addc4c829c9d158fcf71e6462a80772d664722c2f88e7a3019ed33da1ea2176"
+      "sha256": "88539b339c3922b06e10b97b7f949c547e349c6bad7fb561bde4bd70e0f384a3"
     },
     "workflow544prep": {
       "path": "docs/research/workflow-improvements-20261210/evidence/source-preparation.json",
@@ -156,12 +156,20 @@
     },
     "workflow544state": {
       "path": "docs/research/workflow-improvements-20261210/evidence/source-state.json",
-      "sha256": "44fe1044fe9b596006c5e145dbdc99bb7a82c1a7e8a749ec9c81fa69f59c0e73"
+      "sha256": "4dfcc1494fc38e915ca92a44113f54658e1256fa053802ed2fa70b2cb44b68f4"
+    },
+    "workflow544method": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/source-method-results.json",
+      "sha256": "894c7c0ed802d01c7b4b65e59155b9fe5a6f3376f6e9239fec9396a714503c35"
+    },
+    "workflow544graph": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/source-graph-results.json",
+      "sha256": "4f4df59b18ded361eb53ef73de7f32b4a0e8227eb4dd72433567fcc5cd78ef08"
     }
   },
   "inputs": {
-    "data.json": "7835ee6f0d0bf22938424fb3df8e11a5ba614f4c26dbf6d75489427a12a64437",
+    "data.json": "7c6f15697ae97e74f6d797295d48f2b813ed25fd824444f44493d3b43ef370e2",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "28ecd7e0ae09fa05da196f8a6cf0008793571def1971f4310c2ca728cdffa350"
+  "htmlSHA256": "66d30bcd691c5aba1cf47010baaca24fa8d49d02058fc811d3efa111b93cab39"
 }

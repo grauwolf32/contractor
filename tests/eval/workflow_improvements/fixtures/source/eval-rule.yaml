@@ -1,0 +1,6 @@
+rules:
+  - id: workflow-eval-python-eval
+    message: An eval call is a lead; inspect its actual inputs and guards.
+    severity: WARNING
+    languages: [python]
+    pattern: eval(...)

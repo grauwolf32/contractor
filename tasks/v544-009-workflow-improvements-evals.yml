@@ -1,6 +1,6 @@
 schema_version: '1.0'
 id: V544-009
-title: Compare shipped workflow improvements through bounded native demo Evals
+title: Compare shipped workflow improvements through bounded demo Evals
 milestone: agent-instruction-evaluation
 epic: evals
 kind: chore
@@ -19,7 +19,7 @@ context:
   design:
     - docs/research/evals-map/README.md
     - tests/eval/source_checklist_documents/README.md
-  decision: Use native server-controlled source Evals on existing demo with frozen concurrency four and finite budgets, dispatching modelled studies sequentially. Native Eval variants have no ordinary placement-label field; use the existing portable external driver and ordinary Runs/Audits with labels local-empty for HTTP and model-free scanner studies. Freeze their concurrency one for exact same-target pair/control and denied-request attribution. This avoids a new platform/API prerequisite or VPN authority change; report their native experiment verdict as unavailable, never as a managed comparison. Start with canonical source-checklist@6 versus @7 and @7 versus source-checklist-graph@1. For generic source/HTTP comparisons inspect effective model pins before any live call; if revision-one role selections still bind historical GLM, publish isolated Eval-only compatible Workflow aliases selecting the already configured Qwen4 policy for both arms, never mutate project/global models or published identities. Keep scanner-only studies model-free. Human scores remain unscored; agent review is separate.
+  decision: Use native server-controlled source Evals on existing demo with frozen concurrency four and finite budgets, dispatching modelled studies sequentially. Native Eval variants have no ordinary placement-label field; use the existing portable external driver and ordinary Runs/Audits with labels local-empty for HTTP and model-free scanner studies. Freeze their concurrency one for exact same-target pair/control and denied-request attribution. This avoids a new platform/API prerequisite or VPN authority change; report their native experiment verdict as unavailable, never as a managed comparison. Start with canonical source-checklist@6 versus @7 and @7 versus source-checklist-graph@1. For generic source/HTTP comparisons publish isolated compatible Eval-only Workflow aliases explicitly selecting the already configured Qwen4 policies, so ordinary execution retains exact current Qwen4 choices; keep native portable model/build pins unavailable and qualify effective policies separately. Two isolated HTTP Audit wrappers preserve the existing one-task program while calling those exact Workflows, so Server owns task context and evidence authority. Native Workflow evaluation Projects intentionally disallow Finding/fact intake; use ordinary project execution for source-scanner comparisons to measure their actual production caller, forwarding labels through the same fingerprinted operator adapter. Record portable control mode and unavailable Managed verdict, never classify this infrastructure boundary as a model schema error. Never mutate project/global models or published identities. Keep scanner-only studies model-free. Human scores remain unscored; agent review is separate.
   boundary: Existing Dataset, native plan/binding, submission receipt, ordinary Run/Audit, debug trace and model-selection owners remain authoritative. Research uses public API and exact Artifacts; no new Server/Runtime/database/catalog stand, controller, model serializer or provider interpretation.
 scope:
   in:
@@ -45,7 +45,7 @@ acceptance_criteria:
   - id: A2
     text: Effective model and budgets, exact visible inputs, ready required pins, member denominator, concurrency and wall budgets are frozen; one new released smoke proves current debug delivery before repeated native dispatch.
   - id: A3
-    text: Native source Evals and portable HTTP/scanner Evals start for source method, source graph, source scan leads, HTTP discovery and both scanner presets, with the control mode explicit for every study. Every intended member and any interruption/failure remains recorded; no comparison is silently run with a historical model or missing pin.
+    text: Native source-checklist Evals and portable source-scan/HTTP/scanner Evals start for source method, source graph, source scan leads, HTTP discovery and both scanner presets, with the control mode explicit for every study. Every intended member and any interruption/failure remains recorded; no comparison is silently run with a historical model or missing pin.
   - id: A4
     text: Source report/evidence and Eval map record the actual current outcome, native verdicts, cost/trace coverage, limitations and next questions together; generated map and link/browser checks pass. No completion or quality improvement is claimed for a running/unscored series.
 tests:

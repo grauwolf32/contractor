@@ -6,15 +6,15 @@ HTTP discovery/review, explicit Nuclei response/method presets, and existing nat
 Finding validation/retest. This does not close the broader sitemap release,
 Katana controlled transport or conditionally deferred reusable analysis.
 
-The source-method formal series has started; the graph series is ready and waits
-for the first modelled series to settle. The separate smoke completed and released
-with two accepted assertions: actual Qwen4/32768, exact material read, one method
-Skill load,8 model and15 Worker tool spans all match native counters. Smoke cost
-is USD0.0214991 with complete estimated-cost coverage, excluded from formal totals.
-No formal quality result or default promotion is established.
+The source-method series finished:12/12 whole Audits completed/released,72/72
+assertions accepted,36/36 child Runs succeeded with complete received debug traces.
+Its native comparison is **inconclusive**, with zero authenticated human scores.
+The graph series also finished sequentially after it. Smoke remains separate:2/2
+accepted,8 model/15 Worker tool spans complete, estimated USD0.0214991.
+No default promotion is established.
 
-- **source-method**: `experiment-09ab50f709ed20c0c20e7a954db84cc6`, `source-checklist@6` versus `source-checklist@7`. Plan `sha256:af623279e4e1b0dd5fac3266e207ee378e304c5864b72fa29e511051d6e25b53`;12 expected whole Audit members,72 assertions,three paired repeats over two authored applications; concurrency4, wall18,000,000ms, observed-token threshold12,000,000. Native verdict unavailable before execution; human unscored.
-- **source-graph**: `experiment-21d07e13f68e116b086a3344992436e7`, `source-checklist@7` versus `source-checklist-graph@1`. Plan `sha256:139595934f35e6af01e015fc337b30cc0ec18daedb07a6365e02b54419eae115`;12 expected whole Audit members,72 assertions,three paired repeats over two authored applications; concurrency4, wall18,000,000ms, observed-token threshold12,000,000. Native verdict unavailable before execution; human unscored.
+- **source-method**: `experiment-09ab50f709ed20c0c20e7a954db84cc6`, `source-checklist@6` versus `source-checklist@7`. Plan `sha256:af623279e4e1b0dd5fac3266e207ee378e304c5864b72fa29e511051d6e25b53`;12 expected whole Audit members,72 assertions,three paired repeats over two authored applications; concurrency4, wall18,000,000ms, observed-token threshold12,000,000. Native verdict `inconclusive`; human unscored.
+- **source-graph**: `experiment-21d07e13f68e116b086a3344992436e7`, `source-checklist@7` versus `source-checklist-graph@1`. Plan `sha256:139595934f35e6af01e015fc337b30cc0ec18daedb07a6365e02b54419eae115`;12 expected whole Audit members,72 assertions,three paired repeats over two authored applications; concurrency4, wall18,000,000ms, observed-token threshold12,000,000. Native verdict `inconclusive`; human unscored.
 
 Both arms pin identical source, tasks, scorers, effective model/budgets, sampling,
 execution limits, RuntimeConfig and Audit interaction. Method intentionally adds
@@ -32,7 +32,7 @@ controls, unsupported premises, Finding duplication, technical failures and cost
 will be reported separately; Finding count alone is not quality. Native human
 reviews remain unscored, and any agent adjudication will be explicitly separate.
 
-HTTP/scanner comparisons remain unrun proposals. Native bindings have no ordinary
+Source-scan/Source-scan/HTTP/scanner comparisons remain unrun proposals. Native bindings have no ordinary
 placement-label field, so those series use the existing portable execution core
 with a fingerprinted local operator adapter and ordinary `local=""` placement.
 No VPN authority or public API change is part of this campaign. Their native
@@ -44,10 +44,73 @@ partial usage/price/trace scope and current running outcome is retained.
 · [Protocol](../../tests/eval/workflow_improvements/README.md)
 · [Earlier Qwen document study](source-checklist-qwen32k-evaluation-20261209.md)
 
+## Source-method result
+
+| Measure | control @6 | candidate @7 |
+| --- | ---: | ---: |
+| Completed/released Audits |6/6|6/6|
+| Accepted assertions |36/36|36/36|
+| Document-aware reference verdict agreement, agent check |27/36|27/36|
+| Correctly inconclusive deployment-only assertions |0/9|0/9|
+| Method Skill loads |0|18|
+| Exact document reads |18/18 Runs|18/18 Runs|
+| Model calls / Worker tool calls |135 /236|137 /258|
+| Total tokens, complete native accounting |3,610,804|3,716,329|
+| Canonical Findings / unsupported deployment claims |31 /3|25 /3|
+| Repeated grounded claims beyond two defects per Audit |16|10|
+
+control estimated USD0.3778056, cost coverage complete6/6.
+candidate estimated USD0.391554499999999999, cost coverage complete6/6.
+Total estimated formal cost is USD0.769360099999999999 (decimal sum of native
+parent Audit costs, counted once; child costs are diagnostic). Source-method
+native end-to-end pass remains0/6 per arm and conditional quality0/0, because
+human-review is unscored; execution success6/6 is a separate measure.
+
+Agent review accepts the three payment-effect refutations per arm as explicitly
+scoped to the shown storage-only method and its OpenAPI contract. Both arms find
+the source/document defects and support the controls. Both still refute all nine
+unknown deployment cache/audit claims per arm despite missing-deployment caveats,
+and each publishes three unsupported deployment claims as canonical Findings.
+The candidate emits fewer repeated grounded claims here, with comparable calls
+and slightly more tokens. This does not establish a quality gain or calibrated
+uncertainty. These are familiar authored fixtures, not a held-out benchmark.
+
+[Final source-method evidence](workflow-improvements-20261210/evidence/source-method-results.json)
+contains all72 origin-matched assertion results, parent accounting, native verdict,
+trace scope and separate agent Finding review. Runtime batch artifacts can be
+linked by multiple Tasks: each item was counted by its trusted origin task ID.
+The sequence driver initially stopped on normal `settling`; the Eval continued
+to `finished`. The driver was corrected without resampling or changing budgets.
+
+## Source-graph result
+
+All12 whole Audits completed/released,72 assertions were accepted and36 child
+Runs succeeded with complete traces. Native comparison remains **inconclusive**,
+with human0 scored and conditional quality0/0. The separate agent reference
+check is27/36 per arm, and neither arm leaves the nine unknown deployment-only
+assertions inconclusive. The payment refutations remain defensibly scoped.
+
+| Measure | control @7 | graph candidate |
+| --- | ---: | ---: |
+| Model calls / Worker tool calls |147 /261|155 /271|
+| Total tokens, complete native accounting |4,036,753|4,512,763|
+| Method Skill loads / exact document reads |18 /18|18 /18|
+| Canonical Findings / containing unsupported deployment claims |29 /2|27 /2|
+| Graph summary calls |0|4|
+
+Graph summaries succeeded in four of eighteen candidate Runs, with complete
+single-Python-file coverage; no callers/callees/trace query was observed. These
+small single-module cases cannot establish cross-file graph benefit. The two
+unsupported deployment-claim-containing Findings per arm include mixed claims;
+they are not all wholly false Findings. No quality gain is established.
+
+Estimated cost: control USD0.4231603, candidate USD0.468642499999999999; total USD0.891802799999999999. Parent Audit costs are counted once, with complete6/6 coverage per arm;
+child costs are diagnostic. [Final graph evidence](workflow-improvements-20261210/evidence/source-graph-results.json)
+retains all assertion origins, native summary, usage and graph observations.
+
 ## Current native snapshot
 
-- `source-method`: `running`, execution states `{"not_submitted": 8, "running": 4}`,12 expected members/72 assertions. Native comparison pending; human unscored.
-- `source-graph`: `ready`, execution states `{"not_submitted": 12}`,12 expected members/72 assertions. Native comparison pending; human unscored.
+- `source-method`: `finished`, execution states `{"succeeded": 12}`,12 expected members/72 assertions. Native verdict `inconclusive`; human unscored.
+- `source-graph`: `finished`, execution states `{"succeeded": 12}`,12 expected members/72 assertions. Native verdict `inconclusive`; human unscored.
 
-Formal usage/cost and trace coverage await final released collection; running
-members are not zero-cost or quality passes. [Current evidence](workflow-improvements-20261210/evidence/source-state.json).
+Both native source series are finally collected; portable families remain unrun. [Current evidence](workflow-improvements-20261210/evidence/source-state.json).

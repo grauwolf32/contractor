@@ -34,10 +34,13 @@ before dispatch. Any Eval-only compatible input/model aliases retain complete
 original closures except declared treatment and compatibility fields.
 
 Native variants currently have no ordinary placement-label field. Source native
-experiments need no target network and retain ordinary admission. HTTP/scanner
+experiments need no target network and retain ordinary admission. Source-scan/HTTP/scanner
 series use the existing portable execution core and an explicitly fingerprinted
-operator adapter over ordinary API requests, forwarding `local=""` placement and
-Audit parameters. Their plans freeze concurrency one for same-target pair and
+29-line operator patch to an immutable archive of the existing provider client,
+forwarding `local=""` placement and Audit parameters before canonical request
+hashing. Every member creates its own ordinary Project, so Finding/fact intake
+uses the production caller contract. Native Workflow evaluation Projects reject
+that intake intentionally; this is a mode boundary, not a model schema failure. Their plans freeze concurrency one for same-target pair and
 negative-request attribution. They have no Managed Eval verdict. Preserve this
 mode difference in reports; do not extend the public API or change VPN authority
 for the campaign. Ordinary Run/Audit captures and native metrics remain evidence.
@@ -46,3 +49,18 @@ Use the installed provider implementation rather than a second experiment engine
 Publish report/evidence and update the research map together after every new
 series, interruption or changed outcome. Report familiar authored fixtures,
 missing usage/price/trace scopes and inability to generalize explicitly.
+
+The four isolated Workflow aliases and two Audit caller wrappers live in `configs/evals/workflow-improvements` and are
+published only for this campaign. HTTP uses the ordinary one-task Audit caller,
+so task context and evidence authority are produced by Server, never fabricated
+in an ordinary Run input. Both wrappers preserve the complete same program apart
+from their exact Workflow ref. Controls accept an unused optional rulepack or
+wordlist/target; they do not bind those leads into Worker context. All original
+non-model contracts are compared after resolution. Canonical worker/planner refs
+are replaced with the existing configured Qwen4 policies, retaining worker32768
+and late planner16384 output,262144 context and their original full budgets.
+The portable native provider cannot observe model/revision/budget pins from the
+public Workflow projection. Keep those native dimensions unavailable. An explicit
+operator qualification over exact resolved config identities and released Run
+policies gates modelled dispatch; record that proof separately from native build
+or backend weight attestation. Do not silently relax required equality.
