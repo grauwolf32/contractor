@@ -911,3 +911,16 @@ Source remains optional. These methods interpret retained evidence; they add
 no browser automation, stream client, target traffic or Finding mutation. See
 the [browser/stream guide](../docs/guides/browser-stream-review.md) for inputs,
 synthetic controls, private expectations and process-proof limits.
+
+## Evidence-grounded vulnerability and source review
+
+`vuln-scan-v2` and `trace-evidence-v2` distinguish required protection, effective
+controls, supported violations and unseen premises. New source checklist/graph,
+WSTG, ASVS and Top10 Profile versions select the immutable successors while
+preserving all tools, models, standard denominators, material mappings and
+native evidence/results. `findings-review@7` adds `vuln-scan-v2` to passive
+retained-observation review, with source optional on that path.
+
+No active probe, annotation/status grammar, weighted score or new result format
+is introduced. See the [vulnerability evidence guide](../docs/guides/vulnerability-evidence-review.md)
+for exact selectors, four optional references and structural verification limits.
