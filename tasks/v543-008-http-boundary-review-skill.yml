@@ -1,0 +1,138 @@
+schema_version: '1.0'
+id: V543-008
+title: Review HTTP parsing and cache claims through a passive evidence Skill
+milestone: http-boundary-review-2026-12
+epic: agent-skills
+kind: feature
+priority: P2
+status: in_progress
+depends_on:
+- V543-006
+- V543-007
+languages:
+- markdown
+- yaml
+- go
+- python
+- json
+goal: An evidence reviewer can distinguish a recorded HTTP/cache boundary violation, a protected comparison
+  and an unresolved claim without contacting a target or changing Findings.
+demonstration: A real Server/Runtime Run consumes the exact selected collection and supplementary synthetic
+  HTTP observations, loads the new Skill and selected reference, and publishes a readable report with original
+  receipt inventory. Six isolated evidence cases cover cache and parsing positive, protected and incomplete
+  observations; private expected reasoning stays outside model inputs.
+context:
+  authority: 'User decision 2026-12-10: continue the proposed HTTP parsing/cache Skill transfer and paired
+    fixtures. Agent delivery boundary: adapt the passive evidentiary methodology into http-boundary-review
+    rather than importing an active exploitation playbook or adding autonomous target actions.'
+  specification:
+  - docs/spec/tools/skills.md
+  - docs/spec/configuration/catalog.md#CAT-R74
+  proposal: docs/proposals/0063-decepticon-skill-adaptation.md
+  boundary: Skills supply bounded interpretation, not transport, finding state, Hypothesis dispatch or authority.
+    Keep existing collection/Artifact/Skill owners and model policies. A findings-review successor remains
+    passive with the exact predecessor tool inventory.
+  decision: Publish http-boundary-review and opt-in findings-review@4 via findings_analyst@3. Preserve existing
+    chaining guidance and optional document inputs. Source code is not required. The simpler alternative is
+    an unselected reference, which has no real caller and does not demonstrate native disclosure. Active exploit-v3
+    expansion and live vulnerable application reproduction are outside this delivery.
+  playground: Add synthetic evidence-only review cases with private ground truth to security-playground on
+    codex/http-boundary-review; use existing portable document/report checks and state explicitly that semantic
+    model quality needs separate assessment.
+scope:
+  in:
+  - Review five pinned external bundles as untrusted text; adapt only passive cache-key, actor, parsing and
+    evidence discrimination with provenance/license.
+  - New immutable Skill, passive template/instruction and Workflow successor; no tool/model/authority changes
+    to predecessor.
+  - Six synthetic public evidence records and private expected reasoning in security-playground, with strict
+    fixture integrity and native format/report checks.
+  - Native catalog and process disclosure/report proof, documentation and generated dependencies.
+  out:
+  - Autonomous payload generation, exploit execution, target network requests, raw framing/connection tooling,
+    scanners or external dependencies.
+  - New finding/verification/severity state, graph, grader framework, API, database or Runtime behavior.
+  - GraphQL, AI/MCP, CI/CD imports, deployment, live-model Eval campaign or main merge in this task.
+requirements:
+- id: R1
+  text: Review the recorded component interpretations and consumed value, compatible principal/deployment/cache
+    key and decisive effect; distinguish policy assertion and framework folklore from actual observations.
+- id: R2
+  text: Missing bodies, changed cache keys, correlation gaps, unobserved parsing or header/status-only evidence
+    remain explicit limitations; do not generate missing captures or claim live verification.
+- id: R3
+  text: The new passive caller preserves original receipt inventory, optional document mappings, result assembly,
+    model policy and tool list; no target or mutation tools are added.
+- id: R4
+  text: All 392 predecessor catalog entries and existing Skill bytes remain exact. Private ground truth is
+    not a public input or Skill content.
+failure_outcomes:
+- operation: Native exact Skill, collection and Artifact reads and report publication
+  permanent: Existing validation/read errors remain errors, never empty/safe evidence; disclose coverage gaps
+    without latest-ref fallback.
+  retryable: Existing bounded read and publication policies only; no new retry owner.
+  ambiguous: Reconcile through existing Artifact receipt/revision, without contacting any target.
+  cancelled: Existing Worker/Run cleanup and retention; no new external process or network work.
+  timeout: Existing Stage/Run deadline owns bounded interpretation and result publication.
+cardinality:
+- collection: Selected evidence and review cases
+  expected: Six small synthetic cases and one selected collection
+  maximum: Existing reader paging/byte/tool budgets; fixture inputs at most 64 KiB each with at most 16 observations
+  bound: No Project discovery, live crawl, new traversal or semantic grader loop.
+lifecycle:
+- entity: Skill snapshots, ordinary selected artifacts and report
+  delete: Existing Run/Project/Artifact owners
+  cascade: Existing holds and purge; no new entity/store
+  retention: Original exact input and Skill provenance remain pinned through native mechanisms.
+acceptance_criteria:
+- id: A1
+  text: The adapted Skill has a short core and two optional references, no executable resource or autonomous
+    target instructions, and records the reviewed source fingerprints and omissions.
+- id: A2
+  text: Resolved findings-review@4 differs from @3 only in the selected passive Skill/template/instruction;
+    original tools, models, collection/document roles, outputs and transitions remain exact.
+- id: A3
+  text: Real Server/Runtime process tests read exact selected evidence, disclose the new Skill/reference and
+    publish reports without additional findings, target tools or changed Finding revisions.
+- id: A4
+  text: Six evidence cases and private ground truth validate; public input has no expected verdict, digest
+    pins match, positive/protected/incomplete cases remain distinct, and existing report checks are not misreported
+    as semantic quality.
+- id: A5
+  text: Native package/catalog, config, focused process and lint gates pass; predecessor catalog and existing
+    packages remain unchanged.
+tests:
+- command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+  covers:
+  - A1
+  - A2
+  - A5
+- command: make test-config
+  covers:
+  - A2
+  - A5
+- command: go test -count=1 ./tests/eval/http_boundary_review
+  covers:
+  - A1
+  - A2
+  - A5
+- command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/(http-boundary-review|skill-documents)$'
+  covers:
+  - A3
+  - A5
+- command: go test -count=1 ./tests/e2e
+  covers:
+  - A5
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A5
+- command: uv run --project evals --extra dev pytest
+  workdir: security-playground
+  covers:
+  - A4
+- command: uv run --project evals --extra dev ruff check evals
+  workdir: security-playground
+  covers:
+  - A4
