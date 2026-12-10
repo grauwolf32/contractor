@@ -6,7 +6,7 @@ epic: evals
 kind: defect
 introduced_by: V544-010
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V544-010]
 languages: [python, markdown]
 goal: Complete the ordinary portable Result boundary for released current-demo observations while preserving precise native timestamps and truthful unavailable wall-time accounting.
@@ -40,3 +40,4 @@ tests:
     covers: [A3]
   - command: python3 docs/research/evals-map/build.py --check
     covers: [A3]
+implementation_commit: 787a941c09864dffcfba690a521723e16ac2a1fb

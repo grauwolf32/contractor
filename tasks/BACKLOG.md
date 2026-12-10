@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 11 in progress, 44 pending, 1 partial, 17 deferred. 1976 finished: 1954 completed, 22 archived.
+72 open tasks: 10 in progress, 44 pending, 1 partial, 17 deferred. 1977 finished: 1955 completed, 22 archived.
 
 ## In progress
 
@@ -21,7 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
 | [V544-009](v544-009-workflow-improvements-evals.yml) | evals | chore | P1 | Compare shipped workflow improvements through bounded demo Evals |
-| [V544-011](v544-011-portable-wall-time-precision.yml) | evals | defect | P1 | Preserve exact native intervals without inventing integer portable wall time |
 
 ## Pending
 
@@ -184,7 +183,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 6 | 39 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
 | Audits (`audits`) | 10 | 83 | 113 | 47 | 195 |
-| Evaluations (`evals`) | 10 | 29 | 68 | 63 | 81 |
+| Evaluations (`evals`) | 9 | 29 | 68 | 63 | 81 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 88 | 49 | 93 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 62 | 17 | 39 |
