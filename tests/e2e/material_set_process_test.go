@@ -17,6 +17,7 @@ import (
 )
 
 func TestWorkflowMaterialSetsAcrossProductionProcesses(t *testing.T) {
+	t.Run("vuln-scan-review", testVulnScanReview)
 	t.Run("browser-stream-review", testBrowserStreamReview)
 	t.Run("graphql-oidc-review", testGraphQLOIDCReview)
 	t.Run("http-boundary-review", testHTTPBoundaryReview)
