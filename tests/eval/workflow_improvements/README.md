@@ -1,0 +1,48 @@
+# Shipped workflow improvements: bounded demo comparison
+
+V544-009 follows delivery of V544-004 through V544-008. Product selectors stay
+opt-in. This campaign does not promote defaults or authenticate human scores.
+The existing demo is the only execution stand; no Server/Runtime/database copies
+are started for model work. Owned HTTP fixture processes are test targets only.
+
+The first frozen studies use the two familiar source-checklist applications and
+private expectations from `source_checklist_documents`: source-checklist@6 versus
+@7 (evidence method), then @7 versus source-checklist-graph@1 (graph leads).
+Each has two cases, three paired repeats and two arms: twelve Audit members,
+seventy-two assertions and thirty-six initial child Runs. Modelled studies run
+sequentially with four concurrent whole members, alternating order and a finite
+18,000,000 ms wall budget. Required-equal pins and actual smoke policies must
+confirm Qwen4/32768 output,262144 context,sixteen model calls,thirty-two tool calls,
+25,000,000 total tokens and temperature0.6 in both arms. Formal runs use identical
+exact singleton documents; a separate ordinary smoke checks the material-set path.
+Private truth is never a Worker input. New Skill activation and graph/source reads
+are observations, not assumed consumption or quality improvement.
+
+Before the repeated series, a new released smoke must prove received debug span
+coverage against native counters, current model/budgets and exact material reads.
+Capture native outcomes and all expected members, including failures, cancelled,
+unsubmitted and unscored. Human-review@1 stays unscored; later agent adjudication
+is separate. Do not combine old GLM/4096 or earlier Qwen document-effect series
+with this denominator. Count whole Audits once for usage/cost and keep child Runs
+as diagnostics. Never print model reasoning or credentials.
+
+Later study definitions are proposals until their individual freeze records exist:
+paired guarded/unsafe/other-rule-family source review with Semgrep leads; bounded
+HTTP discovery against actual controls; and model-free header versus response
+policy plus generic-Web versus HTTP-method presets. Inspect effective policies
+before dispatch. Any Eval-only compatible input/model aliases retain complete
+original closures except declared treatment and compatibility fields.
+
+Native variants currently have no ordinary placement-label field. Source native
+experiments need no target network and retain ordinary admission. HTTP/scanner
+series use the existing portable execution core and an explicitly fingerprinted
+operator adapter over ordinary API requests, forwarding `local=""` placement and
+Audit parameters. Their plans freeze concurrency one for same-target pair and
+negative-request attribution. They have no Managed Eval verdict. Preserve this
+mode difference in reports; do not extend the public API or change VPN authority
+for the campaign. Ordinary Run/Audit captures and native metrics remain evidence.
+Use the installed provider implementation rather than a second experiment engine.
+
+Publish report/evidence and update the research map together after every new
+series, interruption or changed outcome. Report familiar authored fixtures,
+missing usage/price/trace scopes and inability to generalize explicitly.

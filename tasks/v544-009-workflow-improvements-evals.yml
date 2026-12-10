@@ -1,0 +1,65 @@
+schema_version: '1.0'
+id: V544-009
+title: Compare shipped workflow improvements through bounded native demo Evals
+milestone: agent-instruction-evaluation
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V544-004, V544-005, V544-006, V544-007, V544-008]
+languages: [python, go, yaml, markdown]
+goal: Measure the delivered workflow improvements with matched visible inputs and current Qwen4 budgets, preserving native outcomes, trace completeness, costs and every expected member before proposing any default promotion.
+context:
+  authority: 'User decision 2026-12-10: autonomously finish the originally planned workflow improvements, merge checked work, deploy demo, then start Evals on the new workflows; user AFK. V544-004 through V544-008 are completed and deployed. Earlier exact-document packets and independent-check work remain accepted; broader sitemap release and conditional deferred analysis are not reopened.'
+  specification:
+    - docs/spec/evals/managed-evals.md#EVM-R238
+    - docs/spec/evals/managed-evals.md#EVM-R69
+    - docs/spec/evals/managed-evals.md#EVM-R133
+    - docs/spec/evals/format.md#EVF-R233
+  design:
+    - docs/research/evals-map/README.md
+    - tests/eval/source_checklist_documents/README.md
+  decision: Use native server-controlled source Evals on existing demo with frozen concurrency four and finite budgets, dispatching modelled studies sequentially. Native Eval variants have no ordinary placement-label field; use the existing portable external driver and ordinary Runs/Audits with labels local-empty for HTTP and model-free scanner studies. Freeze their concurrency one for exact same-target pair/control and denied-request attribution. This avoids a new platform/API prerequisite or VPN authority change; report their native experiment verdict as unavailable, never as a managed comparison. Start with canonical source-checklist@6 versus @7 and @7 versus source-checklist-graph@1. For generic source/HTTP comparisons inspect effective model pins before any live call; if revision-one role selections still bind historical GLM, publish isolated Eval-only compatible Workflow aliases selecting the already configured Qwen4 policy for both arms, never mutate project/global models or published identities. Keep scanner-only studies model-free. Human scores remain unscored; agent review is separate.
+  boundary: Existing Dataset, native plan/binding, submission receipt, ordinary Run/Audit, debug trace and model-selection owners remain authoritative. Research uses public API and exact Artifacts; no new Server/Runtime/database/catalog stand, controller, model serializer or provider interpretation.
+scope:
+  in:
+    - Reuse the two authored source-checklist applications and local private expectations for paired source-method and graph comparisons; preserve exact singleton documents and common material-set smoke.
+    - Bounded guarded/unsafe/other-family source fixtures and controlled HTTP discovery/negative-control fixtures for matched source-scanner and HTTP Workflow comparisons; use compatible Eval-only inputs/model aliases only when required by the existing binding contract.
+    - Model-free generic-header versus response-policy and generic-Web versus method-policy comparisons on owned scoped targets; permission denial remains a truthful native gap, not an exploit or quality verdict.
+    - Current-demo model/settings and effective budget pin freeze, debug delivery smoke before repeated dispatch, bounded input/trace collection, canonical alias contract verification, additive main/demo delivery when needed, preserved business data and cleanup of owned target processes after release.
+    - Record native identities, every expected member including failures/unsubmitted, usage/cost coverage, independent interpretation and limitations; update the source report and Eval research map in the same change and build/check its outputs.
+  out:
+    - Global model/default changes, legacy pin rewrites, HTB targets, new transport/engine capabilities, representative or held-out benchmark claims, authenticated human scores, automatic Finding assessment and automatic default promotion.
+requirements:
+  - id: R1
+    text: Each pair uses exact same source/task/visible material and effective model/sampling/budget pins; intended tool/instruction/scan-stage/Audit-execution differences are declared. Unknown required-equal pins block dispatch. Explicit Qwen4 source checklist keeps 32768 output, 262144 context, sixteen model calls and thirty-two tool calls.
+  - id: R2
+    text: Freeze up to twelve members per experiment, native source concurrency four or portable controlled-target concurrency one, and finite five-hour wall budget before start. Use paired repeated samples, with the exact expanded denominator recorded in each plan; no replacement, best-of-N or successful-only count. Modelled experiments dispatch sequentially on existing demo capacity.
+  - id: R3
+    text: Verify actual received debug spans against native counters on a released smoke before the repeated series. Keep private truth out of Worker inputs, exact API refs and full native failure categories, and distinguish compact observations, control evidence and uncertainty from exploit claims.
+  - id: R4
+    text: Preserve configured models, existing business data and immutable identities. Any aliases retain original non-model/tool/result/authority contracts except declared input compatibility and treatment. Owned HTTP fixtures are the only active targets; use existing local placement configuration and explicit engagements, with no VPN authority changes.
+acceptance_criteria:
+  - id: A1
+    text: Protocol, fixtures, private separation and complete alias contracts are reviewed/checked; immutable selectors needed for the campaign are merged and published additively, with configured models and prior identities preserved.
+  - id: A2
+    text: Effective model and budgets, exact visible inputs, ready required pins, member denominator, concurrency and wall budgets are frozen; one new released smoke proves current debug delivery before repeated native dispatch.
+  - id: A3
+    text: Native source Evals and portable HTTP/scanner Evals start for source method, source graph, source scan leads, HTTP discovery and both scanner presets, with the control mode explicit for every study. Every intended member and any interruption/failure remains recorded; no comparison is silently run with a historical model or missing pin.
+  - id: A4
+    text: Source report/evidence and Eval map record the actual current outcome, native verdicts, cost/trace coverage, limitations and next questions together; generated map and link/browser checks pass. No completion or quality improvement is claimed for a running/unscored series.
+tests:
+  - command: Protocol/fixture and complete resolved Eval-only alias contract checks
+    covers: [A1, A2]
+  - command: make test-config
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]
+  - command: Native prepared-plan and released-smoke model/material/trace verification on existing demo
+    covers: [A2, A3]
+  - command: python3 docs/research/evals-map/build.py
+    covers: [A4]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A4]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A4]
