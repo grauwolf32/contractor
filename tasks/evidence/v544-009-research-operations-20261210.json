@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-10T02:45:42.105351+00:00",
+  "ownedTargetStopped": 85289,
+  "allFinalExecutionsCollectedReleased": true,
+  "modelSettingsPreserved": true,
+  "queuePaused": false,
+  "runtimeAgents": 4,
+  "availableSlots": 13,
+  "receiverRootPersistentOutsideWorktree": "/Users/ruslan/src/contractor/.local/quality-studies-20261210/workflow-improvements-traces",
+  "receiverSourceAndEndpointsUnchanged": true,
+  "receiverPID": 87688,
+  "traceFilesMovedAndVerified": 87,
+  "traceBytesMovedAndVerified": 14513431,
+  "oldEvidenceAndOldPathAliasesRetained": true,
+  "businessDataDeleted": false,
+  "migrationsApplied": [],
+  "componentSourcePins": {
+    "configuration_source_commit": "929650ebb648b7bbe8686a669efcb2251b0309db",
+    "server_source_commit": "23160a64a639571e4683e5c3b20861ab5c9f9e79",
+    "runtime_source_commit": "9be549fa40d6a42bc9b530b028fade1890998013",
+    "ui_source_commit": "23160a64a639571e4683e5c3b20861ab5c9f9e79"
+  },
+  "stableReceiverIdempotentReplay": {
+    "at": "2026-12-10T02:51:10.640842+00:00",
+    "status": 200,
+    "retainedPayloadSHA256": "sha256:e71aad06ff721e1814daecad0f997086e60b110181b12c0efb3726eeeb8b0abb",
+    "nativeRunId": "run_59e0ba1929c798f51f901995e77f0fcd",
+    "operation": "Idempotent semantic OTLP protobuf replay of already-retained native spans after relocation",
+    "newNativeExecutions": 0,
+    "newModelCalls": 0,
+    "newSpanIdentities": 0,
+    "originalPayloadUnchanged": true,
+    "preflight415": "An operator JSON-format probe was rejected before decoding; diagnostic retained, no native delivery loss or span was involved."
+  }
+}

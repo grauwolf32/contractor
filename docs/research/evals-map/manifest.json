@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009: method12/12 Audits,72 accepted,36 complete traces, native inconclusive/human unscored; agent reference27/36 each, deployment uncertainty0/9 each, estimated USD0.7693601. Graph12/12 released,72 accepted,36 complete traces, native inconclusive; graph summary4, no edge queries. Portable families unrun. Portable initial response1/8 and separate pilot1/2 released natively, portable unknown; rest unsubmitted/prepared-withdrawn; operator client correction, R2 not yet dispatched. R2 also stopped at full Result wall-time precision: response1/8 and pilot1/2 native released; rest unsubmitted/withdrawn. V3 read-only full Result qualifies4 prior executions; R3 not dispatched.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -148,7 +148,7 @@
     },
     "workflow544": {
       "path": "docs/research/workflow-improvements-20261210.md",
-      "sha256": "e76b7b404d2fa11756646f1eb5972dc5b9a7fa9da9b788bf54c4eb676d885313"
+      "sha256": "2e0a349dcd62b58af85edef12136300d1ba7789912229fd4f520c014807b9628"
     },
     "workflow544prep": {
       "path": "docs/research/workflow-improvements-20261210/evidence/source-preparation.json",
@@ -173,11 +173,47 @@
     "workflow544portable2": {
       "path": "docs/research/workflow-improvements-20261210/evidence/portable-r2-interruption.json",
       "sha256": "68a73796f670b7e8723de4a723d0fd3040747619ec1c46e1df3ae18e32d5d9c5"
+    },
+    "workflow544r3": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/portable-r3-state.json",
+      "sha256": "49c200cc75fa49e8415e1e4a8ba78508a31e1db99095a8867b7ac05bfb8616a2"
+    },
+    "workflow544r3gaps": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/portable-r3-fixture-and-trace-gaps.json",
+      "sha256": "7bf0e77b92e1429ec512d58ee3506b67e0edd8412d2f30943b7265900f29e8fc"
+    },
+    "workflow544scanner4": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/scanner-r4-results.json",
+      "sha256": "0504e431cb28fc9247f313436b8bcc1120a8c609de4f46d378953974d613d773"
+    },
+    "workflow544requests4": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/scanner-r4-requests.json",
+      "sha256": "9a8eb2d183dfe0d98b1fd240e317539aedaed41d34d39ff14f2308db3c4be348"
+    },
+    "workflow544scan3": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/source-scan-r3-results.json",
+      "sha256": "944a150b19d33e4f370fa13cccde1f1928f0c88fce3d88d91fdecc4feb56cc84"
+    },
+    "workflow544http4": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/http-r4-results.json",
+      "sha256": "f2fccbe2aea3c1daa36f019982b5a11e27e79a88b30b62ff299ed7f932e73f7a"
+    },
+    "workflow544plans": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/portable-final-plans.json",
+      "sha256": "bf00f6933b15581899f108988efac309bd7c00e49005152d37470acdd85f82f8"
+    },
+    "workflow544accounting": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/final-accounting.json",
+      "sha256": "5dc8ea4e55482f356bfecdeceab9d47456ac5b8f28391980359973a9428d94da"
+    },
+    "workflow544structural": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/structural-only-assessments.json",
+      "sha256": "3536687e6b014ae2ce1b2ac8bd9fd7230b3233127c3ceafe22735ffb780fc573"
     }
   },
   "inputs": {
-    "data.json": "7effa367c490ad851807ff36ec42330a105a06becd6382e5c97b139377e97bd8",
+    "data.json": "733e4e94613e4573c512bc4855545537a45a7abae0a0533a42564df2fb3dc678",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "28c23beaad282a0f7f27cded4937433335bfb8fe475200df6d4c45d4f99825df"
+  "htmlSHA256": "bb984504b36072146653de07fe8f149210c35bab3d012bb55f89bd80513311ce"
 }

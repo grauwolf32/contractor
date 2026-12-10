@@ -1,0 +1,2679 @@
+{
+  "at": "2026-12-10T02:14:24.676791+00:00",
+  "epoch": "R3",
+  "upstreamClientCommit": "fefe64e8273f7c18683e2ba266ff808b5c41cfd1",
+  "operatorPatches": [
+    "tests/eval/workflow_improvements/portable_adapter.patch",
+    "tests/eval/workflow_improvements/portable_current_api.patch",
+    "tests/eval/workflow_improvements/portable_wall_time.patch"
+  ],
+  "qualification": {
+    "at": "2026-12-10T01:47:31.908426+00:00",
+    "boundary": "Operator resolved config contract, not native model/build attestation. Actual policies and trace delivery verified on excluded released pilots before repeated modelled dispatch.",
+    "modelSettings": {
+      "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+      "configured": true,
+      "models": [
+        {
+          "contextWindowTokens": 1000000,
+          "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+          "id": "glm-5.3-flash",
+          "maxOutputTokens": 128000,
+          "policies": {
+            "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+            "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+          },
+          "upstreamModel": "openrouter/z-ai/glm-5.3-flash"
+        },
+        {
+          "contextWindowTokens": 262144,
+          "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+          "id": "qwen4-orcarouter",
+          "maxOutputTokens": 32768,
+          "policies": {
+            "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+            "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+            "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+            "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+          },
+          "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated"
+        }
+      ],
+      "revision": "2",
+      "selection": {
+        "defaultModel": "qwen4-orcarouter",
+        "roles": {}
+      },
+      "updatedAt": "2026-12-08T22:03:17.729821Z"
+    },
+    "selectors": {
+      "eval-http-discovery-candidate@1": {
+        "mode": "audit",
+        "nativeConfigurationPin": "sha256:f2f32b0b5b0608381bdc9d8b0ce7ab7cd51e7702b89bb7c20f260b56a49a4022",
+        "policyContract": {
+          "currentDefaults": {
+            "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+            "configured": true,
+            "models": [
+              {
+                "contextWindowTokens": 1000000,
+                "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+                "id": "glm-5.3-flash",
+                "maxOutputTokens": 128000,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+                  "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+                },
+                "upstreamModel": "openrouter/z-ai/glm-5.3-flash"
+              },
+              {
+                "contextWindowTokens": 262144,
+                "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+                "id": "qwen4-orcarouter",
+                "maxOutputTokens": 32768,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+                  "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+                },
+                "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated"
+              }
+            ],
+            "revision": "2",
+            "selection": {
+              "defaultModel": "qwen4-orcarouter",
+              "roles": {}
+            },
+            "updatedAt": "2026-12-08T22:03:17.729821Z"
+          },
+          "modelFreeScannerStages": true,
+          "proof": "Native config alias contracts verified over actual operator/managed union; canonical defaults applied by Server remain separately observed settings.",
+          "resolvedPolicyDeclarations": [
+            {
+              "contextWindowTokens": 262144,
+              "maxModelCalls": 200,
+              "maxOutputTokens": 32768,
+              "maxToolCalls": 200,
+              "maxTotalTokens": 25000000,
+              "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+              "ref": {
+                "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401",
+                "policyId": "worker_qwen4_orcarouter_5b575331d2f5ddf4",
+                "version": "1"
+              },
+              "temperature": 0.6
+            }
+          ]
+        }
+      },
+      "eval-http-discovery-control@1": {
+        "mode": "audit",
+        "nativeConfigurationPin": "sha256:830cd9aeb102f91bcc011c3ebdee3893ca5d708bc9d6d1e7c5eee276d6441284",
+        "policyContract": {
+          "currentDefaults": {
+            "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+            "configured": true,
+            "models": [
+              {
+                "contextWindowTokens": 1000000,
+                "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+                "id": "glm-5.3-flash",
+                "maxOutputTokens": 128000,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+                  "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+                },
+                "upstreamModel": "openrouter/z-ai/glm-5.3-flash"
+              },
+              {
+                "contextWindowTokens": 262144,
+                "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+                "id": "qwen4-orcarouter",
+                "maxOutputTokens": 32768,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+                  "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+                },
+                "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated"
+              }
+            ],
+            "revision": "2",
+            "selection": {
+              "defaultModel": "qwen4-orcarouter",
+              "roles": {}
+            },
+            "updatedAt": "2026-12-08T22:03:17.729821Z"
+          },
+          "modelFreeScannerStages": true,
+          "proof": "Native config alias contracts verified over actual operator/managed union; canonical defaults applied by Server remain separately observed settings.",
+          "resolvedPolicyDeclarations": [
+            {
+              "contextWindowTokens": 262144,
+              "maxModelCalls": 200,
+              "maxOutputTokens": 32768,
+              "maxToolCalls": 200,
+              "maxTotalTokens": 25000000,
+              "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+              "ref": {
+                "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401",
+                "policyId": "worker_qwen4_orcarouter_5b575331d2f5ddf4",
+                "version": "1"
+              },
+              "temperature": 0.6
+            }
+          ]
+        }
+      },
+      "eval-source-scan-candidate@1": {
+        "mode": "workflow",
+        "nativeConfigurationPin": "sha256:b7f906e2c567b5c5e4b7444db4d38d5c7c6072b31951833d36db35032e9a675f",
+        "policyContract": {
+          "currentDefaults": {
+            "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+            "configured": true,
+            "models": [
+              {
+                "contextWindowTokens": 1000000,
+                "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+                "id": "glm-5.3-flash",
+                "maxOutputTokens": 128000,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+                  "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+                },
+                "upstreamModel": "openrouter/z-ai/glm-5.3-flash"
+              },
+              {
+                "contextWindowTokens": 262144,
+                "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+                "id": "qwen4-orcarouter",
+                "maxOutputTokens": 32768,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+                  "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+                },
+                "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated"
+              }
+            ],
+            "revision": "2",
+            "selection": {
+              "defaultModel": "qwen4-orcarouter",
+              "roles": {}
+            },
+            "updatedAt": "2026-12-08T22:03:17.729821Z"
+          },
+          "modelFreeScannerStages": true,
+          "proof": "Native config alias contracts verified over actual operator/managed union; canonical defaults applied by Server remain separately observed settings.",
+          "resolvedPolicyDeclarations": [
+            {
+              "contextWindowTokens": 1000000,
+              "maxModelCalls": 1,
+              "maxOutputTokens": 8192,
+              "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+              "ref": {
+                "digest": "sha256:9b5fa068b8cbd168e178cd8f667e2337b70c24ad1ab7eabe45d40714a84801ff",
+                "policyId": "summarizer",
+                "version": "1"
+              },
+              "temperature": 0.6
+            },
+            {
+              "contextWindowTokens": 262144,
+              "maxModelCalls": 200,
+              "maxOutputTokens": 32768,
+              "maxToolCalls": 200,
+              "maxTotalTokens": 25000000,
+              "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+              "ref": {
+                "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401",
+                "policyId": "worker_qwen4_orcarouter_5b575331d2f5ddf4",
+                "version": "1"
+              },
+              "temperature": 0.6
+            },
+            {
+              "contextWindowTokens": 1000000,
+              "maxModelCalls": 1,
+              "maxOutputTokens": 56000,
+              "maxTotalTokens": 1500000,
+              "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+              "ref": {
+                "digest": "sha256:6178c2c3bf049a2a8a316e70b9d4be02b696f521cdcd5bf807e4007963fc0b25",
+                "policyId": "compactor",
+                "version": "1"
+              },
+              "temperature": 0.6
+            },
+            {
+              "contextWindowTokens": 262144,
+              "maxModelCalls": 200,
+              "maxOutputTokens": 16384,
+              "maxTotalTokens": 2500000,
+              "maxWorkerCalls": 200,
+              "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/planner-model",
+              "ref": {
+                "digest": "sha256:580befb70a8a30972c58694b32d2c6b1a5172dc8a7879d742a39094bd7329af3",
+                "policyId": "planner_qwen4_orcarouter_5b575331d2f5ddf4",
+                "version": "1"
+              },
+              "temperature": 0.6
+            }
+          ]
+        }
+      },
+      "eval-source-scan-control@1": {
+        "mode": "workflow",
+        "nativeConfigurationPin": "sha256:78cc45722702cbbb19e278fed0f1d15d75aa753a1951793fcab3e7961e27a3e7",
+        "policyContract": {
+          "currentDefaults": {
+            "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+            "configured": true,
+            "models": [
+              {
+                "contextWindowTokens": 1000000,
+                "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+                "id": "glm-5.3-flash",
+                "maxOutputTokens": 128000,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+                  "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+                },
+                "upstreamModel": "openrouter/z-ai/glm-5.3-flash"
+              },
+              {
+                "contextWindowTokens": 262144,
+                "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+                "id": "qwen4-orcarouter",
+                "maxOutputTokens": 32768,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+                  "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+                },
+                "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated"
+              }
+            ],
+            "revision": "2",
+            "selection": {
+              "defaultModel": "qwen4-orcarouter",
+              "roles": {}
+            },
+            "updatedAt": "2026-12-08T22:03:17.729821Z"
+          },
+          "modelFreeScannerStages": true,
+          "proof": "Native config alias contracts verified over actual operator/managed union; canonical defaults applied by Server remain separately observed settings.",
+          "resolvedPolicyDeclarations": [
+            {
+              "contextWindowTokens": 1000000,
+              "maxModelCalls": 1,
+              "maxOutputTokens": 8192,
+              "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+              "ref": {
+                "digest": "sha256:9b5fa068b8cbd168e178cd8f667e2337b70c24ad1ab7eabe45d40714a84801ff",
+                "policyId": "summarizer",
+                "version": "1"
+              },
+              "temperature": 0.6
+            },
+            {
+              "contextWindowTokens": 262144,
+              "maxModelCalls": 200,
+              "maxOutputTokens": 32768,
+              "maxToolCalls": 200,
+              "maxTotalTokens": 25000000,
+              "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+              "ref": {
+                "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401",
+                "policyId": "worker_qwen4_orcarouter_5b575331d2f5ddf4",
+                "version": "1"
+              },
+              "temperature": 0.6
+            },
+            {
+              "contextWindowTokens": 1000000,
+              "maxModelCalls": 1,
+              "maxOutputTokens": 56000,
+              "maxTotalTokens": 1500000,
+              "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+              "ref": {
+                "digest": "sha256:6178c2c3bf049a2a8a316e70b9d4be02b696f521cdcd5bf807e4007963fc0b25",
+                "policyId": "compactor",
+                "version": "1"
+              },
+              "temperature": 0.6
+            },
+            {
+              "contextWindowTokens": 262144,
+              "maxModelCalls": 200,
+              "maxOutputTokens": 16384,
+              "maxTotalTokens": 2500000,
+              "maxWorkerCalls": 200,
+              "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/planner-model",
+              "ref": {
+                "digest": "sha256:580befb70a8a30972c58694b32d2c6b1a5172dc8a7879d742a39094bd7329af3",
+                "policyId": "planner_qwen4_orcarouter_5b575331d2f5ddf4",
+                "version": "1"
+              },
+              "temperature": 0.6
+            }
+          ]
+        }
+      },
+      "openapi-nuclei-response-policy@1": {
+        "mode": "audit",
+        "nativeConfigurationPin": "sha256:dcd192d9bb53174a1d562a2c21da96728384c9d0c0763ff6ab23bfadf3d363e6",
+        "policyContract": {
+          "configuredModelSettingsPreserved": {
+            "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+            "configured": true,
+            "models": [
+              {
+                "contextWindowTokens": 1000000,
+                "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+                "id": "glm-5.3-flash",
+                "maxOutputTokens": 128000,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+                  "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+                },
+                "upstreamModel": "openrouter/z-ai/glm-5.3-flash"
+              },
+              {
+                "contextWindowTokens": 262144,
+                "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+                "id": "qwen4-orcarouter",
+                "maxOutputTokens": 32768,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+                  "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+                },
+                "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated"
+              }
+            ],
+            "revision": "2",
+            "selection": {
+              "defaultModel": "qwen4-orcarouter",
+              "roles": {}
+            },
+            "updatedAt": "2026-12-08T22:03:17.729821Z"
+          },
+          "modelCalls": 0,
+          "modelFree": true
+        }
+      },
+      "openapi-nuclei-scan@1": {
+        "mode": "audit",
+        "nativeConfigurationPin": "sha256:91fa7537142d894c829771e265dd78401c674acc5256e47a8cee2c3ab9dbc624",
+        "policyContract": {
+          "configuredModelSettingsPreserved": {
+            "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+            "configured": true,
+            "models": [
+              {
+                "contextWindowTokens": 1000000,
+                "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+                "id": "glm-5.3-flash",
+                "maxOutputTokens": 128000,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+                  "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+                },
+                "upstreamModel": "openrouter/z-ai/glm-5.3-flash"
+              },
+              {
+                "contextWindowTokens": 262144,
+                "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+                "id": "qwen4-orcarouter",
+                "maxOutputTokens": 32768,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+                  "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+                },
+                "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated"
+              }
+            ],
+            "revision": "2",
+            "selection": {
+              "defaultModel": "qwen4-orcarouter",
+              "roles": {}
+            },
+            "updatedAt": "2026-12-08T22:03:17.729821Z"
+          },
+          "modelCalls": 0,
+          "modelFree": true
+        }
+      },
+      "web-nuclei-http-methods@1": {
+        "mode": "audit",
+        "nativeConfigurationPin": "sha256:6d8dae22badfa70d4f61235ec599913024c289f71ad2ec2072e63bcaf6eced52",
+        "policyContract": {
+          "configuredModelSettingsPreserved": {
+            "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+            "configured": true,
+            "models": [
+              {
+                "contextWindowTokens": 1000000,
+                "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+                "id": "glm-5.3-flash",
+                "maxOutputTokens": 128000,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+                  "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+                },
+                "upstreamModel": "openrouter/z-ai/glm-5.3-flash"
+              },
+              {
+                "contextWindowTokens": 262144,
+                "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+                "id": "qwen4-orcarouter",
+                "maxOutputTokens": 32768,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+                  "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+                },
+                "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated"
+              }
+            ],
+            "revision": "2",
+            "selection": {
+              "defaultModel": "qwen4-orcarouter",
+              "roles": {}
+            },
+            "updatedAt": "2026-12-08T22:03:17.729821Z"
+          },
+          "modelCalls": 0,
+          "modelFree": true
+        }
+      },
+      "web-scan@1": {
+        "mode": "audit",
+        "nativeConfigurationPin": "sha256:5ae3d104a49c8c888399a5cb3af51a4164a77dcfbcc044f2321b5f0cea5fe82a",
+        "policyContract": {
+          "configuredModelSettingsPreserved": {
+            "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+            "configured": true,
+            "models": [
+              {
+                "contextWindowTokens": 1000000,
+                "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+                "id": "glm-5.3-flash",
+                "maxOutputTokens": 128000,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+                  "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+                  "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+                },
+                "upstreamModel": "openrouter/z-ai/glm-5.3-flash"
+              },
+              {
+                "contextWindowTokens": 262144,
+                "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+                "id": "qwen4-orcarouter",
+                "maxOutputTokens": 32768,
+                "policies": {
+                  "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+                  "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+                  "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+                },
+                "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated"
+              }
+            ],
+            "revision": "2",
+            "selection": {
+              "defaultModel": "qwen4-orcarouter",
+              "roles": {}
+            },
+            "updatedAt": "2026-12-08T22:03:17.729821Z"
+          },
+          "modelCalls": 0,
+          "modelFree": true
+        }
+      }
+    },
+    "sourceCommit": "929650ebb648b7bbe8686a669efcb2251b0309db"
+  },
+  "studies": {
+    "source-scan": {
+      "experimentId": "workflow-improvements-source-scan-r3-20261210",
+      "planSha256": "sha256:2a88d1dad51e5c04e1ceb7a6c314643567958973ca28e96ac5adce72bdb89e6c",
+      "expectedMembers": 12,
+      "state": "running",
+      "startedAt": "2026-12-10T02:06:12.410400Z",
+      "deadlineAt": "2026-12-10T07:06:12.410400Z",
+      "outcomes": {
+        "succeeded": 5,
+        "running": 1,
+        "unsubmitted": 6
+      },
+      "submittedMembers": 6,
+      "members": [
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "bbdc51f793a66ceb645989f84a85520b6cdc6daecb0f73ffffaeb752d29028f6",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "run_480021969923db8d855b97402fcf5f90",
+              "kind": "run",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T02:06:26.106366Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_480021969923db8d855b97402fcf5f90",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T02:06:12.602057Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "8a831d9bc9bce84c7f3663ba622d788ba8cdd8852c7db92402d61119a4fe056b",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "run_7d4d6d1588a7fd0e16e0c89121ff88fc",
+              "kind": "run",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T02:09:47.935856Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_7d4d6d1588a7fd0e16e0c89121ff88fc",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T02:06:26.446774Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "fd285e7e026a6b7f3a8ae6bca810dd43a2350b284812d2c820fd18de04617dbb",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "run_d32c983dafedf84b86ab4c8d5cf0341f",
+              "kind": "run",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T02:10:01.800957Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_d32c983dafedf84b86ab4c8d5cf0341f",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T02:09:48.308303Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "ba8b9bf7036925ae95cf280916992462104b64857ce6e51ff690b3a22818a0d3",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "run_11fae8de9410af0ea95563bfeba2e1ff",
+              "kind": "run",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T02:13:20.218380Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_11fae8de9410af0ea95563bfeba2e1ff",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T02:10:02.182990Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "78c463500e98e7b163cff8fcc470a52df937b36fb4388080fb0d3e8469ad11d4",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "run_c1a543e5036c3ccb43d20d82420f93fa",
+              "kind": "run",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T02:13:36.098603Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_c1a543e5036c3ccb43d20d82420f93fa",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T02:13:20.599443Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "5cc485729a3d22b297059da84dd41baaf29fe0d07fcb205f7c1f595547c39f7f",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "run_ef98e6dd9a2446bde3bde80a1c0e61a2",
+              "kind": "run",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": null,
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_ef98e6dd9a2446bde3bde80a1c0e61a2",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T02:13:36.439023Z",
+            "state": "running"
+          },
+          "collection": {
+            "gaps": [
+              "observation"
+            ],
+            "status": "unavailable"
+          }
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "0bb729bbf2791aed54325c6ec3e468c3fc2c2c13c48bb506a8eb8c3d190aafa9",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "5a3c28c6785b5d20a2309d8a1b7b2477a14d7426da95aaf52f8284868084122f",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "c277f7ca8e015802d8f1016e408ea28a8f4805cc8010763256e40ed34cc0d4fc",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "66066d94457e66a4eb0b6bdca0fff216c157d820a7e3d861b2ff23a13322b1a4",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "d2fc4a694af1a15391d6b788dc50594701350fabc6b63f4cd7161a93002fc9b5",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "efb43838340bdb60c2af91cb65a6af13e3049a86560098cb1eba0fc41849e31e",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 12,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      },
+      "pins": {
+        "candidate": {
+          "adapter_build": {
+            "origin": "observed",
+            "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+          },
+          "effective_budgets": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "expected": {
+            "origin": "observed",
+            "value": "sha256:6d90115915dd1f3218f43255f4fdf6e718328cee0d0ccf5cb6673616542ee734"
+          },
+          "instructions": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model_revision": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "operator_policy_contract": {
+            "origin": "observed",
+            "value": "sha256:e9338064782d4a57f957e1792135ff5aa51b0f3f765d828aea5f2207d310491f"
+          },
+          "operator_qualification": {
+            "origin": "observed",
+            "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+          },
+          "runtime_build": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "sampling": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "scorers": {
+            "origin": "observed",
+            "value": "sha256:b16c2051135257f28bbcb13d1c395fbaa7db00f1e6143dd3a2c8427e01b01a3e"
+          },
+          "skill_refs": {
+            "origin": "observed",
+            "value": "sha256:84d73b9ebd09cffabb8aeb10a263004f4de594716f0382ccdd0dea70822786b6"
+          },
+          "skills": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "source": {
+            "origin": "observed",
+            "value": "sha256:9809270ae656dd915507a5a9bbd8dc468437a0d923c43eaab687f75cddaa8618"
+          },
+          "tasks": {
+            "origin": "observed",
+            "value": "sha256:8c02c11a51bd20759cd2d4454800f5abf45e5ccd76a700f941fa50e5e58b5d54"
+          },
+          "tools": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "workflow": {
+            "origin": "observed",
+            "value": "sha256:b7f906e2c567b5c5e4b7444db4d38d5c7c6072b31951833d36db35032e9a675f"
+          }
+        },
+        "control": {
+          "adapter_build": {
+            "origin": "observed",
+            "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+          },
+          "effective_budgets": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "expected": {
+            "origin": "observed",
+            "value": "sha256:6d90115915dd1f3218f43255f4fdf6e718328cee0d0ccf5cb6673616542ee734"
+          },
+          "instructions": {
+            "origin": "observed",
+            "value": "sha256:d7b023fca7df90ae0329da2f07bb9f21756dffa77290284c795bd9a3a2f1a71c"
+          },
+          "model": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model_revision": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "operator_policy_contract": {
+            "origin": "observed",
+            "value": "sha256:e9338064782d4a57f957e1792135ff5aa51b0f3f765d828aea5f2207d310491f"
+          },
+          "operator_qualification": {
+            "origin": "observed",
+            "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+          },
+          "runtime_build": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "sampling": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "scorers": {
+            "origin": "observed",
+            "value": "sha256:b16c2051135257f28bbcb13d1c395fbaa7db00f1e6143dd3a2c8427e01b01a3e"
+          },
+          "skill_refs": {
+            "origin": "observed",
+            "value": "sha256:5f8bfb4a14ad2f2c9a6827ccd62006097cb818da38e51dc0b3fe40f87dd74f17"
+          },
+          "skills": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "source": {
+            "origin": "observed",
+            "value": "sha256:9809270ae656dd915507a5a9bbd8dc468437a0d923c43eaab687f75cddaa8618"
+          },
+          "tasks": {
+            "origin": "observed",
+            "value": "sha256:8c02c11a51bd20759cd2d4454800f5abf45e5ccd76a700f941fa50e5e58b5d54"
+          },
+          "tools": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "workflow": {
+            "origin": "observed",
+            "value": "sha256:78cc45722702cbbb19e278fed0f1d15d75aa753a1951793fcab3e7961e27a3e7"
+          }
+        }
+      },
+      "nativeManagedVerdict": "unavailable; portable ordinary execution",
+      "structuralCheck": "retained-output@1 only; not semantic quality"
+    },
+    "http-discovery": {
+      "experimentId": "workflow-improvements-http-discovery-r3-20261210",
+      "planSha256": "sha256:6db1f26f91b30762ec7f03e15e89b20e984a554432c9e4ee4d499195b71a14c3",
+      "expectedMembers": 12,
+      "state": "prepared",
+      "startedAt": null,
+      "deadlineAt": null,
+      "outcomes": {
+        "unsubmitted": 12
+      },
+      "submittedMembers": 0,
+      "members": [
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "212a18be3001aae883f4968b4b9b5d6f22962747fa2720554a4f9b9119f62d97",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "81cb5c941379bcdaf47321032d562b864b5cb0e5f3d87c2f9b080bdc08af622e",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "42f31c3a40bfff492c921d71c24e2efee995d154e708b57a211c333964ae8657",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "5b563148a72214421f2186487c39de26353965a46f92438080917afaffff8952",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "e280caddc13fdb979352762935d2285fcb61bbff8accbe85e419b9c470d351bd",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "ecebaff098359b295a2e2729f79f41f3bc38e001d38cf77839c199a07f80c0f6",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "cb3c73a2843d296c25eed2b234ed3fcc154acf4ebb3917bda63377826870c6b3",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "299139f15a7c8cd0e957790e680e2f50c2c7c299028d390f01ed6fcb6e953bd7",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "4c244d240ecec10572ff89bb8b8be9456c948cf1358101d1ff3de9a88658fcac",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "1f5ab886e1591ca139c064d40f80809e8363a8731f4f4a81a2ac91493e90ab8e",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "af4db32994ea4dd2aa18bfa87ea2a8fe40c047d95485c7d8240a0672cb3b9827",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "996851cce5b497e5e90c3e8e18f6a8eb79f06d51eb9086a22862e01312cff6a2",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "executionRefs": [],
+          "lastPortableExecution": null,
+          "collection": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 12,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      },
+      "pins": {
+        "candidate": {
+          "adapter_build": {
+            "origin": "observed",
+            "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+          },
+          "audit_profile": {
+            "origin": "observed",
+            "value": "sha256:f2f32b0b5b0608381bdc9d8b0ce7ab7cd51e7702b89bb7c20f260b56a49a4022"
+          },
+          "effective_budgets": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "expected": {
+            "origin": "observed",
+            "value": "sha256:7cf656a81aa2ab7bb5b7ab6e26fb7f0de558853ea9afae9a0c3a74f5661fcdbc"
+          },
+          "instructions": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model_revision": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "operator_policy_contract": {
+            "origin": "observed",
+            "value": "sha256:b992e7b60a2ea243e3c14dcb392eddc637e9ae8c8fe21225fee0ff129513a94f"
+          },
+          "operator_qualification": {
+            "origin": "observed",
+            "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+          },
+          "runtime_build": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "sampling": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "scorers": {
+            "origin": "observed",
+            "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+          },
+          "skill_refs": {
+            "origin": "observed",
+            "value": "sha256:faed0970c3f971299a839da01c0571b03a501aa2d496a534d9274e440394094e"
+          },
+          "skills": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "source": {
+            "origin": "observed",
+            "value": "sha256:c8fc4fb8c736e83ae9caccc245141e4b8dcd8a7a99d106ef13ff797e7c83dbc4"
+          },
+          "tasks": {
+            "origin": "observed",
+            "value": "sha256:0335bcc34d3db6bf181e72fe56e0e71ed63cf8dd34d90aaa6b08280d94720e5d"
+          },
+          "tools": {
+            "origin": "unavailable",
+            "value": null
+          }
+        },
+        "control": {
+          "adapter_build": {
+            "origin": "observed",
+            "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+          },
+          "audit_profile": {
+            "origin": "observed",
+            "value": "sha256:830cd9aeb102f91bcc011c3ebdee3893ca5d708bc9d6d1e7c5eee276d6441284"
+          },
+          "effective_budgets": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "expected": {
+            "origin": "observed",
+            "value": "sha256:7cf656a81aa2ab7bb5b7ab6e26fb7f0de558853ea9afae9a0c3a74f5661fcdbc"
+          },
+          "instructions": {
+            "origin": "observed",
+            "value": "sha256:29538533daedf591748ccc85dfed9f886a9bc819e3310408933cd2f21452ef73"
+          },
+          "model": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model_revision": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "operator_policy_contract": {
+            "origin": "observed",
+            "value": "sha256:b992e7b60a2ea243e3c14dcb392eddc637e9ae8c8fe21225fee0ff129513a94f"
+          },
+          "operator_qualification": {
+            "origin": "observed",
+            "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+          },
+          "runtime_build": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "sampling": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "scorers": {
+            "origin": "observed",
+            "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+          },
+          "skill_refs": {
+            "origin": "observed",
+            "value": "sha256:145e409bdf62f7db9f32a489d70e027ddc58e874e1b53b47b78a7361a1a388c4"
+          },
+          "skills": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "source": {
+            "origin": "observed",
+            "value": "sha256:c8fc4fb8c736e83ae9caccc245141e4b8dcd8a7a99d106ef13ff797e7c83dbc4"
+          },
+          "tasks": {
+            "origin": "observed",
+            "value": "sha256:0335bcc34d3db6bf181e72fe56e0e71ed63cf8dd34d90aaa6b08280d94720e5d"
+          },
+          "tools": {
+            "origin": "unavailable",
+            "value": null
+          }
+        }
+      },
+      "nativeManagedVerdict": "unavailable; portable ordinary execution",
+      "structuralCheck": "retained-output@1 only; not semantic quality"
+    },
+    "nuclei-response": {
+      "experimentId": "workflow-improvements-nuclei-response-r3-20261210",
+      "planSha256": "sha256:ab746ba0a07332e2a33d5132269a82774c0096a513dfead97af9f4afcf89484a",
+      "expectedMembers": 8,
+      "state": "finished",
+      "startedAt": "2026-12-10T01:50:21.965556Z",
+      "deadlineAt": "2026-12-10T06:50:21.965556Z",
+      "outcomes": {
+        "succeeded": 8
+      },
+      "submittedMembers": 8,
+      "members": [
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "53d4957cc5602fb4da2c8c3a3eca85f2b0211ae4d0e80f05608dee1aba56f502",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_82f5751a01a75960c43f953deda2c80f",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:50:41.732953Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_82f5751a01a75960c43f953deda2c80f",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_83fbddb4461e2d39f2fe757a8945b5f6",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_eb80ce5078c68f46b6c61bcf6d884272",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:50:22.136654Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "5f29ff36ad44f4ddcad260d8cc42159b77f8717a3be970a6c6d2422ce77c9b6a",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_43bc765d50c00ed2d4ea312dfb501824",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:51:04.014683Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_43bc765d50c00ed2d4ea312dfb501824",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_228e1d14c62f8e71fc4c9c5ca5fdda71",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_b85457b294ae63fb0b56e0420000a4a0",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:50:42.103174Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "67c3403d97215ad01574b6cf9f53cb91a62bbd4e7792c1b27cf7b1ce674c2ec7",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_5edba43f0c387ebc79243f8166316992",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:51:26.288913Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_5edba43f0c387ebc79243f8166316992",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_7f2c88ab5aacd425de7b5c9d1f33b2fc",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_a898f7df22f25f1007d99c36dea221ae",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:51:04.320517Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "c8104ffb5c094db3c805ae2f9208e345419f93ccde04144d6f65ba3e96d0450d",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_048a13ad6f08b98fc6330defab5e97df",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:51:48.555149Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_048a13ad6f08b98fc6330defab5e97df",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_906a14098c8bf847359c664f758c7244",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_eab5df65170e6cb2e766da294790ba71",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:51:26.552924Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "f44bb9916df1ef374872cef3285a24b61e914244bb7051afafbf92b445f9c836",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_a648a548dc9c8813512c0ae2e5e3f216",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:52:10.843074Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_a648a548dc9c8813512c0ae2e5e3f216",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_2e56ea61df104eabb70c25af17470a2e",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_961a13c195d9d4008f873f68365c461e",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:51:48.913259Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "18e5cdd35b832226c8843b4cd5f463ffc40dd31aa56d6c5b2719ad24b9602194",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_1f9a731d28bff49c134fbf16506a7bc0",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:52:33.133395Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_1f9a731d28bff49c134fbf16506a7bc0",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_4195154cee648d3d8d4dec8b14313f21",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_88846fce900e495a6e739966070e0170",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:52:11.151695Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "7f86d04e9ccd4a54e19c6216b88c433200be157dc89b4915aba31c1cc88442e7",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_1e794923eafa5108404ec1494aed65d6",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:52:55.426956Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_1e794923eafa5108404ec1494aed65d6",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_22598be84dce025901f7babc91a903c0",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_d76981479e92e6c48387ab7f7b49fc17",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:52:33.579023Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "5f86957541bc6fed98090240ac0a7977396c4987470d482f3e9c0e66ddd9fb9d",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_67f38630910dc070983b12ad74c24ce7",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:53:17.718379Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_67f38630910dc070983b12ad74c24ce7",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_48a5214de0737ce75e03b7d08694d30a",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_fd08af93738b429fbcb5161bb285e2f4",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:52:55.713796Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 8,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      },
+      "pins": {
+        "candidate": {
+          "adapter_build": {
+            "origin": "observed",
+            "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+          },
+          "audit_profile": {
+            "origin": "observed",
+            "value": "sha256:dcd192d9bb53174a1d562a2c21da96728384c9d0c0763ff6ab23bfadf3d363e6"
+          },
+          "effective_budgets": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "expected": {
+            "origin": "observed",
+            "value": "sha256:7b1f5b48e910807d167980dc43fbd387f69f811331451ff0ac110b2204e21004"
+          },
+          "instructions": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model_revision": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "operator_policy_contract": {
+            "origin": "observed",
+            "value": "sha256:15f59358b350073c94499b03f9b049fc2d2ccb91930e0777c490a9ec92fd7562"
+          },
+          "operator_qualification": {
+            "origin": "observed",
+            "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+          },
+          "runtime_build": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "sampling": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "scorers": {
+            "origin": "observed",
+            "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+          },
+          "skill_refs": {
+            "origin": "observed",
+            "value": "sha256:89cbbca476726602cc901232e984292c40f8c779824d3340d18ae69ed516af10"
+          },
+          "skills": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "source": {
+            "origin": "observed",
+            "value": "sha256:745665c5bc4f2cd5130e559611e9734ba938c492ba3be8022e07c3766a300170"
+          },
+          "tasks": {
+            "origin": "observed",
+            "value": "sha256:e5e1b222d6332f17d184695941a79fb02c50e3011c88d1176bd0ae4fe8d3c201"
+          },
+          "tools": {
+            "origin": "unavailable",
+            "value": null
+          }
+        },
+        "control": {
+          "adapter_build": {
+            "origin": "observed",
+            "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+          },
+          "audit_profile": {
+            "origin": "observed",
+            "value": "sha256:91fa7537142d894c829771e265dd78401c674acc5256e47a8cee2c3ab9dbc624"
+          },
+          "effective_budgets": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "expected": {
+            "origin": "observed",
+            "value": "sha256:7b1f5b48e910807d167980dc43fbd387f69f811331451ff0ac110b2204e21004"
+          },
+          "instructions": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model_revision": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "operator_policy_contract": {
+            "origin": "observed",
+            "value": "sha256:15f59358b350073c94499b03f9b049fc2d2ccb91930e0777c490a9ec92fd7562"
+          },
+          "operator_qualification": {
+            "origin": "observed",
+            "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+          },
+          "runtime_build": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "sampling": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "scorers": {
+            "origin": "observed",
+            "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+          },
+          "skill_refs": {
+            "origin": "observed",
+            "value": "sha256:89cbbca476726602cc901232e984292c40f8c779824d3340d18ae69ed516af10"
+          },
+          "skills": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "source": {
+            "origin": "observed",
+            "value": "sha256:745665c5bc4f2cd5130e559611e9734ba938c492ba3be8022e07c3766a300170"
+          },
+          "tasks": {
+            "origin": "observed",
+            "value": "sha256:e5e1b222d6332f17d184695941a79fb02c50e3011c88d1176bd0ae4fe8d3c201"
+          },
+          "tools": {
+            "origin": "unavailable",
+            "value": null
+          }
+        }
+      },
+      "nativeManagedVerdict": "unavailable; portable ordinary execution",
+      "structuralCheck": "retained-output@1 only; not semantic quality"
+    },
+    "nuclei-methods": {
+      "experimentId": "workflow-improvements-nuclei-methods-r3-20261210",
+      "planSha256": "sha256:19f163e9309f18441a4f7755d614042d621f70f9105b5244b57beca15f8766ca",
+      "expectedMembers": 8,
+      "state": "finished",
+      "startedAt": "2026-12-10T01:53:18.352633Z",
+      "deadlineAt": "2026-12-10T06:53:18.352633Z",
+      "outcomes": {
+        "succeeded": 8
+      },
+      "submittedMembers": 8,
+      "members": [
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "81f889c2f0f60dee194a16ed8524a5fc36a8292468021339412aa3f8e48c2076",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_509916b768dbbcfc041698794a9f2c4a",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:53:19.808357Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_509916b768dbbcfc041698794a9f2c4a",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_d81b4de135fbc3d494a41a7705a1d9a7",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:18.524333Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "711f458c70c897bac8835bbac6bd18052e6783477ae366c71bfe4fc813edcde8",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_2db4d8f9882a99a2676113f0fee67ac3",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:53:21.888228Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_2db4d8f9882a99a2676113f0fee67ac3",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_d8416b9581b8f67256166006816152c6",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:20.096402Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "2cf03cb66e55729cb72c852a34ecbb9a8e75910bcbf51ff897a86295b0aa4666",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_c31bc84958717dff06eeeb4b8045b14a",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:53:23.972562Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_c31bc84958717dff06eeeb4b8045b14a",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_15b2d3bd83c75c474caa914f2b1bd484",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:22.247062Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "0a793651f8c0c9962ac4c9b2a380137ebdf09f1017533daacd555c2f3a52d54b",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_972977eccd96eef61394a9d1fef83e98",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:53:26.051053Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_972977eccd96eef61394a9d1fef83e98",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_9c909b515c972b516adaae5952884e63",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:24.284434Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "8a4552f8ada0fd561d643db57ba0fb796ab6dfae9c2fbe6467b91551558b1cd5",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_abfa900018d027085072bc485f5018d5",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:53:28.125649Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_abfa900018d027085072bc485f5018d5",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_a3c1028a237b1c6cb11967bd8df0b469",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:26.377101Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "d920a1cc645da413dbac1138a8ce90dff5749cb044299d1f7996feb2fc209109",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_b7900b112cdc6530019cdc0194abc2e2",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:53:30.207208Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_b7900b112cdc6530019cdc0194abc2e2",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_ed8b579246d0c9b89d411bdd765fbfe3",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:28.529869Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "3014d606e503b420254e171516483d50d0b44ccd6ccb696e59e5b70bce65a2d4",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_ed5982464d2adc6de5eff6a0b73a6505",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:53:34.290256Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_ed5982464d2adc6de5eff6a0b73a6505",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_8558bccc58609d37930eb6c40a544e8d",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:30.532179Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "c08ac3f4aebaa22fb4299f0d06220c14c61a5c32147d521e57ba6040c5583bdf",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_e7815a16062ad11741bceee71debf5ea",
+              "kind": "audit",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:53:36.369945Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_e7815a16062ad11741bceee71debf5ea",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_721a138b64c64989e5fa072a7072c52b",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:34.555081Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 8,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      },
+      "pins": {
+        "candidate": {
+          "adapter_build": {
+            "origin": "observed",
+            "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+          },
+          "audit_profile": {
+            "origin": "observed",
+            "value": "sha256:6d8dae22badfa70d4f61235ec599913024c289f71ad2ec2072e63bcaf6eced52"
+          },
+          "effective_budgets": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "expected": {
+            "origin": "observed",
+            "value": "sha256:b467c040ca91b3d0c195cfda79c75e68ee140481d81015d75845308674e711f8"
+          },
+          "instructions": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model_revision": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "operator_policy_contract": {
+            "origin": "observed",
+            "value": "sha256:15f59358b350073c94499b03f9b049fc2d2ccb91930e0777c490a9ec92fd7562"
+          },
+          "operator_qualification": {
+            "origin": "observed",
+            "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+          },
+          "runtime_build": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "sampling": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "scorers": {
+            "origin": "observed",
+            "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+          },
+          "skill_refs": {
+            "origin": "observed",
+            "value": "sha256:89cbbca476726602cc901232e984292c40f8c779824d3340d18ae69ed516af10"
+          },
+          "skills": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "source": {
+            "origin": "observed",
+            "value": "sha256:5e733b77e66b7b6022cb7c0c499d542b8d84ea4baf7d396fc59c70c129c9b676"
+          },
+          "tasks": {
+            "origin": "observed",
+            "value": "sha256:77e62df87a4f0902a9dcdc55004837205189d9c9b7ee60bb0973a16ea665d973"
+          },
+          "tools": {
+            "origin": "unavailable",
+            "value": null
+          }
+        },
+        "control": {
+          "adapter_build": {
+            "origin": "observed",
+            "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+          },
+          "audit_profile": {
+            "origin": "observed",
+            "value": "sha256:5ae3d104a49c8c888399a5cb3af51a4164a77dcfbcc044f2321b5f0cea5fe82a"
+          },
+          "effective_budgets": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "expected": {
+            "origin": "observed",
+            "value": "sha256:b467c040ca91b3d0c195cfda79c75e68ee140481d81015d75845308674e711f8"
+          },
+          "instructions": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model_revision": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "operator_policy_contract": {
+            "origin": "observed",
+            "value": "sha256:15f59358b350073c94499b03f9b049fc2d2ccb91930e0777c490a9ec92fd7562"
+          },
+          "operator_qualification": {
+            "origin": "observed",
+            "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+          },
+          "runtime_build": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "sampling": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "scorers": {
+            "origin": "observed",
+            "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+          },
+          "skill_refs": {
+            "origin": "observed",
+            "value": "sha256:89cbbca476726602cc901232e984292c40f8c779824d3340d18ae69ed516af10"
+          },
+          "skills": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "source": {
+            "origin": "observed",
+            "value": "sha256:5e733b77e66b7b6022cb7c0c499d542b8d84ea4baf7d396fc59c70c129c9b676"
+          },
+          "tasks": {
+            "origin": "observed",
+            "value": "sha256:77e62df87a4f0902a9dcdc55004837205189d9c9b7ee60bb0973a16ea665d973"
+          },
+          "tools": {
+            "origin": "unavailable",
+            "value": null
+          }
+        }
+      },
+      "nativeManagedVerdict": "unavailable; portable ordinary execution",
+      "structuralCheck": "retained-output@1 only; not semantic quality"
+    },
+    "source-scan-pilot": {
+      "experimentId": "workflow-improvements-source-scan-pilot-r3-20261210",
+      "planSha256": "sha256:670244c90609110883c6768f56c2d8d5b29e8f439715aae1b94fae1c49145c6e",
+      "expectedMembers": 2,
+      "state": "finished",
+      "startedAt": "2026-12-10T01:50:20.786021Z",
+      "deadlineAt": "2026-12-10T06:50:20.786021Z",
+      "outcomes": {
+        "succeeded": 2
+      },
+      "submittedMembers": 2,
+      "members": [
+        {
+          "binding_sha256": "sha256:748b7178094ede2feaa3c417813d9742caba25ca855f44b3de7353e013daf50d",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "b5e68b58a7b7ff538d2cc5c457dd2e856c42c13cb0fcb5b98cd772ab7bd0ed93",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan-pilot",
+          "variant_id": "control",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "run_d2bd151f46d655281e422e26bc368ace",
+              "kind": "run",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:50:36.507492Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_d2bd151f46d655281e422e26bc368ace",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:50:20.907269Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        },
+        {
+          "binding_sha256": "sha256:f498d23200a80fc16b3349f307d6d03cc9d94d6292445e90f1452a0937ef5ca0",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "926abf654ad9e318eecd39842c32d161295625c8bb6f5ddac91debf336455032",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan-pilot",
+          "variant_id": "candidate",
+          "executionRefs": [
+            {
+              "connection_id": "demo",
+              "id": "run_cc07ac71e0f482388b51fc6bcd1f2a04",
+              "kind": "run",
+              "provider": "contractor@1"
+            }
+          ],
+          "lastPortableExecution": {
+            "finished_at": "2026-12-10T01:54:18.638544Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_cc07ac71e0f482388b51fc6bcd1f2a04",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:50:36.815803Z",
+            "state": "succeeded"
+          },
+          "collection": {
+            "gaps": [],
+            "status": "complete"
+          }
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 2,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      },
+      "pins": {
+        "candidate": {
+          "adapter_build": {
+            "origin": "observed",
+            "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+          },
+          "effective_budgets": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "expected": {
+            "origin": "observed",
+            "value": "sha256:08944b5d7e905e0d323e9ca6b9c5974cd54246158a24d6d464e84c979f705879"
+          },
+          "instructions": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model_revision": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "operator_policy_contract": {
+            "origin": "observed",
+            "value": "sha256:e9338064782d4a57f957e1792135ff5aa51b0f3f765d828aea5f2207d310491f"
+          },
+          "operator_qualification": {
+            "origin": "observed",
+            "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+          },
+          "runtime_build": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "sampling": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "scorers": {
+            "origin": "observed",
+            "value": "sha256:b16c2051135257f28bbcb13d1c395fbaa7db00f1e6143dd3a2c8427e01b01a3e"
+          },
+          "skill_refs": {
+            "origin": "observed",
+            "value": "sha256:84d73b9ebd09cffabb8aeb10a263004f4de594716f0382ccdd0dea70822786b6"
+          },
+          "skills": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "source": {
+            "origin": "observed",
+            "value": "sha256:1d60cf5d2b2178e067a468ee4752e2093e518d548abb1682bdf92d7ba3f04aac"
+          },
+          "tasks": {
+            "origin": "observed",
+            "value": "sha256:b2e80836f5d68a64912a239e1d8fa405997eaf79f8265a4c8d766568993a63dc"
+          },
+          "tools": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "workflow": {
+            "origin": "observed",
+            "value": "sha256:b7f906e2c567b5c5e4b7444db4d38d5c7c6072b31951833d36db35032e9a675f"
+          }
+        },
+        "control": {
+          "adapter_build": {
+            "origin": "observed",
+            "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+          },
+          "effective_budgets": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "expected": {
+            "origin": "observed",
+            "value": "sha256:08944b5d7e905e0d323e9ca6b9c5974cd54246158a24d6d464e84c979f705879"
+          },
+          "instructions": {
+            "origin": "observed",
+            "value": "sha256:d7b023fca7df90ae0329da2f07bb9f21756dffa77290284c795bd9a3a2f1a71c"
+          },
+          "model": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "model_revision": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "operator_policy_contract": {
+            "origin": "observed",
+            "value": "sha256:e9338064782d4a57f957e1792135ff5aa51b0f3f765d828aea5f2207d310491f"
+          },
+          "operator_qualification": {
+            "origin": "observed",
+            "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+          },
+          "runtime_build": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "sampling": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "scorers": {
+            "origin": "observed",
+            "value": "sha256:b16c2051135257f28bbcb13d1c395fbaa7db00f1e6143dd3a2c8427e01b01a3e"
+          },
+          "skill_refs": {
+            "origin": "observed",
+            "value": "sha256:5f8bfb4a14ad2f2c9a6827ccd62006097cb818da38e51dc0b3fe40f87dd74f17"
+          },
+          "skills": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "source": {
+            "origin": "observed",
+            "value": "sha256:1d60cf5d2b2178e067a468ee4752e2093e518d548abb1682bdf92d7ba3f04aac"
+          },
+          "tasks": {
+            "origin": "observed",
+            "value": "sha256:b2e80836f5d68a64912a239e1d8fa405997eaf79f8265a4c8d766568993a63dc"
+          },
+          "tools": {
+            "origin": "unavailable",
+            "value": null
+          },
+          "workflow": {
+            "origin": "observed",
+            "value": "sha256:78cc45722702cbbb19e278fed0f1d15d75aa753a1951793fcab3e7961e27a3e7"
+          }
+        }
+      },
+      "nativeManagedVerdict": "unavailable; portable ordinary execution",
+      "structuralCheck": "retained-output@1 only; not semantic quality"
+    }
+  },
+  "modelledDispatch": "Sequential; source pilot qualifies trace/model before source formal; HTTP pilot/formal after source formal and scanner target work settle. Model-free scanner series can run beside source-only review.",
+  "priorAttempts": "Initial and R2 remain separate; no replacement or successful-only denominator.",
+  "nativeModelRevisionAndRuntimeBuild": "unavailable; exact operator config logical policy proof separate",
+  "costAndTrace": "Pending final released collection; running/unsubmitted members are not zero cost or quality passes."
+}

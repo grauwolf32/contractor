@@ -1,0 +1,1105 @@
+{
+  "at": "2026-12-10T02:15:39.293266+00:00",
+  "receiverRollover": {
+    "at": "2026-12-10T01:59:06.558137+00:00",
+    "reason": "run_count_bound256",
+    "oldReceiver": {
+      "previousPID": 44483,
+      "pid": 69123,
+      "source": "/Users/ruslan/src/contractor/.local/eval-planner-worker-rerun-20261130/receiver-v6.py",
+      "sourceSHA256": "sha256:d6ef4622b020b0ea9f544b44c2bb9637d35d57d3f1c85ca1e495b6f6d0cd1aac",
+      "evidenceRoot": "/Users/ruslan/src/contractor/.local/quality-studies-20261202/cycle-trace-evidence",
+      "previousEvidenceRoot": "/Users/ruslan/src/contractor/.local/hypothesis-cycle-compact-20261202/followup-trace-evidence",
+      "preservedFiles": 687,
+      "preservedBytes": 420719348,
+      "sameEndpoint": true,
+      "actualTraceDelivery": "Pending new separate preflight; all historical gap evidence retained",
+      "changedAt": "2026-12-02T14:34:14.300563+00:00",
+      "purpose": "V531-001 causal controls after V529-006 trace gap",
+      "previousGapEvidence": "/Users/ruslan/src/contractor/.local/hypothesis-cycle-compact-20261202/followup-trace-evidence/collector-gap",
+      "deliveryVerificationEvidence": "/Users/ruslan/src/contractor/.local/eval-six-20261201/campaign-final-evidence.json",
+      "deliveryVerifiedAt": "2026-12-01T00:16:33.646761+00:00"
+    },
+    "oldListeners": [
+      {
+        "host": "10.77.0.10",
+        "port": 16006
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 16006
+      }
+    ],
+    "oldGap": {
+      "code": "run_count_bound",
+      "declaredBytes": 2712,
+      "elapsedMs": 1,
+      "phase": "decode_spool",
+      "receivedBytes": 2712,
+      "requestId": "51d2bb4779921b1c",
+      "status": 503
+    },
+    "newEvidenceRoot": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/study-workflow-improvements-20261210/trace-evidence-r3-rollover",
+    "oldEvidenceDeleted": false,
+    "sameArgumentsExceptEvidenceRoot": true,
+    "state": "listening; new native smoke required",
+    "newPID": 84354,
+    "oldEvidenceRootsRetained": [
+      "/Users/ruslan/src/contractor/.local/quality-studies-20261202/cycle-trace-evidence",
+      "/Users/ruslan/src/contractor/.local/hypothesis-cycle-compact-20261202/followup-trace-evidence"
+    ],
+    "codeAndEndpointUnchanged": true
+  },
+  "releasedReceiverSmoke": {
+    "at": "2026-12-10T02:05:56.225909+00:00",
+    "study": "source-scan",
+    "excludedFromFormal": true,
+    "pilotName": "source-scan-pilot-receiver",
+    "members": 2,
+    "runs": [
+      "run_59e0ba1929c798f51f901995e77f0fcd",
+      "run_1020f449ccf3ceee1df22b14b0cee354"
+    ],
+    "primaryPolicies": [
+      {
+        "runId": "run_59e0ba1929c798f51f901995e77f0fcd",
+        "stageExecutionId": "stage_execution_995222cd566be66a8b3aee49be903fce",
+        "agent": "reviewer",
+        "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+        "policy": {
+          "policyId": "worker_qwen4_orcarouter_5b575331d2f5ddf4",
+          "version": "1",
+          "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401"
+        },
+        "fullPolicy": {
+          "contextWindowTokens": 262144,
+          "maxModelCalls": 200,
+          "maxOutputTokens": 32768,
+          "maxToolCalls": 200,
+          "maxTotalTokens": 25000000,
+          "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+          "ref": {
+            "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401",
+            "policyId": "worker_qwen4_orcarouter_5b575331d2f5ddf4",
+            "version": "1"
+          },
+          "temperature": 0.6
+        },
+        "auxiliaryPolicy": {
+          "policyId": "summarizer",
+          "version": "1",
+          "digest": "sha256:9b5fa068b8cbd168e178cd8f667e2337b70c24ad1ab7eabe45d40714a84801ff"
+        },
+        "auxiliaryModel": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+      },
+      {
+        "runId": "run_1020f449ccf3ceee1df22b14b0cee354",
+        "stageExecutionId": "stage_execution_fa2f9d2ef3b25a1c82d06cf7b2337053",
+        "agent": "reviewer",
+        "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+        "policy": {
+          "policyId": "worker_qwen4_orcarouter_5b575331d2f5ddf4",
+          "version": "1",
+          "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401"
+        },
+        "fullPolicy": {
+          "contextWindowTokens": 262144,
+          "maxModelCalls": 200,
+          "maxOutputTokens": 32768,
+          "maxToolCalls": 200,
+          "maxTotalTokens": 25000000,
+          "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+          "ref": {
+            "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401",
+            "policyId": "worker_qwen4_orcarouter_5b575331d2f5ddf4",
+            "version": "1"
+          },
+          "temperature": 0.6
+        },
+        "auxiliaryPolicy": {
+          "policyId": "summarizer",
+          "version": "1",
+          "digest": "sha256:9b5fa068b8cbd168e178cd8f667e2337b70c24ad1ab7eabe45d40714a84801ff"
+        },
+        "auxiliaryModel": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+      }
+    ],
+    "traceCountsComplete": true,
+    "modelCalls": 15,
+    "workerToolCalls": 17,
+    "backendModelRevisionAndNativeBuild": "unavailable; operator logical model/policy identity proof only"
+  },
+  "toolWorkerIndividualSpans": "Unavailable in current direct ToolWorker; LLM-only span/counter scope is compared explicitly, native job/Planner/server-operation evidence retained separately.",
+  "fixtureCorrection": {
+    "at": "2026-12-10T02:12:18.701837+00:00",
+    "sameOrigin": "http://192.168.1.238:57491",
+    "oldPID": 73495,
+    "newPID": 85289,
+    "protocol": "HTTP/1.1",
+    "sourceSHA256": "sha256:0cd3e307b748ee46da02a05b36d961faf53d2728cffbce12a9ef6cd2fe41376f",
+    "existingRequestLogPreserved": true,
+    "previousScannerMembersRetainedAsFixtureFailures": 16
+  },
+  "R3ScannerSeries": {
+    "nuclei-response": {
+      "expectedMembers": 8,
+      "portableOutcomes": {
+        "succeeded": 8
+      },
+      "nativeAudits": 8,
+      "nativeRunOutcomes": {
+        "succeeded": 8,
+        "failed": 8
+      },
+      "parentCostsUSD": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "costCoverage": "complete8/8",
+      "canonicalFindingCount": 0,
+      "qualityEstablished": false,
+      "fixtureFailure": "HTTP/1.0 unsupported by controlled transport",
+      "initialTraceCollection": "receiver run-count cap reached; no complete all-Run trace claim",
+      "members": [
+        {
+          "member": {
+            "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+            "case_id": "weak",
+            "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+            "eligibility": "eligible",
+            "member_id": "53d4957cc5602fb4da2c8c3a3eca85f2b0211ae4d0e80f05608dee1aba56f502",
+            "reason": null,
+            "sample": 1,
+            "suite_id": "nuclei-response",
+            "variant_id": "control"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:50:41.732953Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_82f5751a01a75960c43f953deda2c80f",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_83fbddb4461e2d39f2fe757a8945b5f6",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_eb80ce5078c68f46b6c61bcf6d884272",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:50:22.136654Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_82f5751a01a75960c43f953deda2c80f",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 2,
+            "taskRoles": {
+              "prepare": 1,
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1,
+              "prepared": 1
+            },
+            "hypotheses": 0,
+            "runs": 2,
+            "runOutcomes": {
+              "succeeded": 1,
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+            "case_id": "weak",
+            "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+            "eligibility": "eligible",
+            "member_id": "5f29ff36ad44f4ddcad260d8cc42159b77f8717a3be970a6c6d2422ce77c9b6a",
+            "reason": null,
+            "sample": 1,
+            "suite_id": "nuclei-response",
+            "variant_id": "candidate"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:51:04.014683Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_43bc765d50c00ed2d4ea312dfb501824",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_228e1d14c62f8e71fc4c9c5ca5fdda71",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_b85457b294ae63fb0b56e0420000a4a0",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:50:42.103174Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_43bc765d50c00ed2d4ea312dfb501824",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 2,
+            "taskRoles": {
+              "prepare": 1,
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1,
+              "prepared": 1
+            },
+            "hypotheses": 0,
+            "runs": 2,
+            "runOutcomes": {
+              "succeeded": 1,
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+            "case_id": "weak",
+            "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+            "eligibility": "eligible",
+            "member_id": "67c3403d97215ad01574b6cf9f53cb91a62bbd4e7792c1b27cf7b1ce674c2ec7",
+            "reason": null,
+            "sample": 2,
+            "suite_id": "nuclei-response",
+            "variant_id": "control"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:51:26.288913Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_5edba43f0c387ebc79243f8166316992",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_7f2c88ab5aacd425de7b5c9d1f33b2fc",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_a898f7df22f25f1007d99c36dea221ae",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:51:04.320517Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_5edba43f0c387ebc79243f8166316992",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 2,
+            "taskRoles": {
+              "prepare": 1,
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1,
+              "prepared": 1
+            },
+            "hypotheses": 0,
+            "runs": 2,
+            "runOutcomes": {
+              "succeeded": 1,
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+            "case_id": "weak",
+            "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+            "eligibility": "eligible",
+            "member_id": "c8104ffb5c094db3c805ae2f9208e345419f93ccde04144d6f65ba3e96d0450d",
+            "reason": null,
+            "sample": 2,
+            "suite_id": "nuclei-response",
+            "variant_id": "candidate"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:51:48.555149Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_048a13ad6f08b98fc6330defab5e97df",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_906a14098c8bf847359c664f758c7244",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_eab5df65170e6cb2e766da294790ba71",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:51:26.552924Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_048a13ad6f08b98fc6330defab5e97df",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 2,
+            "taskRoles": {
+              "prepare": 1,
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1,
+              "prepared": 1
+            },
+            "hypotheses": 0,
+            "runs": 2,
+            "runOutcomes": {
+              "succeeded": 1,
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+            "case_id": "strict",
+            "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+            "eligibility": "eligible",
+            "member_id": "f44bb9916df1ef374872cef3285a24b61e914244bb7051afafbf92b445f9c836",
+            "reason": null,
+            "sample": 1,
+            "suite_id": "nuclei-response",
+            "variant_id": "control"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:52:10.843074Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_a648a548dc9c8813512c0ae2e5e3f216",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_2e56ea61df104eabb70c25af17470a2e",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_961a13c195d9d4008f873f68365c461e",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:51:48.913259Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_a648a548dc9c8813512c0ae2e5e3f216",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 2,
+            "taskRoles": {
+              "prepare": 1,
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1,
+              "prepared": 1
+            },
+            "hypotheses": 0,
+            "runs": 2,
+            "runOutcomes": {
+              "succeeded": 1,
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+            "case_id": "strict",
+            "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+            "eligibility": "eligible",
+            "member_id": "18e5cdd35b832226c8843b4cd5f463ffc40dd31aa56d6c5b2719ad24b9602194",
+            "reason": null,
+            "sample": 1,
+            "suite_id": "nuclei-response",
+            "variant_id": "candidate"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:52:33.133395Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_1f9a731d28bff49c134fbf16506a7bc0",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_4195154cee648d3d8d4dec8b14313f21",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_88846fce900e495a6e739966070e0170",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:52:11.151695Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_1f9a731d28bff49c134fbf16506a7bc0",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 2,
+            "taskRoles": {
+              "prepare": 1,
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1,
+              "prepared": 1
+            },
+            "hypotheses": 0,
+            "runs": 2,
+            "runOutcomes": {
+              "succeeded": 1,
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+            "case_id": "strict",
+            "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+            "eligibility": "eligible",
+            "member_id": "7f86d04e9ccd4a54e19c6216b88c433200be157dc89b4915aba31c1cc88442e7",
+            "reason": null,
+            "sample": 2,
+            "suite_id": "nuclei-response",
+            "variant_id": "control"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:52:55.426956Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_1e794923eafa5108404ec1494aed65d6",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_22598be84dce025901f7babc91a903c0",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_d76981479e92e6c48387ab7f7b49fc17",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:52:33.579023Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_1e794923eafa5108404ec1494aed65d6",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 2,
+            "taskRoles": {
+              "prepare": 1,
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1,
+              "prepared": 1
+            },
+            "hypotheses": 0,
+            "runs": 2,
+            "runOutcomes": {
+              "succeeded": 1,
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+            "case_id": "strict",
+            "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+            "eligibility": "eligible",
+            "member_id": "5f86957541bc6fed98090240ac0a7977396c4987470d482f3e9c0e66ddd9fb9d",
+            "reason": null,
+            "sample": 2,
+            "suite_id": "nuclei-response",
+            "variant_id": "candidate"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:53:17.718379Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_67f38630910dc070983b12ad74c24ce7",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_48a5214de0737ce75e03b7d08694d30a",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_fd08af93738b429fbcb5161bb285e2f4",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:52:55.713796Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_67f38630910dc070983b12ad74c24ce7",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 2,
+            "taskRoles": {
+              "prepare": 1,
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1,
+              "prepared": 1
+            },
+            "hypotheses": 0,
+            "runs": 2,
+            "runOutcomes": {
+              "succeeded": 1,
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        }
+      ]
+    },
+    "nuclei-methods": {
+      "expectedMembers": 8,
+      "portableOutcomes": {
+        "succeeded": 8
+      },
+      "nativeAudits": 8,
+      "nativeRunOutcomes": {
+        "failed": 8
+      },
+      "parentCostsUSD": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "costCoverage": "complete8/8",
+      "canonicalFindingCount": 0,
+      "qualityEstablished": false,
+      "fixtureFailure": "Missing required contractor.audit.web-target.v1 schema marker; planning rejected before Worker/HTTP",
+      "initialTraceCollection": "receiver run-count cap reached; no complete all-Run trace claim",
+      "members": [
+        {
+          "member": {
+            "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+            "case_id": "allowed",
+            "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+            "eligibility": "eligible",
+            "member_id": "81f889c2f0f60dee194a16ed8524a5fc36a8292468021339412aa3f8e48c2076",
+            "reason": null,
+            "sample": 1,
+            "suite_id": "nuclei-methods",
+            "variant_id": "control"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:53:19.808357Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_509916b768dbbcfc041698794a9f2c4a",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_d81b4de135fbc3d494a41a7705a1d9a7",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:18.524333Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_509916b768dbbcfc041698794a9f2c4a",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 1,
+            "taskRoles": {
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1
+            },
+            "hypotheses": 0,
+            "runs": 1,
+            "runOutcomes": {
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+            "case_id": "allowed",
+            "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+            "eligibility": "eligible",
+            "member_id": "711f458c70c897bac8835bbac6bd18052e6783477ae366c71bfe4fc813edcde8",
+            "reason": null,
+            "sample": 1,
+            "suite_id": "nuclei-methods",
+            "variant_id": "candidate"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:53:21.888228Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_2db4d8f9882a99a2676113f0fee67ac3",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_d8416b9581b8f67256166006816152c6",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:20.096402Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_2db4d8f9882a99a2676113f0fee67ac3",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 1,
+            "taskRoles": {
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1
+            },
+            "hypotheses": 0,
+            "runs": 1,
+            "runOutcomes": {
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+            "case_id": "allowed",
+            "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+            "eligibility": "eligible",
+            "member_id": "2cf03cb66e55729cb72c852a34ecbb9a8e75910bcbf51ff897a86295b0aa4666",
+            "reason": null,
+            "sample": 2,
+            "suite_id": "nuclei-methods",
+            "variant_id": "control"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:53:23.972562Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_c31bc84958717dff06eeeb4b8045b14a",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_15b2d3bd83c75c474caa914f2b1bd484",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:22.247062Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_c31bc84958717dff06eeeb4b8045b14a",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 1,
+            "taskRoles": {
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1
+            },
+            "hypotheses": 0,
+            "runs": 1,
+            "runOutcomes": {
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+            "case_id": "allowed",
+            "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+            "eligibility": "eligible",
+            "member_id": "0a793651f8c0c9962ac4c9b2a380137ebdf09f1017533daacd555c2f3a52d54b",
+            "reason": null,
+            "sample": 2,
+            "suite_id": "nuclei-methods",
+            "variant_id": "candidate"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:53:26.051053Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_972977eccd96eef61394a9d1fef83e98",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_9c909b515c972b516adaae5952884e63",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:24.284434Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_972977eccd96eef61394a9d1fef83e98",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 1,
+            "taskRoles": {
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1
+            },
+            "hypotheses": 0,
+            "runs": 1,
+            "runOutcomes": {
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+            "case_id": "denied",
+            "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+            "eligibility": "eligible",
+            "member_id": "8a4552f8ada0fd561d643db57ba0fb796ab6dfae9c2fbe6467b91551558b1cd5",
+            "reason": null,
+            "sample": 1,
+            "suite_id": "nuclei-methods",
+            "variant_id": "control"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:53:28.125649Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_abfa900018d027085072bc485f5018d5",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_a3c1028a237b1c6cb11967bd8df0b469",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:26.377101Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_abfa900018d027085072bc485f5018d5",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 1,
+            "taskRoles": {
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1
+            },
+            "hypotheses": 0,
+            "runs": 1,
+            "runOutcomes": {
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+            "case_id": "denied",
+            "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+            "eligibility": "eligible",
+            "member_id": "d920a1cc645da413dbac1138a8ce90dff5749cb044299d1f7996feb2fc209109",
+            "reason": null,
+            "sample": 1,
+            "suite_id": "nuclei-methods",
+            "variant_id": "candidate"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:53:30.207208Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_b7900b112cdc6530019cdc0194abc2e2",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_ed8b579246d0c9b89d411bdd765fbfe3",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:28.529869Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_b7900b112cdc6530019cdc0194abc2e2",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 1,
+            "taskRoles": {
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1
+            },
+            "hypotheses": 0,
+            "runs": 1,
+            "runOutcomes": {
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+            "case_id": "denied",
+            "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+            "eligibility": "eligible",
+            "member_id": "3014d606e503b420254e171516483d50d0b44ccd6ccb696e59e5b70bce65a2d4",
+            "reason": null,
+            "sample": 2,
+            "suite_id": "nuclei-methods",
+            "variant_id": "control"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:53:34.290256Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_ed5982464d2adc6de5eff6a0b73a6505",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_8558bccc58609d37930eb6c40a544e8d",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:30.532179Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_ed5982464d2adc6de5eff6a0b73a6505",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 1,
+            "taskRoles": {
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1
+            },
+            "hypotheses": 0,
+            "runs": 1,
+            "runOutcomes": {
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        },
+        {
+          "member": {
+            "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+            "case_id": "denied",
+            "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+            "eligibility": "eligible",
+            "member_id": "c08ac3f4aebaa22fb4299f0d06220c14c61a5c32147d521e57ba6040c5583bdf",
+            "reason": null,
+            "sample": 2,
+            "suite_id": "nuclei-methods",
+            "variant_id": "candidate"
+          },
+          "execution": {
+            "finished_at": "2026-12-10T01:53:36.369945Z",
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_e7815a16062ad11741bceee71debf5ea",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_721a138b64c64989e5fa072a7072c52b",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:53:34.555081Z",
+            "state": "succeeded"
+          },
+          "native": {
+            "auditId": "audit_e7815a16062ad11741bceee71debf5ea",
+            "state": "completed",
+            "stopReason": null,
+            "tasks": 1,
+            "taskRoles": {
+              "scan": 1
+            },
+            "taskOrigins": {
+              "initial": 1
+            },
+            "hypotheses": 0,
+            "runs": 1,
+            "runOutcomes": {
+              "failed": 1
+            },
+            "cost": "0",
+            "costCoverage": "complete"
+          }
+        }
+      ]
+    }
+  },
+  "R4": "New response/method8+8 and HTTP12 plans frozen after correction; sourceR3 remains independent source-only comparison. R3 outcomes retained, never relabelled as R4."
+}

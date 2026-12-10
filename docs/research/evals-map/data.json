@@ -725,9 +725,11 @@
         "g7data",
         "cycle530",
         "checklist537",
-        "checklistq537"
+        "checklistq537",
+        "workflow544method",
+        "workflow544http4"
       ],
-      "detail": "R9: 25→31; R11: 24→26; S6: 27→33; G7: 37→44 полезных. Стоимость ниже в каждом срезе. Compact cycle: документы помогают проверке политики. Source-checklist при том же GLM/4096: принятые ответы36→6/36, корректные24→6/36;45 output-limit отказов у кандидата. Это разные workflow и метрики, их нельзя складывать. Повтор Qwen4/32768: все 72 ответа приняты, верные 21→26/36 благодаря policy-check; 0 output-limit. Остались 18 ошибочных production-выводов на два варианта и 1 инверсия verdict у кандидата; повторные Findings 5→10.",
+      "detail": "R9: 25→31; R11: 24→26; S6: 27→33; G7: 37→44 полезных. Стоимость ниже в каждом срезе. Compact cycle: документы помогают проверке политики. Source-checklist при том же GLM/4096: принятые ответы36→6/36, корректные24→6/36;45 output-limit отказов у кандидата. Это разные workflow и метрики, их нельзя складывать. Повтор Qwen4/32768: все 72 ответа приняты, верные 21→26/36 благодаря policy-check; 0 output-limit. Остались 18 ошибочных production-выводов на два варианта и 1 инверсия verdict у кандидата; повторные Findings 5→10. V544: method/graph27/36 each arm and0/9 deployment uncertainties correctly inconclusive; HTTP observable controls6/6 each with explicit scope. More available evidence/tools alone does not establish improved judgement.",
       "limits": "R11 сохранил docs-only регрессию 14→12. Положительные controls включены в usefulness; это не vulnerability recall. Новая доставка документов подтверждена, но прежний budget не обеспечил завершение checklist; принятие только успешных ответов скрыло бы регрессию. Новая Qwen-серия не разделяет эффект модели и output budget относительно прежней GLM. USD Qwen — synthetic gateway estimate.",
       "native": "Синтез",
       "kind": "learning",
@@ -748,9 +750,11 @@
         "p20",
         "r21",
         "r22",
-        "deadlock"
+        "deadlock",
+        "workflow544",
+        "workflow544portable2"
       ],
-      "detail": "R20: 10/10 длинных Streamline продолжили работу; E2E 12/20 против 11/20 при цене ×1.78. R21: 9/20 против 10/20.",
+      "detail": "R20: 10/10 длинных Streamline продолжили работу; E2E 12/20 против 11/20 при цене ×1.78. R21: 9/20 против 10/20. Срез2026-12-10: Для portable campaigns важна полная граница observe→collect→Result. Точность native timestamps и лимит общего trace receiver дали два разных типа пробела; оба сохранены в истории.",
       "limits": "Нет none baseline; R16 confounded сетью, R21 неполный. R22 formal не запущен.",
       "native": "Синтез",
       "kind": "learning",
@@ -773,9 +777,11 @@
         "shortdata",
         "graphdev",
         "graphdev2",
-        "graphdev3"
+        "graphdev3",
+        "workflow544",
+        "workflow544graph"
       ],
-      "detail": "I1 R1: 5/12=5/12; R2: 9/12 vs 10/12. M1 дешевле в R1, но +0.38% cost в R2; S3 показал перенос handles 12/12. Крупный preflight построил граф, но дал 0/5 публикаций и не измерил полезность. Новый development handoff подтверждён: native package передан при неизменных программных байтах и прочитан consumer. Его failure на compaction оставляет семантическую пользу открытой.",
+      "detail": "I1 R1: 5/12=5/12; R2: 9/12 vs 10/12. M1 дешевле в R1, но +0.38% cost в R2; S3 показал перенос handles 12/12. Крупный preflight построил граф, но дал 0/5 публикаций и не измерил полезность. Новый development handoff подтверждён: native package передан при неизменных программных байтах и прочитан consumer. Его failure на compaction оставляет семантическую пользу открытой. Срез2026-12-10: На знакомых single-module кейсах graph-вариант не улучшил verdict:27/36 в обеих руках. Graph summary вызван4раза; edge queries не использованы. Это не проверка cross-file пользы.",
       "limits": "Малые знакомые sources и fixed library. Не проверен заявляемый эффект на больших межфайловых задачах. Новый development-срез не заменяет сравнимые formal outcomes.",
       "native": "Синтез",
       "kind": "learning",
@@ -819,9 +825,10 @@
         "r10",
         "short",
         "shortdata",
-        "facts"
+        "facts",
+        "workflow544scan3"
       ],
-      "detail": "Facts терялись без точного source. R10 путал report binding; S3 потерял accepted result из-за изменения terminal text. Native pass R11 не заметил локальную регрессию.",
+      "detail": "Facts терялись без точного source. R10 путал report binding; S3 потерял accepted result из-за изменения terminal text. Native pass R11 не заметил локальную регрессию. V544: ordinary Project resolves intake mode; staged source scan/review finds4/4 expected defects like control but publishes1 safe control as Finding. Evidence availability is not problem-publication calibration.",
       "limits": "Нужно отдельно видеть source attribution, publication, format, content и full-denominator E2E.",
       "native": "Синтез",
       "kind": "learning",
@@ -840,9 +847,11 @@
         "p20",
         "context",
         "short",
-        "shortdata"
+        "shortdata",
+        "workflow544",
+        "workflow544scanner4"
       ],
-      "detail": "Pilot: +35.9% tokens, ×2.40 cost; S5: ×3.61 cost без прироста inventory checks. R20: три schema-valid OpenAPI пропустили последнюю операцию.",
+      "detail": "Pilot: +35.9% tokens, ×2.40 cost; S5: ×3.61 cost без прироста inventory checks. R20: три schema-valid OpenAPI пропустили последнюю операцию. Срез2026-12-10: Bounded response preset добавил CSP-наблюдения:12 вместо9 informational signals на weak fixture; strict control0 в обеих руках. Это наблюдения, не число уязвимостей.",
       "limits": "Builder уже имеет validator. Repair не активировался в первом пилоте; extra Stage не доказала общий quality gain.",
       "native": "Синтез",
       "kind": "learning",
@@ -880,9 +889,11 @@
       "summary": "Нужна новая команда пользователя",
       "date": "После среза",
       "sources": [
-        "r22"
+        "r22",
+        "workflow544",
+        "workflow544portable2"
       ],
-      "detail": "Повторить readiness и exact pins перед новым freeze. Formal v10: unregistered, 0/40 submitted; не считать будущие 40 выполненными.",
+      "detail": "Повторить readiness и exact pins перед новым freeze. Formal v10: unregistered, 0/40 submitted; не считать будущие 40 выполненными. Следующая проверка V544: Проверять полный released smoke и ёмкость receiver перед серией; отделять LLM spans от direct ToolWorker/native job evidence.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -905,9 +916,11 @@
         "graphdev",
         "graphdev2",
         "graphdev3",
-        "graphdev3data"
+        "graphdev3data",
+        "workflow544",
+        "workflow544graph"
       ],
-      "detail": "После шести failures пользователь повысил total budget до 4M при прежнем пороге 100k. Producer опубликовал package за 1.28M tokens; consumer прочитал native hints, но failed на первом compactor call с output_limit_exceeded при 8192 output tokens. Development ceiling восемь исчерпан; formal 24 + 60 slots не заморожены и не допущены. Предложен один девятый consumer с прежним package и compactor output ceiling 32768 вместо 8192; строгий summary guard 16 KiB остаётся. Выбор пользователя не получен, нового Run нет.",
+      "detail": "После шести failures пользователь повысил total budget до 4M при прежнем пороге 100k. Producer опубликовал package за 1.28M tokens; consumer прочитал native hints, но failed на первом compactor call с output_limit_exceeded при 8192 output tokens. Development ceiling восемь исчерпан; formal 24 + 60 slots не заморожены и не допущены. Предложен один девятый consumer с прежним package и compactor output ceiling 32768 вместо 8192; строгий summary guard 16 KiB остаётся. Выбор пользователя не получен, нового Run нет. Следующая проверка V544: Нужны held-out cross-file кейсы с измеренной навигацией, прежде чем менять default.",
       "limits": "Formal-результатов нет. Стрессовые hints не оценивают частоту ошибок producer; четыре случая не доказывают популяционное преимущество.",
       "native": "Не измерен",
       "kind": "next",
@@ -966,9 +979,11 @@
       "sources": [
         "short",
         "gm2",
-        "r11"
+        "r11",
+        "workflow544",
+        "workflow544scanner4"
       ],
-      "detail": "Сначала явный набор операций/связей у domain owner. Conditional model repair — отдельный кандидат для сравнения, а не включённый default.",
+      "detail": "Сначала явный набор операций/связей у domain owner. Conditional model repair — отдельный кандидат для сравнения, а не включённый default. Следующая проверка V544: Проверять на разнообразных held-out контрактах/политиках; сохранить ограничения provider templates и scope.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -1172,7 +1187,8 @@
         "workflow544",
         "workflow544method",
         "workflow544prep",
-        "workflow544state"
+        "workflow544state",
+        "workflow544accounting"
       ],
       "detail": "12/12 Audits completed/released,72 accepted,36 child Runs succeeded and trace-complete. Native inconclusive, human0 scored. Agent reference27/36 each, scoped payment refutations accepted; unknown deployment assertions0/9 each. Findings31→25, unsupported deployment claims3→3; duplicate grounded claims16→10. Skill loads0→18, exact doc reads18/18 Runs each. Model calls135→137, total tokens3,610,804→3,716,329. Estimated USD0.7693601, complete12/12 parent costs. Familiar authored fixtures; no promotion.",
       "limits": "Два знакомых authored приложения, не held-out benchmark. Model-revision/runtime-build pins unavailable. Human unscored; no quality/default promotion; smoke excluded.",
@@ -1193,7 +1209,8 @@
         "workflow544",
         "workflow544graph",
         "workflow544prep",
-        "workflow544state"
+        "workflow544state",
+        "workflow544accounting"
       ],
       "detail": "12/12 Audits released,72 accepted,36 Runs/trace complete. Native inconclusive; human0 scored. Agent reference27/36 and deployment uncertainty0/9 each. Graph summary4 calls in4/18 candidate Runs, no callers/callees/trace query. Model calls147→155, tokens4036753→4512763. Estimated USD0.891802799999999999, complete12/12 parent costs. Familiar single-module fixtures do not test cross-file benefit; no promotion.",
       "limits": "Два знакомых authored приложения, не held-out benchmark. Model-revision/runtime-build pins unavailable. Human unscored; no quality/default promotion; smoke excluded.",
@@ -1239,6 +1256,150 @@
       "kind": "pilot",
       "aux": true,
       "status": "Остановлено",
+      "stats": []
+    },
+    {
+      "id": "w544scan",
+      "topic": "publish",
+      "title": "Source review · Semgrep leads R3",
+      "date": "2026-12-10",
+      "kind": "eval",
+      "aux": false,
+      "stats": [],
+      "metric": "12/12 · recall4/4 each",
+      "summary": "Candidate publishes1 safe control; no gain established",
+      "status": "Завершено",
+      "sources": [
+        "workflow544",
+        "workflow544scan3",
+        "workflow544r3gaps",
+        "workflow544accounting"
+      ],
+      "detail": "All12 ordinary Runs succeeded/released; exact inputs verified. Expected defects4/4 each, including SQL with0 eval-rule matches. Guarded members without Finding2/2→1/2: candidate publishes1 informational safe control, although report says not a vulnerability. Method Skill6loads each; candidate scan reads6/6. Model calls41→47, tokens323929→486498. Estimated USD0.0354015→0.0523246 complete6/6 each; native median elapsed14.506→201.309s. LLM traces12/12 complete; direct ToolWorker spans unavailable. Whole profile/3 authored cases; no default promotion.",
+      "limits": "Familiar authored fixtures; operator policy qualification is separate from unavailable native model/build pins. Structural output checks are not quality. Native Managed verdict unavailable; no default promotion.",
+      "native": "unavailable; portable ordinary Runs; agent review separate"
+    },
+    {
+      "id": "w544http",
+      "topic": "hyp",
+      "title": "HTTP · discovery and controls R3",
+      "date": "2026-12-10",
+      "kind": "eval",
+      "aux": false,
+      "stats": [],
+      "metric": "0/12 · prepared withdrawn",
+      "summary": "No execution; HTTP/1.1 correction before R4",
+      "status": "Подготовлено",
+      "sources": [
+        "workflow544",
+        "workflow544r3",
+        "workflow544r3gaps"
+      ],
+      "detail": "All12 original R3 HTTP members were prepared, never submitted, and withdrawn before dispatch after the common target protocol defect was found. New R4 plan is separate. No quality, spend or trace-completeness claim.",
+      "limits": "Familiar authored fixtures; operator policy qualification is separate from unavailable native model/build pins. Structural output checks are not quality. Native Managed verdict unavailable; no default promotion.",
+      "native": "unavailable; portable ordinary execution"
+    },
+    {
+      "id": "w544response",
+      "topic": "api",
+      "title": "Nuclei · response policy R3",
+      "date": "2026-12-10",
+      "kind": "eval",
+      "aux": false,
+      "stats": [],
+      "metric": "8/8 Audits · fixture failure",
+      "summary": "HTTP/1.0 unsupported by controlled transport",
+      "status": "Завершено",
+      "sources": [
+        "workflow544",
+        "workflow544r3",
+        "workflow544r3gaps"
+      ],
+      "detail": "All8 parent Audits complete; native child outcomes{'succeeded': 8, 'failed': 8}. HTTP/1.0 unsupported by controlled transport. Native USD0, cost complete8/8; zero canonical Findings is not a clean verdict. Historical receiver reached256-Run cap; no full trace claim. Preserve every original member; corrected R4 is separate.",
+      "limits": "Familiar authored fixtures; operator policy qualification is separate from unavailable native model/build pins. Structural output checks are not quality. Native Managed verdict unavailable; no default promotion.",
+      "native": "Managed verdict unavailable; native Audit completed with failed checks"
+    },
+    {
+      "id": "w544methods",
+      "topic": "hyp",
+      "title": "Nuclei · method authority R3",
+      "date": "2026-12-10",
+      "kind": "eval",
+      "aux": false,
+      "stats": [],
+      "metric": "8/8 Audits · fixture failure",
+      "summary": "Missing required contractor.audit.web-target.v1 schema marker; planning rejected before Worker/HTTP",
+      "status": "Завершено",
+      "sources": [
+        "workflow544",
+        "workflow544r3",
+        "workflow544r3gaps"
+      ],
+      "detail": "All8 parent Audits complete; native child outcomes{'failed': 8}. Missing required contractor.audit.web-target.v1 schema marker; planning rejected before Worker/HTTP. Native USD0, cost complete8/8; zero canonical Findings is not a clean verdict. Historical receiver reached256-Run cap; no full trace claim. Preserve every original member; corrected R4 is separate.",
+      "limits": "Familiar authored fixtures; operator policy qualification is separate from unavailable native model/build pins. Structural output checks are not quality. Native Managed verdict unavailable; no default promotion.",
+      "native": "Managed verdict unavailable; native Audit completed with failed checks"
+    },
+    {
+      "id": "w544response4",
+      "topic": "api",
+      "title": "Nuclei response policy · R4",
+      "metric": "weak9→12 · strict0→0",
+      "summary": "Bounded model-free observations; no vulnerability count",
+      "date": "2026-12-10",
+      "sources": [
+        "workflow544",
+        "workflow544scanner4",
+        "workflow544requests4",
+        "workflow544accounting"
+      ],
+      "detail": "All8 parent Audits released;16/16 child Runs succeeded. Header control9 informational matches per weak member, response preset12; both strict negatives0 in both repeats. Model calls0, native LLM USD0 complete8/8, canonical Findings0. Three fixed rules add CSP observation coverage here; no production/held-out claim.",
+      "limits": "Familiar authored fixtures,2 repeats/arm/case. Direct ToolWorker individual spans unavailable; native jobs and Planner evidence separate. Managed verdict unavailable. R3 fixture failures retained separately.",
+      "native": "unavailable; portable ordinary Audit",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "w544methods4",
+      "topic": "hyp",
+      "title": "Nuclei method authority · R4",
+      "metric": "allowed2/2 · denied0 requests",
+      "summary": "Bounded model-free observations; no vulnerability count",
+      "date": "2026-12-10",
+      "sources": [
+        "workflow544",
+        "workflow544scanner4",
+        "workflow544requests4",
+        "workflow544accounting"
+      ],
+      "detail": "All8 parent Audits released. Generic baseline4/4 scan Runs fail nuclei_selection_invalid without explicit selection. Fixed preset allowed2/2 completed with1 info signal each; denied2/2 stop scan_target_denied and0 target requests each. Model calls0, USD0 complete8/8, canonical Findings0. Root-path TRACE matcher limits non-root coverage; parent completion is not check success.",
+      "limits": "Familiar authored fixtures,2 repeats/arm/case. Direct ToolWorker individual spans unavailable; native jobs and Planner evidence separate. Managed verdict unavailable. R3 fixture failures retained separately.",
+      "native": "unavailable; portable ordinary Audit",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "w544http4",
+      "topic": "hyp",
+      "title": "HTTP discovery/review · R4",
+      "metric": "12/12 · controls6/6 each",
+      "summary": "Exact discovery reads6/6; no security-quality gain established",
+      "date": "2026-12-10",
+      "sources": [
+        "workflow544",
+        "workflow544http4",
+        "workflow544plans",
+        "workflow544accounting"
+      ],
+      "detail": "All12 Audits released,12 accepted exploratory results,no hypothesis verdict,0canonical Findings. Relevant content/wildcard/403 controls6/6 each;24fresh verifier requests each. Candidate exact ffuf report reads6/6; direct ToolWorker spans unavailable. LLM traces12/12 complete. Model calls48→50,tokens839089→962463;estimated USD0.0877291→0.1011847 complete6/6 each. Known3paths,2repeats;integration/evidence result,not blind discovery or a held-out gain.",
+      "limits": "Model/build revision pins unavailable; familiar authored fixtures. Native Managed verdict unavailable, agent review separate. Candidate wildcard sample2 explicitly leaves status un-rechecked; control has stronger existence wording from statuses. No promotion.",
+      "native": "unavailable; portable ordinary Audit",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
       "stats": []
     }
   ],
@@ -1858,6 +2019,55 @@
       "label": "R2 · полный Result boundary",
       "type": "sequence",
       "basis": "documented"
+    },
+    {
+      "source": "w544portable2",
+      "target": "w544scan",
+      "label": "R3 · full provider qualification",
+      "type": "sequence",
+      "basis": "documented"
+    },
+    {
+      "source": "w544portable2",
+      "target": "w544http",
+      "label": "R3 · full provider qualification",
+      "type": "sequence",
+      "basis": "documented"
+    },
+    {
+      "source": "w544portable2",
+      "target": "w544response",
+      "label": "R3 · full provider qualification",
+      "type": "sequence",
+      "basis": "documented"
+    },
+    {
+      "source": "w544portable2",
+      "target": "w544methods",
+      "label": "R3 · full provider qualification",
+      "type": "sequence",
+      "basis": "documented"
+    },
+    {
+      "source": "w544response",
+      "target": "w544response4",
+      "label": "correct HTTP/1.1/schema fixtures; new IDs",
+      "type": "sequence",
+      "basis": "documented"
+    },
+    {
+      "source": "w544methods",
+      "target": "w544methods4",
+      "label": "correct HTTP/1.1/schema fixtures; new IDs",
+      "type": "sequence",
+      "basis": "documented"
+    },
+    {
+      "source": "w544http",
+      "target": "w544http4",
+      "label": "correct HTTP/1.1 before dispatch; new IDs",
+      "type": "sequence",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -2032,9 +2242,45 @@
     "workflow544portable2": {
       "title": "R2 Result invariant interruption and full V3 qualification",
       "href": "../workflow-improvements-20261210/evidence/portable-r2-interruption.json"
+    },
+    "workflow544r3": {
+      "title": "Portable R3 current frozen execution snapshot",
+      "href": "../workflow-improvements-20261210/evidence/portable-r3-state.json"
+    },
+    "workflow544r3gaps": {
+      "title": "R3 fixture failures, receiver rollover and scoped trace proof",
+      "href": "../workflow-improvements-20261210/evidence/portable-r3-fixture-and-trace-gaps.json"
+    },
+    "workflow544scanner4": {
+      "title": "Corrected R4 scanner exact jobs/outcomes/costs",
+      "href": "../workflow-improvements-20261210/evidence/scanner-r4-results.json"
+    },
+    "workflow544requests4": {
+      "title": "Owned request log intervals and denied controls",
+      "href": "../workflow-improvements-20261210/evidence/scanner-r4-requests.json"
+    },
+    "workflow544scan3": {
+      "title": "Source scan/review final native results and separate agent review",
+      "href": "../workflow-improvements-20261210/evidence/source-scan-r3-results.json"
+    },
+    "workflow544http4": {
+      "title": "HTTP R4 final grounded controls, exact reads and costs",
+      "href": "../workflow-improvements-20261210/evidence/http-r4-results.json"
+    },
+    "workflow544plans": {
+      "title": "Final portable frozen protocol/cases/bindings/expected members",
+      "href": "../workflow-improvements-20261210/evidence/portable-final-plans.json"
+    },
+    "workflow544accounting": {
+      "title": "All91 native whole-execution LLM cost scopes and coverage",
+      "href": "../workflow-improvements-20261210/evidence/final-accounting.json"
+    },
+    "workflow544structural": {
+      "title": "40 output-structure checks, explicitly not security quality",
+      "href": "../workflow-improvements-20261210/evidence/structural-only-assessments.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009: method12/12 Audits,72 accepted,36 complete traces, native inconclusive/human unscored; agent reference27/36 each, deployment uncertainty0/9 each, estimated USD0.7693601. Graph12/12 released,72 accepted,36 complete traces, native inconclusive; graph summary4, no edge queries. Portable families unrun. Portable initial response1/8 and separate pilot1/2 released natively, portable unknown; rest unsubmitted/prepared-withdrawn; operator client correction, R2 not yet dispatched. R2 also stopped at full Result wall-time precision: response1/8 and pilot1/2 native released; rest unsubmitted/withdrawn. V3 read-only full Result qualifies4 prior executions; R3 not dispatched.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion.",
   "overview": [
     {
       "topic": "hyp",
@@ -2049,9 +2295,10 @@
         "cycle530",
         "checklist537",
         "checklistq537",
-        "w544method"
+        "w544method",
+        "w544http4"
       ],
-      "chain": "R8…G7 → checklist → Qwen4/32k → метод"
+      "chain": "checklist → method → HTTP"
     },
     {
       "topic": "context",
@@ -2063,9 +2310,11 @@
         "p16",
         "p20",
         "p21",
-        "p22"
+        "p22",
+        "w544portable0",
+        "w544portable2"
       ],
-      "chain": "R6 → R7 · R16 → R20 → R21 → R22"
+      "chain": "R6…R10 → portable → Result"
     },
     {
       "topic": "graph",
@@ -2108,9 +2357,10 @@
         "t10",
         "s3",
         "h11",
-        "p14"
+        "p14",
+        "w544scan"
       ],
-      "chain": "Facts 36 → Facts 8 · R10 · S3"
+      "chain": "Finding → caller → scan/review"
     },
     {
       "topic": "api",
@@ -2119,9 +2369,10 @@
       "evidence": [
         "o10",
         "p20",
-        "o8"
+        "o8",
+        "w544response4"
       ],
-      "chain": "OpenAPI pilot → R20 → S5"
+      "chain": "контракт → work → preset"
     }
   ],
   "schemaVersion": "eval-research-map/v1",
@@ -2135,7 +2386,11 @@
       "cycle530",
       "checklist537",
       "checklistq537",
-      "w544method"
+      "w544method",
+      "w544http",
+      "w544methods",
+      "w544methods4",
+      "w544http4"
     ],
     "context": [
       "c123",
@@ -2176,11 +2431,14 @@
     "publish": [
       "f36",
       "f8",
-      "wreport"
+      "wreport",
+      "w544scan"
     ],
     "api": [
       "o10",
-      "o8"
+      "o8",
+      "w544response",
+      "w544response4"
     ]
   }
 }

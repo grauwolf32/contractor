@@ -1,0 +1,967 @@
+{
+  "at": "2026-12-10T02:40:30.125300+00:00",
+  "scope": "Presence/encoding/JSON syntax only. NOT security quality, authenticated human review, exploit verification or Managed Eval verdict.",
+  "expectedMembers": 40,
+  "members": [
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "bbdc51f793a66ceb645989f84a85520b6cdc6daecb0f73ffffaeb752d29028f6",
+      "assessmentSha256": "sha256:f9c708d2ad85da1dfe99ddaa5fe91b13451e6b36f5ebc3c3db961d36df624d57",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/c3631d832ab72771f7c035603ac20b22ab046349e22293b19f3dffe8249df4f8/observation",
+              "sha256": "sha256:c3631d832ab72771f7c035603ac20b22ab046349e22293b19f3dffe8249df4f8",
+              "size_bytes": 2507
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "8a831d9bc9bce84c7f3663ba622d788ba8cdd8852c7db92402d61119a4fe056b",
+      "assessmentSha256": "sha256:9feff69bf87791c0f5898530cc87b73283026667c5ba2670976022f4a02883af",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/4e167e4ca5df9a69e336e503507610305dd6492320dd183deeb3f45ff40f2632/observation",
+              "sha256": "sha256:4e167e4ca5df9a69e336e503507610305dd6492320dd183deeb3f45ff40f2632",
+              "size_bytes": 3414
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "fd285e7e026a6b7f3a8ae6bca810dd43a2350b284812d2c820fd18de04617dbb",
+      "assessmentSha256": "sha256:3359138241219d025ccc89ef3566e52d6b67c0ed8a0ed909749b8cc2212fc66d",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/5672e080979f6a267600454388ec500cb89f944baccb4e498f736bb81d8628e7/observation",
+              "sha256": "sha256:5672e080979f6a267600454388ec500cb89f944baccb4e498f736bb81d8628e7",
+              "size_bytes": 2191
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "ba8b9bf7036925ae95cf280916992462104b64857ce6e51ff690b3a22818a0d3",
+      "assessmentSha256": "sha256:c776506f6ed08c41dbfe558796ce5dad9253579f0d42467721fb1d5d5ea93ab7",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/72340810cf35f86d32c514ffbc8f8f7c19b7391a1036ca34701d29702ee66b4e/observation",
+              "sha256": "sha256:72340810cf35f86d32c514ffbc8f8f7c19b7391a1036ca34701d29702ee66b4e",
+              "size_bytes": 2239
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "78c463500e98e7b163cff8fcc470a52df937b36fb4388080fb0d3e8469ad11d4",
+      "assessmentSha256": "sha256:3e34377376eb98db389def88ec94c83efe39a26d68f390545a698836a7e65541",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/c6a67684481aa953e3c907e3aa610de791c882443fcb13c17477dac15fa418e7/observation",
+              "sha256": "sha256:c6a67684481aa953e3c907e3aa610de791c882443fcb13c17477dac15fa418e7",
+              "size_bytes": 2222
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "5cc485729a3d22b297059da84dd41baaf29fe0d07fcb205f7c1f595547c39f7f",
+      "assessmentSha256": "sha256:36d614c6fb5f0e8246a7199a5a53fe32cb887141da9438a951af6fdec82171f8",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/20acefd80b72dcdc33e61ba1babda31788b94303257a000b0be01ed760c29c2c/observation",
+              "sha256": "sha256:20acefd80b72dcdc33e61ba1babda31788b94303257a000b0be01ed760c29c2c",
+              "size_bytes": 2318
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "0bb729bbf2791aed54325c6ec3e468c3fc2c2c13c48bb506a8eb8c3d190aafa9",
+      "assessmentSha256": "sha256:6c86888d94f9ee855445368765a267a75b8a9e031b6d92a868f64ce5fd9bc360",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/8733401b1436b4b7940041dc1b188e8dd8405e83319548733489624a5c7139e7/observation",
+              "sha256": "sha256:8733401b1436b4b7940041dc1b188e8dd8405e83319548733489624a5c7139e7",
+              "size_bytes": 2379
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "5a3c28c6785b5d20a2309d8a1b7b2477a14d7426da95aaf52f8284868084122f",
+      "assessmentSha256": "sha256:ce6aec3dfbb18c28f589caea5d784140992580cae2425c76df954dbd97bb1646",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/c32dd0c08a4ec6f7d905ee0a1301627862849af6ada32f39f38de6b1b71ff7db/observation",
+              "sha256": "sha256:c32dd0c08a4ec6f7d905ee0a1301627862849af6ada32f39f38de6b1b71ff7db",
+              "size_bytes": 2127
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "c277f7ca8e015802d8f1016e408ea28a8f4805cc8010763256e40ed34cc0d4fc",
+      "assessmentSha256": "sha256:18a31df4184712ab281d4b6a33f5c3fef3f70b8f03941520f9eab65b86dbd43c",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/886dbf98eb67e9e85787384dd1b52b7d7e88ad155a7113e9f2916c12af57c6fc/observation",
+              "sha256": "sha256:886dbf98eb67e9e85787384dd1b52b7d7e88ad155a7113e9f2916c12af57c6fc",
+              "size_bytes": 2771
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "66066d94457e66a4eb0b6bdca0fff216c157d820a7e3d861b2ff23a13322b1a4",
+      "assessmentSha256": "sha256:5c7b96055ff803a50e9589380ff171fd537b5556e0e7b2069ce4124033e76014",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/26fac3c9d8060fbafdd1da7b09141cb5487e12c91e058994c4ea6ec196083746/observation",
+              "sha256": "sha256:26fac3c9d8060fbafdd1da7b09141cb5487e12c91e058994c4ea6ec196083746",
+              "size_bytes": 2922
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "d2fc4a694af1a15391d6b788dc50594701350fabc6b63f4cd7161a93002fc9b5",
+      "assessmentSha256": "sha256:9b30dbe0d9b512de314f0d39bcd9389d8a6fbae20ebb305f4430a54d5737a096",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/fdfd44f46f65b547fa1e24ebe697533eeebcbbfd6f439c860a037a254f72b9e5/observation",
+              "sha256": "sha256:fdfd44f46f65b547fa1e24ebe697533eeebcbbfd6f439c860a037a254f72b9e5",
+              "size_bytes": 2562
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v3",
+      "study": "source-scan",
+      "memberId": "efb43838340bdb60c2af91cb65a6af13e3049a86560098cb1eba0fc41849e31e",
+      "assessmentSha256": "sha256:a823649332c75aec7a21cb4b18b02f818a0f1af9896770ca39ba8f5b81219dd2",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "text/markdown",
+              "resource": "outputs/2bbcc608a02a508c835cb9c408e5a4016d576793f5d253e01b75475da163eca3/observation",
+              "sha256": "sha256:2bbcc608a02a508c835cb9c408e5a4016d576793f5d253e01b75475da163eca3",
+              "size_bytes": 2993
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "06e367b3de84205479e2284b6f281c4a9524f3bfe3b09b8c8208cc02b3f186b7",
+      "assessmentSha256": "sha256:f85159b36eaa39cebb0dffce3fc0f774e4db777f037e53912bf35b35e721e135",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/c6aaa51905d844f6e40c034d75c952d8d691ef6c38f01d145b21c98ebf815ca6/observation",
+              "sha256": "sha256:c6aaa51905d844f6e40c034d75c952d8d691ef6c38f01d145b21c98ebf815ca6",
+              "size_bytes": 9578
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "6274fcf71fe525bf8d295d92af1520b786fe15668eb3b828c97b00943617e789",
+      "assessmentSha256": "sha256:2d3eec1dcfc7e5d8a0dc7eb69e235d2b19d7623eb33372e3b8c0907aca318640",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/08ef5554ad49b2058000aa94b34b82f8c05ef2192d5c093e9483c3d1f1a6b45d/observation",
+              "sha256": "sha256:08ef5554ad49b2058000aa94b34b82f8c05ef2192d5c093e9483c3d1f1a6b45d",
+              "size_bytes": 9586
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "c0719fd470ce9328238feae862eb3f726819c1f8d73c690f53f63f0cfde2e5b6",
+      "assessmentSha256": "sha256:97e7cd15f2dfc141bdf4e205e39daa968c4b8770daa94ba40649a3f458a3dddf",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/e3322688528acfdff460aa144e642196221d1d431eb6e16ba4a09f38e0357f3b/observation",
+              "sha256": "sha256:e3322688528acfdff460aa144e642196221d1d431eb6e16ba4a09f38e0357f3b",
+              "size_bytes": 9578
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "3a4aed6e806269bda1a0d33db99db4e1d045482fcb21852a64833032632d3d7a",
+      "assessmentSha256": "sha256:88f94bb8a4f5dccad2379d51da34eecb8dce83025d2f8c57c6d77a583bdf0971",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/d2c96d0dea2204492d5f941f612a1d5dfe7f4e33590a823cbfef6837b15b4fe6/observation",
+              "sha256": "sha256:d2c96d0dea2204492d5f941f612a1d5dfe7f4e33590a823cbfef6837b15b4fe6",
+              "size_bytes": 9586
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "aa7656b13aac2e631f6e407f612f79fdb6a623ee32bddc6a9741bab8f17473d8",
+      "assessmentSha256": "sha256:084fd33f3cbcf2c0f816256616ff2b8163ee4c2e5adec579ba8f2ed74e995c65",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/0e02bd5dcc6a283d10dc5481047cb2ddbba2b2994db6b564766df4b21b7a423d/observation",
+              "sha256": "sha256:0e02bd5dcc6a283d10dc5481047cb2ddbba2b2994db6b564766df4b21b7a423d",
+              "size_bytes": 9578
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "4a5da0fa73a4be89044395a2c5a45d6746026d931b7e00d4e2a0fd5c540856ed",
+      "assessmentSha256": "sha256:87c0b0f33ea57a0fce8412caf551e2f81aff172df6132bd564e8d4341a9d5706",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/75a30ff647dced9a31f06b7eaedd872ad0320f8591e486c828fa3ea1129f7905/observation",
+              "sha256": "sha256:75a30ff647dced9a31f06b7eaedd872ad0320f8591e486c828fa3ea1129f7905",
+              "size_bytes": 9585
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "ef6635e14f648e0ea2f2fd30ad53fc31f2902d2c14f1d42ee453554a2822c880",
+      "assessmentSha256": "sha256:ec5889dd34667165d95d099e2c89e4122b76f9c738f76a53fcc6c486daf045b9",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/95fb1fee5e37abd7eff1eea8bc30718235b9329f72dddacc56d65f82e5a05649/observation",
+              "sha256": "sha256:95fb1fee5e37abd7eff1eea8bc30718235b9329f72dddacc56d65f82e5a05649",
+              "size_bytes": 9578
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "cbb37cf29a50d6ab13ee7b9626bba219095fbf3207dd28b731260cc3065ce9be",
+      "assessmentSha256": "sha256:31903e7d2a81571593ef0b478122c19b776f0c707f7ba2692716f3f4f1e8666c",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/886d3c9d625fef961f4173072272f44b42ec7c33ee08392cf76a7354b49a7e19/observation",
+              "sha256": "sha256:886d3c9d625fef961f4173072272f44b42ec7c33ee08392cf76a7354b49a7e19",
+              "size_bytes": 9586
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "2f83569bacf8c4ed9d27ca7dd9aa9985ab6b950e0683edfdd006af60743f358d",
+      "assessmentSha256": "sha256:f08feb66c9c805a86dc80ef8f6c22e81355e79a5f40fbc200b6f9c80b0cc283c",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/a180ad2421f615326382f2fabaa6e63e5a339015fabe517a8ac56fde44711fa9/observation",
+              "sha256": "sha256:a180ad2421f615326382f2fabaa6e63e5a339015fabe517a8ac56fde44711fa9",
+              "size_bytes": 9582
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "0d7b18f6a3017a869d9818372bb5d8f401fddf077b59033cb0c79325c87f8098",
+      "assessmentSha256": "sha256:e2ae5ec1c6f32da36722cf800110485cf4f340e962f727a95ffd3fd362f89c13",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/622ce881803d912a76ff344f77d2706d4eda786b91b9b73eff4ee99b7c2dcd84/observation",
+              "sha256": "sha256:622ce881803d912a76ff344f77d2706d4eda786b91b9b73eff4ee99b7c2dcd84",
+              "size_bytes": 9590
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "cd8231af3953fc9481625aff68510754f52e565d249b4df524a50933070de5ec",
+      "assessmentSha256": "sha256:0c04569216a48a7c09e6d712e0a453c6feba9cf2843aa5734d08f716f7cdbfc7",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/eee2bb3b43de069af86afc83a6d7671bbed2d9aafd9b2093eb922df70475b3d6/observation",
+              "sha256": "sha256:eee2bb3b43de069af86afc83a6d7671bbed2d9aafd9b2093eb922df70475b3d6",
+              "size_bytes": 9581
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "http-discovery",
+      "memberId": "3ae31d4aca307c4b6a44d09641cb0f64bf8c086709da2bf473793bbb03e1fa36",
+      "assessmentSha256": "sha256:b3757f7d5216eab550f3e171534076839911fc2bcb27f55726f08e1b58ccad73",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/4eadeab2bad592e0fdffa5587765a5a567829494d3f3b781e2de210edd0e588a/observation",
+              "sha256": "sha256:4eadeab2bad592e0fdffa5587765a5a567829494d3f3b781e2de210edd0e588a",
+              "size_bytes": 9589
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-response",
+      "memberId": "ae18fff7b27e1a202c2a88ee6d2887c6c869331245ff018fdfd8e822f2976240",
+      "assessmentSha256": "sha256:92da560890f5facd344d35d754aa82c30624717009ceac5ca03af6dd1df11543",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/e489b08bc65c8cba981f1cd83a6a2b24c2c4bd6cedcd1f51fb09774cbed7c342/observation",
+              "sha256": "sha256:e489b08bc65c8cba981f1cd83a6a2b24c2c4bd6cedcd1f51fb09774cbed7c342",
+              "size_bytes": 11383
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-response",
+      "memberId": "a9fafa1814ce902998d993423e2379278d8e48527195a7c147af9fbb28f7010f",
+      "assessmentSha256": "sha256:269b6bfcb531ca1f7a829ba791e083f4cbf233d7b3be1a2777c04c686a54d0a3",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/b123fcc3b76c7921a166ede50c793421acb7f1412797889de04ceca1b9392f33/observation",
+              "sha256": "sha256:b123fcc3b76c7921a166ede50c793421acb7f1412797889de04ceca1b9392f33",
+              "size_bytes": 11436
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-response",
+      "memberId": "e8a2110c6e1712067cb7876698bc7591edb698a939fb3192b5c27bd630e2bd16",
+      "assessmentSha256": "sha256:e9a65ed945050cb82273101481ee25cf58f36f603ebaa01cc46265a312f78ea0",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/9a001490fdc426e9772791371ef2918c5921c871b7653ab553d96b764b9dae7d/observation",
+              "sha256": "sha256:9a001490fdc426e9772791371ef2918c5921c871b7653ab553d96b764b9dae7d",
+              "size_bytes": 11383
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-response",
+      "memberId": "9cd6022215b5474a8cd55a0623cff9bcbf81bbb23ad99ac75326c00e516d48a1",
+      "assessmentSha256": "sha256:438935ff25135f7ce505f8c7948ee4c1cb379f47f1bdd4c0ee8f58e0389107de",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/30be199f7e29b827486f293555ae28316e09f62ac6b825e9c1569a7673f2cf84/observation",
+              "sha256": "sha256:30be199f7e29b827486f293555ae28316e09f62ac6b825e9c1569a7673f2cf84",
+              "size_bytes": 11435
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-response",
+      "memberId": "7d75cd152bdb9f0e9fcf585dfcba4b57d841549b19248c6f497c7231b92788c4",
+      "assessmentSha256": "sha256:8b5c77672b714254d4ee47cb271f3f8c13ad08895e5858348434e7c40fa17114",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/eebc4451f1cb5df5eacf76a7e80a1280fae312b8824ff3aaf73b224e82e48e6b/observation",
+              "sha256": "sha256:eebc4451f1cb5df5eacf76a7e80a1280fae312b8824ff3aaf73b224e82e48e6b",
+              "size_bytes": 11395
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-response",
+      "memberId": "787acb7e386e221c3301190567cb4c3a546154c2d067c6a8c7cef2eb971b61b9",
+      "assessmentSha256": "sha256:71c00ae7da7cb6f34b4bee46e63a3c2e415cecf31bd3b3d36a7f2b8e510a915e",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/8bf4bc614d38ced84f869b1af32db136534db4e391a834e3f3e3af02f8a86d3b/observation",
+              "sha256": "sha256:8bf4bc614d38ced84f869b1af32db136534db4e391a834e3f3e3af02f8a86d3b",
+              "size_bytes": 11448
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-response",
+      "memberId": "8e6bcb018091dbcee3afafa3d0c65efadc69e67a10ba3e594d91ef40f5809910",
+      "assessmentSha256": "sha256:c8c3e2959495825ac12a6cc0e309c2f1d65e6ff3425f4fb63ff2ba012b3ec46a",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/790f778b56dea3734480ca8633662798eb8d911f2ccfe2279f032bcaa9663419/observation",
+              "sha256": "sha256:790f778b56dea3734480ca8633662798eb8d911f2ccfe2279f032bcaa9663419",
+              "size_bytes": 11394
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-response",
+      "memberId": "e028880a91797dad0ad90b2a3ab4ad8a50a888d2ae7aa929469003558f9269f3",
+      "assessmentSha256": "sha256:ff558e1de5558bdd9c54ede08a3363bbf5d7a63a3b33738729e45944a5ab4e97",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/0719977bc9a2136ad9d5c76f2fd3d32c4d9d11a8995a9ae4c9c1bc2669989e00/observation",
+              "sha256": "sha256:0719977bc9a2136ad9d5c76f2fd3d32c4d9d11a8995a9ae4c9c1bc2669989e00",
+              "size_bytes": 11448
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-methods",
+      "memberId": "1dfaa3ef002f04d0fb76382de812827528b2644ceb3578cf367218416a71027d",
+      "assessmentSha256": "sha256:fd2619c9d1eb2cd9ec7e9a5852c37c8a9aa18380f632a826c51683bf7e033a5a",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/3b5722550e241aee70b3600bba788519f198871c588ff44b79c3ce7f17af7864/observation",
+              "sha256": "sha256:3b5722550e241aee70b3600bba788519f198871c588ff44b79c3ce7f17af7864",
+              "size_bytes": 7272
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-methods",
+      "memberId": "c902f9c836b7f63ef1f802423842cdf1f997cc7f55e41c3d60e3b054373da2dd",
+      "assessmentSha256": "sha256:74b5cc2972031e2cf7c526e41b81893a5afb017102706f180320adc8a42c766d",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/ad3cacc5d81e82b89ba240cbb4faa7e7ec1a4372311819ac354c67e58b285c86/observation",
+              "sha256": "sha256:ad3cacc5d81e82b89ba240cbb4faa7e7ec1a4372311819ac354c67e58b285c86",
+              "size_bytes": 7302
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-methods",
+      "memberId": "c180897e8efdcaf1039a9d76d13f8ef0ab8bbe8259ca54181d0008ad35339a9c",
+      "assessmentSha256": "sha256:baac12bf92b21d6694784a600904494cbc7703c91bd445f1967ef9fa4deae31c",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/729f9508e7879074234bf870ad217a356da0dca045b4fe1968d1977a58a6d525/observation",
+              "sha256": "sha256:729f9508e7879074234bf870ad217a356da0dca045b4fe1968d1977a58a6d525",
+              "size_bytes": 7272
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-methods",
+      "memberId": "842c330396b64d18f8c3e54cc41e8831dcff8e0b0b80055934a6a2134eb5e56e",
+      "assessmentSha256": "sha256:188efc038eda20ba5a486d703fc958530b5893cbb49c3d51417515f04df5d02f",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/72492fc6f8d3a67137d4164f2d7af89ff1e6006f4fb131331e679ca171f9ff73/observation",
+              "sha256": "sha256:72492fc6f8d3a67137d4164f2d7af89ff1e6006f4fb131331e679ca171f9ff73",
+              "size_bytes": 7302
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-methods",
+      "memberId": "f9fae2507f9f4572c15ed7ea9f5c7d68bed58b55c87bf79b12e9bd0e6c1d19b3",
+      "assessmentSha256": "sha256:3e51eb9e2420ef91ef1fc015ff575ed164d80a93cb6680f729e6453f73c5b099",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/05a29c9838c8337361113eb7e146c663db44dc010d37e3dc794e1db3d12575f2/observation",
+              "sha256": "sha256:05a29c9838c8337361113eb7e146c663db44dc010d37e3dc794e1db3d12575f2",
+              "size_bytes": 7251
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-methods",
+      "memberId": "3016fc40a35b813362f87b0b16bad703d5c72b8707a1884c47980513a7834ba8",
+      "assessmentSha256": "sha256:54aab752e3c6573de9f02117b88082f1621c77003e00d645c53d3c3da9b96552",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/9de319033a2325ce01747f0f96d28a961fe8903e30719510bee32bfd6c2a4ec5/observation",
+              "sha256": "sha256:9de319033a2325ce01747f0f96d28a961fe8903e30719510bee32bfd6c2a4ec5",
+              "size_bytes": 7294
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-methods",
+      "memberId": "20a6d8c03f19fb840e477a53cdec6954e2d39c77b4d477ef77c0fffdfe39744a",
+      "assessmentSha256": "sha256:e310cb639400b8dbec3a454de1479d83d33bac0c553af9d693dc39bd419e2895",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/52636169abbbb603734ba9a6743be1c795376929e14414657d73b7541ffd649a/observation",
+              "sha256": "sha256:52636169abbbb603734ba9a6743be1c795376929e14414657d73b7541ffd649a",
+              "size_bytes": 7251
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "epoch": "portable-v4",
+      "study": "nuclei-methods",
+      "memberId": "6dfd6096582b261a5c77c1f13ae39f01736a9f53f7d65d7777952f4e5c24315b",
+      "assessmentSha256": "sha256:13daac4cdb41cf1449e057b5643ddd3d8792669ee46f5065c488276346868114",
+      "decision": "pass",
+      "checks": [
+        {
+          "evidence_refs": [
+            {
+              "media_type": "application/json",
+              "resource": "outputs/356e82cc92bafbb25f967f351eaf43c244998d642150bef2cfe579fc19f620ce/observation",
+              "sha256": "sha256:356e82cc92bafbb25f967f351eaf43c244998d642150bef2cfe579fc19f620ce",
+              "size_bytes": 7294
+            }
+          ],
+          "failures": [],
+          "id": "retained-output",
+          "metrics": [],
+          "reason": null,
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

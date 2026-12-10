@@ -1,0 +1,119 @@
+{
+  "task": "V544-009",
+  "at": "2026-12-10T02:48:39.780436+00:00",
+  "finalStudies": 6,
+  "finalMembers": 64,
+  "nativeSourceStudies": {
+    "method": "experiment-09ab50f709ed20c0c20e7a954db84cc6",
+    "graph": "experiment-21d07e13f68e116b086a3344992436e7",
+    "membersEach": 12,
+    "nativeConclusions": "inconclusive",
+    "humanScored": 0
+  },
+  "portable": {
+    "sourceEpoch": "R3",
+    "httpAndScannerEpoch": "R4",
+    "members": 40,
+    "structuralOnlyPasses": 40,
+    "managedVerdict": "unavailable"
+  },
+  "modelSettingsPreserved": true,
+  "nativeFinalCostCoverage": "64/64 complete",
+  "allNativeExecutedHistoryCostCoverage": "91/91 complete",
+  "traceScope": "All final LLM model/tool Run scopes complete; direct ToolWorker individual spans unavailable, native job/Planner evidence separate. All old gaps retained.",
+  "historicalAttemptsAndSmokesRetained": true,
+  "targetStoppedAfterRelease": true,
+  "businessDataDeleted": false,
+  "migrationsApplied": [],
+  "checks": {
+    "catalog": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/workflow_improvements"
+      ],
+      "exitCode": 0,
+      "seconds": 2.17,
+      "testPass": 7,
+      "testSkip": []
+    },
+    "config": {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 2.94
+    },
+    "provider": {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/workflow_improvements",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "seconds": 0.24,
+      "summary": [
+        "Ran 8 tests in 0.073s",
+        "OK"
+      ]
+    },
+    "mapBrowser": {
+      "command": [
+        "/Users/ruslan/.cache/contractor-v425-quick-tools/node-v24.20.0-darwin-arm64/bin/node",
+        "--test",
+        "docs/research/evals-map/browser.test.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 3.37,
+      "summary": [
+        "\u2139 tests 21",
+        "\u2139 pass 21",
+        "\u2139 fail 0",
+        "\u2139 skipped 0"
+      ]
+    },
+    "lint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 223.73
+    },
+    "mapBuild": {
+      "command": "python3 docs/research/evals-map/build.py; python3 docs/research/evals-map/build.py --check",
+      "exitCode": 0
+    },
+    "mapBrowserFinalSources": {
+      "command": [
+        "/Users/ruslan/.cache/contractor-v425-quick-tools/node-v24.20.0-darwin-arm64/bin/node",
+        "--test",
+        "docs/research/evals-map/browser.test.cjs"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "\u2139 tests 21",
+        "\u2139 pass 21",
+        "\u2139 fail 0",
+        "\u2139 skipped 0"
+      ]
+    }
+  },
+  "reports": [
+    "docs/research/workflow-improvements-20261210.md",
+    "docs/research/evals-map/index.html"
+  ],
+  "finalHealth": {
+    "http://127.0.0.1:8080/healthz": 200,
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174/": 200
+  }
+}

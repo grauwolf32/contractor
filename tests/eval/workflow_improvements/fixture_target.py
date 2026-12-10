@@ -12,11 +12,13 @@ from pathlib import Path
 SENTINEL = b"WF-EVAL-OWNED-BETA-20261210"
 
 
-def serve(host, metadata, journal):
+def serve(host, metadata, journal, port=0):
     lock = threading.Lock()
     count = 0
 
     class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
         def log_message(self, *_):
             pass
 
@@ -70,7 +72,7 @@ def serve(host, metadata, journal):
         do_OPTIONS = respond
         do_TRACE = respond
 
-    server = ThreadingHTTPServer((host, 0), Handler)
+    server = ThreadingHTTPServer((host, port), Handler)
     metadata.write_text(json.dumps({"pid": os.getpid(), "origin": f"http://{host}:{server.server_port}", "requestLog": str(journal), "kind": "owned-fixture-target"}, indent=2) + "\n")
     try:
         server.serve_forever()
@@ -81,7 +83,8 @@ def serve(host, metadata, journal):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", required=True)
+    parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--metadata", type=Path, required=True)
     parser.add_argument("--journal", type=Path, required=True)
     args = parser.parse_args()
-    serve(args.host, args.metadata, args.journal)
+    serve(args.host, args.metadata, args.journal, args.port)

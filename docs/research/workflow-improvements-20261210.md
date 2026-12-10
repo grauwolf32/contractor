@@ -32,7 +32,7 @@ controls, unsupported premises, Finding duplication, technical failures and cost
 will be reported separately; Finding count alone is not quality. Native human
 reviews remain unscored, and any agent adjudication will be explicitly separate.
 
-Source-scan/Source-scan/HTTP/scanner comparisons remain unrun proposals. Native bindings have no ordinary
+Source-scan/Portable family preparation, interruptions and current R3 state are recorded below. Native bindings have no ordinary
 placement-label field, so those series use the existing portable execution core
 with a fingerprinted local operator adapter and ordinary `local=""` placement.
 No VPN authority or public API change is part of this campaign. Their native
@@ -113,7 +113,7 @@ retains all assertion origins, native summary, usage and graph observations.
 - `source-method`: `finished`, execution states `{"succeeded": 12}`,12 expected members/72 assertions. Native verdict `inconclusive`; human unscored.
 - `source-graph`: `finished`, execution states `{"succeeded": 12}`,12 expected members/72 assertions. Native verdict `inconclusive`; human unscored.
 
-Both native source series are finally collected; portable families remain unrun. [Current evidence](workflow-improvements-20261210/evidence/source-state.json).
+Both native source series are finally collected; portable R3 states are recorded below. [Current evidence](workflow-improvements-20261210/evidence/source-state.json).
 
 ## Portable preparation and client interruption
 
@@ -173,3 +173,193 @@ all4 released executions from both interruptions, without new native samples.
 Native costs for every executed initial/R2 member stay separate and complete in
 [the R2 interruption and full-boundary evidence](workflow-improvements-20261210/evidence/portable-r2-interruption.json).
 R3 will use new experiment identities and exact provider build pins.
+
+## Scanner fixture corrections and trace scope
+
+Both R3 scanner series completed all8 parent Audits each with native estimated
+cost USD0 and complete8/8 cost coverage per series. They do **not** establish
+preset quality: response-policy scan Runs failed on an owned fixture responding
+HTTP/1.0, which controlled transport does not support. Methods planning rejected
+the target document because this campaign omitted its required `schema` marker.
+These are campaign fixture defects. All16 members, child failures and original
+inputs remain retained; none is silently replaced or called a quality pass.
+
+The shared historical receiver reached its declared256-Run bound during R3,
+returning503. The initial paired source smoke retained one complete trace Run
+and one with18 dropped spans; completed R3 scanner traces are not claimed complete.
+Receiver code, endpoints and old evidence were preserved; a fresh bounded spool
+was opened. A separate excluded paired smoke then matched all15 model and17 LLM
+Worker tool spans against native counters, with zero dropped spans.
+
+Direct `tool@1` Workers currently do not emit individual
+`contractor.worker.tool` spans. Their native calls/job artifacts and Planner spans
+are separate evidence, not silently counted as fully traced LLM calls. Server
+artifact operations likewise have no Runtime span expectation. Formal sourceR3
+started only after the new LLM-scoped trace/policy smoke passed.
+
+The owned target now responds HTTP/1.1 at the same origin. Corrected response and
+methods R4 plans use new identities; methods includes strict
+`contractor.audit.web-target.v1`. HTTP comparison is also separately re-frozen
+before dispatch. R3 source review has no active HTTP target and retains its exact
+source/case/model plan. No Server/Runtime/model/budget or VPN authority changed.
+[Fixture failures, receiver rollover and scoped proof](workflow-improvements-20261210/evidence/portable-r3-fixture-and-trace-gaps.json).
+
+## Corrected model-free scanner results (R4)
+
+All16 ordinary parent Audits completed/released. Both arms keep model calls0;
+native estimated LLM cost USD0 has complete4/4 member coverage per arm in each
+study. These are familiar authored HTTP/1.1 fixtures and informational signals,
+not vulnerability counts or a native Managed Eval verdict.
+
+| Response case, two repeats per arm | header control | response preset |
+| --- | ---: | ---: |
+| Weak policy: informational matches per member |9|12|
+| Strict negative: matches per member |0|0|
+| Child Runs succeeded |8/8|8/8|
+
+The response preset adds CSP observations through its three fixed rules while
+both arms leave the strict negative empty. All jobs complete; canonical Findings
+remain0. This supports the bounded preset's intended additional observation
+coverage here, not a production security or exploit claim.
+
+For method checks, the generic Web baseline fails all4 scanner Runs with
+`nuclei_selection_invalid` because its default has no explicit selection. The
+fixed preset completes both allowed members and emits one informational signal
+per member. Both denied members stop with `scan_target_denied`; the independent
+owned request log confirms **0 target requests in each denied interval**. The
+TRACE rule contains a root-path body matcher; this non-root fixture does not
+establish full TRACE detection coverage. Do not equate selected methods or one
+OPTIONS signal with proof of every method/security effect. Canonical Findings
+remain0 in both arms. Parent Audit completion does not mean every scan succeeded.
+
+[Exact native results, policy pins, reports and costs](workflow-improvements-20261210/evidence/scanner-r4-results.json)
+· [Owned request attribution and denied controls](workflow-improvements-20261210/evidence/scanner-r4-requests.json).
+Direct ToolWorker individual spans remain unavailable; native calls, exact job
+reports and Planner evidence are retained separately. Server domain operations
+have no Runtime span expectation. R3 fixture-failure members are excluded from
+these R4 counts and remain in their own evidence.
+
+## Source scan/review result (R3)
+
+All12 ordinary Runs succeeded/released. Exact downloaded source/rulepack bytes
+match the frozen case hashes for every member. Both arms find all4 expected
+unsafe-eval/SQL defect instances. Both correctly explain the guarded eval as a
+control; however, one candidate publishes that control through `finding` with
+informational severity. Its own report explicitly says it is not a vulnerability.
+That is a non-problem publication in the Finding queue, not evidence that the
+model misunderstood the guard or that a vulnerability was executed.
+
+| Measure | source control | staged scan/review |
+| --- | ---: | ---: |
+| Expected defect instances found, separate agent review |4/4|4/4|
+| Guarded members without a Finding publication |2/2|1/2|
+| Canonical Findings / non-problem publications |4 /0|5 /1|
+| Method Skill loads |6|6|
+| Exact scan-report reads |0|6/6|
+| Model calls / total tokens |41 /323,929|47 /486,498|
+| Native estimated USD, complete6/6 per arm |0.0354015|0.0523246|
+| Median elapsed seconds from precise native timestamps |14.5063315|201.3085855|
+
+All12 LLM model/tool trace scopes match native counters after receiver rollover;
+there are6 direct scanner calls with individual ToolWorker spans unavailable.
+All candidate Workers read the exact scan report. Zero eval-rule matches on the
+other-family SQL case did not become a clean conclusion: both candidates still
+report the SQL defect. Every scan retains its README.md unscanned-file limitation
+and `scanComplete=false`; the code file was scanned and the model read the code.
+
+This whole-profile comparison adds a scan stage and scanner-aware instructions/
+reviewer template; both arms already consume the method Skill. It is not an
+isolated causal estimate for Semgrep or the Skill. On these three familiar authored
+cases the candidate adds latency/tokens without extra defect recall and publishes
+one non-problem control. No default promotion is justified. Native Managed verdict
+and authenticated human quality scores are unavailable; this is separate agent
+review. Total formal native estimated cost is USD0.0877261, counted once per Run.
+Portable integer `wall_ms` remains unavailable for exact sub-millisecond intervals;
+the median above is separately derived from retained precise native timestamps.
+
+[Every member, exact source/report consumption, Findings, accounting and agent scope](workflow-improvements-20261210/evidence/source-scan-r3-results.json).
+
+## HTTP discovery/review result (R4)
+
+All12 ordinary Audits completed/released with12 accepted exploratory results,
+no hypothesis verdict and0 canonical Findings. Each arm grounds the relevant
+observable effect and negative control in all6 members: the owned sentinel is
+observed as content, equal wildcard bodies are not treated as distinct objects,
+and403 stays an anonymous denial, not a bypass. No real tenant, authorization
+policy or completed exploit is established.
+
+| Measure | direct check control | discovery/review |
+| --- | ---: | ---: |
+| Relevant effect/control observations, separate agent review |6/6|6/6|
+| Fresh independent verifier HTTP requests |24|24|
+| Exact discovery report reads |0|6/6|
+| Model calls / total tokens |48 /839,089|50 /962,463|
+| Native estimated USD, complete6/6 per arm |0.0877291|0.1011847|
+| Native median elapsed seconds |22.828848|27.4383745|
+
+All12 LLM model/tool trace scopes match native counters. The candidate adds6
+model-free ffuf executions and retains their exact reports before independent
+fresh HTTP checks; their individual ToolWorker spans are unavailable. Both arms
+receive the known three paths/wordlist, so this is integration/evidence coverage,
+not blind path discovery or an established security-quality gain. Candidate
+wildcard sample2 explicitly leaves `status` un-rechecked; other relevant controls
+are fresh. The control's protected-path wording sometimes infers existence from
+403/404 more strongly than HTTP evidence alone supports. Agent review is separate
+from authenticated human scores. Total formal native estimated cost is USD0.1889138.
+
+[Every HTTP member, accepted result, exact input/report reads, fresh responses and accounting](workflow-improvements-20261210/evidence/http-r4-results.json).
+
+## Final campaign snapshot
+
+The six final comparisons are complete: method12 Audit members, graph12 Audit
+members, source scan12 Run members, HTTP12 Audit members, response preset8 Audit
+members and method preset8 Audit members. These are64 final experiment members,
+with different execution kinds; this is not an aggregate quality/pass denominator.
+Native method/graph conclusions remain `inconclusive` with human0 scored.
+Portable studies have no Managed Eval verdict. Structured output presence/syntax
+checks, where recorded, are explicitly separate from security quality.
+
+Source and HTTP pairs keep the configured Qwen4 logical model and matched full
+policies/sampling/budgets; native backend model revision and Runtime build pins
+remain unavailable. Modelled studies dispatched sequentially. Native source
+concurrency4, portable concurrency1 and finite5h/12M observed-token thresholds
+were frozen before their respective dispatch. No model/default/permission change
+or successful-only resampling occurred. No default promotion is justified.
+
+Native final formal estimated costs, counted once per whole execution:
+method USD0.769360099999999999; graph USD0.891802799999999999; source scan
+USD0.0877261; HTTP USD0.1889138; model-free scanners USD0. Every final member has
+complete native estimated-cost coverage. These are estimates, not actual billing;
+portable cached-token/precise integer wall scopes remain unavailable as recorded.
+Every initial/R2 interruption, prepared/unsubmitted member, R3 fixture failure
+and excluded smoke stays separate with its native outcome/cost/trace scope.
+
+[Final portable frozen documents and all expected members](workflow-improvements-20261210/evidence/portable-final-plans.json)
+make the exact fixture/binding/protocol choices reviewable. The private evaluation
+partition never becomes Worker input. Familiar authored cases, fixed order,
+small repeated samples and missing native revision/build attestation prevent a
+representative or held-out claim. The useful observed addition is bounded
+scanner/discovery evidence; judgement and problem-publication calibration still
+need separate controls.
+
+## Accounting, verification and operational closeout
+
+[Whole-execution native LLM accounting](workflow-improvements-20261210/evidence/final-accounting.json)
+contains all91 actually executed whole Run/Audit scopes exactly once:64 final
+members at estimated USD1.937802799999999998, and27 historical/diagnostic/smoke
+executions separately at USD0.0963040. Native estimated-cost coverage is complete
+91/91 with no pending record. This is roughly USD2.0341068 in total LLM estimates,
+not actual billing or Runtime/CPU cost; execution kinds and quality denominators
+remain separate. All prepared/unsubmitted members still stay in their plans.
+
+The existing portable core also assessed output presence/encoding/syntax for
+all40 final portable members: [40 structural passes](workflow-improvements-20261210/evidence/structural-only-assessments.json).
+These checks do **not** score security correctness, human review or exploit quality.
+Native human-review remains unscored and agent interpretations above stay separate.
+
+The owned HTTP target was stopped only after all accepted executions released.
+The trace receiver keeps its code/endpoints and now stores campaign evidence in
+a persistent demo-owned directory outside the feature worktree;87 files /14,513,431
+bytes were moved and hash-verified, and historical paths/evidence retained. Models,
+all4 Runtime processes/13 available slots, queue state and existing business data
+are preserved. No schema migration or business-data deletion occurred.

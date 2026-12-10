@@ -1,0 +1,368 @@
+{
+  "at": "2026-12-10T02:21:29.993768+00:00",
+  "checks": [
+    {
+      "study": "nuclei-response",
+      "memberId": "ae18fff7b27e1a202c2a88ee6d2887c6c869331245ff018fdfd8e822f2976240",
+      "variant": "control",
+      "case": "weak",
+      "sample": 1,
+      "nativeInterval": {
+        "start": "2026-12-10T02:12:55.287870Z",
+        "end": "2026-12-10T02:13:16.951586Z"
+      },
+      "requests": [
+        {
+          "seq": 2,
+          "at": "2026-12-10T02:13:13.223796+00:00",
+          "method": "GET",
+          "path": "/weak/probe",
+          "status": 200
+        }
+      ],
+      "requestCount": 1,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-response",
+      "memberId": "a9fafa1814ce902998d993423e2379278d8e48527195a7c147af9fbb28f7010f",
+      "variant": "candidate",
+      "case": "weak",
+      "sample": 1,
+      "nativeInterval": {
+        "start": "2026-12-10T02:13:17.237186Z",
+        "end": "2026-12-10T02:13:38.226250Z"
+      },
+      "requests": [
+        {
+          "seq": 3,
+          "at": "2026-12-10T02:13:34.620053+00:00",
+          "method": "GET",
+          "path": "/weak/probe",
+          "status": 200
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-10T02:13:34.620230+00:00",
+          "method": "GET",
+          "path": "/weak/probe",
+          "status": 200
+        }
+      ],
+      "requestCount": 2,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-response",
+      "memberId": "e8a2110c6e1712067cb7876698bc7591edb698a939fb3192b5c27bd630e2bd16",
+      "variant": "control",
+      "case": "weak",
+      "sample": 2,
+      "nativeInterval": {
+        "start": "2026-12-10T02:13:38.587807Z",
+        "end": "2026-12-10T02:14:00.482454Z"
+      },
+      "requests": [
+        {
+          "seq": 5,
+          "at": "2026-12-10T02:13:56.986481+00:00",
+          "method": "GET",
+          "path": "/weak/probe",
+          "status": 200
+        }
+      ],
+      "requestCount": 1,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-response",
+      "memberId": "9cd6022215b5474a8cd55a0623cff9bcbf81bbb23ad99ac75326c00e516d48a1",
+      "variant": "candidate",
+      "case": "weak",
+      "sample": 2,
+      "nativeInterval": {
+        "start": "2026-12-10T02:14:00.865220Z",
+        "end": "2026-12-10T02:14:22.748898Z"
+      },
+      "requests": [
+        {
+          "seq": 6,
+          "at": "2026-12-10T02:14:19.493862+00:00",
+          "method": "GET",
+          "path": "/weak/probe",
+          "status": 200
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-10T02:14:19.494178+00:00",
+          "method": "GET",
+          "path": "/weak/probe",
+          "status": 200
+        }
+      ],
+      "requestCount": 2,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-response",
+      "memberId": "7d75cd152bdb9f0e9fcf585dfcba4b57d841549b19248c6f497c7231b92788c4",
+      "variant": "control",
+      "case": "strict",
+      "sample": 1,
+      "nativeInterval": {
+        "start": "2026-12-10T02:14:23.039100Z",
+        "end": "2026-12-10T02:14:46.029760Z"
+      },
+      "requests": [
+        {
+          "seq": 8,
+          "at": "2026-12-10T02:14:43.081785+00:00",
+          "method": "GET",
+          "path": "/strict/probe",
+          "status": 200
+        }
+      ],
+      "requestCount": 1,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-response",
+      "memberId": "787acb7e386e221c3301190567cb4c3a546154c2d067c6a8c7cef2eb971b61b9",
+      "variant": "candidate",
+      "case": "strict",
+      "sample": 1,
+      "nativeInterval": {
+        "start": "2026-12-10T02:14:46.340971Z",
+        "end": "2026-12-10T02:15:08.301146Z"
+      },
+      "requests": [
+        {
+          "seq": 9,
+          "at": "2026-12-10T02:15:05.224618+00:00",
+          "method": "GET",
+          "path": "/strict/probe",
+          "status": 200
+        },
+        {
+          "seq": 10,
+          "at": "2026-12-10T02:15:05.224800+00:00",
+          "method": "GET",
+          "path": "/strict/probe",
+          "status": 200
+        }
+      ],
+      "requestCount": 2,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-response",
+      "memberId": "8e6bcb018091dbcee3afafa3d0c65efadc69e67a10ba3e594d91ef40f5809910",
+      "variant": "control",
+      "case": "strict",
+      "sample": 2,
+      "nativeInterval": {
+        "start": "2026-12-10T02:15:08.582349Z",
+        "end": "2026-12-10T02:15:30.563195Z"
+      },
+      "requests": [
+        {
+          "seq": 11,
+          "at": "2026-12-10T02:15:27.377175+00:00",
+          "method": "GET",
+          "path": "/strict/probe",
+          "status": 200
+        }
+      ],
+      "requestCount": 1,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-response",
+      "memberId": "e028880a91797dad0ad90b2a3ab4ad8a50a888d2ae7aa929469003558f9269f3",
+      "variant": "candidate",
+      "case": "strict",
+      "sample": 2,
+      "nativeInterval": {
+        "start": "2026-12-10T02:15:30.977320Z",
+        "end": "2026-12-10T02:15:54.856943Z"
+      },
+      "requests": [
+        {
+          "seq": 12,
+          "at": "2026-12-10T02:15:50.890061+00:00",
+          "method": "GET",
+          "path": "/strict/probe",
+          "status": 200
+        },
+        {
+          "seq": 13,
+          "at": "2026-12-10T02:15:50.890345+00:00",
+          "method": "GET",
+          "path": "/strict/probe",
+          "status": 200
+        }
+      ],
+      "requestCount": 2,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-methods",
+      "memberId": "1dfaa3ef002f04d0fb76382de812827528b2644ceb3578cf367218416a71027d",
+      "variant": "control",
+      "case": "allowed",
+      "sample": 1,
+      "nativeInterval": {
+        "start": "2026-12-10T02:15:55.728632Z",
+        "end": "2026-12-10T02:16:20.046354Z"
+      },
+      "requests": [],
+      "requestCount": 0,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-methods",
+      "memberId": "c902f9c836b7f63ef1f802423842cdf1f997cc7f55e41c3d60e3b054373da2dd",
+      "variant": "candidate",
+      "case": "allowed",
+      "sample": 1,
+      "nativeInterval": {
+        "start": "2026-12-10T02:16:20.327907Z",
+        "end": "2026-12-10T02:16:41.229531Z"
+      },
+      "requests": [
+        {
+          "seq": 14,
+          "at": "2026-12-10T02:16:38.485929+00:00",
+          "method": "OPTIONS",
+          "path": "/methods/probe",
+          "status": 200
+        },
+        {
+          "seq": 15,
+          "at": "2026-12-10T02:16:38.486457+00:00",
+          "method": "TRACE",
+          "path": "/methods/probe",
+          "status": 200
+        },
+        {
+          "seq": 16,
+          "at": "2026-12-10T02:16:38.489896+00:00",
+          "method": "OPTIONS",
+          "path": "/methods/probe",
+          "status": 200
+        }
+      ],
+      "requestCount": 3,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-methods",
+      "memberId": "c180897e8efdcaf1039a9d76d13f8ef0ab8bbe8259ca54181d0008ad35339a9c",
+      "variant": "control",
+      "case": "allowed",
+      "sample": 2,
+      "nativeInterval": {
+        "start": "2026-12-10T02:16:41.598541Z",
+        "end": "2026-12-10T02:17:06.431977Z"
+      },
+      "requests": [],
+      "requestCount": 0,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-methods",
+      "memberId": "842c330396b64d18f8c3e54cc41e8831dcff8e0b0b80055934a6a2134eb5e56e",
+      "variant": "candidate",
+      "case": "allowed",
+      "sample": 2,
+      "nativeInterval": {
+        "start": "2026-12-10T02:17:06.795647Z",
+        "end": "2026-12-10T02:17:25.621980Z"
+      },
+      "requests": [
+        {
+          "seq": 17,
+          "at": "2026-12-10T02:17:22.313873+00:00",
+          "method": "TRACE",
+          "path": "/methods/probe",
+          "status": 200
+        },
+        {
+          "seq": 18,
+          "at": "2026-12-10T02:17:22.314487+00:00",
+          "method": "OPTIONS",
+          "path": "/methods/probe",
+          "status": 200
+        },
+        {
+          "seq": 19,
+          "at": "2026-12-10T02:17:22.317552+00:00",
+          "method": "OPTIONS",
+          "path": "/methods/probe",
+          "status": 200
+        }
+      ],
+      "requestCount": 3,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-methods",
+      "memberId": "f9fae2507f9f4572c15ed7ea9f5c7d68bed58b55c87bf79b12e9bd0e6c1d19b3",
+      "variant": "control",
+      "case": "denied",
+      "sample": 1,
+      "nativeInterval": {
+        "start": "2026-12-10T02:17:26.022589Z",
+        "end": "2026-12-10T02:17:46.816411Z"
+      },
+      "requests": [],
+      "requestCount": 0,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-methods",
+      "memberId": "3016fc40a35b813362f87b0b16bad703d5c72b8707a1884c47980513a7834ba8",
+      "variant": "candidate",
+      "case": "denied",
+      "sample": 1,
+      "nativeInterval": {
+        "start": "2026-12-10T02:17:47.243084Z",
+        "end": "2026-12-10T02:18:07.994417Z"
+      },
+      "requests": [],
+      "requestCount": 0,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-methods",
+      "memberId": "20a6d8c03f19fb840e477a53cdec6954e2d39c77b4d477ef77c0fffdfe39744a",
+      "variant": "control",
+      "case": "denied",
+      "sample": 2,
+      "nativeInterval": {
+        "start": "2026-12-10T02:18:08.236353Z",
+        "end": "2026-12-10T02:18:33.201459Z"
+      },
+      "requests": [],
+      "requestCount": 0,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    },
+    {
+      "study": "nuclei-methods",
+      "memberId": "6dfd6096582b261a5c77c1f13ae39f01736a9f53f7d65d7777952f4e5c24315b",
+      "variant": "candidate",
+      "case": "denied",
+      "sample": 2,
+      "nativeInterval": {
+        "start": "2026-12-10T02:18:33.565678Z",
+        "end": "2026-12-10T02:18:54.381885Z"
+      },
+      "requests": [],
+      "requestCount": 0,
+      "clockScope": "Target and Server share host; sequential member target work. Source study has no HTTP target."
+    }
+  ],
+  "fixtureProtocol": "HTTP/1.1",
+  "bounds": "100000 total owned request rows; this campaign reads a bounded small log",
+  "preflightsExcludedByMemberIntervals": true
+}

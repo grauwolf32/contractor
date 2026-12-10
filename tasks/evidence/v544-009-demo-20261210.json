@@ -1,0 +1,150 @@
+{
+  "operation": "workflow-evals-demo-deployment",
+  "task": "V544-009",
+  "sourceCommit": "929650ebb648b7bbe8686a669efcb2251b0309db",
+  "readyAt": "2026-12-10T01:26:24.983091+00:00",
+  "newFiles": [
+    {
+      "path": "workflows/eval_http_discovery_control.yaml",
+      "sha256": "sha256:84418590d160468270e79f3f8068abab551981792e760e36b4e0b57844f2fd70"
+    },
+    {
+      "path": "workflows/eval_source_scan_candidate.yaml",
+      "sha256": "sha256:8e9e6e20edd6d061fbff40bba7c7408d046decb648ef751aa60bb1465c56e040"
+    },
+    {
+      "path": "workflows/eval_source_scan_control.yaml",
+      "sha256": "sha256:863b323e13f0a869106c302afba7a7a0be8fc47f94aebb1e69a5ef2c7cc93d71"
+    },
+    {
+      "path": "workflows/eval_http_discovery_candidate.yaml",
+      "sha256": "sha256:b43b270a271db7e0ce767d256c532aaf99017185a75446ae8f6fe0e93f741a9e"
+    },
+    {
+      "path": "audit-profiles/eval_http_discovery_control.yaml",
+      "sha256": "sha256:1b3fb7c705d09f6dd19812e573ac8338f5f356f019901dbb990a51417fe80809"
+    },
+    {
+      "path": "audit-profiles/eval_http_discovery_candidate.yaml",
+      "sha256": "sha256:b37904a05fdedfc9e0c40f0f4dc14a5c3865b51e2bd11e65c09a112614604ca9"
+    }
+  ],
+  "serverRuntimeUICodeUnchanged": true,
+  "modelsPreserved": true,
+  "completeEvalAliasContractsPreserved": true,
+  "currentQwenPolicies": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false,
+  "backup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-929650ebb648-20261210T012604Z",
+    "databaseSHA256": "sha256:18d5b6bcf4d887be80904aed7e30372f587881ff1e895e306bcea51a9ac66cf4",
+    "filesSHA256": "sha256:f29692cd9038cfcfad2eb736fa55b2ecea88a40aa86d06a255fd70ecd90b0d15",
+    "databaseBytes": 356931251,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "priorCatalogFilesPreserved": 795,
+  "priorPublishedIdentitiesPreserved": 571,
+  "verifiedSelectors": {
+    "/v1/workflows/eval-source-scan-control/versions/1": {
+      "ref": {
+        "name": "eval-source-scan-control",
+        "version": "1"
+      },
+      "inputs": [
+        "rulepack",
+        "source"
+      ]
+    },
+    "/v1/workflows/eval-source-scan-candidate/versions/1": {
+      "ref": {
+        "name": "eval-source-scan-candidate",
+        "version": "1"
+      },
+      "inputs": [
+        "material",
+        "materials",
+        "rulepack",
+        "source"
+      ]
+    },
+    "/v1/workflows/eval-http-discovery-control/versions/1": {
+      "ref": {
+        "name": "eval-http-discovery-control",
+        "version": "1"
+      },
+      "inputs": [
+        "brief",
+        "context",
+        "documents",
+        "engagement",
+        "source",
+        "wordlist"
+      ]
+    },
+    "/v1/workflows/eval-http-discovery-candidate/versions/1": {
+      "ref": {
+        "name": "eval-http-discovery-candidate",
+        "version": "1"
+      },
+      "inputs": [
+        "brief",
+        "context",
+        "documents",
+        "engagement",
+        "source",
+        "wordlist"
+      ]
+    },
+    "/v1/audit-profiles/eval-http-discovery-control/versions/1": {
+      "ref": {
+        "name": "eval-http-discovery-control",
+        "version": "1",
+        "digest": "sha256:14b65d670c016e033969fd606be8a3e73b6ad34356b905776c7ad73971f750df"
+      },
+      "inputs": [
+        "brief",
+        "engagement",
+        "materials",
+        "source",
+        "wordlist"
+      ]
+    },
+    "/v1/audit-profiles/eval-http-discovery-candidate/versions/1": {
+      "ref": {
+        "name": "eval-http-discovery-candidate",
+        "version": "1",
+        "digest": "sha256:43f34a55a21bf88342afe24867c6d4b96e7647fe347eadb1a0541aa64abecf7c"
+      },
+      "inputs": [
+        "brief",
+        "engagement",
+        "materials",
+        "source",
+        "wordlist"
+      ]
+    }
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "160",
+    "updatedAt": "2026-12-10T01:26:24.986036Z"
+  },
+  "queueAtIndependentRead": {
+    "paused": false,
+    "revision": "160",
+    "updatedAt": "2026-12-10T01:26:24.986036Z"
+  },
+  "runtimeAgents": 4,
+  "availableSlotsWhenReady": 13,
+  "health": {
+    "http://127.0.0.1:8080/healthz": 200,
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174/": 200
+  },
+  "catalogDeploymentHistoryEntries": 10,
+  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-929650ebb648/manifest.json",
+  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-workflow-evals-20261210/deployment.json"
+}

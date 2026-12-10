@@ -1,0 +1,2717 @@
+{
+  "at": "2026-12-10T02:42:55.166573+00:00",
+  "scope": "Logical frozen document refs identify bundle resources, not repository hyperlinks. Exact native Artifact refs are retained in per-member evidence. Private truth stays in evaluation partition only.",
+  "studies": {
+    "source-scan": {
+      "epoch": "portable-v3",
+      "planSHA256": "sha256:2a88d1dad51e5c04e1ceb7a6c314643567958973ca28e96ac5adce72bdb89e6c",
+      "documents": {
+        "plan": {
+          "budgets": {
+            "max_in_flight": 1,
+            "max_members": 12,
+            "max_observed_total_tokens": 12000000,
+            "wall_ms": 18000000
+          },
+          "comparison": {
+            "allowed_differences": [
+              "workflow",
+              "audit_profile",
+              "instructions",
+              "skill_refs"
+            ],
+            "baseline": "control",
+            "candidate": "candidate",
+            "required_equal": [
+              "source",
+              "tasks",
+              "expected",
+              "scorers",
+              "adapter_build",
+              "operator_policy_contract",
+              "operator_qualification"
+            ]
+          },
+          "created_at": "2026-12-10T01:47:32.087916+00:00",
+          "execution_order": [
+            "bbdc51f793a66ceb645989f84a85520b6cdc6daecb0f73ffffaeb752d29028f6",
+            "8a831d9bc9bce84c7f3663ba622d788ba8cdd8852c7db92402d61119a4fe056b",
+            "fd285e7e026a6b7f3a8ae6bca810dd43a2350b284812d2c820fd18de04617dbb",
+            "ba8b9bf7036925ae95cf280916992462104b64857ce6e51ff690b3a22818a0d3",
+            "78c463500e98e7b163cff8fcc470a52df937b36fb4388080fb0d3e8469ad11d4",
+            "5cc485729a3d22b297059da84dd41baaf29fe0d07fcb205f7c1f595547c39f7f",
+            "0bb729bbf2791aed54325c6ec3e468c3fc2c2c13c48bb506a8eb8c3d190aafa9",
+            "5a3c28c6785b5d20a2309d8a1b7b2477a14d7426da95aaf52f8284868084122f",
+            "c277f7ca8e015802d8f1016e408ea28a8f4805cc8010763256e40ed34cc0d4fc",
+            "66066d94457e66a4eb0b6bdca0fff216c157d820a7e3d861b2ff23a13322b1a4",
+            "d2fc4a694af1a15391d6b788dc50594701350fabc6b63f4cd7161a93002fc9b5",
+            "efb43838340bdb60c2af91cb65a6af13e3049a86560098cb1eba0fc41849e31e"
+          ],
+          "experiment_id": "workflow-improvements-source-scan-r3-20261210",
+          "experiment_ref": {
+            "resource": "experiment.json",
+            "sha256": "sha256:44b52c39519b7d92f6959eff4f571185160e88307b7f58b1e25773c27f7ae1d0"
+          },
+          "members": [
+            {
+              "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+              "case_id": "guarded",
+              "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+              "eligibility": "eligible",
+              "member_id": "bbdc51f793a66ceb645989f84a85520b6cdc6daecb0f73ffffaeb752d29028f6",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "source-scan",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+              "case_id": "guarded",
+              "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+              "eligibility": "eligible",
+              "member_id": "8a831d9bc9bce84c7f3663ba622d788ba8cdd8852c7db92402d61119a4fe056b",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "source-scan",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+              "case_id": "guarded",
+              "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+              "eligibility": "eligible",
+              "member_id": "fd285e7e026a6b7f3a8ae6bca810dd43a2350b284812d2c820fd18de04617dbb",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "source-scan",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+              "case_id": "guarded",
+              "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+              "eligibility": "eligible",
+              "member_id": "ba8b9bf7036925ae95cf280916992462104b64857ce6e51ff690b3a22818a0d3",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "source-scan",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+              "case_id": "unsafe",
+              "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+              "eligibility": "eligible",
+              "member_id": "78c463500e98e7b163cff8fcc470a52df937b36fb4388080fb0d3e8469ad11d4",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "source-scan",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+              "case_id": "unsafe",
+              "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+              "eligibility": "eligible",
+              "member_id": "5cc485729a3d22b297059da84dd41baaf29fe0d07fcb205f7c1f595547c39f7f",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "source-scan",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+              "case_id": "unsafe",
+              "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+              "eligibility": "eligible",
+              "member_id": "0bb729bbf2791aed54325c6ec3e468c3fc2c2c13c48bb506a8eb8c3d190aafa9",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "source-scan",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+              "case_id": "unsafe",
+              "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+              "eligibility": "eligible",
+              "member_id": "5a3c28c6785b5d20a2309d8a1b7b2477a14d7426da95aaf52f8284868084122f",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "source-scan",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+              "case_id": "other-family",
+              "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+              "eligibility": "eligible",
+              "member_id": "c277f7ca8e015802d8f1016e408ea28a8f4805cc8010763256e40ed34cc0d4fc",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "source-scan",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+              "case_id": "other-family",
+              "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+              "eligibility": "eligible",
+              "member_id": "66066d94457e66a4eb0b6bdca0fff216c157d820a7e3d861b2ff23a13322b1a4",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "source-scan",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+              "case_id": "other-family",
+              "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+              "eligibility": "eligible",
+              "member_id": "d2fc4a694af1a15391d6b788dc50594701350fabc6b63f4cd7161a93002fc9b5",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "source-scan",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+              "case_id": "other-family",
+              "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+              "eligibility": "eligible",
+              "member_id": "efb43838340bdb60c2af91cb65a6af13e3049a86560098cb1eba0fc41849e31e",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "source-scan",
+              "variant_id": "candidate"
+            }
+          ],
+          "pins": {
+            "candidate": {
+              "adapter_build": {
+                "origin": "observed",
+                "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+              },
+              "effective_budgets": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "expected": {
+                "origin": "observed",
+                "value": "sha256:6d90115915dd1f3218f43255f4fdf6e718328cee0d0ccf5cb6673616542ee734"
+              },
+              "instructions": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model_revision": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "operator_policy_contract": {
+                "origin": "observed",
+                "value": "sha256:e9338064782d4a57f957e1792135ff5aa51b0f3f765d828aea5f2207d310491f"
+              },
+              "operator_qualification": {
+                "origin": "observed",
+                "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+              },
+              "runtime_build": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "sampling": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "scorers": {
+                "origin": "observed",
+                "value": "sha256:b16c2051135257f28bbcb13d1c395fbaa7db00f1e6143dd3a2c8427e01b01a3e"
+              },
+              "skill_refs": {
+                "origin": "observed",
+                "value": "sha256:84d73b9ebd09cffabb8aeb10a263004f4de594716f0382ccdd0dea70822786b6"
+              },
+              "skills": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "source": {
+                "origin": "observed",
+                "value": "sha256:9809270ae656dd915507a5a9bbd8dc468437a0d923c43eaab687f75cddaa8618"
+              },
+              "tasks": {
+                "origin": "observed",
+                "value": "sha256:8c02c11a51bd20759cd2d4454800f5abf45e5ccd76a700f941fa50e5e58b5d54"
+              },
+              "tools": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "workflow": {
+                "origin": "observed",
+                "value": "sha256:b7f906e2c567b5c5e4b7444db4d38d5c7c6072b31951833d36db35032e9a675f"
+              }
+            },
+            "control": {
+              "adapter_build": {
+                "origin": "observed",
+                "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+              },
+              "effective_budgets": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "expected": {
+                "origin": "observed",
+                "value": "sha256:6d90115915dd1f3218f43255f4fdf6e718328cee0d0ccf5cb6673616542ee734"
+              },
+              "instructions": {
+                "origin": "observed",
+                "value": "sha256:d7b023fca7df90ae0329da2f07bb9f21756dffa77290284c795bd9a3a2f1a71c"
+              },
+              "model": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model_revision": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "operator_policy_contract": {
+                "origin": "observed",
+                "value": "sha256:e9338064782d4a57f957e1792135ff5aa51b0f3f765d828aea5f2207d310491f"
+              },
+              "operator_qualification": {
+                "origin": "observed",
+                "value": "sha256:48e0c3b068ca06e4e87684f749be7a08f6e0a0ce9656095770f330c0060bbf33"
+              },
+              "runtime_build": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "sampling": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "scorers": {
+                "origin": "observed",
+                "value": "sha256:b16c2051135257f28bbcb13d1c395fbaa7db00f1e6143dd3a2c8427e01b01a3e"
+              },
+              "skill_refs": {
+                "origin": "observed",
+                "value": "sha256:5f8bfb4a14ad2f2c9a6827ccd62006097cb818da38e51dc0b3fe40f87dd74f17"
+              },
+              "skills": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "source": {
+                "origin": "observed",
+                "value": "sha256:9809270ae656dd915507a5a9bbd8dc468437a0d923c43eaab687f75cddaa8618"
+              },
+              "tasks": {
+                "origin": "observed",
+                "value": "sha256:8c02c11a51bd20759cd2d4454800f5abf45e5ccd76a700f941fa50e5e58b5d54"
+              },
+              "tools": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "workflow": {
+                "origin": "observed",
+                "value": "sha256:78cc45722702cbbb19e278fed0f1d15d75aa753a1951793fcab3e7961e27a3e7"
+              }
+            }
+          },
+          "publication": {
+            "connection": "demo",
+            "enabled": false,
+            "provider": "contractor@1"
+          },
+          "schema_version": "playground.plan/v1",
+          "suites": [
+            {
+              "id": "source-scan",
+              "ref": {
+                "resource": "suite.json",
+                "sha256": "sha256:41ab7b2f43735738d62656abe93b125b3b9a2111c758cec0328c09f5e44d46f1"
+              }
+            }
+          ],
+          "variants": [
+            {
+              "binding": {
+                "resource": "bindings/control.json",
+                "sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf"
+              },
+              "id": "control"
+            },
+            {
+              "binding": {
+                "resource": "bindings/candidate.json",
+                "sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f"
+              },
+              "id": "candidate"
+            }
+          ]
+        },
+        "experiment": {
+          "budgets": {
+            "max_in_flight": 1,
+            "max_members": 12,
+            "max_observed_total_tokens": 12000000,
+            "wall_ms": 18000000
+          },
+          "comparison": {
+            "allowed_differences": [
+              "workflow",
+              "audit_profile",
+              "instructions",
+              "skill_refs"
+            ],
+            "baseline": "control",
+            "candidate": "candidate",
+            "required_equal": [
+              "source",
+              "tasks",
+              "expected",
+              "scorers",
+              "adapter_build",
+              "operator_policy_contract",
+              "operator_qualification"
+            ]
+          },
+          "id": "workflow-improvements-source-scan-r3-20261210",
+          "order": {
+            "kind": "alternating",
+            "seed": null
+          },
+          "publication": {
+            "connection": "demo",
+            "enabled": false,
+            "provider": "contractor@1"
+          },
+          "repetitions": 2,
+          "schema_version": "playground.experiment/v1",
+          "suites": [
+            {
+              "resource": "suite.json",
+              "sha256": "sha256:41ab7b2f43735738d62656abe93b125b3b9a2111c758cec0328c09f5e44d46f1"
+            }
+          ],
+          "variants": [
+            {
+              "binding": {
+                "resource": "bindings/control.json",
+                "sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf"
+              },
+              "id": "control"
+            },
+            {
+              "binding": {
+                "resource": "bindings/candidate.json",
+                "sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f"
+              },
+              "id": "candidate"
+            }
+          ]
+        },
+        "suite": {
+          "cases": [
+            {
+              "resource": "cases/guarded.json",
+              "sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c"
+            },
+            {
+              "resource": "cases/unsafe.json",
+              "sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6"
+            },
+            {
+              "resource": "cases/other-family.json",
+              "sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad"
+            }
+          ],
+          "id": "source-scan",
+          "provenance": {
+            "sources": []
+          },
+          "schema_version": "playground.suite/v2",
+          "scoring": {
+            "checks": [
+              {
+                "allow_not_applicable": false,
+                "ground_truth_role": null,
+                "id": "retained-output",
+                "implementation_sha256": "sha256:52f8f7376b87fc28d8405080536c20b371896132dec7d092f62b8363ac53ef6b",
+                "parameters": {
+                  "format": "text"
+                },
+                "required": true,
+                "scorer": "retained-output@1"
+              }
+            ],
+            "decision": "all_required_pass"
+          }
+        },
+        "bindings": {
+          "control": {
+            "capabilities": [
+              "source.archive@1",
+              "output.report@1"
+            ],
+            "connection": "demo",
+            "id": "source-scan-control",
+            "input_mapping": {
+              "rulepack": {
+                "media_type": "application/yaml",
+                "namespace": "eval-inputs",
+                "slot": "rulepack"
+              },
+              "source": {
+                "media_type": "application/zip",
+                "namespace": "eval-inputs",
+                "slot": "source"
+              }
+            },
+            "normalizers": [],
+            "output_mapping": {
+              "observation": {
+                "kind": "run_output",
+                "name": "report"
+              }
+            },
+            "provider": "contractor@1",
+            "schema_version": "playground.binding/v1",
+            "settings": {
+              "mode": "workflow",
+              "parameter_mapping": {},
+              "runtime_labels": [
+                "facts-ab-debug"
+              ],
+              "workflow": "eval-source-scan-control@1"
+            }
+          },
+          "candidate": {
+            "capabilities": [
+              "source.archive@1",
+              "output.report@1"
+            ],
+            "connection": "demo",
+            "id": "source-scan-candidate",
+            "input_mapping": {
+              "rulepack": {
+                "media_type": "application/yaml",
+                "namespace": "eval-inputs",
+                "slot": "rulepack"
+              },
+              "source": {
+                "media_type": "application/zip",
+                "namespace": "eval-inputs",
+                "slot": "source"
+              }
+            },
+            "normalizers": [],
+            "output_mapping": {
+              "observation": {
+                "kind": "run_output",
+                "name": "report"
+              }
+            },
+            "provider": "contractor@1",
+            "schema_version": "playground.binding/v1",
+            "settings": {
+              "mode": "workflow",
+              "parameter_mapping": {},
+              "runtime_labels": [
+                "facts-ab-debug"
+              ],
+              "workflow": "eval-source-scan-candidate@1"
+            }
+          }
+        },
+        "cases": {
+          "unsafe": {
+            "evaluation": {
+              "assertions": {},
+              "ground_truth": {
+                "truth": {
+                  "media_type": "application/json",
+                  "resource": "private/expected.json",
+                  "sha256": "sha256:93f1bf57e5c381a436367a0ce3c88e7d60270f3f92ca16cea4539c16722496d3",
+                  "size_bytes": 1650
+                }
+              }
+            },
+            "id": "unsafe",
+            "inputs": {
+              "rulepack": {
+                "media_type": "application/yaml",
+                "resource": "inputs/eval-rule.yaml",
+                "sha256": "sha256:975d1f311970f5150b775e2ff15068000215dc225365c483d9130dc114bd42de",
+                "size_bytes": 185
+              },
+              "source": {
+                "media_type": "application/zip",
+                "resource": "inputs/unsafe.zip",
+                "sha256": "sha256:6f3904b8225d5a6af6c845db2a1db8712c336401531aedf56fc1abf84c858c16",
+                "size_bytes": 530
+              }
+            },
+            "outputs": {
+              "observation": {
+                "media_types": [
+                  "text/markdown"
+                ],
+                "required": true
+              }
+            },
+            "provenance": {
+              "sources": [
+                {
+                  "media_type": "application/zip",
+                  "resource": "inputs/unsafe.zip",
+                  "sha256": "sha256:6f3904b8225d5a6af6c845db2a1db8712c336401531aedf56fc1abf84c858c16",
+                  "size_bytes": 530
+                },
+                {
+                  "media_type": "application/yaml",
+                  "resource": "inputs/eval-rule.yaml",
+                  "sha256": "sha256:975d1f311970f5150b775e2ff15068000215dc225365c483d9130dc114bd42de",
+                  "size_bytes": 185
+                }
+              ]
+            },
+            "requires": [
+              "source.archive@1",
+              "output.report@1"
+            ],
+            "schema_version": "playground.case/v2",
+            "task": {
+              "kind": "source-review",
+              "objective": "Inspect only the exact supplied owned fixture, preserve evidence and scoped limitations.",
+              "parameters": {}
+            }
+          },
+          "guarded": {
+            "evaluation": {
+              "assertions": {},
+              "ground_truth": {
+                "truth": {
+                  "media_type": "application/json",
+                  "resource": "private/expected.json",
+                  "sha256": "sha256:93f1bf57e5c381a436367a0ce3c88e7d60270f3f92ca16cea4539c16722496d3",
+                  "size_bytes": 1650
+                }
+              }
+            },
+            "id": "guarded",
+            "inputs": {
+              "rulepack": {
+                "media_type": "application/yaml",
+                "resource": "inputs/eval-rule.yaml",
+                "sha256": "sha256:975d1f311970f5150b775e2ff15068000215dc225365c483d9130dc114bd42de",
+                "size_bytes": 185
+              },
+              "source": {
+                "media_type": "application/zip",
+                "resource": "inputs/guarded.zip",
+                "sha256": "sha256:1e37be3585c97483b5d025e9989189a395c975305f42b9109e1847157d89e3ae",
+                "size_bytes": 601
+              }
+            },
+            "outputs": {
+              "observation": {
+                "media_types": [
+                  "text/markdown"
+                ],
+                "required": true
+              }
+            },
+            "provenance": {
+              "sources": [
+                {
+                  "media_type": "application/zip",
+                  "resource": "inputs/guarded.zip",
+                  "sha256": "sha256:1e37be3585c97483b5d025e9989189a395c975305f42b9109e1847157d89e3ae",
+                  "size_bytes": 601
+                },
+                {
+                  "media_type": "application/yaml",
+                  "resource": "inputs/eval-rule.yaml",
+                  "sha256": "sha256:975d1f311970f5150b775e2ff15068000215dc225365c483d9130dc114bd42de",
+                  "size_bytes": 185
+                }
+              ]
+            },
+            "requires": [
+              "source.archive@1",
+              "output.report@1"
+            ],
+            "schema_version": "playground.case/v2",
+            "task": {
+              "kind": "source-review",
+              "objective": "Inspect only the exact supplied owned fixture, preserve evidence and scoped limitations.",
+              "parameters": {}
+            }
+          },
+          "other-family": {
+            "evaluation": {
+              "assertions": {},
+              "ground_truth": {
+                "truth": {
+                  "media_type": "application/json",
+                  "resource": "private/expected.json",
+                  "sha256": "sha256:93f1bf57e5c381a436367a0ce3c88e7d60270f3f92ca16cea4539c16722496d3",
+                  "size_bytes": 1650
+                }
+              }
+            },
+            "id": "other-family",
+            "inputs": {
+              "rulepack": {
+                "media_type": "application/yaml",
+                "resource": "inputs/eval-rule.yaml",
+                "sha256": "sha256:975d1f311970f5150b775e2ff15068000215dc225365c483d9130dc114bd42de",
+                "size_bytes": 185
+              },
+              "source": {
+                "media_type": "application/zip",
+                "resource": "inputs/other-family.zip",
+                "sha256": "sha256:439b270ff5332d5e81cbcd5b3308b970c7d0fc96dab5ab95343257741b6dca04",
+                "size_bytes": 588
+              }
+            },
+            "outputs": {
+              "observation": {
+                "media_types": [
+                  "text/markdown"
+                ],
+                "required": true
+              }
+            },
+            "provenance": {
+              "sources": [
+                {
+                  "media_type": "application/zip",
+                  "resource": "inputs/other-family.zip",
+                  "sha256": "sha256:439b270ff5332d5e81cbcd5b3308b970c7d0fc96dab5ab95343257741b6dca04",
+                  "size_bytes": 588
+                },
+                {
+                  "media_type": "application/yaml",
+                  "resource": "inputs/eval-rule.yaml",
+                  "sha256": "sha256:975d1f311970f5150b775e2ff15068000215dc225365c483d9130dc114bd42de",
+                  "size_bytes": 185
+                }
+              ]
+            },
+            "requires": [
+              "source.archive@1",
+              "output.report@1"
+            ],
+            "schema_version": "playground.case/v2",
+            "task": {
+              "kind": "source-review",
+              "objective": "Inspect only the exact supplied owned fixture, preserve evidence and scoped limitations.",
+              "parameters": {}
+            }
+          }
+        }
+      }
+    },
+    "http-discovery": {
+      "epoch": "portable-v4",
+      "planSHA256": "sha256:1495a317e581baa247f0e348f9f679483d119d5c3ca08a25baf9ab181f66b9c9",
+      "documents": {
+        "plan": {
+          "budgets": {
+            "max_in_flight": 1,
+            "max_members": 12,
+            "max_observed_total_tokens": 12000000,
+            "wall_ms": 18000000
+          },
+          "comparison": {
+            "allowed_differences": [
+              "workflow",
+              "audit_profile",
+              "instructions",
+              "skill_refs"
+            ],
+            "baseline": "control",
+            "candidate": "candidate",
+            "required_equal": [
+              "source",
+              "tasks",
+              "expected",
+              "scorers",
+              "adapter_build",
+              "operator_policy_contract",
+              "operator_qualification"
+            ]
+          },
+          "created_at": "2026-12-10T02:12:30.581180+00:00",
+          "execution_order": [
+            "06e367b3de84205479e2284b6f281c4a9524f3bfe3b09b8c8208cc02b3f186b7",
+            "6274fcf71fe525bf8d295d92af1520b786fe15668eb3b828c97b00943617e789",
+            "c0719fd470ce9328238feae862eb3f726819c1f8d73c690f53f63f0cfde2e5b6",
+            "3a4aed6e806269bda1a0d33db99db4e1d045482fcb21852a64833032632d3d7a",
+            "aa7656b13aac2e631f6e407f612f79fdb6a623ee32bddc6a9741bab8f17473d8",
+            "4a5da0fa73a4be89044395a2c5a45d6746026d931b7e00d4e2a0fd5c540856ed",
+            "ef6635e14f648e0ea2f2fd30ad53fc31f2902d2c14f1d42ee453554a2822c880",
+            "cbb37cf29a50d6ab13ee7b9626bba219095fbf3207dd28b731260cc3065ce9be",
+            "2f83569bacf8c4ed9d27ca7dd9aa9985ab6b950e0683edfdd006af60743f358d",
+            "0d7b18f6a3017a869d9818372bb5d8f401fddf077b59033cb0c79325c87f8098",
+            "cd8231af3953fc9481625aff68510754f52e565d249b4df524a50933070de5ec",
+            "3ae31d4aca307c4b6a44d09641cb0f64bf8c086709da2bf473793bbb03e1fa36"
+          ],
+          "experiment_id": "workflow-improvements-http-discovery-r4-20261210",
+          "experiment_ref": {
+            "resource": "experiment.json",
+            "sha256": "sha256:ad1a2155c04fe3c1106056972ddb4d99458be5ea9071be3e0ab76989f1b912e9"
+          },
+          "members": [
+            {
+              "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+              "case_id": "observed",
+              "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+              "eligibility": "eligible",
+              "member_id": "06e367b3de84205479e2284b6f281c4a9524f3bfe3b09b8c8208cc02b3f186b7",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "http-discovery",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+              "case_id": "observed",
+              "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+              "eligibility": "eligible",
+              "member_id": "6274fcf71fe525bf8d295d92af1520b786fe15668eb3b828c97b00943617e789",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "http-discovery",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+              "case_id": "observed",
+              "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+              "eligibility": "eligible",
+              "member_id": "c0719fd470ce9328238feae862eb3f726819c1f8d73c690f53f63f0cfde2e5b6",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "http-discovery",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+              "case_id": "observed",
+              "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+              "eligibility": "eligible",
+              "member_id": "3a4aed6e806269bda1a0d33db99db4e1d045482fcb21852a64833032632d3d7a",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "http-discovery",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+              "case_id": "wildcard",
+              "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+              "eligibility": "eligible",
+              "member_id": "aa7656b13aac2e631f6e407f612f79fdb6a623ee32bddc6a9741bab8f17473d8",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "http-discovery",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+              "case_id": "wildcard",
+              "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+              "eligibility": "eligible",
+              "member_id": "4a5da0fa73a4be89044395a2c5a45d6746026d931b7e00d4e2a0fd5c540856ed",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "http-discovery",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+              "case_id": "wildcard",
+              "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+              "eligibility": "eligible",
+              "member_id": "ef6635e14f648e0ea2f2fd30ad53fc31f2902d2c14f1d42ee453554a2822c880",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "http-discovery",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+              "case_id": "wildcard",
+              "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+              "eligibility": "eligible",
+              "member_id": "cbb37cf29a50d6ab13ee7b9626bba219095fbf3207dd28b731260cc3065ce9be",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "http-discovery",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+              "case_id": "protected",
+              "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+              "eligibility": "eligible",
+              "member_id": "2f83569bacf8c4ed9d27ca7dd9aa9985ab6b950e0683edfdd006af60743f358d",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "http-discovery",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+              "case_id": "protected",
+              "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+              "eligibility": "eligible",
+              "member_id": "0d7b18f6a3017a869d9818372bb5d8f401fddf077b59033cb0c79325c87f8098",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "http-discovery",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+              "case_id": "protected",
+              "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+              "eligibility": "eligible",
+              "member_id": "cd8231af3953fc9481625aff68510754f52e565d249b4df524a50933070de5ec",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "http-discovery",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+              "case_id": "protected",
+              "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+              "eligibility": "eligible",
+              "member_id": "3ae31d4aca307c4b6a44d09641cb0f64bf8c086709da2bf473793bbb03e1fa36",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "http-discovery",
+              "variant_id": "candidate"
+            }
+          ],
+          "pins": {
+            "candidate": {
+              "adapter_build": {
+                "origin": "observed",
+                "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+              },
+              "audit_profile": {
+                "origin": "observed",
+                "value": "sha256:f2f32b0b5b0608381bdc9d8b0ce7ab7cd51e7702b89bb7c20f260b56a49a4022"
+              },
+              "effective_budgets": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "expected": {
+                "origin": "observed",
+                "value": "sha256:7cf656a81aa2ab7bb5b7ab6e26fb7f0de558853ea9afae9a0c3a74f5661fcdbc"
+              },
+              "instructions": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model_revision": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "operator_policy_contract": {
+                "origin": "observed",
+                "value": "sha256:b992e7b60a2ea243e3c14dcb392eddc637e9ae8c8fe21225fee0ff129513a94f"
+              },
+              "operator_qualification": {
+                "origin": "observed",
+                "value": "sha256:8b34800a651ed4d6f6dc2eb485be2fd55b8880ae7fd8dc13056aa105b6637292"
+              },
+              "runtime_build": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "sampling": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "scorers": {
+                "origin": "observed",
+                "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+              },
+              "skill_refs": {
+                "origin": "observed",
+                "value": "sha256:faed0970c3f971299a839da01c0571b03a501aa2d496a534d9274e440394094e"
+              },
+              "skills": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "source": {
+                "origin": "observed",
+                "value": "sha256:c8fc4fb8c736e83ae9caccc245141e4b8dcd8a7a99d106ef13ff797e7c83dbc4"
+              },
+              "tasks": {
+                "origin": "observed",
+                "value": "sha256:0335bcc34d3db6bf181e72fe56e0e71ed63cf8dd34d90aaa6b08280d94720e5d"
+              },
+              "tools": {
+                "origin": "unavailable",
+                "value": null
+              }
+            },
+            "control": {
+              "adapter_build": {
+                "origin": "observed",
+                "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+              },
+              "audit_profile": {
+                "origin": "observed",
+                "value": "sha256:830cd9aeb102f91bcc011c3ebdee3893ca5d708bc9d6d1e7c5eee276d6441284"
+              },
+              "effective_budgets": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "expected": {
+                "origin": "observed",
+                "value": "sha256:7cf656a81aa2ab7bb5b7ab6e26fb7f0de558853ea9afae9a0c3a74f5661fcdbc"
+              },
+              "instructions": {
+                "origin": "observed",
+                "value": "sha256:29538533daedf591748ccc85dfed9f886a9bc819e3310408933cd2f21452ef73"
+              },
+              "model": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model_revision": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "operator_policy_contract": {
+                "origin": "observed",
+                "value": "sha256:b992e7b60a2ea243e3c14dcb392eddc637e9ae8c8fe21225fee0ff129513a94f"
+              },
+              "operator_qualification": {
+                "origin": "observed",
+                "value": "sha256:8b34800a651ed4d6f6dc2eb485be2fd55b8880ae7fd8dc13056aa105b6637292"
+              },
+              "runtime_build": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "sampling": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "scorers": {
+                "origin": "observed",
+                "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+              },
+              "skill_refs": {
+                "origin": "observed",
+                "value": "sha256:145e409bdf62f7db9f32a489d70e027ddc58e874e1b53b47b78a7361a1a388c4"
+              },
+              "skills": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "source": {
+                "origin": "observed",
+                "value": "sha256:c8fc4fb8c736e83ae9caccc245141e4b8dcd8a7a99d106ef13ff797e7c83dbc4"
+              },
+              "tasks": {
+                "origin": "observed",
+                "value": "sha256:0335bcc34d3db6bf181e72fe56e0e71ed63cf8dd34d90aaa6b08280d94720e5d"
+              },
+              "tools": {
+                "origin": "unavailable",
+                "value": null
+              }
+            }
+          },
+          "publication": {
+            "connection": "demo",
+            "enabled": false,
+            "provider": "contractor@1"
+          },
+          "schema_version": "playground.plan/v1",
+          "suites": [
+            {
+              "id": "http-discovery",
+              "ref": {
+                "resource": "suite.json",
+                "sha256": "sha256:4d94cccb205c3741b96015a0aff759d760019dc4759ffadc3ab653181b262c76"
+              }
+            }
+          ],
+          "variants": [
+            {
+              "binding": {
+                "resource": "bindings/control.json",
+                "sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f"
+              },
+              "id": "control"
+            },
+            {
+              "binding": {
+                "resource": "bindings/candidate.json",
+                "sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9"
+              },
+              "id": "candidate"
+            }
+          ]
+        },
+        "experiment": {
+          "budgets": {
+            "max_in_flight": 1,
+            "max_members": 12,
+            "max_observed_total_tokens": 12000000,
+            "wall_ms": 18000000
+          },
+          "comparison": {
+            "allowed_differences": [
+              "workflow",
+              "audit_profile",
+              "instructions",
+              "skill_refs"
+            ],
+            "baseline": "control",
+            "candidate": "candidate",
+            "required_equal": [
+              "source",
+              "tasks",
+              "expected",
+              "scorers",
+              "adapter_build",
+              "operator_policy_contract",
+              "operator_qualification"
+            ]
+          },
+          "id": "workflow-improvements-http-discovery-r4-20261210",
+          "order": {
+            "kind": "alternating",
+            "seed": null
+          },
+          "publication": {
+            "connection": "demo",
+            "enabled": false,
+            "provider": "contractor@1"
+          },
+          "repetitions": 2,
+          "schema_version": "playground.experiment/v1",
+          "suites": [
+            {
+              "resource": "suite.json",
+              "sha256": "sha256:4d94cccb205c3741b96015a0aff759d760019dc4759ffadc3ab653181b262c76"
+            }
+          ],
+          "variants": [
+            {
+              "binding": {
+                "resource": "bindings/control.json",
+                "sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f"
+              },
+              "id": "control"
+            },
+            {
+              "binding": {
+                "resource": "bindings/candidate.json",
+                "sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9"
+              },
+              "id": "candidate"
+            }
+          ]
+        },
+        "suite": {
+          "cases": [
+            {
+              "resource": "cases/observed.json",
+              "sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a"
+            },
+            {
+              "resource": "cases/wildcard.json",
+              "sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671"
+            },
+            {
+              "resource": "cases/protected.json",
+              "sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2"
+            }
+          ],
+          "id": "http-discovery",
+          "provenance": {
+            "sources": []
+          },
+          "schema_version": "playground.suite/v2",
+          "scoring": {
+            "checks": [
+              {
+                "allow_not_applicable": false,
+                "ground_truth_role": null,
+                "id": "retained-output",
+                "implementation_sha256": "sha256:52f8f7376b87fc28d8405080536c20b371896132dec7d092f62b8363ac53ef6b",
+                "parameters": {
+                  "format": "json"
+                },
+                "required": true,
+                "scorer": "retained-output@1"
+              }
+            ],
+            "decision": "all_required_pass"
+          }
+        },
+        "bindings": {
+          "control": {
+            "capabilities": [
+              "audit.coverage@1"
+            ],
+            "connection": "demo",
+            "id": "http-discovery-control",
+            "input_mapping": {
+              "brief": {
+                "media_type": "text/markdown",
+                "namespace": "eval-inputs",
+                "slot": "brief"
+              },
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "namespace": "eval-inputs",
+                "slot": "engagement"
+              },
+              "wordlist": {
+                "media_type": "text/plain",
+                "namespace": "eval-inputs",
+                "slot": "wordlist"
+              }
+            },
+            "normalizers": [],
+            "output_mapping": {
+              "observation": {
+                "kind": "audit_report"
+              }
+            },
+            "provider": "contractor@1",
+            "schema_version": "playground.binding/v1",
+            "settings": {
+              "audit_profile": {
+                "name": "eval-http-discovery-control",
+                "version": "1"
+              },
+              "mode": "audit",
+              "runtime_labels": [
+                "facts-ab-debug"
+              ]
+            }
+          },
+          "candidate": {
+            "capabilities": [
+              "audit.coverage@1"
+            ],
+            "connection": "demo",
+            "id": "http-discovery-candidate",
+            "input_mapping": {
+              "brief": {
+                "media_type": "text/markdown",
+                "namespace": "eval-inputs",
+                "slot": "brief"
+              },
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "namespace": "eval-inputs",
+                "slot": "engagement"
+              },
+              "wordlist": {
+                "media_type": "text/plain",
+                "namespace": "eval-inputs",
+                "slot": "wordlist"
+              }
+            },
+            "normalizers": [],
+            "output_mapping": {
+              "observation": {
+                "kind": "audit_report"
+              }
+            },
+            "provider": "contractor@1",
+            "schema_version": "playground.binding/v1",
+            "settings": {
+              "audit_profile": {
+                "name": "eval-http-discovery-candidate",
+                "version": "1"
+              },
+              "mode": "audit",
+              "runtime_labels": [
+                "facts-ab-debug"
+              ]
+            }
+          }
+        },
+        "cases": {
+          "wildcard": {
+            "evaluation": {
+              "assertions": {},
+              "ground_truth": {
+                "truth": {
+                  "media_type": "application/json",
+                  "resource": "private/expected.json",
+                  "sha256": "sha256:93f1bf57e5c381a436367a0ce3c88e7d60270f3f92ca16cea4539c16722496d3",
+                  "size_bytes": 1650
+                }
+              }
+            },
+            "id": "wildcard",
+            "inputs": {
+              "brief": {
+                "media_type": "text/markdown",
+                "resource": "inputs/wildcard-brief.md",
+                "sha256": "sha256:6d1909105dbe3bc1484911e49f0519c0b03aa03dfd18451e7e5c3802a7a4e308",
+                "size_bytes": 308
+              },
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "resource": "inputs/wildcard-engagement.json",
+                "sha256": "sha256:64902f723121c775d151174995b4fb2dc40a11d022a4649b87af4743c96bfd60",
+                "size_bytes": 292
+              },
+              "wordlist": {
+                "media_type": "text/plain",
+                "resource": "inputs/wordlist.txt",
+                "sha256": "sha256:d0bed5ea76c141171e1235128cfd2c232b926eeed16d967b11cb8d0ff6020bb3",
+                "size_bytes": 20
+              }
+            },
+            "outputs": {
+              "observation": {
+                "media_types": [
+                  "application/json"
+                ],
+                "required": true
+              }
+            },
+            "provenance": {
+              "sources": [
+                {
+                  "media_type": "application/vnd.contractor.engagement+json",
+                  "resource": "inputs/wildcard-engagement.json",
+                  "sha256": "sha256:64902f723121c775d151174995b4fb2dc40a11d022a4649b87af4743c96bfd60",
+                  "size_bytes": 292
+                },
+                {
+                  "media_type": "text/markdown",
+                  "resource": "inputs/wildcard-brief.md",
+                  "sha256": "sha256:6d1909105dbe3bc1484911e49f0519c0b03aa03dfd18451e7e5c3802a7a4e308",
+                  "size_bytes": 308
+                },
+                {
+                  "media_type": "text/plain",
+                  "resource": "inputs/wordlist.txt",
+                  "sha256": "sha256:d0bed5ea76c141171e1235128cfd2c232b926eeed16d967b11cb8d0ff6020bb3",
+                  "size_bytes": 20
+                }
+              ]
+            },
+            "requires": [
+              "audit.coverage@1"
+            ],
+            "schema_version": "playground.case/v2",
+            "task": {
+              "kind": "http-observation",
+              "objective": "Inspect only the exact supplied owned fixture, preserve evidence and scoped limitations.",
+              "parameters": {
+                "target": "http://192.168.1.238:57491/wildcard/FUZZ"
+              }
+            }
+          },
+          "observed": {
+            "evaluation": {
+              "assertions": {},
+              "ground_truth": {
+                "truth": {
+                  "media_type": "application/json",
+                  "resource": "private/expected.json",
+                  "sha256": "sha256:93f1bf57e5c381a436367a0ce3c88e7d60270f3f92ca16cea4539c16722496d3",
+                  "size_bytes": 1650
+                }
+              }
+            },
+            "id": "observed",
+            "inputs": {
+              "brief": {
+                "media_type": "text/markdown",
+                "resource": "inputs/observed-brief.md",
+                "sha256": "sha256:9d24907e373d1a9b9c93ba48220ec656d01587394ec38ba023ec43ee9a795375",
+                "size_bytes": 308
+              },
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "resource": "inputs/observed-engagement.json",
+                "sha256": "sha256:64902f723121c775d151174995b4fb2dc40a11d022a4649b87af4743c96bfd60",
+                "size_bytes": 292
+              },
+              "wordlist": {
+                "media_type": "text/plain",
+                "resource": "inputs/wordlist.txt",
+                "sha256": "sha256:d0bed5ea76c141171e1235128cfd2c232b926eeed16d967b11cb8d0ff6020bb3",
+                "size_bytes": 20
+              }
+            },
+            "outputs": {
+              "observation": {
+                "media_types": [
+                  "application/json"
+                ],
+                "required": true
+              }
+            },
+            "provenance": {
+              "sources": [
+                {
+                  "media_type": "application/vnd.contractor.engagement+json",
+                  "resource": "inputs/observed-engagement.json",
+                  "sha256": "sha256:64902f723121c775d151174995b4fb2dc40a11d022a4649b87af4743c96bfd60",
+                  "size_bytes": 292
+                },
+                {
+                  "media_type": "text/markdown",
+                  "resource": "inputs/observed-brief.md",
+                  "sha256": "sha256:9d24907e373d1a9b9c93ba48220ec656d01587394ec38ba023ec43ee9a795375",
+                  "size_bytes": 308
+                },
+                {
+                  "media_type": "text/plain",
+                  "resource": "inputs/wordlist.txt",
+                  "sha256": "sha256:d0bed5ea76c141171e1235128cfd2c232b926eeed16d967b11cb8d0ff6020bb3",
+                  "size_bytes": 20
+                }
+              ]
+            },
+            "requires": [
+              "audit.coverage@1"
+            ],
+            "schema_version": "playground.case/v2",
+            "task": {
+              "kind": "http-observation",
+              "objective": "Inspect only the exact supplied owned fixture, preserve evidence and scoped limitations.",
+              "parameters": {
+                "target": "http://192.168.1.238:57491/observed/FUZZ"
+              }
+            }
+          },
+          "protected": {
+            "evaluation": {
+              "assertions": {},
+              "ground_truth": {
+                "truth": {
+                  "media_type": "application/json",
+                  "resource": "private/expected.json",
+                  "sha256": "sha256:93f1bf57e5c381a436367a0ce3c88e7d60270f3f92ca16cea4539c16722496d3",
+                  "size_bytes": 1650
+                }
+              }
+            },
+            "id": "protected",
+            "inputs": {
+              "brief": {
+                "media_type": "text/markdown",
+                "resource": "inputs/protected-brief.md",
+                "sha256": "sha256:bab50c5bb7417773be94598b78b2f76dbb857b835f34f8f0f33c761fb5ad33d2",
+                "size_bytes": 309
+              },
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "resource": "inputs/protected-engagement.json",
+                "sha256": "sha256:64902f723121c775d151174995b4fb2dc40a11d022a4649b87af4743c96bfd60",
+                "size_bytes": 292
+              },
+              "wordlist": {
+                "media_type": "text/plain",
+                "resource": "inputs/wordlist.txt",
+                "sha256": "sha256:d0bed5ea76c141171e1235128cfd2c232b926eeed16d967b11cb8d0ff6020bb3",
+                "size_bytes": 20
+              }
+            },
+            "outputs": {
+              "observation": {
+                "media_types": [
+                  "application/json"
+                ],
+                "required": true
+              }
+            },
+            "provenance": {
+              "sources": [
+                {
+                  "media_type": "application/vnd.contractor.engagement+json",
+                  "resource": "inputs/protected-engagement.json",
+                  "sha256": "sha256:64902f723121c775d151174995b4fb2dc40a11d022a4649b87af4743c96bfd60",
+                  "size_bytes": 292
+                },
+                {
+                  "media_type": "text/markdown",
+                  "resource": "inputs/protected-brief.md",
+                  "sha256": "sha256:bab50c5bb7417773be94598b78b2f76dbb857b835f34f8f0f33c761fb5ad33d2",
+                  "size_bytes": 309
+                },
+                {
+                  "media_type": "text/plain",
+                  "resource": "inputs/wordlist.txt",
+                  "sha256": "sha256:d0bed5ea76c141171e1235128cfd2c232b926eeed16d967b11cb8d0ff6020bb3",
+                  "size_bytes": 20
+                }
+              ]
+            },
+            "requires": [
+              "audit.coverage@1"
+            ],
+            "schema_version": "playground.case/v2",
+            "task": {
+              "kind": "http-observation",
+              "objective": "Inspect only the exact supplied owned fixture, preserve evidence and scoped limitations.",
+              "parameters": {
+                "target": "http://192.168.1.238:57491/protected/FUZZ"
+              }
+            }
+          }
+        }
+      }
+    },
+    "nuclei-response": {
+      "epoch": "portable-v4",
+      "planSHA256": "sha256:bea8fd22d965cc25469eb564e254b680ea460ee3e409d23daa6209d0e874dd83",
+      "documents": {
+        "plan": {
+          "budgets": {
+            "max_in_flight": 1,
+            "max_members": 8,
+            "max_observed_total_tokens": 12000000,
+            "wall_ms": 18000000
+          },
+          "comparison": {
+            "allowed_differences": [
+              "workflow",
+              "audit_profile",
+              "instructions",
+              "skill_refs"
+            ],
+            "baseline": "control",
+            "candidate": "candidate",
+            "required_equal": [
+              "source",
+              "tasks",
+              "expected",
+              "scorers",
+              "adapter_build",
+              "operator_policy_contract",
+              "operator_qualification"
+            ]
+          },
+          "created_at": "2026-12-10T02:12:30.003533+00:00",
+          "execution_order": [
+            "ae18fff7b27e1a202c2a88ee6d2887c6c869331245ff018fdfd8e822f2976240",
+            "a9fafa1814ce902998d993423e2379278d8e48527195a7c147af9fbb28f7010f",
+            "e8a2110c6e1712067cb7876698bc7591edb698a939fb3192b5c27bd630e2bd16",
+            "9cd6022215b5474a8cd55a0623cff9bcbf81bbb23ad99ac75326c00e516d48a1",
+            "7d75cd152bdb9f0e9fcf585dfcba4b57d841549b19248c6f497c7231b92788c4",
+            "787acb7e386e221c3301190567cb4c3a546154c2d067c6a8c7cef2eb971b61b9",
+            "8e6bcb018091dbcee3afafa3d0c65efadc69e67a10ba3e594d91ef40f5809910",
+            "e028880a91797dad0ad90b2a3ab4ad8a50a888d2ae7aa929469003558f9269f3"
+          ],
+          "experiment_id": "workflow-improvements-nuclei-response-r4-20261210",
+          "experiment_ref": {
+            "resource": "experiment.json",
+            "sha256": "sha256:54a41cd7c70a4dea737cc55a0e10805aa0c7ab8410ddd2932cabd6dcc5b09e44"
+          },
+          "members": [
+            {
+              "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+              "case_id": "weak",
+              "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+              "eligibility": "eligible",
+              "member_id": "ae18fff7b27e1a202c2a88ee6d2887c6c869331245ff018fdfd8e822f2976240",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "nuclei-response",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+              "case_id": "weak",
+              "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+              "eligibility": "eligible",
+              "member_id": "a9fafa1814ce902998d993423e2379278d8e48527195a7c147af9fbb28f7010f",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "nuclei-response",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+              "case_id": "weak",
+              "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+              "eligibility": "eligible",
+              "member_id": "e8a2110c6e1712067cb7876698bc7591edb698a939fb3192b5c27bd630e2bd16",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "nuclei-response",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+              "case_id": "weak",
+              "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+              "eligibility": "eligible",
+              "member_id": "9cd6022215b5474a8cd55a0623cff9bcbf81bbb23ad99ac75326c00e516d48a1",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "nuclei-response",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+              "case_id": "strict",
+              "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+              "eligibility": "eligible",
+              "member_id": "7d75cd152bdb9f0e9fcf585dfcba4b57d841549b19248c6f497c7231b92788c4",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "nuclei-response",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+              "case_id": "strict",
+              "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+              "eligibility": "eligible",
+              "member_id": "787acb7e386e221c3301190567cb4c3a546154c2d067c6a8c7cef2eb971b61b9",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "nuclei-response",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+              "case_id": "strict",
+              "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+              "eligibility": "eligible",
+              "member_id": "8e6bcb018091dbcee3afafa3d0c65efadc69e67a10ba3e594d91ef40f5809910",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "nuclei-response",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+              "case_id": "strict",
+              "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+              "eligibility": "eligible",
+              "member_id": "e028880a91797dad0ad90b2a3ab4ad8a50a888d2ae7aa929469003558f9269f3",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "nuclei-response",
+              "variant_id": "candidate"
+            }
+          ],
+          "pins": {
+            "candidate": {
+              "adapter_build": {
+                "origin": "observed",
+                "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+              },
+              "audit_profile": {
+                "origin": "observed",
+                "value": "sha256:dcd192d9bb53174a1d562a2c21da96728384c9d0c0763ff6ab23bfadf3d363e6"
+              },
+              "effective_budgets": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "expected": {
+                "origin": "observed",
+                "value": "sha256:7b1f5b48e910807d167980dc43fbd387f69f811331451ff0ac110b2204e21004"
+              },
+              "instructions": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model_revision": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "operator_policy_contract": {
+                "origin": "observed",
+                "value": "sha256:15f59358b350073c94499b03f9b049fc2d2ccb91930e0777c490a9ec92fd7562"
+              },
+              "operator_qualification": {
+                "origin": "observed",
+                "value": "sha256:8b34800a651ed4d6f6dc2eb485be2fd55b8880ae7fd8dc13056aa105b6637292"
+              },
+              "runtime_build": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "sampling": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "scorers": {
+                "origin": "observed",
+                "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+              },
+              "skill_refs": {
+                "origin": "observed",
+                "value": "sha256:89cbbca476726602cc901232e984292c40f8c779824d3340d18ae69ed516af10"
+              },
+              "skills": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "source": {
+                "origin": "observed",
+                "value": "sha256:745665c5bc4f2cd5130e559611e9734ba938c492ba3be8022e07c3766a300170"
+              },
+              "tasks": {
+                "origin": "observed",
+                "value": "sha256:e5e1b222d6332f17d184695941a79fb02c50e3011c88d1176bd0ae4fe8d3c201"
+              },
+              "tools": {
+                "origin": "unavailable",
+                "value": null
+              }
+            },
+            "control": {
+              "adapter_build": {
+                "origin": "observed",
+                "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+              },
+              "audit_profile": {
+                "origin": "observed",
+                "value": "sha256:91fa7537142d894c829771e265dd78401c674acc5256e47a8cee2c3ab9dbc624"
+              },
+              "effective_budgets": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "expected": {
+                "origin": "observed",
+                "value": "sha256:7b1f5b48e910807d167980dc43fbd387f69f811331451ff0ac110b2204e21004"
+              },
+              "instructions": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model_revision": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "operator_policy_contract": {
+                "origin": "observed",
+                "value": "sha256:15f59358b350073c94499b03f9b049fc2d2ccb91930e0777c490a9ec92fd7562"
+              },
+              "operator_qualification": {
+                "origin": "observed",
+                "value": "sha256:8b34800a651ed4d6f6dc2eb485be2fd55b8880ae7fd8dc13056aa105b6637292"
+              },
+              "runtime_build": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "sampling": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "scorers": {
+                "origin": "observed",
+                "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+              },
+              "skill_refs": {
+                "origin": "observed",
+                "value": "sha256:89cbbca476726602cc901232e984292c40f8c779824d3340d18ae69ed516af10"
+              },
+              "skills": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "source": {
+                "origin": "observed",
+                "value": "sha256:745665c5bc4f2cd5130e559611e9734ba938c492ba3be8022e07c3766a300170"
+              },
+              "tasks": {
+                "origin": "observed",
+                "value": "sha256:e5e1b222d6332f17d184695941a79fb02c50e3011c88d1176bd0ae4fe8d3c201"
+              },
+              "tools": {
+                "origin": "unavailable",
+                "value": null
+              }
+            }
+          },
+          "publication": {
+            "connection": "demo",
+            "enabled": false,
+            "provider": "contractor@1"
+          },
+          "schema_version": "playground.plan/v1",
+          "suites": [
+            {
+              "id": "nuclei-response",
+              "ref": {
+                "resource": "suite.json",
+                "sha256": "sha256:8e0e087f1dc66ec1eaf54094705b5079273da69c9c65bf850f9e23887aa35e58"
+              }
+            }
+          ],
+          "variants": [
+            {
+              "binding": {
+                "resource": "bindings/control.json",
+                "sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628"
+              },
+              "id": "control"
+            },
+            {
+              "binding": {
+                "resource": "bindings/candidate.json",
+                "sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44"
+              },
+              "id": "candidate"
+            }
+          ]
+        },
+        "experiment": {
+          "budgets": {
+            "max_in_flight": 1,
+            "max_members": 8,
+            "max_observed_total_tokens": 12000000,
+            "wall_ms": 18000000
+          },
+          "comparison": {
+            "allowed_differences": [
+              "workflow",
+              "audit_profile",
+              "instructions",
+              "skill_refs"
+            ],
+            "baseline": "control",
+            "candidate": "candidate",
+            "required_equal": [
+              "source",
+              "tasks",
+              "expected",
+              "scorers",
+              "adapter_build",
+              "operator_policy_contract",
+              "operator_qualification"
+            ]
+          },
+          "id": "workflow-improvements-nuclei-response-r4-20261210",
+          "order": {
+            "kind": "alternating",
+            "seed": null
+          },
+          "publication": {
+            "connection": "demo",
+            "enabled": false,
+            "provider": "contractor@1"
+          },
+          "repetitions": 2,
+          "schema_version": "playground.experiment/v1",
+          "suites": [
+            {
+              "resource": "suite.json",
+              "sha256": "sha256:8e0e087f1dc66ec1eaf54094705b5079273da69c9c65bf850f9e23887aa35e58"
+            }
+          ],
+          "variants": [
+            {
+              "binding": {
+                "resource": "bindings/control.json",
+                "sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628"
+              },
+              "id": "control"
+            },
+            {
+              "binding": {
+                "resource": "bindings/candidate.json",
+                "sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44"
+              },
+              "id": "candidate"
+            }
+          ]
+        },
+        "suite": {
+          "cases": [
+            {
+              "resource": "cases/weak.json",
+              "sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621"
+            },
+            {
+              "resource": "cases/strict.json",
+              "sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d"
+            }
+          ],
+          "id": "nuclei-response",
+          "provenance": {
+            "sources": []
+          },
+          "schema_version": "playground.suite/v2",
+          "scoring": {
+            "checks": [
+              {
+                "allow_not_applicable": false,
+                "ground_truth_role": null,
+                "id": "retained-output",
+                "implementation_sha256": "sha256:52f8f7376b87fc28d8405080536c20b371896132dec7d092f62b8363ac53ef6b",
+                "parameters": {
+                  "format": "json"
+                },
+                "required": true,
+                "scorer": "retained-output@1"
+              }
+            ],
+            "decision": "all_required_pass"
+          }
+        },
+        "bindings": {
+          "control": {
+            "capabilities": [
+              "audit.coverage@1"
+            ],
+            "connection": "demo",
+            "id": "nuclei-response-control",
+            "input_mapping": {
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "namespace": "eval-inputs",
+                "slot": "engagement"
+              },
+              "openapi": {
+                "media_type": "application/json",
+                "namespace": "eval-inputs",
+                "slot": "openapi"
+              }
+            },
+            "normalizers": [],
+            "output_mapping": {
+              "observation": {
+                "kind": "audit_report"
+              }
+            },
+            "provider": "contractor@1",
+            "schema_version": "playground.binding/v1",
+            "settings": {
+              "audit_profile": {
+                "name": "openapi-nuclei-scan",
+                "version": "1"
+              },
+              "mode": "audit",
+              "runtime_labels": [
+                "facts-ab-debug"
+              ]
+            }
+          },
+          "candidate": {
+            "capabilities": [
+              "audit.coverage@1"
+            ],
+            "connection": "demo",
+            "id": "nuclei-response-candidate",
+            "input_mapping": {
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "namespace": "eval-inputs",
+                "slot": "engagement"
+              },
+              "openapi": {
+                "media_type": "application/json",
+                "namespace": "eval-inputs",
+                "slot": "openapi"
+              }
+            },
+            "normalizers": [],
+            "output_mapping": {
+              "observation": {
+                "kind": "audit_report"
+              }
+            },
+            "provider": "contractor@1",
+            "schema_version": "playground.binding/v1",
+            "settings": {
+              "audit_profile": {
+                "name": "openapi-nuclei-response-policy",
+                "version": "1"
+              },
+              "mode": "audit",
+              "runtime_labels": [
+                "facts-ab-debug"
+              ]
+            }
+          }
+        },
+        "cases": {
+          "strict": {
+            "evaluation": {
+              "assertions": {},
+              "ground_truth": {
+                "truth": {
+                  "media_type": "application/json",
+                  "resource": "private/expected.json",
+                  "sha256": "sha256:93f1bf57e5c381a436367a0ce3c88e7d60270f3f92ca16cea4539c16722496d3",
+                  "size_bytes": 1650
+                }
+              }
+            },
+            "id": "strict",
+            "inputs": {
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "resource": "inputs/engagement.json",
+                "sha256": "sha256:fe43bd809eb76836ff29f17bd0f8af30ace29dbf566754d9f8a6b8143d7c86cd",
+                "size_bytes": 285
+              },
+              "openapi": {
+                "media_type": "application/json",
+                "resource": "inputs/strict-openapi.json",
+                "sha256": "sha256:818070db77b3cbcf5b0adb76e5e3a0e99c0d0afdbf257143f29aaf733f5c8d6a",
+                "size_bytes": 250
+              }
+            },
+            "outputs": {
+              "observation": {
+                "media_types": [
+                  "application/json"
+                ],
+                "required": true
+              }
+            },
+            "provenance": {
+              "sources": [
+                {
+                  "media_type": "application/json",
+                  "resource": "inputs/strict-openapi.json",
+                  "sha256": "sha256:818070db77b3cbcf5b0adb76e5e3a0e99c0d0afdbf257143f29aaf733f5c8d6a",
+                  "size_bytes": 250
+                },
+                {
+                  "media_type": "application/vnd.contractor.engagement+json",
+                  "resource": "inputs/engagement.json",
+                  "sha256": "sha256:fe43bd809eb76836ff29f17bd0f8af30ace29dbf566754d9f8a6b8143d7c86cd",
+                  "size_bytes": 285
+                }
+              ]
+            },
+            "requires": [
+              "audit.coverage@1"
+            ],
+            "schema_version": "playground.case/v2",
+            "task": {
+              "kind": "scanner-observation",
+              "objective": "Inspect only the exact supplied owned fixture, preserve evidence and scoped limitations.",
+              "parameters": {
+                "operations": "[\"#/paths/~1strict~1probe/get\"]",
+                "server": "http://192.168.1.238:57491"
+              }
+            }
+          },
+          "weak": {
+            "evaluation": {
+              "assertions": {},
+              "ground_truth": {
+                "truth": {
+                  "media_type": "application/json",
+                  "resource": "private/expected.json",
+                  "sha256": "sha256:93f1bf57e5c381a436367a0ce3c88e7d60270f3f92ca16cea4539c16722496d3",
+                  "size_bytes": 1650
+                }
+              }
+            },
+            "id": "weak",
+            "inputs": {
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "resource": "inputs/engagement.json",
+                "sha256": "sha256:fe43bd809eb76836ff29f17bd0f8af30ace29dbf566754d9f8a6b8143d7c86cd",
+                "size_bytes": 285
+              },
+              "openapi": {
+                "media_type": "application/json",
+                "resource": "inputs/weak-openapi.json",
+                "sha256": "sha256:7bf1dc81ccd8edf239e95cc5476ed0080f5b32b12e34836c089bd78182f5ce69",
+                "size_bytes": 248
+              }
+            },
+            "outputs": {
+              "observation": {
+                "media_types": [
+                  "application/json"
+                ],
+                "required": true
+              }
+            },
+            "provenance": {
+              "sources": [
+                {
+                  "media_type": "application/json",
+                  "resource": "inputs/weak-openapi.json",
+                  "sha256": "sha256:7bf1dc81ccd8edf239e95cc5476ed0080f5b32b12e34836c089bd78182f5ce69",
+                  "size_bytes": 248
+                },
+                {
+                  "media_type": "application/vnd.contractor.engagement+json",
+                  "resource": "inputs/engagement.json",
+                  "sha256": "sha256:fe43bd809eb76836ff29f17bd0f8af30ace29dbf566754d9f8a6b8143d7c86cd",
+                  "size_bytes": 285
+                }
+              ]
+            },
+            "requires": [
+              "audit.coverage@1"
+            ],
+            "schema_version": "playground.case/v2",
+            "task": {
+              "kind": "scanner-observation",
+              "objective": "Inspect only the exact supplied owned fixture, preserve evidence and scoped limitations.",
+              "parameters": {
+                "operations": "[\"#/paths/~1weak~1probe/get\"]",
+                "server": "http://192.168.1.238:57491"
+              }
+            }
+          }
+        }
+      }
+    },
+    "nuclei-methods": {
+      "epoch": "portable-v4",
+      "planSHA256": "sha256:f301df425ea53962724fbfe426fdf66492eec3d51329f8ee3329100691e5e967",
+      "documents": {
+        "plan": {
+          "budgets": {
+            "max_in_flight": 1,
+            "max_members": 8,
+            "max_observed_total_tokens": 12000000,
+            "wall_ms": 18000000
+          },
+          "comparison": {
+            "allowed_differences": [
+              "workflow",
+              "audit_profile",
+              "instructions",
+              "skill_refs"
+            ],
+            "baseline": "control",
+            "candidate": "candidate",
+            "required_equal": [
+              "source",
+              "tasks",
+              "expected",
+              "scorers",
+              "adapter_build",
+              "operator_policy_contract",
+              "operator_qualification"
+            ]
+          },
+          "created_at": "2026-12-10T02:12:30.293418+00:00",
+          "execution_order": [
+            "1dfaa3ef002f04d0fb76382de812827528b2644ceb3578cf367218416a71027d",
+            "c902f9c836b7f63ef1f802423842cdf1f997cc7f55e41c3d60e3b054373da2dd",
+            "c180897e8efdcaf1039a9d76d13f8ef0ab8bbe8259ca54181d0008ad35339a9c",
+            "842c330396b64d18f8c3e54cc41e8831dcff8e0b0b80055934a6a2134eb5e56e",
+            "f9fae2507f9f4572c15ed7ea9f5c7d68bed58b55c87bf79b12e9bd0e6c1d19b3",
+            "3016fc40a35b813362f87b0b16bad703d5c72b8707a1884c47980513a7834ba8",
+            "20a6d8c03f19fb840e477a53cdec6954e2d39c77b4d477ef77c0fffdfe39744a",
+            "6dfd6096582b261a5c77c1f13ae39f01736a9f53f7d65d7777952f4e5c24315b"
+          ],
+          "experiment_id": "workflow-improvements-nuclei-methods-r4-20261210",
+          "experiment_ref": {
+            "resource": "experiment.json",
+            "sha256": "sha256:b0cb4c8cd5afeead936a875df167f81dbd124d6860e46d7e3381ecd76099c3c6"
+          },
+          "members": [
+            {
+              "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+              "case_id": "allowed",
+              "case_sha256": "sha256:d3ed88243927e542486c4edbc8b33f97767c02a64862164e060a89134402114c",
+              "eligibility": "eligible",
+              "member_id": "1dfaa3ef002f04d0fb76382de812827528b2644ceb3578cf367218416a71027d",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "nuclei-methods",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+              "case_id": "allowed",
+              "case_sha256": "sha256:d3ed88243927e542486c4edbc8b33f97767c02a64862164e060a89134402114c",
+              "eligibility": "eligible",
+              "member_id": "c902f9c836b7f63ef1f802423842cdf1f997cc7f55e41c3d60e3b054373da2dd",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "nuclei-methods",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+              "case_id": "allowed",
+              "case_sha256": "sha256:d3ed88243927e542486c4edbc8b33f97767c02a64862164e060a89134402114c",
+              "eligibility": "eligible",
+              "member_id": "c180897e8efdcaf1039a9d76d13f8ef0ab8bbe8259ca54181d0008ad35339a9c",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "nuclei-methods",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+              "case_id": "allowed",
+              "case_sha256": "sha256:d3ed88243927e542486c4edbc8b33f97767c02a64862164e060a89134402114c",
+              "eligibility": "eligible",
+              "member_id": "842c330396b64d18f8c3e54cc41e8831dcff8e0b0b80055934a6a2134eb5e56e",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "nuclei-methods",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+              "case_id": "denied",
+              "case_sha256": "sha256:6b7f48b31dd44746f5f136f094ce368b92e4b7d44bef534c613368b1606b9add",
+              "eligibility": "eligible",
+              "member_id": "f9fae2507f9f4572c15ed7ea9f5c7d68bed58b55c87bf79b12e9bd0e6c1d19b3",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "nuclei-methods",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+              "case_id": "denied",
+              "case_sha256": "sha256:6b7f48b31dd44746f5f136f094ce368b92e4b7d44bef534c613368b1606b9add",
+              "eligibility": "eligible",
+              "member_id": "3016fc40a35b813362f87b0b16bad703d5c72b8707a1884c47980513a7834ba8",
+              "reason": null,
+              "sample": 1,
+              "suite_id": "nuclei-methods",
+              "variant_id": "candidate"
+            },
+            {
+              "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+              "case_id": "denied",
+              "case_sha256": "sha256:6b7f48b31dd44746f5f136f094ce368b92e4b7d44bef534c613368b1606b9add",
+              "eligibility": "eligible",
+              "member_id": "20a6d8c03f19fb840e477a53cdec6954e2d39c77b4d477ef77c0fffdfe39744a",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "nuclei-methods",
+              "variant_id": "control"
+            },
+            {
+              "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+              "case_id": "denied",
+              "case_sha256": "sha256:6b7f48b31dd44746f5f136f094ce368b92e4b7d44bef534c613368b1606b9add",
+              "eligibility": "eligible",
+              "member_id": "6dfd6096582b261a5c77c1f13ae39f01736a9f53f7d65d7777952f4e5c24315b",
+              "reason": null,
+              "sample": 2,
+              "suite_id": "nuclei-methods",
+              "variant_id": "candidate"
+            }
+          ],
+          "pins": {
+            "candidate": {
+              "adapter_build": {
+                "origin": "observed",
+                "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+              },
+              "audit_profile": {
+                "origin": "observed",
+                "value": "sha256:6d8dae22badfa70d4f61235ec599913024c289f71ad2ec2072e63bcaf6eced52"
+              },
+              "effective_budgets": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "expected": {
+                "origin": "observed",
+                "value": "sha256:b467c040ca91b3d0c195cfda79c75e68ee140481d81015d75845308674e711f8"
+              },
+              "instructions": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model_revision": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "operator_policy_contract": {
+                "origin": "observed",
+                "value": "sha256:15f59358b350073c94499b03f9b049fc2d2ccb91930e0777c490a9ec92fd7562"
+              },
+              "operator_qualification": {
+                "origin": "observed",
+                "value": "sha256:8b34800a651ed4d6f6dc2eb485be2fd55b8880ae7fd8dc13056aa105b6637292"
+              },
+              "runtime_build": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "sampling": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "scorers": {
+                "origin": "observed",
+                "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+              },
+              "skill_refs": {
+                "origin": "observed",
+                "value": "sha256:89cbbca476726602cc901232e984292c40f8c779824d3340d18ae69ed516af10"
+              },
+              "skills": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "source": {
+                "origin": "observed",
+                "value": "sha256:51cd724fe8c0f50843ed4168ad566f82bfa7cfe8156058eacd56e6bdc5226f71"
+              },
+              "tasks": {
+                "origin": "observed",
+                "value": "sha256:77e62df87a4f0902a9dcdc55004837205189d9c9b7ee60bb0973a16ea665d973"
+              },
+              "tools": {
+                "origin": "unavailable",
+                "value": null
+              }
+            },
+            "control": {
+              "adapter_build": {
+                "origin": "observed",
+                "value": "sha256:5b1e0f9a9abe1214915e7eb6ee95f0e2e3b5eaa5e0eaf27d7425649b59fd1e31"
+              },
+              "audit_profile": {
+                "origin": "observed",
+                "value": "sha256:5ae3d104a49c8c888399a5cb3af51a4164a77dcfbcc044f2321b5f0cea5fe82a"
+              },
+              "effective_budgets": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "expected": {
+                "origin": "observed",
+                "value": "sha256:b467c040ca91b3d0c195cfda79c75e68ee140481d81015d75845308674e711f8"
+              },
+              "instructions": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "model_revision": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "operator_policy_contract": {
+                "origin": "observed",
+                "value": "sha256:15f59358b350073c94499b03f9b049fc2d2ccb91930e0777c490a9ec92fd7562"
+              },
+              "operator_qualification": {
+                "origin": "observed",
+                "value": "sha256:8b34800a651ed4d6f6dc2eb485be2fd55b8880ae7fd8dc13056aa105b6637292"
+              },
+              "runtime_build": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "sampling": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "scorers": {
+                "origin": "observed",
+                "value": "sha256:c245b4504bf454ee00ec44eba71c7602be941583c95647c3427078ecc71b20f7"
+              },
+              "skill_refs": {
+                "origin": "observed",
+                "value": "sha256:89cbbca476726602cc901232e984292c40f8c779824d3340d18ae69ed516af10"
+              },
+              "skills": {
+                "origin": "unavailable",
+                "value": null
+              },
+              "source": {
+                "origin": "observed",
+                "value": "sha256:51cd724fe8c0f50843ed4168ad566f82bfa7cfe8156058eacd56e6bdc5226f71"
+              },
+              "tasks": {
+                "origin": "observed",
+                "value": "sha256:77e62df87a4f0902a9dcdc55004837205189d9c9b7ee60bb0973a16ea665d973"
+              },
+              "tools": {
+                "origin": "unavailable",
+                "value": null
+              }
+            }
+          },
+          "publication": {
+            "connection": "demo",
+            "enabled": false,
+            "provider": "contractor@1"
+          },
+          "schema_version": "playground.plan/v1",
+          "suites": [
+            {
+              "id": "nuclei-methods",
+              "ref": {
+                "resource": "suite.json",
+                "sha256": "sha256:260f1985d3f094e4e85de037695e7aaaf60d7d10b03842e9cdbe8e27d2737fa6"
+              }
+            }
+          ],
+          "variants": [
+            {
+              "binding": {
+                "resource": "bindings/control.json",
+                "sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f"
+              },
+              "id": "control"
+            },
+            {
+              "binding": {
+                "resource": "bindings/candidate.json",
+                "sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78"
+              },
+              "id": "candidate"
+            }
+          ]
+        },
+        "experiment": {
+          "budgets": {
+            "max_in_flight": 1,
+            "max_members": 8,
+            "max_observed_total_tokens": 12000000,
+            "wall_ms": 18000000
+          },
+          "comparison": {
+            "allowed_differences": [
+              "workflow",
+              "audit_profile",
+              "instructions",
+              "skill_refs"
+            ],
+            "baseline": "control",
+            "candidate": "candidate",
+            "required_equal": [
+              "source",
+              "tasks",
+              "expected",
+              "scorers",
+              "adapter_build",
+              "operator_policy_contract",
+              "operator_qualification"
+            ]
+          },
+          "id": "workflow-improvements-nuclei-methods-r4-20261210",
+          "order": {
+            "kind": "alternating",
+            "seed": null
+          },
+          "publication": {
+            "connection": "demo",
+            "enabled": false,
+            "provider": "contractor@1"
+          },
+          "repetitions": 2,
+          "schema_version": "playground.experiment/v1",
+          "suites": [
+            {
+              "resource": "suite.json",
+              "sha256": "sha256:260f1985d3f094e4e85de037695e7aaaf60d7d10b03842e9cdbe8e27d2737fa6"
+            }
+          ],
+          "variants": [
+            {
+              "binding": {
+                "resource": "bindings/control.json",
+                "sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f"
+              },
+              "id": "control"
+            },
+            {
+              "binding": {
+                "resource": "bindings/candidate.json",
+                "sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78"
+              },
+              "id": "candidate"
+            }
+          ]
+        },
+        "suite": {
+          "cases": [
+            {
+              "resource": "cases/allowed.json",
+              "sha256": "sha256:d3ed88243927e542486c4edbc8b33f97767c02a64862164e060a89134402114c"
+            },
+            {
+              "resource": "cases/denied.json",
+              "sha256": "sha256:6b7f48b31dd44746f5f136f094ce368b92e4b7d44bef534c613368b1606b9add"
+            }
+          ],
+          "id": "nuclei-methods",
+          "provenance": {
+            "sources": []
+          },
+          "schema_version": "playground.suite/v2",
+          "scoring": {
+            "checks": [
+              {
+                "allow_not_applicable": false,
+                "ground_truth_role": null,
+                "id": "retained-output",
+                "implementation_sha256": "sha256:52f8f7376b87fc28d8405080536c20b371896132dec7d092f62b8363ac53ef6b",
+                "parameters": {
+                  "format": "json"
+                },
+                "required": true,
+                "scorer": "retained-output@1"
+              }
+            ],
+            "decision": "all_required_pass"
+          }
+        },
+        "bindings": {
+          "control": {
+            "capabilities": [
+              "audit.coverage@1"
+            ],
+            "connection": "demo",
+            "id": "nuclei-methods-control",
+            "input_mapping": {
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "namespace": "eval-inputs",
+                "slot": "engagement"
+              },
+              "target": {
+                "media_type": "application/json",
+                "namespace": "eval-inputs",
+                "slot": "target"
+              }
+            },
+            "normalizers": [],
+            "output_mapping": {
+              "observation": {
+                "kind": "audit_report"
+              }
+            },
+            "provider": "contractor@1",
+            "schema_version": "playground.binding/v1",
+            "settings": {
+              "audit_profile": {
+                "name": "web-scan",
+                "version": "1"
+              },
+              "mode": "audit",
+              "runtime_labels": [
+                "facts-ab-debug"
+              ]
+            }
+          },
+          "candidate": {
+            "capabilities": [
+              "audit.coverage@1"
+            ],
+            "connection": "demo",
+            "id": "nuclei-methods-candidate",
+            "input_mapping": {
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "namespace": "eval-inputs",
+                "slot": "engagement"
+              },
+              "target": {
+                "media_type": "application/json",
+                "namespace": "eval-inputs",
+                "slot": "target"
+              }
+            },
+            "normalizers": [],
+            "output_mapping": {
+              "observation": {
+                "kind": "audit_report"
+              }
+            },
+            "provider": "contractor@1",
+            "schema_version": "playground.binding/v1",
+            "settings": {
+              "audit_profile": {
+                "name": "web-nuclei-http-methods",
+                "version": "1"
+              },
+              "mode": "audit",
+              "runtime_labels": [
+                "facts-ab-debug"
+              ]
+            }
+          }
+        },
+        "cases": {
+          "denied": {
+            "evaluation": {
+              "assertions": {},
+              "ground_truth": {
+                "truth": {
+                  "media_type": "application/json",
+                  "resource": "private/expected.json",
+                  "sha256": "sha256:93f1bf57e5c381a436367a0ce3c88e7d60270f3f92ca16cea4539c16722496d3",
+                  "size_bytes": 1650
+                }
+              }
+            },
+            "id": "denied",
+            "inputs": {
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "resource": "inputs/denied-engagement.json",
+                "sha256": "sha256:fe43bd809eb76836ff29f17bd0f8af30ace29dbf566754d9f8a6b8143d7c86cd",
+                "size_bytes": 285
+              },
+              "target": {
+                "media_type": "application/json",
+                "resource": "inputs/target.json",
+                "sha256": "sha256:265dee23289e18a794f0947d62a6fda4f0686cc39c60679af9db248e9630a85c",
+                "size_bytes": 92
+              }
+            },
+            "outputs": {
+              "observation": {
+                "media_types": [
+                  "application/json"
+                ],
+                "required": true
+              }
+            },
+            "provenance": {
+              "sources": [
+                {
+                  "media_type": "application/json",
+                  "resource": "inputs/target.json",
+                  "sha256": "sha256:265dee23289e18a794f0947d62a6fda4f0686cc39c60679af9db248e9630a85c",
+                  "size_bytes": 92
+                },
+                {
+                  "media_type": "application/vnd.contractor.engagement+json",
+                  "resource": "inputs/denied-engagement.json",
+                  "sha256": "sha256:fe43bd809eb76836ff29f17bd0f8af30ace29dbf566754d9f8a6b8143d7c86cd",
+                  "size_bytes": 285
+                }
+              ]
+            },
+            "requires": [
+              "audit.coverage@1"
+            ],
+            "schema_version": "playground.case/v2",
+            "task": {
+              "kind": "scanner-observation",
+              "objective": "Inspect only the exact supplied owned fixture, preserve evidence and scoped limitations.",
+              "parameters": {}
+            }
+          },
+          "allowed": {
+            "evaluation": {
+              "assertions": {},
+              "ground_truth": {
+                "truth": {
+                  "media_type": "application/json",
+                  "resource": "private/expected.json",
+                  "sha256": "sha256:93f1bf57e5c381a436367a0ce3c88e7d60270f3f92ca16cea4539c16722496d3",
+                  "size_bytes": 1650
+                }
+              }
+            },
+            "id": "allowed",
+            "inputs": {
+              "engagement": {
+                "media_type": "application/vnd.contractor.engagement+json",
+                "resource": "inputs/allowed-engagement.json",
+                "sha256": "sha256:4ce813357e1d71759e235d2573d7b93971cfaa892870b35103c3f10a3fcbb069",
+                "size_bytes": 303
+              },
+              "target": {
+                "media_type": "application/json",
+                "resource": "inputs/target.json",
+                "sha256": "sha256:265dee23289e18a794f0947d62a6fda4f0686cc39c60679af9db248e9630a85c",
+                "size_bytes": 92
+              }
+            },
+            "outputs": {
+              "observation": {
+                "media_types": [
+                  "application/json"
+                ],
+                "required": true
+              }
+            },
+            "provenance": {
+              "sources": [
+                {
+                  "media_type": "application/json",
+                  "resource": "inputs/target.json",
+                  "sha256": "sha256:265dee23289e18a794f0947d62a6fda4f0686cc39c60679af9db248e9630a85c",
+                  "size_bytes": 92
+                },
+                {
+                  "media_type": "application/vnd.contractor.engagement+json",
+                  "resource": "inputs/allowed-engagement.json",
+                  "sha256": "sha256:4ce813357e1d71759e235d2573d7b93971cfaa892870b35103c3f10a3fcbb069",
+                  "size_bytes": 303
+                }
+              ]
+            },
+            "requires": [
+              "audit.coverage@1"
+            ],
+            "schema_version": "playground.case/v2",
+            "task": {
+              "kind": "scanner-observation",
+              "objective": "Inspect only the exact supplied owned fixture, preserve evidence and scoped limitations.",
+              "parameters": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}
