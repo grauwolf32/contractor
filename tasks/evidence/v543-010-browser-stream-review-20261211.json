@@ -1,0 +1,215 @@
+{
+  "schema": "passive-browser-stream-skill-verification/v1",
+  "task": "V543-010",
+  "date": "2026-12-11",
+  "baseContractor": "2bb421da633ff8794d7c504664859c403bbe74f0",
+  "skills": [
+    {
+      "name": "browser-evidence-review",
+      "digest": "sha256:81e0618be9d84f8f7af51a2051dcefd1237a7bb21a9b4320b38be2085e27624a",
+      "manifest": {
+        "name": "browser-evidence-review",
+        "description": "Review retained browser screenshots, DOM/network observations and context records. Attribute actor, document and origin; distinguish visible client effects, server effects and missing evidence.",
+        "license": "Apache-2.0",
+        "metadata": {
+          "compatibility": "Contractor native Artifact/collection readers; passive report caller, no browser automation"
+        }
+      },
+      "resources": [
+        {
+          "path": "assets/license.txt",
+          "size": 11348
+        },
+        {
+          "path": "assets/provenance.md",
+          "size": 1091
+        },
+        {
+          "path": "references/browser-context.md",
+          "size": 1924
+        },
+        {
+          "path": "references/effects-and-captures.md",
+          "size": 2006
+        }
+      ]
+    },
+    {
+      "name": "websocket-sse-review",
+      "digest": "sha256:ba41be0e985c6ec44838b0b9abbea49226b404ea029c4bacb99ec0cebd05c931",
+      "manifest": {
+        "name": "websocket-sse-review",
+        "description": "Passively review recorded WebSocket and SSE claims: connection/message authorization, actual delivery, browser dispatch and reconnect/cursor evidence. Use supplied captures, not live transport.",
+        "license": "Apache-2.0",
+        "metadata": {
+          "compatibility": "Contractor native Artifact/collection readers and caller-owned report; no socket or EventSource client"
+        }
+      },
+      "resources": [
+        {
+          "path": "assets/license.txt",
+          "size": 11348
+        },
+        {
+          "path": "assets/provenance.md",
+          "size": 1697
+        },
+        {
+          "path": "references/sse-delivery.md",
+          "size": 2025
+        },
+        {
+          "path": "references/websocket-messages.md",
+          "size": 1971
+        }
+      ]
+    }
+  ],
+  "predecessorPreservation": {
+    "base": "2bb421da633ff8794d7c504664859c403bbe74f0",
+    "preservedCatalogEntries": 398,
+    "catalogEntries": 401,
+    "addedCatalogEntries": [
+      "agent-templates/findings_analyst@5",
+      "instructions/findings-analyst-browser-stream-worker-v5.md",
+      "workflows/findings-review@6"
+    ],
+    "preservedSkillFiles": 136
+  },
+  "checks": {
+    "packageAndAuthoringValidation": "passed for both packages",
+    "nativeCatalogAndConfigPackages": "passed",
+    "resolvedPassiveContractAndPackageTests": "passed; full browser_stream_review, graphql_oidc_review, http_boundary_review and skill_documents packages",
+    "initialCatalogTests": "Build rejected one unused os import in the new test file; removed it and reran all four complete packages successfully. Initial log retained.",
+    "ordinaryE2EPackage": "passed",
+    "process": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/(browser-stream-review|graphql-oidc-review)$"
+      ],
+      "exitCode": 0,
+      "seconds": 470.09,
+      "logSHA256": "sha256:4e52768f894a8a29416d9dce8fa93c8b067498a6f2abf40c14ec52dc846fadd6"
+    },
+    "processTerminalOutcomes": [
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/browser-stream-review/browser",
+        "Elapsed": 76.36
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/browser-stream-review/websocket",
+        "Elapsed": 73.76
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/browser-stream-review/sse",
+        "Elapsed": 74.84
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/browser-stream-review",
+        "Elapsed": 224.96
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/graphql-oidc-review/graphql",
+        "Elapsed": 73.85
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/graphql-oidc-review/federation",
+        "Elapsed": 134.96
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/graphql-oidc-review",
+        "Elapsed": 208.81
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses",
+        "Elapsed": 467.58
+      },
+      {
+        "Action": "pass",
+        "Elapsed": 468.349
+      }
+    ],
+    "lint": "passed",
+    "lintScriptTests": {
+      "run": 239,
+      "skipped": 4,
+      "passed": 235,
+      "skipReason": "Optional PostgreSQL/storage checks: CONTRACTOR_TEST_DATABASE_URL and CONTRACTOR_TEST_STORAGE_PODMAN_IMAGE unset in lint. Skips are not counted as coverage. Process proof uses its own configured PostgreSQL database and skips none."
+    }
+  },
+  "scope": {
+    "passiveToolsPreserved": true,
+    "existingFindingRevisionsPreserved": true,
+    "syntheticPublicCases": 9,
+    "privateGroundTruthDisclosed": false,
+    "targetRequestsAdded": false,
+    "browserActionsAdded": false,
+    "liveModelCalls": 0,
+    "demoDeployment": false,
+    "mainMerged": false
+  },
+  "knownLimits": [
+    "Scripted Gateway proves native core/reference disclosure, exact reads and report publication, not semantic model quality.",
+    "Private expectations are prepared and pinned, but no live-model assessment or benchmark score is claimed.",
+    "Existing PNG/JPEG delivery still requires confirmed supportsImages; this process proof uses text/JSON observations and does not qualify image interpretation.",
+    "Only Contractor changes; no Playground target, new browser/stream transport, parser, grader or persistence owner."
+  ],
+  "resources": {
+    "ownedTestDatabase": "contractor_test_v543_browser_stream",
+    "state": "explicitly dropped after all process harnesses joined"
+  },
+  "logs": {
+    "browser-authoring.log": {
+      "sha256": "sha256:db349825903d66adffea3ecf1bd8e1803043e8a71cf1a051235dabc5371f5bb0"
+    },
+    "stream-authoring.log": {
+      "sha256": "sha256:db349825903d66adffea3ecf1bd8e1803043e8a71cf1a051235dabc5371f5bb0"
+    },
+    "browser-package.json": {
+      "sha256": "sha256:46760264f481fce80e1227a30121ccb6f3447d8f277cca5122b39ab1efa983a8"
+    },
+    "stream-package.json": {
+      "sha256": "sha256:98e1988f1f4c132862492c8c2ba7292d47a069a95a9d466b7ee1dbea2025f9a8"
+    },
+    "catalog-and-fixture-tests-initial.log": {
+      "sha256": "sha256:b012bd0203e71dbd88a7792028d8d84af514582f10ad2797606ae2d9a39a6417"
+    },
+    "catalog-and-fixture-tests.log": {
+      "sha256": "sha256:9df5c712ea3730c9c88542b02a4febaca7db5a0c9f714ec743622d3579286980"
+    },
+    "config-validation.log": {
+      "sha256": "sha256:32fec83ac2efe95b3e3109de9c8f361c015cff1c9c6f93e0e4cc14065ece847b"
+    },
+    "test-config.log": {
+      "sha256": "sha256:8976bea72e0a4b49e6e3f5e4ed13658ad594625baa25ca8a9f9b2004b4c30854"
+    },
+    "ordinary-e2e.log": {
+      "sha256": "sha256:b87f3e7f490ed8e691c060800b1fff6c31728b731cc1afad77e8b2cd44b35acb"
+    },
+    "process-tests.jsonl": {
+      "sha256": "sha256:4e52768f894a8a29416d9dce8fa93c8b067498a6f2abf40c14ec52dc846fadd6"
+    },
+    "lint.log": {
+      "sha256": "sha256:a54953501f290a438112a0785d1b4ae9d447f1101b208ddfd000aec529a15d35"
+    },
+    "docs-dependencies.log": {
+      "sha256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    }
+  },
+  "implementationCommit": "0d5ecc579af2b8defc5a800be77606d49a876e10"
+}

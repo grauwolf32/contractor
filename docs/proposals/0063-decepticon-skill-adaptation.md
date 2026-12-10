@@ -429,3 +429,27 @@ transport и не меняют finding/verification/severity. Предыдущи
 Изменений Playground, live-model Eval и deployment в этом срезе нет.
 
 Задача: V543-009. [Руководство](../guides/graphql-oidc-review.md).
+
+## 13. Browser и WebSocket/SSE evidence review — 11 декабря 2026
+
+Пользователь выбрал продолжить с WebSocket/SSE и добавить Browser evidence
+review двумя отдельными Skills. Реализованы `browser-evidence-review` и
+`websocket-sse-review`, по два on-demand references. Первый — самостоятельно
+написанная методика атрибуции browser context и client/server effects. Второй
+адаптирует доказательную часть двух прочитанных WS/SSE bundles; source hashes
+и ограничения review сохранены в provenance. Их команды, replay, exfiltration,
+глобальная установка tools, enumeration и flooding не перенесены. Ошибочное
+утверждение upstream о CORS у EventSource исключено после сверки со стандартом.
+
+Потребитель — passive `findings-review@6` / `findings_analyst@5`, сохраняющий
+контракт версии 5 и добавляющий только Skills и условную caller guidance.
+Исходники необязательны. Никаких browser actions, новых соединений, transport,
+protocol parser или finding/verification/severity mutation пакет не вводит.
+
+Девять synthetic evidence-only records в Contractor разделяют observed effect,
+защиту и неполное наблюдение для browser display, WS topic delivery и SSE
+script-readable delivery. Private expectations изолированы от model inputs.
+Native package/catalog и scripted Server/Runtime proof проверяют интеграцию,
+без заявления о model quality, live capture capability или deployment.
+
+Задача: V543-010. [Руководство](../guides/browser-stream-review.md).
