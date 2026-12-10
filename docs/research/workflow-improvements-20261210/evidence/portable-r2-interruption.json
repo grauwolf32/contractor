@@ -1,0 +1,2130 @@
+{
+  "at": "2026-12-10T01:47:07.823246+00:00",
+  "reason": "Integer wall_ms truncation disagrees with exact sub-millisecond interval required by unchanged portable format. Clients exited at full Result publication; native execution did not fail.",
+  "originalR2Plans": [
+    {
+      "study": "source-scan",
+      "planSha256": "sha256:4fea8a118688b3c8a08d87edaec48d3e4212538c5d97c1f85dc7d6a1e26ceda4",
+      "experimentId": "workflow-improvements-source-scan-r2-20261210",
+      "expectedMembers": 12,
+      "submittedMembers": 0,
+      "lastPortableOutcomes": {
+        "unsubmitted": 12
+      },
+      "status": "prepared-withdrawn-before-dispatch",
+      "originalJournalRetained": true,
+      "members": [
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "b62004dd78174aab837bb403e41abba5a4a4634a73c41bc61e57b8f29284e1fa",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "f2a5005ec994e85adf7635a6dfb1e8ed76d8b802c12aec53c19dfdb8b922453e",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "caac87d961f550460122c90b867af9473295ef886d42023c6aee474824fa8bd3",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "guarded",
+          "case_sha256": "sha256:eef9893cc18789e91b399c5a0a76bcdf3f0c82f013631ac4d15ae2c48d4a2f5c",
+          "eligibility": "eligible",
+          "member_id": "ae278effa94c74d732f732352e2401b36670fc455a4f776595d26061d9e045dc",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "29bf0cee61cbf33e33d19821cd14e855c27e6094495c401f3da0712af3ef4d72",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "865ef7be092f7360e2d3603860729698bc1f0d472c735eee9582b989eb7acbcb",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "3f1b0a11d6631b547aa0bfa897b2834c05b66796b82217f90f6102dc9f2c047f",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "5a836c77510fd91b20193908f8a624b246827c15166a464a458e44f3200a9e78",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "90223a7f5d8f1c3e0c040b47e5e1a3c68dc886334b18893a86b3ab44bb2a95c8",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "46d0dec584c6f44390af54900ef76f114e8c0929d1c674e1c2beae053c57bc8d",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:45c2ad22aa67f88ea9c179c5bdf30e0422593f9cc9750633a898e455a767a7bf",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "91c03e08aa0906c777306ad9cb778d71ba324b13e6f319451037f40c6c726aac",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:d8e93ced5f505874d739d7b0dfda4df45cc58a53ba15de21414161c8a69caa3f",
+          "case_id": "other-family",
+          "case_sha256": "sha256:f8def29bada0a2c28128a5968d716b427203c6a1173aa941874d77c136d3a8ad",
+          "eligibility": "eligible",
+          "member_id": "688bdf7521786c440c24c97b6fa731a9d4c8a699906e2f1a620c7c1cda640905",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "source-scan",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 12,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      }
+    },
+    {
+      "study": "http-discovery",
+      "planSha256": "sha256:676940a9e5a3d5ac8b0e7c7023f324f3b55c3e59dc5ead9278a14e5ed38c9b9b",
+      "experimentId": "workflow-improvements-http-discovery-r2-20261210",
+      "expectedMembers": 12,
+      "submittedMembers": 0,
+      "lastPortableOutcomes": {
+        "unsubmitted": 12
+      },
+      "status": "prepared-withdrawn-before-dispatch",
+      "originalJournalRetained": true,
+      "members": [
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "7d73e978612e15a4fb913dfcaede91afd07ee67c77288afa2e4a3b9a0a267810",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "72d4027c7746bcc2e7f1e81973258a53881755bad5afcf38469794ea53e7b177",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "ebebd5c01148926bc9c12b937a44504ad63bc2f8e7f00041e2074175041c7bd7",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "observed",
+          "case_sha256": "sha256:844d98c16641a3ad5503bc0d8eed520e1b37f99608a6b06d6af830c05edb1e8a",
+          "eligibility": "eligible",
+          "member_id": "28f1390db7ae3321a39df81b8894a2fbfdfaea856f2d74a5606fca3c4389b540",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "f8f787714b4853cfe475178d4f19145ce8f93c232bdf9f1f277d784c599eb147",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "1096217b0104e4deef5813c481e030c171f3ce9404d068042ba70993b9ac0b6f",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "6835e0eb5b0fc411105114368e177c3e261164f1379c9d9b28ef453ab37b2d43",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "wildcard",
+          "case_sha256": "sha256:b024fd130751452ebb70c266fd5ad5af8200a718515ed989717c0ab0b8a8f671",
+          "eligibility": "eligible",
+          "member_id": "acb48a77ab1e092fdcf773d27bbf4887d19bbb6a3ee1d1c4b6c0ef4a68f5b786",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "0440e44bee34ffdb75da2a9dbe11491730b73fac3fb00d470f46918eb513005b",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "b4e35c48d2ccf4009946f44ae09708ce467e6fb6add025ab44dbcc3bc10e63e4",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:1f748f7332b1d894dcf16c002aa215eec7e11d75edaa3e47b49ffcfe49d6e96f",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "6f1098434c04aac5693688d17156f9ff4823104d5fc8b7aefabc78e862e5f097",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:3855d1d6f6e094805555b81e859a6038bbb1eb722768f373fa3d0ec2161c52b9",
+          "case_id": "protected",
+          "case_sha256": "sha256:bb213c907d8f687ffacc250d91fafa5df78b61d462f855b4fd94b15323407cf2",
+          "eligibility": "eligible",
+          "member_id": "7bcb486a6ae88e7dcf4ba464a8093e7da0a1a2cacde488fa8466c8ff5f193acb",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "http-discovery",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 12,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      }
+    },
+    {
+      "study": "nuclei-response",
+      "planSha256": "sha256:41e0c6bac1ff51dbb082479633937ac88792f27a0d570149a944cb5eb4183935",
+      "experimentId": "workflow-improvements-nuclei-response-r2-20261210",
+      "expectedMembers": 8,
+      "submittedMembers": 1,
+      "lastPortableOutcomes": {
+        "unknown": 1,
+        "unsubmitted": 7
+      },
+      "status": "client-exited-result-invariant",
+      "originalJournalRetained": true,
+      "members": [
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "0bf1cc9a32a82181064a6d94a4e4b33dd6c45d028b69e808ed6162a36b370bcd",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "submitted": true,
+          "lastPortableExecution": {
+            "finished_at": null,
+            "reason": "provider_observation_incomplete",
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+                "kind": "audit",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_149548b96b23b563d803839a015bd7e1",
+                "kind": "run",
+                "provider": "contractor@1"
+              },
+              {
+                "connection_id": "demo",
+                "id": "run_b3d3e706078c93cac43781a5974922c8",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:41:48.686144Z",
+            "state": "unknown"
+          }
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "7ed18cc58eaf7bd1aacf1d57d95b3ec8aa537065c57da98bb72415d501bafbf8",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "9c4e17be580b56e82fc434435e273a3cffcfec6795ac81a69a92f7ed6006421c",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "weak",
+          "case_sha256": "sha256:9bc895b1b1db297880edeba1cf14b3b02cc34a8e402caba87fa5e239e2152621",
+          "eligibility": "eligible",
+          "member_id": "9aa78268fbbac8678241eaaea8213fdbea83c8dabbfa1e5565d047d1ebffc61c",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "cb2f5ed32a5ffdc85741d2daa54918e61279401457f7e4b992ca9e799dbdbcf5",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "346d28d199ce2d22014b2c622c055b734eda0de4a6c38e04aab643cfa9d06da0",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:256c133dd3160d49c4a1da87abd78c5955b17eb4584aa841a014a7634854d628",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "511f02dccb8361378b7388b739d5580a454d9da12f03bd7be449c879fb3a858a",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:4f4ef43df688b119237ab6815c0e9b7c8160aba1e1fb535336c6c755bd55ed44",
+          "case_id": "strict",
+          "case_sha256": "sha256:db19c08316a72d46a15f203ab0290b41a610098f38792af74a86dd2a113d8c1d",
+          "eligibility": "eligible",
+          "member_id": "f8d00204fe5c5ede5bcee37483a5d6211688bfad99a945a92c3f0f0a979fbbd8",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-response",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 8,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      }
+    },
+    {
+      "study": "nuclei-methods",
+      "planSha256": "sha256:c4bf13ed01ca27c1169745507998aeb219a89d84861609a8a1dacbba7212ecfe",
+      "experimentId": "workflow-improvements-nuclei-methods-r2-20261210",
+      "expectedMembers": 8,
+      "submittedMembers": 0,
+      "lastPortableOutcomes": {
+        "unsubmitted": 8
+      },
+      "status": "prepared-withdrawn-before-dispatch",
+      "originalJournalRetained": true,
+      "members": [
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "d93ac47efca06d094602d6830a56300bef79f5dc6b90f55c8629d95505aa9d4f",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "53d121baa139980c192c0dbcc1642320efd67e8301bc49b2ed73904c2ff1d99d",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "2f7f771289824cc6fc86f3f77b5a6b50b892051a7a93d2aaeab8be2cc8149b59",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "allowed",
+          "case_sha256": "sha256:854670e1d18df91bdb120ef78f4042db763a79d43bfd5c5b6f6ca1f583b9d679",
+          "eligibility": "eligible",
+          "member_id": "ef57f0f9a45767171878cce8c3bc2716da87d195701229c2f37db83f41b15c35",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "f0ae2d2e68a716add82a3dfb9f33893d731073936d1e6524b1e4a5961f05d970",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "05021008434ec5fb1498ce1e388145549769cc79d020a77a862a1fd1dadddb4d",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:ab976561cd42c819b97e6e3cc5b59adbdb90434b5316050e5646d9c6e5c2a01f",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "a63d8d2a51fc4ff7c7a8e9bfc8e9fd01d3e6f13f303078f777e207fd066e777b",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "control",
+          "submitted": false,
+          "lastPortableExecution": null
+        },
+        {
+          "binding_sha256": "sha256:fae38c04d27800d568ea1fc8a41c6a2f554b404609fe7b1361b58e566a6e9f78",
+          "case_id": "denied",
+          "case_sha256": "sha256:ad062dad9214e8384b3c7944cc47c1bcb0cffaaa200d7fc5252bb3f9cf37d39d",
+          "eligibility": "eligible",
+          "member_id": "9c70ed6bf79c1d57d00793235b38b549b401b9b57b784c21c1539375253dcf8f",
+          "reason": null,
+          "sample": 2,
+          "suite_id": "nuclei-methods",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 8,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      }
+    },
+    {
+      "study": "source-scan-pilot",
+      "planSha256": "sha256:2ccac373919913a4c6873024c3dd15d420445727f7d1adada7b40b7666240c5b",
+      "experimentId": "workflow-improvements-source-scan-pilot-r2-20261210",
+      "expectedMembers": 2,
+      "submittedMembers": 1,
+      "lastPortableOutcomes": {
+        "running": 1,
+        "unsubmitted": 1
+      },
+      "status": "client-exited-result-invariant",
+      "originalJournalRetained": true,
+      "members": [
+        {
+          "binding_sha256": "sha256:748b7178094ede2feaa3c417813d9742caba25ca855f44b3de7353e013daf50d",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "4e2df466e9a86815d1e37780ef4824190ad86c03176e0bcd24d3a08c18f667fc",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan-pilot",
+          "variant_id": "control",
+          "submitted": true,
+          "lastPortableExecution": {
+            "finished_at": null,
+            "reason": null,
+            "refs": [
+              {
+                "connection_id": "demo",
+                "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+                "kind": "run",
+                "provider": "contractor@1"
+              }
+            ],
+            "started_at": "2026-12-10T01:41:47.440219Z",
+            "state": "running"
+          }
+        },
+        {
+          "binding_sha256": "sha256:f498d23200a80fc16b3349f307d6d03cc9d94d6292445e90f1452a0937ef5ca0",
+          "case_id": "unsafe",
+          "case_sha256": "sha256:d4704dfdfd0c345701fb255ebe5968c41ae431ab6403e55d540296de230faea6",
+          "eligibility": "eligible",
+          "member_id": "013b5ead8d2e09abaaef52e75f69732da80533e29e5233d34fecffee71081caa",
+          "reason": null,
+          "sample": 1,
+          "suite_id": "source-scan-pilot",
+          "variant_id": "candidate",
+          "submitted": false,
+          "lastPortableExecution": null
+        }
+      ],
+      "budgets": {
+        "max_in_flight": 1,
+        "max_members": 2,
+        "max_observed_total_tokens": 12000000,
+        "wall_ms": 18000000
+      }
+    }
+  ],
+  "V3FullResultReadOnlyQualification": {
+    "at": "2026-12-10T01:46:02.463076+00:00",
+    "providerBuild": "sha256:fb28cfef21753f1f7c1a17bd7df133dc6d9bb5fc055e129b3cb0ea3f0442e8ec",
+    "primaryExternalCheckoutEdited": false,
+    "records": [
+      {
+        "version": "portable",
+        "study": "source-scan-pilot",
+        "memberId": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+        "execution": {
+          "refs": [
+            {
+              "connection_id": "demo",
+              "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+              "kind": "run",
+              "provider": "contractor@1"
+            }
+          ],
+          "state": "succeeded",
+          "started_at": "2026-12-10T01:29:13.139483Z",
+          "finished_at": "2026-12-10T01:29:28.753988Z",
+          "reason": null
+        },
+        "collection": {
+          "status": "complete",
+          "gaps": []
+        },
+        "resultSha256": "sha256:dd2b789de7ec8d9bf108bb0643077a228a262b39cae5398d423a2217f0e1622d",
+        "usage": {
+          "input_tokens": {
+            "value": 63282,
+            "unit": "tokens",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+              }
+            ],
+            "scope": {
+              "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "output_tokens": {
+            "value": 2671,
+            "unit": "tokens",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+              }
+            ],
+            "scope": {
+              "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "total_tokens": {
+            "value": 65953,
+            "unit": "tokens",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+              }
+            ],
+            "scope": {
+              "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cached_input_tokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "source_refs": [],
+            "scope": {
+              "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [
+                "provider does not expose cached tokens"
+              ],
+              "interval": null
+            }
+          },
+          "model_calls": {
+            "value": 8,
+            "unit": "calls",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+              }
+            ],
+            "scope": {
+              "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "tool_calls": {
+            "value": 10,
+            "unit": "calls",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+              }
+            ],
+            "scope": {
+              "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "tool_failures": {
+            "value": 1,
+            "unit": "calls",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1.json",
+                "sha256": "sha256:c75c3ff9aa46241fb3ef4f2176e252c97a3d2f7b90bc6b8f8a68758aa56312b1"
+              }
+            ],
+            "scope": {
+              "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wall_ms": {
+            "value": null,
+            "unit": "milliseconds",
+            "completeness": "unavailable",
+            "source_refs": [],
+            "scope": {
+              "member_id": "8f7ba7e67f036f77bdfe537596dbc84ce33415d155533bf233e0bedb0c3883b4",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [
+                "native interval is not exactly representable as integer milliseconds"
+              ],
+              "interval": null
+            }
+          }
+        },
+        "oldPlanOrJournalModified": false,
+        "newNativeExecution": false
+      },
+      {
+        "version": "portable",
+        "study": "nuclei-response",
+        "memberId": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+        "execution": {
+          "refs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+              "kind": "audit",
+              "provider": "contractor@1"
+            },
+            {
+              "provider": "contractor@1",
+              "connection_id": "demo",
+              "kind": "run",
+              "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+            },
+            {
+              "provider": "contractor@1",
+              "connection_id": "demo",
+              "kind": "run",
+              "id": "run_893c869790b3cbcb1813df50f171cd1c"
+            }
+          ],
+          "state": "succeeded",
+          "started_at": "2026-12-10T01:29:34.723962Z",
+          "finished_at": "2026-12-10T01:29:55.633375Z",
+          "reason": null
+        },
+        "collection": {
+          "status": "complete",
+          "gaps": []
+        },
+        "resultSha256": "sha256:eedbb419f8636e69338dddbdb2eecb22f927de0e8da266375f399a8be8471291",
+        "usage": {
+          "input_tokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+              },
+              {
+                "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+              },
+              {
+                "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+              },
+              {
+                "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+              }
+            ],
+            "scope": {
+              "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                }
+              ],
+              "missing": [
+                "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "output_tokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+              },
+              {
+                "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+              },
+              {
+                "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+              },
+              {
+                "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+              }
+            ],
+            "scope": {
+              "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                }
+              ],
+              "missing": [
+                "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "total_tokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+              },
+              {
+                "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+              },
+              {
+                "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+              },
+              {
+                "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+              }
+            ],
+            "scope": {
+              "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                }
+              ],
+              "missing": [
+                "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "cached_input_tokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "source_refs": [],
+            "scope": {
+              "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                }
+              ],
+              "missing": [
+                "provider does not expose cached tokens"
+              ],
+              "interval": null
+            }
+          },
+          "model_calls": {
+            "value": null,
+            "unit": "calls",
+            "completeness": "unavailable",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+              },
+              {
+                "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+              },
+              {
+                "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+              },
+              {
+                "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+              }
+            ],
+            "scope": {
+              "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                }
+              ],
+              "missing": [
+                "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "tool_calls": {
+            "value": 3,
+            "unit": "calls",
+            "completeness": "partial",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+              },
+              {
+                "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+              },
+              {
+                "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+              },
+              {
+                "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+              }
+            ],
+            "scope": {
+              "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                }
+              ],
+              "missing": [
+                "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "tool_failures": {
+            "value": 2,
+            "unit": "calls",
+            "completeness": "partial",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11.json",
+                "sha256": "sha256:919bd4f90bedc353a41152616c498c8925002009905c5adba9a1a521c0c56e11"
+              },
+              {
+                "resource": "private/observations/items-ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a.json",
+                "sha256": "sha256:ef6337712124a6a63ed178a6831e350dd9b926f3724786e03146c77ac7f8fe8a"
+              },
+              {
+                "resource": "private/observations/child-866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41.json",
+                "sha256": "sha256:866414dce72d1f27475218e7e97fb0a406393927349ec67fcd2f4752cdaf7a41"
+              },
+              {
+                "resource": "private/observations/child-389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0.json",
+                "sha256": "sha256:389faebc543f9bfc4ce791c339d0fe72e3f16df1b86602b17976e8e4f1a769a0"
+              }
+            ],
+            "scope": {
+              "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                }
+              ],
+              "missing": [
+                "run run_308b1eb0c663456eb3ead5b30a2be41c: attempt metrics unavailable",
+                "run run_893c869790b3cbcb1813df50f171cd1c: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "wall_ms": {
+            "value": null,
+            "unit": "milliseconds",
+            "completeness": "unavailable",
+            "source_refs": [],
+            "scope": {
+              "member_id": "334edc68559c0a14bda2caf36209a871d67e992951e3d478a5a9abba8ffc9ac2",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_308b1eb0c663456eb3ead5b30a2be41c"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_893c869790b3cbcb1813df50f171cd1c"
+                }
+              ],
+              "missing": [
+                "native interval is not exactly representable as integer milliseconds"
+              ],
+              "interval": null
+            }
+          }
+        },
+        "oldPlanOrJournalModified": false,
+        "newNativeExecution": false
+      },
+      {
+        "version": "portable-v2",
+        "study": "source-scan-pilot",
+        "memberId": "4e2df466e9a86815d1e37780ef4824190ad86c03176e0bcd24d3a08c18f667fc",
+        "execution": {
+          "refs": [
+            {
+              "connection_id": "demo",
+              "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+              "kind": "run",
+              "provider": "contractor@1"
+            }
+          ],
+          "state": "succeeded",
+          "started_at": "2026-12-10T01:41:47.440219Z",
+          "finished_at": "2026-12-10T01:42:03.001048Z",
+          "reason": null
+        },
+        "collection": {
+          "status": "complete",
+          "gaps": []
+        },
+        "resultSha256": "sha256:b5c98d3226d7e8d8307da2bb4e48ce32363e868190bb127e0de70b62637f62b2",
+        "usage": {
+          "input_tokens": {
+            "value": 53036,
+            "unit": "tokens",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8.json",
+                "sha256": "sha256:e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8"
+              }
+            ],
+            "scope": {
+              "member_id": "4e2df466e9a86815d1e37780ef4824190ad86c03176e0bcd24d3a08c18f667fc",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "output_tokens": {
+            "value": 2553,
+            "unit": "tokens",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8.json",
+                "sha256": "sha256:e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8"
+              }
+            ],
+            "scope": {
+              "member_id": "4e2df466e9a86815d1e37780ef4824190ad86c03176e0bcd24d3a08c18f667fc",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "total_tokens": {
+            "value": 55589,
+            "unit": "tokens",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8.json",
+                "sha256": "sha256:e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8"
+              }
+            ],
+            "scope": {
+              "member_id": "4e2df466e9a86815d1e37780ef4824190ad86c03176e0bcd24d3a08c18f667fc",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "cached_input_tokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "source_refs": [],
+            "scope": {
+              "member_id": "4e2df466e9a86815d1e37780ef4824190ad86c03176e0bcd24d3a08c18f667fc",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [
+                "provider does not expose cached tokens"
+              ],
+              "interval": null
+            }
+          },
+          "model_calls": {
+            "value": 7,
+            "unit": "calls",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8.json",
+                "sha256": "sha256:e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8"
+              }
+            ],
+            "scope": {
+              "member_id": "4e2df466e9a86815d1e37780ef4824190ad86c03176e0bcd24d3a08c18f667fc",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "tool_calls": {
+            "value": 9,
+            "unit": "calls",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8.json",
+                "sha256": "sha256:e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8"
+              }
+            ],
+            "scope": {
+              "member_id": "4e2df466e9a86815d1e37780ef4824190ad86c03176e0bcd24d3a08c18f667fc",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "tool_failures": {
+            "value": 0,
+            "unit": "calls",
+            "completeness": "complete",
+            "source_refs": [
+              {
+                "resource": "private/observations/run-e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8.json",
+                "sha256": "sha256:e80e830008acedeacd7fc3d470a09ed27a2e65643e6d79a20ff350f1fc1d43a8"
+              }
+            ],
+            "scope": {
+              "member_id": "4e2df466e9a86815d1e37780ef4824190ad86c03176e0bcd24d3a08c18f667fc",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [],
+              "interval": null
+            }
+          },
+          "wall_ms": {
+            "value": null,
+            "unit": "milliseconds",
+            "completeness": "unavailable",
+            "source_refs": [],
+            "scope": {
+              "member_id": "4e2df466e9a86815d1e37780ef4824190ad86c03176e0bcd24d3a08c18f667fc",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+                  "kind": "run",
+                  "provider": "contractor@1"
+                }
+              ],
+              "missing": [
+                "native interval is not exactly representable as integer milliseconds"
+              ],
+              "interval": null
+            }
+          }
+        },
+        "oldPlanOrJournalModified": false,
+        "newNativeExecution": false
+      },
+      {
+        "version": "portable-v2",
+        "study": "nuclei-response",
+        "memberId": "0bf1cc9a32a82181064a6d94a4e4b33dd6c45d028b69e808ed6162a36b370bcd",
+        "execution": {
+          "refs": [
+            {
+              "connection_id": "demo",
+              "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+              "kind": "audit",
+              "provider": "contractor@1"
+            },
+            {
+              "provider": "contractor@1",
+              "connection_id": "demo",
+              "kind": "run",
+              "id": "run_149548b96b23b563d803839a015bd7e1"
+            },
+            {
+              "provider": "contractor@1",
+              "connection_id": "demo",
+              "kind": "run",
+              "id": "run_b3d3e706078c93cac43781a5974922c8"
+            }
+          ],
+          "state": "succeeded",
+          "started_at": "2026-12-10T01:41:48.686144Z",
+          "finished_at": "2026-12-10T01:42:08.470608Z",
+          "reason": null
+        },
+        "collection": {
+          "status": "complete",
+          "gaps": []
+        },
+        "resultSha256": "sha256:5d34b0967454f21d3aa39eb7ff4c5c43f66497639f032acbbc2ab726caf57297",
+        "usage": {
+          "input_tokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d.json",
+                "sha256": "sha256:a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d"
+              },
+              {
+                "resource": "private/observations/items-210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50.json",
+                "sha256": "sha256:210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50"
+              },
+              {
+                "resource": "private/observations/child-aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175.json",
+                "sha256": "sha256:aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175"
+              },
+              {
+                "resource": "private/observations/child-2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0.json",
+                "sha256": "sha256:2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0"
+              }
+            ],
+            "scope": {
+              "member_id": "0bf1cc9a32a82181064a6d94a4e4b33dd6c45d028b69e808ed6162a36b370bcd",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_149548b96b23b563d803839a015bd7e1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_b3d3e706078c93cac43781a5974922c8"
+                }
+              ],
+              "missing": [
+                "run run_149548b96b23b563d803839a015bd7e1: attempt metrics unavailable",
+                "run run_b3d3e706078c93cac43781a5974922c8: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "output_tokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d.json",
+                "sha256": "sha256:a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d"
+              },
+              {
+                "resource": "private/observations/items-210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50.json",
+                "sha256": "sha256:210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50"
+              },
+              {
+                "resource": "private/observations/child-aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175.json",
+                "sha256": "sha256:aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175"
+              },
+              {
+                "resource": "private/observations/child-2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0.json",
+                "sha256": "sha256:2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0"
+              }
+            ],
+            "scope": {
+              "member_id": "0bf1cc9a32a82181064a6d94a4e4b33dd6c45d028b69e808ed6162a36b370bcd",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_149548b96b23b563d803839a015bd7e1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_b3d3e706078c93cac43781a5974922c8"
+                }
+              ],
+              "missing": [
+                "run run_149548b96b23b563d803839a015bd7e1: attempt metrics unavailable",
+                "run run_b3d3e706078c93cac43781a5974922c8: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "total_tokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d.json",
+                "sha256": "sha256:a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d"
+              },
+              {
+                "resource": "private/observations/items-210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50.json",
+                "sha256": "sha256:210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50"
+              },
+              {
+                "resource": "private/observations/child-aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175.json",
+                "sha256": "sha256:aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175"
+              },
+              {
+                "resource": "private/observations/child-2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0.json",
+                "sha256": "sha256:2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0"
+              }
+            ],
+            "scope": {
+              "member_id": "0bf1cc9a32a82181064a6d94a4e4b33dd6c45d028b69e808ed6162a36b370bcd",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_149548b96b23b563d803839a015bd7e1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_b3d3e706078c93cac43781a5974922c8"
+                }
+              ],
+              "missing": [
+                "run run_149548b96b23b563d803839a015bd7e1: attempt metrics unavailable",
+                "run run_b3d3e706078c93cac43781a5974922c8: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "cached_input_tokens": {
+            "value": null,
+            "unit": "tokens",
+            "completeness": "unavailable",
+            "source_refs": [],
+            "scope": {
+              "member_id": "0bf1cc9a32a82181064a6d94a4e4b33dd6c45d028b69e808ed6162a36b370bcd",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_149548b96b23b563d803839a015bd7e1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_b3d3e706078c93cac43781a5974922c8"
+                }
+              ],
+              "missing": [
+                "provider does not expose cached tokens"
+              ],
+              "interval": null
+            }
+          },
+          "model_calls": {
+            "value": null,
+            "unit": "calls",
+            "completeness": "unavailable",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d.json",
+                "sha256": "sha256:a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d"
+              },
+              {
+                "resource": "private/observations/items-210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50.json",
+                "sha256": "sha256:210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50"
+              },
+              {
+                "resource": "private/observations/child-aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175.json",
+                "sha256": "sha256:aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175"
+              },
+              {
+                "resource": "private/observations/child-2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0.json",
+                "sha256": "sha256:2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0"
+              }
+            ],
+            "scope": {
+              "member_id": "0bf1cc9a32a82181064a6d94a4e4b33dd6c45d028b69e808ed6162a36b370bcd",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_149548b96b23b563d803839a015bd7e1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_b3d3e706078c93cac43781a5974922c8"
+                }
+              ],
+              "missing": [
+                "run run_149548b96b23b563d803839a015bd7e1: attempt metrics unavailable",
+                "run run_b3d3e706078c93cac43781a5974922c8: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "tool_calls": {
+            "value": 3,
+            "unit": "calls",
+            "completeness": "partial",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d.json",
+                "sha256": "sha256:a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d"
+              },
+              {
+                "resource": "private/observations/items-210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50.json",
+                "sha256": "sha256:210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50"
+              },
+              {
+                "resource": "private/observations/child-aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175.json",
+                "sha256": "sha256:aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175"
+              },
+              {
+                "resource": "private/observations/child-2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0.json",
+                "sha256": "sha256:2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0"
+              }
+            ],
+            "scope": {
+              "member_id": "0bf1cc9a32a82181064a6d94a4e4b33dd6c45d028b69e808ed6162a36b370bcd",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_149548b96b23b563d803839a015bd7e1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_b3d3e706078c93cac43781a5974922c8"
+                }
+              ],
+              "missing": [
+                "run run_149548b96b23b563d803839a015bd7e1: attempt metrics unavailable",
+                "run run_b3d3e706078c93cac43781a5974922c8: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "tool_failures": {
+            "value": 2,
+            "unit": "calls",
+            "completeness": "partial",
+            "source_refs": [
+              {
+                "resource": "private/observations/audit-a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d.json",
+                "sha256": "sha256:a385afb417586ca32c3cbc6f2440940ebdec1945d242f00a31c5c7df8318956d"
+              },
+              {
+                "resource": "private/observations/items-210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50.json",
+                "sha256": "sha256:210cf3e5c97e0af0825b8ea8b83f74e3f1cb48dd5ae504e2eb70abde7d08fa50"
+              },
+              {
+                "resource": "private/observations/child-aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175.json",
+                "sha256": "sha256:aa2d443eaa0e158c880cca795c63fdbc0e54a0d4dda51bb39cbf557230de9175"
+              },
+              {
+                "resource": "private/observations/child-2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0.json",
+                "sha256": "sha256:2a122891f4bc5fc4b1efb6e561e4dd2781cb4d131aacdbd555f0fae3044b18c0"
+              }
+            ],
+            "scope": {
+              "member_id": "0bf1cc9a32a82181064a6d94a4e4b33dd6c45d028b69e808ed6162a36b370bcd",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_149548b96b23b563d803839a015bd7e1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_b3d3e706078c93cac43781a5974922c8"
+                }
+              ],
+              "missing": [
+                "run run_149548b96b23b563d803839a015bd7e1: attempt metrics unavailable",
+                "run run_b3d3e706078c93cac43781a5974922c8: attempt metrics unavailable"
+              ],
+              "interval": null
+            }
+          },
+          "wall_ms": {
+            "value": null,
+            "unit": "milliseconds",
+            "completeness": "unavailable",
+            "source_refs": [],
+            "scope": {
+              "member_id": "0bf1cc9a32a82181064a6d94a4e4b33dd6c45d028b69e808ed6162a36b370bcd",
+              "execution_refs": [
+                {
+                  "connection_id": "demo",
+                  "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+                  "kind": "audit",
+                  "provider": "contractor@1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_149548b96b23b563d803839a015bd7e1"
+                },
+                {
+                  "provider": "contractor@1",
+                  "connection_id": "demo",
+                  "kind": "run",
+                  "id": "run_b3d3e706078c93cac43781a5974922c8"
+                }
+              ],
+              "missing": [
+                "native interval is not exactly representable as integer milliseconds"
+              ],
+              "interval": null
+            }
+          }
+        },
+        "oldPlanOrJournalModified": false,
+        "newNativeExecution": false
+      }
+    ],
+    "newSamples": 0,
+    "formatEngineJournalUnchanged": true
+  },
+  "separateNativeCostsAcrossBothInterruptedAttempts": [
+    {
+      "version": "portable",
+      "study": "source-scan-pilot",
+      "execution": {
+        "connection_id": "demo",
+        "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+        "kind": "run",
+        "provider": "contractor@1"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+        "currency": "USD",
+        "amount": "0.0071295",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:47:07.820946Z",
+        "updatedAt": "2026-12-10T01:29:28.722976Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0071295",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000192",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.0069375",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0071295",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "version": "portable",
+      "study": "nuclei-response",
+      "execution": {
+        "connection_id": "demo",
+        "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+        "kind": "audit",
+        "provider": "contractor@1"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:47:07.821924Z",
+        "updatedAt": "2026-12-10T01:29:54.620733Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "version": "portable-v2",
+      "study": "source-scan-pilot",
+      "execution": {
+        "connection_id": "demo",
+        "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+        "kind": "run",
+        "provider": "contractor@1"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+        "currency": "USD",
+        "amount": "0.0060695",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:47:07.822567Z",
+        "updatedAt": "2026-12-10T01:42:02.970269Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0060695",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0003129",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.0057566",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "7",
+            "amount": "0.0060695",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "version": "portable-v2",
+      "study": "nuclei-response",
+      "execution": {
+        "connection_id": "demo",
+        "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+        "kind": "audit",
+        "provider": "contractor@1"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_f1041d23b2792fcbed830a95958bb8e5",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:47:07.823168Z",
+        "updatedAt": "2026-12-10T01:42:07.557578Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    }
+  ],
+  "oldObservationsOrPlansRewritten": false,
+  "nativeExecutionsCancelledOrDeleted": false,
+  "newSamplesInQualification": 0,
+  "precisionPolicy": "Exact native timestamps retained; nonrepresentable integer wall_ms unavailable with explicit reason. Full collection+Result serialization passes all4 released prior executions.",
+  "revisedCampaign": "R3 identities/build pins; no initial or R2 member is relabelled as R3."
+}

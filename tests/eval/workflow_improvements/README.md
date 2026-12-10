@@ -77,3 +77,14 @@ old unknown observations, original costs and all unsubmitted members stay retain
 `retained-output@1` checks only presence/encoding/syntax. Security quality still
 requires separate grounded review; a structural pass cannot establish a finding,
 clean target, human score or native Managed verdict.
+
+R2 exposed a second provider boundary: whole Result serialization rejects an
+integer wall metric truncated from a native interval with microseconds. The
+separate V3 archive adds `portable_wall_time.patch`: it retains precise execution
+timestamps and leaves integer `wall_ms` unavailable, with an explicit reason,
+when the exact native interval cannot satisfy the existing metric invariant.
+The format, experiment engine, journal and non-wall counters are unchanged.
+Eight provider regressions and full read-only collection plus Result serialization
+on all four initial/R2 released executions qualify this boundary before R3.
+Original and R2 plans, last portable observations, native outcomes and costs stay
+separate. R3 uses new identities/build pins; no failed member is replaced.

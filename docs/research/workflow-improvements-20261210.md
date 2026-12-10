@@ -149,3 +149,27 @@ R2 will use new experiment identities and adapter build pins. Native portable
 model/revision/runtime pins remain unavailable: an explicit operator config and
 released-policy qualification is separately required. Structural output checks
 are not semantic quality scores or a Managed Eval verdict.
+
+## R2 Result-boundary interruption
+
+R2 was separately frozen with the same40 formal plus2 pilot members. Its first
+source pilot Run and first response-control Audit completed/released natively;
+client processes then exited while serializing the final portable Result. The
+last retained pilot result is running and scanner result unknown, not final
+native states. One pilot member and seven response members remain unsubmitted;
+the other32 formal members were prepared and withdrawn before dispatch. Nothing
+is silently replaced or pooled with the initial attempt.
+
+The archived provider truncated fractional-millisecond native durations, while
+the unchanged Result invariant requires exact equality with the interval. V544-011
+keeps exact execution timestamps and marks integer `wall_ms` unavailable whenever
+that exact interval is not representable. It preserves all non-wall counters,
+original observations and native source evidence. No model budget or native
+execution failed, and no portable format/engine/schema was changed.
+
+The new full-boundary regression fails on R2; all8 provider tests pass on V3.
+Read-only V3 qualification collects outputs and serializes a complete Result for
+all4 released executions from both interruptions, without new native samples.
+Native costs for every executed initial/R2 member stay separate and complete in
+[the R2 interruption and full-boundary evidence](workflow-improvements-20261210/evidence/portable-r2-interruption.json).
+R3 will use new experiment identities and exact provider build pins.

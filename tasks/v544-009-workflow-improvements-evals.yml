@@ -6,7 +6,7 @@ epic: evals
 kind: chore
 priority: P1
 status: in_progress
-depends_on: [V544-004, V544-005, V544-006, V544-007, V544-008, V544-010]
+depends_on: [V544-004, V544-005, V544-006, V544-007, V544-008, V544-010, V544-011]
 languages: [python, go, yaml, markdown]
 goal: Measure the delivered workflow improvements with matched visible inputs and current Qwen4 budgets, preserving native outcomes, trace completeness, costs and every expected member before proposing any default promotion.
 context:

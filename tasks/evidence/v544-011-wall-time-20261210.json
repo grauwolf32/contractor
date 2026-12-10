@@ -1,0 +1,34 @@
+{
+  "task": "V544-011",
+  "upstreamCommit": "fefe64e8273f7c18683e2ba266ff808b5c41cfd1",
+  "providerBuild": "sha256:fb28cfef21753f1f7c1a17bd7df133dc6d9bb5fc055e129b3cb0ea3f0442e8ec",
+  "patch": "tests/eval/workflow_improvements/portable_wall_time.patch",
+  "exactSourceDigests": {
+    "adapters/contractor_usage.py": "sha256:0bdf9531e4147141b3db0c623827ca65c71d8fbea81b5248bce999682be892e1",
+    "contractor_v2.py": "sha256:40c91a1cbe96d41adce885de532c0d7736f1a64f8941990cc262f74ea4389da6",
+    "adapters/contractor.py": "sha256:76f168e430a4a51f80b80c18bc33327c6024546a7867be462f8b48bfa228ad33"
+  },
+  "coreFormatEngineAndJournalChanged": false,
+  "preciseExecutionTimestampsRetained": true,
+  "nonrepresentableIntegerWallMetric": "unavailable with explicit reason",
+  "offlineTests": {
+    "passed": 8,
+    "skipped": 0,
+    "unfixedR2NegativeControlFailed": true
+  },
+  "readOnlyFullBoundary": {
+    "records": 4,
+    "completeCollections": 4,
+    "resultSerializationPassed": 4,
+    "newNativeSamples": 0,
+    "priorRecordsUnchanged": true
+  },
+  "lint": {
+    "command": [
+      "make",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 222.68
+  }
+}

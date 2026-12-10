@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009: method12/12 Audits,72 accepted,36 complete traces, native inconclusive/human unscored; agent reference27/36 each, deployment uncertainty0/9 each, estimated USD0.7693601. Graph12/12 released,72 accepted,36 complete traces, native inconclusive; graph summary4, no edge queries. Portable families unrun. Portable initial response1/8 and separate pilot1/2 released natively, portable unknown; rest unsubmitted/prepared-withdrawn; operator client correction, R2 not yet dispatched.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009: method12/12 Audits,72 accepted,36 complete traces, native inconclusive/human unscored; agent reference27/36 each, deployment uncertainty0/9 each, estimated USD0.7693601. Graph12/12 released,72 accepted,36 complete traces, native inconclusive; graph summary4, no edge queries. Portable families unrun. Portable initial response1/8 and separate pilot1/2 released natively, portable unknown; rest unsubmitted/prepared-withdrawn; operator client correction, R2 not yet dispatched. R2 also stopped at full Result wall-time precision: response1/8 and pilot1/2 native released; rest unsubmitted/withdrawn. V3 read-only full Result qualifies4 prior executions; R3 not dispatched.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -148,7 +148,7 @@
     },
     "workflow544": {
       "path": "docs/research/workflow-improvements-20261210.md",
-      "sha256": "ca212a721d63f9ac0f41544f4a5b80417a12c2a5c9a7d6f3d242ba4fb38dec30"
+      "sha256": "e76b7b404d2fa11756646f1eb5972dc5b9a7fa9da9b788bf54c4eb676d885313"
     },
     "workflow544prep": {
       "path": "docs/research/workflow-improvements-20261210/evidence/source-preparation.json",
@@ -169,11 +169,15 @@
     "workflow544portable0": {
       "path": "docs/research/workflow-improvements-20261210/evidence/portable-initial-interruption.json",
       "sha256": "be2edebbc4073c74d80b6d8aef55f6c87e6eec201c57af0347120cdec4fe2774"
+    },
+    "workflow544portable2": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/portable-r2-interruption.json",
+      "sha256": "68a73796f670b7e8723de4a723d0fd3040747619ec1c46e1df3ae18e32d5d9c5"
     }
   },
   "inputs": {
-    "data.json": "523089de510bac21bfb3f33f497d5f323600a1ff11cca6a9d3e88ca3734f920f",
+    "data.json": "7effa367c490ad851807ff36ec42330a105a06becd6382e5c97b139377e97bd8",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "97dbdff60b2513452ac17052f0630bb882dff7f19b208fcd7334ef97cbe525d2"
+  "htmlSHA256": "28c23beaad282a0f7f27cded4937433335bfb8fe475200df6d4c45d4f99825df"
 }

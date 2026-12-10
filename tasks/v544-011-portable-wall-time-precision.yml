@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V544-011
+title: Preserve exact native intervals without inventing integer portable wall time
+milestone: agent-instruction-evaluation
+epic: evals
+kind: defect
+introduced_by: V544-010
+priority: P1
+status: in_progress
+depends_on: [V544-010]
+languages: [python, markdown]
+goal: Complete the ordinary portable Result boundary for released current-demo observations while preserving precise native timestamps and truthful unavailable wall-time accounting.
+context:
+  authority: 'User decision 2026-12-10: autonomously complete workflow Evals on demo while AFK. This is the next bounded provider prerequisite discovered when R2 reached full Result publication.'
+  finding: 'The pinned task provider adapters/contractor_usage.py:100 truncates sub-millisecond native durations, while formats.py:582 requires wall_ms to equal its exact interval. The complete Result serializer rejects both R2 first released executions with invalid_document: wall time differs from interval. V544-010 qualified observations but did not exercise the whole Result boundary; R2 client processes exited before any second member dispatch.'
+  siblings: 'Run and Audit elapsed intervals, negative/naive dates and whole-millisecond cases; all native metrics remain under their existing stage-attempt normalizer. Preserve original and R2 plans/journals, partial observations, native identities, costs and unsubmitted members.'
+  specification:
+    - docs/spec/evals/format.md#EVF-R233
+  decision: 'Keep the portable format, engine, journal and integer metric contract unchanged. Retain exact native execution timestamps; expose integer wall_ms only when the exact interval is representable under the existing format invariant. Otherwise keep the metric unavailable with a precise reason. Do not truncate timestamps or claim rounded values as exact. Use a separate pinned archive and new R3 experiment identities.'
+scope:
+  in:
+    - One bounded task-owned provider precision patch, an explicit unavailable reason and complete native timestamp retention.
+    - Full Result serialization tests for Run/Audit fractional intervals, exact integer intervals and real released native captures, including exact child identities and usage scope.
+    - Preserve both interruptions, original denominators and separate costs; report source/evidence and research map in the same change before new identities dispatch.
+  out:
+    - Portable format/engine/schema changes, Server/Runtime/API changes, model/budget/default changes, replacing previous members and edits to external primary code.
+acceptance_criteria:
+  - id: A1
+    text: Fractional-millisecond native intervals retain their exact execution timestamps and yield unavailable integer wall_ms with an explicit reason; exactly representable intervals retain their known metric.
+  - id: A2
+    text: Actual released Run and Audit observations pass the full collection and Result serialization boundary, not only observe(); native child identities, non-wall usage and unavailable scopes remain truthful.
+  - id: A3
+    text: Regression fails on the R2 provider, the complete patched provider suite and lint pass, prior plans/outcomes/costs remain retained and the revised campaign uses new exact build pins and identities.
+tests:
+  - command: Full pinned-provider regression suite and unfixed R2 negative control
+    covers: [A1, A2, A3]
+  - command: Read-only released demo Run/Audit collection and full Result serialization
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]

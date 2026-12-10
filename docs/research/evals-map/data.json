@@ -1221,6 +1221,25 @@
       "aux": true,
       "status": "Остановлено",
       "stats": []
+    },
+    {
+      "id": "w544portable2",
+      "topic": "context",
+      "title": "Workflow portable R2 · exact interval",
+      "metric": "Audit1/8 · pilot Run1/2",
+      "summary": "Native released; Result wall precision mismatch",
+      "date": "2026-12-10",
+      "sources": [
+        "workflow544",
+        "workflow544portable2"
+      ],
+      "detail": "R2 retains40 formal plus2 pilot expected members:1 response-control Audit and1 source pilot Run released natively;7 response and1 pilot unsubmitted, other32 formal prepared-withdrawn. Clients exited at wall_ms exact-interval invariant; last portable running/unknown records remain retained. V3 marks nonrepresentable integer wall time unavailable and keeps precise timestamps. All8 provider tests pass; full collection and Result serialization qualify all4 previous native executions read-only. R3 needs new IDs/build pins.",
+      "limits": "Provider Result boundary interruption, not model/budget failure. No semantic quality score or Managed verdict; native costs remain separate across attempts.",
+      "native": "native released; portable Result publication interrupted",
+      "kind": "pilot",
+      "aux": true,
+      "status": "Остановлено",
+      "stats": []
     }
   ],
   "edges": [
@@ -1832,6 +1851,13 @@
       "label": "следующие семейства · provider qualification",
       "type": "sequence",
       "basis": "documented"
+    },
+    {
+      "source": "w544portable0",
+      "target": "w544portable2",
+      "label": "R2 · полный Result boundary",
+      "type": "sequence",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -2002,9 +2028,13 @@
     "workflow544portable0": {
       "title": "Portable initial interruption, all original members and read-only reconciliation",
       "href": "../workflow-improvements-20261210/evidence/portable-initial-interruption.json"
+    },
+    "workflow544portable2": {
+      "title": "R2 Result invariant interruption and full V3 qualification",
+      "href": "../workflow-improvements-20261210/evidence/portable-r2-interruption.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009: method12/12 Audits,72 accepted,36 complete traces, native inconclusive/human unscored; agent reference27/36 each, deployment uncertainty0/9 each, estimated USD0.7693601. Graph12/12 released,72 accepted,36 complete traces, native inconclusive; graph summary4, no edge queries. Portable families unrun. Portable initial response1/8 and separate pilot1/2 released natively, portable unknown; rest unsubmitted/prepared-withdrawn; operator client correction, R2 not yet dispatched.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009: method12/12 Audits,72 accepted,36 complete traces, native inconclusive/human unscored; agent reference27/36 each, deployment uncertainty0/9 each, estimated USD0.7693601. Graph12/12 released,72 accepted,36 complete traces, native inconclusive; graph summary4, no edge queries. Portable families unrun. Portable initial response1/8 and separate pilot1/2 released natively, portable unknown; rest unsubmitted/prepared-withdrawn; operator client correction, R2 not yet dispatched. R2 also stopped at full Result wall-time precision: response1/8 and pilot1/2 native released; rest unsubmitted/withdrawn. V3 read-only full Result qualifies4 prior executions; R3 not dispatched.",
   "overview": [
     {
       "topic": "hyp",
@@ -2122,7 +2152,8 @@
       "p20",
       "p21",
       "p22",
-      "w544portable0"
+      "w544portable0",
+      "w544portable2"
     ],
     "graph": [
       "t10",
