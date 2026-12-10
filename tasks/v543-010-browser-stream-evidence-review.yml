@@ -1,0 +1,148 @@
+schema_version: '1.0'
+id: V543-010
+title: Review browser and WebSocket/SSE evidence with native Skills
+milestone: browser-stream-evidence-review-2026-12
+epic: agent-skills
+kind: feature
+priority: P2
+status: in_progress
+depends_on:
+- V543-009
+languages:
+- markdown
+- yaml
+- go
+- json
+goal: An investigator can attribute recorded browser observations and WebSocket/SSE events to their exact
+  actor, context and policy, separating actual effects from UI signals, transport success and incomplete
+  captures.
+demonstration: Real Server/Runtime findings-review@6 Runs disclose each selected Skill/reference, read
+  nine exact synthetic browser/WS/SSE records and publish ordinary reports without target traffic, browser
+  actions or Finding mutation.
+context:
+  authority: 'User decisions 2026-12-11: merge GraphQL/OIDC into main, continue with WebSocket/SSE, and
+    add Browser evidence review as a second separate Skill. Agent implementation: passive evidence interpretation
+    through the existing collection/material reviewer, with source optional.'
+  specification:
+  - docs/spec/tools/skills.md
+  - docs/spec/configuration/catalog.md#CAT-R74
+  boundary: Native Skill/Artifact owners retain authorization, exact revisions, snapshots, receipts and
+    retention. Skills interpret evidence; they add no capture/parser, browser session, stream transport,
+    result protocol or persistence owner.
+  decision: Publish browser-evidence-review and websocket-sse-review with two references each; findings-review@6
+    / findings_analyst@5 adds these Skills and conditional caller guidance. Preserve all predecessor tools,
+    models, collection/materials, report and transitions. Alternative one combined Skill was offered;
+    the user explicitly chose two separate Skills.
+  sources: 'Independently authored from browser origin/Fetch/EventSource standards and RFC 6455. The pinned
+    Decepticon WS/SSE bundles are source-review inputs only: exclude their commands, payloads, global
+    tool installs, flooding, exfiltration examples and inaccurate CORS claims.'
+scope:
+  in:
+  - Two native text-only Skills, short cores, four progressively disclosed references, attribution and
+    provenance.
+  - One immutable passive caller successor, source optional and no additional tools.
+  - Nine synthetic public evidence records with separate private expectations, pinned bytes, native package/contract/process
+    proof and guide.
+  out:
+  - Browser automation, target capture, socket connections, reconnect/replay, message sending, load generation
+    or credential/session mutation.
+  - New API/parser/transport/schema, finding/verification/severity mutation, grader, graph or persistence
+    owner.
+  - Live-model Eval, deployment, Playground changes or model-policy change.
+requirements:
+- id: R1
+  text: Browser analysis retains context/document/frame identity, principal, origin, capture time/order
+    and provenance. UI state and network observations establish only their recorded effect; local disclosure
+    does not universally require a server write.
+- id: R2
+  text: WebSocket analysis separates handshake acceptance, channel identity, message/subscription policy
+    and actual delivered data or committed action. Browser and non-browser origins and application subprotocols
+    remain distinct.
+- id: R3
+  text: SSE analysis distinguishes network bytes, complete events and actual client dispatch; EventSource
+    CORS/credentials, reconnect correlation and cursor semantics are not interchangeable with authorization.
+- id: R4
+  text: Missing, redacted, cached or truncated captures remain scoped gaps. A denied sample is only counterevidence
+    for the supplied conditions; no safety, global revocation or live exploit claim is invented.
+- id: R5
+  text: All 398 predecessor catalog entries and existing Skill bytes remain exact; both packages have
+    actual native callers and no additional tools. Private expectations/credentials are never selected
+    model inputs.
+failure_outcomes:
+- operation: Native Skill disclosure, exact collection/Artifact reads and ordinary report publication
+  permanent: Existing validation/read errors remain errors, never safe/empty evidence or invented verification;
+    disclose missing coverage without latest-ref fallback.
+  retryable: Existing bounded read/publication policies; no new retry owner or target-action retry.
+  ambiguous: Reconcile through existing Artifact receipt/revision without creating another decision or
+    contacting a target.
+  cancelled: Existing Worker/Run cleanup and retention; no new external process/network owner.
+  timeout: Existing Stage/Run deadline owns bounded interpretation and publication.
+cardinality:
+- collection: Selected evidence, domain resources and test records
+  expected: 'Nine synthetic cases: browser, WebSocket and SSE, each supported/protected/incomplete; one
+    selected collection per review'
+  maximum: Each record at most 64 KiB and 16 observations; existing reader paging, byte, call and disclosure
+    budgets
+  bound: No context discovery, target contact, subscription enumeration, reconnect or unbounded join;
+    references loaded only for the assigned claim.
+lifecycle:
+- entity: Ordinary Skill snapshots, selected inputs and report
+  delete: Existing Artifact/Run/Project owners
+  cascade: Existing holds and purge; no new entity or state
+  retention: Exact selected evidence and Skill provenance retain native lifecycle semantics.
+acceptance_criteria:
+- id: A1
+  text: Both native packages validate with exactly the reviewed text resources. Core descriptions route
+    browser versus stream claims and references distinguish context, UI/server effects, message authorization
+    and SSE dispatch/reconnect.
+- id: A2
+  text: Resolved findings-review@6 differs from @5 only in template identity/description/instructions
+    and two new Skills. Tools, models, materials, collection inventory, report, budgets and transitions
+    remain exact.
+- id: A3
+  text: Real Server/Runtime process tests read all nine public records, disclose both cores and all four
+    references, publish exact reports and preserve original Finding revisions without new proposals.
+- id: A4
+  text: Each fixture family has meaningful supported/protected/incomplete evidence, private expectations
+    cite actual observations and public inputs contain no expected verdict. Scripted checks establish
+    wiring only.
+- id: A5
+  text: Authoring/native validation, locked config, full related catalog/fixture packages, new and predecessor
+    process consumers, ordinary e2e package and full lint pass; all 398 predecessor digests and existing
+    Skill files remain exact.
+tests:
+- command: go run ./cmd/contractor-skill validate --name browser-evidence-review configs/skills/browser-evidence-review
+  covers:
+  - A1
+  - A5
+- command: go run ./cmd/contractor-skill validate --name websocket-sse-review configs/skills/websocket-sse-review
+  covers:
+  - A1
+  - A5
+- command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+  covers:
+  - A2
+  - A5
+- command: make test-config
+  covers:
+  - A2
+  - A5
+- command: go test -count=1 ./tests/eval/browser_stream_review ./tests/eval/graphql_oidc_review ./tests/eval/http_boundary_review
+    ./tests/eval/skill_documents
+  covers:
+  - A1
+  - A2
+  - A4
+  - A5
+- command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/(browser-stream-review|graphql-oidc-review)$'
+  covers:
+  - A3
+  - A5
+- command: go test -count=1 ./tests/e2e
+  covers:
+  - A5
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A5

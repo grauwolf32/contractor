@@ -447,6 +447,12 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: browser-stream-evidence-review-2026-12
+    exit_task: V543-010
+    outcome: >-
+      Separate native browser and WebSocket/SSE Skills interpret exact recorded
+      context, messages and events through the passive reviewer; observed effects,
+      counterevidence and capture gaps retain their existing owners and models.
   - id: api-identity-evidence-review-2026-12
     exit_task: V543-009
     outcome: >-
