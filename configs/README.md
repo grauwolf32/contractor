@@ -870,3 +870,17 @@ The opt-in native gate `make test-nuclei-web-installed` includes shipped-preset
 conformance against that complete package. Set
 `CONTRACTOR_TEST_NUCLEI_TEMPLATES_DIR` to its already provisioned directory;
 the gate fails when it is missing and does not download or update rules.
+
+## Passive HTTP/cache evidence review
+
+`findings-review@4` retains the exact collection and optional document contract
+of `@3`, selecting `findings_analyst@3` with the additional
+`http-boundary-review` Skill. Its two optional references distinguish cache-key,
+actor and component-interpretation evidence from unsupported claims. Existing
+tools, model policies, budgets, outputs and transitions are unchanged.
+
+This caller interprets retained records and writes the ordinary Markdown report.
+It adds no target requests, execution, finding mutation or dispatch capability.
+Source code remains optional supporting context. See the
+[HTTP boundary review guide](../docs/guides/http-boundary-review.md) and its
+synthetic fixture/semantic-assessment limits.

@@ -447,6 +447,12 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: http-boundary-review-2026-12
+    exit_task: V543-008
+    outcome: >-
+      A passive native reviewer uses adapted HTTP parsing/cache evidence guidance
+      and exact selected materials, with paired synthetic fixtures and private
+      ground truth; existing tool authority, model policies and packages stay exact.
   - id: decepticon-skills-first-slice-2026-12
     exit_task: V543-005
     outcome: >-

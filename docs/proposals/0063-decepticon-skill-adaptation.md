@@ -382,3 +382,27 @@ project-findings-review@4: main сохраняет reserved lock entries пре�
 материалы, инструменты, prompts, models и отдельные document callers main
 не менялись. Исторический demo и native Eval identities сохранены.
 Приёмка интеграции — V543-005.
+
+
+## 11. Пассивный HTTP boundary review — 10 декабря 2026
+
+Следующий срез адаптирует доказательную часть cache/parsing playbooks в
+`http-boundary-review`: короткий core и два on-demand references. Новый
+`findings-review@4` / `findings_analyst@3` сохраняет прежний passive tool inventory,
+collection/document inputs, модель и результат. В активный chaining caller
+новые инструкции не добавлены. Исходники остаются необязательным контекстом.
+
+Прямой перенос пяти исходных пакетов имеет REVIEW; команды, payload corpora,
+фиксированные severity и эксплуатационные gates исключены. Это отдельный
+пассивный пакет вместо предложенного общего `exploit-v3`. Методика сравнивает
+точный key, actor/deployment, checked/consumed value, эффект и контрпримеры
+в уже выбранных наблюдениях. Отсутствие нужного evidence остаётся пробелом.
+
+В Playground подготовлены шесть synthetic evidence-only cases с private
+рубриками: positive/protected/incomplete отдельно для cache и parsing.
+Нативный report-structure scorer проверяет формат; semantic quality им не
+устанавливается. Реальные target applications, активная эксплуатация и
+LLM campaign не входят в этот срез.
+
+Задача: V543-008. [Граница и source review](../research/http-boundary-review-20261210/README.md),
+[руководство](../guides/http-boundary-review.md).
