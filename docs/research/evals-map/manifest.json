@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-09",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark.",
+  "date": "2026-12-10",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 source-method запущен, source-graph ready и ждёт; smoke2/2 принят и released,8 model/15 tool spans complete, estimated USD0.0214991 отдельно. Formal outcome/cost ещё собираются; качество не установлено.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -145,11 +145,23 @@
     "skill1data": {
       "path": "docs/research/skill-adaptation-20261209/evidence/attributed-review.json",
       "sha256": "0a1a1c5eaf3bb1cc2a3b67b01464b5d074bca3902846531d1b25f9651dda7f6b"
+    },
+    "workflow544": {
+      "path": "docs/research/workflow-improvements-20261210.md",
+      "sha256": "3addc4c829c9d158fcf71e6462a80772d664722c2f88e7a3019ed33da1ea2176"
+    },
+    "workflow544prep": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/source-preparation.json",
+      "sha256": "a65a8ee2b7972f462a14033481d915528d24fb7de3b07a30b4ca64182c792ebf"
+    },
+    "workflow544state": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/source-state.json",
+      "sha256": "44fe1044fe9b596006c5e145dbdc99bb7a82c1a7e8a749ec9c81fa69f59c0e73"
     }
   },
   "inputs": {
-    "data.json": "17414e092a907614e171f5771180a50d705faba08f316f05bc8ceefbdcf69755",
+    "data.json": "7835ee6f0d0bf22938424fb3df8e11a5ba614f4c26dbf6d75489427a12a64437",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "49c1f6d4c315ead5bf10a3c92c35481589d917683dffed48d837e4eb4950c63d"
+  "htmlSHA256": "28ecd7e0ae09fa05da196f8a6cf0008793571def1971f4310c2ca728cdffa350"
 }

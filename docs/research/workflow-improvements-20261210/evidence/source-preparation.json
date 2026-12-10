@@ -1,0 +1,350 @@
+{
+  "task": "V544-009",
+  "at": "2026-12-10T00:23:53.526944+00:00",
+  "sourceCommit": "7250c79664341256f8388f7e6c04998b58cbf6da",
+  "projectId": "project_8f66ed38bc00afe3bb1cab9dfc93e7ef",
+  "datasetId": "workflow-improvements-source-v1",
+  "studies": {
+    "source-method": {
+      "experimentId": "experiment-09ab50f709ed20c0c20e7a954db84cc6",
+      "planSha256": "sha256:af623279e4e1b0dd5fac3266e207ee378e304c5864b72fa29e511051d6e25b53",
+      "state": "ready",
+      "selectors": {
+        "control": "source-checklist@6",
+        "candidate": "source-checklist@7"
+      },
+      "expectedMembers": 12,
+      "expectedAssertions": 72,
+      "concurrency": 4,
+      "wallMs": 18000000,
+      "maxObservedTotalTokens": 12000000,
+      "formalStarted": false,
+      "nativeVerdict": "unavailable: not executed",
+      "humanReview": "unscored",
+      "readiness": {
+        "pins": [
+          {
+            "dimension": "audit-execution",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "different"
+          },
+          {
+            "dimension": "audit-interaction",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "execution",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "expected",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "instructions",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "different"
+          },
+          {
+            "dimension": "model-revision",
+            "requiredEqual": false,
+            "baselineOrigin": "unavailable",
+            "candidateOrigin": "unavailable",
+            "status": "unavailable"
+          },
+          {
+            "dimension": "models",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "runtime-build",
+            "requiredEqual": false,
+            "baselineOrigin": "unavailable",
+            "candidateOrigin": "unavailable",
+            "status": "unavailable"
+          },
+          {
+            "dimension": "runtime-config",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "sampling",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "scorers",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "skills",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "different"
+          },
+          {
+            "dimension": "source",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "standards",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "tasks",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "tool-docstrings",
+            "requiredEqual": false,
+            "baselineOrigin": "unavailable",
+            "candidateOrigin": "unavailable",
+            "status": "unavailable"
+          },
+          {
+            "dimension": "tools",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          }
+        ],
+        "arms": [
+          {
+            "variantId": "control",
+            "expected": 6,
+            "eligible": 6,
+            "unsupported": 0,
+            "blocked": 0
+          },
+          {
+            "variantId": "candidate",
+            "expected": 6,
+            "eligible": 6,
+            "unsupported": 0,
+            "blocked": 0
+          }
+        ]
+      }
+    },
+    "source-graph": {
+      "experimentId": "experiment-21d07e13f68e116b086a3344992436e7",
+      "planSha256": "sha256:139595934f35e6af01e015fc337b30cc0ec18daedb07a6365e02b54419eae115",
+      "state": "ready",
+      "selectors": {
+        "control": "source-checklist@7",
+        "candidate": "source-checklist-graph@1"
+      },
+      "expectedMembers": 12,
+      "expectedAssertions": 72,
+      "concurrency": 4,
+      "wallMs": 18000000,
+      "maxObservedTotalTokens": 12000000,
+      "formalStarted": false,
+      "nativeVerdict": "unavailable: not executed",
+      "humanReview": "unscored",
+      "readiness": {
+        "pins": [
+          {
+            "dimension": "audit-execution",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "different"
+          },
+          {
+            "dimension": "audit-interaction",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "execution",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "expected",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "instructions",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "different"
+          },
+          {
+            "dimension": "model-revision",
+            "requiredEqual": false,
+            "baselineOrigin": "unavailable",
+            "candidateOrigin": "unavailable",
+            "status": "unavailable"
+          },
+          {
+            "dimension": "models",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "runtime-build",
+            "requiredEqual": false,
+            "baselineOrigin": "unavailable",
+            "candidateOrigin": "unavailable",
+            "status": "unavailable"
+          },
+          {
+            "dimension": "runtime-config",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "sampling",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "scorers",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "skills",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "source",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "standards",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "tasks",
+            "requiredEqual": true,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "equal"
+          },
+          {
+            "dimension": "tool-docstrings",
+            "requiredEqual": false,
+            "baselineOrigin": "unavailable",
+            "candidateOrigin": "unavailable",
+            "status": "unavailable"
+          },
+          {
+            "dimension": "tools",
+            "requiredEqual": false,
+            "baselineOrigin": "observed",
+            "candidateOrigin": "observed",
+            "status": "different"
+          }
+        ],
+        "arms": [
+          {
+            "variantId": "control",
+            "expected": 6,
+            "eligible": 6,
+            "unsupported": 0,
+            "blocked": 0
+          },
+          {
+            "variantId": "candidate",
+            "expected": 6,
+            "eligible": 6,
+            "unsupported": 0,
+            "blocked": 0
+          }
+        ]
+      }
+    }
+  },
+  "smoke": {
+    "auditId": "audit_0541834a56fdd357b9ae690fd94de82a",
+    "state": "completed",
+    "expectedAssertions": 2,
+    "excludedFromFormal": true,
+    "traceCoverage": "pending released collection",
+    "costCoverage": "pending released collection"
+  },
+  "currentModel": "qwen4-orcarouter",
+  "policy": {
+    "selector": "source_checklist_qwen4_32k@1",
+    "outputTokens": 32768,
+    "contextTokens": 262144,
+    "maxModelCalls": 16,
+    "maxToolCalls": 32,
+    "maxTotalTokens": 25000000,
+    "temperature": 0.6
+  },
+  "formalCosts": {
+    "incurred": false,
+    "executedMembers": 0
+  },
+  "limits": [
+    "Familiar authored fixtures, not held-out or representative",
+    "Native model-revision and runtime-build pins unavailable; operator source verification is separate",
+    "Method has an observed intentional skills difference; graph has an observed intentional tools difference",
+    "Formal cohorts are prepared only; no quality/default promotion",
+    "HTTP/scanner portable studies remain unrun proposals pending individual freezes"
+  ]
+}

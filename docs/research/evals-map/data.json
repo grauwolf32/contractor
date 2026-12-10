@@ -1,6 +1,6 @@
 {
   "title": "Карта проведённых evals Contractor",
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "timezone": "Europe/Moscow",
   "topics": [
     {
@@ -1160,6 +1160,46 @@
       "aux": false,
       "status": "Завершено",
       "stats": []
+    },
+    {
+      "id": "w544method",
+      "topic": "hyp",
+      "title": "Source checklist · evidence method",
+      "metric": "0/12 terminal · running",
+      "summary": "Smoke2/2, trace complete; formal outcome pending",
+      "date": "2026-12-10",
+      "sources": [
+        "workflow544",
+        "workflow544prep",
+        "workflow544state"
+      ],
+      "detail": "source-checklist@6 против @7:12 expected Audit members и72 assertions; новая evidence method/Skill при том же Qwen4/32768. Все required-equal pins совпадают. Серия запущена после успешного trace/model/material smoke; formal outcome пока не получен.",
+      "limits": "Два знакомых authored приложения, не held-out benchmark. Model-revision/runtime-build pins unavailable. Human unscored; no quality/default promotion; smoke excluded.",
+      "native": "unavailable",
+      "kind": "eval",
+      "aux": false,
+      "status": "Запущено",
+      "stats": []
+    },
+    {
+      "id": "w544graph",
+      "topic": "graph",
+      "title": "Source checklist · graph leads",
+      "metric": "0/12 terminal · ready",
+      "summary": "Ready; sequential dispatch after method",
+      "date": "2026-12-10",
+      "sources": [
+        "workflow544",
+        "workflow544prep",
+        "workflow544state"
+      ],
+      "detail": "source-checklist@7 против source-checklist-graph@1:12 expected Audit members и72 assertions; optional read-only graph leads и обязательная проверка исходников. Все required-equal pins совпадают. Это отдельный узкий source-only путь, не повтор большого producer/consumer preflight.",
+      "limits": "Два знакомых authored приложения, не held-out benchmark. Model-revision/runtime-build pins unavailable. Human unscored; no quality/default promotion; smoke excluded.",
+      "native": "unavailable",
+      "kind": "eval",
+      "aux": false,
+      "status": "Подготовлено",
+      "stats": []
     }
   ],
   "edges": [
@@ -1750,6 +1790,20 @@
       "label": "новая policy и A/B",
       "type": "theme",
       "basis": "documented"
+    },
+    {
+      "source": "checklistq537",
+      "target": "w544method",
+      "label": "тот же Qwen4/32768, новый метод",
+      "type": "sequence",
+      "basis": "documented"
+    },
+    {
+      "source": "w544method",
+      "target": "w544graph",
+      "label": "@7 как baseline graph",
+      "type": "sequence",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -1896,9 +1950,21 @@
     "skill1data": {
       "title": "Атрибутированный review 18 Skills members",
       "href": "../skill-adaptation-20261209/evidence/attributed-review.json"
+    },
+    "workflow544": {
+      "title": "Workflow improvements: demo Evals,10 декабря",
+      "href": "../workflow-improvements-20261210.md"
+    },
+    "workflow544prep": {
+      "title": "Native source preparation and denominators",
+      "href": "../workflow-improvements-20261210/evidence/source-preparation.json"
+    },
+    "workflow544state": {
+      "title": "Current source state and verified smoke",
+      "href": "../workflow-improvements-20261210/evidence/source-state.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 source-method запущен, source-graph ready и ждёт; smoke2/2 принят и released,8 model/15 tool spans complete, estimated USD0.0214991 отдельно. Formal outcome/cost ещё собираются; качество не установлено.",
   "overview": [
     {
       "topic": "hyp",
@@ -1912,9 +1978,10 @@
         "g7",
         "cycle530",
         "checklist537",
-        "checklistq537"
+        "checklistq537",
+        "w544method"
       ],
-      "chain": "R8 → R9 → R11 → S6 → G7 → compact cycle → checklist → Qwen4/32768"
+      "chain": "R8…G7 → checklist → Qwen4/32k → метод"
     },
     {
       "topic": "context",
@@ -1941,9 +2008,10 @@
         "s3",
         "gsdev",
         "gsdev2",
-        "gsdev3"
+        "gsdev3",
+        "w544graph"
       ],
-      "chain": "R10 → I1/M1 → R2 → S3 → крупный preflight → corrective → handoff · formal pending"
+      "chain": "R10 → annotations → preflight → checklist graph"
     },
     {
       "topic": "causal",
@@ -1996,7 +2064,8 @@
       "g7",
       "cycle530",
       "checklist537",
-      "checklistq537"
+      "checklistq537",
+      "w544method"
     ],
     "context": [
       "c123",
@@ -2021,7 +2090,8 @@
       "s3",
       "gsdev",
       "gsdev2",
-      "gsdev3"
+      "gsdev3",
+      "w544graph"
     ],
     "causal": [
       "cal",

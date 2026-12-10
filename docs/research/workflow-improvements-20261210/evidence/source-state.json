@@ -1,0 +1,1837 @@
+{
+  "at": "2026-12-10T00:28:25.029631+00:00",
+  "studies": {
+    "source-method": {
+      "experimentId": "experiment-09ab50f709ed20c0c20e7a954db84cc6",
+      "planSha256": "sha256:af623279e4e1b0dd5fac3266e207ee378e304c5864b72fa29e511051d6e25b53",
+      "state": "running",
+      "formalStarted": true,
+      "expectedMembers": 12,
+      "expectedAssertions": 72,
+      "executionStates": {
+        "running": 4,
+        "not_submitted": 8
+      },
+      "nativeVerdict": "pending native report",
+      "humanReview": "unscored",
+      "members": [
+        {
+          "member": {
+            "memberId": "66e940fc5b845181c505dcfc184df27efdcda6b37ffea306851d9829cebed663",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 1,
+            "variantId": "control",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:ec77a44ceef18738beaa8cdf074c1af58e6f9f6325474dd10066c0492152af1f",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": {
+              "kind": "audit",
+              "id": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b"
+            },
+            "state": "running",
+            "startedAt": "2026-12-10T00:27:07.068717Z",
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": {
+            "inputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "66e940fc5b845181c505dcfc184df27efdcda6b37ffea306851d9829cebed663",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_4e9d42adf17e2074bab22cd8671ba0ad"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_7023e22330ec5501948e132b31ea2345"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_d92551055b5d4afa0aeb0a0b023fc696"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-15cd44c10f402ab814665004c08b13062b45fc005eb21788ec17bb67445bd431",
+                  "Child dispatch or collection is unresolved: execution-2817d0e27b0990eda826fc4ff36b5c15827f3113d6cbeb10f59ca47fb3cb123a",
+                  "Child dispatch or collection is unresolved: execution-944b2bed8ca9504347891ebdda6844ef1b3773f9cede9b69e5df05d1075c5612",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "outputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "66e940fc5b845181c505dcfc184df27efdcda6b37ffea306851d9829cebed663",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_4e9d42adf17e2074bab22cd8671ba0ad"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_7023e22330ec5501948e132b31ea2345"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_d92551055b5d4afa0aeb0a0b023fc696"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-15cd44c10f402ab814665004c08b13062b45fc005eb21788ec17bb67445bd431",
+                  "Child dispatch or collection is unresolved: execution-2817d0e27b0990eda826fc4ff36b5c15827f3113d6cbeb10f59ca47fb3cb123a",
+                  "Child dispatch or collection is unresolved: execution-944b2bed8ca9504347891ebdda6844ef1b3773f9cede9b69e5df05d1075c5612",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "totalTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "66e940fc5b845181c505dcfc184df27efdcda6b37ffea306851d9829cebed663",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_4e9d42adf17e2074bab22cd8671ba0ad"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_7023e22330ec5501948e132b31ea2345"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_d92551055b5d4afa0aeb0a0b023fc696"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-15cd44c10f402ab814665004c08b13062b45fc005eb21788ec17bb67445bd431",
+                  "Child dispatch or collection is unresolved: execution-2817d0e27b0990eda826fc4ff36b5c15827f3113d6cbeb10f59ca47fb3cb123a",
+                  "Child dispatch or collection is unresolved: execution-944b2bed8ca9504347891ebdda6844ef1b3773f9cede9b69e5df05d1075c5612",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "cachedInputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "66e940fc5b845181c505dcfc184df27efdcda6b37ffea306851d9829cebed663",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_4e9d42adf17e2074bab22cd8671ba0ad"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_7023e22330ec5501948e132b31ea2345"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_d92551055b5d4afa0aeb0a0b023fc696"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-15cd44c10f402ab814665004c08b13062b45fc005eb21788ec17bb67445bd431",
+                  "Child dispatch or collection is unresolved: execution-2817d0e27b0990eda826fc4ff36b5c15827f3113d6cbeb10f59ca47fb3cb123a",
+                  "Child dispatch or collection is unresolved: execution-944b2bed8ca9504347891ebdda6844ef1b3773f9cede9b69e5df05d1075c5612",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "modelCalls": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "66e940fc5b845181c505dcfc184df27efdcda6b37ffea306851d9829cebed663",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_4e9d42adf17e2074bab22cd8671ba0ad"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_7023e22330ec5501948e132b31ea2345"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_d92551055b5d4afa0aeb0a0b023fc696"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-15cd44c10f402ab814665004c08b13062b45fc005eb21788ec17bb67445bd431",
+                  "Child dispatch or collection is unresolved: execution-2817d0e27b0990eda826fc4ff36b5c15827f3113d6cbeb10f59ca47fb3cb123a",
+                  "Child dispatch or collection is unresolved: execution-944b2bed8ca9504347891ebdda6844ef1b3773f9cede9b69e5df05d1075c5612",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "toolCalls": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "66e940fc5b845181c505dcfc184df27efdcda6b37ffea306851d9829cebed663",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_4e9d42adf17e2074bab22cd8671ba0ad"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_7023e22330ec5501948e132b31ea2345"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_d92551055b5d4afa0aeb0a0b023fc696"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-15cd44c10f402ab814665004c08b13062b45fc005eb21788ec17bb67445bd431",
+                  "Child dispatch or collection is unresolved: execution-2817d0e27b0990eda826fc4ff36b5c15827f3113d6cbeb10f59ca47fb3cb123a",
+                  "Child dispatch or collection is unresolved: execution-944b2bed8ca9504347891ebdda6844ef1b3773f9cede9b69e5df05d1075c5612",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "toolFailures": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "66e940fc5b845181c505dcfc184df27efdcda6b37ffea306851d9829cebed663",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_4e9d42adf17e2074bab22cd8671ba0ad"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_7023e22330ec5501948e132b31ea2345"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_d92551055b5d4afa0aeb0a0b023fc696"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-15cd44c10f402ab814665004c08b13062b45fc005eb21788ec17bb67445bd431",
+                  "Child dispatch or collection is unresolved: execution-2817d0e27b0990eda826fc4ff36b5c15827f3113d6cbeb10f59ca47fb3cb123a",
+                  "Child dispatch or collection is unresolved: execution-944b2bed8ca9504347891ebdda6844ef1b3773f9cede9b69e5df05d1075c5612",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "wallMs": {
+              "value": null,
+              "unit": "milliseconds",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "66e940fc5b845181c505dcfc184df27efdcda6b37ffea306851d9829cebed663",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_4e9d42adf17e2074bab22cd8671ba0ad"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_7023e22330ec5501948e132b31ea2345"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_d92551055b5d4afa0aeb0a0b023fc696"
+                  }
+                ],
+                "missing": [
+                  "parent timestamps unavailable"
+                ],
+                "interval": null
+              }
+            }
+          }
+        },
+        {
+          "member": {
+            "memberId": "8e8de2ee43ba70575b6a9b7f26ebddf0b4cfe8dd1d81cf89e888541137a48ab7",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 1,
+            "variantId": "candidate",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:7b7566e7a97971c024a9889d8858ddd91068a0648dd5ce0c7a8695b4238f0681",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": {
+              "kind": "audit",
+              "id": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b"
+            },
+            "state": "running",
+            "startedAt": "2026-12-10T00:27:07.145761Z",
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": {
+            "inputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "8e8de2ee43ba70575b6a9b7f26ebddf0b4cfe8dd1d81cf89e888541137a48ab7",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_644504525ec6d4ad13ca493d0b49d1fd"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_a81613ac6df358477f4b74512a3d1e61"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_f03d2a8a8ee0a1a80c78c8fd16aac89d"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-2f5a9d5f9600004e49480fc9e372f2066f2236e08e9fa1b27c99b97ff99667ed",
+                  "Child dispatch or collection is unresolved: execution-7510256cd578094f9d7669413e5ea151f5a096a33bd93851c6eca0bc690e7f9e",
+                  "Child dispatch or collection is unresolved: execution-cbb545255394c05f7c13fb99f7ceea904298f8055784685b47660750a8903fd6",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "outputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "8e8de2ee43ba70575b6a9b7f26ebddf0b4cfe8dd1d81cf89e888541137a48ab7",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_644504525ec6d4ad13ca493d0b49d1fd"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_a81613ac6df358477f4b74512a3d1e61"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_f03d2a8a8ee0a1a80c78c8fd16aac89d"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-2f5a9d5f9600004e49480fc9e372f2066f2236e08e9fa1b27c99b97ff99667ed",
+                  "Child dispatch or collection is unresolved: execution-7510256cd578094f9d7669413e5ea151f5a096a33bd93851c6eca0bc690e7f9e",
+                  "Child dispatch or collection is unresolved: execution-cbb545255394c05f7c13fb99f7ceea904298f8055784685b47660750a8903fd6",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "totalTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "8e8de2ee43ba70575b6a9b7f26ebddf0b4cfe8dd1d81cf89e888541137a48ab7",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_644504525ec6d4ad13ca493d0b49d1fd"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_a81613ac6df358477f4b74512a3d1e61"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_f03d2a8a8ee0a1a80c78c8fd16aac89d"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-2f5a9d5f9600004e49480fc9e372f2066f2236e08e9fa1b27c99b97ff99667ed",
+                  "Child dispatch or collection is unresolved: execution-7510256cd578094f9d7669413e5ea151f5a096a33bd93851c6eca0bc690e7f9e",
+                  "Child dispatch or collection is unresolved: execution-cbb545255394c05f7c13fb99f7ceea904298f8055784685b47660750a8903fd6",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "cachedInputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "8e8de2ee43ba70575b6a9b7f26ebddf0b4cfe8dd1d81cf89e888541137a48ab7",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_644504525ec6d4ad13ca493d0b49d1fd"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_a81613ac6df358477f4b74512a3d1e61"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_f03d2a8a8ee0a1a80c78c8fd16aac89d"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-2f5a9d5f9600004e49480fc9e372f2066f2236e08e9fa1b27c99b97ff99667ed",
+                  "Child dispatch or collection is unresolved: execution-7510256cd578094f9d7669413e5ea151f5a096a33bd93851c6eca0bc690e7f9e",
+                  "Child dispatch or collection is unresolved: execution-cbb545255394c05f7c13fb99f7ceea904298f8055784685b47660750a8903fd6",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "modelCalls": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "8e8de2ee43ba70575b6a9b7f26ebddf0b4cfe8dd1d81cf89e888541137a48ab7",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_644504525ec6d4ad13ca493d0b49d1fd"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_a81613ac6df358477f4b74512a3d1e61"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_f03d2a8a8ee0a1a80c78c8fd16aac89d"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-2f5a9d5f9600004e49480fc9e372f2066f2236e08e9fa1b27c99b97ff99667ed",
+                  "Child dispatch or collection is unresolved: execution-7510256cd578094f9d7669413e5ea151f5a096a33bd93851c6eca0bc690e7f9e",
+                  "Child dispatch or collection is unresolved: execution-cbb545255394c05f7c13fb99f7ceea904298f8055784685b47660750a8903fd6",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "toolCalls": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "8e8de2ee43ba70575b6a9b7f26ebddf0b4cfe8dd1d81cf89e888541137a48ab7",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_644504525ec6d4ad13ca493d0b49d1fd"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_a81613ac6df358477f4b74512a3d1e61"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_f03d2a8a8ee0a1a80c78c8fd16aac89d"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-2f5a9d5f9600004e49480fc9e372f2066f2236e08e9fa1b27c99b97ff99667ed",
+                  "Child dispatch or collection is unresolved: execution-7510256cd578094f9d7669413e5ea151f5a096a33bd93851c6eca0bc690e7f9e",
+                  "Child dispatch or collection is unresolved: execution-cbb545255394c05f7c13fb99f7ceea904298f8055784685b47660750a8903fd6",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "toolFailures": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "8e8de2ee43ba70575b6a9b7f26ebddf0b4cfe8dd1d81cf89e888541137a48ab7",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_644504525ec6d4ad13ca493d0b49d1fd"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_a81613ac6df358477f4b74512a3d1e61"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_f03d2a8a8ee0a1a80c78c8fd16aac89d"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-2f5a9d5f9600004e49480fc9e372f2066f2236e08e9fa1b27c99b97ff99667ed",
+                  "Child dispatch or collection is unresolved: execution-7510256cd578094f9d7669413e5ea151f5a096a33bd93851c6eca0bc690e7f9e",
+                  "Child dispatch or collection is unresolved: execution-cbb545255394c05f7c13fb99f7ceea904298f8055784685b47660750a8903fd6",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "wallMs": {
+              "value": null,
+              "unit": "milliseconds",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "8e8de2ee43ba70575b6a9b7f26ebddf0b4cfe8dd1d81cf89e888541137a48ab7",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_644504525ec6d4ad13ca493d0b49d1fd"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_a81613ac6df358477f4b74512a3d1e61"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_f03d2a8a8ee0a1a80c78c8fd16aac89d"
+                  }
+                ],
+                "missing": [
+                  "parent timestamps unavailable"
+                ],
+                "interval": null
+              }
+            }
+          }
+        },
+        {
+          "member": {
+            "memberId": "c14e09ef7c7df0be07f046a3f566ede70e780877d59b0049095cfc54c97a69eb",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 2,
+            "variantId": "control",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:ec77a44ceef18738beaa8cdf074c1af58e6f9f6325474dd10066c0492152af1f",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": {
+              "kind": "audit",
+              "id": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c"
+            },
+            "state": "running",
+            "startedAt": "2026-12-10T00:27:07.208118Z",
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": {
+            "inputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "c14e09ef7c7df0be07f046a3f566ede70e780877d59b0049095cfc54c97a69eb",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_0bbfb38ac06d611cb57db1112782e789"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_3469aab89587a208440385a41a9cd1e9"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_9218fefc473cf24fe70ba66e848e3814"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-50bfabf4a31f52663439b847ef3e2631798d2fb7fc89f82fb6dbcb105795883a",
+                  "Child dispatch or collection is unresolved: execution-936ae68e89090243725c141e8956d6a5732d0a44c755e3528794ab8b76395704",
+                  "Child dispatch or collection is unresolved: execution-c60e3892a006601b31a570eec401b577a53073148e6f45ce0841a9b5aa3c65d2",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "outputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "c14e09ef7c7df0be07f046a3f566ede70e780877d59b0049095cfc54c97a69eb",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_0bbfb38ac06d611cb57db1112782e789"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_3469aab89587a208440385a41a9cd1e9"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_9218fefc473cf24fe70ba66e848e3814"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-50bfabf4a31f52663439b847ef3e2631798d2fb7fc89f82fb6dbcb105795883a",
+                  "Child dispatch or collection is unresolved: execution-936ae68e89090243725c141e8956d6a5732d0a44c755e3528794ab8b76395704",
+                  "Child dispatch or collection is unresolved: execution-c60e3892a006601b31a570eec401b577a53073148e6f45ce0841a9b5aa3c65d2",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "totalTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "c14e09ef7c7df0be07f046a3f566ede70e780877d59b0049095cfc54c97a69eb",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_0bbfb38ac06d611cb57db1112782e789"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_3469aab89587a208440385a41a9cd1e9"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_9218fefc473cf24fe70ba66e848e3814"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-50bfabf4a31f52663439b847ef3e2631798d2fb7fc89f82fb6dbcb105795883a",
+                  "Child dispatch or collection is unresolved: execution-936ae68e89090243725c141e8956d6a5732d0a44c755e3528794ab8b76395704",
+                  "Child dispatch or collection is unresolved: execution-c60e3892a006601b31a570eec401b577a53073148e6f45ce0841a9b5aa3c65d2",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "cachedInputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "c14e09ef7c7df0be07f046a3f566ede70e780877d59b0049095cfc54c97a69eb",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_0bbfb38ac06d611cb57db1112782e789"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_3469aab89587a208440385a41a9cd1e9"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_9218fefc473cf24fe70ba66e848e3814"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-50bfabf4a31f52663439b847ef3e2631798d2fb7fc89f82fb6dbcb105795883a",
+                  "Child dispatch or collection is unresolved: execution-936ae68e89090243725c141e8956d6a5732d0a44c755e3528794ab8b76395704",
+                  "Child dispatch or collection is unresolved: execution-c60e3892a006601b31a570eec401b577a53073148e6f45ce0841a9b5aa3c65d2",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "modelCalls": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "c14e09ef7c7df0be07f046a3f566ede70e780877d59b0049095cfc54c97a69eb",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_0bbfb38ac06d611cb57db1112782e789"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_3469aab89587a208440385a41a9cd1e9"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_9218fefc473cf24fe70ba66e848e3814"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-50bfabf4a31f52663439b847ef3e2631798d2fb7fc89f82fb6dbcb105795883a",
+                  "Child dispatch or collection is unresolved: execution-936ae68e89090243725c141e8956d6a5732d0a44c755e3528794ab8b76395704",
+                  "Child dispatch or collection is unresolved: execution-c60e3892a006601b31a570eec401b577a53073148e6f45ce0841a9b5aa3c65d2",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "toolCalls": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "c14e09ef7c7df0be07f046a3f566ede70e780877d59b0049095cfc54c97a69eb",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_0bbfb38ac06d611cb57db1112782e789"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_3469aab89587a208440385a41a9cd1e9"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_9218fefc473cf24fe70ba66e848e3814"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-50bfabf4a31f52663439b847ef3e2631798d2fb7fc89f82fb6dbcb105795883a",
+                  "Child dispatch or collection is unresolved: execution-936ae68e89090243725c141e8956d6a5732d0a44c755e3528794ab8b76395704",
+                  "Child dispatch or collection is unresolved: execution-c60e3892a006601b31a570eec401b577a53073148e6f45ce0841a9b5aa3c65d2",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "toolFailures": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "c14e09ef7c7df0be07f046a3f566ede70e780877d59b0049095cfc54c97a69eb",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_0bbfb38ac06d611cb57db1112782e789"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_3469aab89587a208440385a41a9cd1e9"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_9218fefc473cf24fe70ba66e848e3814"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-50bfabf4a31f52663439b847ef3e2631798d2fb7fc89f82fb6dbcb105795883a",
+                  "Child dispatch or collection is unresolved: execution-936ae68e89090243725c141e8956d6a5732d0a44c755e3528794ab8b76395704",
+                  "Child dispatch or collection is unresolved: execution-c60e3892a006601b31a570eec401b577a53073148e6f45ce0841a9b5aa3c65d2",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "wallMs": {
+              "value": null,
+              "unit": "milliseconds",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "c14e09ef7c7df0be07f046a3f566ede70e780877d59b0049095cfc54c97a69eb",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_0bbfb38ac06d611cb57db1112782e789"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_3469aab89587a208440385a41a9cd1e9"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_9218fefc473cf24fe70ba66e848e3814"
+                  }
+                ],
+                "missing": [
+                  "parent timestamps unavailable"
+                ],
+                "interval": null
+              }
+            }
+          }
+        },
+        {
+          "member": {
+            "memberId": "f1489948c98b392ecebd28c896b6e8f42790201c2f6625d12a38a68f14a79a7d",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 2,
+            "variantId": "candidate",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:7b7566e7a97971c024a9889d8858ddd91068a0648dd5ce0c7a8695b4238f0681",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": {
+              "kind": "audit",
+              "id": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa"
+            },
+            "state": "running",
+            "startedAt": "2026-12-10T00:27:07.25607Z",
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": {
+            "inputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "f1489948c98b392ecebd28c896b6e8f42790201c2f6625d12a38a68f14a79a7d",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_27b6e2881ecc2413169587b3b7ff0336"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_43d0245ccd2170b5ff1b897906db2ec2"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_e126f981e0b6623ccd669ae0c1842d88"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-c52609d0da0e7384576b098579e1fa9a7973573177cfc3a11f2067a28a8c1da9",
+                  "Child dispatch or collection is unresolved: execution-c623a50aa49da99cdd2475b32e1e38cfaa5323a512cfa0c42ab89339529da848",
+                  "Child dispatch or collection is unresolved: execution-e0dcfdb74a1c9c534e4da74faabd404b05a8d26a449c8194e9b17bf7c949724f",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "outputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "f1489948c98b392ecebd28c896b6e8f42790201c2f6625d12a38a68f14a79a7d",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_27b6e2881ecc2413169587b3b7ff0336"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_43d0245ccd2170b5ff1b897906db2ec2"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_e126f981e0b6623ccd669ae0c1842d88"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-c52609d0da0e7384576b098579e1fa9a7973573177cfc3a11f2067a28a8c1da9",
+                  "Child dispatch or collection is unresolved: execution-c623a50aa49da99cdd2475b32e1e38cfaa5323a512cfa0c42ab89339529da848",
+                  "Child dispatch or collection is unresolved: execution-e0dcfdb74a1c9c534e4da74faabd404b05a8d26a449c8194e9b17bf7c949724f",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "totalTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "f1489948c98b392ecebd28c896b6e8f42790201c2f6625d12a38a68f14a79a7d",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_27b6e2881ecc2413169587b3b7ff0336"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_43d0245ccd2170b5ff1b897906db2ec2"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_e126f981e0b6623ccd669ae0c1842d88"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-c52609d0da0e7384576b098579e1fa9a7973573177cfc3a11f2067a28a8c1da9",
+                  "Child dispatch or collection is unresolved: execution-c623a50aa49da99cdd2475b32e1e38cfaa5323a512cfa0c42ab89339529da848",
+                  "Child dispatch or collection is unresolved: execution-e0dcfdb74a1c9c534e4da74faabd404b05a8d26a449c8194e9b17bf7c949724f",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "cachedInputTokens": {
+              "value": null,
+              "unit": "tokens",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "f1489948c98b392ecebd28c896b6e8f42790201c2f6625d12a38a68f14a79a7d",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_27b6e2881ecc2413169587b3b7ff0336"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_43d0245ccd2170b5ff1b897906db2ec2"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_e126f981e0b6623ccd669ae0c1842d88"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-c52609d0da0e7384576b098579e1fa9a7973573177cfc3a11f2067a28a8c1da9",
+                  "Child dispatch or collection is unresolved: execution-c623a50aa49da99cdd2475b32e1e38cfaa5323a512cfa0c42ab89339529da848",
+                  "Child dispatch or collection is unresolved: execution-e0dcfdb74a1c9c534e4da74faabd404b05a8d26a449c8194e9b17bf7c949724f",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "modelCalls": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "f1489948c98b392ecebd28c896b6e8f42790201c2f6625d12a38a68f14a79a7d",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_27b6e2881ecc2413169587b3b7ff0336"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_43d0245ccd2170b5ff1b897906db2ec2"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_e126f981e0b6623ccd669ae0c1842d88"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-c52609d0da0e7384576b098579e1fa9a7973573177cfc3a11f2067a28a8c1da9",
+                  "Child dispatch or collection is unresolved: execution-c623a50aa49da99cdd2475b32e1e38cfaa5323a512cfa0c42ab89339529da848",
+                  "Child dispatch or collection is unresolved: execution-e0dcfdb74a1c9c534e4da74faabd404b05a8d26a449c8194e9b17bf7c949724f",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "toolCalls": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "f1489948c98b392ecebd28c896b6e8f42790201c2f6625d12a38a68f14a79a7d",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_27b6e2881ecc2413169587b3b7ff0336"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_43d0245ccd2170b5ff1b897906db2ec2"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_e126f981e0b6623ccd669ae0c1842d88"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-c52609d0da0e7384576b098579e1fa9a7973573177cfc3a11f2067a28a8c1da9",
+                  "Child dispatch or collection is unresolved: execution-c623a50aa49da99cdd2475b32e1e38cfaa5323a512cfa0c42ab89339529da848",
+                  "Child dispatch or collection is unresolved: execution-e0dcfdb74a1c9c534e4da74faabd404b05a8d26a449c8194e9b17bf7c949724f",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "toolFailures": {
+              "value": null,
+              "unit": "calls",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "f1489948c98b392ecebd28c896b6e8f42790201c2f6625d12a38a68f14a79a7d",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_27b6e2881ecc2413169587b3b7ff0336"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_43d0245ccd2170b5ff1b897906db2ec2"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_e126f981e0b6623ccd669ae0c1842d88"
+                  }
+                ],
+                "missing": [
+                  "Child dispatch or collection is unresolved: execution-c52609d0da0e7384576b098579e1fa9a7973573177cfc3a11f2067a28a8c1da9",
+                  "Child dispatch or collection is unresolved: execution-c623a50aa49da99cdd2475b32e1e38cfaa5323a512cfa0c42ab89339529da848",
+                  "Child dispatch or collection is unresolved: execution-e0dcfdb74a1c9c534e4da74faabd404b05a8d26a449c8194e9b17bf7c949724f",
+                  "Parent execution inventory is still open.",
+                  "Stage metrics are unavailable or exceed the payload bound.",
+                  "execution inventory incomplete",
+                  "execution nonterminal",
+                  "owned Run metrics unavailable"
+                ],
+                "interval": null
+              }
+            },
+            "wallMs": {
+              "value": null,
+              "unit": "milliseconds",
+              "completeness": "unavailable",
+              "sourceRefs": [],
+              "scope": {
+                "memberId": "f1489948c98b392ecebd28c896b6e8f42790201c2f6625d12a38a68f14a79a7d",
+                "kind": "audit",
+                "executions": [
+                  {
+                    "kind": "audit",
+                    "id": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_27b6e2881ecc2413169587b3b7ff0336"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_43d0245ccd2170b5ff1b897906db2ec2"
+                  },
+                  {
+                    "kind": "run",
+                    "id": "run_e126f981e0b6623ccd669ae0c1842d88"
+                  }
+                ],
+                "missing": [
+                  "parent timestamps unavailable"
+                ],
+                "interval": null
+              }
+            }
+          }
+        },
+        {
+          "member": {
+            "memberId": "189b624f8bc70cef9850787a0e94f3916d5e4f89e070a0330a351b59e973a00d",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 3,
+            "variantId": "control",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:ec77a44ceef18738beaa8cdf074c1af58e6f9f6325474dd10066c0492152af1f",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "66687dacd655241ea6cae23c7a2d94c2ac3d8aa0ca9123deb36cf6f17263db45",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 3,
+            "variantId": "candidate",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:7b7566e7a97971c024a9889d8858ddd91068a0648dd5ce0c7a8695b4238f0681",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "bf783cbdae834d156332bd7464f5a07248a3bcb637ac9fdce906628785efebf3",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 1,
+            "variantId": "control",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:ec77a44ceef18738beaa8cdf074c1af58e6f9f6325474dd10066c0492152af1f",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "1add4ea470ddaa95d5a240b845e5477d424a623df577a5f791bd70e5ed4202a8",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 1,
+            "variantId": "candidate",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:7b7566e7a97971c024a9889d8858ddd91068a0648dd5ce0c7a8695b4238f0681",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "120ee200655e1e8a664385d32ef443129bfc886261013b3fc6e19fab45ac5a17",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 2,
+            "variantId": "control",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:ec77a44ceef18738beaa8cdf074c1af58e6f9f6325474dd10066c0492152af1f",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "76a6cb7ed919d4e386a3f602e2fda8b93f64b1e5d5afe1bb770f3e437aa57660",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 2,
+            "variantId": "candidate",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:7b7566e7a97971c024a9889d8858ddd91068a0648dd5ce0c7a8695b4238f0681",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "10b7f190afba2d67b6b95d2a70b288e8ce76145a15539c4e49cc74eff7c86044",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 3,
+            "variantId": "control",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:ec77a44ceef18738beaa8cdf074c1af58e6f9f6325474dd10066c0492152af1f",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "6fb3ebb919e65a60ef9ce7820ed00ffecbc5589e02b1931f97bb8eedb542cde1",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 3,
+            "variantId": "candidate",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:7b7566e7a97971c024a9889d8858ddd91068a0648dd5ce0c7a8695b4238f0681",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        }
+      ]
+    },
+    "source-graph": {
+      "experimentId": "experiment-21d07e13f68e116b086a3344992436e7",
+      "planSha256": "sha256:139595934f35e6af01e015fc337b30cc0ec18daedb07a6365e02b54419eae115",
+      "state": "ready",
+      "formalStarted": false,
+      "expectedMembers": 12,
+      "expectedAssertions": 72,
+      "executionStates": {
+        "not_submitted": 12
+      },
+      "nativeVerdict": "pending native report",
+      "humanReview": "unscored",
+      "members": [
+        {
+          "member": {
+            "memberId": "f34c028dda3e13238f37d78e76211a1e05fbd2db60054c76ecf56ba7041a8e76",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 1,
+            "variantId": "control",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:fc3d21f9ddca820f2b71dba485ac51e3b0179fb7f57e22e9471e9016bf0ccf5a",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "88bb282cea00855e586eed5c190a9f58c2ec7e0e5da09673652d1d2af4f4bc85",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 1,
+            "variantId": "candidate",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:f9a13c2b8a29aa1f94ef67712665c439349f322338df48c3d6eec9970a2aec0b",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "92e56f5364ddc004d5565ad6521c1a172ce7b3800b23daca4853dd90b5bf4673",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 2,
+            "variantId": "control",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:fc3d21f9ddca820f2b71dba485ac51e3b0179fb7f57e22e9471e9016bf0ccf5a",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "1b4bffe91d46014df451ae18f0601b29210fca058b1e6e032c76d973e5fdad1c",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 2,
+            "variantId": "candidate",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:f9a13c2b8a29aa1f94ef67712665c439349f322338df48c3d6eec9970a2aec0b",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "a3f4c1f4308d945ea6f0794fb2c457eba4148ded231747cbd8beee9647430f95",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 3,
+            "variantId": "control",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:fc3d21f9ddca820f2b71dba485ac51e3b0179fb7f57e22e9471e9016bf0ccf5a",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "5d48e10a2d69c1d9e1284a2022ac9b6421f71fabbbfa2e9fa03b6a1ff98edcc7",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "case-vault",
+            "sample": 3,
+            "variantId": "candidate",
+            "caseSha256": "sha256:8ac936e83f9086e19f5155dfedda9d286efbe6c79fa7c59d6a70c839f29e03b7",
+            "bindingSha256": "sha256:f9a13c2b8a29aa1f94ef67712665c439349f322338df48c3d6eec9970a2aec0b",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "5605b2b15ebf96c524437b83d8b7b8ff6f689a256a3f7fa2bbbec5c7e4bb610b",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 1,
+            "variantId": "control",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:fc3d21f9ddca820f2b71dba485ac51e3b0179fb7f57e22e9471e9016bf0ccf5a",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "399ddf944088f9d2ed45ccc089b79e5650d0b67989d8286ca4a8bd2f9a80ac76",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 1,
+            "variantId": "candidate",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:f9a13c2b8a29aa1f94ef67712665c439349f322338df48c3d6eec9970a2aec0b",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "79794e4a72fce8b965709a430afee8a287e44e2eee8943e37565693a0119a1ae",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 2,
+            "variantId": "control",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:fc3d21f9ddca820f2b71dba485ac51e3b0179fb7f57e22e9471e9016bf0ccf5a",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "aa0c7dae5eeac22f307edf8d0754f65ef38763892d90399c1fb470494c0c1f1d",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 2,
+            "variantId": "candidate",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:f9a13c2b8a29aa1f94ef67712665c439349f322338df48c3d6eec9970a2aec0b",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "fe4a969ba399dd094dfcef7216fddad407697ad6e4b7f7ee48c71cce9d821e8d",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 3,
+            "variantId": "control",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:fc3d21f9ddca820f2b71dba485ac51e3b0179fb7f57e22e9471e9016bf0ccf5a",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        },
+        {
+          "member": {
+            "memberId": "5aeedc313d161d13e622c68a5a846d21f74bdd37c84db1058383d90805ff98a0",
+            "suiteId": "workflow-improvements-source-v1",
+            "caseId": "expense-desk",
+            "sample": 3,
+            "variantId": "candidate",
+            "caseSha256": "sha256:4439b607e46aa4bd5e8fcb758fdbc3f14cb948137f7d6c131d04cf932fd39255",
+            "bindingSha256": "sha256:f9a13c2b8a29aa1f94ef67712665c439349f322338df48c3d6eec9970a2aec0b",
+            "eligibility": "eligible",
+            "reason": null
+          },
+          "execution": {
+            "ref": null,
+            "state": "not_submitted",
+            "startedAt": null,
+            "finishedAt": null,
+            "reason": null
+          },
+          "usage": null
+        }
+      ]
+    }
+  },
+  "smoke": {
+    "summary": {
+      "auditId": "audit_0541834a56fdd357b9ae690fd94de82a",
+      "state": "completed",
+      "stopReason": null,
+      "tasks": 2,
+      "taskRoles": {
+        "check": 2
+      },
+      "taskOrigins": {
+        "initial": 2
+      },
+      "hypotheses": 2,
+      "runs": 1,
+      "runOutcomes": {
+        "succeeded": 1
+      },
+      "cost": "0.0214991",
+      "costCoverage": "complete"
+    },
+    "proof": {
+      "acceptedAssertions": 2,
+      "released": true,
+      "effectivePolicy": {
+        "ref": {
+          "kind": "model-policies",
+          "name": "source_checklist_qwen4_32k",
+          "version": "1",
+          "digest": "sha256:f535e0d348c6f2af014d2e5601745eef863a8e207b733d31113ffc44dcd08b97"
+        },
+        "body": {
+          "contextWindowTokens": 262144,
+          "maxModelCalls": 16,
+          "maxOutputTokens": 32768,
+          "maxToolCalls": 32,
+          "maxTotalTokens": 25000000,
+          "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+          "temperature": 0.6
+        },
+        "source": "operator"
+      },
+      "proofs": [
+        {
+          "runId": "run_533d61b3a101bb73bd8184f1b1e17433",
+          "policyDigest": "sha256:f535e0d348c6f2af014d2e5601745eef863a8e207b733d31113ffc44dcd08b97",
+          "countsComplete": true,
+          "exactMaterialDigest": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+          "exactReadResponses": 1,
+          "skillLoads": 1,
+          "nativeModelCalls": 8,
+          "nativeWorkerToolCalls": 15
+        }
+      ],
+      "traceDeliveryVerified": true,
+      "formalDispatchAllowed": true
+    },
+    "countsComplete": true,
+    "excludedFromFormal": true
+  },
+  "formalUsageAndCost": "Pending final native accounting; no zero-total claim for running members",
+  "nativeBuildAndModelRevisionPins": "unavailable; separate operator source proof retained in V544-008 evidence"
+}
