@@ -5,7 +5,7 @@ milestone: vuln-scan-evidence-review-2026-12
 epic: agent-skills
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V543-010
 languages:
@@ -160,3 +160,23 @@ tests:
   - A1
   - A2
   - A5
+implementation_commit: b3abe942b5f22da8423b1346b3bd822d588a9d51
+delivery:
+  evidence: tasks/evidence/v543-011-vuln-scan-evidence-20261211.json
+  branch: codex/vuln-scan-evidence-v2
+  merged_into_main: false
+  outcome: vuln-scan-v2 and trace-evidence-v2 distinguish supported violations/controls from unseen premises.
+    Six Workflow and seven Profile successors preserve native contracts; passive findings-review@7 keeps
+    source optional. Twelve public records and separate private expectations cover controls, rendering,
+    actual/opaque helpers and import restart.
+  verification: Both authoring/native package validators, locked catalog, make test-config, all five related
+    eval packages, real Server/Runtime five source caller kinds and twelve passive cases, predecessor
+    source/graph/real Semgrep scenarios, ordinary e2e package and full lint passed. All 401 old catalog
+    entries and 146 existing Skill files remain exact. Process proof skips none; lint has four optional
+    DB/storage skips excluded from coverage.
+  limitations: Scripted Gateway is structural disclosure/read/evidence/result proof, not semantic model
+    quality. No live-model Eval, target traffic/execution, deployment, new runtime/control enum or result
+    format. Patch-fix completeness remains a separate method.
+  cleanup: Owned disposable database contractor_test_v543_vuln_scan explicitly dropped after joined processes.
+    Initial predecessor Semgrep PATH failure retained; the full gate passed after adding the already installed
+    pinned Semgrep 1.187.0 to the test-only PATH. User checkouts/demo business data unchanged.
