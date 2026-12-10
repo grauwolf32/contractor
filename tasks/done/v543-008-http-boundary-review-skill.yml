@@ -5,7 +5,7 @@ milestone: http-boundary-review-2026-12
 epic: agent-skills
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V543-006
 - V543-007
@@ -141,3 +141,20 @@ tests:
   workdir: security-playground
   covers:
   - A4
+implementation_commit: a25525d5535c7a78b3e7f411c9278a7b7676f9ed
+delivery:
+  evidence: tasks/evidence/v543-008-http-boundary-review-20261210.json
+  playground_commit: a8c07478a24ac817caac8b18aa51ffcc702a17f6
+  branch: codex/http-boundary-review in both repositories
+  merged_into_main: false
+  outcome: Passive http-boundary-review Skill and findings-review@4 consume exact selected HTTP/cache records.
+    Six synthetic public cases and private semantic rubrics are prepared in Playground. No active target or
+    Finding mutation capability was added.
+  verification: 'Native package/authoring/catalog validation, full config packages, two resolved/package tests,
+    real Server/Runtime selected-material processes and related predecessor consumers, ordinary e2e package
+    and full lint passed. Playground related suites: 168 passed, no skips; maintained src/tests/scripts Ruff
+    passed. All 392 old catalog digests and existing Skill bytes remain exact.'
+  limitations: Scripted Gateway and native report-structure scorer establish wiring/format only; no live-model
+    semantic quality claim, active exploitation, live target reproduction, deployment or new grader. The initial
+    broad corpus Ruff failure is retained, with the documented maintained-source gate used instead.
+  cleanup: Owned disposable test database explicitly dropped; user checkouts and demo business data unchanged.

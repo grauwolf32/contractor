@@ -70,7 +70,43 @@
       "logSHA256": "sha256:1318c851c47f1f17414fa9a386276db89d82d0267c71d0e50a3caa7258c22632"
     },
     "lint": "passed after regenerating the dependency graph",
-    "initialLint": "failed on a stale generated dependency graph; refreshed through make docs-dependencies and reran full lint"
+    "initialLint": "failed on a stale generated dependency graph; refreshed through make docs-dependencies and reran full lint",
+    "processTerminalOutcomes": [
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/http-boundary-review",
+        "Elapsed": 148.66
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents/findings-review@3-set",
+        "Elapsed": 19.51
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents/project-findings-review@5-single",
+        "Elapsed": 20.31
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents/project-findings-review@5-absent",
+        "Elapsed": 19.98
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/skill-documents",
+        "Elapsed": 75
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses",
+        "Elapsed": 258.44
+      },
+      {
+        "Action": "pass",
+        "Elapsed": 258.914
+      }
+    ]
   },
   "scope": {
     "passiveToolsPreserved": true,
@@ -126,5 +162,6 @@
   "resources": {
     "ownedTestDatabase": "contractor_test_v543_http_boundary",
     "state": "explicitly dropped after all process harnesses joined"
-  }
+  },
+  "implementationCommit": "a25525d5535c7a78b3e7f411c9278a7b7676f9ed"
 }
