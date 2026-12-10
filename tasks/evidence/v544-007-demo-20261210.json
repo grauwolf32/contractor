@@ -1,0 +1,99 @@
+{
+  "operation": "nuclei-presets-demo-deployment",
+  "task": "V544-007",
+  "sourceCommit": "080f1604294034c8e4b5ea4bd99499f4c1ddcd20",
+  "readyAt": "2026-12-10T00:06:56.202168+00:00",
+  "newFiles": [
+    {
+      "path": "agent-templates/audit_nuclei_scan_v2.yaml",
+      "sha256": "sha256:52c7b8562f302ae11338931477ffc1c55bb9861c4ec2a1f2fd00ae66eb389372"
+    },
+    {
+      "path": "workflows/audit_openapi_nuclei_scan_v2.yaml",
+      "sha256": "sha256:1e4fa3da94b33ce039d9e085350163e2d96a85b770acb3903dafa329b93d8893"
+    },
+    {
+      "path": "audit-profiles/openapi_nuclei_response_policy.yaml",
+      "sha256": "sha256:e48cd507b56a698398d8c6daa37715f6094a2ba349cedb75f796827251a865ff"
+    },
+    {
+      "path": "audit-profiles/web_nuclei_http_methods.yaml",
+      "sha256": "sha256:c87076a3057efcab5b404af75035e7a653f04c5e9929b9ab9d00d18f19a2085e"
+    }
+  ],
+  "serverRuntimeUICodeUnchanged": true,
+  "modelsPreserved": true,
+  "completePresetContractsPreserved": true,
+  "modelFree": true,
+  "migrationsApplied": [],
+  "businessDataDeleted": false,
+  "backup": {
+    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-080f16042940-20261210T000636Z",
+    "databaseSHA256": "sha256:bf17911a03be8954f3453903dcce82ad98a898c81becf34c28f4c1a517bc6e4e",
+    "filesSHA256": "sha256:112dbf033bea0a0f47748e63d1d370156156e38cec930c9d3d00e1eced5bb371",
+    "databaseBytes": 326637235,
+    "tablesVerified": 61,
+    "blobFilesVerified": 6,
+    "restoreVerified": true,
+    "scratchDatabaseRemoved": true
+  },
+  "priorCatalogFilesPreserved": 791,
+  "priorPublishedIdentitiesPreserved": 567,
+  "verifiedSelectors": {
+    "/v1/workflows/audit-openapi-nuclei-scan/versions/2": {
+      "ref": {
+        "name": "audit-openapi-nuclei-scan",
+        "version": "2"
+      },
+      "inputs": [
+        "engagement",
+        "openapi",
+        "operation",
+        "request_values"
+      ]
+    },
+    "/v1/audit-profiles/openapi-nuclei-response-policy/versions/1": {
+      "ref": {
+        "name": "openapi-nuclei-response-policy",
+        "version": "1",
+        "digest": "sha256:7bcbad85b48f7f9c7bbe59d276ff16692e96d32cb25752020225e3f9f99d74ac"
+      },
+      "inputs": [
+        "engagement",
+        "openapi",
+        "request_values"
+      ]
+    },
+    "/v1/audit-profiles/web-nuclei-http-methods/versions/1": {
+      "ref": {
+        "name": "web-nuclei-http-methods",
+        "version": "1",
+        "digest": "sha256:4705ec1d47b52c7000df649856267675fb8df78f07199242451d12fa7f5e2d06"
+      },
+      "inputs": [
+        "engagement",
+        "target"
+      ]
+    }
+  },
+  "queueAfter": {
+    "paused": false,
+    "revision": "158",
+    "updatedAt": "2026-12-10T00:06:56.205086Z"
+  },
+  "queueAtIndependentRead": {
+    "paused": false,
+    "revision": "158",
+    "updatedAt": "2026-12-10T00:06:56.205086Z"
+  },
+  "runtimeAgents": 4,
+  "availableSlotsWhenReady": 13,
+  "health": {
+    "http://127.0.0.1:8080/healthz": 200,
+    "http://127.0.0.1:8080/readyz": 200,
+    "http://127.0.0.1:4174/": 200
+  },
+  "catalogDeploymentHistoryEntries": 9,
+  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-080f16042940/manifest.json",
+  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-nuclei-presets-20261210/deployment.json"
+}

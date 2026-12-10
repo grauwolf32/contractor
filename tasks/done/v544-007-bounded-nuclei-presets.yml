@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V544-006, V544-008]
 languages: [yaml, go, markdown]
 goal: Owners can select a known bounded HTTP scanner policy rather than inheriting only a missing-headers default or an uncontrolled template selection, while seeing the exact pinned rules, coverage and required method/credential authority.
@@ -87,3 +87,12 @@ tests:
     covers: [A1, A4]
   - command: Existing demo additive catalog and complete native predecessor validation
     covers: [A4]
+
+verification:
+  evidence: tasks/evidence/v544-007-nuclei-presets-20261210.json
+  checks: Complete resolved contract comparisons pass three tests. Full installed-package real Server/Runtime/PostgreSQL and Nuclei focused conformance passes six tests including parents, zero skips; response policy selects three rules and yields eleven informational matches, method preset selects two and yields two. Denied methods and mismatched pin retain exact provider errors in ordinary tool reports behind generic scan_incomplete, with zero target traffic. Model calls and canonical Findings are zero; exact operation and method scope is verified. Full make test-nuclei-web-installed, untagged e2e, shipped config and lint pass.
+  cleanup: Owned disposable database removed after all test sessions stop, zero sessions and absence verified.
+  limits: The installed-engine gate is explicit opt-in and requires its immutable full provisioned package; ordinary release retains deterministic coverage. Two fixture-contract assertion iterations are recorded; no production workaround. Header/method observations do not establish exploitability, comprehensive coverage or safety; no default promotion.
+  delivery: Merged into local main and published four new config files additively on existing demo; native complete contract verifier passes. All 567 prior identities and 791 prior catalog files remain exact, configured models and business data are preserved, API/UI health succeeds, four Runtime processes provide thirteen slots and queue resumes. Verified recoverable backup covers all sixty-one tables and six blobs; no migrations or production-code change in this packet.
+  demo_evidence: tasks/evidence/v544-007-demo-20261210.json
+implementation_commit: 080f1604294034c8e4b5ea4bd99499f4c1ddcd20
