@@ -24,7 +24,9 @@ demonstration: A real Server/Runtime Run consumes the exact selected collection 
 context:
   authority: 'User decision 2026-12-10: continue the proposed HTTP parsing/cache Skill transfer and paired
     fixtures. Agent delivery boundary: adapt the passive evidentiary methodology into http-boundary-review
-    rather than importing an active exploitation playbook or adding autonomous target actions.'
+    rather than importing an active exploitation playbook or adding autonomous target actions. User follow-up
+    2026-12-10: merge the current slice into main in both repositories; Playground integration isolates this
+    fixture commit from three older unmerged commits.'
   specification:
   - docs/spec/tools/skills.md
   - docs/spec/configuration/catalog.md#CAT-R74
@@ -56,7 +58,7 @@ scope:
   - Autonomous payload generation, exploit execution, target network requests, raw framing/connection tooling,
     scanners or external dependencies.
   - New finding/verification/severity state, graph, grader framework, API, database or Runtime behavior.
-  - GraphQL, AI/MCP, CI/CD imports, deployment, live-model Eval campaign or main merge in this task.
+  - GraphQL, AI/MCP, CI/CD imports, deployment, live-model Eval campaign.
 requirements:
 - id: R1
   text: Review the recorded component interpretations and consumed value, compatible principal/deployment/cache
@@ -145,8 +147,8 @@ implementation_commit: a25525d5535c7a78b3e7f411c9278a7b7676f9ed
 delivery:
   evidence: tasks/evidence/v543-008-http-boundary-review-20261210.json
   playground_commit: a8c07478a24ac817caac8b18aa51ffcc702a17f6
-  branch: codex/http-boundary-review in both repositories
-  merged_into_main: false
+  branch: main in both repositories; source branch codex/http-boundary-review retained
+  merged_into_main: true
   outcome: Passive http-boundary-review Skill and findings-review@4 consume exact selected HTTP/cache records.
     Six synthetic public cases and private semantic rubrics are prepared in Playground. No active target or
     Finding mutation capability was added.
@@ -158,3 +160,7 @@ delivery:
     semantic quality claim, active exploitation, live target reproduction, deployment or new grader. The initial
     broad corpus Ruff failure is retained, with the documented maintained-source gate used instead.
   cleanup: Owned disposable test database explicitly dropped; user checkouts and demo business data unchanged.
+  main_merge_commit: f5b386a2bfd45e5b320cca8683c8e5f5b0d9f571
+  playground_main_merge_commit: c70e0349c72d19a556786749f9e8ad5037b90931
+  playground_integrated_commit: 7783e57cac12254f0d042b0f644111fc73b32a40
+  merge_evidence: tasks/evidence/v543-008-main-merge-20261210.json

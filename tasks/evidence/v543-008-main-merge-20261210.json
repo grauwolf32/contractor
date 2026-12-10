@@ -1,0 +1,59 @@
+{
+  "schema": "http-boundary-review-main-integration/v1",
+  "task": "V543-008",
+  "date": "2026-12-10",
+  "authority": "User explicitly requested merging the current slice into main in Contractor and security-playground.",
+  "contractor": {
+    "baseMain": "1a08629e805cb0c2bcdd37d211e3f3b7cf9d7d4c",
+    "featureHead": "dc626b030b6d5974ff5c2dccb34bd6f329ef1431",
+    "merge": "f5b386a2bfd45e5b320cca8683c8e5f5b0d9f571",
+    "mergeTreeEqualsQualifiedFeature": true,
+    "catalogBefore": 392,
+    "catalogAfter": 395,
+    "allPredecessorDigestsPreserved": true,
+    "mainCheckout": "/Users/ruslan/src/contractor-v514-main"
+  },
+  "playground": {
+    "baseMain": "7f4ead9a2d60e5b6dc09ce19026b6f06ece4c5d5",
+    "sourceFixtureCommit": "a8c07478a24ac817caac8b18aa51ffcc702a17f6",
+    "isolatedFixtureCommit": "7783e57cac12254f0d042b0f644111fc73b32a40",
+    "merge": "c70e0349c72d19a556786749f9e8ad5037b90931",
+    "fixtureAndTestBytesEqualQualifiedSource": true,
+    "scope": "Merge only this slice: six public/private synthetic review cases and their fixture tests. Three earlier commits on the source branch remain outside main.",
+    "mainCheckout": "/Users/ruslan/.codex/worktrees/http-boundary-main-integration/security-playground"
+  },
+  "checks": {
+    "contractorLockedCatalog": "passed",
+    "contractorResolvedPackageAndOrdinaryE2E": "passed",
+    "taskRecords": "passed",
+    "generatedDependencyGraph": "passed",
+    "playgroundRelatedNativeAndFixtureSuites": "168 passed, no skips",
+    "playgroundMaintainedRuff": "passed"
+  },
+  "logs": {
+    "main-config-validation.log": {
+      "sha256": "sha256:6440eea5a7a46b45be770199edf6e39ddfead475951cdddcc9d99a853e227883"
+    },
+    "main-go-checks.log": {
+      "sha256": "sha256:b93e453d3e31d272f547366d9adb69ef50cc37eb0c881ce4fb719144eabd8cbd"
+    },
+    "main-tasks-check.log": {
+      "sha256": "sha256:317e5ef7b80b02c9960871870ed3a93a98d5697fa4d22f843284a85d726eb4fb"
+    },
+    "main-dependencies-check.log": {
+      "sha256": "sha256:bc3e51ed52bb210989be63f904a2d0271f55d6f6f30c2041efc3fcff4e4c560d"
+    },
+    "playground-main-tests.log": {
+      "sha256": "sha256:00bbc89a721619ab64d6ac33968a6d7eb4e9f0c99588cff663bf6565a50b95ae"
+    },
+    "playground-main-ruff.log": {
+      "sha256": "sha256:e712f59ca8a4e0f45c23e7c8c746fd3ba9713aeb26c063feb527604142420613"
+    }
+  },
+  "limits": {
+    "remotePush": false,
+    "deployment": false,
+    "newLiveModelCalls": 0,
+    "primaryUserCheckoutsChanged": false
+  }
+}
