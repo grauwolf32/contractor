@@ -17,6 +17,7 @@ import (
 )
 
 func TestWorkflowMaterialSetsAcrossProductionProcesses(t *testing.T) {
+	t.Run("http-boundary-review", testHTTPBoundaryReview)
 	t.Run("source-checklist-documents", testSourceChecklistDocuments)
 	t.Run("source-evidence-method", testSourceEvidenceMethod)
 	t.Run("source-leads", testSourceLeads)

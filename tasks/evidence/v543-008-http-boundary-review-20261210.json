@@ -1,0 +1,130 @@
+{
+  "schema": "passive-http-boundary-skill-verification/v1",
+  "task": "V543-008",
+  "date": "2026-12-10",
+  "baseContractor": "1a08629e805cb0c2bcdd37d211e3f3b7cf9d7d4c",
+  "playgroundCommit": "a8c07478a24ac817caac8b18aa51ffcc702a17f6",
+  "skill": {
+    "name": "http-boundary-review",
+    "digest": "sha256:73c4b5ec45083042aedea42db8840599c024c169727a64922008847edfe7979b",
+    "manifest": {
+      "name": "http-boundary-review",
+      "description": "Passively assess HTTP parsing and cache claims from selected request/response records, component traces and policy. Use for evidence review; this Skill does not perform target testing.",
+      "license": "Apache-2.0",
+      "metadata": {
+        "adaptation": "Rewritten evidence methodology; reviewed sources and exclusions in assets/provenance.md",
+        "compatibility": "Contractor native Artifact, finding-collection and Skill readers; report-only caller"
+      }
+    },
+    "resources": [
+      {
+        "path": "assets/license.txt",
+        "size": 11348
+      },
+      {
+        "path": "assets/provenance.md",
+        "size": 2394
+      },
+      {
+        "path": "references/cache-evidence.md",
+        "size": 2205
+      },
+      {
+        "path": "references/parsing-evidence.md",
+        "size": 2214
+      }
+    ]
+  },
+  "catalog": {
+    "predecessorEntries": 392,
+    "newEntries": 395,
+    "allPredecessorDigestsPreserved": true,
+    "existingSkillFilesPreserved": 119,
+    "newIdentities": [
+      "agent-templates/findings_analyst@3",
+      "instructions/findings-analyst-http-boundary-worker-v3.md",
+      "workflows/findings-review@4"
+    ]
+  },
+  "checks": {
+    "packageAndAuthoringValidation": "passed",
+    "nativeCatalogAndConfigPackages": "passed",
+    "resolvedPassiveContractAndPackageTests": "2 passed",
+    "playgroundRelatedNativeAndFixtureTests": "168 passed, no skips",
+    "playgroundMaintainedRuff": "passed: evals/src evals/tests evals/scripts",
+    "ordinaryE2EPackage": "passed",
+    "process": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/(http-boundary-review|skill-documents)$"
+      ],
+      "exitCode": 0,
+      "seconds": 262.14,
+      "logSHA256": "sha256:1318c851c47f1f17414fa9a386276db89d82d0267c71d0e50a3caa7258c22632"
+    },
+    "lint": "passed after regenerating the dependency graph",
+    "initialLint": "failed on a stale generated dependency graph; refreshed through make docs-dependencies and reran full lint"
+  },
+  "scope": {
+    "passiveToolsPreserved": true,
+    "existingFindingRevisionsPreserved": true,
+    "syntheticPublicCases": 6,
+    "privateGroundTruthDisclosed": false,
+    "targetRequestsAdded": false,
+    "liveModelCalls": 0,
+    "demoDeployment": false,
+    "mainMerged": false,
+    "testDatabaseState": "dropped"
+  },
+  "knownLimits": [
+    "Scripted Gateway proves native disclosure, exact reads and report publication, not semantic model quality.",
+    "Native report-structure@1 checks format only; six private semantic rubrics are prepared but not model-scored.",
+    "Initial broad Ruff included untouched pinned third-party corpus files and reported 88 existing style errors; the documented maintained-source Ruff gate passes."
+  ],
+  "logs": {
+    "process.jsonl": {
+      "sha256": "sha256:1318c851c47f1f17414fa9a386276db89d82d0267c71d0e50a3caa7258c22632"
+    },
+    "native-skill-validation.json": {
+      "sha256": "sha256:a91c28cb3bf080059823b75a23ff8b08358e636c7ad43d9d0edb1eed3372daa2"
+    },
+    "catalog-tests-final.log": {
+      "sha256": "sha256:0f1467d79f768c8bd0a5aa26d1371080646ae31480ed24a47f579580921b8307"
+    },
+    "test-config.log": {
+      "sha256": "sha256:2765b25aeb64242c9904626d37628d6fabd38bbbdc51e01de5ea4698596ae516"
+    },
+    "playground-related-tests.log": {
+      "sha256": "sha256:00bbc89a721619ab64d6ac33968a6d7eb4e9f0c99588cff663bf6565a50b95ae"
+    },
+    "playground-owned-ruff.log": {
+      "sha256": "sha256:82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "playground-ruff.log": {
+      "sha256": "sha256:f8e13ed6dc5638db9a0f1debc64f06ce9ff5236c851e67657a3093e2972777d4"
+    },
+    "e2e-package.log": {
+      "sha256": "sha256:8c3770f4cf28937ced846540242ad81416fc560995684ecdb54749f285b267a1"
+    },
+    "lint.log": {
+      "sha256": "sha256:433b9f872f10975f16ae4d0f420df9097dbe3bcf74e5cf84c55584735ad9b932"
+    },
+    "lint-final.log": {
+      "sha256": "sha256:3f85b08227602347374d4073d7fc97706eccb27316be6f4f1f41ca82921c5685"
+    },
+    "skill-authoring-validation.log": {
+      "sha256": "sha256:db349825903d66adffea3ecf1bd8e1803043e8a71cf1a051235dabc5371f5bb0"
+    }
+  },
+  "resources": {
+    "ownedTestDatabase": "contractor_test_v543_http_boundary",
+    "state": "explicitly dropped after all process harnesses joined"
+  }
+}

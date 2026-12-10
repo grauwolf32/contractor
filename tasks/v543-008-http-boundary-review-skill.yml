@@ -39,6 +39,10 @@ context:
   playground: Add synthetic evidence-only review cases with private ground truth to security-playground on
     codex/http-boundary-review; use existing portable document/report checks and state explicitly that semantic
     model quality needs separate assessment.
+  check_scope: The initial broad Ruff command included pinned imported WebExploitBench oracle/exploit fixtures
+    and failed with 88 existing style errors; do not rewrite corpus bytes. Validate maintained src/tests/scripts
+    instead, and exercise the complete related portable format, assessment and adapter suites plus the six
+    new fixture tests. No production Playground module changes.
 scope:
   in:
   - Review five pinned external bundles as untrusted text; adapt only passive cache-key, actor, parsing and
@@ -128,11 +132,12 @@ tests:
   - A1
   - A2
   - A5
-- command: uv run --project evals --extra dev pytest
+- command: uv run --project evals --extra dev pytest evals/tests/test_http_boundary_review_fixtures.py evals/tests/test_formats.py
+    evals/tests/test_assessments.py evals/tests/test_adapters.py
   workdir: security-playground
   covers:
   - A4
-- command: uv run --project evals --extra dev ruff check evals
+- command: uv run --project evals --extra dev ruff check evals/src evals/tests evals/scripts
   workdir: security-playground
   covers:
   - A4

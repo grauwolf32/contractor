@@ -1,0 +1,14 @@
+{
+  "sourceRepository": "security-playground",
+  "sourceCommit": "a8c07478a24ac817caac8b18aa51ffcc702a17f6",
+  "sourceDirectory": "evals/fixtures/http-boundary-review-v1/public",
+  "scope": "Only six public synthetic observation files; private semantic rubrics are not copied.",
+  "files": {
+    "case-01.json": "sha256:d3b5712289fc02b7f2382755af3d9bfd6b62ed5e2acb3bd067dc9aac8fa1fa7b",
+    "case-02.json": "sha256:499448f094d073117f1526731232761c7625ab6b6a008d144978494797333208",
+    "case-03.json": "sha256:0bd8212f7545bde1aa7c45b8c4a546002a145a781ed7f9365be0809c1683341d",
+    "case-04.json": "sha256:45c3079476f4203a6ece053d32ede53f45797fdde5c23810a9e9d981cb318f3c",
+    "case-05.json": "sha256:944a2b441766b9df5f2bbc2b59a4fa9406b67e751b94d6fe809d58a31eebe40a",
+    "case-06.json": "sha256:c85afb5b995c494c87713efcd58c522e449a5002e8f76ea0616631bffaa75ca8"
+  }
+}
