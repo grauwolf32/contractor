@@ -447,6 +447,12 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: api-identity-evidence-review-2026-12
+    exit_task: V543-009
+    outcome: >-
+      Native passive reviewers interpret GraphQL and OAuth/OIDC observations
+      with explicit policy/evidence boundaries, immutable Skill snapshots and
+      separate synthetic ground truth; existing authority and models stay exact.
   - id: http-boundary-review-2026-12
     exit_task: V543-008
     outcome: >-

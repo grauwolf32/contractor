@@ -1,0 +1,165 @@
+schema_version: '1.0'
+id: V543-009
+title: Review GraphQL and OAuth/OIDC evidence through native Skills
+milestone: api-identity-evidence-review-2026-12
+epic: agent-skills
+kind: feature
+priority: P2
+status: completed
+depends_on:
+- V543-008
+languages:
+- markdown
+- yaml
+- go
+- json
+goal: An investigator can review GraphQL authorization and OAuth/OIDC identity-binding claims from selected
+  evidence, with explicit policy, observations, counterevidence and unresolved facts.
+demonstration: A real Server/Runtime findings-review@5 Run loads the selected domain Skill/reference,
+  reads exact synthetic observations and the immutable collection, and publishes the ordinary report without
+  target I/O or Finding mutation. Positive, protected and incomplete GraphQL, OIDC-binding and account-linking
+  records stay distinct; private semantic expectations are not inputs.
+context:
+  authority: 'User decision 2026-12-10: add the first two recommended additions, GraphQL and OAuth/OIDC.
+    Agent implementation: one compact graphql-policy-review Skill and an immutable auth-v3 successor with
+    federation references, both selected by a passive findings-review successor. Source remains optional
+    supporting context.'
+  specification:
+  - docs/spec/tools/skills.md
+  - docs/spec/configuration/catalog.md#CAT-R74
+  boundary: The Skill owns bounded evidence interpretation; existing Artifact/collection/Skill owners
+    retain authority, identity, snapshots, receipts and retention. The passive template has the exact
+    predecessor tool inventory and models. No protocol/parser implementation or new evidence/result schema
+    is added.
+  decision: 'Publish graphql-policy-review and auth-v3, preserving auth-v2 and all its callers. auth-v3
+    is an evidence-review successor: keep its two session references exact and add OIDC binding/account-linking
+    resources; its core and actual caller remain passive. findings-review@5 selects findings_analyst@4,
+    adding only these two Skills and caller guidance. Extending an active checker would change target
+    behavior and is outside this slice.'
+  sources: Independently authored method, checked against GraphQL authorization/response/security guidance,
+    OpenID Connect Core 1.0 errata set 2, RFC 9700, RFC 7636 and RFC 9207. Do not copy upstream exploit
+    commands, payloads or benchmark-specific answers.
+scope:
+  in:
+  - Two native Skill packages with short cores and optional domain references, attribution and provenance.
+  - One immutable passive template/instruction/Workflow successor with unchanged tools, policy, selected-material,
+    report and transition contracts.
+  - Nine synthetic evidence records and separate private semantic rubrics in Contractor testdata; exact
+    native Skill/Artifact/report process proof.
+  - Native package/catalog checks, predecessor preservation, guide and generated dependency update.
+  out:
+  - Autonomous target testing, token forging, account creation/link mutation, discovery, payload generation,
+    added browser/protocol transport or target requests.
+  - New API/schema, finding/verification/severity mutation, graph, grader or persistence owner.
+  - Playground changes or benchmark merges, live-model Eval campaign, deployment, model-policy change
+    or main merge.
+requirements:
+- id: R1
+  text: GraphQL interpretation separates schema validation/introspection, object/field/operation authorization,
+    actual data and errors, and observable effects. A 200, exposed schema or error alone is not a boundary
+    violation.
+- id: R2
+  text: OAuth/OIDC interpretation names component roles, credential kind, issuer/client/audience/session
+    bindings and the actual accepted identity/effect. Decoded claims, redirect success or email equality
+    alone are insufficient.
+- id: R3
+  text: Missing/truncated/correlated evidence remains a scoped gap. Protected samples are counterevidence
+    for the supplied conditions only; no global safety or downstream account takeover is inferred.
+- id: R4
+  text: Caller retains all original receipt/evidence inventory, tools, models, optional material mappings
+    and report owner; both predecessor Skills stay selected and published package bytes remain exact.
+- id: R5
+  text: All 395 predecessor catalog digests remain exact; private expectations and secret values are excluded
+    from model inputs, Skill text and reports.
+failure_outcomes:
+- operation: Native Skill, collection and exact Artifact reads and report publication
+  permanent: Existing validation/read errors remain errors, never safe/empty evidence or invented verification;
+    disclose missing coverage without latest-ref fallback.
+  retryable: Existing bounded read/publication policies; no new retry owner or target-action retry.
+  ambiguous: Reconcile through existing Artifact receipt/revision without creating another decision or
+    contacting a target.
+  cancelled: Existing Worker/Run cleanup and retention; no new external process/network owner.
+  timeout: Existing Stage/Run deadline owns bounded interpretation and publication.
+cardinality:
+- collection: Selected evidence, domain resources and test records
+  expected: Nine synthetic cases, three per GraphQL/OIDC-binding/account-linking family; one selected
+    collection per review
+  maximum: Fixture documents at most 64 KiB with at most 16 observations; existing reader paging, byte,
+    call and disclosure budgets
+  bound: No Project discovery, live crawl, schema enumeration or unbounded join; references load only
+    when relevant.
+lifecycle:
+- entity: Ordinary Skill snapshots, selected inputs and report
+  delete: Existing Artifact/Run/Project owners
+  cascade: Existing holds and purge; no new entity or state
+  retention: Exact selected evidence and Skill provenance retain native lifecycle semantics.
+acceptance_criteria:
+- id: A1
+  text: Both packages native-validate with text-only reviewed resources; references are routed progressively,
+    legacy auth session references are exact and source/authority boundaries are explicit.
+- id: A2
+  text: Resolved findings-review@5 differs from @4 only in template identity/description/instructions
+    and the two selected Skills; models, tools, material/collection roles, outputs, budgets and transitions
+    remain exact.
+- id: A3
+  text: Real Server/Runtime process tests read all nine public records, disclose the intended cores/resources,
+    publish exact reports and preserve original Finding revisions without new proposals or target tools.
+- id: A4
+  text: Positive/protected/incomplete fixture differences are meaningful for each family; exact private
+    expectations reference existing observations and never enter public model inputs. No scripted-gateway
+    pass is presented as semantic model quality.
+- id: A5
+  text: Native package/config, catalog/fixture tests, related process consumers, ordinary e2e package
+    and lint pass; old Skill bytes and all 395 predecessor catalog entries remain exact.
+tests:
+- command: go run ./cmd/contractor-skill validate --name graphql-policy-review configs/skills/graphql-policy-review
+  covers:
+  - A1
+  - A5
+- command: go run ./cmd/contractor-skill validate --name auth-v3 configs/skills/auth-v3
+  covers:
+  - A1
+  - A5
+- command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+  covers:
+  - A2
+  - A5
+- command: make test-config
+  covers:
+  - A2
+  - A5
+- command: go test -count=1 ./tests/eval/graphql_oidc_review ./tests/eval/http_boundary_review ./tests/eval/skill_documents
+  covers:
+  - A1
+  - A2
+  - A4
+  - A5
+- command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses/(graphql-oidc-review|http-boundary-review|skill-documents)$'
+  covers:
+  - A3
+  - A5
+- command: go test -count=1 ./tests/e2e
+  covers:
+  - A5
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A5
+implementation_commit: 9fdb48939bf077d9cd502f5b82fe34105b6ff23d
+delivery:
+  evidence: tasks/evidence/v543-009-graphql-oidc-review-20261210.json
+  branch: codex/graphql-oidc-skills
+  merged_into_main: false
+  outcome: graphql-policy-review and auth-v3 are selected by native passive findings-review@5 / findings_analyst@4.
+    Nine synthetic evidence documents and separate private expectations cover GraphQL, OIDC binding and
+    account linking.
+  verification: Both authoring/native package validators, locked catalog validation, make test-config,
+    all three related eval packages, real Server/Runtime process tests including predecessor HTTP/document
+    callers, ordinary e2e package and full make lint passed. All 395 predecessor digests and 124 existing
+    Skill files remain exact. Process tests skip none; lint reports four explicit optional DB/storage
+    skips, excluded from coverage.
+  limitations: Scripted Gateway validates disclosure, exact reads and report publication, not semantic
+    model quality. No live-model Eval, target transport, Finding mutation, Playground changes or deployment.
+  cleanup: Owned disposable database contractor_test_v543_graphql_oidc explicitly dropped after process
+    harnesses joined; demo business data and user checkouts unchanged.

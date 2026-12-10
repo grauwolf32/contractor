@@ -884,3 +884,17 @@ It adds no target requests, execution, finding mutation or dispatch capability.
 Source code remains optional supporting context. See the
 [HTTP boundary review guide](../docs/guides/http-boundary-review.md) and its
 synthetic fixture/semantic-assessment limits.
+
+## Passive GraphQL and OAuth/OIDC evidence review
+
+`findings-review@5` / `findings_analyst@4` adds `graphql-policy-review` and
+`auth-v3` to the same passive collection/document reviewer. GraphQL references
+cover authorization and partial-response interpretation; federation references
+cover issuer/client/session bindings and account linking. `auth-v3` preserves
+the two `auth-v2` session references and keeps its caller passive. Earlier
+identities and all tools, models, budgets and report contracts remain exact.
+
+Supply retained observations as optional exact materials; source stays optional.
+See the [GraphQL/OIDC review guide](../docs/guides/graphql-oidc-review.md) for
+input examples, private synthetic expectations and process-test limits. This
+selection adds no target transport or automatic Finding decision.

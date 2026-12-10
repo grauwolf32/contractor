@@ -406,3 +406,26 @@ LLM campaign не входят в этот срез.
 
 Задача: V543-008. [Граница и source review](../research/http-boundary-review-20261210/README.md),
 [руководство](../guides/http-boundary-review.md).
+
+## 12. GraphQL и OAuth/OIDC evidence review — 10 декабря 2026
+
+По решению пользователя добавлены `graphql-policy-review` и immutable
+`auth-v3`. Первый пакет разделяет policy, object/field/operation access,
+частичные ответы и фактический эффект. Второй сохраняет два session references
+`auth-v2` побайтно и добавляет references по OIDC bindings и account linking.
+Новые инструкции написаны самостоятельно по первичным стандартам; команды,
+payloads, генерация токенов и активные upstream playbooks не перенесены.
+
+Реальный потребитель — passive `findings-review@5` / `findings_analyst@4`.
+Он сохраняет tools, models, collection/materials, report и transitions версии 4;
+исходники остаются необязательным контекстом. Новые пакеты не подключают
+transport и не меняют finding/verification/severity. Предыдущие identities,
+включая активных потребителей `auth-v2`, остаются точными.
+
+В Contractor подготовлены девять synthetic evidence-only records: по три
+для GraphQL, OIDC audience binding и account linking. Private expectations
+изолированы от model inputs. Package/catalog и scripted Server/Runtime proof
+проверяют интеграцию и сохранность evidence, без заявления о semantic quality.
+Изменений Playground, live-model Eval и deployment в этом срезе нет.
+
+Задача: V543-009. [Руководство](../guides/graphql-oidc-review.md).
