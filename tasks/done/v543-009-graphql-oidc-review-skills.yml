@@ -149,8 +149,8 @@ tests:
 implementation_commit: 9fdb48939bf077d9cd502f5b82fe34105b6ff23d
 delivery:
   evidence: tasks/evidence/v543-009-graphql-oidc-review-20261210.json
-  branch: codex/graphql-oidc-skills
-  merged_into_main: false
+  branch: main; source branch codex/graphql-oidc-skills retained
+  merged_into_main: true
   outcome: graphql-policy-review and auth-v3 are selected by native passive findings-review@5 / findings_analyst@4.
     Nine synthetic evidence documents and separate private expectations cover GraphQL, OIDC binding and
     account linking.
@@ -163,3 +163,5 @@ delivery:
     model quality. No live-model Eval, target transport, Finding mutation, Playground changes or deployment.
   cleanup: Owned disposable database contractor_test_v543_graphql_oidc explicitly dropped after process
     harnesses joined; demo business data and user checkouts unchanged.
+  main_merge_commit: e8e4fdc6d18a3d9e1f8b6b23cee00fec8cc15ee4
+  merge_evidence: tasks/evidence/v543-009-main-merge-20261211.json
