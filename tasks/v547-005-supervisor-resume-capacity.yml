@@ -6,16 +6,17 @@ epic: evals
 kind: defect
 introduced_by: V547-003
 priority: P1
-status: pending
+status: in_progress
 depends_on: []
 languages: [python, markdown, json]
 goal: Reattaching research supervision to an existing native experiment preserves completed work and never cancels a healthy campaign because its in-memory progress starts empty.
 context:
   authority: >-
-    Agent proposal2026-12-11 after the observed supervisor cancellation. The user
-    requested status and an interim profile comparison; no new model series or
-    replacement positions are authorized by this task. Existing user decisions
-    retain the exact Qwen route and model admission1.
+    User decision2026-12-11 explicitly requests fixing the observer and continuing
+    the six remaining original positions, preserving the completed crAPI pair.
+    Keep the exact configured Qwen model and concurrency1. The continuation is
+    separately frozen; original cancellation, partial costs and unsubmitted
+    positions remain historical evidence.
   review: docs/research/long-source-cycle-budget32k-restart-20261211/interim-comparison.json
   proposal: docs/research/long-source-cycle-budget32k-restart-20261211/continuation-proposal.json
   severity: high
@@ -41,13 +42,11 @@ context:
     exact native identities. Receiver owns explicit durable inventory/capacity.
     Native controllers own dispatch and existing pause/cancel receipts. No new
     model, loop, credential, lease or telemetry store is introduced.
-  decision_needed: >-
-    Before another live dispatch choose the separately recorded continuation:
-    recommended six remaining original positions while retaining the complete
-    crAPI pair, or a full new eight-position repeat. Preserve all interrupted costs
-    and unknown usage either way. The frozen original protocol forbids silent
-    position replacement, and this cancelled native experiment is not resumed by
-    clearing private failure files.
+  decision: >-
+    User selected the six-position continuation on2026-12-11. Do not rerun the
+    completed pair. Implement and verify the observer first, then freeze a new
+    native identity before dispatch. Original token and active wall allowances
+    carry forward; unavailable cancelled-call usage remains explicitly unknown.
 scope:
   in:
   - Restore original Run identities and collected counts before a resumed capacity gate, retaining the native experiment and start receipt without a new start or model retry.
@@ -56,7 +55,7 @@ scope:
   - Preserve prior observations across reattachment and collect native cancelled outcomes with exact successful/cancelled/unsubmitted and partial-cost denominators.
   - Real HTTP or native process regressions for fresh and used inventory, progress-read failure, true exhaustion and existing terminal cancellation; no model calls in deterministic tests.
   out:
-  - Launching replacement model positions before the continuation decision, changing model/profile/prompt/compaction policy, rewriting the frozen original experiment, clearing old receipts or hiding the observer interruption.
+  - Changing model/profile/prompt/compaction policy, rewriting the frozen original experiment, clearing old receipts or hiding the observer interruption.
 acceptance_criteria:
 - id: A1
   text: A resumed480Run campaign with53 known original formal Runs and12 qualification Runs in a544Run inventory requires427 remaining formal slots, accepts the healthy479-slot remainder, and sends neither a new start nor cancel/model retry.
@@ -73,3 +72,10 @@ tests:
   covers: [A4]
 - command: make lint
   covers: [A1, A2, A3, A4]
+
+execution:
+  implementation: tests/eval/long_source_cycle/campaign.py and supervisor.py; private old entry points retained as evidence and retired from execution.
+  regression: Entire long_source_cycle Python suite24passed,0skipped; old full480 requirement fails on the same544-slot fixture, fixed HTTP/native path restores53 original Runs and requires427. Real driver tests assert no extra Start/Cancel on resume/read uncertainty.
+  native_read_validation: Original cancelled experiment restores54 Runs and terminal collection; new separately prepared6-position plan restores0 Runs,360 required slots and available capacity. No model calls or native commands during read validation.
+  continuation: experiment-fd0f3b810a6b64d2be38503cb4f834c7 is ready, not started; exact old caseSha256/bindingSha256 retained for6 positions. V547-002 freezes its protocol before dispatch.
+  verification: Map build/check and21 browser tests pass. make lint passed, including239 script tests with4 declared skips; direct Ruff check passed. No model calls in deterministic validation.

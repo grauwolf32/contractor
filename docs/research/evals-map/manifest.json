@@ -336,12 +336,16 @@
     },
     "long547r2next": {
       "path": "docs/research/long-source-cycle-budget32k-restart-20261211/continuation-proposal.json",
-      "sha256": "9189ac7eb996db1e0ec0feb843872face80c6728a6c2268b64d93cc25e3fe1fd"
+      "sha256": "afff1df954dc09367defd0ca7de54cc1dc13eda6763a9b204c9454ed9a11279a"
+    },
+    "observer547repair": {
+      "path": "docs/research/long-source-observer-repair-20261211.md",
+      "sha256": "375f4fcb7c15a3a1e19d53b295e0f174872038e2cadfd10f7e4c37d8fe17a0ea"
     }
   },
   "inputs": {
-    "data.json": "c88c2e2c16f8bcb151be8526e9ae98db3aa405f4337920a7cb66085650306d54",
+    "data.json": "a08daede73bb3451a4369d80f8271b8be81dc8d442d5e13ac0131cfdd099e74b",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "9e7f99c5d4286af3d7c2a8ef122cf449294efca66720808a29de86652b4defe0"
+  "htmlSHA256": "74a4d9f5b0ac0c1d762a46b93efd020a4047b21e17c8a5450cd699438679e300"
 }

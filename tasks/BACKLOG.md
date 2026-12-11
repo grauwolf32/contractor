@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-74 open tasks: 11 in progress, 45 pending, 1 partial, 17 deferred. 1991 finished: 1969 completed, 22 archived.
+74 open tasks: 12 in progress, 44 pending, 1 partial, 17 deferred. 1991 finished: 1969 completed, 22 archived.
 
 ## In progress
 
@@ -22,6 +22,7 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
+| [V547-005](v547-005-supervisor-resume-capacity.yml) | evals | defect | P1 | Restore native campaign progress before resumed supervisor capacity checks |
 
 ## Pending
 
@@ -88,7 +89,6 @@ the epics are in [epics.yml](epics.yml).
 | [V524-003](v524-003-full-context-control-study.yml) | chore | P2 | V522-002 | Compare context reduction against ordinary full context within each Planner scheme |
 | [V529-006](v529-006-review-followups-demo-proof.yml) | chore | P2 | — | Verify the combined source-review improvements on the existing demo |
 | [V539-002](v539-002-large-cross-file-graph-evaluation.yml) | chore | P2 | — | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
-| [V547-005](v547-005-supervisor-resume-capacity.yml) | defect | P1 | — | Restore native campaign progress before resumed supervisor capacity checks |
 
 ### Podman sandbox (`sandbox`)
 

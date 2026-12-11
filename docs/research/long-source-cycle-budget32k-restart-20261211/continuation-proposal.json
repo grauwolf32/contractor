@@ -1,5 +1,5 @@
 {
-  "status": "unrun agent proposal; user decision needed before replacing interrupted positions",
+  "status": "accepted by user2026-12-11; implementation/verification before dispatch",
   "reason": "Existing original experiment was cancelled by the observer error; its frozen protocol prohibits selective retries/replacements. Preserve all original identities, outputs, known costs and unknown usage.",
   "recommended": "Keep the completed crAPI pair and run a separately identified continuation for the six remaining original positions; interrupted VaultPay control overhead remains visible.",
   "positions": [
@@ -43,5 +43,6 @@
     "Retain partial cancelled VaultPay tokens/cost as partial, never zero or successful",
     "Carry the original observed-token/wall allowances forward explicitly; disclose any unavailable cancelled-call usage",
     "Do not change compaction limits or prompts based on the interim semantic results"
-  ]
+  ],
+  "authority": "Fix the observer and continue the remaining six positions. Do not repeat the completed pair. Same model, concurrency1."
 }
