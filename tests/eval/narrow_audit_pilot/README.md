@@ -43,3 +43,9 @@ precedes dispatch. `analyze_repeat.py` reuses the native evidence reader and add
 mandatory frozen-budget/package accounting. Hypotheses-only output, explicit
 empty output, budget exhaustion and execution failure remain separate; semantic
 truth labels still require source review. R1 is retained unchanged as a cohort.
+
+User steering during R2 keeps the original eight-member plan but changes global
+model Run admission12→1 at11:39:17.991 UTC. Existing admitted work drains; no
+successful series is repeated solely at1. The native maxInFlight4 stays frozen,
+and the actual mixed admission window is retained in execution-steering.json.
+This prevents a clean concurrency/latency claim. Future local Qwen work uses1.

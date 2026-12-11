@@ -111,6 +111,15 @@ These are settled decisions. Do not reopen them without the user.
   be classified; delete a known violation once it is fixed.
 - **Model choice in live runs is not yours to change.** Keep the project's
   configured model; if a live run is slow, raise the timeout instead.
+- **Local Qwen on the home GPU uses serial model admission.** User decision
+  2026-12-11: keep the existing demo's `maxConcurrentRuns` at `1` for the local
+  LM Studio Qwen route, including the `qwen4-orcarouter` catalog alias. Keep
+  the configured model. Plan new ordinary local-Qwen
+  Eval series at one in-flight member unless concurrency itself is explicitly
+  being tested. If an already running series succeeds, do not repeat it solely
+  to rerun at1; preserve its original outcomes and record any mid-series
+  admission change. Reopen this setting after an explicit GPU-capacity decision
+  or concurrency qualification.
 - **HTB audits use the cloud VPN Runtime.** User decision 2026-12-03:
   create Hack The Box Audits and ordinary HTB Runs with
   `labels: {cloud: "cloudru1/htb"}`. This selects the placement label

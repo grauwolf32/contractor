@@ -27,6 +27,8 @@ def analyze_repeat(root, output):
             h["document"]["id"] not in assigned for h in hypotheses
         )
         for generation in member["generations"]:
+            generation["acceptedExplicitEmpty"] = False
+            generation["acceptedHypothesesOnly"] = False
             run = runs.get(generation["runId"])
             if run is None:
                 generation["remainingBudget"] = None
@@ -41,8 +43,6 @@ def analyze_repeat(root, output):
             generation["remainingBudget"] = budget
             proposal = run.get("collectedProposals")
             generation["savedPackage"] = None
-            generation["acceptedExplicitEmpty"] = False
-            generation["acceptedHypothesesOnly"] = False
             if proposal is not None:
                 hypotheses_count, work_count = len(proposal["hypotheses"]), len(proposal["work"])
                 if work_count > budget["tasks"] or hypotheses_count > min(
