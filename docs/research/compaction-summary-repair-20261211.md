@@ -1,7 +1,7 @@
 # Worker compaction:24KiB и одна попытка пересжатия
 
 Решение пользователя2026-12-11, [proposal0065](../proposals/0065-bounded-compaction-summary-repair.md).
-[V547-006](../../tasks/v547-006-bounded-summary-size-repair.yml) — код и проверки;
+[V547-006](../../tasks/done/v547-006-bounded-summary-size-repair.yml) — код и проверки;
 [V547-007](../../tasks/v547-007-summary-repair-long-cycle-repeat.yml) — следующий
 отдельный повтор после полного release текущей серии. Исправление полностью проверено, пока не развёрнуто.
 

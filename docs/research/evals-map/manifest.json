@@ -360,7 +360,7 @@
     },
     "summary547repair": {
       "path": "docs/research/compaction-summary-repair-20261211.md",
-      "sha256": "b6ef936ea5c95f84fab299ed13a7e5d63a2630f60eeea6be33aaec09c5a3cccd"
+      "sha256": "00cc20280f1015951f7eda635494be2004ed0d9bbeceeb8253f53e3ad603ea44"
     },
     "summary547proposal": {
       "path": "docs/proposals/0065-bounded-compaction-summary-repair.md",
