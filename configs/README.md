@@ -925,14 +925,22 @@ No active probe, annotation/status grammar, weighted score or new result format
 is introduced. See the [vulnerability evidence guide](../docs/guides/vulnerability-evidence-review.md)
 for exact selectors, four optional references and structural verification limits.
 
-## Narrow source-cycle pilot
+## Adopted narrow source cycle
 
-`hypothesis-source-cycle@5` is an opt-in comparison with `@4`. It selects the
+`hypothesis-source-cycle@5` is the recommended selection for new iterative
+source-only Audits by user decision on2026-12-11 after the completed R2 pilot.
+The comparison with `@4` selects the
 same models, policies, tools, Skills, inputs and Audit limits. Checker@10 judges
 only its assigned assertion and necessary premises; the Stage carries a short
 instruction instead of repeating the full checker contract. Generator@4 uses
 selected exact outcomes to justify new work, preserves documentary policy inputs,
 and saves empty work when no useful distinguishing check remains. These are
 instruction-level methods, not semantic deduplication guarantees or new stop codes.
-See [the proposal](../docs/proposals/0064-narrow-audit-cycle-pilot.md). Live quality
-is measured separately; this identity does not change any default.
+See [the proposal and adoption decision](../docs/proposals/0064-narrow-audit-cycle-pilot.md)
+and [the completed comparison](../docs/research/narrow-audit-budget-repeat-20261211.md).
+Profile5 is already published; the UI selects the newest version in its family.
+API callers choose its exact name/version. No new identity or mutable default
+registry is needed. Earlier Audit/Eval pins stay exact. The small pilot has no
+native human score and does not establish universal superiority. Keep the
+configured model and local Qwen admission1; use the existing bounded budget
+context and pre-save validation. Other profile families are not changed.

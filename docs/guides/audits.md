@@ -16,7 +16,7 @@ The current shipped programs are:
 | `openapi-nuclei-scan@1` | OpenAPI, engagement and execution parameters | Separate selected URL/template checks using Nuclei |
 | `source-openapi-sqlmap-scan@1` | Source ZIP, engagement and execution parameters | Ordinary source-to-OpenAPI Run, preparation and request checks |
 | `web-scan@1` | Target, engagement and optional rulepack | One Task for the selected target |
-| `hypothesis-source-cycle@1` | Source ZIP; optional text/JSON document or material set | Generate hypotheses, check source, then generate follow-ups from settled results |
+| `hypothesis-source-cycle@5` | Source ZIP; optional text/JSON document or material set | Generate hypotheses, check source, then generate follow-ups from settled results |
 
 Fixed assertions also run through this same path: `source-checklist`,
 `owasp-top10-2025-source-risk`, ASVS 5.0 L1 pilot/full source review, and WSTG 4.2
@@ -33,7 +33,7 @@ executable scan targets and restrictions come from the selected exact inputs
 and Project policy. Keep the Project's configured model.
 
 The public API exposes the exact program at
-`GET /v1/audit-profiles/{name}/{version}`. Create a draft with
+`GET /v1/audit-profiles/{name}/versions/{version}`. Create a draft with
 `POST /v1/projects/{projectId}/audits`, selecting `profile`, exact `inputs`,
 optional `scope` and Runtime labels. Start it with
 `POST /v1/audits/{auditId}/start`, the current `If-Match` and an
@@ -49,11 +49,28 @@ Compatible Tasks can share an ordinary checking Run.
 
 ## Generate and check hypotheses from source
 
-Select `hypothesis-source-cycle@1` and provide `source` as a ZIP. If available,
+Select `hypothesis-source-cycle@5` and provide `source` as a ZIP. If available,
 select `material` for one text/JSON document, such as OpenAPI, or `materials`
 for an ordinary exact material-set descriptor. These supplementary inputs are
 optional: leave them absent for source-only generation. Selection is explicit;
 unselected Project documents are not automatically attached.
+
+This is the recommended iterative source-only profile by user decision on
+2026-12-11 after the [completed pilot](../research/narrow-audit-budget-repeat-20261211.md).
+The UI selects the newest published version in this check-type family; an API
+caller selects the exact profile name/version. Existing Audits keep their pinned
+selection. This choice does not replace standard-backed source review or HTTP
+profiles, and grants no active-operation authority.
+
+Profile5 uses `audit-source-check@10` and
+`audit-hypothesis-source-generation@4`. A checker finishes its assigned assertion
+and necessary premises. Continuation needs a new distinguishing condition or
+source; a restatement of the same evidence is not new corroboration. Pass the
+original selected policy document when it supplies a premise. The generator
+reads the trusted remaining capacity before proposing work; local count/JSON
+checks precede saving and atomic intake remains authoritative. Missing evidence
+stays explicit uncertainty. Keep the Project's configured model; local Qwen
+model Run admission is1 on the current stand.
 
 The first ordinary Run reads source and relevant selected documents and proposes
 up to two scoped hypotheses with static checks. Successful proposals become

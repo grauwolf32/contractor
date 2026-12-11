@@ -109,6 +109,14 @@ These are settled decisions. Do not reopen them without the user.
   Toolsets share code only through `toolsets.common`. Fix an upward import by
   inverting the dependency or moving the shared type down; a new package must
   be classified; delete a known violation once it is fixed.
+- **New iterative source-only Audits use the adopted narrow cycle.** User
+  decision 2026-12-11 after completed R2: select
+  `hypothesis-source-cycle@5` (checker Workflow10, generator Workflow4) for new
+  passive source hypothesis cycles. The profile is already published; use its
+  exact selection, without rewriting immutable identities or existing Audit/Eval
+  pins. This does not change standard-backed/HTTP profiles or authorize active
+  operations. Keep configured models and the local Qwen concurrency1 decision.
+  Evidence and limits: `docs/research/narrow-audit-budget-repeat-20261211.md`.
 - **Model choice in live runs is not yours to change.** Keep the project's
   configured model; if a live run is slow, raise the timeout instead.
 - **Local Qwen on the home GPU uses serial model admission.** User decision
