@@ -1482,20 +1482,21 @@
       "id": "long547",
       "topic": "hyp",
       "title": "Длинный цикл · compaction",
-      "metric": "8готовы ·5checkpointsmoke",
-      "summary": "Большие multi-file исходники; formal ещё не запущен",
+      "metric": "8всерии · concurrency1",
+      "summary": "Реальная compaction и накопление; исходы ещё не получены",
       "date": "2026-12-11",
       "sources": [
         "long547",
         "long547protocol",
-        "long547qualification"
+        "long547qualification",
+        "long547start"
       ],
-      "detail": "Two larger familiar Playground snapshots:crAPI49files/4047lines andVaultPay31files/1264lines;private oracle/spoilerREADME/tests excluded. Exact profile4/5 methods cloned under task-owned names with common compact1 ratio0.125 (32768token trigger),keepRecentGroups1,maxCompactions8,reasoningfalse;Qwen unchanged for main and compactor. Both arms60Tasks/60Runs/40hypotheses,oneattempt;8formalpositions,oneinflight,12h/128Mobservedtokens seriescap. Separate qualification8/8succeeded/released,traces reconcile,5committed checkpoints before accepted submits,2592811tokens,synthetic USD0.2768933complete excluded from formal. Protocol freezes early/late ordinal30 and actual checkpoint exposure,whole-token yield, bounded history selection, all failures/unsubmitted.",
-      "limits": "Ready, formal outcomes unmeasured. Controlled32kpressure is not natural full context or a compaction-on/off causal study. Familiar intentionally vulnerable fixtures,notheldout;oneagent source reviewer/nativehumanunscored. Actual late/exposure must be measured,notforced by quota. Native weights/build/docstrings unattested. OTLP phase absent; use exact alias/operation intervals and native phase counts.",
-      "native": "ready; human unscored",
+      "detail": "Two larger familiar Playground snapshots:crAPI49files/4047lines andVaultPay31files/1264lines;private oracle/spoilerREADME/tests excluded. Exact profile4/5 methods cloned under task-owned names with common compact1 ratio0.125 (32768token trigger),keepRecentGroups1,maxCompactions8,reasoningfalse;Qwen unchanged for main and compactor. Both arms60Tasks/60Runs/40hypotheses,oneattempt;8formalpositions,oneinflight,12h/128Mobservedtokens seriescap. Separate qualification8/8succeeded/released,traces reconcile,5committed checkpoints before accepted submits,2592811tokens,synthetic USD0.2768933complete excluded from formal. Protocol freezes early/late ordinal30 and actual checkpoint exposure,whole-token yield, bounded history selection, all failures/unsubmitted. Native start follows committed protocol81da38478; all8 original positions running under serial admission and unchanged configured model.",
+      "limits": "Running, formal outcomes unmeasured. Controlled32kpressure is not natural full context or a compaction-on/off causal study. Familiar intentionally vulnerable fixtures,notheldout;oneagent source reviewer/nativehumanunscored. Actual late/exposure must be measured,notforced by quota. Native weights/build/docstrings unattested. OTLP phase absent; use exact alias/operation intervals and native phase counts.",
+      "native": "running; human unscored",
       "kind": "eval",
       "aux": false,
-      "status": "Готов к запуску",
+      "status": "Выполняется",
       "stats": []
     }
   ],
@@ -2485,9 +2486,13 @@
     "long547qualification": {
       "title": "8/8qualification Runs and5committed checkpoints; model aliases and costs",
       "href": "../long-source-cycle-20261211/qualification.json"
+    },
+    "long547start": {
+      "title": "Observed native start after committed protocol; serial admission",
+      "href": "../long-source-cycle-20261211/execution-start.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 11 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 11 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained.",
   "overview": [
     {
       "topic": "hyp",
@@ -2509,7 +2514,7 @@
         "budget546",
         "long547"
       ],
-      "chain": "узкий цикл → R2 → длинный цикл / compaction готов"
+      "chain": "узкий цикл → R2 → длинный цикл / compaction выполняется"
     },
     {
       "topic": "context",

@@ -1,6 +1,6 @@
 # Длинный source cycle: накопление результатов и compaction
 
-Дата:2026-12-11. Статус: квалификация завершена; protocol основной серии закреплён до dispatch.
+Дата:2026-12-11. Статус: основная восьмичленная серия выполняется; protocol закреплён до dispatch.
 [V547-001](../../tasks/v547-001-long-source-cycle-eval.yml).
 Исходный [R2](narrow-audit-budget-repeat-20261211.md) сохраняется:85/85 успешных
 Runs,20/25→24/26 точных выводов, почти равные полные tokens; compaction там не
@@ -63,3 +63,11 @@ compactorModel alias внутри context_compaction interval. Одна лишь
 source/tasks/scorers обязательны и равны; native model revision, Runtime build
 и tool docstrings unavailable. Formal dispatch ещё не выполнен на момент
 фиксации этого protocol. Дальнейшие результаты сохраняются отдельно от smoke.
+
+
+## Начало основной серии
+
+[Native start](long-source-cycle-20261211/execution-start.json) подтверждает running,
+все8 исходных позиций, maxInFlight1 и global model admission1. Модель совпадает
+с protocol; первый dispatch выполнен после коммита81da3847870d11a8a61942a222792a334aa21e1d.
+Серия может занять несколько часов. Агрегатных результатов пока нет.
