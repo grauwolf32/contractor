@@ -185,6 +185,9 @@ func TestPostgresContinuationKeepsExactSourcesPauseResumeAndEmptySettlement(t *t
 	if json.Unmarshal(contextRead.Payload.Data, &selected) != nil || len(selected.Observations) != 1 || selected.Materials[contracts.MaterialHandle(*page.Tasks[0].Result)].Digest != page.Tasks[0].Result.Digest {
 		t.Fatal("generator context changed")
 	}
+	if selected.RemainingBudget.Tasks != 10 || selected.RemainingBudget.Hypotheses != 7 || selected.RemainingBudget.HypothesisRevisions != 7 || selected.RemainingBudget.SubmittedRuns != 10 {
+		t.Fatalf("continuation must charge the original check and its own Task/Run: %+v", selected.RemainingBudget)
+	}
 	prior, err := run.Read(ctx, selected.Materials[contracts.MaterialHandle(*page.Tasks[0].Result)].Ref)
 	if err != nil {
 		t.Fatal(err)

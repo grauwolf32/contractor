@@ -964,6 +964,44 @@
       ],
       "type": "object"
     },
+    "proposal_budget": {
+      "additionalProperties": false,
+      "properties": {
+        "hypotheses": {
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "hypothesis_bytes": {
+          "maximum": 268435456,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "hypothesis_revisions": {
+          "maximum": 50000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "submitted_runs": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tasks": {
+          "maximum": 100000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tasks",
+        "hypotheses",
+        "hypothesis_revisions",
+        "hypothesis_bytes",
+        "submitted_runs"
+      ],
+      "type": "object"
+    },
     "proposal_context": {
       "additionalProperties": false,
       "properties": {
@@ -1021,6 +1059,9 @@
         "program": {
           "$ref": "#/$defs/program"
         },
+        "remaining_budget": {
+          "$ref": "#/$defs/proposal_budget"
+        },
         "run_id": {
           "$ref": "#/$defs/resource_id"
         },
@@ -1033,7 +1074,8 @@
         "program",
         "materials",
         "run_id",
-        "input_sources"
+        "input_sources",
+        "remaining_budget"
       ],
       "type": "object"
     },

@@ -34,3 +34,30 @@ checks exact input/model selections before producing compact source-review
 packets. Semantic quality requires explicit agent judgments; text matching
 never supplies the truth labels. Current packets are authored-probe evidence,
 not a representative or held-out quality benchmark. No default promotion.
+
+R2 (`V546-003`) repeats all eight positions after the common remaining-budget
+contract and cloudru2 transport qualification. Profiles4/5, exact fixture bytes,
+current Qwen selection, concurrency4 and numeric Audit limits stay fixed.
+The protocol in `docs/research/narrow-audit-budget-repeat-20261211/protocol.json`
+precedes dispatch. `analyze_repeat.py` reuses the native evidence reader and adds
+mandatory frozen-budget/package accounting. Hypotheses-only output, explicit
+empty output, budget exhaustion and execution failure remain separate; semantic
+truth labels still require source review. R1 is retained unchanged as a cohort.
+
+User steering during R2 keeps the original eight-member plan but changes global
+model Run admission12→1 at11:39:17.991 UTC. Existing admitted work drains; no
+successful series is repeated solely at1. The native maxInFlight4 stays frozen,
+and the actual mixed admission window is retained in execution-steering.json.
+This prevents a clean concurrency/latency claim. Future local Qwen work uses1.
+
+
+R2 is complete: all8 original members and85/85 child Runs succeeded, with full
+usage and received trace accounting. `summarize_repeat.py` consumes explicit
+source judgments for all51 accepted checks; it does not grade text automatically.
+`verify_repeat.py` verifies original identities, exact revisions, full private
+export digests, budget delivery inventory and all41 grouped publication records.
+The report preserves native human-review unscored/inconclusive and mixed actual
+admission. Four accepted check conclusions have unsupported exact HTTP consequences;
+three more overstate exact exception preconditions despite correct core mechanics.
+No new series was started solely at1; candidate stays opt-in. The post-hoc phase
+breakdown has no compaction calls, so it does not measure long-context memory.

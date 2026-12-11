@@ -1,0 +1,407 @@
+{
+  "projectId": "project_fa068c2552df41ee347c0f87067ec531",
+  "experimentId": "experiment-5d10286f6bb5b35902ebe645bd9bc5e0",
+  "members": 8,
+  "concurrency": 4,
+  "modelSettings": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      },
+      {
+        "id": "qwen4-orcarouter",
+        "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+        "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated",
+        "contextWindowTokens": 262144,
+        "maxOutputTokens": 32768,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+          "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+          "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+          "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "qwen4-orcarouter",
+      "roles": {}
+    },
+    "revision": "2",
+    "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+    "updatedAt": "2026-12-08T22:03:17.729821Z"
+  },
+  "control": "hypothesis-source-cycle@4",
+  "candidate": "hypothesis-source-cycle@5",
+  "cases": [
+    {
+      "id": "case-vault-repeat-1",
+      "task": {
+        "kind": "audit",
+        "objective": "Inspect the exact source and documentary policy through scoped assertions, static checks and bounded continuation. Preserve uncertainty and evidence. No active operations.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_fa068c2552df41ee347c0f87067ec531",
+          "namespace": "inputs",
+          "name": "case_vault-source",
+          "revision": "rev_8974e9b54dee6ac1b5a7efe253d68c05",
+          "sha256": "sha256:6e3588913907df3e2688d8f8448a8ab37b229c65401485b80e3a2db2612dd5bb",
+          "mediaType": "application/zip",
+          "sizeBytes": 1154
+        },
+        "material": {
+          "scope": "project",
+          "scopeId": "project_fa068c2552df41ee347c0f87067ec531",
+          "namespace": "inputs",
+          "name": "case_vault-openapi",
+          "revision": "rev_58bc00edfd1f52c9c613cfec05de4686",
+          "sha256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+          "mediaType": "application/json",
+          "sizeBytes": 3087
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    },
+    {
+      "id": "case-vault-repeat-2",
+      "task": {
+        "kind": "audit",
+        "objective": "Inspect the exact source and documentary policy through scoped assertions, static checks and bounded continuation. Preserve uncertainty and evidence. No active operations.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_fa068c2552df41ee347c0f87067ec531",
+          "namespace": "inputs",
+          "name": "case_vault-source",
+          "revision": "rev_8974e9b54dee6ac1b5a7efe253d68c05",
+          "sha256": "sha256:6e3588913907df3e2688d8f8448a8ab37b229c65401485b80e3a2db2612dd5bb",
+          "mediaType": "application/zip",
+          "sizeBytes": 1154
+        },
+        "material": {
+          "scope": "project",
+          "scopeId": "project_fa068c2552df41ee347c0f87067ec531",
+          "namespace": "inputs",
+          "name": "case_vault-openapi",
+          "revision": "rev_58bc00edfd1f52c9c613cfec05de4686",
+          "sha256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+          "mediaType": "application/json",
+          "sizeBytes": 3087
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    },
+    {
+      "id": "expense-desk-repeat-1",
+      "task": {
+        "kind": "audit",
+        "objective": "Inspect the exact source and documentary policy through scoped assertions, static checks and bounded continuation. Preserve uncertainty and evidence. No active operations.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_fa068c2552df41ee347c0f87067ec531",
+          "namespace": "inputs",
+          "name": "expense_desk-source",
+          "revision": "rev_1e896fa95146089bc32b14a2693dfecd",
+          "sha256": "sha256:b54ea4072e681e308232831ddf20210e8bd8c857d43e05ae893609de862ba0f4",
+          "mediaType": "application/zip",
+          "sizeBytes": 1230
+        },
+        "material": {
+          "scope": "project",
+          "scopeId": "project_fa068c2552df41ee347c0f87067ec531",
+          "namespace": "inputs",
+          "name": "expense_desk-openapi",
+          "revision": "rev_b4e284254b7402b7b737744f97222520",
+          "sha256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+          "mediaType": "application/json",
+          "sizeBytes": 3286
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    },
+    {
+      "id": "expense-desk-repeat-2",
+      "task": {
+        "kind": "audit",
+        "objective": "Inspect the exact source and documentary policy through scoped assertions, static checks and bounded continuation. Preserve uncertainty and evidence. No active operations.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_fa068c2552df41ee347c0f87067ec531",
+          "namespace": "inputs",
+          "name": "expense_desk-source",
+          "revision": "rev_1e896fa95146089bc32b14a2693dfecd",
+          "sha256": "sha256:b54ea4072e681e308232831ddf20210e8bd8c857d43e05ae893609de862ba0f4",
+          "mediaType": "application/zip",
+          "sizeBytes": 1230
+        },
+        "material": {
+          "scope": "project",
+          "scopeId": "project_fa068c2552df41ee347c0f87067ec531",
+          "namespace": "inputs",
+          "name": "expense_desk-openapi",
+          "revision": "rev_b4e284254b7402b7b737744f97222520",
+          "sha256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+          "mediaType": "application/json",
+          "sizeBytes": 3286
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    }
+  ],
+  "privateReferenceNotUploaded": true,
+  "sourceCommit": "9488965575506c4050fd353b3437637808c5fe13",
+  "rubricSHA256": "sha256:75c783d5b1f18eca2b2ca294c102054d27b30b0d2d7e536365e90b57e8fb18dc",
+  "inputs": {
+    "case_vault": {
+      "source": "sha256:6e3588913907df3e2688d8f8448a8ab37b229c65401485b80e3a2db2612dd5bb",
+      "material": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+    },
+    "expense_desk": {
+      "source": "sha256:b54ea4072e681e308232831ddf20210e8bd8c857d43e05ae893609de862ba0f4",
+      "material": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+    }
+  },
+  "frozenAt": "2026-12-11T11:27:19.847234+00:00",
+  "planSha256": "sha256:6f992ca7001ed22d1c542316b017b847818e0a72359123dfaf4bf3095206eeb3",
+  "series": "R2",
+  "predecessorExperimentId": "experiment-51231d59b28fd4f202c5483deef2e12b",
+  "auditLimits": {
+    "max_tasks": 12,
+    "max_submitted_runs": 12,
+    "max_hypotheses": 8,
+    "max_attempts": 1,
+    "deadline_seconds": 7200
+  },
+  "nativeReadiness": {
+    "pins": [
+      {
+        "dimension": "audit-execution",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "audit-interaction",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "execution",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "expected",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "instructions",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "model-revision",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "models",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "runtime-build",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "runtime-config",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "sampling",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "scorers",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "skills",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "source",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "standards",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "tasks",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "tool-docstrings",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "tools",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      }
+    ],
+    "arms": [
+      {
+        "variantId": "control",
+        "expected": 4,
+        "eligible": 4,
+        "unsupported": 0,
+        "blocked": 0
+      },
+      {
+        "variantId": "candidate",
+        "expected": 4,
+        "eligible": 4,
+        "unsupported": 0,
+        "blocked": 0
+      }
+    ]
+  },
+  "software": {
+    "sourceCommit": "9488965575506c4050fd353b3437637808c5fe13",
+    "activeSourceVerification": {
+      "status": "passed",
+      "sourceCommit": "9488965575506c4050fd353b3437637808c5fe13",
+      "runtimeSourceFiles": 336,
+      "sourceManifestSHA256": "sha256:37c1819deb59edd165a2fc693e9fa0ea99304fcd7ac54f622cc667ed9ff539d2",
+      "localSourceMatches": true,
+      "cloudSourcesMatch": {
+        "cloudru1": true,
+        "cloudru2": true
+      },
+      "activeProcessesVerified": [
+        {
+          "name": "server",
+          "pid": 97399,
+          "executableArgument": "/Users/ruslan/src/contractor/.local/demo/releases/audit-budget-948896557550/bin/contractor"
+        },
+        {
+          "name": "runtime-local-1",
+          "pid": 97400,
+          "executableArgument": "/Users/ruslan/src/contractor/.local/demo/releases/audit-budget-948896557550/runtime/.venv/bin/python"
+        },
+        {
+          "name": "runtime-local-2",
+          "pid": 97401,
+          "executableArgument": "/Users/ruslan/src/contractor/.local/demo/releases/audit-budget-948896557550/runtime/.venv/bin/python"
+        },
+        {
+          "name": "cloudru1",
+          "pid": 1735418,
+          "executableArgument": "/opt/contractor-runtime/releases/9488965575506c4050fd353b3437637808c5fe13/runtime/.venv/bin/contractor-runtime"
+        },
+        {
+          "name": "cloudru2",
+          "pid": 1337836,
+          "executableArgument": "/opt/contractor-runtime/releases/9488965575506c4050fd353b3437637808c5fe13/runtime/.venv/bin/contractor-runtime"
+        }
+      ],
+      "active": true,
+      "serverBinarySHA256": "sha256:ca9b87acc3d1a9c45502171924ab72223a8fe96afb1aa0812a7d660b706bebd2",
+      "nativeBuildAttestationAvailable": false,
+      "scope": "Operator file hashes and actual executable paths; not native Runtime build attestation",
+      "observedAt": "2026-12-11T11:15:44.875773+00:00"
+    },
+    "commonChanges": [
+      "trusted remaining budget in context and overview",
+      "pre-write Task/hypothesis/revision count validation",
+      "cloudru2 direct isolated Control Plane SSH transport"
+    ],
+    "nativeBuildAttestationAvailable": false
+  },
+  "qualification": {
+    "auditId": "audit_bd645cac12fdc7ad0eaa93e527644e34",
+    "runs": 4,
+    "budgetObservedBeforeSubmit": true,
+    "traceCoverageComplete": true,
+    "excludedFromFormalDenominators": true
+  },
+  "analysis": {
+    "method": "Source-based agent adjudication; human-review remains unscored. Same known fixtures and two repeats/arm. No selective retries/replacements.",
+    "explicitEmptyRequiresNoHypothesesAndNoWork": true,
+    "hypothesesOnlyNotSemanticStop": true,
+    "completeAccountingRequiredForYield": true,
+    "noDefaultPromotion": true,
+    "separateEffectOfBudgetNotIdentified": true
+  },
+  "frozenBeforeDispatchAt": "2026-12-11T11:30:38.470595+00:00"
+}

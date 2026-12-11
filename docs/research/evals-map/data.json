@@ -713,8 +713,8 @@
       "id": "lh",
       "topic": "hyp",
       "title": "Документы помогают policy",
-      "metric": "Qwen:21→26/36 · ответы72/72",
-      "summary": "Неопределённость и дубли остаются",
+      "metric": "R2:18→24свойств · tokens≈равны",
+      "summary": "Известные дефекты найдены обоими; uncertainty и дубли остаются",
       "date": "Синтез на 11.12.2026",
       "sources": [
         "r8",
@@ -728,10 +728,12 @@
         "checklistq537",
         "workflow544method",
         "workflow544http4",
-        "narrow545"
+        "narrow545",
+        "infra546",
+        "budget546"
       ],
-      "detail": "R9: 25→31; R11: 24→26; S6: 27→33; G7: 37→44 полезных. Стоимость ниже в каждом срезе. Compact cycle: документы помогают проверке политики. Source-checklist при том же GLM/4096: принятые ответы36→6/36, корректные24→6/36;45 output-limit отказов у кандидата. Это разные workflow и метрики, их нельзя складывать. Повтор Qwen4/32768: все 72 ответа приняты, верные 21→26/36 благодаря policy-check; 0 output-limit. Остались 18 ошибочных production-выводов на два варианта и 1 инверсия verdict у кандидата; повторные Findings 5→10. V544: method/graph27/36 each arm and0/9 deployment uncertainties correctly inconclusive; HTTP observable controls6/6 each with explicit scope. More available evidence/tools alone does not establish improved judgement. Narrow545:8members released but5interrupted child Runs;no improvement established. Policy retained by both arms. Instruction-only narrowing did not demonstrate checker token savings and did not avoid over-budget continuation packages.",
-      "limits": "R11 сохранил docs-only регрессию 14→12. Положительные controls включены в usefulness; это не vulnerability recall. Новая доставка документов подтверждена, но прежний budget не обеспечил завершение checklist; принятие только успешных ответов скрыло бы регрессию. Новая Qwen-серия не разделяет эффект модели и output budget относительно прежней GLM. USD Qwen — synthetic gateway estimate.",
+      "detail": "R9: 25→31; R11: 24→26; S6: 27→33; G7: 37→44 полезных. Стоимость ниже в каждом срезе. Compact cycle: документы помогают проверке политики. Source-checklist при том же GLM/4096: принятые ответы36→6/36, корректные24→6/36;45 output-limit отказов у кандидата. Это разные workflow и метрики, их нельзя складывать. Повтор Qwen4/32768: все 72 ответа приняты, верные 21→26/36 благодаря policy-check; 0 output-limit. Остались 18 ошибочных production-выводов на два варианта и 1 инверсия verdict у кандидата; повторные Findings 5→10. V544: method/graph27/36 each arm and0/9 deployment uncertainties correctly inconclusive; HTTP observable controls6/6 each with explicit scope. More available evidence/tools alone does not establish improved judgement. Narrow545:8members released but5interrupted child Runs;no improvement established. Policy retained by both arms. Instruction-only narrowing did not demonstrate checker token savings and did not avoid over-budget continuation packages. Infrastructure follow-up attributes all five R1 interruptions to cloudru2 and qualifies isolated transport plus trusted remaining capacity in a separate4/4smoke. This repairs a structural prerequisite,not evidence of semantic superiority. R2 then completes all8 original members and85/85 child Runs with complete tokens/traces. Trusted budget is read before all34 submits and saved packages fit counts; no intake gaps. Control→candidate strict correct20/25→24/26, unique useful families18→24 at6.909M→6.915M tokens, known defects8/8 each. Post-hoc repeated known-mechanism publications17→1. Whole-Audit token saving is not observed: lower checker totals are offset by more generation. Adapter absence still becomes unsupported HTTP certainty in four control checks; exception preconditions remain wrong in both arms. Mixed admission12→1 is retained; no restart solely at1.",
+      "limits": "R11 сохранил docs-only регрессию 14→12. Положительные controls включены в usefulness; это не vulnerability recall. Новая доставка документов подтверждена, но прежний budget не обеспечил завершение checklist; принятие только успешных ответов скрыло бы регрессию. Новая Qwen-серия не разделяет эффект модели и output budget относительно прежней GLM. USD Qwen — synthetic gateway estimate. R2 uses known fixtures and one agent reviewer; core mechanics of all51 checks hold under a less strict rubric. No compaction calls or independent budget/transport/concurrency ablation. Native human-review unscored.",
       "native": "Синтез",
       "kind": "learning",
       "aux": false,
@@ -863,19 +865,21 @@
     {
       "id": "nh",
       "topic": "hyp",
-      "title": "Неопределённость, вердикт и дубли",
+      "title": "Unknown и checker-only абляция",
       "metric": "Следующая проверка",
-      "summary": "Сохранить неизвестные deployment-предпосылки и убрать повторные claims",
+      "summary": "Независимые fixtures/reviewer; отделить точность checker от продолжения",
       "date": "После среза",
       "sources": [
         "short",
         "gm2",
         "r11",
         "checklist537",
-        "checklistq537"
+        "checklistq537",
+        "infra546",
+        "budget546"
       ],
-      "detail": "После завершённого Qwen4/32768 повтора отдельно проверить калибровку unknown для production cache/audit-log, согласованность supported/refuted с положительной формулировкой утверждения и сокращение incidental Findings с одной причиной. Затем перенос на независимые приложения и reviewer. Эти изменения ещё не реализованы и не измерены; короткий ответ при GLM/4096 и batch1 также остаются неисполненными альтернативами.",
-      "limits": "Это открытая проверка или предложение; результат ещё не получен.",
+      "detail": "R2 завершена без замены8 исходных участников; успешную серию не повторяли только ради concurrency1. Следующий предложенный срез: checker-only против совместного пакета на независимых fixtures и с независимым reviewer; заранее определить exact-claim, yield и stop rubric. Явные unknown adapter cases должны отличать отсутствие mapping от доказанного HTTP-исхода. Сохранить production cache/audit-log unknown, согласованность supported/refuted с положительной формулировкой и сокращение incidental Findings одной причины. Отдельно улучшить наблюдаемость причин recovered submit errors: в R2 восемь tool_input_invalid не имеют error response payload. Долгие контексты/compaction здесь не измерялись. Короткий ответ GLM/4096 и batch1 остаются неисполненными альтернативами; нового опыта нет.",
+      "limits": "Это следующие предложения, не реализованные или измеренные изменения. Local Qwen admission1 сохраняется для будущих серий; повтор текущей успешной R2 не требуется.",
       "native": "Не измерен",
       "kind": "next",
       "aux": false,
@@ -1419,6 +1423,52 @@
       ],
       "detail": "All8 original members released,58child Runs:control34/35 and candidate19/23 succeed. Accepted exact results21/21 vs11/12;agent strict correctness20/21 vs11/11;useful property families19 vs11 (not vulnerabilities).Known target checks6/8 vs7/8,with infrastructure gaps.Whole-member tokens5613069 vs2915606 are incomplete lower bounds;complete token members3/4 vs1/4.56/58Run traces reconcile. Four matched successful Case Vault checker pairs use674991 vs691902tokens(+2.5%candidate),post-hoc. Every accepted check retained/read original policy. Candidate still proposed2checks with one remaining Task slot.",
       "limits": "Five interrupted Runs across four members;no whole-Audit efficiency ranking. Native human unscored and upstream weights/build not attested. Familiar fixtures,combined package,not component ablation. Qwen prices are synthetic estimates. One strict control verdict mismatch acknowledged KeyError vs ValueError. No promotion;stable Control Plane and trusted remaining-budget context remain open.",
+      "native": "inconclusive; human unscored",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "infra546",
+      "topic": "hyp",
+      "title": "R1: cloudru2 · lease и бюджет",
+      "metric": "5/5один Runtime ·4/4smoke",
+      "summary": "Транспорт изолирован; бюджет виден до submit",
+      "date": "2026-12-11",
+      "sources": [
+        "infra546",
+        "infra546evidence",
+        "infra546qualification",
+        "infra546verify"
+      ],
+      "detail": "All five failed R1 Runs map to one cloudru2 process. Three exact lease-expiry journal events follow repeated heartbeat timeouts; two preparation outcomes stay distinct. Direct public SSH and independent Control Plane TCP replace the shared ProxyJump path without changing mTLS, lease policy or model. Separate source-only cloudru2 smoke:4/4succeeded/released,received trace coverage complete,568494tokens,synthetic USD0.0606146 complete. Both generators observe trusted budget before submit. Final snapshot0Tasks/0Runs saves2hypotheses and0checks:valid,unverified hypotheses,not semantic proof of no useful work. Operator hashes336Runtime files and five active process paths match.",
+      "limits": "Underlying historical network cause remains unproven; both short TLS probes passed. A120-second idle preflight and four-Run smoke do not establish general network reliability. R1 outcomes/cost denominators are unchanged. Native build/weights not attested. Full R2 is a separate series,unrun at qualification.",
+      "native": "4/4smoke; formal R2 separate",
+      "kind": "diagnostic",
+      "aux": false,
+      "status": "Preflight завершён",
+      "stats": []
+    },
+    {
+      "id": "budget546",
+      "topic": "hyp",
+      "title": "R2: бюджет · тот же Qwen",
+      "metric": "85/85Runs ·20/25→24/26correct",
+      "summary": "Полный учёт; tokens почти равны, повторных claims меньше",
+      "date": "2026-12-11",
+      "sources": [
+        "budget546",
+        "budget546protocol",
+        "budget546steering",
+        "budget546counts",
+        "budget546review",
+        "budget546verify",
+        "budget546phases",
+        "budget546publications"
+      ],
+      "detail": "All8 original members completed/released;85/85 child Runs succeeded and traces reconcile. Control4→candidate5: strict correctness20/25→24/26, useful unique property families18→24, known defects8/8→8/8. Whole-Audit tokens6909411→6914580 complete (+0.075%candidate), useful/million2.61→3.47; synthetic USD0.7354647→0.7300544 complete. All34 generators read trusted budget before submit; all saved packages fit frozen count capacity, no intake gaps or unchecked hypotheses. Eight recovered submit errors lack response payloads, so budget causes are unclassified. Five explicit-empty packages include one at0Tasks/0Runs; three other members exhaust Task budget. Post-hoc known-mechanism repeated Finding publications17→1; all publications28→13. Checker tokens fall while generation tokens rise; no compaction calls. All identities and native maxInFlight4 preserved despite user-directed global admission12→1; no successful series repeated solely at1.155 lease snapshots show minimum46.91s remaining; no Run lease failure.",
+      "limits": "Four familiar fixture pairs, one agent reviewer, combined prompt package and common budget/transport repairs. Seven exact assertions overstate HTTP consequences or exception preconditions although their core Python mechanics are correct. Property families include controls/conditional claims, not vulnerability count. Publication grouping is post-hoc, not native duplicate verdict. Mixed actual admission prevents concurrency/latency attribution. Native human unscored; build/weights/tool-docstrings unattested. Synthetic USD; no default promotion.",
       "native": "inconclusive; human unscored",
       "kind": "eval",
       "aux": false,
@@ -2098,6 +2148,20 @@
       "label": "current profile@4 control; scoped checker/context/continuation package",
       "type": "sequence",
       "basis": "documented"
+    },
+    {
+      "source": "narrow545",
+      "target": "infra546",
+      "label": "five original failures → one process; qualify transport/budget before R2",
+      "type": "sequence",
+      "basis": "documented"
+    },
+    {
+      "source": "infra546",
+      "target": "budget546",
+      "label": "qualified budget/transport → original8-member R2; user serializes new admission",
+      "type": "sequence",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -2328,9 +2392,57 @@
     "narrow545verify": {
       "title": "Released membership and exact linkage checks",
       "href": "../narrow-audit-cycle-20261211/verification.json"
+    },
+    "infra546": {
+      "title": "R1 infrastructure attribution and cloudru2 qualification",
+      "href": "../narrow-audit-infrastructure-20261211.md"
+    },
+    "infra546evidence": {
+      "title": "Exact five-Run allocation and lease correlation",
+      "href": "../narrow-audit-infrastructure-20261211/evidence.json"
+    },
+    "infra546qualification": {
+      "title": "Four-Run cloudru2 smoke, remaining budgets and costs",
+      "href": "../narrow-audit-infrastructure-20261211/qualification.json"
+    },
+    "infra546verify": {
+      "title": "Infrastructure qualification integrity checks",
+      "href": "../narrow-audit-infrastructure-20261211/verification.json"
+    },
+    "budget546": {
+      "title": "R2 budget-aware Audit repeat on unchanged local Qwen",
+      "href": "../narrow-audit-budget-repeat-20261211.md"
+    },
+    "budget546protocol": {
+      "title": "R2 protocol committed before first dispatch",
+      "href": "../narrow-audit-budget-repeat-20261211/protocol.json"
+    },
+    "budget546steering": {
+      "title": "User-directed12-to1 model admission; original R2 retained",
+      "href": "../narrow-audit-budget-repeat-20261211/execution-steering.json"
+    },
+    "budget546counts": {
+      "title": "R2: all8 members, full tokens and exact source judgments",
+      "href": "../narrow-audit-budget-repeat-20261211/summary.json"
+    },
+    "budget546review": {
+      "title": "R2: explicit agent review of all51 accepted checks",
+      "href": "../narrow-audit-budget-repeat-20261211/agent-review.json"
+    },
+    "budget546verify": {
+      "title": "R2: released85 Runs, models/budget/export integrity",
+      "href": "../narrow-audit-budget-repeat-20261211/verification.json"
+    },
+    "budget546phases": {
+      "title": "R2: phase token totals, stops and155 lease samples",
+      "href": "../narrow-audit-budget-repeat-20261211/execution-analysis.json"
+    },
+    "budget546publications": {
+      "title": "R2: post-hoc grouping of all41 Finding publications",
+      "href": "../narrow-audit-budget-repeat-20261211/finding-publications.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 11 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1.",
   "overview": [
     {
       "topic": "hyp",
@@ -2346,9 +2458,12 @@
         "checklist537",
         "checklistq537",
         "w544method",
-        "w544http4"
+        "w544http4",
+        "narrow545",
+        "infra546",
+        "budget546"
       ],
-      "chain": "checklist → method → HTTP → узкий цикл → inconclusive / остаток бюджета"
+      "chain": "checklist → method → узкий цикл → lease/бюджет → R2:85/85"
     },
     {
       "topic": "context",
@@ -2441,7 +2556,9 @@
       "w544methods",
       "w544methods4",
       "w544http4",
-      "narrow545"
+      "narrow545",
+      "infra546",
+      "budget546"
     ],
     "context": [
       "c123",

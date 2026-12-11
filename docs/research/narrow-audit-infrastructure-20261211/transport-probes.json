@@ -1,0 +1,167 @@
+{
+  "kind": "read-only-mtls-comparison",
+  "oldPath": "SSH via cloudru1 / mesh address",
+  "comparisonPath": "separate direct SSH to cloudru2 public address",
+  "measurements": [
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 29.6
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 28.2
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 36.8
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 26.4
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 38.1
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 30.3
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 37.0
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 30.4
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 36.0
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 28.1
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 33.7
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 22.2
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 29.6
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 23.3
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 28.7
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 24.7
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 26.8
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 29.7
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 21.9
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 21.9
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 30.4
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 31.0
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 30.5
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 26.6
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 40.9
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 19.2
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 37.7
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 33.3
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 27.7
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 32.3
+    },
+    {
+      "port": 8443,
+      "ok": true,
+      "ms": 36.3
+    },
+    {
+      "port": 24443,
+      "ok": true,
+      "ms": 32.1
+    }
+  ]
+}

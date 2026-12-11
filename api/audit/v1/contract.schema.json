@@ -1329,7 +1329,8 @@
         "program",
         "materials",
         "run_id",
-        "input_sources"
+        "input_sources",
+        "remaining_budget"
       ],
       "properties": {
         "schema": {
@@ -1391,6 +1392,9 @@
             "$ref": "#/$defs/artifact"
           },
           "maxProperties": 32
+        },
+        "remaining_budget": {
+          "$ref": "#/$defs/proposal_budget"
         }
       }
     },
@@ -1810,6 +1814,44 @@
         "source": {
           "$ref": "#/$defs/ref",
           "description": "Exact same-Project source ZIP selected for source validation or retest. Omission selects HTTP; no source revision establishes live deployment identity."
+        }
+      }
+    },
+    "proposal_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tasks",
+        "hypotheses",
+        "hypothesis_revisions",
+        "hypothesis_bytes",
+        "submitted_runs"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "hypotheses": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "hypothesis_revisions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000
+        },
+        "hypothesis_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 268435456
+        },
+        "submitted_runs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
         }
       }
     }

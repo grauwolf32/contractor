@@ -8,7 +8,9 @@ import (
 	"slices"
 
 	"github.com/grauwolf32/contractor/internal/auditstore"
+	"github.com/grauwolf32/contractor/internal/config/auditprofile"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/contracts/runlabels"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
@@ -87,18 +89,14 @@ func (s *ClaimStore) GetRunCreationIntent(
 		return auditstore.RunCreationIntent{}, err
 	}
 	var result auditstore.RunCreationIntent
+	var usage auditstore.Audit
+	var hypotheses, revisions int
+	var hypothesisBytes int64
 	var placement []byte
 	var metadata []byte
-	execution, err := ScanExecution(withColumns{row: s.db.QueryRow(ctx, `
-SELECT audit.state, audit.dispatch_state, audit.deadline_at, audit.owner_id, audit.project_id, audit.baseline_snapshot->'labels', audit.baseline_snapshot->'requiredPlacementLabels', audit.profile_snapshot, audit.baseline_snapshot, (audit.state='active' AND audit.dispatch_state='open' AND (audit.deadline_at IS NULL OR audit.deadline_at>clock_timestamp())), `+profileRoleSQL("#>", "execution.workflow_role")+`, `+ExecutionColumns("execution")+`
-  FROM audit_executions AS execution
-  JOIN audits AS audit USING (audit_id)
-  JOIN audit_controller_claims AS claim USING (audit_id)
- WHERE execution.audit_id = $1 AND execution.execution_id = $4
-   AND `+auditClaims.LiveCondition("claim", "$2", "$3")+`
- FOR UPDATE OF claim, audit, execution`,
+	execution, err := ScanExecution(withColumns{row: s.db.QueryRow(ctx, runCreationIntentSQL,
 		claim.AuditID, claim.HolderID, claim.Epoch, executionID,
-	), before: []any{&result.AuditState, &result.DispatchState, &result.DeadlineAt, &result.OwnerID, &result.ProjectID, &metadata, &placement, &result.ProgramSnapshot, &result.BaselineSnapshot, &result.CanDispatch, &result.WorkflowBinding}})
+	), before: []any{&result.AuditState, &result.DispatchState, &result.DeadlineAt, &result.OwnerID, &result.ProjectID, &metadata, &placement, &result.ProgramSnapshot, &result.BaselineSnapshot, &result.CanDispatch, &usage.Limits.MaxItemsTotal, &usage.Limits.MaxRounds, &usage.Limits.MaxItemsPerRound, &usage.Limits.MaxSubmittedRuns, &usage.TaskCount, &usage.TaskIteration, &usage.IterationTaskCount, &usage.ReservedRunCount, &hypotheses, &revisions, &hypothesisBytes, &result.WorkflowBinding}})
 	if errors.Is(err, pgx.ErrNoRows) {
 		if live, liveErr := s.claimLive(ctx, claim); liveErr != nil {
 			return auditstore.RunCreationIntent{}, liveErr
@@ -109,6 +107,18 @@ SELECT audit.state, audit.dispatch_state, audit.deadline_at, audit.owner_id, aud
 	}
 	if err != nil {
 		return auditstore.RunCreationIntent{}, fmt.Errorf("read Audit Run creation intent: %w", err)
+	}
+	pinned, err := auditprofile.DecodePinnedProgram(result.ProgramSnapshot)
+	if err != nil {
+		return auditstore.RunCreationIntent{}, errStoredTask
+	}
+	limits := pinned.Program.Limits
+	result.ProposalBudget = auditcontract.ProposalBudget{
+		Tasks:               auditstore.RemainingTaskCapacity(usage),
+		Hypotheses:          max(0, limits.MaxHypotheses-hypotheses),
+		HypothesisRevisions: max(0, limits.MaxHypothesisRevisions-revisions),
+		HypothesisBytes:     max(0, limits.MaxHypothesisBytes-hypothesisBytes),
+		SubmittedRuns:       max(0, usage.Limits.MaxSubmittedRuns-usage.ReservedRunCount),
 	}
 	if strictjson.Decode(placement, &result.RequiredPlacementLabels) != nil || result.RequiredPlacementLabels == nil ||
 		contracts.ValidatePlacementLabels(result.RequiredPlacementLabels) != nil {

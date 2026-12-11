@@ -1,0 +1,29 @@
+schema_version: '1.0'
+id: V546-004
+title: Refresh the catalog dependency graph after narrow Audit identities were added
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: chore
+introduced_by: V545-001
+priority: P2
+status: completed
+implementation_commit: 32f0353c0c210d7b59024787920ed45fe2010b54
+depends_on: [V545-001]
+languages: [json, html]
+goal: The generated dependency view and lint gate include the immutable narrow Audit catalog identities already present in main.
+context:
+  authority: Verification prerequisite discovered during the user-requested budget-aware pilot repeat on 2026-12-11.
+  finding: make lint fails at scripts/dependencies/build_graph.py --check before checking the new code; the V545 catalog additions have no matching generated graph.
+scope:
+  in:
+    - Regenerate the owning dependency graph from the current catalog with the existing builder.
+  out:
+    - Layout, catalog content, model selection or runtime behavior changes.
+acceptance_criteria:
+  - id: A1
+    text: make docs-dependencies regenerates the catalog view and its --check passes with no hand-edited output.
+tests:
+  - command: make docs-dependencies
+    covers: [A1]
+  - command: make docs-dependencies-check
+    covers: [A1]

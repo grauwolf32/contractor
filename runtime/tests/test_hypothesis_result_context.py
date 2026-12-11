@@ -117,6 +117,8 @@ def test_shared_exact_results_preserve_failed_then_supported_in_one_overview():
         client.add(5, hypothesis=False)
         tool, _ = reader(client)
         first = await tool()
+        assert first["remaining_budget"] == client.context["remaining_budget"]
+        assert first["budget_is_frozen_snapshot"] is True
         assert first["history_is_bounded"] and first["observation_count"] == 5
         assert "next_offset" not in first
         assert first["observations"][0]["result"] is None

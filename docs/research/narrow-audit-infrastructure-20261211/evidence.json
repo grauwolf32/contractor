@@ -1,0 +1,383 @@
+{
+  "r1ExperimentId": "experiment-51231d59b28fd4f202c5483deef2e12b",
+  "failedRuns": [
+    {
+      "runId": "run_bdb3e8726cb7daf2e94dd702ca198488",
+      "stageState": "interrupted",
+      "termination": {
+        "outcome": "interrupted",
+        "code": "worker_unavailable",
+        "message": "Worker A2A endpoint is unavailable",
+        "retryable": true,
+        "phase": "running",
+        "occurredAt": "2026-12-11T12:45:35.635356+03:00"
+      },
+      "diagnostics": {
+        "items": [
+          {
+            "participant": "planner",
+            "code": "worker_unavailable",
+            "message": "Worker A2A endpoint is unavailable",
+            "retryable": true
+          },
+          {
+            "participant": "worker",
+            "logicalAgent": "generator",
+            "code": "tool_read_artifact_failed",
+            "message": "Tool read_artifact failed (ArtifactTransportError)",
+            "retryable": false
+          },
+          {
+            "participant": "worker",
+            "logicalAgent": "generator",
+            "code": "tool_read_artifact_failed",
+            "message": "Tool read_artifact failed (ArtifactTransportError)",
+            "retryable": false
+          },
+          {
+            "participant": "worker",
+            "logicalAgent": "generator",
+            "code": "control_lease_expired",
+            "message": "Runtime Agent confirmed control lease expired",
+            "retryable": true
+          }
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "runId": "run_dcbc4dc82f31a46222024dfc2c6321df",
+      "stageState": "interrupted",
+      "termination": {
+        "outcome": "interrupted",
+        "code": "allocation_preparation_failed",
+        "message": "Worker allocation preparation failed",
+        "retryable": true,
+        "phase": "preparing",
+        "occurredAt": "2026-12-11T12:42:31.459108+03:00"
+      },
+      "diagnostics": {
+        "items": [
+          {
+            "participant": "worker",
+            "logicalAgent": "generator",
+            "code": "allocation_report_unavailable",
+            "message": "Runtime Agent did not return an execution report before lifecycle completion",
+            "retryable": true
+          }
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "runId": "run_3a53ce31c3adbb2d705d5d3f99b86416",
+      "stageState": "interrupted",
+      "termination": {
+        "outcome": "interrupted",
+        "code": "worker_unavailable",
+        "message": "Worker A2A endpoint is unavailable",
+        "retryable": true,
+        "phase": "running",
+        "occurredAt": "2026-12-11T12:45:39.333842+03:00"
+      },
+      "diagnostics": {
+        "items": [
+          {
+            "participant": "planner",
+            "code": "worker_unavailable",
+            "message": "Worker A2A endpoint is unavailable",
+            "retryable": true
+          },
+          {
+            "participant": "worker",
+            "logicalAgent": "generator",
+            "code": "control_lease_expired",
+            "message": "Runtime Agent confirmed control lease expired",
+            "retryable": true
+          }
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "runId": "run_541cf2887656c50419a102164d782879",
+      "stageState": "interrupted",
+      "termination": {
+        "outcome": "interrupted",
+        "code": "worker_unavailable",
+        "message": "Worker A2A endpoint is unavailable",
+        "retryable": true,
+        "phase": "running",
+        "occurredAt": "2026-12-11T12:45:38.775918+03:00"
+      },
+      "diagnostics": {
+        "items": [
+          {
+            "participant": "planner",
+            "code": "worker_unavailable",
+            "message": "Worker A2A endpoint is unavailable",
+            "retryable": true
+          },
+          {
+            "completion": {
+              "kind": "audit-check-results@1",
+              "phase": "failed",
+              "acceptedCount": 0,
+              "totalCount": 1,
+              "reminderCount": 0,
+              "failureCode": "worker_cancelled"
+            },
+            "participant": "worker",
+            "logicalAgent": "checker",
+            "code": "worker_cancelled",
+            "message": "Audit results: 0/1 recorded; reminders: 0. Worker completion failed."
+          },
+          {
+            "participant": "worker",
+            "logicalAgent": "checker",
+            "code": "control_lease_expired",
+            "message": "Runtime Agent confirmed control lease expired",
+            "retryable": true
+          }
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "runId": "run_7b136309ee58b1b97c24a1910cf021dc",
+      "stageState": "interrupted",
+      "termination": {
+        "outcome": "interrupted",
+        "code": "allocation_preparation_failed",
+        "message": "Worker allocation preparation failed",
+        "retryable": false,
+        "phase": "preparing",
+        "occurredAt": "2026-12-11T12:45:39.341382+03:00"
+      },
+      "diagnostics": {
+        "items": [
+          {
+            "participant": "worker",
+            "logicalAgent": "generator",
+            "code": "allocation_report_unavailable",
+            "message": "Runtime Agent did not return an execution report before lifecycle completion",
+            "retryable": true
+          }
+        ],
+        "truncated": false
+      }
+    }
+  ],
+  "allocations": [
+    {
+      "run_id": "run_3a53ce31c3adbb2d705d5d3f99b86416",
+      "allocation_id": "allocation_9378b5718cbe494efd7638a6a2e605f1",
+      "runtime_agent_instance_id": "runtime-456e65bc-7ded-4ea9-9c79-12c5409ec33a",
+      "created_at": "2026-12-11T12:42:34.717415+03:00",
+      "release_attempted_at": "2026-12-11T12:45:39.520842+03:00",
+      "release_completed_at": "2026-12-11T12:45:39.520842+03:00",
+      "execution_report_received": true
+    },
+    {
+      "run_id": "run_541cf2887656c50419a102164d782879",
+      "allocation_id": "allocation_17bcb35d5961bdbdfe8c87dd426386b8",
+      "runtime_agent_instance_id": "runtime-456e65bc-7ded-4ea9-9c79-12c5409ec33a",
+      "created_at": "2026-12-11T12:44:04.794303+03:00",
+      "release_attempted_at": "2026-12-11T12:45:38.928794+03:00",
+      "release_completed_at": "2026-12-11T12:45:38.928794+03:00",
+      "execution_report_received": true
+    },
+    {
+      "run_id": "run_7b136309ee58b1b97c24a1910cf021dc",
+      "allocation_id": "allocation_f0f76babe2ebbf716b23ac0d00ae2d13",
+      "runtime_agent_instance_id": "runtime-456e65bc-7ded-4ea9-9c79-12c5409ec33a",
+      "created_at": "2026-12-11T12:45:38.958641+03:00",
+      "release_attempted_at": "2026-12-11T12:45:39.638276+03:00",
+      "release_completed_at": "2026-12-11T12:45:39.638276+03:00",
+      "execution_report_received": true
+    },
+    {
+      "run_id": "run_bdb3e8726cb7daf2e94dd702ca198488",
+      "allocation_id": "allocation_d0403a146c6a072410fc7afdfbe065a4",
+      "runtime_agent_instance_id": "runtime-456e65bc-7ded-4ea9-9c79-12c5409ec33a",
+      "created_at": "2026-12-11T12:40:00.335854+03:00",
+      "release_attempted_at": "2026-12-11T12:45:38.787688+03:00",
+      "release_completed_at": "2026-12-11T12:45:38.787688+03:00",
+      "execution_report_received": true
+    },
+    {
+      "run_id": "run_dcbc4dc82f31a46222024dfc2c6321df",
+      "allocation_id": "allocation_810295baddb079c7254ece8dc85eb386",
+      "runtime_agent_instance_id": "runtime-456e65bc-7ded-4ea9-9c79-12c5409ec33a",
+      "created_at": "2026-12-11T12:42:19.460905+03:00",
+      "release_attempted_at": "2026-12-11T12:42:32.453625+03:00",
+      "release_completed_at": "2026-12-11T12:42:32.453625+03:00",
+      "execution_report_received": true
+    }
+  ],
+  "cloudJournals": {
+    "cloudru1": [
+      {
+        "timestamp": "2026-12-11T09:39:26.445438+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:39:32.062732+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:39:38.411049+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:45:04.646871+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:45:10.189966+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      }
+    ],
+    "cloudru2": [
+      {
+        "timestamp": "2026-12-11T09:39:54.111441+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:39:59.750615+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:42:02.831558+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:42:08.310992+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:42:14.292550+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:42:21.357545+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:42:31.364571+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:44:51.316469+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:44:56.751897+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:45:02.730773+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:45:09.872772+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:45:19.808198+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:45:29.812237+00:00",
+        "message": "Control Plane heartbeat failed (TimeoutError)"
+      },
+      {
+        "timestamp": "2026-12-11T09:45:35.802823+00:00",
+        "message": "Runtime lifecycle phase",
+        "errorCode": "control_lease_expired",
+        "instanceId": "runtime-456e65bc-7ded-4ea9-9c79-12c5409ec33a",
+        "allocationId": "allocation_d0403a146c6a072410fc7afdfbe065a4",
+        "runId": "run_bdb3e8726cb7daf2e94dd702ca198488",
+        "phase": "allocation_stop",
+        "outcome": "cancelled"
+      },
+      {
+        "timestamp": "2026-12-11T09:45:35.803238+00:00",
+        "message": "Runtime lifecycle phase",
+        "errorCode": "control_lease_expired",
+        "instanceId": "runtime-456e65bc-7ded-4ea9-9c79-12c5409ec33a",
+        "allocationId": "allocation_9378b5718cbe494efd7638a6a2e605f1",
+        "runId": "run_3a53ce31c3adbb2d705d5d3f99b86416",
+        "phase": "allocation_stop",
+        "outcome": "cancelled"
+      },
+      {
+        "timestamp": "2026-12-11T09:45:35.803567+00:00",
+        "message": "Runtime lifecycle phase",
+        "errorCode": "control_lease_expired",
+        "instanceId": "runtime-456e65bc-7ded-4ea9-9c79-12c5409ec33a",
+        "allocationId": "allocation_17bcb35d5961bdbdfe8c87dd426386b8",
+        "runId": "run_541cf2887656c50419a102164d782879",
+        "phase": "allocation_stop",
+        "outcome": "cancelled"
+      }
+    ]
+  },
+  "serverEvents": [
+    "2026/12/11 12:42:13 http: TLS handshake error from 127.0.0.1:64708: EOF",
+    "2026/12/11 12:42:16 http: TLS handshake error from 127.0.0.1:64709: read tcp 127.0.0.1:8443->127.0.0.1:64709: i/o timeout",
+    "2026/12/11 12:42:24 http: TLS handshake error from 127.0.0.1:64712: EOF",
+    "2026/12/11 12:42:25 http: TLS handshake error from 127.0.0.1:64715: EOF",
+    "2026/12/11 12:42:25 http: TLS handshake error from 127.0.0.1:64716: EOF",
+    {
+      "time": "2026-12-11T12:45:05.721446+03:00",
+      "level": "WARN",
+      "msg": "Planner telemetry export failed",
+      "stage_execution_id": "stage_execution_9d8a3024870e4ce5e4a93b15e5a32a68",
+      "error_code": "flush_timeout"
+    },
+    "2026/12/11 12:45:11 http: TLS handshake error from 127.0.0.1:65053: EOF",
+    "2026/12/11 12:45:22 http: TLS handshake error from 127.0.0.1:65058: read tcp 127.0.0.1:8443->127.0.0.1:65058: i/o timeout",
+    "2026/12/11 12:45:22 http: TLS handshake error from 127.0.0.1:65057: read tcp 127.0.0.1:8443->127.0.0.1:65057: i/o timeout",
+    "2026/12/11 12:45:25 http: TLS handshake error from 127.0.0.1:65063: read tcp 127.0.0.1:8443->127.0.0.1:65063: i/o timeout",
+    "2026/12/11 12:45:25 http: TLS handshake error from 127.0.0.1:65064: read tcp 127.0.0.1:8443->127.0.0.1:65064: i/o timeout",
+    "2026/12/11 12:45:25 http: TLS handshake error from 127.0.0.1:65062: read tcp 127.0.0.1:8443->127.0.0.1:65062: i/o timeout",
+    "2026/12/11 12:45:25 http: TLS handshake error from 127.0.0.1:65060: read tcp 127.0.0.1:8443->127.0.0.1:65060: i/o timeout",
+    "2026/12/11 12:45:25 http: TLS handshake error from 127.0.0.1:65061: read tcp 127.0.0.1:8443->127.0.0.1:65061: i/o timeout",
+    {
+      "time": "2026-12-11T12:45:33.657474+03:00",
+      "level": "WARN",
+      "msg": "PostgreSQL pool acquire pressure",
+      "outcome": "failed",
+      "wait_ms": 0,
+      "max_connections": 18,
+      "total_connections": 9,
+      "acquired_connections": 1,
+      "idle_connections": 8,
+      "empty_acquire_count": 24,
+      "canceled_acquire_count": 1,
+      "acquire_duration_ms": 320
+    },
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65076: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65069: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65079: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65075: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65074: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65073: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65078: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65072: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65071: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65077: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65070: EOF",
+    "2026/12/11 12:45:35 http: TLS handshake error from 127.0.0.1:65080: EOF"
+  ],
+  "observation": "Three executing allocations on cloudru2 lost the same confirmed process lease after repeated heartbeat transport timeouts. Preparation interruptions have separate native outcomes.",
+  "underlyingHistoricalNetworkCauseProven": false,
+  "mitigation": "cloudru2 direct public SSH plus independent Control Plane TCP stream; same mTLS and lease semantics",
+  "serverProcessCreatedAt": "2026-12-11T06:06:45.695837+00:00",
+  "serverPid": 71678,
+  "sources": {
+    "r1NativeEvidenceSHA256": "sha256:6764c016de73d6733203b2b400e3cfb48f6b852ae3ff31ed54871829d2378ecd",
+    "serverLogSHA256": "sha256:3a2046567c19739ece84ec41f614e6d2f6d100d66ecc0511c12f9183dfcba8e2"
+  }
+}

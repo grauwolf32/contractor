@@ -1,0 +1,125 @@
+{
+  "records": [
+    {
+      "runId": "run_656f820de7c055190e615200a8806819",
+      "files": {
+        "3ba150934cf4fe5eafbfd9c87edb187bbbd038f8ea65219ac71583f482c4aa74.json": "sha256:3ba150934cf4fe5eafbfd9c87edb187bbbd038f8ea65219ac71583f482c4aa74",
+        "af33f435f704ca3d3fae7b9e39c3da0be05ccfab0633815453054ded879f941f.json": "sha256:af33f435f704ca3d3fae7b9e39c3da0be05ccfab0633815453054ded879f941f"
+      },
+      "bytes": 508748,
+      "spans": 26,
+      "names": {
+        "contractor.worker.model": 9,
+        "contractor.worker.tool": 12,
+        "contractor.worker.a2a_task": 1,
+        "contractor.planner.session": 2,
+        "contractor.planner.worker": 1,
+        "contractor.planner.invocation": 1
+      },
+      "nativeModelCalls": 9,
+      "nativeWorkerToolCalls": 12,
+      "nativePlannerToolCalls": 2,
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 9,
+        "nativeWorkerToolCalls": 12,
+        "receivedModelSpans": 9,
+        "receivedWorkerToolSpans": 12,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      }
+    },
+    {
+      "runId": "run_5674af9615ef51ad8b5cf0ba2530e339",
+      "files": {
+        "296e3328908608227a0a63ccae9fa2d91a37be54497ebedc94dd960bc96e3f18.json": "sha256:296e3328908608227a0a63ccae9fa2d91a37be54497ebedc94dd960bc96e3f18",
+        "cfb2653ed9fb5b581a0cf164a43158b583a2ce6b9fb74755fad6ec199476b0dc.json": "sha256:cfb2653ed9fb5b581a0cf164a43158b583a2ce6b9fb74755fad6ec199476b0dc"
+      },
+      "bytes": 705861,
+      "spans": 22,
+      "names": {
+        "contractor.worker.model": 7,
+        "contractor.worker.tool": 10,
+        "contractor.worker.a2a_task": 1,
+        "contractor.planner.session": 2,
+        "contractor.planner.worker": 1,
+        "contractor.planner.invocation": 1
+      },
+      "nativeModelCalls": 7,
+      "nativeWorkerToolCalls": 10,
+      "nativePlannerToolCalls": 2,
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 7,
+        "nativeWorkerToolCalls": 10,
+        "receivedModelSpans": 7,
+        "receivedWorkerToolSpans": 10,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      }
+    },
+    {
+      "runId": "run_1c49d6a7f2b27700a05bc2ed916cf6c9",
+      "files": {
+        "49f303a063eb3b14f95744081ab6189a585109fd1f89583dc0cc4861bd8285d2.json": "sha256:49f303a063eb3b14f95744081ab6189a585109fd1f89583dc0cc4861bd8285d2",
+        "5ec8b7a8d6c2cee0842d0b6630c374bf936675d1c774fd046cd79a1e01fe24c0.json": "sha256:5ec8b7a8d6c2cee0842d0b6630c374bf936675d1c774fd046cd79a1e01fe24c0"
+      },
+      "bytes": 784588,
+      "spans": 25,
+      "names": {
+        "contractor.planner.session": 2,
+        "contractor.planner.worker": 1,
+        "contractor.planner.invocation": 1,
+        "contractor.worker.model": 8,
+        "contractor.worker.tool": 12,
+        "contractor.worker.a2a_task": 1
+      },
+      "nativeModelCalls": 8,
+      "nativeWorkerToolCalls": 12,
+      "nativePlannerToolCalls": 2,
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 8,
+        "nativeWorkerToolCalls": 12,
+        "receivedModelSpans": 8,
+        "receivedWorkerToolSpans": 12,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      }
+    },
+    {
+      "runId": "run_2d6ac8b5a4bb5c91990600f47fea8a4e",
+      "files": {
+        "24d203fb0c1859ec4bf6c50cd1464edfe36b97b51b4b10d7f4cb615c518250b9.json": "sha256:24d203fb0c1859ec4bf6c50cd1464edfe36b97b51b4b10d7f4cb615c518250b9",
+        "59422ca10c76cf253240465a46903ea00f31c21ea5eefc1d6e233da0421cedab.json": "sha256:59422ca10c76cf253240465a46903ea00f31c21ea5eefc1d6e233da0421cedab"
+      },
+      "bytes": 625744,
+      "spans": 27,
+      "names": {
+        "contractor.planner.session": 2,
+        "contractor.planner.worker": 1,
+        "contractor.planner.invocation": 1,
+        "contractor.worker.model": 9,
+        "contractor.worker.tool": 13,
+        "contractor.worker.a2a_task": 1
+      },
+      "nativeModelCalls": 9,
+      "nativeWorkerToolCalls": 13,
+      "nativePlannerToolCalls": 2,
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 9,
+        "nativeWorkerToolCalls": 13,
+        "receivedModelSpans": 9,
+        "receivedWorkerToolSpans": 13,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      }
+    }
+  ],
+  "countsComplete": true
+}

@@ -1,0 +1,40 @@
+{
+  "authority": [
+    "User2026-12-11: local Qwen concurrency1 due limited GPU.",
+    "User follow-up2026-12-11: if current checks pass, no restart solely at1."
+  ],
+  "experimentId": "experiment-5d10286f6bb5b35902ebe645bd9bc5e0",
+  "currentR2Cancelled": false,
+  "nativePlanChanged": false,
+  "originalEvalMaxInFlight": 4,
+  "schedulerBefore": {
+    "maxConcurrentRuns": 12,
+    "maxConcurrentToolRuns": 8,
+    "revision": "5",
+    "updatedAt": "2026-11-29T20:36:05.404318Z"
+  },
+  "schedulerAfter": {
+    "maxConcurrentRuns": 1,
+    "maxConcurrentToolRuns": 8,
+    "revision": "6",
+    "updatedAt": "2026-12-11T11:39:17.991083Z"
+  },
+  "schedulerAppliedAt": "2026-12-11T11:39:17.991083Z",
+  "rejectedCancellation": {
+    "status": 422,
+    "body": {
+      "code": "eval_invalid",
+      "message": "Invalid evaluation document.",
+      "retryable": false,
+      "requestId": "request_d547f6610b9f99a8499fa026f4ea1a47",
+      "details": {
+        "kind": "eval",
+        "recovery": "edit_draft"
+      }
+    }
+  },
+  "currentState": "running",
+  "experimentRevision": 3,
+  "decision": "Keep all original R2 members; let already admitted work finish, serialize future model Run admission. No replacement/restart if successful. Report mixed actual admission regime.",
+  "observedAt": "2026-12-11T11:41:07.086278+00:00"
+}

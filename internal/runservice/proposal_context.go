@@ -27,7 +27,7 @@ func materializeProposalContext(ctx context.Context, service *artifacts.Service,
 		return nil
 	}
 	scope, _ := artifacts.RunScope(runID)
-	value := auditcontract.ProposalContext{Schema: auditcontract.ProposalContextSchema, RunID: runID, Program: p.Program, Materials: map[string]auditcontract.Material{}, InputSources: map[string]auditcontract.Material{}}
+	value := auditcontract.ProposalContext{Schema: auditcontract.ProposalContextSchema, RunID: runID, Program: p.Program, RemainingBudget: intent.ProposalBudget, Materials: map[string]auditcontract.Material{}, InputSources: map[string]auditcontract.Material{}}
 	for handle, material := range prepared.Materials {
 		value.Materials[handle] = material.Local
 		value.InputSources[handle] = material.Source

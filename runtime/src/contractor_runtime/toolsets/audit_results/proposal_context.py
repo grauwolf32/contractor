@@ -205,6 +205,8 @@ class ReadHypothesisResultsTool(ArtifactTool):
                 output.append(record)
             result = {
                 "context": context.artifact.model_dump(exclude_none=True),
+                "remaining_budget": trusted["remaining_budget"],
+                "budget_is_frozen_snapshot": True,
                 "history_is_bounded": True,
                 "observation_count": len(observations),
                 "observations": output,

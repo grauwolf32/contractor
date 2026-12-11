@@ -235,6 +235,11 @@ def _validate_case(case):
             raise ValueError("unknown continuation")
         return
     if value["schema"] == "contractor.audit.proposal-context.v1":
+        if any(
+            count > value["program"]["limits"]["max_" + field]
+            for field, count in value["remaining_budget"].items()
+        ):
+            raise ValueError("remaining budget")
         if set(value["input_sources"]) != set(value["materials"]):
             raise ValueError("material membership")
         distinct = {jcs.canonicalize(m) for m in value["input_sources"].values()}
@@ -270,6 +275,12 @@ def _validate_case(case):
         trusted = _decode(case["context"])
         if trusted["schema"] != "contractor.audit.proposal-context.v1":
             raise ValueError("proposal context required")
+        _validate_case({"document": json.dumps(trusted)})
+        budget = trusted["remaining_budget"]
+        if len(value["work"]) > budget["tasks"] or len(value["hypotheses"]) > min(
+            budget["hypotheses"], budget["hypothesis_revisions"]
+        ):
+            raise ValueError("remaining record capacity")
         _validate_case({"document": json.dumps(trusted["program"])})
         materials = dict(trusted["materials"])
         distinct = {jcs.canonicalize(m) for m in trusted["input_sources"].values()}

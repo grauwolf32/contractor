@@ -211,6 +211,29 @@ one overview is decoded once; only compact projections are cached. The existing 
 selectors. History is always identified as bounded and refers only to the frozen context,
 never a live Audit collection. Full details use the existing exact read cursor.
 
+**HG-R18.** The ordinary Run creation transaction freezes `remaining_budget` in
+every proposal context, under the existing Audit/claim row locks. It contains
+remaining `tasks` (including iteration capacity), `hypotheses`,
+`hypothesis_revisions`, `hypothesis_bytes` and `submitted_runs`. Accepted Tasks,
+including the producer itself, and all reserved Run attempts are already
+charged. This constant-size snapshot reads existing counters, not history.
+The existing no-argument result overview also returns it before new generation.
+Runtime rejects a package with more checking/supporting Tasks or new hypotheses
+than its snapshot's Task or hypothesis/revision capacity, before saving output;
+the common Server validator checks the same necessary condition. It returns a
+bounded field-level correction using only Server-derived counts. No automatic
+truncation, splitting or new reservation occurs. Empty and hypothesis-only
+decisions remain valid within capacity.
+The snapshot is not a live reservation: other accepted work may consume capacity.
+Remaining Run attempts cannot be converted to a Task count because batching and
+retries differ. Hypothesis bytes describe the cumulative durable remainder;
+Runtime cannot promise final size before Server-assigned identity, provenance
+and retained sources are assembled. Existing complete-document byte limits
+still apply locally; atomic intake rechecks all current cumulative limits and
+rolls back the entire package on rejection. Existing acceptance receipts are
+reconciled before context reads. A missing/malformed snapshot is invalid, with
+no legacy reader or model-authored budget override.
+
 ## Interfaces
 
 The common [Audit JSON schema](../../../api/audit/v1/contract.schema.json) owns

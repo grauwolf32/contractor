@@ -1,0 +1,41 @@
+schema_version: '1.0'
+id: V546-001
+title: Trace the narrow Audit infrastructure interruptions and qualify the repeat transport
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: 9bbc94f0016162dde805f58338bfc3dd364aecc3
+depends_on: []
+languages: [python, markdown, json]
+goal: Separate infrastructure failures from model outcomes and establish an observed healthy execution path before repeating the pilot.
+context:
+  authority: User decision 2026-12-11 requests investigation of infrastructure interruptions before the unchanged-model repeat.
+  review: docs/research/narrow-audit-cycle-evaluation-20261211.md
+  specification:
+    - docs/spec/execution/control-plane.md
+    - docs/spec/execution/scheduler.md
+    - docs/spec/platform/persistence.md
+  boundary: Existing Control Plane lease and release authority stay unchanged. Transport operations belong to the existing demo; no additional live stand or optimistic lease extension.
+scope:
+  in:
+    - Correlate all five failed R1 Runs with Runtime diagnostics, cloud journals, Server TLS errors and transport ownership.
+    - Record established causes separately from unproven underlying network explanations.
+    - Apply the smallest evidence-supported operational repair or isolated transport qualification on the existing stand.
+    - Retain R1 and record preflight observations and any remaining uncertainty for R2.
+  out:
+    - Speculative lease/controller redesign, unrelated deferred infrastructure work, model changes and removal of failed members.
+acceptance_criteria:
+  - id: A1
+    text: Evidence attributes interruptions to exact process/transport/time windows and distinguishes observed facts from root-cause uncertainty.
+  - id: A2
+    text: A bounded preflight and source-only smoke show received debug traces and healthy confirmed leases on the selected repeat path; operational changes preserve demo business data and models.
+tests:
+  - command: python3 tests/eval/narrow_audit_pilot/verify_infrastructure.py .local/audit-budget-repeat-20261211
+    covers: [A1, A2]
+
+verification:
+  report: docs/research/narrow-audit-infrastructure-20261211.md
+  evidence: docs/research/narrow-audit-infrastructure-20261211/verification.json
+  outcome: All5R1failures map to cloudru2; three exact lease expiries. Direct isolated transport qualifies4/4source-only smoke Runs with received traces and budget observed before submit. Underlying historical network cause remains unproven.

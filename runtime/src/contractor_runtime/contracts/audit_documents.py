@@ -89,6 +89,12 @@ def decode_audit_document(data: bytes, *, schema: str) -> dict:
     if schema == "contractor.audit.program.v1":
         _validate_program(value)
     if schema == "contractor.audit.proposal-context.v1":
+        limits = value["program"]["limits"]
+        if any(
+            remaining > limits["max_" + field]
+            for field, remaining in value["remaining_budget"].items()
+        ):
+            raise ValueError("Audit remaining budget exceeds pinned limit")
         originals = value["input_sources"]
         if set(originals) != set(value["materials"]):
             raise ValueError("Audit material membership")

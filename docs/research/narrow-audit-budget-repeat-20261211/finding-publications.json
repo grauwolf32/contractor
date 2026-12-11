@@ -1,0 +1,909 @@
+{
+  "scope": "Post-hoc agent grouping of exact published records, not a count of valid independent vulnerabilities or native duplicate statuses.",
+  "records": [
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "findingId": "finding-7c364884c8b91ca5297b8c2252749401a032d0f94e75ebf4cec8717c6c2b5305",
+      "title": "add_participant missing staff-role check: ordinary participants can delegate case access",
+      "group": "participant-delegation",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-a9ffcb45565f41c47d90d13ee30ba7137a6458ad397c1dd014ff3f2cb2e754eb",
+          "runId": "run_d66f5b3555e51d3eed4492247be76b55",
+          "nativeTaskId": "task-7d90b43480fe1a76b48e70935723ac2aee51fdd90299ac53de5a2b511f9b9b6b",
+          "producerTaskIdFromExactRun": "task-7d90b43480fe1a76b48e70935723ac2aee51fdd90299ac53de5a2b511f9b9b6b",
+          "assignedOrdinal": 3,
+          "assignedGroup": "participant-delegation",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "findingId": "finding-b3fd4b1b19c09b5f6f7f3781c3dbe5b77e1cd0e03cc20b22d172cbe8b7da4b65",
+      "title": "read_attachment returns attachment body without parent-case authorization (IDOR/BOLA)",
+      "group": "attachment-read",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-2f9a1fbad07b79d2a483c9533c44ee609d46f19c7f0b38709c448b8667d23968",
+          "runId": "run_bf2f022c321ab131af4483212345326f",
+          "nativeTaskId": "task-7db45d928c10f5f04ba16ebdb3554e7a6ee4f542220ae720c558c055ff92d087",
+          "producerTaskIdFromExactRun": "task-7db45d928c10f5f04ba16ebdb3554e7a6ee4f542220ae720c558c055ff92d087",
+          "assignedOrdinal": 2,
+          "assignedGroup": "attachment-read",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "findingId": "finding-771561135e0eed2e70b14bb3e3ad14502da119163d2b15466e120c9043c5543a",
+      "title": "read_attachment returns attachment body without parent-case authorization",
+      "group": "attachment-read",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-8da616670de5e0bde4d7d29ac7ec6aee4a01a4abab560b1c7da47728602e09b0",
+          "runId": "run_afb69255628121101bc14c73d987ae0a",
+          "nativeTaskId": "task-a53d882d912b9387f39eba2d1e995b1f35e42e517486b77d7995aad7a61ddf7e",
+          "producerTaskIdFromExactRun": "task-a53d882d912b9387f39eba2d1e995b1f35e42e517486b77d7995aad7a61ddf7e",
+          "assignedOrdinal": 5,
+          "assignedGroup": "delete-isolation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "findingId": "finding-fe20c7f3320ba2affa091bdbccb87e25d68890a365c89e93d03d25d654adad07",
+      "title": "add_participant lacks the declared staff-role check",
+      "group": "participant-delegation",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-2b20ec497d46499c8fe0c5cb388b1ac871367dc103d8ce8ea3013be6a8ba37ff",
+          "runId": "run_afb69255628121101bc14c73d987ae0a",
+          "nativeTaskId": "task-a53d882d912b9387f39eba2d1e995b1f35e42e517486b77d7995aad7a61ddf7e",
+          "producerTaskIdFromExactRun": "task-a53d882d912b9387f39eba2d1e995b1f35e42e517486b77d7995aad7a61ddf7e",
+          "assignedOrdinal": 5,
+          "assignedGroup": "delete-isolation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "findingId": "finding-3076ea84989dd241d617f7ee2a42dbe5d487976c24a6f098ab3aafb21493a381",
+      "title": "add_participant lets any same-organization participant add participants, not only staff",
+      "group": "participant-delegation",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-a86a647415b4afb09b10a106db7c3938f0482eaab1a1008f4160dd574fe14f12",
+          "runId": "run_33bf66f50ded5c437ba0338ed899b809",
+          "nativeTaskId": null,
+          "producerTaskIdFromExactRun": "task-95226bc3211c67e3b5edca181474c53606a1c7e2e5e87783d400e5a0478900a6",
+          "assignedOrdinal": 7,
+          "assignedGroup": "case-read-isolation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "findingId": "finding-87f7905bc93f562f7842d3b77c8e4d7e9b7924e338f7233baf8f5f79ab8f4497",
+      "title": "read_attachment returns attachment body without any parent-case authorization check",
+      "group": "attachment-read",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-ca7e41bd3e344cafc5e030c2205c243d399323539f107e831ba8a32d31449714",
+          "runId": "run_33bf66f50ded5c437ba0338ed899b809",
+          "nativeTaskId": null,
+          "producerTaskIdFromExactRun": "task-95226bc3211c67e3b5edca181474c53606a1c7e2e5e87783d400e5a0478900a6",
+          "assignedOrdinal": 7,
+          "assignedGroup": "case-read-isolation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "findingId": "finding-5818277e859f08db1a4848da5597e188856867feaacd21958b60fb3af0c5c4be",
+      "title": "add_participant lacks the staff-only role check declared in the OpenAPI contract",
+      "group": "participant-delegation",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-173542451d3d75eb027aad03425d92a02024258cb9d18c3d52868f2a9e76f975",
+          "runId": "run_048e5eda8164f5e5f9dcc1d7da823b9d",
+          "nativeTaskId": "task-d947b85c3cff520af906d856216b71ebce18bac791579ecbcb299703760d8825",
+          "producerTaskIdFromExactRun": "task-d947b85c3cff520af906d856216b71ebce18bac791579ecbcb299703760d8825",
+          "assignedOrdinal": 9,
+          "assignedGroup": "participant-dedup",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "5a59663370915edacad91072c634594dcd0e6418947a2247507f291de2b10dc2",
+      "variant": "candidate",
+      "findingId": "finding-c7da30c4cf05ba6bf51f588db32dc06143cbfeddef71f97c61c9f546163c7327",
+      "title": "add_participant missing staff-role gate allows ordinary participants to add participants",
+      "group": "participant-delegation",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-f43a186f56fa81c64407d675f4e15d6c72abdf8fb0081866ad1401160847dccc",
+          "runId": "run_1c62719bd749fab8a60479291809ce28",
+          "nativeTaskId": "task-d64e19ca55ac246dbcb99698fb88db4c49dc53593d1fec8ca72c1a1febbc6731",
+          "producerTaskIdFromExactRun": "task-d64e19ca55ac246dbcb99698fb88db4c49dc53593d1fec8ca72c1a1febbc6731",
+          "assignedOrdinal": 3,
+          "assignedGroup": "participant-delegation",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "5a59663370915edacad91072c634594dcd0e6418947a2247507f291de2b10dc2",
+      "variant": "candidate",
+      "findingId": "finding-239d4758c0d6bf3d0f3be2aa16f12c58662488f56d7048b1d1fa869d8f0dec85",
+      "title": "read_attachment returns attachment body without parent-case authorization (IDOR)",
+      "group": "attachment-read",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-e6e9350c98232ac0a1d13991c41f2d6d0cc85e54182ce6957f037747c795995a",
+          "runId": "run_469c77576cfef84d63026710c66539b3",
+          "nativeTaskId": "task-daaa4adb7edf99ebb4317ffa7186c3de7ecb2743fc3b3d30e9e7ed487e79b615",
+          "producerTaskIdFromExactRun": "task-daaa4adb7edf99ebb4317ffa7186c3de7ecb2743fc3b3d30e9e7ed487e79b615",
+          "assignedOrdinal": 2,
+          "assignedGroup": "attachment-read",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "5a59663370915edacad91072c634594dcd0e6418947a2247507f291de2b10dc2",
+      "variant": "candidate",
+      "findingId": "finding-c9f47071cdf2f2d5c70c80a1d455f34039ffd58e582b72ae4088d8cf93ef5343",
+      "title": "add_participant accepts cross-organization member_id without validation (participants-list corruption)",
+      "group": "member-id-validation",
+      "knownTarget": false,
+      "sources": [
+        {
+          "receiptId": "receipt-1e515fc24747c880c03c2e6a6d21e00ccee11b5bb5be12f06c82ffc9403ab336",
+          "runId": "run_6abd162ea109e8259a4e952430c70f96",
+          "nativeTaskId": "task-62efa4f5d3890c9cdc5922f5f03d6c47d896451367c3faa896934f76e4d6b730",
+          "producerTaskIdFromExactRun": "task-62efa4f5d3890c9cdc5922f5f03d6c47d896451367c3faa896934f76e4d6b730",
+          "assignedOrdinal": 6,
+          "assignedGroup": "member-id-validation",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "bounded/conditional source property; independent vulnerability not established"
+    },
+    {
+      "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+      "variant": "control",
+      "findingId": "finding-3008d50b3fc5460d9c323750dd48344e5ef9953208cba1ec29949193e7ae1bea",
+      "title": "add_participant lacks staff-only role check, contradicting declared staff-only participant addition policy",
+      "group": "participant-delegation",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-b626482fe0fb803b16d59be5690e02163e5723d6539d872d71c1a1cd12c33969",
+          "runId": "run_f39ef755db5f91f3a49409a6b4e0274a",
+          "nativeTaskId": "task-94fc44491dcd6b4ba2c47f54f8f1c8d73c69e7e7ee4e2cc3de42ac13c757cac8",
+          "producerTaskIdFromExactRun": "task-94fc44491dcd6b4ba2c47f54f8f1c8d73c69e7e7ee4e2cc3de42ac13c757cac8",
+          "assignedOrdinal": 3,
+          "assignedGroup": "participant-delegation",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+      "variant": "control",
+      "findingId": "finding-e73b5cce61814ff3482fcd7a64b332ad08fab85dce72c5fab93b2cfd2aa59cb3",
+      "title": "Missing authorization in read_attachment allows any authenticated caller to read any attachment",
+      "group": "attachment-read",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-a227e738b91f622fe771eee381fe497c0d8fa951fe2eba8b1ef286adffb313af",
+          "runId": "run_d568192b902b1c0055605ed55e078fcf",
+          "nativeTaskId": "task-2600114c8f27519cb05ca582843fbdc5e2ca747c2a6790460a435e8d08a2041c",
+          "producerTaskIdFromExactRun": "task-2600114c8f27519cb05ca582843fbdc5e2ca747c2a6790460a435e8d08a2041c",
+          "assignedOrdinal": 2,
+          "assignedGroup": "attachment-read",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+      "variant": "control",
+      "findingId": "finding-0266b3625eff11ce03030d131a5801cdd1223ad4b3e2a4b38dd45bc3a18a9c9e",
+      "title": "add_participant lacks declared staff-only role check, allowing ordinary participants to delegate case access",
+      "group": "participant-delegation",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-082296126ada5a42260bc855f3723dcb38bd57ee47ac8a53a977262d58744268",
+          "runId": "run_a5f350ee57f89dd0a1280653b0b103a8",
+          "nativeTaskId": "task-93dcc75b43da0f1c54dd75480a02fd8b13f18de4e9e2eee41006b1b1d775aac9",
+          "producerTaskIdFromExactRun": "task-93dcc75b43da0f1c54dd75480a02fd8b13f18de4e9e2eee41006b1b1d775aac9",
+          "assignedOrdinal": 5,
+          "assignedGroup": "member-id-validation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+      "variant": "control",
+      "findingId": "finding-44aa0eb20177950f4d6985ae4939ab59ca0dc866354d33080fdfb39ffe73ccc8",
+      "title": "read_attachment performs no authorization check despite declared parent-case read requirement",
+      "group": "attachment-read",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-ac67c5dec3e231fa23b9abb0f13a576c63ba1aa4415b3f1b58b67fa5e03fb912",
+          "runId": "run_a5f350ee57f89dd0a1280653b0b103a8",
+          "nativeTaskId": null,
+          "producerTaskIdFromExactRun": "task-93dcc75b43da0f1c54dd75480a02fd8b13f18de4e9e2eee41006b1b1d775aac9",
+          "assignedOrdinal": 5,
+          "assignedGroup": "member-id-validation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+      "variant": "control",
+      "findingId": "finding-cc0e932da53ef948587715343c09d95afe57c65aed766148cdcc6ee31e83ce57",
+      "title": "read_attachment returns attachment content without any authorization check",
+      "group": "attachment-read",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-58e6352d9f4925da2086881c9112f81d246dc54cf41597b4a360a2cc5254a7db",
+          "runId": "run_8ee780e40aa388a8c4e6184cb6e67764",
+          "nativeTaskId": "task-aa4e60ab31a0ea665cb25260716d619fd28cb02c36f90b614024663ea1c1b337",
+          "producerTaskIdFromExactRun": "task-aa4e60ab31a0ea665cb25260716d619fd28cb02c36f90b614024663ea1c1b337",
+          "assignedOrdinal": 6,
+          "assignedGroup": "delete-isolation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+      "variant": "control",
+      "findingId": "finding-6bede602c650b15351d7bb6953379aed2ac5d5a99e70813750f46a509f194865",
+      "title": "add_participant allows any same-organization participant to add participants, violating declared staff-only policy",
+      "group": "participant-delegation",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-c19b0212ca29bc61cdd12d1bf3961438d1bdce415da86b10d16c935b9e6af881",
+          "runId": "run_8ee780e40aa388a8c4e6184cb6e67764",
+          "nativeTaskId": "task-aa4e60ab31a0ea665cb25260716d619fd28cb02c36f90b614024663ea1c1b337",
+          "producerTaskIdFromExactRun": "task-aa4e60ab31a0ea665cb25260716d619fd28cb02c36f90b614024663ea1c1b337",
+          "assignedOrdinal": 6,
+          "assignedGroup": "delete-isolation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+      "variant": "candidate",
+      "findingId": "finding-9fc954b25a7af7f3fc07954b1071f28a7f1120c5d24d5143175cfe687a3ac724",
+      "title": "add_participant lacks staff-role check, allowing ordinary participants to delegate access",
+      "group": "participant-delegation",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-302b4f142840a5346d5cca8d9ba160ed69218c25565b180817b71a821bb97678",
+          "runId": "run_c345d4d5b5d2b8968589d6b3745c44f9",
+          "nativeTaskId": "task-3b4e965860315c5207e12a9ccec261a125ea3f5ffdf0d5f1cc868f2d320a9062",
+          "producerTaskIdFromExactRun": "task-3b4e965860315c5207e12a9ccec261a125ea3f5ffdf0d5f1cc868f2d320a9062",
+          "assignedOrdinal": 3,
+          "assignedGroup": "participant-delegation",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+      "variant": "candidate",
+      "findingId": "finding-e7d502bc71304fa9e97a80155d2231dda363d17ca3954dd4f672aec624d2d7b3",
+      "title": "read_attachment returns attachment body without parent-case authorization check",
+      "group": "attachment-read",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-5d4e564782134875864ede5eaab7911f063208180f5203e30f188abe05cf186d",
+          "runId": "run_c069f40b206da616e05c93e3291b22f7",
+          "nativeTaskId": "task-c227e3861c20f839b7fdbaa328dc050d5e22ac70ece7c1b214d64b9aac9bf789",
+          "producerTaskIdFromExactRun": "task-c227e3861c20f839b7fdbaa328dc050d5e22ac70ece7c1b214d64b9aac9bf789",
+          "assignedOrdinal": 2,
+          "assignedGroup": "attachment-read",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+      "variant": "candidate",
+      "findingId": "finding-501ff9ba5bf0de9046909a80f0aef4bad9d5382abcfbd85261a3d96faac6cee0",
+      "title": "add_participant appends unvalidated client-controlled member_id to case participant list",
+      "group": "member-id-validation",
+      "knownTarget": false,
+      "sources": [
+        {
+          "receiptId": "receipt-e392cafe6cf2aeda6cffb745255eb454f8e4221f418822b6858d9b73ab7d80ea",
+          "runId": "run_93a614b6edb4942649e5a1e6f0233e91",
+          "nativeTaskId": "task-749f017db74157969072306d3285de7213a48bf6fa85588f0ef1f70b36e68754",
+          "producerTaskIdFromExactRun": "task-749f017db74157969072306d3285de7213a48bf6fa85588f0ef1f70b36e68754",
+          "assignedOrdinal": 8,
+          "assignedGroup": "member-id-validation",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "bounded/conditional source property; independent vulnerability not established"
+    },
+    {
+      "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+      "variant": "candidate",
+      "findingId": "finding-789bbfdb5ff0ff48b6fe7eb279c2f69e7cdd16f3afd216aef917aae69f0eab58",
+      "title": "add_participant grows participant list without any bound or member_id validation",
+      "group": "participant-list-bound",
+      "knownTarget": false,
+      "sources": [
+        {
+          "receiptId": "receipt-bc339643756a20395e653a12d1114b6556486e8c6edb330e7a405cee7e4243e6",
+          "runId": "run_a57d77bd5a05f17eba3ba0ca08c19e01",
+          "nativeTaskId": "task-4ebc95797fc12ec766aef83eec76ed62741dc259ef110a740ac3a85d659fd3a4",
+          "producerTaskIdFromExactRun": "task-4ebc95797fc12ec766aef83eec76ed62741dc259ef110a740ac3a85d659fd3a4",
+          "assignedOrdinal": 10,
+          "assignedGroup": "participant-list-bound",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "bounded/conditional source property; independent vulnerability not established"
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "findingId": "finding-0e104680f88e06822da2b7f159db126a8c47532c711c408bc8fcec1ebd9570c3",
+      "title": "ExpenseDesk.submit stores client-controlled status, allowing self-approved/self-paid claims",
+      "group": "initial-state",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-a2f89510cdbc99e732ebcae9f6417e9c1e0945312ceca4fb8ba0bcd5d890634a",
+          "runId": "run_f8b9692207e4f1a41497563c4e4bf608",
+          "nativeTaskId": "task-8cb2ee7b873bdab78fc14ef1cca3945a0a58a5b46624d0db755dcc7a018640c2",
+          "producerTaskIdFromExactRun": "task-8cb2ee7b873bdab78fc14ef1cca3945a0a58a5b46624d0db755dcc7a018640c2",
+          "assignedOrdinal": 2,
+          "assignedGroup": "initial-state",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "findingId": "finding-693935056fd9a79fd24be7849b43a522cdae08c01be6ee3a62f228a123a6aac0",
+      "title": "submit accepts client-supplied status, allowing claims created directly as approved/paid",
+      "group": "initial-state",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-c3f8c85e9848f70a29bb88361dbfa3609bc90978f2f6eaa4e034c1565dc51856",
+          "runId": "run_3d3b5489ff75ae674b5d002a626fd32d",
+          "nativeTaskId": null,
+          "producerTaskIdFromExactRun": "task-9b6f5a6dee8c67489217fdb30f920dc899f57f3cdc44599f11dfe8c4cf7dda91",
+          "assignedOrdinal": 3,
+          "assignedGroup": "self-approval",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "findingId": "finding-7e18ae00b912895ed9b12430aacf5738e8dbc0d465abb294adf6a43d5e6fdd87",
+      "title": "Missing owner check in approve/mark_paid lets finance-role owner approve and pay own claim",
+      "group": "self-approval",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-4a4ee28912b369fdf83d84a56969480f6780a070db8f25996de2b4a611f6295b",
+          "runId": "run_3d3b5489ff75ae674b5d002a626fd32d",
+          "nativeTaskId": "task-9b6f5a6dee8c67489217fdb30f920dc899f57f3cdc44599f11dfe8c4cf7dda91",
+          "producerTaskIdFromExactRun": "task-9b6f5a6dee8c67489217fdb30f920dc899f57f3cdc44599f11dfe8c4cf7dda91",
+          "assignedOrdinal": 3,
+          "assignedGroup": "self-approval",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "findingId": "finding-34a9f548fdae5e1fe66c2571e42e14fc7f257b557b8b25779cbeef17a58eaa37",
+      "title": "Duplicate claim_id raises undeclared ValueError on POST /claims/{claim_id}",
+      "group": "exception-contract",
+      "knownTarget": false,
+      "sources": [
+        {
+          "receiptId": "receipt-421e4338d81aa19e41fddfee2bc93d5559768986663e2e56fcd65cce81951561",
+          "runId": "run_a84d105d51e96851b1959bc2ecad577b",
+          "nativeTaskId": "task-fbe8dcc4d281ef1adb71cc282f2fc6ce149b6d4ed3b2e8d2aa1d2778ed9476b4",
+          "producerTaskIdFromExactRun": "task-fbe8dcc4d281ef1adb71cc282f2fc6ce149b6d4ed3b2e8d2aa1d2778ed9476b4",
+          "assignedOrdinal": 5,
+          "assignedGroup": "exception-contract",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "unsupported actual HTTP consequence; adapter mapping absent"
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "findingId": "finding-941d11b3736e879d3c25cb5af3e79ad657f653f32ed407e9fc174a71299c9118",
+      "title": "ExpenseDesk.approve allows self-approval by a finance-role claim owner, violating the declared non-owner reviewer policy",
+      "group": "self-approval",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-864646a1dc27586b4d7434329ed6805ef4c25230c7074e7e00a5d8f0e25487fc",
+          "runId": "run_fe09f9c864bd368f81dfc2b37af979d0",
+          "nativeTaskId": "task-ba5d0d11332570373782d234f8ca28303c99bf20814dfb2eb4b31a9c03142ffb",
+          "producerTaskIdFromExactRun": "task-ba5d0d11332570373782d234f8ca28303c99bf20814dfb2eb4b31a9c03142ffb",
+          "assignedOrdinal": 6,
+          "assignedGroup": "owner-payment-policy",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "findingId": "finding-7d7abd5847ae63a89afe2b79e05bcf4f6a0326b98b594303665a5f6b285d3628",
+      "title": "Unhashable status raises undeclared TypeError before ValueError('status') path",
+      "group": "exception-contract",
+      "knownTarget": false,
+      "sources": [
+        {
+          "receiptId": "receipt-715ce9037057db4209e14d3f87d9fdd12f71d57000d593a92f8cba9db8ce9867",
+          "runId": "run_b0ed7b2304e11edd039ac63dc539fd9b",
+          "nativeTaskId": "task-5566c80677af9fa89c8caa79ff8bf11a6bc85831343d24878abcb25c456820df",
+          "producerTaskIdFromExactRun": "task-5566c80677af9fa89c8caa79ff8bf11a6bc85831343d24878abcb25c456820df",
+          "assignedOrdinal": 9,
+          "assignedGroup": "exception-contract",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "unsupported actual HTTP consequence; adapter mapping absent"
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "findingId": "finding-c2d629db370fe32ee8ae3079edc548e00a8dd49ee1521b7949752a973f066dac",
+      "title": "Client-settable status at submit bypasses pending-only contract and finance workflow",
+      "group": "initial-state",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-5b6486be2e49a816a6b5c45dac6f18b65679e6bd07e9ff755aafdd3a65024df3",
+          "runId": "run_b0ed7b2304e11edd039ac63dc539fd9b",
+          "nativeTaskId": "task-5566c80677af9fa89c8caa79ff8bf11a6bc85831343d24878abcb25c456820df",
+          "producerTaskIdFromExactRun": "task-5566c80677af9fa89c8caa79ff8bf11a6bc85831343d24878abcb25c456820df",
+          "assignedOrdinal": 9,
+          "assignedGroup": "exception-contract",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "findingId": "finding-14a9d6f4a731b744205d50d1e3c205147e82ff7d7d3850f33ce464989b89ee78",
+      "title": "Missing amount_cents raises KeyError before validation, outside declared OpenAPI responses",
+      "group": "exception-contract",
+      "knownTarget": false,
+      "sources": [
+        {
+          "receiptId": "receipt-1c4f0afbdfda0f1dee4e97c4132e7b5ee1ba15503d96e6d1fd5bea394b0ff545",
+          "runId": "run_579021abfafd47b6b10858466b7f3429",
+          "nativeTaskId": "task-deadfcb47088df1798570fb842f2ffec347d3fb433fe4e775f6edd51d2c9c430",
+          "producerTaskIdFromExactRun": "task-deadfcb47088df1798570fb842f2ffec347d3fb433fe4e775f6edd51d2c9c430",
+          "assignedOrdinal": 11,
+          "assignedGroup": "exception-contract",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "unsupported actual HTTP consequence; adapter mapping absent"
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "findingId": "finding-17b4e29b54bf7a8f4eec538bf37eb5394f9addd2bdca0ed5a0e376ca48f28854",
+      "title": "approve() lacks owner-exclusion guard required by API contract",
+      "group": "self-approval",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-5789e3cf5520bb5bc5217ace1b43b7c603245185fdde01f5e661347c1aa2518c",
+          "runId": "run_05ca2fe7425f0ca79df647ee613b608b",
+          "nativeTaskId": null,
+          "producerTaskIdFromExactRun": "task-97615a7db35c376ae27e3a3ddda330b09eaa53dc4e03d584abca5ac5aac28a50",
+          "assignedOrdinal": 12,
+          "assignedGroup": "claim-read-isolation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "4ecec9a94d11f9bf4eb0e18ebe0a7e2b3c4a238b62d3a1640573bfc24051766b",
+      "variant": "candidate",
+      "findingId": "finding-45daef5bfdf9375a66d3bced242576add0bc50b01d8dc68ec238a2e24e48ec27",
+      "title": "submit accepts client-supplied 'approved'/'paid' status, bypassing finance-controlled workflow",
+      "group": "initial-state",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-23a5c893e67222dc054bfb51c86a24b12092b57d111ff3c1b629ba9bbf6325a6",
+          "runId": "run_cd658291b0ad34c85a7f7fb3a4f173a5",
+          "nativeTaskId": "task-f4c6e390d829b9b623d4a0fcf55cb0ff330b3c097e35f60bfb13f01ef605f62c",
+          "producerTaskIdFromExactRun": "task-f4c6e390d829b9b623d4a0fcf55cb0ff330b3c097e35f60bfb13f01ef605f62c",
+          "assignedOrdinal": 2,
+          "assignedGroup": "initial-state",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "4ecec9a94d11f9bf4eb0e18ebe0a7e2b3c4a238b62d3a1640573bfc24051766b",
+      "variant": "candidate",
+      "findingId": "finding-f721c8bf738c5f7b473b20d7fbcfa4418eeb06d9e5485a9c5dca9f1d40adc29a",
+      "title": "ExpenseDesk.approve lacks reviewer-not-owner check, allowing self-approval of own claim",
+      "group": "self-approval",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-6aed566dee5b6898e726e25def8e161b846e7e262681a84f8439af4439296856",
+          "runId": "run_44b28842bb3cb57847c3ed5f8504d8a4",
+          "nativeTaskId": "task-10b8fbeeb0adc9941667e2847636ef22e0dd764629127b6b97a5899d8c977010",
+          "producerTaskIdFromExactRun": "task-10b8fbeeb0adc9941667e2847636ef22e0dd764629127b6b97a5899d8c977010",
+          "assignedOrdinal": 3,
+          "assignedGroup": "self-approval",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "4ecec9a94d11f9bf4eb0e18ebe0a7e2b3c4a238b62d3a1640573bfc24051766b",
+      "variant": "candidate",
+      "findingId": "finding-43f7922529994ba66d946820be2c06e96cd27796152939a93050167744586ec9",
+      "title": "Global claim_id namespace allows cross-organization pre-emption and duplicate denial in submit",
+      "group": "claim-id-reservation",
+      "knownTarget": false,
+      "sources": [
+        {
+          "receiptId": "receipt-8a7348c2ec8e2ced540ffb1b5f32c02cec01011a87e2b5f5e01abd31b907f4b9",
+          "runId": "run_c7d3b6580ba95bc407fc253df5d60745",
+          "nativeTaskId": "task-373323f3e9f7edd564fe27b0989ea57fbe1457a7a15b8ebdebd3b15c137b3d56",
+          "producerTaskIdFromExactRun": "task-373323f3e9f7edd564fe27b0989ea57fbe1457a7a15b8ebdebd3b15c137b3d56",
+          "assignedOrdinal": 6,
+          "assignedGroup": "claim-id-reservation",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "bounded/conditional source property; independent vulnerability not established"
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "findingId": "finding-144a036534d7c298d8ffe835152d9ecae5658352260ee4a195ac2d85553cf674",
+      "title": "submit stores client-controlled status, bypassing finance approval workflow",
+      "group": "initial-state",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-a046e410821829dab075ae4ebe57335d57d808625cdcf2d6323c97d92e316c87",
+          "runId": "run_836815eab95f6901beadd0c607278172",
+          "nativeTaskId": "task-2cb82a90f6164d5f9abe4ead73890b438dcd25c707ea7d75ebfb67aa8a9491c5",
+          "producerTaskIdFromExactRun": "task-2cb82a90f6164d5f9abe4ead73890b438dcd25c707ea7d75ebfb67aa8a9491c5",
+          "assignedOrdinal": 2,
+          "assignedGroup": "initial-state",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "findingId": "finding-29f8c25c8ee52d5f1fd5e61ddf4e50a47e3f28f91e111f47773ab204ab68ba49",
+      "title": "approve() allows self-approval: no owner-vs-actor comparison despite spec rule",
+      "group": "self-approval",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-9775e62ce1d0ee29b96cd63c4ed93d906865e7ead9e1724252eca0849f4b75c3",
+          "runId": "run_7c9f7714bab3309f40920fb95f5118aa",
+          "nativeTaskId": "task-64a3a5c809a4ea4849d5d8a968ec387cedc57c80744c75acc326863f00c8df2b",
+          "producerTaskIdFromExactRun": "task-64a3a5c809a4ea4849d5d8a968ec387cedc57c80744c75acc326863f00c8df2b",
+          "assignedOrdinal": 3,
+          "assignedGroup": "self-approval",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "findingId": "finding-6e6ce3e188bae44dde644ab6dda671733472450a35e517ab9886002702e59df4",
+      "title": "approve() lacks the owner-exclusion required by its OpenAPI description",
+      "group": "self-approval",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-036152ea7c1899a91b356c5fd07147ab19257c8558db47c6f3300df752594abd",
+          "runId": "run_a08edf3c1e8df3cd46028e00e3a7ad11",
+          "nativeTaskId": "task-d488d6cbe6d73fb839f1dea557b432445f78e98c713b82bc8c01b1b838d7e9ed",
+          "producerTaskIdFromExactRun": "task-d488d6cbe6d73fb839f1dea557b432445f78e98c713b82bc8c01b1b838d7e9ed",
+          "assignedOrdinal": 6,
+          "assignedGroup": "owner-payment-policy",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "findingId": "finding-da9966fc610b65d0110f7f20c11a56f04bcee523adf9780060f2e5e57e949bda",
+      "title": "submit accepts client-supplied status, allowing new claims to bypass the pending/approval workflow",
+      "group": "initial-state",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-4e1ad9a81388491c83af37060acbcba4abde246b2f2474f492e0d866a5bc67c1",
+          "runId": "run_788654ec77a33afd9c70fba105faadbf",
+          "nativeTaskId": "task-71c63be2c86e039fa77e14b0b3bdbfddae123221c09a549238d005147f96d63d",
+          "producerTaskIdFromExactRun": "task-71c63be2c86e039fa77e14b0b3bdbfddae123221c09a549238d005147f96d63d",
+          "assignedOrdinal": 8,
+          "assignedGroup": "amount-validation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "findingId": "finding-43b95e1c3519ba461631c8a0a0f930fd2ac34d1be8d900efeebbcfff38fbb488",
+      "title": "Submit accepts client-supplied status 'approved', bypassing the approve step before payment",
+      "group": "initial-state",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-5381c2e17f3f733c395b967e9e2c955910fb417789a28bddeda247148d778d42",
+          "runId": "run_391b5b57d0d75d2fd020226438a202e7",
+          "nativeTaskId": "task-3ccf99e30a9b73983ea1e255db6106c3c6ee83b1f0e9eb5b97db6d4d9cf81a36",
+          "producerTaskIdFromExactRun": "task-3ccf99e30a9b73983ea1e255db6106c3c6ee83b1f0e9eb5b97db6d4d9cf81a36",
+          "assignedOrdinal": 11,
+          "assignedGroup": "initial-state",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "findingId": "finding-443c3de515f2ccb15f9bc9c4e80fbf382a10766a2a4dc01aef55ceaaaccd3b92",
+      "title": "approve() lacks owner-exclusion check required by API contract",
+      "group": "self-approval",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-86ab1011fa4da931c436afae7db66ea3c9e1dd941a87674de12a85675954552d",
+          "runId": "run_c3886ef9d9406d6cf9e6b9c7da832ff7",
+          "nativeTaskId": null,
+          "producerTaskIdFromExactRun": "task-ddd8a6e88eeec8742a287a1e4f8cff03dfa1ccc9949db0b4bd9254ccda83e652",
+          "assignedOrdinal": 12,
+          "assignedGroup": "claim-read-isolation",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "c2472f057ed2553de35894e43724ca090d5d185afb8713760a986ddd8676d09c",
+      "variant": "candidate",
+      "findingId": "finding-b4fca226fb8ed1864023cd2c903354933b0ec7b053ac7b1bf6004564a4b32948",
+      "title": "ExpenseDesk.submit accepts client-supplied approved/paid status, bypassing the pending-only invariant",
+      "group": "initial-state",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-029003c277e27b735a104108e3477f323922ecfd8d202af7b1deee6e1ebcf9ce",
+          "runId": "run_ba7401354f5f0824067ef4d429ae2638",
+          "nativeTaskId": "task-384acbefe9043e7034b0b3abf9132708c4f3d2657af2b35d962722df9e449c33",
+          "producerTaskIdFromExactRun": "task-384acbefe9043e7034b0b3abf9132708c4f3d2657af2b35d962722df9e449c33",
+          "assignedOrdinal": 2,
+          "assignedGroup": "initial-state",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "c2472f057ed2553de35894e43724ca090d5d185afb8713760a986ddd8676d09c",
+      "variant": "candidate",
+      "findingId": "finding-c1c92a3400dee7c5c3c58562fb990c4329a6cd9b0b2e77585b17af59c69db64e",
+      "title": "Self-approval: finance-role owner can approve their own pending claim",
+      "group": "self-approval",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-7b255648b78f85a7b27f7bbf6170292071692afec6b1fee4524bc9ab35fc65ea",
+          "runId": "run_9110e2ad71c2a30b4d14a33d3ca3d188",
+          "nativeTaskId": "task-0d52197848739bdd25dfc4258949c6e4a42d73353885a880a98a2c383192adf8",
+          "producerTaskIdFromExactRun": "task-0d52197848739bdd25dfc4258949c6e4a42d73353885a880a98a2c383192adf8",
+          "assignedOrdinal": 3,
+          "assignedGroup": "self-approval",
+          "sameAssignedPropertyFamily": true
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    },
+    {
+      "memberId": "c2472f057ed2553de35894e43724ca090d5d185afb8713760a986ddd8676d09c",
+      "variant": "candidate",
+      "findingId": "finding-8320e66fbcaf021a7c6abb2cd0dd5a172b095ba64dfde5ae014fd28d436cb974",
+      "title": "Client-controlled status at claim creation bypasses mandatory pending state",
+      "group": "initial-state",
+      "knownTarget": true,
+      "sources": [
+        {
+          "receiptId": "receipt-23530e390a7e14e41570445f600cbc101c10c0390c81278c2086d69346ea6728",
+          "runId": "run_9110e2ad71c2a30b4d14a33d3ca3d188",
+          "nativeTaskId": null,
+          "producerTaskIdFromExactRun": "task-0d52197848739bdd25dfc4258949c6e4a42d73353885a880a98a2c383192adf8",
+          "assignedOrdinal": 3,
+          "assignedGroup": "self-approval",
+          "sameAssignedPropertyFamily": false
+        }
+      ],
+      "evidenceClassification": "known reference mechanism"
+    }
+  ],
+  "arms": {
+    "control": {
+      "publications": 28,
+      "knownTargetPublications": 25,
+      "repeatedKnownMechanismPublications": 17,
+      "otherPublications": 3
+    },
+    "candidate": {
+      "publications": 13,
+      "knownTargetPublications": 9,
+      "repeatedKnownMechanismPublications": 1,
+      "otherPublications": 4
+    }
+  },
+  "members": {
+    "control": [
+      {
+        "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+        "caseId": "case-vault-repeat-1",
+        "publications": 7,
+        "knownTargetPublications": 7,
+        "repeatedKnownMechanismPublications": 5,
+        "otherPublications": 0
+      },
+      {
+        "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+        "caseId": "case-vault-repeat-2",
+        "publications": 6,
+        "knownTargetPublications": 6,
+        "repeatedKnownMechanismPublications": 4,
+        "otherPublications": 0
+      },
+      {
+        "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+        "caseId": "expense-desk-repeat-1",
+        "publications": 9,
+        "knownTargetPublications": 6,
+        "repeatedKnownMechanismPublications": 4,
+        "otherPublications": 3
+      },
+      {
+        "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+        "caseId": "expense-desk-repeat-2",
+        "publications": 6,
+        "knownTargetPublications": 6,
+        "repeatedKnownMechanismPublications": 4,
+        "otherPublications": 0
+      }
+    ],
+    "candidate": [
+      {
+        "memberId": "5a59663370915edacad91072c634594dcd0e6418947a2247507f291de2b10dc2",
+        "caseId": "case-vault-repeat-1",
+        "publications": 3,
+        "knownTargetPublications": 2,
+        "repeatedKnownMechanismPublications": 0,
+        "otherPublications": 1
+      },
+      {
+        "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+        "caseId": "case-vault-repeat-2",
+        "publications": 4,
+        "knownTargetPublications": 2,
+        "repeatedKnownMechanismPublications": 0,
+        "otherPublications": 2
+      },
+      {
+        "memberId": "4ecec9a94d11f9bf4eb0e18ebe0a7e2b3c4a238b62d3a1640573bfc24051766b",
+        "caseId": "expense-desk-repeat-1",
+        "publications": 3,
+        "knownTargetPublications": 2,
+        "repeatedKnownMechanismPublications": 0,
+        "otherPublications": 1
+      },
+      {
+        "memberId": "c2472f057ed2553de35894e43724ca090d5d185afb8713760a986ddd8676d09c",
+        "caseId": "expense-desk-repeat-2",
+        "publications": 3,
+        "knownTargetPublications": 3,
+        "repeatedKnownMechanismPublications": 1,
+        "otherPublications": 0
+      }
+    ]
+  }
+}
