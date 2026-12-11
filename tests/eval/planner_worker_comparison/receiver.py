@@ -8,6 +8,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import signal
 import threading
 import time
@@ -27,16 +28,14 @@ RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
 
 @dataclass(frozen=True)
 class Limits:
+    # Collection budgets belong to a campaign, never an implicit shared default.
+    runs: int
+    total_bytes: int
+    files: int
     request_bytes: int = 16 * 1024 * 1024
     run_bytes: int = 128 * 1024 * 1024
-    total_bytes: int = 6 * 1024 * 1024 * 1024
     run_spans: int = 4096
-    runs: int = 256
-    files: int = 200000
     event_bytes: int = 1024 * 1024
-
-
-DEFAULT_LIMITS = Limits()
 
 
 class Rejected(Exception):
@@ -64,7 +63,7 @@ def sync_directory(path):
 
 
 class Spool:
-    def __init__(self, root, *, limits=DEFAULT_LIMITS):
+    def __init__(self, root, *, limits):
         self.root, self.limits = Path(root), limits
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.lock = threading.Lock()
@@ -91,6 +90,31 @@ class Spool:
                     raw
                 )
             self._check_limits(folder.name, 0, {})
+
+    def health(self):
+        """Content-free inventory and declared capacity, including durable gaps."""
+        with self.lock:
+            gap = (self.root / "collector-gap").exists()
+            return {
+                "healthy": not gap,
+                "inventoryId": hashlib.sha256(
+                    str(self.root.resolve()).encode()
+                ).hexdigest(),
+                "gapRecorded": gap,
+                "runs": len(self.run_bytes),
+                "runBudget": self.limits.runs,
+                "remainingRunSlots": self.limits.runs - len(self.run_bytes),
+                "spoolBytes": self.total,
+                "byteBudget": self.limits.total_bytes,
+                "remainingBytes": self.limits.total_bytes - self.total,
+                "files": self.files,
+                "fileBudget": self.limits.files,
+                "remainingFileSlots": self.limits.files - self.files,
+                "diskFreeBytes": shutil.disk_usage(self.root).free,
+                "perRunByteLimit": self.limits.run_bytes,
+                "perRunSpanLimit": self.limits.run_spans,
+                "requestByteLimit": self.limits.request_bytes,
+            }
 
     def _resource(self, resource):
         labels = {
@@ -226,6 +250,22 @@ def handler_for(spool, *, forward_url, receive_seconds=30, forward_seconds=2):
     admission = threading.BoundedSemaphore(32)
 
     class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path != "/healthz":
+                self.send_error(404)
+                return
+            try:
+                row = spool.health()
+            except OSError:
+                row = {"healthy": False, "code": "health_unavailable"}
+            raw = encoded(row)
+            self.send_response(200 if row["healthy"] else 503)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+
         def do_POST(self):
             request_id, started = secrets.token_hex(8), time.monotonic()
             declared, received, phase = 0, 0, "headers"
@@ -322,15 +362,37 @@ def handler_for(spool, *, forward_url, receive_seconds=30, forward_seconds=2):
     return Handler
 
 
-def main():
+def arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence-root", type=Path, required=True)
     parser.add_argument("--listen-host", action="append", required=True)
     parser.add_argument("--listen-port", type=int, default=16006)
     parser.add_argument("--forward-url", default="http://127.0.0.1:6006/v1/traces")
-    args = parser.parse_args()
+    parser.add_argument("--run-budget", type=int, required=True)
+    parser.add_argument("--spool-byte-budget", type=int, required=True)
+    parser.add_argument("--file-budget", type=int, required=True)
+    args = parser.parse_args(argv)
+    for name, value, maximum in (
+        ("run budget", args.run_budget, 4096),
+        ("spool byte budget", args.spool_byte_budget, 1 << 40),
+        ("file budget", args.file_budget, 4096 * 4096),
+    ):
+        if not 1 <= value <= maximum:
+            parser.error(f"{name} must be between 1 and {maximum}")
+    return args
+
+
+def main():
+    args = arguments()
     os.umask(0o077)
-    spool = Spool(args.evidence_root)
+    spool = Spool(
+        args.evidence_root,
+        limits=Limits(
+            runs=args.run_budget,
+            total_bytes=args.spool_byte_budget,
+            files=args.file_budget,
+        ),
+    )
     handler = handler_for(spool, forward_url=args.forward_url)
     servers, threads = [], []
     stopped = threading.Event()

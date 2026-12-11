@@ -7,12 +7,13 @@ kind: chore
 introduced_by: V547-001
 priority: P1
 status: in_progress
-depends_on: [V546-003, V546-005]
+depends_on: [V546-003, V546-005, V547-003]
 languages: [yaml, python, go, markdown, json]
 goal: Reach and measure late result accumulation without censoring both methods through the common8192-token compactor output ceiling.
 context:
   authority: User decision2026-12-11 requests long runs on larger projects with the same model/concurrency1 and explicitly authorizes adding compaction. User follow-up explicitly selects raising the shared compactor output limit fourfold,8192-to32768, for both arms. This does not authorize changing models or production defaults.
   review: docs/research/long-source-cycle-evaluation-20261211.md
+  restart_authority: User explicitly requests a fresh restart after trace corruption and rejects the reused256-Run ceiling. Prepared/published capacity identities remain valid; new model qualification/formal execution waits for V547-003 and uses new native identities, retaining the first interrupted qualification.
   finding: First original R1 crAPI members in both arms stop with generation execution-failed; Runtime compaction.lastCause=output_limit_exceeded and8192 output tokens. R1 remains frozen and must finish all8 positions before this repeat starts.
   prerequisite_review: V547-001 is the retained source series and a repeat-dispatch gate, not a technical prerequisite for preparing new immutable identities. User follow-up2026-12-11 selects fourfold capacity now; preparation may proceed while R1 runs, but qualification/repeat dispatch waits for all8 R1 positions to settle and release. No acceptance criterion is waived.
   specification:

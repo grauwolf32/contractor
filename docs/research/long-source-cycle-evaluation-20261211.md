@@ -1,6 +1,6 @@
 # Длинный source cycle: накопление результатов и compaction
 
-Дата:2026-12-11. Статус: основная восьмичленная серия выполняется; protocol закреплён до dispatch.
+Дата:2026-12-11. Статус: все8 участников завершены и released; пользователь выбрал перезапуск после потери телеметрии.
 [V547-001](../../tasks/v547-001-long-source-cycle-eval.yml).
 Исходный [R2](narrow-audit-budget-repeat-20261211.md) сохраняется:85/85 успешных
 Runs,20/25→24/26 точных выводов, почти равные полные tokens; compaction там не
@@ -89,4 +89,32 @@ Control не успел сохранить checkpoint этого Run; candidate 
 доказала достаточность8192 на более длинном продолжении. Предложен отдельный
 [полный повтор с32768 output tokens компактора](../../tasks/v547-002-compactor-capacity-repeat.yml),
 на той же Qwen и при том же admission1, после завершения и учёта этой серии.
-Это agent proposal внутри исследования, без изменения production defaults.
+Пользователь затем явно выбрал четырёхкратное увеличение8192→32768 для повтора;
+production defaults этим решением не меняются.
+
+
+## Завершение исходной серии и потеря телеметрии
+
+Все8 исходных Audit и80 Runs сохранены/released:72 успешных Runs,8 отказов,
+21108515 native tokens, usage и synthetic price coverage полны у8/8 участников.
+Native human-review остаётся unscored/inconclusive.
+[Итог учёта и instrumentation](long-source-cycle-20261211/instrumentation-outcome.json),
+[полная native evidence](long-source-cycle-20261211/native-evidence.json).
+
+Трассы согласованы у54/80 Runs; у26 последних нет received spans. Приёмник
+переиспользовал общий исторический spool и достиг скрытого лимита256 разных
+Run IDs. Native exporters сообщают retryExhausted/flush_failed, receiver-events —
+run_count_bound. Это ошибка подготовки кампании: ёмкость не проверялась на весь
+длинный горизонт. Старый collector-gap содержит более ранний415 и не удалён.
+Данные80 Runs и их стоимость не превращены в успешную серию после исправления.
+
+Committed checkpoints по native diagnostics —51, по полученным timed witnesses —31.
+Назначенных late checks с ordinal>30 нет. Первые три сопоставимые пары дали
+interim agent correctness15/16 control против14/18 candidate; это неполная
+оценка, без независимого reviewer, не итоговое сравнение всей серии. Вывод об
+устойчивости/превосходстве на длинном горизонте не установлен.
+
+Пользователь явно выбрал новый полный запуск и отверг скрытый256-Run лимит.
+[Повтор с32768-output компактором](long-source-cycle-budget32k-evaluation-20261211.md)
+использует отдельный inventory с явным бюджетом всей кампании, проверкой
+ёмкости/доставки до dispatch и остановкой по наблюдаемой потере телеметрии.
