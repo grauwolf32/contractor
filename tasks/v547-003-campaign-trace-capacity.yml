@@ -97,3 +97,13 @@ tests:
   - A2
   - A3
   - A4
+
+verification:
+  evidence: docs/research/long-source-cycle-budget32k-restart-20261211/qualification.json
+  outcome: Explicit544Run/68GiB/file budget receiver is active on a fresh inventory; all12 submitted qualification Runs succeeded/released with exact received/native counts and10 committed checkpoints. Control native Audit remains cancelled after read409, all5 original Runs retained without retry; candidate completed7/7. Both original continuation gates pass. Model and admission1 unchanged.
+  checks:
+  - Real HTTP receiver9 tests passed, including494 distinct Run IDs, recovery, exhaustion and required CLI budgets.
+  - Long-source Python10 tests passed; live12Run checkpoint/model/tool delivery qualification passed all frozen structural gates.
+  - make lint and Eval map build/check passed.
+  - The broader historical planner-worker suite was also run with its SDK environment;37/39 passed,2 historical preparation-lock checks rejected source drift already present before this change. Their immutable preparation pins were preserved; this is not reported as a full39-test pass or permission to resume that old matrix.
+  - Original80Run/8failure/26trace-gap history and earlier cancelled1Run qualification remain separate. Bounded fresh-page GET409 recovery verified; mutations are not blindly repeated.

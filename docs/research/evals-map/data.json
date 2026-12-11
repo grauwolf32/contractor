@@ -1505,20 +1505,20 @@
       "id": "trace547",
       "topic": "hyp",
       "title": "Ёмкость trace collector",
-      "metric": "494planned +50reserve",
-      "summary": "Явный бюджет кампании и fresh inventory; qualification ещё gated",
+      "metric": "12/12 traced ·10CP",
+      "summary": "12/12 Runs с received traces;10 checkpoints, formal8 подготовлен",
       "date": "2026-12-11",
       "sources": [
         "trace547report",
         "trace547ready",
         "trace547protocol"
       ],
-      "detail": "Userrestart afteroriginal26/80tracegaps. Shared historical receiver saturated256RunIDs. CurrentCLI requires explicitrun/byte/filebudget,healthreportscontentfreeidentity/capacity/gap. Freshinventory budgetsderive8x60+2x7plusdeclared50reserve,68GiB/2228224files;olddata/gapsretained. RealHTTP494Runacceptance,recoveryandvisibleexhaustion regression passes. Optionalleasefieldsremainunknownwhenabsent. SameQwen/admission1;compactoroutput32768published.",
-      "limits": "Receiver readiness is not a model-quality result. Interrupted capacityqualificationonecancelledchild,costunavailablepreserved. Fullfreshqualificationand8formalpositionsnotyetdispatched. Boundedfaultdetection/cancelcanraceinflightwork;noatomiczeroextraclaim.",
-      "native": "preflight only; no new formal result",
+      "detail": "Userrestart afteroriginal26/80tracegaps. Shared historical receiver saturated256RunIDs. CurrentCLI requires explicitrun/byte/filebudget,healthreportscontentfreeidentity/capacity/gap. Freshinventory budgetsderive8x60+2x7plusdeclared50reserve,68GiB/2228224files;olddata/gapsretained. RealHTTP494Runacceptance,recoveryandvisibleexhaustion regression passes. Optionalleasefieldsremainunknownwhenabsent. SameQwen/admission1;compactoroutput32768published. cloudru2 exact-policy credential gap repaired at18:55MSK without model/build/admission change; same pending Run proceeds. Control observer then cancelled on a retryable read409: all5 submitted Runs succeeded/released,1483524tokens and synthetic USD0.1576124complete; sixthTask unsubmitted. Bounded fresh-page read replay fixed, all5 original trace/CP/continuation gates verified without retry; cancelled native state retained. Candidate qualification first dispatch active. Separate V547-004 addresses hidden all-candidate configuration rejection; research Server unchanged. Candidate completed7/7; combined12/12 original Runs successful/released,3629143tokens and synthetic USD0.3886323complete,10committedCP/8beforeacceptedsubmit. Both continuation gates pass. Formal8 newidentity experiment-ddaecfc3fe71b535d16d24e7b0514efe is prepared, no quality result or Server-build change.",
+      "limits": "Structural qualification only; native control cancelled on read409 after5/5 successful submitted Runs and sixthTask unsubmitted, not reported as completed. Candidate7/7 completed. Earlier cancelled1Run/costunavailable retained. Fresh formal8 prepared, no model-quality conclusion; same Qwen/admission1. No atomic zero-extra-admission claim.",
+      "native": "structural trace/compaction gates pass; control Audit cancelled, candidate completed; human unscored",
       "kind": "fix",
       "aux": false,
-      "status": "Квалификация ожидается",
+      "status": "Квалификация пройдена",
       "stats": []
     }
   ],

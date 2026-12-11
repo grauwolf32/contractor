@@ -1,0 +1,32 @@
+{
+  "auditId": "audit_6805f5bf0927614668d7dbce2d5b9b58",
+  "state": "cancelled",
+  "holdState": "released",
+  "runs": 5,
+  "runOutcomes": {
+    "succeeded": 5
+  },
+  "tokens": 1483524,
+  "cost": "0.1576124",
+  "costCoverage": "complete",
+  "cause": "Observer treated a retryable409 from a GET of Task attempts as fatal and cancelled the Audit after five successful Runs. A sixth Task remained unsubmitted.",
+  "readRepair": "Read-only list conflict restarts from its first page, at most four attempts; no mutation replay or model retry.",
+  "outcome": "Retained all five original Runs. Their original received-trace/phase/checkpoint and nonzero-budget continuation gates passed; native Audit remains cancelled, not completed. Candidate qualification proceeds for the first time.",
+  "continuationsWithWorkSlots": [
+    {
+      "runId": "run_3340403f2ea3c4c49e58c6d5153244cb",
+      "ordinal": 4,
+      "remainingBudget": {
+        "hypotheses": 38,
+        "hypothesis_bytes": 1044207,
+        "hypothesis_revisions": 38,
+        "submitted_runs": 3,
+        "tasks": 3
+      },
+      "selectedObservations": 2
+    }
+  ],
+  "committedBeforeSubmission": 8,
+  "traceCoverageComplete": true,
+  "nativeHumanReview": "unscored"
+}

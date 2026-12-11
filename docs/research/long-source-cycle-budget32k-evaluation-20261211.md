@@ -1,7 +1,8 @@
 # Длинный source cycle: повтор с лимитом компактора32768
 
 Дата:2026-12-11. Статус: подготовлены новые immutable research identities;
-первая квалификация прервана; подготовлен полный перезапуск после ремонта trace collector.
+первая квалификация прервана; новый receiver работает, разрешения исправлены,
+структурная квалификация завершена; formal8 подготовлен до dispatch.
 [V547-002](../../tasks/v547-002-compactor-capacity-repeat.yml).
 
 Пользователь явно выбрал увеличение лимита ответа компактора в четыре раза:
@@ -19,8 +20,8 @@ maxOutputTokens; она проходит. Новая квалификация д
 бюджета. [Критерии квалификации](long-source-cycle-budget32k-20261211/qualification-protocol.json)
 фиксируются до вызовов модели; semantic answers не используются для tuning.
 
-Развёртывание и вызовы начнутся после завершения и release всех8 исходных
-участников. Затем — отдельные8 позиций на тех же двух snapshots, два повтора
+Все8 исходных участников завершены и released; новые identities опубликованы.
+После квалификации — отдельные8 позиций на тех же двух snapshots, два повтора
 каждого варианта, global model admission1/maxInFlight1. Native human-review
 останется unscored. Результатов повтора пока нет.
 
@@ -46,5 +47,55 @@ span per-Run bounds; проверено1,47TB свободного диска и
 [Readiness receiver](long-source-cycle-budget32k-restart-20261211/receiver-readiness.json),
 [новые критерии до model dispatch](long-source-cycle-budget32k-restart-20261211/qualification-protocol.json).
 Реальный HTTP regression принял494 разных Runs, восстановил счётчики и показал
-видимое исчерпание, сохранив данные. Нативная квалификация перезапуска ещё не
-началась на момент этой записи; formal8 останется gated до received trace proof.
+видимое исчерпание, сохранив данные. Нативная квалификация обоих вариантов завершила received trace proof;
+formal8 подготовлен под отдельной новой identity.
+
+
+## Разрешения и продолжение текущей квалификации
+
+В18:55MSK исправлен фактический маршрут cloudru2: Agent label `cloud-llm`
+переопределяет Workflow credential. Старый managed credential разрешал старую
+compactor policy, но не новую `eval_long_source_compactor_32k@1`; поэтому
+первый Run с18:21 оставался `pending/preparing`, без allocations/model calls.
+Созданы новый credential с прежними permissions плюс ровно одна exact policy
+и новая immutable RuntimeConfig version; текущий label переключён CAS. Модель,
+model aliases, sampling, Gateway и parallel/admission limits1 сохранены.
+Тот же Run продолжил работу без замены и без рестарта Server/Runtime.
+[Receipt без секретов](long-source-cycle-budget32k-restart-20261211/permission-repair.json).
+
+Наблюдатель затем ошибочно отменил control Audit из-за retryable409 при GET
+списка Task attempts. Все5 уже submitted Runs успешны и released;
+1483524 tokens, synthetic USD0.1576124 с полным учётом. Непредставленная
+шестая Task сохранена, native Audit остаётся `cancelled`, а не `completed`.
+Повтор чтения исправлен: свежая первая страница, не более4 попыток;
+мутации и model calls не повторяются. Все5 исходных Runs повторно сверены
+со структурными критериями, без оценки/подбора semantic answers: received
+traces/phase counts сходятся, есть committed checkpoint до submission;
+продолжение на Task4 получило2 observations и по3 оставшихся Task/Run slots.
+Повторно control не запускался. [Точный исход и продолжение](long-source-cycle-budget32k-restart-20261211/qualification-read-conflict.json).
+Квалификация candidate завершилась:7/7 успешных released Runs,2145619 tokens
+и synthetic USD0.2310199 с полным учётом. Итого structural qualification12/12
+Runs,3629143 tokens, USD0.3886323;10 committed checkpoints,8 до accepted submit.
+Все native phase/received trace counts сходятся.
+[Квалификация без semantic tuning](long-source-cycle-budget32k-restart-20261211/qualification.json). Эти расходы
+и отмена исключены из formal8 и сохраняются отдельным denominator.
+
+На скрытый configuration rejection заведена отдельная
+[V547-004](../../tasks/done/v547-004-placement-configuration-rejection.yml): явная
+permanent preparation termination при отказе всех подходящих live Runtime,
+с сохранением capacity wait для разрешённой занятой альтернативы. Изменение
+Server проверено отдельно:871 Go tests без пропусков на реальном disposable
+PostgreSQL, regression воспроизводится на старом коде; make lint проходит.
+Исследование продолжает прежняя сборка, source fix не развёртывается внутри
+измеряемой серии.
+
+
+## Подготовленный полный повтор
+
+Новая native identity — `experiment-ddaecfc3fe71b535d16d24e7b0514efe`,
+8 заранее заданных позиций, maxInFlight1/global model admission1.
+[Протокол до dispatch](long-source-cycle-budget32k-restart-20261211/protocol.json)
+сохраняет оба native qualification state, все12 original Runs/costs, exact
+source inputs, Qwen selection, profile/method pins,60Tasks/60Runs bounds,
+compactor32768 и прежний критерий late ordinal>30. Результатов formal8 пока
+нет; operational readiness не является сравнением качества.

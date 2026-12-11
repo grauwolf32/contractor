@@ -308,7 +308,7 @@
     },
     "trace547report": {
       "path": "docs/research/long-source-cycle-budget32k-evaluation-20261211.md",
-      "sha256": "e9eb660dd3323ecea97f6e7e5607e7f9c153d61a5266ebfe8515a9d405651f74"
+      "sha256": "af66b021cbf6f517cf1101e7d710ad94e9056bb14015240f46bbb45cd00515b4"
     },
     "trace547ready": {
       "path": "docs/research/long-source-cycle-budget32k-restart-20261211/receiver-readiness.json",
@@ -320,8 +320,8 @@
     }
   },
   "inputs": {
-    "data.json": "d4661b1b0343f41a85bb39b4535193a7dafb5f5fea2ca4e0dd102b155dfad0ad",
+    "data.json": "ec20908c8a9d617926dcc3631bf5bc76aee6bce2690a143aaba7e65e389c331d",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "28b700378ff6809eacbba014596e55b663a9c534da1328febf7131e0f73086af"
+  "htmlSHA256": "cd6b04d0dff2cb9895c3f93bb7398140fbce96d3c0a64e76ce94285a948e6398"
 }
