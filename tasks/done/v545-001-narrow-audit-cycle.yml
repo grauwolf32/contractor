@@ -5,7 +5,8 @@ milestone: audit-maintenance-2026-10
 epic: audits
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 19621bc308867a7c1b2b16f369e4bcdccc224fc5
 depends_on: []
 languages: [yaml, markdown, go]
 goal: One source check stays within its exact assertion and continuation chooses useful new work using preserved sources, conditions and limitations.
