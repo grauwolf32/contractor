@@ -1,8 +1,12 @@
 # Повтор длинного source cycle:24KiB summary и одна size repair
 
 Дата:2026-12-12. [V547-007](../../tasks/v547-007-summary-repair-long-cycle-repeat.yml).
-Статус: deployment готов, квалификация пройдена14/14; новый formal experiment
-ready с8unsubmitted positions, model Start ещё не отправлен. Это новый эксперимент;
+Статус на00:31МСК: **running**, старт00:28:44МСК12декабря.
+Первая из8позиций control/crAPI repeat1 выполняется; остальные7 ещё не отправлены.
+[Запуск и live metadata](long-source-summary24-repair-20261212/execution-start.json).
+Наблюдатель healthy, первые2завершённых Runs сверены received/native, третий
+выполняется. Runtime и Gateway сохраняют serial admission1.
+ Это новый эксперимент;
 [все предыдущие результаты](long-source-cycle-continuation6-20261211/final-accounting.json)
 и исходная готовая crAPI пара сохранены, включая failed generators, отмены и
 qualification overhead. Предыдущий native current experiment finished/current,
@@ -59,3 +63,13 @@ Native experiment `experiment-8b107e44618dafeb802cae9117981c68`.
 Старые4пары остаются в прежних identities. Новая серия исследует общий пакет
 24KiB/guidance/repair и не является изолированным причинным тестом только
 второй попытки. Protocol коммитится до модели, без selective replacement.
+
+Formal Start отправлен только после protocol commit
+`578ac0b4f4cd667548f914132f3298b125eaacd4` и пройденнойqualification.
+Дедлайн серии12:28:44МСК12декабря; это верхняя wall граница, не обещание
+длительности. После старта ни профили, ни budget, ни код/модель не меняются.
+Работает tracked `campaign.py` с native progress reconciliation, прежними
+idempotency keys и bounded history. Все8member и failure/unknown costs будут
+собраны при terminal/current/released. Source adjudication и финальные выводы
+остаются незавершёнными до окончания серии. Research/release ветки не merged
+в main; live deployment выполнен из отдельного immutable experimental release.
