@@ -6,6 +6,7 @@ change model settings or convert agent adjudication into native human scores.
 
 import argparse
 import collections
+import hashlib
 import json
 from pathlib import Path
 
@@ -70,6 +71,16 @@ def verify(root):
                 need(run["collectedProposalSource"]["bytes"] <= 1 << 20, "Saved proposal bytes exceed contract")
         accepted += sum(any(item["author"] == "model" for item in c["items"]) for c in member["checks"])
     need(len(review["judgments"]) == accepted, "Explicit review must cover all accepted model checks")
+    expected_checks = {
+        (member["memberId"], c["taskId"], c["hypothesis"]["id"], c["hypothesis"]["revision"])
+        for member in native["members"] for c in member["checks"]
+        if any(item["author"] == "model" for item in c["items"])
+    }
+    actual_checks = {
+        (j["memberId"], j["taskId"], j["hypothesisId"], j["hypothesisRevision"])
+        for j in review["judgments"]
+    }
+    need(expected_checks == actual_checks, "Review identities differ from exact accepted revisions")
     for arm in ("control", "candidate"):
         aggregate = summary["arms"][arm]
         need(aggregate["knownTokens"] == tokens[arm], "Do not add parent usage to child totals")
@@ -78,6 +89,26 @@ def verify(root):
     need(experiment["summary"]["conclusion"] == "inconclusive" and summary["nativeHumanReview"] == "unscored", "Native verdict/scoring changed")
     traces = read(root / "trace-analysis.json")["records"]
     need(len(traces) == runs_count and len({t["runId"] for t in traces}) == runs_count, "Trace inventory denominator differs")
+    delivery = read(OUTPUT / "budget-tool-evidence.json")
+    need(len(delivery["records"]) == budgets, "Budget tool evidence denominator differs")
+    need(delivery["budgetViewedBeforeSubmitRuns"] == sum(r["observedBeforeFirstSubmit"] for r in delivery["records"]), "Budget delivery aggregate differs")
+    publication_review = read(OUTPUT / "finding-publications.json")
+    expected_publications = {(m["memberId"], f["findingId"]) for m in native["members"] for f in m["findings"]}
+    actual_publications = {(f["memberId"], f["findingId"]) for f in publication_review["records"]}
+    need(expected_publications == actual_publications and len(expected_publications) == len(publication_review["records"]), "Post-hoc publication grouping must retain all exact records")
+    for arm in ("control", "candidate"):
+        for key, value in publication_review["arms"][arm].items():
+            need(sum(m[key] for m in publication_review["members"][arm]) == value, "Publication aggregate differs")
+    manifest = read(OUTPUT / "export-manifest.json")
+    need(manifest["experimentId"] == experiment["experimentId"] and manifest["planSha256"] == experiment["planSha256"], "Manifest identity differs")
+    manifest_paths = set()
+    for entry in manifest["files"]:
+        path = (root / entry["path"]).resolve()
+        need(path.is_relative_to(root.resolve()) and path not in manifest_paths, "Export path is outside evidence root or duplicated")
+        raw = path.read_bytes()
+        need(len(raw) == entry["bytes"] and "sha256:" + hashlib.sha256(raw).hexdigest() == entry["sha256"], "Private export digest differs")
+        manifest_paths.add(path)
+    need({p.resolve() for p in (root / "finished").rglob("*.json")} <= manifest_paths, "Manifest omits native finished export")
     result = {
         "status": "passed", "originalMembers": 8, "releasedAudits": 8,
         "releasedChildRuns": runs_count, "acceptedModelChecks": accepted, "agentReviewed": accepted,
@@ -85,6 +116,7 @@ def verify(root):
         "configuredAndEffectiveModelsVerified": True, "nativeHumanReview": "unscored",
         "nativeConclusion": "inconclusive", "traceCompleteRuns": sum(t["countsComplete"] for t in traces),
         "actualAdmissionMixed": True, "futureModelAdmission": 1,
+        "publicationRecordsReviewed": len(actual_publications), "privateExportsVerified": len(manifest_paths),
         "scope": "Integrity/accounting verification; no clean concurrency comparison or default promotion.",
     }
     (OUTPUT / "verification.json").write_text(json.dumps(result, indent=2) + "\n")

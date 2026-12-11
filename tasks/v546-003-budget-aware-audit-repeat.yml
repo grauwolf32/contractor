@@ -43,3 +43,13 @@ tests:
     covers: [A3]
   - command: node --test docs/research/evals-map/browser.test.cjs
     covers: [A3]
+
+verification:
+  report: docs/research/narrow-audit-budget-repeat-20261211.md
+  evidence: docs/research/narrow-audit-budget-repeat-20261211/verification.json
+  outcome: All8 original members completed/released;85/85 child Runs succeeded, full tokens/traces, same configured/effective model. All34 generators read trusted budget before submit, all saved packages fit counts; no intake gaps. Agent exact-claim correctness20/25 to24/26; known target coverage8/8 each; whole tokens6909411 to6914580. Native human unscored/inconclusive, no promotion. Admission12-to1 retained, no replacement series.
+  checks:
+    - Catalog parity Go package passed; native source-only smoke4/4 and formal85/85 Runs succeeded.
+    - verify_repeat.py passed for51 exact check judgments,41 publication records and74 private export digests.
+    - Eval map build/check passed; browser21/21 passed,0 skipped across390/760/1440px and light/dark/black.
+  limitations: Four familiar pairs and one agent reviewer; combined prompts and common code/transport repair; mixed actual admission. Eight recovered submit errors lack payloads for cause classification. No compaction calls, upstream weights/build/tool-docstrings unattested. Synthetic Gateway USD only.

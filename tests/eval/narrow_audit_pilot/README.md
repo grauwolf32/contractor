@@ -49,3 +49,15 @@ model Run admission12→1 at11:39:17.991 UTC. Existing admitted work drains; no
 successful series is repeated solely at1. The native maxInFlight4 stays frozen,
 and the actual mixed admission window is retained in execution-steering.json.
 This prevents a clean concurrency/latency claim. Future local Qwen work uses1.
+
+
+R2 is complete: all8 original members and85/85 child Runs succeeded, with full
+usage and received trace accounting. `summarize_repeat.py` consumes explicit
+source judgments for all51 accepted checks; it does not grade text automatically.
+`verify_repeat.py` verifies original identities, exact revisions, full private
+export digests, budget delivery inventory and all41 grouped publication records.
+The report preserves native human-review unscored/inconclusive and mixed actual
+admission. Four accepted check conclusions have unsupported exact HTTP consequences;
+three more overstate exact exception preconditions despite correct core mechanics.
+No new series was started solely at1; candidate stays opt-in. The post-hoc phase
+breakdown has no compaction calls, so it does not measure long-context memory.
