@@ -1,0 +1,35 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata:
+  name: audit_hypothesis_source_generator
+  version: '4'
+spec:
+  description: Generate grounded hypotheses from a source archive, optional exact
+    documents and settled checks
+  runtime: adk@1
+  instructions:
+    ref: instructions/audit-hypothesis-source-generator-v4.md
+  toolsets:
+  - ref: run-artifacts@1
+    tools:
+    - read_artifact
+  - ref: security-findings@1
+    tools:
+    - list_project_findings
+    - read_project_finding
+    - select_project_findings
+    - read_finding_selection
+  - ref: audit-proposals@1
+    tools:
+    - read_hypothesis_results
+    - submit_hypothesis_proposals
+  - ref: source-analysis@1
+    tools:
+    - open_source_archive
+    - list_source_files
+    - search_source
+    - read_source
+  skills:
+  - namespace: skills
+    name: stride-grounded-v2
+  sandboxProfile: local-workdir@1

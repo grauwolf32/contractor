@@ -1,0 +1,67 @@
+schema_version: '1.0'
+id: V545-001
+title: Add an opt-in narrow source checker and evidence-led Audit continuation
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [yaml, markdown, go]
+goal: One source check stays within its exact assertion and continuation chooses useful new work using preserved sources, conditions and limitations.
+demonstration: Resolve the old and new profiles through the real catalog; candidate changes instructions and role versions while keeping exact models, tools, inputs and limits, then exercise it in V545-002.
+context:
+  authority: User2026-12-11 requests tasks and pilot for narrow checker, context transfer and continuation without model change; follow-up requests a proposal. Opt-in prompt methodology is an agent proposal, not new Server semantic guarantees.
+  proposal: docs/proposals/0064-narrow-audit-cycle-pilot.md
+  specification:
+    - docs/spec/audits/hypotheses.md
+    - docs/spec/configuration/workflows.md
+    - docs/spec/configuration/catalog.md
+  boundary: Versioned instructions and ordinary Workflow bindings own methodology; Runtime/Server keep exact source, completion and intake contracts. No semantic deduplication or new controller.
+  alternatives: A checker-only edit is simpler but leaves documentary substitution and repeated work; the chosen pilot tests the combined package before any default promotion.
+scope:
+  in:
+    - New immutable checker10, generator4, Workflow and hypothesis-source-cycle5 identities.
+    - Narrow completion, exact documentary transfer and evidence-led continuation or explicit empty work.
+    - Remove duplicate detailed checker stage instruction in the candidate only.
+    - Catalog lock additions and real resolution parity regression.
+  out:
+    - Model/policy/budget/tool/Skill changes, new Server mechanisms, live default promotion or Findings mutation.
+requirements:
+  - id: R1
+    text: Checker stops at a justified scoped conclusion or named missing evidence; adjacent findings do not expand its assigned check.
+  - id: R2
+    text: Continuation preserves exact conditions, source dependencies and documentary inputs, and justifies a repeated check by new information.
+  - id: R3
+    text: Old identities remain exact and candidate models, tools, inputs and Audit limits match control.
+failure_outcomes:
+  - operation: Save proposal or check result
+    permanent: Existing typed tool validation and atomic intake rejection remain; no prompt-defined retry.
+    retryable: Existing bounded artifact transport/CAS handling.
+    ambiguous: Existing receipts reconcile; no new publication path.
+    cancelled: Existing allocation and Audit fences.
+    timeout: Existing Worker/Stage/Audit deadlines.
+cardinality:
+  - collection: Audit Tasks and selected observations
+    expected: Up to12 Tasks and8 hypotheses; selected history within existing32 observation and64KiB overview bounds.
+    maximum: Existing unchanged profile limits.
+    bound: No whole-history reader or extra collection introduced.
+lifecycle:
+  - entity: Immutable configuration versions
+    delete: Existing catalog lifecycle; old identities retained.
+    cascade: None added.
+    retention: Runs/Audits retain existing exact snapshots.
+acceptance_criteria:
+  - id: A1
+    text: Both profiles resolve with identical model policies, tools, inputs and numeric limits; new role closures select new instructions.
+  - id: A2
+    text: Prior lock entries and content remain unchanged and new catalog validates with required lock.
+  - id: A3
+    text: Proposal records guarantees, alternative, reversal condition and unproven live quality; listed checks pass.
+tests:
+  - command: go test ./tests/eval/narrow_audit_pilot ./tests/eval/hypothesis_cycle_followup ./internal/configload
+    covers: [A1, A2]
+  - command: go run ./cmd/contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A2]
+  - command: python3 scripts/check_tasks.py
+    covers: [A3]

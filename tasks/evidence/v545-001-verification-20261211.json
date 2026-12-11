@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "commands": [
+    "go test ./tests/eval/narrow_audit_pilot ./tests/eval/hypothesis_cycle_followup ./internal/configload",
+    "go run ./cmd/contractor server config validate --root ./configs --require-catalog-lock",
+    "python3 scripts/check_tasks.py"
+  ],
+  "modelToolsInputsLimitsParity": true,
+  "liveQuality": "Not measured by deterministic verification"
+}

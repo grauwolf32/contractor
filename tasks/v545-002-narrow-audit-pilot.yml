@@ -1,0 +1,39 @@
+schema_version: '1.0'
+id: V545-002
+title: Compare the narrow source Audit with the current profile on the unchanged demo model
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V545-001]
+languages: [python, markdown, json]
+goal: Measure the candidate package against current hypothesis-source-cycle4 with all outcomes, exact model/input provenance and complete cost denominators.
+context:
+  authority: User2026-12-11 requests a pilot with current profile and unchanged model and asks to preserve the plan as a proposal.
+  proposal: docs/proposals/0064-narrow-audit-cycle-pilot.md
+  specification:
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/audits/execution.md
+  boundary: Existing demo and native Eval own execution; static known fixtures and agent review provide descriptive evidence, not native human scoring or default promotion.
+scope:
+  in:
+    - Freeze8 members, two known source+OpenAPI fixtures, two repeats per arm, concurrency4 and unchanged configured model.
+    - Separate4-Task smoke with debug delivery before formal dispatch.
+    - Additive catalog publication only; retain demo business data, models and existing identities.
+    - Collect every native outcome, exact input/result linkage, model provenance, costs and trace completeness.
+    - Compare unique useful checks, unsupported claims, repeated work, document transfer and token yield; update research report and Eval map.
+  out:
+    - New live stand, active requests, model changes, tuned repeats, statistical generalization and automatic promotion.
+acceptance_criteria:
+  - id: A1
+    text: Frozen protocol and smoke prove exact catalog/input/model delivery and received debug traces before all8 formal members start.
+  - id: A2
+    text: Every original member is terminal/released or explicitly unsubmitted after a recorded blocker; none silently replaced. Pilot success requires all8 terminal/released.
+  - id: A3
+    text: Report retains native conclusions, all failures and cost coverage, source-based agent judgments and limitations, with updated Eval map.
+tests:
+  - command: Existing demo smoke and eight-member native Eval at concurrency4 using unchanged model
+    covers: [A1, A2, A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]

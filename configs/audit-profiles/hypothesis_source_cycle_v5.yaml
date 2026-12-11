@@ -1,0 +1,95 @@
+apiVersion: contractor/v1alpha1
+kind: AuditProfile
+metadata:
+  name: hypothesis-source-cycle
+  version: '5'
+spec:
+  schema: contractor.audit.program.v1
+  inputs:
+    source:
+      required: true
+      media_types:
+      - application/zip
+    material:
+      required: false
+      media_types:
+      - text/plain
+      - application/json
+    findings:
+      required: false
+      media_types:
+      - application/vnd.contractor.findings-collection+zip
+    materials:
+      required: false
+      media_types:
+      - application/json
+  workflows:
+    generate:
+      ref: audit-hypothesis-source-generation@4
+      inputs:
+        material:
+          source: audit-input
+          name: material
+        findings:
+          source: audit-input
+          name: findings
+        context:
+          source: task-context
+        materials:
+          source: audit-input
+          name: materials
+        analysis:
+          source: prior-results
+        results:
+          source: task-results
+        source:
+          source: audit-input
+          name: source
+      parameters: {}
+      outputs:
+        proposals: proposals
+      max_attempts: 1
+    check:
+      ref: audit-source-check@10
+      inputs:
+        source:
+          source: audit-input
+          name: source
+        context:
+          source: task-context
+        material:
+          source: audit-input
+          name: material
+        materials:
+          source: audit-input
+          name: materials
+      parameters: {}
+      outputs:
+        result: result
+      max_attempts: 1
+  hypotheses: {}
+  initial_work:
+  - key: initial-generation
+    workflow: generate
+    objective: Inspect the selected source and any supplied supplementary materials.
+      Propose at most two useful, distinct, scoped hypotheses per generation and an
+      allowed static source check for each useful hypothesis. Use settled checks to
+      choose genuinely new follow-up work; do not repeat resolved assertions or force
+      a quota. Stop with empty work when no useful permitted check remains. No running
+      target or active operation is authorized.
+  limits:
+    max_tasks: 12
+    max_iterations: 3
+    max_tasks_per_iteration: 12
+    batch_size: 1
+    max_submitted_runs: 12
+    max_attempts: 1
+    deadline_seconds: 7200
+    max_evidence_bytes: 67108864
+    max_hypotheses: 8
+    max_hypothesis_revisions: 8
+    max_hypothesis_bytes: 1048576
+  policy:
+    active_operations: prohibited
+  continuation:
+    workflow: generate
