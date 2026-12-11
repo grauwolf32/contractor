@@ -1,11 +1,34 @@
 # Продолжение шести позиций длинного сравнения
 
 Дата:2026-12-11. Пользователь явно разрешил исправить observer и продолжить
-оставшиеся6 позиций, не повторяя готовую пару. Статус на21:37MSK: **running**. Завершены2/6 позиций продолжения
-(control/candidate VaultPay repeat1), выполняется control/VaultPay repeat2,
-ещё3 позиции не отправлены. Ранее завершённая crAPI repeat1 пара сохранена.
-Наблюдатель healthy,38 завершённых Runs продолжения имеют сверенные traces,
-ещё1 Run выполняется; новых observer ошибок и collector gaps нет.
+оставшиеся6 позиций, не повторяя готовую пару. Статус: **finished/current**, все6 позиций completed/released к22:48MSK
+11декабря; сбор96Run и полная сверка traces закончены22:48:59MSK.
+[Итоговый учёт](long-source-cycle-continuation6-20261211/final-accounting.json).
+Native members succeeded, но каждый Audit закончен failed generator compaction.
+Сохранены27 396 378tokens с полным учётом для шестёрки; вместе с прежней
+crAPI repeat1 парой —137Runs и40 177 539tokens. Все8 исходных сопоставимых
+позиций представлены без потери trace inventories. Дополнительно остаются
+отдельными старый cancelled VaultPay overhead13Runs/3 918 245known tokens
+(partial), все qualification и исходная8192-серия с её instrumentation limits.
+
+| Пара | Accepted checks control / narrow | Tokens control / narrow |
+| --- | ---: | ---: |
+| crAPI repeat1, сохранённая | 10 /16 | 5 435 762 /7 345 399 |
+| VaultPay repeat1 | 14 /8 | 5 924 971 /2 939 807 |
+| VaultPay repeat2 | 8 /6 | 3 383 139 /2 299 491 |
+| crAPI repeat2 | 8 /16 | 4 372 098 /8 476 872 |
+
+Итого40vs46 принятых выводов: narrow+15% при19 115 970vs21 061 569tokens
+(+10,18%); tokens/check477 899vs457 860 (narrow−4,19%). После committed
+compaction31vs27 принятых выводов. Это execution efficiency, source precision
+остаётся unscored. Ни одного accepted check ordinal>30. Из8 последних failed
+generator Runs6 summary_too_large,2 ineffective. Сопоставление по проектам
+неоднородно; результаты не доказывают long-horizon robustness. Следующий
+повтор после исправления24KiB/one-repair получает отдельную identity, сохраняя
+эту серию неизменной. Ни одного её member дополнительно не перезапускали.
+
+Ниже — исторический промежуточный срез21:37MSK, сохранённый как этап анализа.
+
 [Замороженный протокол](long-source-cycle-continuation6-20261211/protocol.json).
 [Исправление наблюдателя](long-source-observer-repair-20261211.md).
 

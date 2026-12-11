@@ -72,3 +72,9 @@ interim_2137:
   native: Two continuation positions settled, third running, three unsubmitted; exact model/concurrency1 retained. No observer errors or collector gap;38 continuation Runs reconciled, one active.
   comparison: Retained crAPI pair10vs16 checks, continuation VaultPay14vs8; tokens per accepted check lower15.54pct and13.17pct for narrow respectively. Combined24vs24 checks,11.360733Mvs10.285206M tokens, after-compaction19vs15 accepted conclusions. All76 completed-pair Runs reconciled.
   limitation: All four Audits ended with failed generator compaction, no check ordinal above30, source precision unscored. VaultPay both summary_too_large at22vs13 Tasks despite38vs47 remaining slots. Counts of accepted checks are not verified findings; interrupted original overhead remains separate and partial.
+
+final_native_collection:
+  evidence: docs/research/long-source-cycle-continuation6-20261211/final-accounting.json
+  state: Native finished/current;6completed members and all96Runs released, traces reconciled. Combined with preserved41Run pair, all8original comparison positions represented.
+  accounting: 27396378complete known tokens for continuation;40177539for all8positions.40vs46accepted model checks,31vs27afterCP,0ordinalabove30. All8last generators failed (6summary_too_large,2ineffective). Old cancelled13Run VaultPay3918245knownpartialtokens and all qualification overhead remain separate.
+  remaining: Source adjudication and final comparison synthesis remain unproven; this record does not close V547-002 or turn native success into confirmed Finding quality.
