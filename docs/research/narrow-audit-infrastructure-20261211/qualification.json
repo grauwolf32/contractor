@@ -1,0 +1,157 @@
+{
+  "state": "passed",
+  "auditId": "audit_bd645cac12fdc7ad0eaa93e527644e34",
+  "nativeSummary": {
+    "auditId": "audit_bd645cac12fdc7ad0eaa93e527644e34",
+    "state": "completed",
+    "stopReason": null,
+    "tasks": 4,
+    "taskRoles": {
+      "generate": 2,
+      "check": 2
+    },
+    "taskOrigins": {
+      "initial": 1,
+      "prepared": 2,
+      "continuation": 1
+    },
+    "hypotheses": 4,
+    "runs": 4,
+    "runOutcomes": {
+      "succeeded": 4
+    },
+    "cost": "0.0606146",
+    "costCoverage": "complete"
+  },
+  "modelSelection": {
+    "defaultModel": "qwen4-orcarouter",
+    "roles": {}
+  },
+  "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated",
+  "upstreamWeightsAttested": false,
+  "effectiveModelsAndPolicies": [
+    {
+      "role": "worker",
+      "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+      "policy": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1",
+      "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401"
+    },
+    {
+      "role": "audit_completion_worker",
+      "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+      "policy": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+      "digest": "sha256:0b152efaf7558d75cf0bc92d9f1d3d7b9581675f0db557fc7e31fcb3f8388dfe"
+    },
+    {
+      "role": "audit_completion_worker",
+      "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+      "policy": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+      "digest": "sha256:0b152efaf7558d75cf0bc92d9f1d3d7b9581675f0db557fc7e31fcb3f8388dfe"
+    },
+    {
+      "role": "worker",
+      "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+      "policy": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1",
+      "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401"
+    }
+  ],
+  "budgetPackages": [
+    {
+      "runId": "run_656f820de7c055190e615200a8806819",
+      "remainingBudget": {
+        "hypotheses": 4,
+        "hypothesis_bytes": 1048576,
+        "hypothesis_revisions": 4,
+        "submitted_runs": 3,
+        "tasks": 3
+      },
+      "savedHypotheses": 2,
+      "savedWork": 2,
+      "overviewObservedBeforeSubmit": true,
+      "output": {
+        "ref": {
+          "namespace": "outputs",
+          "name": "proposals",
+          "revision": "rev_2db5a22d72f5a888d5bef45915f77d6f"
+        },
+        "sha256": "sha256:5945521a5e5a4fc7d3d2d3644b0bf6cfbc2e140f4f66c5aadade65ca48b3bc26",
+        "bytes": 3966
+      }
+    },
+    {
+      "runId": "run_2d6ac8b5a4bb5c91990600f47fea8a4e",
+      "remainingBudget": {
+        "hypotheses": 2,
+        "hypothesis_bytes": 1044947,
+        "hypothesis_revisions": 2,
+        "submitted_runs": 0,
+        "tasks": 0
+      },
+      "savedHypotheses": 2,
+      "savedWork": 0,
+      "overviewObservedBeforeSubmit": true,
+      "output": {
+        "ref": {
+          "namespace": "outputs",
+          "name": "proposals",
+          "revision": "rev_07b57f258abf4c637351cef217f626f0"
+        },
+        "sha256": "sha256:8695facf5f6004d8a65ac1f0ea4b8e356456f248ea306f133217bcbe6a95d0e1",
+        "bytes": 2852
+      }
+    }
+  ],
+  "smokeTokens": 568494,
+  "smokeLeaseSamples": 21,
+  "maxCloudru2HeartbeatAgeSeconds": 1.663596,
+  "minCloudru2LeaseRemainingSeconds": 58.336404,
+  "traceCoverageComplete": true,
+  "activeSourceVerification": {
+    "status": "passed",
+    "sourceCommit": "9488965575506c4050fd353b3437637808c5fe13",
+    "runtimeSourceFiles": 336,
+    "sourceManifestSHA256": "sha256:37c1819deb59edd165a2fc693e9fa0ea99304fcd7ac54f622cc667ed9ff539d2",
+    "localSourceMatches": true,
+    "cloudSourcesMatch": {
+      "cloudru1": true,
+      "cloudru2": true
+    },
+    "activeProcessesVerified": [
+      {
+        "name": "server",
+        "pid": 97399,
+        "executableArgument": "/Users/ruslan/src/contractor/.local/demo/releases/audit-budget-948896557550/bin/contractor"
+      },
+      {
+        "name": "runtime-local-1",
+        "pid": 97400,
+        "executableArgument": "/Users/ruslan/src/contractor/.local/demo/releases/audit-budget-948896557550/runtime/.venv/bin/python"
+      },
+      {
+        "name": "runtime-local-2",
+        "pid": 97401,
+        "executableArgument": "/Users/ruslan/src/contractor/.local/demo/releases/audit-budget-948896557550/runtime/.venv/bin/python"
+      },
+      {
+        "name": "cloudru1",
+        "pid": 1735418,
+        "executableArgument": "/opt/contractor-runtime/releases/9488965575506c4050fd353b3437637808c5fe13/runtime/.venv/bin/contractor-runtime"
+      },
+      {
+        "name": "cloudru2",
+        "pid": 1337836,
+        "executableArgument": "/opt/contractor-runtime/releases/9488965575506c4050fd353b3437637808c5fe13/runtime/.venv/bin/contractor-runtime"
+      }
+    ],
+    "active": true,
+    "serverBinarySHA256": "sha256:ca9b87acc3d1a9c45502171924ab72223a8fe96afb1aa0812a7d660b706bebd2",
+    "nativeBuildAttestationAvailable": false,
+    "scope": "Operator file hashes and actual executable paths; not native Runtime build attestation",
+    "observedAt": "2026-12-11T11:15:44.875773+00:00"
+  },
+  "migrations": [],
+  "businessDataPreserved": true,
+  "modelSelectionUnchanged": true,
+  "formalR2Started": false,
+  "scope": "Separate source-only transport/budget qualification; no formal quality inference. Two final hypotheses have no checks because Task/Run capacity is zero."
+}

@@ -33,3 +33,8 @@ acceptance_criteria:
 tests:
   - command: python3 tests/eval/narrow_audit_pilot/verify_infrastructure.py .local/audit-budget-repeat-20261211
     covers: [A1, A2]
+
+verification:
+  report: docs/research/narrow-audit-infrastructure-20261211.md
+  evidence: docs/research/narrow-audit-infrastructure-20261211/verification.json
+  outcome: All5R1failures map to cloudru2; three exact lease expiries. Direct isolated transport qualifies4/4source-only smoke Runs with received traces and budget observed before submit. Underlying historical network cause remains unproven.

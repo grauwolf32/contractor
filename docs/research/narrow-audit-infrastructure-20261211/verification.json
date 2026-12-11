@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "originalFailedRuns": 5,
+  "sameHistoricalRuntimeProcess": true,
+  "exactLeaseExpiryCorrelations": 3,
+  "preflightSeconds": 120.056583,
+  "releasedSmokeRuns": 4,
+  "receivedTraceCoverageComplete": true,
+  "unchangedModel": true,
+  "historicalUnderlyingNetworkCauseProven": false,
+  "scope": "Recorded attribution and bounded qualification; no general reliability claim."
+}
