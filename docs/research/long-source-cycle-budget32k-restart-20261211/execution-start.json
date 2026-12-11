@@ -1,0 +1,136 @@
+{
+  "task": "V547-002",
+  "series": "long-source-cycle-budget32k-restart-1",
+  "experimentId": "experiment-ddaecfc3fe71b535d16d24e7b0514efe",
+  "planSha256": "sha256:b903780761dd817aae914004edd5534b8e37be9be7cb9f24715b2f905cb602db",
+  "protocolCommit": "da3a175216f8d95b3f8eaf9312d2a8e3af2d9c8d",
+  "observedAt": "2026-12-11T16:24:54.622118+00:00",
+  "nativeState": "running",
+  "nativeFreshness": "current",
+  "members": [
+    {
+      "memberId": "241dbacedcb186801498075771766a43d94affa9c4698727e4c3e10277dc2388",
+      "variantId": "control",
+      "caseId": "crapi-workshop-repeat-1",
+      "execution": {
+        "ref": {
+          "kind": "audit",
+          "id": "audit-eval-4057c921f70f76f7c3c1c0a83fbb59544cc07472bc1992308972aac3ec2ec249"
+        },
+        "state": "running",
+        "startedAt": "2026-12-11T16:23:11.230486Z",
+        "finishedAt": null,
+        "reason": null
+      },
+      "assessment": "unscored"
+    },
+    {
+      "memberId": "3995312addfe2d2952bb8caab3d699448a675678b674992beb7645aa85ae3168",
+      "variantId": "candidate",
+      "caseId": "crapi-workshop-repeat-1",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      },
+      "assessment": "unscored"
+    },
+    {
+      "memberId": "a80fc4629edd73c6afa7bda94644aab5a850fde39fe4944049cace6568dbd854",
+      "variantId": "control",
+      "caseId": "vaultpay-repeat-1",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      },
+      "assessment": "unscored"
+    },
+    {
+      "memberId": "614f3c8c3520ca2c1c6c1aa80aded60aff22dfd2f744e01e528bbecd202ccd3b",
+      "variantId": "candidate",
+      "caseId": "vaultpay-repeat-1",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      },
+      "assessment": "unscored"
+    },
+    {
+      "memberId": "a347295c2c10ca9706a35a9a38165da4c60e702744a605903d591f5a0a6f9583",
+      "variantId": "control",
+      "caseId": "vaultpay-repeat-2",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      },
+      "assessment": "unscored"
+    },
+    {
+      "memberId": "a489ba69af6f68d65507fb3dce986c25b1c5999eeecec08a689096fd23adc1ff",
+      "variantId": "candidate",
+      "caseId": "vaultpay-repeat-2",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      },
+      "assessment": "unscored"
+    },
+    {
+      "memberId": "9d64bb1334faba822ec544e80e1db77906988754feb2725498ec7e4c4baabadc",
+      "variantId": "control",
+      "caseId": "crapi-workshop-repeat-2",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      },
+      "assessment": "unscored"
+    },
+    {
+      "memberId": "d110d333fb5ac393aeae022f81ef4512e9b42d27ce81307c706e2dc2c5a0e189",
+      "variantId": "candidate",
+      "caseId": "crapi-workshop-repeat-2",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      },
+      "assessment": "unscored"
+    }
+  ],
+  "sameModel": true,
+  "modelAdmission": 1,
+  "maxInFlight": 1,
+  "qualifiedOriginalRuns": 12,
+  "compactorMaxOutputTokens": 32768,
+  "nativeHumanReview": "unscored",
+  "serverBuildChangedForRejectionFix": false,
+  "qualityOutcome": "not yet measured",
+  "initialDelivery": {
+    "observedAt": "2026-12-11T16:25:55.641749+00:00",
+    "knownOriginalRuns": 3,
+    "releasedRunsWithReconciledReceivedTraces": 2,
+    "receiverHealthy": true,
+    "gapRecorded": false,
+    "sameModel": true,
+    "modelAdmission": 1
+  }
+}

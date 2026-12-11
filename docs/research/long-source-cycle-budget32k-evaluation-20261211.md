@@ -2,7 +2,7 @@
 
 Дата:2026-12-11. Статус: подготовлены новые immutable research identities;
 первая квалификация прервана; новый receiver работает, разрешения исправлены,
-структурная квалификация завершена; formal8 подготовлен до dispatch.
+структурная квалификация завершена; новый formal8 выполняется с admission1.
 [V547-002](../../tasks/v547-002-compactor-capacity-repeat.yml).
 
 Пользователь явно выбрал увеличение лимита ответа компактора в четыре раза:
@@ -99,3 +99,21 @@ PostgreSQL, regression воспроизводится на старом коде
 source inputs, Qwen selection, profile/method pins,60Tasks/60Runs bounds,
 compactor32768 и прежний критерий late ordinal>30. Результатов formal8 пока
 нет; operational readiness не является сравнением качества.
+
+
+## Повтор запущен
+
+После commit протокола `da3a175216f8d95b3f8eaf9312d2a8e3af2d9c8d` native experiment перешёл
+в `running/current`; первый control/crAPI Run выполняется.
+[Native start и все8 позиций](long-source-cycle-budget32k-restart-20261211/execution-start.json).
+Qwen selection/global admission1/maxInFlight1 сохранены. Supervisor проверяет
+receiver health/capacity и received/native traces каждого released Run;
+read-only GET конфликт перезапускает bounded list с первой страницы,
+transient GET имеет до4 попыток, mutations не повторяются вслепую.
+V547-004 закоммичена и закрыта после реального PostgreSQL и lint;
+новая Server сборка в текущую измеряемую серию не включена.
+Агрегатных результатов и доказательства late-горизонта пока нет.
+
+Проверка фактического старта: первые2 released Run имеют
+сверенные received/native trace counts; приёмник healthy, gapRecorded=false.
+Это подтверждение доставки текущей серии, без вывода о качестве вариантов.
