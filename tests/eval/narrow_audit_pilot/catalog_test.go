@@ -63,3 +63,38 @@ func TestPilotPreservesModelToolsScopeAndBudgets(t *testing.T) {
 		t.Fatal("Continuation instruction selection")
 	}
 }
+
+func TestSmokeUsesCandidateClosureWithinFourTasks(t *testing.T) {
+	_, file, _, _ := runtime.Caller(0)
+	repo := filepath.Clean(filepath.Join(filepath.Dir(file), "../../.."))
+	root := filepath.Join(t.TempDir(), "configs")
+	if err := os.CopyFS(root, os.DirFS(filepath.Join(repo, "configs"))); err != nil {
+		t.Fatal(err)
+	}
+	smoke, err := os.ReadFile(filepath.Join(repo, "configs/evals/narrow-audit-pilot/audit-profiles/eval_narrow_cycle_smoke.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "audit-profiles/eval_narrow_cycle_smoke.yaml"), smoke, 0600); err != nil {
+		t.Fatal(err)
+	}
+	managed := filepath.Join(t.TempDir(), "managed")
+	if _, err := configload.UpdateCatalogLock(root, managed); err != nil {
+		t.Fatal(err)
+	}
+	snapshot, _, err := configload.LoadUnionReadOnly(root, managed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	candidate, err := snapshot.ResolveAuditProfile(context.Background(), "hypothesis-source-cycle@5")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolved, err := snapshot.ResolveAuditProfile(context.Background(), "eval-narrow-cycle-smoke@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(candidate.Workflows, resolved.Workflows) || resolved.Program.Limits.MaxTasks != 4 || resolved.Program.Limits.MaxSubmittedRuns != 4 {
+		t.Fatal("Smoke does not exercise the candidate closure within four Tasks/Runs")
+	}
+}

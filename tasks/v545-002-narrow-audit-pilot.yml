@@ -5,7 +5,7 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V545-001]
 languages: [python, markdown, json]
 goal: Measure the candidate package against current hypothesis-source-cycle4 with all outcomes, exact model/input provenance and complete cost denominators.
@@ -33,6 +33,8 @@ acceptance_criteria:
   - id: A3
     text: Report retains native conclusions, all failures and cost coverage, source-based agent judgments and limitations, with updated Eval map.
 tests:
+  - command: go test ./tests/eval/narrow_audit_pilot
+    covers: [A1]
   - command: Existing demo smoke and eight-member native Eval at concurrency4 using unchanged model
     covers: [A1, A2, A3]
   - command: python3 docs/research/evals-map/build.py --check

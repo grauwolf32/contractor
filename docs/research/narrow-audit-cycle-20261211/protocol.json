@@ -1,0 +1,178 @@
+{
+  "experimentId": "experiment-51231d59b28fd4f202c5483deef2e12b",
+  "members": 8,
+  "concurrency": 4,
+  "control": "hypothesis-source-cycle@4",
+  "candidate": "hypothesis-source-cycle@5",
+  "inputs": {
+    "case_vault": {
+      "source": "sha256:6e3588913907df3e2688d8f8448a8ab37b229c65401485b80e3a2db2612dd5bb",
+      "material": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+    },
+    "expense_desk": {
+      "source": "sha256:b54ea4072e681e308232831ddf20210e8bd8c857d43e05ae893609de862ba0f4",
+      "material": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+    }
+  },
+  "rubricSHA256": "sha256:fc90306aaa17f911589b15d880b54f88cd98d2532f982d971aaeeb6bf0addfc7",
+  "privateReferenceNotUploaded": true,
+  "frozenAt": "2026-12-11T06:07:40.228204+00:00",
+  "modelSelection": {
+    "defaultModel": "qwen4-orcarouter",
+    "roles": {}
+  },
+  "modelCatalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+  "sourceCommit": "c7e81991288977b2186882f9b6bcd31201a418f9",
+  "independentPairs": 4,
+  "caseConditions": [
+    "case_vault source+OpenAPI repeat1/2",
+    "expense_desk source+OpenAPI repeat1/2"
+  ],
+  "primary": [
+    "useful unique checked assertions per member",
+    "useful unique checked assertions per million complete whole-member tokens",
+    "unsupported categorical conclusions"
+  ],
+  "secondary": [
+    "hypothesis-Task-result linkage",
+    "document selected/read",
+    "repeated checks under unchanged conditions",
+    "out-of-assignment investigation",
+    "native gaps and stop reasons",
+    "whole-member tokens and cost completeness"
+  ],
+  "review": "Agent source/reference-policy adjudication; no human-review@1 scores or additional reviewer model calls",
+  "limitations": [
+    "Known authored static fixtures; no held-out generalization",
+    "Joint package effect, no individual-component attribution",
+    "Configured model/alias observed; upstream weights not attested",
+    "Token limits shared at Worker level, no Audit aggregate token authority",
+    "Qwen monetary values are gateway synthetic estimates"
+  ],
+  "formalReplacementPolicy": "No participant replacement or selective retries",
+  "smokeRepeat": "After user restored LM Studio, repeat infrastructure smoke; retain first gateway failure separately",
+  "proposalSHA256": "sha256:fc90306aaa17f911589b15d880b54f88cd98d2532f982d971aaeeb6bf0addfc7",
+  "planSha256": "sha256:98565deb22e3b6408cc88a62d406af58741932f8885e07a8f22d1fa82bdafad9",
+  "readinessPins": [
+    {
+      "dimension": "audit-execution",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "different"
+    },
+    {
+      "dimension": "audit-interaction",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "execution",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "expected",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "instructions",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "different"
+    },
+    {
+      "dimension": "model-revision",
+      "requiredEqual": false,
+      "baselineOrigin": "unavailable",
+      "candidateOrigin": "unavailable",
+      "status": "unavailable"
+    },
+    {
+      "dimension": "models",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "runtime-build",
+      "requiredEqual": false,
+      "baselineOrigin": "unavailable",
+      "candidateOrigin": "unavailable",
+      "status": "unavailable"
+    },
+    {
+      "dimension": "runtime-config",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "sampling",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "scorers",
+      "requiredEqual": true,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "skills",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "source",
+      "requiredEqual": true,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "standards",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "tasks",
+      "requiredEqual": true,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    },
+    {
+      "dimension": "tool-docstrings",
+      "requiredEqual": false,
+      "baselineOrigin": "unavailable",
+      "candidateOrigin": "unavailable",
+      "status": "unavailable"
+    },
+    {
+      "dimension": "tools",
+      "requiredEqual": false,
+      "baselineOrigin": "observed",
+      "candidateOrigin": "observed",
+      "status": "equal"
+    }
+  ],
+  "freezeNote": "Prepared native plan observed and retained before formal start; no parameters changed after smoke."
+}
