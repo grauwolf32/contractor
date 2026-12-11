@@ -1,7 +1,8 @@
 # Продолжение шести позиций длинного сравнения
 
 Дата:2026-12-11. Пользователь явно разрешил исправить observer и продолжить
-оставшиеся6 позиций, не повторяя готовую пару. Статус: **ready, ещё не запущено**.
+оставшиеся6 позиций, не повторяя готовую пару. Статус на20:59MSK: **running**, старт20:57:45MSK;
+первая из6 позиций control/VaultPay repeat1 выполняется, остальные5 ещё не отправлены.
 [Замороженный протокол](long-source-cycle-continuation6-20261211/protocol.json).
 [Исправление наблюдателя](long-source-observer-repair-20261211.md).
 
@@ -29,3 +30,18 @@ original Runs. На6×60 возможных Runs достаточно478 сво�
 Квалификация уже пройдена на тех же closures; дополнительных smoke model
 calls и повторного запуска готовой пары нет. Native human review unscored;
 автоматического повышения профиля и изменений по промежуточным ответам нет.
+
+[Запуск и live проверка observer](long-source-cycle-continuation6-20261211/execution-start.json).
+Протокол закоммичен в `c28c629bdde5e99b14f6a94ff3fecb8f9dba449f` до Start.
+Observer исправлен в `9108bbf4992d231c7b1cc535e7a0ff6d24927f4c`.
+В рамках проверки переподключён только observer: native revision, Audit и Run
+сохранены, start receipt не менялся, Cancel не отправлялся, prefix истории
+сохранился. Первый исходный Run успешно завершён,11 model calls, traces
+сверены; следующий child Run уже выполняется. Worker и compactor используют
+тот же точный Qwen alias. Это проверка инфраструктуры, не новый quality result.
+
+Python suite24passed/0skipped, `make lint` passed, map build/check passed,
+21 browser tests passed/0skipped. Рабочая ветка не merged в main; observer
+выполняется из неё. Native серия и сбор evidence продолжаются независимо
+от текущего сообщения; finished/cancelled outcomes сохраняются со всеми6
+members и native cost completeness.

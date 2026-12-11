@@ -1,0 +1,204 @@
+{
+  "at": "2026-12-11T17:58:56.046234+00:00",
+  "experimentId": "experiment-fd0f3b810a6b64d2be38503cb4f834c7",
+  "projectId": "project_a03aea9fe9f864824e0ccfd8b7137f0b",
+  "planSha256": "sha256:70812f57db705e67ded466e6ec59fe9e9ec9bd3dbe15c19a9afea2942b391e1f",
+  "protocolCommit": "c28c629bdde5e99b14f6a94ff3fecb8f9dba449f",
+  "observerCommit": "9108bbf4992d231c7b1cc535e7a0ff6d24927f4c",
+  "state": "running",
+  "startedAt": "2026-12-11T17:57:45.673289Z",
+  "maxInFlight": 1,
+  "maxConcurrentRuns": 1,
+  "sameModelSettings": true,
+  "positions": [
+    {
+      "caseId": "vaultpay-repeat-1",
+      "variant": "control",
+      "memberId": "91b19d479ff455a5749007e2d5884b070fdf4bec5062c776f602b9f6abe040d5",
+      "execution": {
+        "ref": {
+          "kind": "audit",
+          "id": "audit-eval-09c33d869ee8aecce9c62e6299c33944032a25c4872212326b459d52ca25863e"
+        },
+        "state": "running",
+        "startedAt": "2026-12-11T17:57:46.751165Z",
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "caseId": "vaultpay-repeat-1",
+      "variant": "candidate",
+      "memberId": "789ab72b3fd913e380589464538713727f533f0a119ca8c20d8528577536eb1b",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "caseId": "vaultpay-repeat-2",
+      "variant": "control",
+      "memberId": "adae50f2a95735f73026bcb47f689fdf037ed03b008ed218e73e2cec5ab1c3ab",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "caseId": "vaultpay-repeat-2",
+      "variant": "candidate",
+      "memberId": "4f63d3ffed4d5711207bc9eb21fef94649e6c65f9d870acebf43f11dcbed4753",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "caseId": "crapi-workshop-repeat-2",
+      "variant": "control",
+      "memberId": "a7acac0aeeafe71e9a8915fb6d5f44e8cefa732f0a8bac192876c7a21fc23eae",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "caseId": "crapi-workshop-repeat-2",
+      "variant": "candidate",
+      "memberId": "e16d629bb91c2590b6071e6d3767f284ad56e3537cefe0eba46f9459b8f0d7e8",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    }
+  ],
+  "preservedOriginalPair": [
+    "241dbacedcb186801498075771766a43d94affa9c4698727e4c3e10277dc2388",
+    "3995312addfe2d2952bb8caab3d699448a675678b674992beb7645aa85ae3168"
+  ],
+  "originalCancelledExperiment": "experiment-ddaecfc3fe71b535d16d24e7b0514efe",
+  "budgetCarry": {
+    "authority": "User2026-12-11: fix observer, run remaining6, preserve completed pair; same model/concurrency1",
+    "originalExperimentId": "experiment-ddaecfc3fe71b535d16d24e7b0514efe",
+    "originalPlanSha256": "sha256:b903780761dd817aae914004edd5534b8e37be9be7cb9f24715b2f905cb602db",
+    "preservedMembers": [
+      "241dbacedcb186801498075771766a43d94affa9c4698727e4c3e10277dc2388",
+      "3995312addfe2d2952bb8caab3d699448a675678b674992beb7645aa85ae3168"
+    ],
+    "positions": [
+      [
+        "vaultpay-repeat-1",
+        "control"
+      ],
+      [
+        "vaultpay-repeat-1",
+        "candidate"
+      ],
+      [
+        "vaultpay-repeat-2",
+        "control"
+      ],
+      [
+        "vaultpay-repeat-2",
+        "candidate"
+      ],
+      [
+        "crapi-workshop-repeat-2",
+        "control"
+      ],
+      [
+        "crapi-workshop-repeat-2",
+        "candidate"
+      ]
+    ],
+    "allOriginal8Retained": true,
+    "interruptedVaultpayRetainedAsOverhead": true,
+    "priorObservedTokens": 16699406,
+    "priorTokenCoverage": "partial; cancelled-call unavailable usage is not zero",
+    "originalObservedTokenBudget": 128000000,
+    "remainingObservedTokenBudget": 111300594,
+    "originalWallMs": 43200000,
+    "priorExecutionWindowMs": 3965825,
+    "priorWindowStart": "2026-12-11T16:23:10.159069+00:00",
+    "priorWindowEnd": "2026-12-11T17:29:15.983883+00:00",
+    "wallSemantics": "Sum of original execution window and continuation window; observer repair downtime excluded and reported separately. This is not a continuous12h wall experiment."
+  },
+  "liveObserverRestart": {
+    "at": "2026-12-11T17:58:36.332518+00:00",
+    "experimentId": "experiment-fd0f3b810a6b64d2be38503cb4f834c7",
+    "state": "running",
+    "revisionUnchanged": true,
+    "startReceiptUnchanged": true,
+    "noCancelIntent": true,
+    "historyPrefixPreserved": true,
+    "newSamplesAfterResume": 2,
+    "latestSample": {
+      "observedAt": "2026-12-11T17:58:36.013824+00:00",
+      "progress": "known",
+      "state": "running",
+      "knownRuns": 2,
+      "remainingPlannedRuns": 359,
+      "capacity": "available"
+    },
+    "sameAuditRefs": true,
+    "originalRuns": [
+      {
+        "runId": "run_ccbc2526b599f39f09d6b42c1de21d99",
+        "state": "succeeded",
+        "modelCalls": 11,
+        "stageIds": [
+          "stage_execution_9252b8e5cfee5422dad299486f4efa1a"
+        ]
+      }
+    ],
+    "observerPid": 33196,
+    "modelSettingsMatch": true
+  },
+  "firstRunModelAliases": [
+    {
+      "agent": "generator",
+      "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+      "compactorModel": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model",
+      "compactorModelPolicy": {
+        "policyId": "eval_long_source_compactor_32k",
+        "version": "1",
+        "digest": "sha256:19768335a64520f984277d6dd77c6d284a8a7f33a9a3c88b553023b3c5e600f5"
+      }
+    }
+  ],
+  "delivery": {
+    "knownRuns": 2,
+    "reconciledRuns": 1,
+    "at": "2026-12-11T17:58:51.171985+00:00"
+  },
+  "validation": {
+    "longSourcePythonTests": {
+      "passed": 24,
+      "skipped": 0
+    },
+    "lint": "passed",
+    "mapBrowserTests": {
+      "passed": 21,
+      "skipped": 0
+    }
+  },
+  "modelsOrPromptsChanged": false,
+  "originalPairRerun": false,
+  "serverRuntimeRedeployed": false,
+  "nativeHumanReview": "unscored"
+}

@@ -62,6 +62,7 @@ continuation:
   native_experiment: experiment-fd0f3b810a6b64d2be38503cb4f834c7
   protocol: docs/research/long-source-cycle-continuation6-20261211/protocol.json
   report: docs/research/long-source-cycle-continuation6-20261211.md
-  state: Ready; exact six case/binding pins verified before start. Completed crAPI repeat1 pair remains unchanged.
+  state: Running since2026-12-11T17:57:45Z after protocol commit c28c629bdde5e99b14f6a94ff3fecb8f9dba449f. Exact six case/binding pins retained; completed crAPI repeat1 pair remains unchanged.
   budget: 111300594 observed tokens and39234175ms remain after the original known costs/execution window; cancelled-call usage remains partial. Repair downtime excluded explicitly.
   observer: V547-005 completed;24 deterministic tests and make lint pass, native cancelled54Run and ready6position read checks pass without model calls.
+  live_observer_check: Restarted only observer; original native revision/Start receipt/Audit/Run and history prefix retained, no Cancel. First original Run succeeded and traces reconciled; exact worker/compactor Qwen aliases verified. No model member repeated by this check.

@@ -2,7 +2,7 @@
 
 Дата:2026-12-11. Исходный native повтор **отменён наблюдателем в20:29MSK**.
 Пользователь разрешил [продолжение только оставшихся6 позиций](long-source-cycle-continuation6-20261211.md);
-готовая пара сохранена. Новый план ready, ещё без model dispatch.
+готовая пара сохранена. Продолжение запущено20:57:45MSK на прежней Qwen/concurrency1.
 Сохранены2 завершённые позиции crAPI,1 прерванный control/VaultPay и5
 неотправленных позиций. Модель Qwen и model admission1 сохранены.
 [V547-002](../../tasks/v547-002-compactor-capacity-repeat.yml).
@@ -72,8 +72,7 @@ Audit. Все8 исходных identities и5 unsubmitted позиций ост
 Пользователь2026-12-11 [выбрал продолжение6 позиций](long-source-cycle-budget32k-restart-20261211/continuation-proposal.json),
 сохранив готовую пару. Новый [протокол](long-source-cycle-continuation6-20261211/protocol.json)
 использует те же source/case/binding pins, Qwen/admission1; прерванный
-VaultPay остаётся отдельным overhead. Подготовлен новый ready experiment,
-модельные вызовы начнутся только после commit протокола. Исходный cancelled
+VaultPay остаётся отдельным overhead. Новый experiment запущен после commit отдельного протокола. Исходный cancelled
 эксперимент не редактируется и не выдаётся за полную успешную серию.
 
 Следующие разделы сохраняют ход подготовки и запуска до этой остановки.
