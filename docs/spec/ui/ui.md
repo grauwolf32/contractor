@@ -1735,8 +1735,9 @@ the existing bounded loaded list, preserve the selected finding and its draft, a
 supply the same order to neighbour/keyboard navigation. Incomplete and failed
 reads remain explicit; the UI never claims to sort unloaded rows.
 
-**UI-R223.** Issue evidence offers explicit Preview, copy, download and concise
-`details →` below the evidence divider, at the selected source's exact retained Project revision. Neither metadata
+**UI-R223.** Issue evidence offers explicit Preview, copy and download. Below the evidence divider,
+Details reveals the full artifact identifier locally and Open artifact links directly
+to the selected source's exact retained Project revision. Neither metadata
 nor payload is read automatically except for the bounded saved source snippets:
 at most the first two evidence files may display text/plain snippets, each up to
 64 KiB after authoritative metadata admission. Larger or structured/HTTP evidence

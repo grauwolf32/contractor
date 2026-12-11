@@ -1,0 +1,29 @@
+schema_version: "1.0"
+id: V497-029
+title: Move the exact evidence reference into Details
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V429-009
+priority: P2
+status: in_progress
+depends_on: []
+languages: [typescript]
+goal: Keep evidence headers short while retaining direct access to the exact artifact revision.
+context:
+  severity: low
+  finding: EvidenceName in ui/src/routes/issues/evidence-file.tsx prints the entire namespace, name and revision beside the media type, wrapping across several lines.
+  siblings: Issues, Inbox and finding history share evidence cards, including evidence without an available source scope.
+scope:
+  in: [Collapsed identifier disclosure, exact copy and artifact navigation, keyboard and phone layout]
+  out: [Evidence content and API changes]
+acceptance_criteria:
+  - id: A1
+    text: The full saved reference is initially hidden and can be revealed without fetching the artifact, including when its source is unavailable.
+  - id: A2
+    text: Caption, type, size, Preview, copy, download and the direct artifact link retain their purpose when Details is closed.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm exec playwright test e2e/issue-review-design.spec.ts
+    covers: [A1, A2]
