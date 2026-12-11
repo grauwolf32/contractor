@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-72 open tasks: 10 in progress, 44 pending, 1 partial, 17 deferred. 1990 finished: 1968 completed, 22 archived.
+71 open tasks: 9 in progress, 44 pending, 1 partial, 17 deferred. 1991 finished: 1969 completed, 22 archived.
 
 ## In progress
 
@@ -19,7 +19,6 @@ the epics are in [epics.yml](epics.yml).
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
-| [V497-028](v497-028-reading-density.yml) | ui | defect | P2 | Make long findings and check descriptions easier to read |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
 
 ## Pending
@@ -185,7 +184,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 10 | 85 | 113 | 49 | 196 |
 | Evaluations (`evals`) | 8 | 29 | 68 | 66 | 81 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
-| Web UI (`ui`) | 2 | 62 | 90 | 49 | 95 |
+| Web UI (`ui`) | 1 | 62 | 90 | 49 | 95 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 62 | 17 | 39 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |

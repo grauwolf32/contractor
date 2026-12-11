@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V429-009
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 1ff6561f181dddfe72e7c358214e59cd8a785c21
 depends_on: [V497-027]
 languages: [typescript]
 goal: Keep narrative content readable in the detail pane and expose one return path in the mobile Project header.
@@ -27,3 +28,11 @@ tests:
     covers: [A1, A2]
   - command: cd ui && corepack pnpm exec playwright test e2e/issue-review-design.spec.ts e2e/audit-research.spec.ts
     covers: [A1, A2]
+verification:
+  result: >-
+    Opened the same recorded finding in Issues and Inbox, plus a Check with long scope and a Project overview
+    on the live demo at 1440 and 390 CSS pixels before and after the change. The 1311-character finding
+    paragraph dropped from 690 to 461 px in height at desktop width. Its mobile reading column grew
+    from 322 to 366 px. Scope left the objective width unchanged. Mobile Project displayed its back link
+    and desktop retained the breadcrumb. The two targeted Chromium suites passed all 25 tests, and
+    make ui-verify and make ui-gates passed. Verified the deployed UI 0.11.64 on the same records.
