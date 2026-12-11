@@ -1,11 +1,14 @@
 # Повтор длинного source cycle:24KiB summary и одна size repair
 
 Дата:2026-12-12. [V547-007](../../tasks/v547-007-summary-repair-long-cycle-repeat.yml).
-Статус на01:26МСК: **running**, старт00:28:44МСК12декабря.
-Control/crAPI repeat1 завершён после2принятых проверок; candidate имеет2принятые
-проверки после восстановления того же checker Run. Остальные6позиций ещё не
-отправлены. Очередь временно удерживает новые Runs для серверного исправления.
+Статус на01:39МСК: **running**, старт00:28:44МСК12декабря.
+Обе crAPI repeat1 позиции завершены с2принятыми проверками каждая. У control
+сохранён прежний intake gap; у candidate следующий generator остановлен
+`worker_output_limit_exceeded`. Эти результаты не заменяются. После исправления
+работает control/VaultPay repeat1, уже2принятые проверки; остальные5позиций ещё не
+отправлены. Очередь открыта, admission1.
 [Снимок остановок и восстановления](long-source-summary24-repair-20261212/incident-interim.json).
+[Выкладка и сохранённое продолжение](long-source-summary24-repair-20261212/continuation-repair.json).
 [Запуск и live metadata](long-source-summary24-repair-20261212/execution-start.json).
 Наблюдатель и receiver healthy. Runtime и Gateway сохраняют serial admission1.
  Это новый эксперимент;
@@ -93,7 +96,7 @@ native material-set descriptor, был выбран индивидуальный
 его байты как готовый descriptor.2предложенные гипотезы/проверки не приняты.
 Native Audit completed/member succeeded не означает успешного продолжения.
 
-[V547-008](../../tasks/v547-008-proposal-material-set-selection.yml) исправляет
+[V547-008](../../tasks/done/v547-008-proposal-material-set-selection.yml) исправляет
 границу: предложение выбирает индивидуальный readable member, Server знает
 целевой Workflow и собирает singleton native set через существующие Artifact
 retention/lineage/claim механизмы. Это не распознавание старого формата по payload,
@@ -108,18 +111,43 @@ member по-прежнему отвергает весь пакет. Полны�
 Candidate checker Run `run_b09fcb7f47778dba5a1f15852ded6fbd` получил
 `gateway_timeout`00:39:18МСК; automatic window истёк00:44:18. Сам Gateway отвечал
 на health, но LM Studio за существующим SSH forward был недоступен; даже router
-в момент проверки не достигал192.168.1.217. Причина разрыва LAN не доказана:
-не выдаём это за lease loss, нехватку VRAM или установленный sleep event.
-Отправлен Wake-on-LAN; доступность затем восстановилась, причинность пакета не
-установлена. Доступ через `owrt` работает, прямой Mac→host SSH пока нет.
+в момент проверки не достигал192.168.1.217. Первичный срез не устанавливал
+физическую причину. Последующее чтение журналов
+с явными UTC bounds подтвердило `systemd-suspend`/`PM: suspend entry`21:35:17UTC
+(00:35:17МСК), спустя несколько секунд после начала зависшего запроса.
+Resume завершился22:20:00UTC(01:20МСК), затем NIC снова поднял link.
+Это доказанный suspend model host; не lease loss и не доказательство нехватки
+VRAM. Wake-on-LAN был отправлен, причинность пробуждения не установлена.
+Доступ через `owrt` работает, прямой Mac→host SSH пока нет.
 LM Studio status running/port1234 и тот же upstream Qwen подтверждены.
 Native `retry-gateway` продолжил тот же invocation/StageExecution; Run succeeded,
 новых Task/Run/Stage attempts0. Выполненные tool calls не переигрывались;
 невернувшийся model response оставляет usage unavailable, не нулём.
 
-При этом обе arms уже применили4committed checkpoints и получили3checker
-results после compaction до восстановления. Все сводки помещались в прежние
-16KiB; живого size repair пока0. Длинный горизонт и превосходство профиля
+На домашнем KDE установлен task-owned `kde-inhibit --power` для одного bounded
+sleep process, наличие проверено в native PowerManagement PolicyAgent.
+Он блокирует автоматический сон на время этой кампании. Отдельный watcher снимает
+inhibitor при terminal/current experiment; hard expiry соответствует исходному
+дедлайну12:28:44МСК. Общесистемные настройки сна не менялись. Первая попытка
+system-wide inhibition потребовала interactive authentication; вместо изменения
+прав использован доступный штатный механизм desktop session. Первая проверка
+KDE cookie требовала `qdbus6 --literal`; запущенный inhibitor сверён и переиспользован,
+дубликаты не создавались.
+
+Server-only release `4c15c6fb908735746799de623917973b28b0a7d5` выкатили на
+drained/paused boundary; production delta — только `auditservice/proposals.go`
+и `auditservice/continuation.go` из verified implementation `5fa909574`.
+Runtime/модель/prompts/config identities/compaction policy/budget не менялись,
+migrations0. После source/binary/settings/receiver checks очередь открыта.
+Все4готовых control Runs, их outputs/attempt counts и7export digests сохранены.
+`make lint`,274Go PostgreSQL tests,21map browser cases и map build/check проходят;
+owned test database удалена, отсутствие проверено. Изменение кода посреди серии
+остаётся явным ограничением сравнения, а не поводом переписать готовую позицию.
+
+На01:09МСК обе arms применили4committed checkpoints и получили3checker
+results после compaction. В том срезе все сводки помещались в прежние
+16KiB, живых size repairs0; дальнейшая экспозиция будет посчитана отдельно.
+Длинный горизонт и превосходство профиля
 по-прежнему не доказаны. Контрольные старые показатели crAPI repeat1:
 20:53/5 435 762tokens/10checks против29:06/7 345 399/16; новые ранние остановки
 нельзя называть улучшением эффективности.

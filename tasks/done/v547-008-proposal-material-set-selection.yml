@@ -6,7 +6,8 @@ epic: audits
 kind: defect
 introduced_by: V528-002
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 5fa909574e862aae73c62c945b4fe8d075dd7ebc
 depends_on: []
 languages: [go, markdown]
 goal: A generator can pass one exact selected result to a checking material-set slot without constructing Contractor descriptor JSON or ending the Audit with prepared-work-invalid.
@@ -39,3 +40,8 @@ tests:
   covers: [A1, A2, A3]
 - command: make lint
   covers: [A1, A2, A3]
+
+execution:
+  evidence: tasks/evidence/v547-008-proposal-material-set-20261212.json
+  deployment: Server-only release4c15c6fb908735746799de623917973b28b0a7d5 on same demo; Runtime/model/concurrency1 unchanged, no migrations, completed control preserved; same experiment continues.
+  gateway: Separate operational cause confirmed as home-host suspend00:35:17 to01:20MSK; same invocation recovered, native KDE power inhibitor active for campaign with bounded terminal/deadline release.
