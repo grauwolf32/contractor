@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-74 open tasks: 12 in progress, 44 pending, 1 partial, 17 deferred. 1990 finished: 1968 completed, 22 archived.
+73 open tasks: 11 in progress, 44 pending, 1 partial, 17 deferred. 1991 finished: 1969 completed, 22 archived.
 
 ## In progress
 
@@ -22,7 +22,6 @@ the epics are in [epics.yml](epics.yml).
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
-| [V547-003](v547-003-campaign-trace-capacity.yml) | evals | defect | P1 | Make research trace capacity explicit and stop dispatch on collector loss |
 
 ## Pending
 
@@ -185,7 +184,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 6 | 39 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
 | Audits (`audits`) | 10 | 85 | 113 | 49 | 196 |
-| Evaluations (`evals`) | 11 | 29 | 69 | 68 | 83 |
+| Evaluations (`evals`) | 10 | 29 | 69 | 68 | 83 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 88 | 49 | 93 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 62 | 17 | 39 |

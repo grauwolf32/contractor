@@ -6,7 +6,8 @@ epic: evals
 kind: defect
 introduced_by: V547-001
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: da3a175216f8d95b3f8eaf9312d2a8e3af2d9c8d
 depends_on: []
 languages:
 - python
