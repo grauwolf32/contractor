@@ -92,6 +92,35 @@ function findingPath(finding: Fixtures["findings"][number]) {
   return `/issues/${finding.projectId}/${finding.findingId}?state=all`;
 }
 
+test("long issue descriptions keep body typography and the full mobile column", async ({
+  page,
+}) => {
+  const data = issueReviewFixtures();
+  const finding = data.findings[0]!;
+  finding.claim!.description =
+    "Recorded observation with **important context**. ".repeat(12);
+  await install(page, data);
+  await page.goto(findingPath(finding));
+  const narrative = page.getByRole("region", { name: "What the AI found" });
+  const paragraph = narrative.locator("p").first();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(paragraph).toHaveCSS(
+      "font-size",
+      width === 1440 ? "16px" : "14px",
+    );
+    await expect(paragraph).toHaveCSS("font-weight", "400");
+    await expect(paragraph.locator("strong").first()).toHaveText(
+      "important context",
+    );
+    if (width === 390) {
+      expect((await paragraph.boundingBox())!.x).toBe(
+        (await narrative.boundingBox())!.x,
+      );
+    }
+  }
+});
+
 for (const theme of ["light", "dark", "black"]) {
   for (const width of [1440, 1100, 390, 320]) {
     test(`Issue review composition: ${theme}, ${width}px, six finding kinds`, async ({

@@ -1,0 +1,29 @@
+schema_version: "1.0"
+id: V497-028
+title: Make long findings and check descriptions easier to read
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V429-009
+priority: P2
+status: in_progress
+depends_on: [V497-027]
+languages: [typescript]
+goal: Keep narrative content readable in the detail pane and expose one return path in the mobile Project header.
+context:
+  severity: medium
+  finding: The issue narrative in ui/src/routes/issues/issues.css uses desktop title-sized type and reserves a full-height icon gutter at phone widths. A long demo finding takes 690 px for a single paragraph at 1440 px.
+  siblings: Inbox reuses Issue detail. Global and project checks share the research card. The Project pane already presents a mobile back link above the breadcrumb.
+scope:
+  in: [Finding narrative and icon placement, check objective and scope typography, mobile Project header, live desktop and mobile verification]
+  out: [Changing finding content, audit behavior or stored data]
+acceptance_criteria:
+  - id: A1
+    text: Issues and Inbox show recorded descriptions at body size with normal weight, keep Markdown emphasis and use the mobile reading column for text.
+  - id: A2
+    text: The objective and expanded scope remain readable across pane widths and mobile Project retains a single visible return path and project heading.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm exec playwright test e2e/issue-review-design.spec.ts e2e/audit-research.spec.ts
+    covers: [A1, A2]

@@ -163,13 +163,13 @@ export function IssueOverview({
       <div className="issues-summary-grid">
         <div className="issues-summary-main">
           <section className="issues-narrative" aria-label="What the AI found">
-            <span className="issues-proposal-icon">
-              <Icon name="issues" size={17} />
-            </span>
-            <div>
-              <h3 className="issues-section-label">What the AI found</h3>
-              <DecisionMarkdown source={found} />
-            </div>
+            <h3 className="issues-section-label">
+              <span className="issues-proposal-icon" aria-hidden="true">
+                <Icon name="issues" size={15} />
+              </span>
+              What the AI found
+            </h3>
+            <DecisionMarkdown source={found} />
           </section>
           <EvidencePanel finding={finding} />
         </div>

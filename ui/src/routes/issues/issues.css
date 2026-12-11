@@ -884,17 +884,12 @@ code.issues-attempt-request {
   padding-block-start: var(--space-4);
 }
 .issues-narrative {
-  display: flex;
-  gap: var(--space-3);
   margin-bottom: var(--space-5);
   min-width: 0;
 }
-.issues-narrative > div {
-  min-width: 0;
-}
 .issues-proposal-icon {
-  width: 2rem;
-  height: 2rem;
+  width: 1.5rem;
+  height: 1.5rem;
   display: grid;
   place-items: center;
   flex: none;
@@ -925,9 +920,9 @@ code.issues-attempt-request {
   color: var(--info);
 }
 .issues-narrative .decisions-markdown .markdown-artifact-preview {
-  font-size: var(--text-lg);
-  line-height: 1.5;
-  max-width: 65ch;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  max-width: 68ch;
 }
 .issues-side-section {
   margin-bottom: var(--space-5);

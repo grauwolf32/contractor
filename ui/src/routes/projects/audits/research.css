@@ -57,8 +57,10 @@
 }
 .research-goal > div > p:not(.eyebrow):not(.ui-caption) {
   font-size: var(--text-md);
-  font-weight: 600;
   line-height: 1.6;
+}
+.research-goal .ui-facts dd {
+  font-weight: 400;
 }
 .research-goal .ui-caption {
   margin-top: var(--space-2);
