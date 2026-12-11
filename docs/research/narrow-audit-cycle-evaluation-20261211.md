@@ -2,7 +2,7 @@
 
 Дата: 2026-12-11. **Статус: все8 участников и58 дочерних Runs завершены и освобождены; итог — inconclusive.**
 Задачи: [V545-001](../../tasks/done/v545-001-narrow-audit-cycle.yml),
-[V545-002](../../tasks/v545-002-narrow-audit-pilot.yml).
+[V545-002](../../tasks/done/v545-002-narrow-audit-pilot.yml).
 [Proposal](../proposals/0064-narrow-audit-cycle-pilot.md) ·
 [Замороженный протокол](narrow-audit-cycle-20261211/protocol.json).
 

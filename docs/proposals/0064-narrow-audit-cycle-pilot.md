@@ -92,7 +92,7 @@ Existing demo, debug traces до исполнения. Два уже извес�
 Доставленная конфигурация без live исходов не доказывает полезность.
 
 Задачи: [V545-001](../../tasks/done/v545-001-narrow-audit-cycle.yml),
-[V545-002](../../tasks/v545-002-narrow-audit-pilot.yml). Источник гипотезы:
+[V545-002](../../tasks/done/v545-002-narrow-audit-pilot.yml). Источник гипотезы:
 локальный архив research-cycles-2026-12-10/all-results; его синтетические
 результаты не являются измерением реального Contractor.
 

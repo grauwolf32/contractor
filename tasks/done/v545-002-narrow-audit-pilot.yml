@@ -5,7 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 2e32f038b79b731a5146080eb6d7cd7a3bc131da
 depends_on: [V545-001]
 languages: [python, markdown, json]
 goal: Measure the candidate package against current hypothesis-source-cycle4 with all outcomes, exact model/input provenance and complete cost denominators.
