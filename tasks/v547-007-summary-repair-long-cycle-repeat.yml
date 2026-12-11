@@ -6,11 +6,12 @@ epic: evals
 kind: chore
 introduced_by: V547-002
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V547-006]
 languages: [yaml, python, go, markdown, json]
 goal: Measure whether24KiB summaries plus one budgeted repair allow both profiles to reach long accumulation under the same Qwen and token allowance.
 context:
+  deployment_authority: User2026-12-12 explicitly authorizes checking completed native work, deploying the fix and starting the repeat on the same model/admission1 and previous budget, preserving old results.
   authority: User2026-12-11 requests the repair while preserving the current run, followed by a repeat on the same model and concurrency1; user selects24KiB and one extra compression attempt.
   proposal: docs/proposals/0065-bounded-compaction-summary-repair.md
   specification:
