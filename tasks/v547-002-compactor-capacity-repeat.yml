@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V547-002
+title: Repeat the entire long-cycle comparison with adequate same-model compactor output capacity
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+introduced_by: V547-001
+priority: P1
+status: pending
+depends_on: [V547-001]
+languages: [yaml, python, go, markdown, json]
+goal: Reach and measure late result accumulation without censoring both methods through the common8192-token compactor output ceiling.
+context:
+  authority: User decision2026-12-11 requests long runs on larger projects with the same model/concurrency1 and explicitly authorizes adding compaction. Raising only the shared auxiliary output capacity is an agent proposal within that investigation; it is not a request to change models or production defaults.
+  review: docs/research/long-source-cycle-evaluation-20261211.md
+  finding: First original R1 crAPI members in both arms stop with generation execution-failed; Runtime compaction.lastCause=output_limit_exceeded and8192 output tokens. R1 remains frozen and must finish all8 positions before this repeat starts.
+  boundary: New immutable research ModelPolicy and Workflow/Profile identities, same Qwen alias/inference settings/context limit, only auxiliary maxOutputTokens8192-to32768. Original profiles, R1 identities, results and all costs remain intact. No selective retries or late changes to an existing native plan.
+  alternatives: Retaining8192 only characterizes the observed censoring and cannot establish late-horizon robustness. Prefer a new full repeat with32768, within the selected Qwen's advertised output capacity, over changing model, sampling, main budgets or prompts.
+scope:
+  in:
+    - New task-owned compactor policy with the same model and all other fields, plus separate long-cycle profiles/workflows deriving exactly from R1 with only the declared policy/ref changes.
+    - Exact same larger source/contract snapshots and native8 original positions in a fresh experiment, all at model/member admission1.
+    - Structural qualification and committed protocol before full repeat; preserve first-series failures, denominators and cost coverage separately.
+    - Actual late/checkpoint exposure, strict source judgments, phase costs and repeat analysis; conclude limits when late exposure is still absent.
+  out:
+    - Production/default rollout, new model, prompt tuning by benchmark answers, higher main model or Task quotas, selective reruns, dropping R1 failures or active target operations.
+acceptance_criteria:
+  - id: A1
+    text: Real catalog resolution proves only common auxiliary output capacity and exact research identities change; main/compactor inference model, sampling, tools, Skills, source inputs and work caps remain identical.
+  - id: A2
+    text: New protocol is frozen before dispatch; all eight positions and failures are retained without replacement, with the same Qwen and admission1.
+  - id: A3
+    text: R1 and R2 native outcomes, cost completeness, actual late/checkpoint exposure and source adjudication are reported separately with no automatic promotion.
+tests:
+  - command: go test ./tests/eval/long_source_cycle
+    covers: [A1]
+  - command: Existing demo same-model qualification and complete native8-position long-cycle repeat at admission1
+    covers: [A1, A2]
+  - command: python3 tests/eval/long_source_cycle/verify.py .local/long-source-cycle-budget32k-20261211
+    covers: [A2, A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
