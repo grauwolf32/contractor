@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 11 in progress, 44 pending, 1 partial, 17 deferred. 1991 finished: 1969 completed, 22 archived.
+74 open tasks: 11 in progress, 45 pending, 1 partial, 17 deferred. 1991 finished: 1969 completed, 22 archived.
 
 ## In progress
 
@@ -88,6 +88,7 @@ the epics are in [epics.yml](epics.yml).
 | [V524-003](v524-003-full-context-control-study.yml) | chore | P2 | V522-002 | Compare context reduction against ordinary full context within each Planner scheme |
 | [V529-006](v529-006-review-followups-demo-proof.yml) | chore | P2 | — | Verify the combined source-review improvements on the existing demo |
 | [V539-002](v539-002-large-cross-file-graph-evaluation.yml) | chore | P2 | — | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
+| [V547-005](v547-005-supervisor-resume-capacity.yml) | defect | P1 | — | Restore native campaign progress before resumed supervisor capacity checks |
 
 ### Podman sandbox (`sandbox`)
 
@@ -184,7 +185,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 6 | 39 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
 | Audits (`audits`) | 10 | 85 | 113 | 49 | 196 |
-| Evaluations (`evals`) | 10 | 29 | 69 | 68 | 83 |
+| Evaluations (`evals`) | 11 | 29 | 70 | 68 | 84 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 88 | 49 | 93 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 62 | 17 | 39 |
