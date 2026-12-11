@@ -81,7 +81,7 @@ export function ToolCallDiagnostics({
   const pages = query.data?.pages;
   const items = pages?.flatMap((page) => page.items);
   return (
-    <div className="runs-block runs-block-wide">
+    <div className="runs-block">
       <h4 className="runs-block-title">Tool calls</h4>
       <p className="runs-block-note">
         Retained sanitized call detail, not a complete event history. Durations

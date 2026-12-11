@@ -47,7 +47,30 @@ async function installRunAPI(page: Page): Promise<void> {
             stage: "validate",
             objective: "Validate the responsive layout.",
             attempt: 1,
-            executionConfig: { variant: "base", agents: { validator: {} } },
+            executionConfig: {
+              variant: "base",
+              agents: {
+                validator: {
+                  modelPolicy: {
+                    policyId: "review",
+                    version: "1",
+                    digest: `sha256:${"a".repeat(64)}`,
+                  },
+                  model: "test-provider/" + "long-model-name".repeat(12),
+                },
+              },
+            },
+            metrics: {
+              modelCalls: 1,
+              inputTokens: 200000,
+              outputTokens: 500,
+              totalTokens: 200500,
+              toolCalls: 0,
+              toolFailures: 0,
+              errorCount: 0,
+              reportsComplete: true,
+              truncated: false,
+            },
             state: "succeeded",
             result: {
               apiVersion: "contractor/v1alpha1",
@@ -392,6 +415,52 @@ test("Reopening a failed Run refreshes both navigation-cancelled diagnostic read
     await expect.poll(() => drained).toBe(2);
   }
 });
+
+for (const width of [390, 1440]) {
+  test(`Attempt configuration leaves metrics and subtasks in place at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await installRunAPI(page);
+    await page.goto(`/runs/${RUN_ID}`);
+    const attempts = page.locator("#run-attempts");
+    if (!(await attempts.evaluate((e) => (e as HTMLDetailsElement).open)))
+      await attempts.locator(":scope > summary").click();
+    const attempt = attempts.locator(".runs-attempt").first();
+    if (!(await attempt.evaluate((e) => (e as HTMLDetailsElement).open)))
+      await attempt.locator(":scope > summary").click();
+    const metrics = attempt.locator(".runs-block").filter({
+      has: page.getByRole("heading", { name: "Safe aggregate metrics" }),
+    });
+    const subtasks = attempt
+      .locator(".runs-block")
+      .filter({ has: page.getByRole("heading", { name: "Subtasks" }) });
+    const objective = attempt.locator(".runs-objective");
+    const details = attempt.locator("details").filter({
+      has: page.getByText("Model and gateway details", { exact: true }),
+    });
+    await expect(metrics.getByText("200,500")).toBeVisible();
+    await expect(details).toHaveJSProperty("open", false);
+    const metricWidth = await metrics.evaluate((el) => el.clientWidth);
+    expect(metricWidth).toBe(await objective.evaluate((el) => el.clientWidth));
+    const metricTop = await metrics.evaluate(
+      (el) => (el as HTMLElement).offsetTop,
+    );
+    const subtaskHeight = await subtasks.evaluate((el) => el.clientHeight);
+    await details.locator("summary").focus();
+    await details.locator("summary").press("Enter");
+    await expect(details.getByText(/test-provider/)).toBeVisible();
+    expect(await metrics.evaluate((el) => (el as HTMLElement).offsetTop)).toBe(
+      metricTop,
+    );
+    expect(await subtasks.evaluate((el) => el.clientHeight)).toBe(
+      subtaskHeight,
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  });
+}
 
 for (const theme of ["light", "dark", "black"] as const) {
   test(`Tool-call detail remains exact at 390 px in ${theme}`, async ({

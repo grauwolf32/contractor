@@ -2,8 +2,14 @@ import { lazy, Suspense } from "react";
 
 import type { components } from "../../api/generated/public";
 import type { StageAttempt, StageTransition } from "../../api/runs";
-import { compactId, formatTimestamp } from "../../app/format";
-import { Facts, IdChip, StatusChip, StatusGlyph } from "../../ui";
+import { compactId, formatNumber, formatTimestamp } from "../../app/format";
+import {
+  Facts,
+  IdChip,
+  StatusChip,
+  StatusGlyph,
+  TechnicalDetails,
+} from "../../ui";
 import { AllocationResourceList } from "../operations/performance/resources";
 import { ConsumerConfigList } from "../workflows/consumer-config";
 import {
@@ -63,12 +69,16 @@ function ExecutionConfigView({ attempt }: { attempt: StageAttempt }) {
           ? null
           : ` · escalation ${config.escalationOrdinal}`}
       </p>
-      <ConsumerConfigList
-        config={config}
-        workerLabel={(name) => `Logical Worker ${name}`}
-        exact
-        className="runs-consumer-list"
-      />
+      {config.planner !== undefined || Object.keys(config.agents).length > 0 ? (
+        <TechnicalDetails summary="Model and gateway details">
+          <ConsumerConfigList
+            config={config}
+            workerLabel={(name) => `Logical Worker ${name}`}
+            exact
+            className="runs-consumer-list"
+          />
+        </TechnicalDetails>
+      ) : null}
     </div>
   );
 }
@@ -79,7 +89,7 @@ function RuntimeConfigurationView({ attempt }: { attempt: StageAttempt }) {
     return null;
   }
   return (
-    <div className="runs-block runs-block-wide">
+    <div className="runs-block">
       <h4 className="runs-block-title">
         Allocation-pinned Runtime configuration
       </h4>
@@ -188,7 +198,7 @@ function PlannerPlanView({
   const dispatch = projection.dispatch ?? plan.activeDispatch;
   const dispatchPhase = projection.dispatch?.phase ?? "running";
   return (
-    <div className="runs-block runs-block-wide">
+    <div className="runs-block">
       <div className="runs-block-head">
         <h4 className="runs-block-title">Subtasks</h4>
         <span className="runs-block-aside">
@@ -250,13 +260,13 @@ function MetricsView({ metrics }: { metrics: Metrics }) {
       <Facts
         className="runs-metrics"
         items={[
-          { term: "Model calls", value: metrics.modelCalls },
-          { term: "Input tokens", value: metrics.inputTokens },
-          { term: "Output tokens", value: metrics.outputTokens },
-          { term: "Total tokens", value: metrics.totalTokens },
-          { term: "Tool calls", value: metrics.toolCalls },
-          { term: "Tool failures", value: metrics.toolFailures },
-          { term: "Errors", value: metrics.errorCount },
+          { term: "Model calls", value: formatNumber(metrics.modelCalls) },
+          { term: "Input tokens", value: formatNumber(metrics.inputTokens) },
+          { term: "Output tokens", value: formatNumber(metrics.outputTokens) },
+          { term: "Total tokens", value: formatNumber(metrics.totalTokens) },
+          { term: "Tool calls", value: formatNumber(metrics.toolCalls) },
+          { term: "Tool failures", value: formatNumber(metrics.toolFailures) },
+          { term: "Errors", value: formatNumber(metrics.errorCount) },
         ]}
       />
       <p className="runs-block-note">
@@ -272,7 +282,7 @@ function ResourceView({ attempt }: { attempt: StageAttempt }) {
     return null;
   }
   return (
-    <div className="runs-block runs-block-wide">
+    <div className="runs-block">
       <h4 className="runs-block-title">Allocation resource observations</h4>
       <p className="runs-block-note">
         These terminal summaries use the allocation-pinned collection policy;
@@ -293,7 +303,7 @@ function retryability(retryable: boolean | undefined): string {
 
 function DiagnosticsView({ diagnostics }: { diagnostics: Diagnostics }) {
   return (
-    <div className="runs-block runs-block-wide">
+    <div className="runs-block">
       <h4 className="runs-block-title">Attempt diagnostics</h4>
       {diagnostics.items.length === 0 ? (
         <p className="runs-block-note">
@@ -340,7 +350,7 @@ function ResultView({
     return null;
   }
   return (
-    <div className="runs-block runs-block-wide">
+    <div className="runs-block">
       <h4 className="runs-block-title">Terminal record</h4>
       {attempt.result === undefined ? null : (
         <div className="runs-terminal-record">
@@ -489,7 +499,7 @@ export function StageAttemptView({
         </span>
       </summary>
       <div className="runs-attempt-body">
-        <div className="runs-block runs-block-wide runs-objective">
+        <div className="runs-block runs-objective">
           <p className="runs-label">Stage objective</p>
           <h3 className="runs-objective-title">
             {attempt.objective ?? "Unavailable before Stage preparation"}
@@ -505,14 +515,14 @@ export function StageAttemptView({
           )}
           <AttemptFacts attempt={attempt} />
         </div>
+        {attempt.metrics === undefined ? null : (
+          <MetricsView metrics={attempt.metrics} />
+        )}
         <PlannerPlanView
           projection={projection}
           instructionDisclosure={instructionDisclosure}
         />
         <ExecutionConfigView attempt={attempt} />
-        {attempt.metrics === undefined ? null : (
-          <MetricsView metrics={attempt.metrics} />
-        )}
         <RuntimeConfigurationView attempt={attempt} />
         <ResourceView attempt={attempt} />
         <RuntimeDiagnostics
@@ -530,7 +540,7 @@ export function StageAttemptView({
         />
         <ResultView runId={runId} attempt={attempt} />
         {transitions.length === 0 ? null : (
-          <div className="runs-block runs-block-wide">
+          <div className="runs-block">
             <h4 className="runs-block-title">Scheduler decisions</h4>
             <ol className="runs-transition-list">
               {transitions.map((transition) => (

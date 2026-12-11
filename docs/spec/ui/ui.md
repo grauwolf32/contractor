@@ -1612,7 +1612,9 @@ UI-R208 applies, including after navigation cancelled a terminal-state read.
 Messages and outcomes precede secondary fields; call references are compact
 and copy the full value. Call details retain exact codes, retryability and
 sanitized arguments. Missing measurements say Not recorded. Attempt diagnostics
-use the available width and remain separate from individual tool errors.
+use the available width and remain separate from individual tool errors. Available attempt
+metrics follow the stage objective across the full reading column. Exact
+consumer settings are available in the resolved configuration disclosure.
 
 ### Check-local SARIF export
 
