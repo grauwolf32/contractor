@@ -34,3 +34,12 @@ checks exact input/model selections before producing compact source-review
 packets. Semantic quality requires explicit agent judgments; text matching
 never supplies the truth labels. Current packets are authored-probe evidence,
 not a representative or held-out quality benchmark. No default promotion.
+
+R2 (`V546-003`) repeats all eight positions after the common remaining-budget
+contract and cloudru2 transport qualification. Profiles4/5, exact fixture bytes,
+current Qwen selection, concurrency4 and numeric Audit limits stay fixed.
+The protocol in `docs/research/narrow-audit-budget-repeat-20261211/protocol.json`
+precedes dispatch. `analyze_repeat.py` reuses the native evidence reader and adds
+mandatory frozen-budget/package accounting. Hypotheses-only output, explicit
+empty output, budget exhaustion and execution failure remain separate; semantic
+truth labels still require source review. R1 is retained unchanged as a cohort.
