@@ -212,7 +212,7 @@
     },
     "narrow545": {
       "path": "docs/research/narrow-audit-cycle-evaluation-20261211.md",
-      "sha256": "6648273834c9db0bfeaf2ebf964a0c49d8eefdd75e960de2793711b1979ad1fc"
+      "sha256": "60c0828a6da0f7ceff396f76908bce242f4e78c6ffaced90c54002223c601d1d"
     },
     "narrow545protocol": {
       "path": "docs/research/narrow-audit-cycle-20261211/protocol.json",

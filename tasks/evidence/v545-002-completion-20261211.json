@@ -80,5 +80,17 @@
   "defaultPromoted": false,
   "newSeriesStarted": false,
   "finishedAt": "2026-12-11T10:04:08.091367Z",
-  "recordedAt": "2026-12-11T10:15:52.299189+00:00"
+  "recordedAt": "2026-12-11T10:15:52.299189+00:00",
+  "mergedIntoLocalMain": true,
+  "mergedProductRevision": "d2b5b468201d9b2a8f58e219792d96b8ce46ed80",
+  "originPushed": false,
+  "deterministicVerification": {
+    "catalogParity": "passed",
+    "catalogValidateWithLock": "passed",
+    "taskCheck": "passed",
+    "specCheck": "passed",
+    "nativeDataIntegrity": "passed",
+    "evalMapBuildCheck": "passed",
+    "evalMapBrowserTests": 21
+  }
 }
