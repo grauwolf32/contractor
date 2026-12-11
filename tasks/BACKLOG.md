@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 44 pending, 1 partial, 17 deferred. 1989 finished: 1967 completed, 22 archived.
+74 open tasks: 12 in progress, 44 pending, 1 partial, 17 deferred. 1990 finished: 1968 completed, 22 archived.
 
 ## In progress
 
@@ -23,7 +23,6 @@ the epics are in [epics.yml](epics.yml).
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-003](v547-003-campaign-trace-capacity.yml) | evals | defect | P1 | Make research trace capacity explicit and stop dispatch on collector loss |
-| [V547-004](v547-004-placement-configuration-rejection.yml) | execution-core | defect | P1 | End preparation with an explicit error when every compatible Runtime rejects configuration |
 
 ## Pending
 
@@ -173,7 +172,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 4 | 55 | 84 | 55 | 121 |
+| Run execution core (`execution-core`) | 3 | 55 | 84 | 55 | 121 |
 | Planners and the Worker model boundary (`planner-worker`) | 6 | 57 | 72 | 58 | 117 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |

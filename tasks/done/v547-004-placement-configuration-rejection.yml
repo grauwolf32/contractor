@@ -5,7 +5,8 @@ milestone: runtime-allocation-slots-2026-11
 epic: execution-core
 kind: defect
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 672299f34c81f5c1fad9ecc89354918992f3402d
 depends_on: []
 languages: [go, markdown]
 goal: A Run whose selected Worker configuration is rejected by every otherwise compatible live Runtime ends with a visible permanent preparation error instead of waiting indefinitely for capacity.
