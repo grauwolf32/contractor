@@ -7,11 +7,11 @@ kind: chore
 introduced_by: V547-001
 priority: P1
 status: in_progress
-depends_on: [V546-003, V546-005, V547-003]
+depends_on: [V546-003, V546-005, V547-003, V547-005]
 languages: [yaml, python, go, markdown, json]
 goal: Reach and measure late result accumulation without censoring both methods through the common8192-token compactor output ceiling.
 context:
-  decision_needed: Native repeat cancelled by false observer capacity alarm2026-12-11T17:29Z. Preserve completed crAPI pair and interrupted VaultPay/all5 unsubmitted positions. Choose separately frozen six-position continuation or a full new8 after V547-005; no silent replacement or new model calls until this choice.
+  continuation_authority: User decision2026-12-11 explicitly selects the remaining six positions after the observer fix; retain the completed crAPI pair without repeating it, same model and concurrency1. Preserve the cancelled original8 and all known/unknown costs separately. This supersedes the earlier prohibition on an explicitly identified continuation, not the prohibition on silent replacement.
   authority: User decision2026-12-11 requests long runs on larger projects with the same model/concurrency1 and explicitly authorizes adding compaction. User follow-up explicitly selects raising the shared compactor output limit fourfold,8192-to32768, for both arms. This does not authorize changing models or production defaults.
   review: docs/research/long-source-cycle-evaluation-20261211.md
   restart_authority: User explicitly requests a fresh restart after trace corruption and rejects the reused256-Run ceiling. Prepared/published capacity identities remain valid; new model qualification/formal execution waits for V547-003 and uses new native identities, retaining the first interrupted qualification.
@@ -37,13 +37,13 @@ acceptance_criteria:
   - id: A1
     text: Real catalog resolution proves only common auxiliary output capacity and exact research identities change; main/compactor inference model, sampling, tools, Skills, source inputs and work caps remain identical.
   - id: A2
-    text: New protocol is frozen before dispatch; all eight positions and failures are retained without replacement, with the same Qwen and admission1.
+    text: Original8 identities and failures remain intact. A separately frozen six-position continuation supplies only the user-selected missing positions; the completed pair is not repeated. Same Qwen and admission1.
   - id: A3
     text: R1 and R2 native outcomes, cost completeness, actual late/checkpoint exposure and source adjudication are reported separately with no automatic promotion.
 tests:
   - command: go test ./tests/eval/long_source_cycle
     covers: [A1]
-  - command: Existing demo same-model qualification and complete native8-position long-cycle repeat at admission1
+  - command: Existing demo same-model qualification, preserved completed pair and separately frozen remaining6-position continuation at admission1
     covers: [A1, A2]
   - command: python3 tests/eval/long_source_cycle/verify.py .local/long-source-cycle-budget32k-20261211
     covers: [A2, A3]
@@ -56,4 +56,12 @@ execution:
   interim_evidence: docs/research/long-source-cycle-budget32k-restart-20261211/interim-comparison.json
   result: One crAPI pair has41 reconciled Runs,10 versus16 accepted checks,5435762 versus7345399 complete tokens,8 versus13 check conclusions after committed compaction. Both last generators failed compaction; no late ordinal above30. Source precision remains unscored except a separately labeled spot check.
   interruption: Assistant reattached the observer before restoring original Run progress; false full480-slot demand entered generic cancel. Receiver was not exhausted. Preserve13Run VaultPay interruption,3918245 known tokens and partial price/token coverage; no automatic retry.
-  next: V547-005 and the explicit continuation decision; compaction output/byte limits and prompts stay frozen for any comparable continuation.
+  next: Implement V547-005 then execute the user-selected six-position continuation; compaction output/byte limits and prompts stay frozen for any comparable continuation.
+
+continuation:
+  native_experiment: experiment-fd0f3b810a6b64d2be38503cb4f834c7
+  protocol: docs/research/long-source-cycle-continuation6-20261211/protocol.json
+  report: docs/research/long-source-cycle-continuation6-20261211.md
+  state: Ready; exact six case/binding pins verified before start. Completed crAPI repeat1 pair remains unchanged.
+  budget: 111300594 observed tokens and39234175ms remain after the original known costs/execution window; cancelled-call usage remains partial. Repair downtime excluded explicitly.
+  observer: V547-005 completed;24 deterministic tests and make lint pass, native cancelled54Run and ready6position read checks pass without model calls.

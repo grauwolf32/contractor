@@ -1,6 +1,8 @@
 # Длинный source cycle: повтор с лимитом компактора32768
 
-Дата:2026-12-11. Текущий статус: native повтор **отменён наблюдателем в20:29MSK**.
+Дата:2026-12-11. Исходный native повтор **отменён наблюдателем в20:29MSK**.
+Пользователь разрешил [продолжение только оставшихся6 позиций](long-source-cycle-continuation6-20261211.md);
+готовая пара сохранена. Новый план ready, ещё без model dispatch.
 Сохранены2 завершённые позиции crAPI,1 прерванный control/VaultPay и5
 неотправленных позиций. Модель Qwen и model admission1 сохранены.
 [V547-002](../../tasks/v547-002-compactor-capacity-repeat.yml).
@@ -65,14 +67,14 @@ Control/VaultPay сохранён:13 submitted Runs,12 succeeded/1 cancelled,
 Audit. Все8 исходных identities и5 unsubmitted позиций остаются в отчёте.
 Новых model retries, замен участников или изменений prompt/model не было.
 
-Создана отдельная pending
-[V547-005](../../tasks/v547-005-supervisor-resume-capacity.yml).
-[Конкретное предложение продолжения](long-source-cycle-budget32k-restart-20261211/continuation-proposal.json):
-сохранить готовую crAPI пару и отдельно досчитать6 оставшихся исходных
-позиций с теми же исходниками, профилями и Qwen/admission1; прерванный
-VaultPay оставить отдельным overhead. Альтернатива — новый полный8.
-Оба варианта не запускались: frozen original protocol запрещает
-незаметную замену участников, решение о продолжении ещё не принято.
+[V547-005](../../tasks/done/v547-005-supervisor-resume-capacity.yml)
+исправлена и проверена:24 deterministic tests и make lint прошли.
+Пользователь2026-12-11 [выбрал продолжение6 позиций](long-source-cycle-budget32k-restart-20261211/continuation-proposal.json),
+сохранив готовую пару. Новый [протокол](long-source-cycle-continuation6-20261211/protocol.json)
+использует те же source/case/binding pins, Qwen/admission1; прерванный
+VaultPay остаётся отдельным overhead. Подготовлен новый ready experiment,
+модельные вызовы начнутся только после commit протокола. Исходный cancelled
+эксперимент не редактируется и не выдаётся за полную успешную серию.
 
 Следующие разделы сохраняют ход подготовки и запуска до этой остановки.
 
