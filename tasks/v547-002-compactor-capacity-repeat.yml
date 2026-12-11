@@ -6,20 +6,27 @@ epic: evals
 kind: chore
 introduced_by: V547-001
 priority: P1
-status: pending
-depends_on: [V547-001]
+status: in_progress
+depends_on: [V546-003, V546-005]
 languages: [yaml, python, go, markdown, json]
 goal: Reach and measure late result accumulation without censoring both methods through the common8192-token compactor output ceiling.
 context:
-  authority: User decision2026-12-11 requests long runs on larger projects with the same model/concurrency1 and explicitly authorizes adding compaction. Raising only the shared auxiliary output capacity is an agent proposal within that investigation; it is not a request to change models or production defaults.
+  authority: User decision2026-12-11 requests long runs on larger projects with the same model/concurrency1 and explicitly authorizes adding compaction. User follow-up explicitly selects raising the shared compactor output limit fourfold,8192-to32768, for both arms. This does not authorize changing models or production defaults.
   review: docs/research/long-source-cycle-evaluation-20261211.md
   finding: First original R1 crAPI members in both arms stop with generation execution-failed; Runtime compaction.lastCause=output_limit_exceeded and8192 output tokens. R1 remains frozen and must finish all8 positions before this repeat starts.
+  prerequisite_review: V547-001 is the retained source series and a repeat-dispatch gate, not a technical prerequisite for preparing new immutable identities. User follow-up2026-12-11 selects fourfold capacity now; preparation may proceed while R1 runs, but qualification/repeat dispatch waits for all8 R1 positions to settle and release. No acceptance criterion is waived.
+  specification:
+    - docs/spec/configuration/catalog.md
+    - docs/spec/configuration/workflows.md
+    - docs/spec/execution/worker.md
+    - docs/spec/evals/managed-evals.md
   boundary: New immutable research ModelPolicy and Workflow/Profile identities, same Qwen alias/inference settings/context limit, only auxiliary maxOutputTokens8192-to32768. Original profiles, R1 identities, results and all costs remain intact. No selective retries or late changes to an existing native plan.
   alternatives: Retaining8192 only characterizes the observed censoring and cannot establish late-horizon robustness. Prefer a new full repeat with32768, within the selected Qwen's advertised output capacity, over changing model, sampling, main budgets or prompts.
 scope:
   in:
     - New task-owned compactor policy with the same model and all other fields, plus separate long-cycle profiles/workflows deriving exactly from R1 with only the declared policy/ref changes.
     - Exact same larger source/contract snapshots and native8 original positions in a fresh experiment, all at model/member admission1.
+    - Seven-Task qualification using the exact formal Workflow closures, including a continuation generator with nonzero remaining work slots and a real checkpoint; freeze structural criteria before dispatch. Qualification and repeat wait for all8 R1 positions to settle/release.
     - Structural qualification and committed protocol before full repeat; preserve first-series failures, denominators and cost coverage separately.
     - Actual late/checkpoint exposure, strict source judgments, phase costs and repeat analysis; conclude limits when late exposure is still absent.
   out:
