@@ -201,7 +201,10 @@ func (s *Service) retainResultSet(ctx context.Context, audit auditstore.Audit, c
 		if err != nil {
 			return err
 		}
-		if current.Revision != audit.Revision {
+		// A live controller claim owns admission. Its earlier member retention
+		// may already have advanced the Audit revision in this same operation.
+		// Manual callers still require the observed revision, as retainTaskInput does.
+		if claim == nil && current.Revision != audit.Revision {
 			return auditstore.ErrPrecondition
 		}
 		write := func(service *artifacts.Service) error {

@@ -1,11 +1,13 @@
 # Повтор длинного source cycle:24KiB summary и одна size repair
 
 Дата:2026-12-12. [V547-007](../../tasks/v547-007-summary-repair-long-cycle-repeat.yml).
-Статус на00:31МСК: **running**, старт00:28:44МСК12декабря.
-Первая из8позиций control/crAPI repeat1 выполняется; остальные7 ещё не отправлены.
+Статус на01:26МСК: **running**, старт00:28:44МСК12декабря.
+Control/crAPI repeat1 завершён после2принятых проверок; candidate имеет2принятые
+проверки после восстановления того же checker Run. Остальные6позиций ещё не
+отправлены. Очередь временно удерживает новые Runs для серверного исправления.
+[Снимок остановок и восстановления](long-source-summary24-repair-20261212/incident-interim.json).
 [Запуск и live metadata](long-source-summary24-repair-20261212/execution-start.json).
-Наблюдатель healthy, первые2завершённых Runs сверены received/native, третий
-выполняется. Runtime и Gateway сохраняют serial admission1.
+Наблюдатель и receiver healthy. Runtime и Gateway сохраняют serial admission1.
  Это новый эксперимент;
 [все предыдущие результаты](long-source-cycle-continuation6-20261211/final-accounting.json)
 и исходная готовая crAPI пара сохранены, включая failed generators, отмены и
@@ -73,3 +75,51 @@ idempotency keys и bounded history. Все8member и failure/unknown costs бу
 собраны при terminal/current/released. Source adjudication и финальные выводы
 остаются незавершёнными до окончания серии. Research/release ветки не merged
 в main; live deployment выполнен из отдельного immutable experimental release.
+
+## Остановки и продолжение 12 декабря
+
+User2026-12-12 разрешает исправить `prepared-work-invalid`/`gateway_timeout` и
+продолжить эту серию на той же модели/concurrency1, сохраняя готовые результаты.
+Это отдельное разрешённое изменение после frozen Start: не переписываем protocol,
+не заменяем завершённый control и не представляем смешанную серию как чистый тест
+только compaction patch.128M/12h allowance остаётся прежним.
+
+Первый control:4успешных Runtime Runs,2принятых checker results,186.733s и
+1 115 522tokens complete. Продолжение генератора успешно сохранило2предложения,
+но Server отверг весь пакет `prepared-work-invalid`: в слот `materials`, ожидающий
+native material-set descriptor, был выбран индивидуальный JSON
+`contractor.audit.result.v1`. Такой member присутствует в frozen context и
+проходит Runtime slot/handle/media validation. Доменный приёмник ошибочно передавал
+его байты как готовый descriptor.2предложенные гипотезы/проверки не приняты.
+Native Audit completed/member succeeded не означает успешного продолжения.
+
+[V547-008](../../tasks/v547-008-proposal-material-set-selection.yml) исправляет
+границу: предложение выбирает индивидуальный readable member, Server знает
+целевой Workflow и собирает singleton native set через существующие Artifact
+retention/lineage/claim механизмы. Это не распознавание старого формата по payload,
+не разрешение чужих refs и не новая модельная сериализация. Manual/initial/
+deterministic prepared-work сохраняют собственный явный descriptor contract.
+Проверки на PostgreSQL воспроизводят прежний отказ для context/own-Run членов;
+после исправления принимают2проверки и создают читаемый native set. Несовместимый
+member по-прежнему отвергает весь пакет. Полные затронутые Go packages:
+274passed/0skips. Первая версия до исправления: оба положительных regression
+сценария падали; промежуточные диагностические неудачи сохранены отдельно.
+
+Candidate checker Run `run_b09fcb7f47778dba5a1f15852ded6fbd` получил
+`gateway_timeout`00:39:18МСК; automatic window истёк00:44:18. Сам Gateway отвечал
+на health, но LM Studio за существующим SSH forward был недоступен; даже router
+в момент проверки не достигал192.168.1.217. Причина разрыва LAN не доказана:
+не выдаём это за lease loss, нехватку VRAM или установленный sleep event.
+Отправлен Wake-on-LAN; доступность затем восстановилась, причинность пакета не
+установлена. Доступ через `owrt` работает, прямой Mac→host SSH пока нет.
+LM Studio status running/port1234 и тот же upstream Qwen подтверждены.
+Native `retry-gateway` продолжил тот же invocation/StageExecution; Run succeeded,
+новых Task/Run/Stage attempts0. Выполненные tool calls не переигрывались;
+невернувшийся model response оставляет usage unavailable, не нулём.
+
+При этом обе arms уже применили4committed checkpoints и получили3checker
+results после compaction до восстановления. Все сводки помещались в прежние
+16KiB; живого size repair пока0. Длинный горизонт и превосходство профиля
+по-прежнему не доказаны. Контрольные старые показатели crAPI repeat1:
+20:53/5 435 762tokens/10checks против29:06/7 345 399/16; новые ранние остановки
+нельзя называть улучшением эффективности.

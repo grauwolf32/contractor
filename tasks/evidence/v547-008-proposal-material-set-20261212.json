@@ -1,0 +1,24 @@
+{
+  "task": "V547-008",
+  "regressionBefore": {
+    "positiveContextMember": "failed",
+    "positiveOwnRunMember": "failed",
+    "incompatibleMedia": "rejected"
+  },
+  "regressionAfter": {
+    "command": "go test -tags=integration -count=1 -run ^TestPostgresProposalSelectsIndividualMemberForMaterialSet$ ./internal/auditcontroller",
+    "status": "passed",
+    "cases": 3
+  },
+  "fullPackages": {
+    "command": "go test -json -tags=integration -count=1 ./internal/auditservice ./internal/auditcontroller",
+    "status": "passed",
+    "testsPassedIncludingSubtests": 274,
+    "testsSkipped": 0,
+    "database": "owned disposable PostgreSQL"
+  },
+  "implementationBoundary": "server only; native singleton-set assembly for explicit proposal member selection; no model/prompt/config or Runtime change",
+  "gateway": "Existing upstream reachable again; original waiting invocation recovered with retry-gateway, same StageExecution; LAN root cause unproven",
+  "lint": "pending",
+  "historicalResults": "retained without replacement"
+}

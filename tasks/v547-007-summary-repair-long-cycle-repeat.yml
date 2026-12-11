@@ -11,6 +11,7 @@ depends_on: [V547-006]
 languages: [yaml, python, go, markdown, json]
 goal: Measure whether24KiB summaries plus one budgeted repair allow both profiles to reach long accumulation under the same Qwen and token allowance.
 context:
+  continuation_authority: User2026-12-12 requests fixing prepared-work-invalid and gateway_timeout and continuing the same experiment/model/concurrency1 while preserving completed results. This supersedes the no-mid-series-code-change restriction only for these corrections; protocol and historical outcomes stay immutable, no completed member is replaced, and model-request recovery preserves its invocation. V547-008 is tracked separately; mixed-build exposure must be reported.
   deployment_authority: User2026-12-12 explicitly authorizes checking completed native work, deploying the fix and starting the repeat on the same model/admission1 and previous budget, preserving old results.
   authority: User2026-12-11 requests the repair while preserving the current run, followed by a repeat on the same model and concurrency1; user selects24KiB and one extra compression attempt.
   proposal: docs/proposals/0065-bounded-compaction-summary-repair.md

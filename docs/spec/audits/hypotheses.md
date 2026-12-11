@@ -111,7 +111,14 @@ match the trusted research inputs. Embedded JSON refs never grant access.
 **HG-R10.** Optional checking work names an allowed Workflow, objective, optional
 local or pinned hypothesis alias, and permitted input handles. Server binds the
 full exact assertion automatically. System inputs cannot be overwritten. A
-producer response cannot invoke another proposal producer; further work remains
+proposal input handle selects one individual readable material. For a target
+Workflow input with `materialSet: true`, Server checks the selected member's
+media type, retains it through the ordinary Artifact authority/lineage path,
+and constructs a native singleton material-set descriptor. The selected bytes
+are never interpreted as an implicit descriptor or recursively expanded. Other
+proposal inputs remain singletons; manual, initial and deterministic
+prepared-work selections retain their explicit native-descriptor contract.
+A producer response cannot invoke another proposal producer; further work remains
 ordinary accepted Tasks dispatched by existing RunService and Scheduler.
 Within one proposal batch, the canonical tuple of workflow alias, objective,
 input handles (omitted means empty), and assertion must be distinct. Local
