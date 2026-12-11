@@ -38,3 +38,4 @@ and the [live-model evaluation commands](../testing/live-models.md).
 
 - [Пилот узкого checker и продолжения Audit, 11 декабря 2026](narrow-audit-cycle-evaluation-20261211.md):@4/@5 на той же Qwen,8 released members;inconclusive из-за инфраструктуры и неполного учёта.
 - [Атрибуция прерываний и квалификация повтора, 11 декабря 2026](narrow-audit-infrastructure-20261211.md): все5 отказов R1 на cloudru2; отдельный4/4 smoke с бюджетом и received traces.
+- [R2 с бюджетным контекстом, 11 декабря 2026](narrow-audit-budget-repeat-20261211.md): серия выполняется; исходные8 участников сохраняются при пользовательском переключении модельного admission12→1.

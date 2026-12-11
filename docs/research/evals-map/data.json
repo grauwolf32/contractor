@@ -874,9 +874,10 @@
         "r11",
         "checklist537",
         "checklistq537",
-        "infra546"
+        "infra546",
+        "budget546"
       ],
-      "detail": "Current prerequisite qualified: repeat all8 original case/arm positions on unchanged Qwen after common budget/transport repairs,with complete accounting and no selective replacements. This full R2 is not yet measured. Earlier open questions remain: После завершённого Qwen4/32768 повтора отдельно проверить калибровку unknown для production cache/audit-log, согласованность supported/refuted с положительной формулировкой утверждения и сокращение incidental Findings с одной причиной. Затем перенос на независимые приложения и reviewer. Эти изменения ещё не реализованы и не измерены; короткий ответ при GLM/4096 и batch1 также остаются неисполненными альтернативами.",
+      "detail": "R2 now runs all8 original positions on the same local Qwen. User-directed admission12→1 is recorded; no successful series is repeated solely at1. Await full outcomes and accounting. Earlier open questions remain: Current prerequisite qualified: repeat all8 original case/arm positions on unchanged Qwen after common budget/transport repairs,with complete accounting and no selective replacements. This full R2 is not yet measured. Earlier open questions remain: После завершённого Qwen4/32768 повтора отдельно проверить калибровку unknown для production cache/audit-log, согласованность supported/refuted с положительной формулировкой утверждения и сокращение incidental Findings с одной причиной. Затем перенос на независимые приложения и reviewer. Эти изменения ещё не реализованы и не измерены; короткий ответ при GLM/4096 и batch1 также остаются неисполненными альтернативами.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -1446,6 +1447,26 @@
       "kind": "diagnostic",
       "aux": false,
       "status": "Preflight завершён",
+      "stats": []
+    },
+    {
+      "id": "budget546",
+      "topic": "hyp",
+      "title": "R2: бюджет · тот же Qwen",
+      "metric": "8ожидаются · admission12→1",
+      "summary": "Серия выполняется; все исходные члены сохранены",
+      "date": "2026-12-11",
+      "sources": [
+        "budget546",
+        "budget546protocol",
+        "budget546steering"
+      ],
+      "detail": "Original eight-member R2 starts11:33UTC with profiles4/5,exact R1 fixtures and12Tasks/12Runs/8hypotheses. Both arms share trusted budget and isolated transport. User-directed global model Run admission12→1 at11:39UTC;existing work drains. Native maxInFlight4 and all identities stay fixed. No repeat solely at1 if successful.",
+      "limits": "Ongoing,no aggregate outcome or quality inference yet. Mixed actual admission prevents a clean concurrency/latency contrast. Known authored cases,four pairs,combined prompt package;common code effects not isolated. Native human unscored,weights/build/tool-docstrings unattested.",
+      "native": "running; human unscored",
+      "kind": "eval",
+      "aux": false,
+      "status": "Выполняется",
       "stats": []
     }
   ],
@@ -2128,6 +2149,13 @@
       "label": "five original failures → one process; qualify transport/budget before R2",
       "type": "sequence",
       "basis": "documented"
+    },
+    {
+      "source": "infra546",
+      "target": "budget546",
+      "label": "qualified budget/transport → original8-member R2; user serializes new admission",
+      "type": "sequence",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -2374,9 +2402,21 @@
     "infra546verify": {
       "title": "Infrastructure qualification integrity checks",
       "href": "../narrow-audit-infrastructure-20261211/verification.json"
+    },
+    "budget546": {
+      "title": "R2 budget-aware Audit repeat on unchanged local Qwen",
+      "href": "../narrow-audit-budget-repeat-20261211.md"
+    },
+    "budget546protocol": {
+      "title": "R2 protocol committed before first dispatch",
+      "href": "../narrow-audit-budget-repeat-20261211/protocol.json"
+    },
+    "budget546steering": {
+      "title": "User-directed12-to1 model admission; original R2 retained",
+      "href": "../narrow-audit-budget-repeat-20261211/execution-steering.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1.",
   "overview": [
     {
       "topic": "hyp",
@@ -2394,9 +2434,10 @@
         "w544method",
         "w544http4",
         "narrow545",
-        "infra546"
+        "infra546",
+        "budget546"
       ],
-      "chain": "checklist → method → HTTP → узкий цикл → cloudru2 / бюджет → квалификация R2"
+      "chain": "checklist → method → HTTP → узкий цикл → cloudru2 / бюджет → R2 выполняется"
     },
     {
       "topic": "context",
@@ -2490,7 +2531,8 @@
       "w544methods4",
       "w544http4",
       "narrow545",
-      "infra546"
+      "infra546",
+      "budget546"
     ],
     "context": [
       "c123",

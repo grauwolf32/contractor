@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -245,11 +245,23 @@
     "infra546verify": {
       "path": "docs/research/narrow-audit-infrastructure-20261211/verification.json",
       "sha256": "5af1d528f3d6740c30afda5f931e7b6890c429be977b6d6c1f2a0930441586f7"
+    },
+    "budget546": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211.md",
+      "sha256": "73d51017f349433219b6d86035efa787a5107b1e5a4383abad524d94b78ad587"
+    },
+    "budget546protocol": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211/protocol.json",
+      "sha256": "e74362d4990914dc907c5b2a4c655baab4a74ecbaaaa34b42160fe4a3b87670c"
+    },
+    "budget546steering": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211/execution-steering.json",
+      "sha256": "6c7772df71a5050c6a183e6505ca5e51062d563b78959de432a1ec3a9f2910fb"
     }
   },
   "inputs": {
-    "data.json": "7d1fcc9e7338cc91317f56cc1ad8acfa8b397dd0e0356d2e38c3bab076186070",
+    "data.json": "c83b074c563fec349160b1749f58b5e77913f8823c01aebe58655da127b90235",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "077536bdbfd2f033cdd04c8bcc9e034c13589e1780ae70296f85a25102ef6213"
+  "htmlSHA256": "70f98672766d4497c848cf29592bab2ee2737055465f491d323e95647332b1b9"
 }
