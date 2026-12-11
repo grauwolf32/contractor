@@ -1,0 +1,44 @@
+schema_version: '1.0'
+id: V546-003
+title: Repeat all eight narrow Audit pilot members with trusted budget context on the same model
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V546-001, V546-002]
+languages: [python, markdown, json]
+goal: Compare the existing control4 and candidate5 under the same budget-aware implementation without infrastructure censoring or replacement of original outcomes.
+context:
+  authority: User decision 2026-12-11 requests the complete pilot repeated on the same model after infrastructure and budget work.
+  proposal: docs/proposals/0064-narrow-audit-cycle-pilot.md
+  specification:
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/audits/hypotheses.md
+  boundary: Both arms receive the common infrastructure/contract repair; profile instructions remain4 versus5. This repeat does not identify an isolated effect of budget awareness against old binaries.
+scope:
+  in:
+    - Deploy tested common code to the existing demo at an idle boundary, preserving data, model selection and immutable catalog identities.
+    - New frozen R2 identities, same two source+OpenAPI fixtures, two repeats/arm, concurrency4 and original Task/hypothesis/attempt/time limits.
+    - Debug delivery smoke and infrastructure qualification before formal dispatch.
+    - Collect all eight original members, exact outputs, source-based judgments, cost coverage, failures and traces; update report and Eval map.
+  out:
+    - New stand, model changes, tuned selective retries, live active testing, statistical superiority or default promotion.
+acceptance_criteria:
+  - id: A1
+    text: New protocol proves unchanged configured model, exact fixtures/profiles and common code before dispatch; smoke has received debug traces.
+  - id: A2
+    text: All eight selected members are terminal and released or explicitly retained as unsubmitted behind a recorded external blocker; all failures/cost coverage stay in denominators.
+  - id: A3
+    text: Source report and Eval map preserve R1 and distinguish measured R2 results, agent judgments, native unscored verdicts and unresolved limitations.
+tests:
+  - command: go test ./tests/eval/narrow_audit_pilot
+    covers: [A1]
+  - command: Existing demo source-only smoke and eight-member R2 Eval with unchanged model and concurrency4
+    covers: [A1, A2]
+  - command: python3 tests/eval/narrow_audit_pilot/verify_repeat.py .local/audit-budget-repeat-20261211
+    covers: [A1, A2, A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A3]
