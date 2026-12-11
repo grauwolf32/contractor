@@ -5,7 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 9bbc94f0016162dde805f58338bfc3dd364aecc3
 depends_on: []
 languages: [python, markdown, json]
 goal: Separate infrastructure failures from model outcomes and establish an observed healthy execution path before repeating the pilot.
