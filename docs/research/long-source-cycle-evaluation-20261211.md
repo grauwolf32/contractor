@@ -1,6 +1,6 @@
 # Длинный source cycle: накопление результатов и compaction
 
-Дата:2026-12-11. Статус: подготовка отдельной сравнительной серии.
+Дата:2026-12-11. Статус: квалификация завершена; protocol основной серии закреплён до dispatch.
 [V547-001](../../tasks/v547-001-long-source-cycle-eval.yml).
 Исходный [R2](narrow-audit-budget-repeat-20261211.md) сохраняется:85/85 успешных
 Runs,20/25→24/26 точных выводов, почти равные полные tokens; compaction там не
@@ -38,3 +38,28 @@ includeReasoningfalse. При текущем объявленном окне2621
 или checkpoint не будут названы доказательством устойчивости после сжатия.
 Native human-review остаётся unscored; качество оценивается отдельно по
 исходникам и точным ревизиям. Итогов новой серии ещё нет.
+
+
+## Квалификация перед основной серией
+
+Два отдельных Project исключают перенос Findings между вариантами. Все8/8
+qualification Runs успешны и released; полученные model/tool spans согласованы
+с native счётчиками. Committed checkpoints:3 у control и2 у candidate, все до
+принятой отправки результата/предложения. Прочитанные exact aliases подтверждают
+тот же Qwen и для компактора. Расход control1344385 и candidate1248426 tokens;
+synthetic USD0,1428205 и0,1340728, coverage complete. Эти затраты исключены
+из formal знаменателей. Семантические ответы smoke не использовались для tuning.
+
+[Квалификация и точные checkpoint/model metadata](long-source-cycle-20261211/qualification.json).
+Установленный OTLP adapter не экспортирует model.phase. Фазы берутся из native
+Runtime diagnostics, а compactor calls сопоставлены по точному выбранному
+compactorModel alias внутри context_compaction interval. Одна лишь успешная
+компрессия моделью не считается committed checkpoint.
+
+[Основной protocol](long-source-cycle-20261211/protocol.json) фиксирует все8
+исходных позиций. Native experiment
+[experiment-b9a05742e877f5d3bac8215734ed541c](http://127.0.0.1:4174/evals/experiments/experiment-b9a05742e877f5d3bac8215734ed541c/overview)
+подготовлен с maxInFlight1. Model/sampling/tools/Skills/RuntimeConfig равны,
+source/tasks/scorers обязательны и равны; native model revision, Runtime build
+и tool docstrings unavailable. Formal dispatch ещё не выполнен на момент
+фиксации этого protocol. Дальнейшие результаты сохраняются отдельно от smoke.

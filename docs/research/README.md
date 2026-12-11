@@ -39,3 +39,5 @@ and the [live-model evaluation commands](../testing/live-models.md).
 - [Пилот узкого checker и продолжения Audit, 11 декабря 2026](narrow-audit-cycle-evaluation-20261211.md):@4/@5 на той же Qwen,8 released members;inconclusive из-за инфраструктуры и неполного учёта.
 - [Атрибуция прерываний и квалификация повтора, 11 декабря 2026](narrow-audit-infrastructure-20261211.md): все5 отказов R1 на cloudru2; отдельный4/4 smoke с бюджетом и received traces.
 - [R2 с бюджетным контекстом, 11 декабря 2026](narrow-audit-budget-repeat-20261211.md): все8 исходных участников и85/85 Runs завершены;24/26 против20/25 корректных выводов при почти равных полных tokens. Смешанный admission12→1 сохранён; нового повтора нет.
+
+- [Длинный source cycle и compaction, 11 декабря 2026](long-source-cycle-evaluation-20261211.md): два multi-file проекта, общий checkpoint32k, тот же Qwen/concurrency1; квалификация8/8, formal protocol закреплён до dispatch.
