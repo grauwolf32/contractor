@@ -39,10 +39,12 @@ type placementAttemptCache struct {
 	runConfigs    []runtimeconfig.PinnedRuntimeConfig
 	requestErr    error
 
-	agentLabels        map[string]placementCachedValue[runtimeconfig.PinnedRuntimeConfig]
-	llmCredentials     map[string]placementCachedValue[runtimeconfig.LLMCredentialAuthorization]
-	runtimeCredentials map[string]placementCachedValue[runtimesettings.RuntimeCredentialKind]
-	resolutions        map[placementResolutionInput]placementCachedValue[runtimeconfig.ResolvedRuntimeConfig]
+	agentLabels               map[string]placementCachedValue[runtimeconfig.PinnedRuntimeConfig]
+	llmCredentials            map[string]placementCachedValue[runtimeconfig.LLMCredentialAuthorization]
+	runtimeCredentials        map[string]placementCachedValue[runtimesettings.RuntimeCredentialKind]
+	resolutions               map[placementResolutionInput]placementCachedValue[runtimeconfig.ResolvedRuntimeConfig]
+	refreshedPrincipals       map[string]bool
+	hasConfigurationRejection bool
 }
 
 // placementResolutionInput names everything a candidate contributes to
@@ -55,10 +57,11 @@ type placementResolutionInput struct {
 
 func newPlacementAttemptCache() *placementAttemptCache {
 	return &placementAttemptCache{
-		agentLabels:        make(map[string]placementCachedValue[runtimeconfig.PinnedRuntimeConfig]),
-		llmCredentials:     make(map[string]placementCachedValue[runtimeconfig.LLMCredentialAuthorization]),
-		runtimeCredentials: make(map[string]placementCachedValue[runtimesettings.RuntimeCredentialKind]),
-		resolutions:        make(map[placementResolutionInput]placementCachedValue[runtimeconfig.ResolvedRuntimeConfig]),
+		agentLabels:         make(map[string]placementCachedValue[runtimeconfig.PinnedRuntimeConfig]),
+		llmCredentials:      make(map[string]placementCachedValue[runtimeconfig.LLMCredentialAuthorization]),
+		runtimeCredentials:  make(map[string]placementCachedValue[runtimesettings.RuntimeCredentialKind]),
+		resolutions:         make(map[placementResolutionInput]placementCachedValue[runtimeconfig.ResolvedRuntimeConfig]),
+		refreshedPrincipals: make(map[string]bool),
 	}
 }
 
@@ -72,6 +75,7 @@ func (cache *placementAttemptCache) discardMutable() {
 	clear(cache.llmCredentials)
 	clear(cache.runtimeCredentials)
 	clear(cache.resolutions)
+	cache.hasConfigurationRejection = false
 }
 
 func (a *PlacementAllocator) resolveCandidate(

@@ -21,14 +21,14 @@ func (a *PlacementAllocator) candidateEdges(
 	request ReservationRequest,
 	candidates []AgentSnapshot,
 	attempt *placementAttemptCache,
-) ([]CandidateEdge, map[string]runtimeconfig.ResolvedRuntimeConfig, error) {
+) ([]CandidateEdge, map[string]runtimeconfig.ResolvedRuntimeConfig, bool, error) {
 	candidates = matchingLocationCandidates(request.RequiredPlacementLabels, candidates)
 	capacity := 0
 	for _, candidate := range candidates {
 		capacity += candidate.Registration.AllocationSlots
 	}
 	if len(request.Bindings) > capacity {
-		return []CandidateEdge{}, nil, nil
+		return []CandidateEdge{}, nil, false, nil
 	}
 	toolCapabilities := make([]toolCapabilityIndex, len(candidates))
 	for index, candidate := range candidates {
@@ -40,10 +40,12 @@ func (a *PlacementAllocator) candidateEdges(
 		llmCache: attempt.llmCredentials, runtimeCache: attempt.runtimeCredentials,
 	}
 	edges := make([]CandidateEdge, 0, len(request.Bindings)*len(candidates))
+	configurationRejected := false
 	for _, binding := range request.Bindings {
+		rejected, resolvedConfiguration := false, false
 		toolAdapters, err := resolved.RequiredRuntimeAdaptersForTemplate(binding.AgentTemplate)
 		if err != nil {
-			return nil, nil, fmt.Errorf("%w: AgentTemplate infrastructure requirements are invalid", ErrInvalidRequest)
+			return nil, nil, false, fmt.Errorf("%w: AgentTemplate infrastructure requirements are invalid", ErrInvalidRequest)
 		}
 		for candidateIndex, candidate := range candidates {
 			if !isBindingCompatibleWithTools(candidate.Registration, binding, toolCapabilities[candidateIndex]) {
@@ -52,13 +54,18 @@ func (a *PlacementAllocator) candidateEdges(
 			runtimeConfig, err := a.resolveAttemptCandidate(ctx, request, binding, candidate.Principal, lookups, attempt)
 			if err != nil {
 				if contextError := ctx.Err(); contextError != nil {
-					return nil, nil, contextError
+					return nil, nil, false, contextError
 				}
 				if candidateResolutionUnavailable(err) {
+					rejected = true
+					attempt.hasConfigurationRejection = true
 					continue
 				}
-				return nil, nil, err
+				return nil, nil, false, err
 			}
+			// A valid configuration on a candidate missing an adapter still
+			// means capacity can appear; it is not an all-candidate rejection.
+			resolvedConfiguration = true
 			if !containsRuntimeAdapters(candidate.Registration.SupportedRuntimeAdapters, runtimeConfig.RequiredRuntimeAdapters) || !containsRuntimeAdapters(candidate.Registration.SupportedRuntimeAdapters, request.additionalAdapters) {
 				continue
 			}
@@ -77,8 +84,9 @@ func (a *PlacementAllocator) candidateEdges(
 				RequiredRuntimeAdapters:   requiredAdapters,
 			})
 		}
+		configurationRejected = configurationRejected || rejected && !resolvedConfiguration
 	}
-	return edges, optimistic, nil
+	return edges, optimistic, configurationRejected, nil
 }
 
 // matchingLocationCandidates filters immutable declarations before candidate
@@ -97,24 +105,24 @@ func matchingLocationCandidates(required []string, candidates []AgentSnapshot) [
 	return matching
 }
 
-func (a *PlacementAllocator) refreshCandidatePrincipals(ctx context.Context, candidates []AgentSnapshot) (bool, error) {
+func (a *PlacementAllocator) refreshCandidatePrincipals(ctx context.Context, candidates []AgentSnapshot, attempt *placementAttemptCache) (bool, error) {
 	repository := agentprincipal.NewRepository(a.pool)
-	seen := make(map[string]struct{}, len(candidates))
 	changed := false
 	for _, candidate := range candidates {
 		id := candidate.Principal.RuntimeAgentID
-		if _, duplicate := seen[id]; duplicate {
+		if attempt.refreshedPrincipals[id] {
 			continue
 		}
-		seen[id] = struct{}{}
 		current, err := repository.Get(ctx, id)
 		if errors.Is(err, runtimeconfig.ErrNotFound) {
+			attempt.refreshedPrincipals[id] = true
 			changed = a.registry.MarkPrincipalMissing(id) || changed
 			continue
 		}
 		if err != nil {
 			return false, err
 		}
+		attempt.refreshedPrincipals[id] = true
 		principal := AuthenticatedPrincipal{
 			RuntimeAgentID: id, Labels: current.Labels, LabelRevision: current.LabelRevision,
 		}
@@ -129,25 +137,40 @@ func (a *PlacementAllocator) refreshCandidatePrincipals(ctx context.Context, can
 	return changed, nil
 }
 
-// holdForWaitingModelStage holds the live Agents that a model Stage waiting for
-// allocated capacity could use (CTL-R155). The hold is advisory: an error
-// while resolving it holds nothing and never changes the Stage's own
-// placement outcome, and the Stage's next failed attempt computes it again.
-// Live candidates that the failed passes already resolved reuse the attempt's
-// resolutions; only allocated or newly live candidates are resolved here.
-func (a *PlacementAllocator) holdForWaitingModelStage(
+// waitingStageCapacity distinguishes a rejected configuration from unavailable
+// slots before computing an advisory model Stage hold. Busy live alternatives
+// count here, so one idle rejected candidate cannot fail a valid queued Run.
+// The attempt cache bounds repeated configuration and principal reads.
+func (a *PlacementAllocator) waitingStageCapacity(
 	ctx context.Context,
 	request ReservationRequest,
 	attempt *placementAttemptCache,
-) {
+) error {
 	if request.RuntimeConfig == nil {
-		return
+		return ErrInsufficientCapacity
 	}
-	edges, _, err := a.candidateEdges(ctx, request, a.registry.liveCandidates(), attempt)
+	candidates := a.registry.liveCandidates()
+	edges, _, rejected, err := a.candidateEdges(ctx, request, candidates, attempt)
 	if err != nil {
-		return
+		return err
 	}
-	_ = a.registry.holdForModelStage(request, edges)
+	if rejected {
+		// Busy principals were not refreshed by the placement pass. A stale
+		// rejected label must not hide a newly authorized busy alternative.
+		changed, err := a.refreshCandidatePrincipals(ctx, matchingLocationCandidates(request.RequiredPlacementLabels, candidates), attempt)
+		if err != nil {
+			return err
+		}
+		if changed {
+			attempt.discardMutable()
+			return ErrInsufficientCapacity
+		}
+		return ErrConfigurationRejected
+	}
+	if !request.ModelFree {
+		_ = a.registry.holdForModelStage(request, edges)
+	}
+	return ErrInsufficientCapacity
 }
 
 func placementResolutionKey(logicalAgentName, instanceID string) string {

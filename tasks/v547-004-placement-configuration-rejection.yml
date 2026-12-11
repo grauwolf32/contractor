@@ -1,0 +1,80 @@
+schema_version: '1.0'
+id: V547-004
+title: End preparation with an explicit error when every compatible Runtime rejects configuration
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: defect
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, markdown]
+goal: A Run whose selected Worker configuration is rejected by every otherwise compatible live Runtime ends with a visible permanent preparation error instead of waiting indefinitely for capacity.
+context:
+  authority: User decisions2026-12-11 request a separate task for the endless preparing wait and explicitly ask to fix it while the unchanged-Qwen, concurrency1 research continues.
+  specification:
+  - docs/spec/execution/control-plane.md
+  - docs/spec/execution/scheduler.md
+  - docs/spec/platform/persistence.md
+  severity: high
+  finding: >-
+    internal/controlplane/placement_candidates.go:57 discards deterministic RuntimeConfig
+    resolution failures; internal/controlplane/placement.go:150 maps the empty edge set
+    to ErrInsufficientCapacity. internal/scheduler/stage_preparation.go:170 defers an
+    unadmitted Stage without an execution deadline. In the existing demo,
+    run_fcf42d8246af842dca993947bdb1000b remained pending/preparing from18:21MSK
+    with an idle cloudru2 Runtime because its credential authorized the old compactor
+    policy but not eval_long_source_compactor_32k@1. No model call or allocation existed.
+    Correcting the credential authorization made the same Run run without a restart.
+  origin: >-
+    git blame attributes the discarded-resolution branch to repository baseline
+    14dddad611a579c7a8611ecdb5727ec3647b58ad, not an identifiable implementation task.
+    V487-002/003/004 later changed allocation slots but did not introduce this branch.
+  siblings: >-
+    Check model and model-free placement, main/compactor/summarizer model authorization,
+    Runtime credential and configuration resolution, alternate Runtime candidates,
+    busy compatible candidates, multi-binding assignments, location and capability
+    absence, principal refresh, database/provider outages, queue pause and cancellation.
+  boundary: >-
+    Control Plane classifies candidate configuration rejection only after checking
+    location/capability-compatible live candidates including busy slots. Scheduler
+    owns the durable preparation termination using its existing failure mechanism.
+    No model invocation, credential mutation, new queue timer or new lease is added.
+  decision: >-
+    Agent proposal selected for this fix: when a binding has explicit deterministic
+    configuration rejections and no live configuration-compatible alternative,
+    return a typed permanent preparation rejection and expose the existing
+    worker_execution_config_unavailable failure. Busy valid alternatives and absent
+    fleet/capabilities retain ordinary capacity waiting. A blanket preparation
+    timeout is simpler but hides the cause and incorrectly charges legitimate queue
+    time; revisit only if a separate user-selected queue deadline is needed.
+scope:
+  in:
+  - Classify deterministic all-candidate configuration rejection after the existing bounded principal refresh, without discarding a valid busy alternative or leaking provider errors or secrets.
+  - Use the existing Scheduler abort/failure path to publish the classified permanent error with zero prepared allocations or model calls.
+  - Update the owning placement/Scheduler specification and add real PostgreSQL regression coverage plus candidate fallback and ordinary capacity cases.
+  - Preserve the running research deployment, source/profile pins, model and concurrency1; validate the fix separately from model-quality outcomes.
+  out:
+  - Arbitrary queue expiry, changing model or concurrency, allocation/lease redesign, applying a new Server build in the middle of a measured model series, or altering historical outcomes.
+acceptance_criteria:
+- id: A1
+  text: A real persisted Run with an otherwise compatible idle Runtime and unauthorized main or auxiliary model policy reaches a visible permanent worker_execution_config_unavailable termination, with no prepared allocation or model invocation.
+- id: A2
+  text: An authorized alternative is still selected; a busy authorized alternative, absent fleet/capabilities/location and an incomplete slot matching retain capacity deferral rather than a false permanent rejection.
+- id: A3
+  text: Multi-binding and model-free requests follow the same classification; current principal refresh, cancellation and queue pause remain bounded and opaque store/provider errors are not collapsed into capacity or configuration rejection.
+- id: A4
+  text: Real-path regression fails on the previous implementation; full touched-package suites and lint pass, with database skips reported accurately.
+tests:
+- command: CONTRACTOR_TEST_DATABASE_URL=<disposable-db> go test -count=1 ./internal/controlplane ./internal/scheduler
+  covers: [A1, A2, A3, A4]
+- command: make lint
+  covers: [A1, A2, A3, A4]
+
+verification:
+  evidence: docs/research/placement-configuration-rejection-20261211.json
+  outcome: Real Registry/RuntimeConfig/PostgreSQL/Scheduler reproduction now ends an unadmitted Run with permanent worker_execution_config_unavailable, zero allocations and zero Worker calls. Busy authorized alternatives, updated busy principal labels, main/compactor/summarizer, model-free and multi-binding cases are covered.
+  checks:
+  - Full touched Go packages passed871 tests including subtests, zero skips, using one owned disposable database; database explicitly dropped.
+  - New regressions fail behaviorally on the previous placement/Scheduler implementation and compile successfully there; fixed sources restored exactly.
+  - make lint passed, including239 script tests with4 declared skips and4 Runtime layer contracts kept. An earlier temporary directory inside the checkout violated an existing evidence-path test assumption; rerunning with a canonical external temporary directory passed without changing that test.
+  delivery: Source fix is separate from the running-model study. No new Server build is deployed during the measured series; live credential authorization was repaired through normal immutable credential/RuntimeConfig publication and CAS label binding.
