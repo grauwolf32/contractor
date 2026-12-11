@@ -11,6 +11,60 @@ import {
   fulfillJSON,
   mockAPI,
 } from "./support/mock-api";
+import { installResearchAPI } from "./support/research-api";
+
+for (const state of ["active", "draft"] as const) {
+  test(`opening Scope preserves the ${state} research objective`, async ({
+    page,
+  }) => {
+    const { audit } = await installResearchAPI(page, state);
+    audit.state = state;
+    const scope = {
+      objective: "Review the uploaded documents and their references. ".repeat(
+        4,
+      ),
+      target: "collection-" + "a".repeat(80),
+      authorizationScope: "Only the selected collection is in scope. ".repeat(
+        6,
+      ),
+    };
+    audit.scope = scope;
+    await page.goto(
+      state === "draft"
+        ? `/projects/${RESEARCH_PROJECT}/audits/${RESEARCH_AUDIT}`
+        : `/checks?check=${RESEARCH_AUDIT}`,
+    );
+    const card = page.getByRole("region", { name: "Research objective" });
+    const objective = card.getByText(scope.objective.trim(), {
+      exact: true,
+    });
+    const details = card.locator("details");
+    const summary = details.locator("summary");
+    await expect(details).toHaveJSProperty("open", state === "draft");
+    if (state === "draft") await summary.click();
+    for (const width of [1440, 1024, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const closed = await objective.boundingBox();
+      expect(closed).not.toBeNull();
+      await summary.focus();
+      await summary.press("Enter");
+      await expect(details).toHaveJSProperty("open", true);
+      await expect(
+        card.getByText(scope.authorizationScope.trim()),
+      ).toBeVisible();
+      expect(await objective.boundingBox()).toEqual(closed);
+      const target = card.locator(".ui-caption");
+      expect((await summary.boundingBox())!.y).toBeGreaterThanOrEqual(
+        await target.evaluate((node) => node.getBoundingClientRect().bottom),
+      );
+      expect(
+        await card.evaluate((node) => node.scrollWidth <= node.clientWidth),
+      ).toBe(true);
+      await summary.press("Enter");
+      await expect(details).toHaveJSProperty("open", false);
+    }
+  });
+}
 
 test("an off-page selected Task receives its final collected result", async ({
   page,
