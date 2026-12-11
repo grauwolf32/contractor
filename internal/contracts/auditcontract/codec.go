@@ -158,7 +158,7 @@ func Decode(data, context []byte) ([]byte, error) {
 			return nil, errInvalid
 		}
 		program := trusted["program"].(map[string]any)
-		if !validProposalMaterialCount(value, trusted) || !validProposals(value, program, trusted["materials"].(map[string]any)) {
+		if !validProposalBudget(value, trusted) || !validProposalMaterialCount(value, trusted) || !validProposals(value, program, trusted["materials"].(map[string]any)) {
 			return nil, errInvalid
 		}
 	case "contractor.audit.context.v1":
@@ -422,6 +422,13 @@ func validProgram(v map[string]any) bool {
 }
 
 func validProposalContext(value map[string]any) bool {
+	remaining := value["remaining_budget"].(map[string]any)
+	limits := value["program"].(map[string]any)["limits"].(map[string]any)
+	for field, limit := range map[string]string{"tasks": "max_tasks", "hypotheses": "max_hypotheses", "hypothesis_revisions": "max_hypothesis_revisions", "hypothesis_bytes": "max_hypothesis_bytes", "submitted_runs": "max_submitted_runs"} {
+		if remaining[field].(float64) > limits[limit].(float64) {
+			return false
+		}
+	}
 	materials := value["materials"].(map[string]any)
 	originals := value["input_sources"].(map[string]any)
 	if len(materials) != len(originals) {
@@ -471,6 +478,12 @@ func validProposalContext(value map[string]any) bool {
 	}
 	_, err = Decode(data, nil)
 	return err == nil
+}
+
+func validProposalBudget(value, context map[string]any) bool {
+	remaining := context["remaining_budget"].(map[string]any)
+	return len(value["work"].([]any)) <= int(remaining["tasks"].(float64)) &&
+		len(value["hypotheses"].(map[string]any)) <= int(min(remaining["hypotheses"].(float64), remaining["hypothesis_revisions"].(float64)))
 }
 
 func validInputSelections(task, binding, inputs, materials map[string]any) bool {

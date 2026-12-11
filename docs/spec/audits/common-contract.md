@@ -43,7 +43,7 @@ that ID and no second Project hypothesis registry.
 | `context` | Trusted Audit/task/Run or Project/Finding/Run binding, exact Workflow identity/digest, bounded item membership and objective, optional exact readable hypothesis snapshot and admitted evidence descriptors |
 | `proposal-context` | Server-local pinned program and exact selected material handles used to validate producer choices; not a model-authored program or second execution state |
 | `proposals` | [Local hypotheses, exact grounds and optional work](hypotheses.md#HG-R6); no persisted IDs or automatic admission |
-| `proposal_context` | Frozen Run-local research handles, original input identities, allowed Program and explicitly selected observations |
+| `proposal_context` | Frozen Run-local research handles, original input identities, allowed Program, remaining capacity snapshot (HG-R18) and explicitly selected observations |
 | `proposal_binding` | Frozen configured context/output refs for the current producer Run, owned by its trusted materializer |
 | `prepared-work` | Deterministic work selections and exact ordinary inputs; no assigned Task identity or permission |
 | `prepared-work-context` | Server-local pinned program, trusted producer Run and admitted exact material descriptors |

@@ -277,6 +277,29 @@ def test_shared_tool_resolves_configured_roles_cas_and_cumulative_selections():
                 selected_materials_json=json.dumps(refs),
             )
         assert client.writes == 0
+        # Two individually valid, distinct records still cannot fit a snapshot
+        # with one slot. Every rejection precedes the ordinary output write.
+        original_budget = dict(context["remaining_budget"])
+        for field in ("tasks", "hypotheses", "hypothesis_revisions"):
+            context["remaining_budget"] = original_budget | {field: 1}
+            hypotheses = {"candidate": valid}
+            work = [check]
+            if field == "tasks":
+                work.append(check | {"key": "different", "objective": "Check another condition"})
+            else:
+                hypotheses[private_alias] = valid | {"statement": private_value}
+            with pytest.raises(ToolInputError) as rejected:
+                await tool(json.dumps(hypotheses), json.dumps(work))
+            response = _safe_tool_response(tool.name, rejected.value)
+            assert response["error"]["field"] == (
+                "work_json" if field == "tasks" else "hypotheses_json"
+            )
+            assert "at most 1" in response["error"]["message"]
+            assert private_alias not in json.dumps(response)
+            assert private_value not in json.dumps(response)
+            assert len(json.dumps(response).encode()) < 512
+            assert client.writes == 0
+        context["remaining_budget"] = original_budget
         # A fresh ordinary tool call corrects the rejected content. No automatic
         # retry, relaxed schema, alternate write or synthetic success is involved.
         corrected = json.dumps([check | {"inputs": {"source": "generated-material"}}])

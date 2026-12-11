@@ -1,0 +1,75 @@
+schema_version: '1.0'
+id: V546-002
+title: Give hypothesis producers trusted remaining limits and reject oversized packages before saving
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, python, json, markdown]
+goal: A hypothesis producer sees the remaining Audit capacity and can correct an oversized proposal locally before a successful Run reaches atomic intake.
+demonstration: The real Run creation path freezes the remaining capacity including its own Task and reserved Run; the ordinary Runtime tool rejects two checks when only one Task remains, permits a corrected one-check package and preserves Server intake race checks.
+context:
+  authority: User decision 2026-12-11 requests remaining budget context, early package size checking and a repeat on the same model.
+  proposal: docs/proposals/0064-narrow-audit-cycle-pilot.md
+  specification:
+    - docs/spec/audits/hypotheses.md
+    - docs/spec/audits/common-contract.md
+    - docs/spec/audits/execution.md
+  boundary: The existing claim-bound Run creation transaction owns the snapshot. Runtime performs necessary prechecks through the shared contract; existing atomic intake remains authoritative. Snapshot capacity is no reservation and may decrease while a Run executes.
+  alternatives: A prompt-only cap cannot know counters; a live budget tool adds a reader and still races. Freeze exact counters in the existing context and retain final admission checks.
+scope:
+  in:
+    - Required bounded remaining Task, hypothesis, revision, hypothesis-byte and reserved Run capacity in the frozen proposal context.
+    - Expose that snapshot in the existing result overview as well as the readable context.
+    - Shared Go/Python rejection of packages exceeding snapshot record capacity, and safe corrective Runtime diagnostics before output writes.
+    - Real PostgreSQL creation/atomic admission regression and shared golden boundary cases.
+  out:
+    - Token quotas, semantic deduplication, new controllers/readers/receipts, changed model or immutable prompt identities, automatic truncation of model output.
+requirements:
+  - id: R1
+    text: Server derives remaining counters under the existing Audit row lock; producer Task and all reserved Runs are already charged. Task capacity includes iteration capacity.
+  - id: R2
+    text: Runtime rejects excess Tasks or new hypothesis/revision counts before saving and reports a safe bounded correction; empty and hypothesis-only decisions remain valid within capacity.
+  - id: R3
+    text: Bytes and remaining Run attempts are descriptive remaining limits, not guarantees of schedulability; existing assembled-document byte limits and authoritative cumulative admission remain strict.
+  - id: R4
+    text: No fallback for missing budget in new proposal-context documents; Go/Python use the same schema and golden cases. Existing successful intake receipts replay before context reads.
+failure_outcomes:
+  - operation: Create trusted context and save proposals
+    permanent: Invalid/missing snapshot or oversized package fails strictly before writes; corrected tool input is a new explicit call.
+    retryable: Existing bounded storage conflict and artifact CAS policies.
+    ambiguous: Existing Run creation and Task acceptance receipts reconcile the original identity.
+    cancelled: Existing Project/Audit/Run fences and allocation cleanup.
+    timeout: Existing creation, tool, Stage and Audit deadlines; no new timeout.
+cardinality:
+  - collection: Budget snapshot
+    expected: Five integer counters, one Audit row.
+    maximum: Existing Program maxima; no Task/hypothesis history scan.
+    bound: Constant-size indexed read under the existing transaction.
+  - collection: Proposal package
+    expected: Up to2 hypotheses and2 checks in the pilot.
+    maximum: Existing128 combined records and1MiB canonical package;32KiB hypothesis.
+    bound: Existing shared validator and off-event-loop Runtime assembly.
+lifecycle:
+  - entity: Frozen proposal context
+    delete: Existing ordinary Run/Audit Artifact retention and deletion.
+    cascade: No new entity or hold.
+    retention: Exact snapshot stays with the ordinary frozen context and its existing refs.
+acceptance_criteria:
+  - id: A1
+    text: Real PostgreSQL Run creation yields correct initial and continuation counters including producer and reservations; no new scan or public API field.
+  - id: A2
+    text: Shared fixtures cover zero/exact/over capacity, malformed or missing budget, count boundaries and unchanged static byte limits; corrected Runtime calls save once.
+  - id: A3
+    text: A context that becomes stale cannot bypass atomic intake, partial writes or receipt replay; touched package suites and contract generation checks pass.
+tests:
+  - command: go test -tags=integration -count=1 ./internal/auditcontroller ./internal/auditstore/... ./internal/runservice ./internal/auditservice ./internal/contracts/auditcontract
+    covers: [A1, A2, A3]
+  - command: make test-runtime
+    covers: [A2, A3]
+  - command: make test-wire-cross-language
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

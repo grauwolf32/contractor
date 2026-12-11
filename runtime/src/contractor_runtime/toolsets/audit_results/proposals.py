@@ -126,6 +126,11 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
     description = """Save proposed hypotheses and optional checks as an ordinary Run output.
 
     Read the configured proposal context and relevant exact materials first.
+    Its remaining_budget is a frozen Server snapshot: tasks already includes this
+    producer, and submitted_runs subtracts all reserved attempts. Fit the entire
+    package into tasks, hypotheses and hypothesis_revisions; never guess counters.
+    Byte and Run capacity are informative, not a reservation or guarantee: the
+    Server rechecks final assembled bytes and current limits at atomic intake.
     hypotheses_json is a JSON-encoded object mapping local names to hypotheses.
     Every hypothesis requires statement and grounds strings and a scope object
     whose values are strings (for example actor, operation and conditions).
@@ -280,6 +285,22 @@ def assemble_proposals(
         proposed = decode_audit_document(data, schema="contractor.audit.proposals.v1")
     except ValidationError as error:
         raise _proposal_schema_error(error) from None
+    remaining = trusted["remaining_budget"]
+    if len(work) > remaining["tasks"]:
+        raise _ProposalBindingError(
+            "work_json",
+            f"The frozen Audit snapshot permits at most {remaining['tasks']} new Tasks. "
+            "Reduce this entire package before saving; do not split it into repeated calls. "
+            "Saving a correction replaces this Run output and does not reserve capacity.",
+        )
+    hypothesis_capacity = min(remaining["hypotheses"], remaining["hypothesis_revisions"])
+    if len(seeds) > hypothesis_capacity:
+        raise _ProposalBindingError(
+            "hypotheses_json",
+            f"The frozen Audit snapshot permits at most {hypothesis_capacity} new hypotheses. "
+            "Reduce hypotheses and their associated checks together, or save an empty "
+            "decision. The Server rechecks current capacity at atomic intake.",
+        )
     materials = dict(trusted["materials"])
     original_by_local = {
         jcs.canonicalize(m["ref"]): trusted["input_sources"][key] for key, m in materials.items()
