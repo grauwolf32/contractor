@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V429-009
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: a8d8bc5ac99a21bbd69b2240bf8df7cde81a65be
 depends_on: []
 languages: [typescript]
 goal: Keep evidence headers short while retaining direct access to the exact artifact revision.
@@ -27,3 +28,7 @@ tests:
     covers: [A1, A2]
   - command: cd ui && corepack pnpm exec playwright test e2e/issue-review-design.spec.ts
     covers: [A1, A2]
+verification:
+  result: >-
+    Verified the exact demo evidence card in Issues and Inbox at 1440, 390 and 320 px on UI 0.11.65. The 390 px header shrank from 158 to 109 px. Keyboard disclosure, full-reference copy, preview and direct links passed.
+    make ui-verify and make ui-gates passed, along with all 41 Chromium tests in the Issue review and responsive layout suites.
