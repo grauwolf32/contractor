@@ -71,3 +71,22 @@ source/tasks/scorers обязательны и равны; native model revision
 все8 исходных позиций, maxInFlight1 и global model admission1. Модель совпадает
 с protocol; первый dispatch выполнен после коммита81da3847870d11a8a61942a222792a334aa21e1d.
 Серия может занять несколько часов. Агрегатных результатов пока нет.
+
+
+## Частичный исход: предел ответа компактора
+
+Первые crAPI участники обоих вариантов завершили Audit с gap `execution-failed`
+на генераторе: control на Task4, candidate на Task10. Это не решение
+«полезных проверок больше нет». Native `compaction.lastCause=output_limit_exceeded`
+и8192 output tokens указывают на общий предел ответа вспомогательной модели.
+Control не успел сохранить checkpoint этого Run; candidate сохранил один,
+затем следующая попытка сжатия того же Run отказала. Пустые `termination` и
+`diagnostics.items` не отменяют этого наблюдения из Runtime diagnostics.
+[Точная частичная evidence](long-source-cycle-20261211/early-failures.json).
+
+Все8 исходных позиций продолжают выполняться без изменения frozen protocol,
+лимитов или выборочных повторов. Короткая четырёхзадачная квалификация не
+доказала достаточность8192 на более длинном продолжении. Предложен отдельный
+[полный повтор с32768 output tokens компактора](../../tasks/v547-002-compactor-capacity-repeat.yml),
+на той же Qwen и при том же admission1, после завершения и учёта этой серии.
+Это agent proposal внутри исследования, без изменения production defaults.

@@ -1,0 +1,145 @@
+{
+  "status": "partial observation, not the completed eight-member outcome",
+  "observedAt": "2026-12-11T13:34:00Z",
+  "failure": "output_limit_exceeded",
+  "sharedCompactorMaxOutputTokens": 8192,
+  "members": [
+    {
+      "memberId": "8f16b17e659ad83bf8889787b6350278a4161eba2d7e5d7af1e8f0d7fb0c1091",
+      "variant": "control",
+      "runId": "run_bf9d1f1a8b26e38ab49ea8311b7d2b3d",
+      "workflow": "eval-long-source-control-generate@1",
+      "compaction": {
+        "invocationId": "worker-3d4bdb68e3a3481ba9b96f701828e700",
+        "generation": 0,
+        "phase": "failed",
+        "attempts": 1,
+        "failures": 1,
+        "archiveReads": 0,
+        "inputBytes": 71881,
+        "summaryBytes": 0,
+        "reasoningAvailable": 6,
+        "reasoningIncluded": 0,
+        "reasoningTruncated": 0,
+        "lastCause": "output_limit_exceeded",
+        "beforePrompt": {
+          "generation": 0,
+          "promptTokens": 33033
+        }
+      },
+      "modelPhases": {
+        "main": {
+          "modelCalls": 7,
+          "inputTokens": 148861,
+          "outputTokens": 3251,
+          "totalTokens": 152112,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 20190
+        },
+        "compaction": {
+          "modelCalls": 1,
+          "inputTokens": 26011,
+          "outputTokens": 8192,
+          "totalTokens": 34203,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 38883
+        },
+        "finalization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 0
+        },
+        "summarization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "runMetrics": {
+        "reportsComplete": true,
+        "modelCalls": 8,
+        "inputTokens": 174872,
+        "outputTokens": 11443,
+        "totalTokens": 186315,
+        "toolCalls": 18,
+        "toolFailures": 1,
+        "errorCount": 0,
+        "truncated": false
+      }
+    },
+    {
+      "memberId": "c0cf20d8e8edfca570f3bfa7b19bbca11b2d70ed256d4f01bb666c557d4719ed",
+      "variant": "candidate",
+      "runId": "run_4447c5cccf59f25e6a7b751c94eb8c74",
+      "workflow": "eval-long-source-candidate-generate@1",
+      "compaction": {
+        "invocationId": "worker-544a6cb423c84ac1967647a33b527ac7",
+        "generation": 1,
+        "phase": "failed",
+        "attempts": 2,
+        "failures": 1,
+        "archiveReads": 0,
+        "inputBytes": 158131,
+        "summaryBytes": 7404,
+        "reasoningAvailable": 10,
+        "reasoningIncluded": 0,
+        "reasoningTruncated": 0,
+        "lastCause": "output_limit_exceeded",
+        "beforePrompt": {
+          "generation": 1,
+          "promptTokens": 35009
+        }
+      },
+      "modelPhases": {
+        "main": {
+          "modelCalls": 12,
+          "inputTokens": 268785,
+          "outputTokens": 4803,
+          "totalTokens": 273588,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 32712
+        },
+        "compaction": {
+          "modelCalls": 2,
+          "inputTokens": 54997,
+          "outputTokens": 12787,
+          "totalTokens": 67784,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 63330
+        },
+        "finalization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 0
+        },
+        "summarization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "runMetrics": {
+        "reportsComplete": true,
+        "modelCalls": 14,
+        "inputTokens": 323782,
+        "outputTokens": 17590,
+        "totalTokens": 341372,
+        "toolCalls": 30,
+        "toolFailures": 1,
+        "errorCount": 0,
+        "truncated": false
+      }
+    }
+  ],
+  "noSelectiveRetry": true
+}

@@ -284,7 +284,7 @@
     },
     "long547": {
       "path": "docs/research/long-source-cycle-evaluation-20261211.md",
-      "sha256": "7ebc427934d22fdc33ffe6025b79ff6133e9a464369520fbcfc3be60786dfe5c"
+      "sha256": "1e49273110a65a7f668cf3cb473fe5878cb3a60a8c9d03ed4db0d9395cf2216d"
     },
     "long547protocol": {
       "path": "docs/research/long-source-cycle-20261211/protocol.json",
@@ -297,11 +297,15 @@
     "long547start": {
       "path": "docs/research/long-source-cycle-20261211/execution-start.json",
       "sha256": "482513df8ace44c390e25e9d443af97eff19032cfeac54634f151ebeae0bf108"
+    },
+    "long547early": {
+      "path": "docs/research/long-source-cycle-20261211/early-failures.json",
+      "sha256": "243691a98d561d4c0f211c3a00a5e672ee045d4db0ccaf6e21c7aa01f87f1b9a"
     }
   },
   "inputs": {
-    "data.json": "9b55a7783bb754e647706ad2e164e0ad5d95d82ce7ade651997ad1b6fd5f18ee",
+    "data.json": "cf1c864e75815cff62c5f2485937942b4d9ad03e51d9f08a4a446ceac25ef52f",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "9e111d59ea26a909a123954ed6114df544b934c558387b77ee5e276773106060"
+  "htmlSHA256": "96a274fdae469d68bfc95747b69a2418464763817e3d0bfa2ab694f0cef0748a"
 }

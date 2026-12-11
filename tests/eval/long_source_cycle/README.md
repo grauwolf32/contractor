@@ -36,6 +36,12 @@ with strict exact-claim correctness and source-grounded reference coverage.
 Controls and conditional properties are not independent vulnerabilities.
 Post-hoc publication grouping remains separate from native duplicate status.
 Native human-review remains unscored; assistant source adjudication is explicit.
+Exact correctness covers the original statement and scope: a material narrowing
+in the check's limitations does not revise its hypothesis. Source-based family
+grouping is descriptive and assigned explicitly after the run. A bundled check
+can cover several separately owned property families; the same family is counted
+once per Audit regardless of how many hypotheses or publications mention it.
+Report these groups so bundling does not itself earn or lose novelty credit.
 
 Predeclared late work has Task ordinal greater than30; early work has ordinal
 at most30. Also report generation number and selected-result count/bytes/age.
