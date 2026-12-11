@@ -6,7 +6,8 @@ epic: audits
 kind: chore
 introduced_by: V545-001
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 32f0353c0c210d7b59024787920ed45fe2010b54
 depends_on: [V545-001]
 languages: [json, html]
 goal: The generated dependency view and lint gate include the immutable narrow Audit catalog identities already present in main.

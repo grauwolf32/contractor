@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-73 open tasks: 11 in progress, 44 pending, 1 partial, 17 deferred. 1984 finished: 1962 completed, 22 archived.
+72 open tasks: 10 in progress, 44 pending, 1 partial, 17 deferred. 1985 finished: 1963 completed, 22 archived.
 
 ## In progress
 
@@ -21,7 +21,6 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
 | [V546-001](v546-001-control-plane-pilot-qualification.yml) | evals | chore | P1 | Trace the narrow Audit infrastructure interruptions and qualify the repeat transport |
-| [V546-004](v546-004-catalog-dependency-graph.yml) | audits | chore | P2 | Refresh the catalog dependency graph after narrow Audit identities were added |
 
 ## Pending
 
@@ -183,7 +182,7 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 28 | 25 | 18 | 45 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 39 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
-| Audits (`audits`) | 11 | 84 | 113 | 48 | 196 |
+| Audits (`audits`) | 10 | 84 | 113 | 48 | 196 |
 | Evaluations (`evals`) | 9 | 29 | 68 | 65 | 81 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 88 | 49 | 93 |
