@@ -5,7 +5,8 @@ milestone: audit-maintenance-2026-10
 epic: audits
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 9488965575506c4050fd353b3437637808c5fe13
 depends_on: []
 languages: [go, python, json, markdown]
 goal: A hypothesis producer sees the remaining Audit capacity and can correct an oversized proposal locally before a successful Run reaches atomic intake.
@@ -73,3 +74,7 @@ tests:
     covers: [A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+
+verification:
+  evidence: tasks/evidence/v546-002-verification-20261211.json
+  outcome: Real PostgreSQL, full Runtime7307passed/151skipped, wire and lint pass; owned database dropped. Live qualification remains V546-001.
