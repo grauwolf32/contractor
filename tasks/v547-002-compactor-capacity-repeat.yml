@@ -66,3 +66,9 @@ continuation:
   budget: 111300594 observed tokens and39234175ms remain after the original known costs/execution window; cancelled-call usage remains partial. Repair downtime excluded explicitly.
   observer: V547-005 completed;24 deterministic tests and make lint pass, native cancelled54Run and ready6position read checks pass without model calls.
   live_observer_check: Restarted only observer; original native revision/Start receipt/Audit/Run and history prefix retained, no Cancel. First original Run succeeded and traces reconciled; exact worker/compactor Qwen aliases verified. No model member repeated by this check.
+
+interim_2137:
+  evidence: docs/research/long-source-cycle-continuation6-20261211/interim-2137.json
+  native: Two continuation positions settled, third running, three unsubmitted; exact model/concurrency1 retained. No observer errors or collector gap;38 continuation Runs reconciled, one active.
+  comparison: Retained crAPI pair10vs16 checks, continuation VaultPay14vs8; tokens per accepted check lower15.54pct and13.17pct for narrow respectively. Combined24vs24 checks,11.360733Mvs10.285206M tokens, after-compaction19vs15 accepted conclusions. All76 completed-pair Runs reconciled.
+  limitation: All four Audits ended with failed generator compaction, no check ordinal above30, source precision unscored. VaultPay both summary_too_large at22vs13 Tasks despite38vs47 remaining slots. Counts of accepted checks are not verified findings; interrupted original overhead remains separate and partial.

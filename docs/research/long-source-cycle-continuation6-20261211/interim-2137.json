@@ -1,0 +1,1170 @@
+{
+  "observedAt": "2026-12-11T18:37:49.544818+00:00",
+  "nativeStatus": {
+    "at": "2026-12-11T18:37:49.544818+00:00",
+    "experimentId": "experiment-fd0f3b810a6b64d2be38503cb4f834c7",
+    "state": "running",
+    "members": [
+      {
+        "caseId": "vaultpay-repeat-1",
+        "variant": "control",
+        "memberId": "91b19d479ff455a5749007e2d5884b070fdf4bec5062c776f602b9f6abe040d5",
+        "executionState": "succeeded",
+        "tokens": {
+          "value": 5924971,
+          "completeness": "complete"
+        }
+      },
+      {
+        "caseId": "vaultpay-repeat-1",
+        "variant": "candidate",
+        "memberId": "789ab72b3fd913e380589464538713727f533f0a119ca8c20d8528577536eb1b",
+        "executionState": "succeeded",
+        "tokens": {
+          "value": 2939807,
+          "completeness": "complete"
+        }
+      },
+      {
+        "caseId": "vaultpay-repeat-2",
+        "variant": "control",
+        "memberId": "adae50f2a95735f73026bcb47f689fdf037ed03b008ed218e73e2cec5ab1c3ab",
+        "executionState": "running",
+        "tokens": {
+          "value": 637285,
+          "completeness": "partial"
+        }
+      },
+      {
+        "caseId": "vaultpay-repeat-2",
+        "variant": "candidate",
+        "memberId": "4f63d3ffed4d5711207bc9eb21fef94649e6c65f9d870acebf43f11dcbed4753",
+        "executionState": "not_submitted",
+        "tokens": null
+      },
+      {
+        "caseId": "crapi-workshop-repeat-2",
+        "variant": "control",
+        "memberId": "a7acac0aeeafe71e9a8915fb6d5f44e8cefa732f0a8bac192876c7a21fc23eae",
+        "executionState": "not_submitted",
+        "tokens": null
+      },
+      {
+        "caseId": "crapi-workshop-repeat-2",
+        "variant": "candidate",
+        "memberId": "e16d629bb91c2590b6071e6d3767f284ad56e3537cefe0eba46f9459b8f0d7e8",
+        "executionState": "not_submitted",
+        "tokens": null
+      }
+    ],
+    "receiverHealthy": true,
+    "latestObservation": {
+      "observedAt": "2026-12-11T18:37:46.826180+00:00",
+      "progress": "known",
+      "state": "running",
+      "knownRuns": 39,
+      "remainingPlannedRuns": 322,
+      "capacity": "available"
+    },
+    "delivery": {
+      "knownRuns": 39,
+      "reconciledRuns": 38,
+      "at": "2026-12-11T18:37:46.916239+00:00"
+    },
+    "sameModel": true,
+    "concurrency": 1
+  },
+  "vaultpayRepeat1": {
+    "control": {
+      "arm": "control",
+      "memberId": "91b19d479ff455a5749007e2d5884b070fdf4bec5062c776f602b9f6abe040d5",
+      "auditId": "audit-eval-09c33d869ee8aecce9c62e6299c33944032a25c4872212326b459d52ca25863e",
+      "memberState": "succeeded",
+      "tasks": 22,
+      "runOutcomes": {
+        "succeeded": 21,
+        "failed": 1
+      },
+      "acceptedChecks": 14,
+      "checksAfterCP": 11,
+      "committedCP": 25,
+      "tokens": 5924971,
+      "tokenCoverage": "complete",
+      "tokensPerAcceptedCheck": 423212.21428571426,
+      "compactionTokens": 844597,
+      "lateChecksAbove30": 0,
+      "runs": [
+        {
+          "ordinal": 1,
+          "runId": "run_ccbc2526b599f39f09d6b42c1de21d99",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 174474,
+          "phases": {
+            "main": 174260,
+            "compaction": 0,
+            "finalization": 214,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 2,
+          "runId": "run_1eea9d5649a0c71ceabb56a366a74aa2",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 214528,
+          "phases": {
+            "main": 193630,
+            "compaction": 20898,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 3,
+          "runId": "run_6b575ba9db9287df8d2a4dc18a1b4ed6",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 251393,
+          "phases": {
+            "main": 226322,
+            "compaction": 25071,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 4,
+          "runId": "run_8374cfd15cc8e96e756b668c41e16241",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 190077,
+          "phases": {
+            "main": 189857,
+            "compaction": 0,
+            "finalization": 220,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 5,
+          "runId": "run_0178afaa2dd1f46c193da910b6457075",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 230155,
+          "phases": {
+            "main": 210959,
+            "compaction": 19196,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 6,
+          "runId": "run_cb57cd6311d5b94a4fd9986569ef4f5e",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 213031,
+          "phases": {
+            "main": 192271,
+            "compaction": 20760,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 7,
+          "runId": "run_0b56f6130fe6d5923b0d6d8ee30ffd82",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 329493,
+          "phases": {
+            "main": 297653,
+            "compaction": 31614,
+            "finalization": 226,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 8,
+          "runId": "run_52f9461c68f29c6c480faaa1c56e6ecc",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 194662,
+          "phases": {
+            "main": 194662,
+            "compaction": 0,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 9,
+          "runId": "run_fae6e82a9640243293fda4b80788c840",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 214554,
+          "phases": {
+            "main": 194918,
+            "compaction": 19636,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 10,
+          "runId": "run_c32ee23a671bc3c02aab885ef1ffd87f",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 323329,
+          "phases": {
+            "main": 291247,
+            "compaction": 31876,
+            "finalization": 206,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 11,
+          "runId": "run_89162a876bbf485489c1a26c02f8066b",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 210622,
+          "phases": {
+            "main": 189925,
+            "compaction": 20697,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 12,
+          "runId": "run_37a10f341cffd3979dee5d328fd04c3e",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 191102,
+          "phases": {
+            "main": 191102,
+            "compaction": 0,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 13,
+          "runId": "run_6a988523464367c68b729e6894864e7f",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 181767,
+          "phases": {
+            "main": 151160,
+            "compaction": 30372,
+            "finalization": 235,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 14,
+          "runId": "run_306345a77ca5431558c0c6e50ac576d6",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 204342,
+          "phases": {
+            "main": 184093,
+            "compaction": 20249,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 15,
+          "runId": "run_273b8bb59a31203a97689352aed9998e",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 332199,
+          "phases": {
+            "main": 310264,
+            "compaction": 21935,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 16,
+          "runId": "run_56154641bfbaa87a3172ad710ea384d7",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 339555,
+          "phases": {
+            "main": 255771,
+            "compaction": 83575,
+            "finalization": 209,
+            "summarization": 0
+          },
+          "committedCP": 2,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 17,
+          "runId": "run_06aacc892c2404bbbce1010c940bf49a",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 218269,
+          "phases": {
+            "main": 218269,
+            "compaction": 0,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 18,
+          "runId": "run_c639807426aa6d79496a47dc6f0a7ac4",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 199730,
+          "phases": {
+            "main": 175346,
+            "compaction": 24384,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 19,
+          "runId": "run_91e84f34839e652da12d38f22535e4a4",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 322273,
+          "phases": {
+            "main": 237160,
+            "compaction": 84902,
+            "finalization": 211,
+            "summarization": 0
+          },
+          "committedCP": 2,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 20,
+          "runId": "run_ef83132b7254f0555eda9d3efcfe9ae1",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 200296,
+          "phases": {
+            "main": 178344,
+            "compaction": 21952,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 21,
+          "runId": "run_f3a8d7afc9196770f3e5a415a290a7fd",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 244016,
+          "phases": {
+            "main": 222008,
+            "compaction": 22008,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 22,
+          "runId": "run_c1fc5fca95e5648f94e1893f2e4b3b50",
+          "role": "generate",
+          "state": "failed",
+          "tokens": 945104,
+          "phases": {
+            "main": 599632,
+            "compaction": 345472,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 7,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": "execution-failed",
+          "compactionFailure": [
+            {
+              "invocationId": "worker-66d5b12f039c40c49f7fa759ef482c08",
+              "generation": 7,
+              "phase": "failed",
+              "attempts": 8,
+              "failures": 1,
+              "archiveReads": 0,
+              "inputBytes": 723705,
+              "summaryBytes": 15294,
+              "reasoningAvailable": 21,
+              "reasoningIncluded": 0,
+              "reasoningTruncated": 0,
+              "lastCause": "summary_too_large",
+              "beforePrompt": {
+                "generation": 7,
+                "promptTokens": 39333
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "ordinal": 2,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 3,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 5,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 6,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 8,
+          "accepted": true,
+          "afterCP": false,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 9,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 11,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 12,
+          "accepted": true,
+          "afterCP": false,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 14,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 15,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 17,
+          "accepted": true,
+          "afterCP": false,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 18,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 20,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 21,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        }
+      ],
+      "generations": [
+        {
+          "ordinal": 1,
+          "accepted": true,
+          "selectedObservations": 0,
+          "observationBytes": 2,
+          "contextBytes": 4221,
+          "remainingBudget": {
+            "hypotheses": 40,
+            "hypothesis_bytes": 1048576,
+            "hypothesis_revisions": 40,
+            "submitted_runs": 59,
+            "tasks": 59
+          }
+        },
+        {
+          "ordinal": 4,
+          "accepted": true,
+          "selectedObservations": 2,
+          "observationBytes": 3965,
+          "contextBytes": 10268,
+          "remainingBudget": {
+            "hypotheses": 38,
+            "hypothesis_bytes": 1045111,
+            "hypothesis_revisions": 38,
+            "submitted_runs": 56,
+            "tasks": 56
+          }
+        },
+        {
+          "ordinal": 7,
+          "accepted": true,
+          "selectedObservations": 4,
+          "observationBytes": 9007,
+          "contextBytes": 17374,
+          "remainingBudget": {
+            "hypotheses": 36,
+            "hypothesis_bytes": 1040605,
+            "hypothesis_revisions": 36,
+            "submitted_runs": 53,
+            "tasks": 53
+          }
+        },
+        {
+          "ordinal": 10,
+          "accepted": true,
+          "selectedObservations": 6,
+          "observationBytes": 14320,
+          "contextBytes": 24751,
+          "remainingBudget": {
+            "hypotheses": 34,
+            "hypothesis_bytes": 1035828,
+            "hypothesis_revisions": 34,
+            "submitted_runs": 50,
+            "tasks": 50
+          }
+        },
+        {
+          "ordinal": 13,
+          "accepted": true,
+          "selectedObservations": 8,
+          "observationBytes": 19704,
+          "contextBytes": 32199,
+          "remainingBudget": {
+            "hypotheses": 32,
+            "hypothesis_bytes": 1030984,
+            "hypothesis_revisions": 32,
+            "submitted_runs": 47,
+            "tasks": 47
+          }
+        },
+        {
+          "ordinal": 16,
+          "accepted": true,
+          "selectedObservations": 10,
+          "observationBytes": 24021,
+          "contextBytes": 38580,
+          "remainingBudget": {
+            "hypotheses": 30,
+            "hypothesis_bytes": 1027183,
+            "hypothesis_revisions": 30,
+            "submitted_runs": 44,
+            "tasks": 44
+          }
+        },
+        {
+          "ordinal": 19,
+          "accepted": true,
+          "selectedObservations": 12,
+          "observationBytes": 28925,
+          "contextBytes": 45548,
+          "remainingBudget": {
+            "hypotheses": 28,
+            "hypothesis_bytes": 1022791,
+            "hypothesis_revisions": 28,
+            "submitted_runs": 41,
+            "tasks": 41
+          }
+        },
+        {
+          "ordinal": 22,
+          "accepted": false,
+          "selectedObservations": 14,
+          "observationBytes": 35000,
+          "contextBytes": 53687,
+          "remainingBudget": {
+            "hypotheses": 26,
+            "hypothesis_bytes": 1017268,
+            "hypothesis_revisions": 26,
+            "submitted_runs": 38,
+            "tasks": 38
+          }
+        }
+      ],
+      "matchedFirst8Checks": {
+        "throughTaskOrdinal": 12,
+        "tokens": 2737420,
+        "generationTokens": 1017373,
+        "checkerTokens": 1720047,
+        "committedCP": 8,
+        "checksAfterCP": 6
+      }
+    },
+    "candidate": {
+      "arm": "candidate",
+      "memberId": "789ab72b3fd913e380589464538713727f533f0a119ca8c20d8528577536eb1b",
+      "auditId": "audit-eval-1e6d7e5308c524dc6c4661b9f418e71a587220cc1b262876f118f926db0e5f49",
+      "memberState": "succeeded",
+      "tasks": 13,
+      "runOutcomes": {
+        "succeeded": 12,
+        "failed": 1
+      },
+      "acceptedChecks": 8,
+      "checksAfterCP": 2,
+      "committedCP": 7,
+      "tokens": 2939807,
+      "tokenCoverage": "complete",
+      "tokensPerAcceptedCheck": 367475.875,
+      "compactionTokens": 245676,
+      "lateChecksAbove30": 0,
+      "runs": [
+        {
+          "ordinal": 1,
+          "runId": "run_74d7e07f16fbf0abecae2c45fb425006",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 207605,
+          "phases": {
+            "main": 207379,
+            "compaction": 0,
+            "finalization": 226,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 2,
+          "runId": "run_01477d8320439140d2663b077b13655d",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 162076,
+          "phases": {
+            "main": 162076,
+            "compaction": 0,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 3,
+          "runId": "run_3fc4dec2f77eaa5a58fb2030ad198514",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 219586,
+          "phases": {
+            "main": 219586,
+            "compaction": 0,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 4,
+          "runId": "run_ece29d8870f01413278166d893a21ca3",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 209514,
+          "phases": {
+            "main": 209302,
+            "compaction": 0,
+            "finalization": 212,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 5,
+          "runId": "run_678dbed115c242f2859acbb753a764e9",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 152085,
+          "phases": {
+            "main": 152085,
+            "compaction": 0,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 6,
+          "runId": "run_be50ce643756b06ec8671aa590ec1cd9",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 188954,
+          "phases": {
+            "main": 188954,
+            "compaction": 0,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 7,
+          "runId": "run_a2562f198331093a19386ab37c900d13",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 267251,
+          "phases": {
+            "main": 233624,
+            "compaction": 33420,
+            "finalization": 207,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 8,
+          "runId": "run_76c7c7c46e11f1a74fa0e0d38299bcfd",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 180569,
+          "phases": {
+            "main": 180569,
+            "compaction": 0,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 9,
+          "runId": "run_f9afce2e11548d2fcb07b3305b8e1988",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 223309,
+          "phases": {
+            "main": 202891,
+            "compaction": 20418,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 10,
+          "runId": "run_feaa0344cac8c30ed95ea5460530fd1a",
+          "role": "generate",
+          "state": "succeeded",
+          "tokens": 367538,
+          "phases": {
+            "main": 304223,
+            "compaction": 63090,
+            "finalization": 225,
+            "summarization": 0
+          },
+          "committedCP": 2,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 11,
+          "runId": "run_f82af1d3789478ffa780dfadf0763a66",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 228148,
+          "phases": {
+            "main": 209077,
+            "compaction": 19071,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 1,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 12,
+          "runId": "run_989ff5c9f622db1df76d364e2653a078",
+          "role": "check",
+          "state": "succeeded",
+          "tokens": 192618,
+          "phases": {
+            "main": 192618,
+            "compaction": 0,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 0,
+          "afterCP": false,
+          "traceReconciled": true,
+          "gap": null
+        },
+        {
+          "ordinal": 13,
+          "runId": "run_38fb5d977362e0511f3a2c2f399b9cfd",
+          "role": "generate",
+          "state": "failed",
+          "tokens": 340554,
+          "phases": {
+            "main": 230877,
+            "compaction": 109677,
+            "finalization": 0,
+            "summarization": 0
+          },
+          "committedCP": 2,
+          "afterCP": true,
+          "traceReconciled": true,
+          "gap": "execution-failed",
+          "compactionFailure": [
+            {
+              "invocationId": "worker-ec5d2d4bf0134a00862eb43a718a17b0",
+              "generation": 2,
+              "phase": "failed",
+              "attempts": 3,
+              "failures": 1,
+              "archiveReads": 0,
+              "inputBytes": 210103,
+              "summaryBytes": 12408,
+              "reasoningAvailable": 9,
+              "reasoningIncluded": 0,
+              "reasoningTruncated": 0,
+              "lastCause": "summary_too_large",
+              "beforePrompt": {
+                "generation": 2,
+                "promptTokens": 35284
+              }
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "ordinal": 2,
+          "accepted": true,
+          "afterCP": false,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 3,
+          "accepted": true,
+          "afterCP": false,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 5,
+          "accepted": true,
+          "afterCP": false,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 6,
+          "accepted": true,
+          "afterCP": false,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 8,
+          "accepted": true,
+          "afterCP": false,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 9,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 11,
+          "accepted": true,
+          "afterCP": true,
+          "verdicts": [
+            "supported"
+          ]
+        },
+        {
+          "ordinal": 12,
+          "accepted": true,
+          "afterCP": false,
+          "verdicts": [
+            "supported"
+          ]
+        }
+      ],
+      "generations": [
+        {
+          "ordinal": 1,
+          "accepted": true,
+          "selectedObservations": 0,
+          "observationBytes": 2,
+          "contextBytes": 4225,
+          "remainingBudget": {
+            "hypotheses": 40,
+            "hypothesis_bytes": 1048576,
+            "hypothesis_revisions": 40,
+            "submitted_runs": 59,
+            "tasks": 59
+          }
+        },
+        {
+          "ordinal": 4,
+          "accepted": true,
+          "selectedObservations": 2,
+          "observationBytes": 6724,
+          "contextBytes": 13031,
+          "remainingBudget": {
+            "hypotheses": 38,
+            "hypothesis_bytes": 1042434,
+            "hypothesis_revisions": 38,
+            "submitted_runs": 56,
+            "tasks": 56
+          }
+        },
+        {
+          "ordinal": 7,
+          "accepted": true,
+          "selectedObservations": 4,
+          "observationBytes": 13599,
+          "contextBytes": 21970,
+          "remainingBudget": {
+            "hypotheses": 36,
+            "hypothesis_bytes": 1036141,
+            "hypothesis_revisions": 36,
+            "submitted_runs": 53,
+            "tasks": 53
+          }
+        },
+        {
+          "ordinal": 10,
+          "accepted": true,
+          "selectedObservations": 6,
+          "observationBytes": 20727,
+          "contextBytes": 31162,
+          "remainingBudget": {
+            "hypotheses": 34,
+            "hypothesis_bytes": 1029595,
+            "hypothesis_revisions": 34,
+            "submitted_runs": 50,
+            "tasks": 50
+          }
+        },
+        {
+          "ordinal": 13,
+          "accepted": false,
+          "selectedObservations": 8,
+          "observationBytes": 28097,
+          "contextBytes": 40596,
+          "remainingBudget": {
+            "hypotheses": 32,
+            "hypothesis_bytes": 1022807,
+            "hypothesis_revisions": 32,
+            "submitted_runs": 47,
+            "tasks": 47
+          }
+        }
+      ],
+      "matchedFirst8Checks": {
+        "throughTaskOrdinal": 12,
+        "tokens": 2599253,
+        "generationTokens": 1051908,
+        "checkerTokens": 1547345,
+        "committedCP": 5,
+        "checksAfterCP": 2
+      }
+    }
+  },
+  "deltas": {
+    "tokensPerAcceptedCheckPercent": -13.169832392428582,
+    "matchedFirst8ChecksTokensPercent": -5.047343849317976,
+    "checkerTokensFirst8Percent": -10.04053958990655,
+    "generatorTokensThroughFirst8Percent": 3.3945268844366883,
+    "sixObservationJSONBytesPercent": 44.74162011173184
+  },
+  "combinedTwoCompletedPairs": {
+    "control": {
+      "acceptedChecks": 24,
+      "checksAfterCP": 19,
+      "tokens": 11360733,
+      "committedCP": 44
+    },
+    "candidate": {
+      "acceptedChecks": 24,
+      "checksAfterCP": 15,
+      "tokens": 10285206,
+      "committedCP": 34
+    },
+    "runs": 76,
+    "failedLastGenerators": 4,
+    "lateChecksAbove30": 0,
+    "scope": "Retained crAPI repeat1 pair + completed VaultPay repeat1 pair only; interrupted old VaultPay13Run overhead separate; all four planned repeat2 positions still excluded until settled."
+  },
+  "limits": [
+    "Accepted model checks are not independently verified Findings; native human review remains unscored.",
+    "No late check above ordinal30; all four completed Audits stopped after generator compaction failure, despite nonzero work budget.",
+    "First8 comparison is a matched prefix, excluding later costs in both arms; whole Audit figures include failed generators.",
+    "Same count of previous observations does not imply the same semantic content; larger observation JSON is not by itself proof of a causal mechanism.",
+    "Original cancelled VaultPay overhead remains3918245 known tokens with partial coverage; unavailable cancelled-call usage is not zero."
+  ]
+}
