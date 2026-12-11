@@ -1,0 +1,73 @@
+{
+  "task": "V547-007",
+  "status": "criteria frozen before new model dispatch",
+  "profiles": [
+    "eval-long-source24r-control-smoke@1",
+    "eval-long-source24r-candidate-smoke@1"
+  ],
+  "compactorModelPolicy": "eval_long_source_compactor_24krepair@1",
+  "mainAndCompactorUpstream": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4",
+  "onlyFormalExecutionChange": {
+    "acceptedWorkerSummaryBytes": {
+      "before": 16384,
+      "after": 24576
+    },
+    "compactorMaxModelCalls": {
+      "before": 1,
+      "after": 2
+    },
+    "guidanceBytes": {
+      "first": 12288,
+      "repair": 8192
+    },
+    "modelAndSampling": "unchanged; no main prompt/tools/Skills or work quota changes"
+  },
+  "contextTriggerTokens": 32768,
+  "taskCeiling": 7,
+  "modelAdmission": 1,
+  "case": "crapi-workshop exact R1 archive and review contract",
+  "continuationGate": "Each arm must accept a continuation proposal after at least two selected observations with nonzero remaining Task/Run slots. Four to seven original submitted Runs, all successful and released. No quota-forcing by semantic answer.",
+  "checkpointGate": "At least one actual committed context_compaction before an accepted submission, exact compactor alias and native phase counts, received traces reconcile for every original qualification Run.",
+  "originalSeriesGate": "Previous continuation experiment-fd0f3b810a6b64d2be38503cb4f834c7 finished/current, all6members/96Runs released and fully collected; old41Run pair retained. Original cancelled13Run overhead separate.",
+  "costs": "All qualification outcomes/costs separate from formal8 denominators; preserve any failed qualification, do not selectively retry.",
+  "semanticTuningProhibited": true,
+  "nativeHumanReview": "unscored",
+  "authority": "User2026-12-12 explicitly authorizes deployment and repeat after current completion, same model/admission1 and old128Mtoken/12hformal budget.",
+  "receiver": {
+    "traceEvidenceRoot": "/Users/ruslan/.codex/worktrees/audit-budget-repeat-20261211/contractor/.local/long-source-summary24-repair-20261212/trace-evidence",
+    "receiverHealthURL": "http://127.0.0.1:16006/healthz",
+    "receiverInventoryId": "be15b1e1a58d7e85224e3b6c08324b9da381a5ef150d88f342618690c255a184",
+    "receiverBudget": {
+      "plannedRuns": 494,
+      "reserveRuns": 50,
+      "runBudget": 544,
+      "perRunByteLimit": 134217728,
+      "perRunSpanLimit": 4096,
+      "byteBudget": 73014444032,
+      "fileBudget": 2228224
+    },
+    "health": {
+      "byteBudget": 73014444032,
+      "diskFreeBytes": 1473963499520,
+      "fileBudget": 2228224,
+      "files": 0,
+      "gapRecorded": false,
+      "healthy": true,
+      "inventoryId": "be15b1e1a58d7e85224e3b6c08324b9da381a5ef150d88f342618690c255a184",
+      "perRunByteLimit": 134217728,
+      "perRunSpanLimit": 4096,
+      "remainingBytes": 73014444032,
+      "remainingFileSlots": 2228224,
+      "remainingRunSlots": 544,
+      "requestByteLimit": 16777216,
+      "runBudget": 544,
+      "runs": 0,
+      "spoolBytes": 0
+    }
+  },
+  "receiverSourceSHA256": "sha256:5251c9f7dd73971aa31eebb15488c440e0b702f78291ad460e3fb1226fd9a90b",
+  "stopRule": "Confirmed collector gap or definitive missing trace proof withholds all further arms/formal dispatch. Unknown read/metadata errors preserve uncertainty and never automatically cancel already running model work. Each qualification Audit is independently capped at7Tasks/7Runs/3600seconds; original identities/receipts retained on observer resume. Formal observation uses the tracked V547-005 observer and native keyed stop contract.",
+  "repairGate": "Effective compactor policy must be maxModelCalls2. If any committed checkpoint has2 compactor calls, both are charged with one commit; absence of live repair exposure remains explicitly unexposed, with V547-006 deterministic proof separate.",
+  "deploymentSourceCommit": "cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e",
+  "previousEvidence": "../long-source-cycle-continuation6-20261211/final-accounting.json"
+}

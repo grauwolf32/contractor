@@ -1,0 +1,12 @@
+apiVersion: contractor/v1alpha1
+kind: ModelPolicy
+metadata:
+  name: eval_long_source_compactor_24krepair
+  version: '1'
+spec:
+  contextWindowTokens: 262144
+  maxModelCalls: 2
+  maxOutputTokens: 32768
+  maxTotalTokens: 1500000
+  model: lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model
+  temperature: 0.6
