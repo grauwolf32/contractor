@@ -1,0 +1,26 @@
+{
+  "task": "V547-002",
+  "status": "frozen structural qualification criteria before any dispatch",
+  "profiles": [
+    "eval-long-source32k-control-smoke@1",
+    "eval-long-source32k-candidate-smoke@1"
+  ],
+  "compactorModelPolicy": "eval_long_source_compactor_32k@1",
+  "mainAndCompactorUpstream": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4",
+  "onlyFormalExecutionChange": {
+    "compactorMaxOutputTokens": {
+      "before": 8192,
+      "after": 32768
+    }
+  },
+  "contextTriggerTokens": 32768,
+  "taskCeiling": 7,
+  "modelAdmission": 1,
+  "case": "crapi-workshop exact R1 archive and review contract",
+  "continuationGate": "Each arm must accept a continuation proposal after at least two selected observations with nonzero remaining Task/Run slots. Four to seven original submitted Runs, all successful and released. No quota-forcing by semantic answer.",
+  "checkpointGate": "At least one actual committed context_compaction before an accepted submission, exact compactor alias and native phase counts, received traces reconcile for every original qualification Run.",
+  "originalSeriesGate": "All eight original R1 positions settled/released before deployment/qualification/repeat; no replacement, mutation or selective retry.",
+  "costs": "All qualification outcomes/costs separate from formal8 denominators; preserve any failed qualification, do not selectively retry.",
+  "semanticTuningProhibited": true,
+  "nativeHumanReview": "unscored"
+}
