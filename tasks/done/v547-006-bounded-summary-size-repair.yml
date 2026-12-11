@@ -9,6 +9,12 @@ status: completed
 depends_on: []
 languages: [python, go, json, markdown]
 goal: A Worker can recover once from an oversized summary within explicit call/token/deadline bounds and continue through one trusted checkpoint.
+demonstration: >-
+  Through the real ADK Worker and ordinary Audit collector, submit a scripted
+  oversized JSON summary followed by a bounded same-model repair. Observe one
+  committed checkpoint, both charged calls, preserved partial conclusions and
+  continuation of the original invocation. Cancellation or exhausted budgets
+  instead leave no marker and no duplicate effects.
 context:
   authority: User decision2026-12-11 selects24KiB accepted summary ceiling and one additional compression attempt, on the same model. Keep the current live series unchanged; repeat after it settles with concurrency1.
   proposal: docs/proposals/0065-bounded-compaction-summary-repair.md
