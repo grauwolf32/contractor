@@ -120,5 +120,44 @@
     }
   },
   "migrations": [],
-  "modelCallsStarted": false
+  "modelCallsStarted": false,
+  "deployedSourceVerification": {
+    "at": "2026-12-11T21:10:31.145180+00:00",
+    "sourceCommit": "cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e",
+    "verifiedChangedRuntimeFiles": {
+      "runtime/src/contractor_runtime/contracts/planner.py": "sha256:3b8fbb802e03a7ff6f5854f692497d589dc0c5a8fbc858b18c01f763477207d7",
+      "runtime/src/contractor_runtime/contracts/settings.py": "sha256:0f92a8af44b954ef0ef74ccca693dfe29f12869ec7b1766127cd3786d9ddaede",
+      "runtime/src/contractor_runtime/worker/compaction.py": "sha256:6bb549cf27070a6d1a66918604de4a982f88c7c30f0b275ae4baec68b9da9c9a",
+      "runtime/src/contractor_runtime/worker/runtime.py": "sha256:677170bd8d7316300f916215aaf372f6a621a4741fed340d3d0483fbf4d74bfe"
+    },
+    "fleet": {
+      "cloudru1": {
+        "sourceFilesMatch": true,
+        "files": 4,
+        "release": "/opt/contractor-runtime/releases/cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e",
+        "executingUnitReleaseMatches": true
+      },
+      "cloudru2": {
+        "sourceFilesMatch": true,
+        "files": 4,
+        "release": "/opt/contractor-runtime/releases/cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e",
+        "executingUnitReleaseMatches": true
+      },
+      "runtime-local-1": {
+        "sourceFilesMatch": true,
+        "files": 4,
+        "release": "/Users/ruslan/src/contractor/.local/demo/releases/summary24-repair-cc543e5bfba1"
+      },
+      "runtime-local-2": {
+        "sourceFilesMatch": true,
+        "files": 4,
+        "release": "/Users/ruslan/src/contractor/.local/demo/releases/summary24-repair-cc543e5bfba1"
+      }
+    },
+    "serverBinarySHA256": "sha256:214bacf34485cc972eb0b3107d5dbca0f6efd841c5769e75534cae67522fe19d",
+    "nativeBuildAttestationAvailable": false,
+    "scope": "Checked immutable filesystem bytes and local executing paths; model weights are not attested.",
+    "verifiedAt": "2026-12-11T21:15:17.789225+00:00"
+  },
+  "sourceHashesVerified": true
 }

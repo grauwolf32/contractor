@@ -1,0 +1,109 @@
+{
+  "status": "passed",
+  "audits": [
+    "audit_50916612a3c0f61897fd454b6cab41a0",
+    "audit_bb374413fbd64ac0c6bbf78c45fe2f00"
+  ],
+  "runs": 14,
+  "tokens": 3976911,
+  "committedCheckpoints": 10,
+  "traceCoverageComplete": true,
+  "sameModel": true,
+  "modelAdmission": 1,
+  "at": "2026-12-11T21:23:01.786385+00:00",
+  "nativeAuditStates": [
+    {
+      "arm": "control",
+      "auditId": "audit_50916612a3c0f61897fd454b6cab41a0",
+      "state": "completed",
+      "runs": 7,
+      "runOutcomes": {
+        "succeeded": 7
+      },
+      "cost": "0.206383700000000001",
+      "costCoverage": "complete",
+      "tokens": 1931723
+    },
+    {
+      "arm": "candidate",
+      "auditId": "audit_bb374413fbd64ac0c6bbf78c45fe2f00",
+      "state": "completed",
+      "runs": 7,
+      "runOutcomes": {
+        "succeeded": 7
+      },
+      "cost": "0.218474399999999999",
+      "costCoverage": "complete",
+      "tokens": 2045188
+    }
+  ],
+  "repairExposure": {
+    "checkpoints": [
+      {
+        "arm": "control",
+        "runId": "run_1e5ff9c4c629bda06ecc04748cacf659",
+        "outcome": "succeeded",
+        "compactorModelCalls": 1
+      },
+      {
+        "arm": "control",
+        "runId": "run_1e5ff9c4c629bda06ecc04748cacf659",
+        "outcome": "succeeded",
+        "compactorModelCalls": 1
+      },
+      {
+        "arm": "control",
+        "runId": "run_385c16ca57851b6a44e92aee568d92fc",
+        "outcome": "succeeded",
+        "compactorModelCalls": 1
+      },
+      {
+        "arm": "control",
+        "runId": "run_72ac6f9b09ab1f75aedbf8059a5665a3",
+        "outcome": "succeeded",
+        "compactorModelCalls": 1
+      },
+      {
+        "arm": "control",
+        "runId": "run_fc699f4240c3593c6132af1730f01f11",
+        "outcome": "succeeded",
+        "compactorModelCalls": 1
+      },
+      {
+        "arm": "candidate",
+        "runId": "run_d911fa89ccdeaeace0238e6a34d1bc67",
+        "outcome": "succeeded",
+        "compactorModelCalls": 1
+      },
+      {
+        "arm": "candidate",
+        "runId": "run_886e2bf9d8e2883cf9395a22dd4100a5",
+        "outcome": "succeeded",
+        "compactorModelCalls": 1
+      },
+      {
+        "arm": "candidate",
+        "runId": "run_361ac3513740d66f8cce246460e415f8",
+        "outcome": "succeeded",
+        "compactorModelCalls": 1
+      },
+      {
+        "arm": "candidate",
+        "runId": "run_b6f98b9d287a8a4ca9916da543363f22",
+        "outcome": "succeeded",
+        "compactorModelCalls": 1
+      },
+      {
+        "arm": "candidate",
+        "runId": "run_12a5f190b29e6801ad60163110d0c466",
+        "outcome": "succeeded",
+        "compactorModelCalls": 1
+      }
+    ],
+    "twoCallCheckpoints": 0,
+    "scope": "Counts exact same-model compactor operations nested in checkpoint spans; no forced oversize responses."
+  },
+  "scope": "structural model/compaction/trace qualification; independent quality review unscored",
+  "maxModelCalls": 2,
+  "acceptedSummaryUTF8Bytes": 24576
+}

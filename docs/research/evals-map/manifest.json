@@ -372,20 +372,28 @@
     },
     "summary547repeat": {
       "path": "docs/research/long-source-summary24-repair-repeat-20261212.md",
-      "sha256": "e7c70c954696aba0d8cf89b6cedc107f7f7bed981b695a47f91e314838b36927"
+      "sha256": "87526bcadce0a911408ef069122f4e8fee023cf18d45fc223cda9548674514d9"
     },
     "summary547deploy": {
       "path": "docs/research/long-source-summary24-repair-20261212/deployment.json",
-      "sha256": "ae2d48a43f7b84a65dd2a3173e68ccbd070a1f28f15f84f3a1ef6b70f810227a"
+      "sha256": "d23c6cef913670081e68cd1c700b057d23cd324932521ee4253c8537965c88e4"
     },
     "summary547qual": {
       "path": "docs/research/long-source-summary24-repair-20261212/qualification-protocol.json",
       "sha256": "eb08700a270961edac58a069b553929060e6bb5f8cc0f4b229f8d3f88d8d221d"
+    },
+    "summary547qpassed": {
+      "path": "docs/research/long-source-summary24-repair-20261212/qualification.json",
+      "sha256": "98a4cd442525b79e6193bed57edeed5ed3f0ba42f8ac0e745617a324051283ca"
+    },
+    "summary547protocol": {
+      "path": "docs/research/long-source-summary24-repair-20261212/protocol.json",
+      "sha256": "0a3449b5495746a28947cb57bec443aae738f3a680aa1b8f0d7e8ae4a2f6de3e"
     }
   },
   "inputs": {
-    "data.json": "978eca3d0e016e913cfc136280a1e36d12dd6225cbcab8ab47f6cdf5fd89d0fc",
+    "data.json": "72e43d351e422f87350acb619186095be82723df3812639e6a98ff639e40f6e6",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "7d43e0b8dd5ce64c92fe8d52b2d228b143365c6e9e8209218ffebe07e82d2595"
+  "htmlSHA256": "07e7a6f4c850831ce27f7b51ab534821f4dc3070852500fd64232d41b940e5d3"
 }

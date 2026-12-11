@@ -41,3 +41,13 @@ tests:
   covers: [A1, A2, A3]
 - command: python3 docs/research/evals-map/build.py --check
   covers: [A3]
+
+execution:
+  deployment_source: cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e
+  report: docs/research/long-source-summary24-repair-repeat-20261212.md
+  protocol: docs/research/long-source-summary24-repair-20261212/protocol.json
+  previous_results: docs/research/long-source-cycle-continuation6-20261211/final-accounting.json
+  deployment: Isolated compaction-only source from verified21a56c69; placement/scheduler match actual948896baseline. Same demo Server/fourRuntime updated, execution/source hashes verified,0migrations, business data preserved. Model/scheduler unchanged, cloud exact policy grant only, Gateway parallel1. Old162Run trace inventory retained, fresh544inventory.
+  qualification: 14original successful/released Runs,3976911tokens,10committed checkpoints with full phase/trace coverage, same configured Qwen/policy2. Live two-call repair exposure0, deterministic proof separate. No qualification retries or cancelled model work.
+  formal: Ready experiment-8b107e44618dafeb802cae9117981c68;8positions, maxInFlight1,128Mobservedtokens/12h exactly matching prior full allowance. Protocol commit before Start required.
+  validation: Full catalog closure parity test and24Python research tests passed;21map browser tests and make lint passed. V547-006 full Runtime/Go/wire evidence retained. Study outcomes and source adjudication remain pending.

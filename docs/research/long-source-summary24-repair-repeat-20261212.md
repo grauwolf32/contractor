@@ -1,7 +1,8 @@
 # Повтор длинного source cycle:24KiB summary и одна size repair
 
 Дата:2026-12-12. [V547-007](../../tasks/v547-007-summary-repair-long-cycle-repeat.yml).
-Статус: deployment готов, квалификация ещё не начата. Это новый эксперимент;
+Статус: deployment готов, квалификация пройдена14/14; новый formal experiment
+ready с8unsubmitted positions, model Start ещё не отправлен. Это новый эксперимент;
 [все предыдущие результаты](long-source-cycle-continuation6-20261211/final-accounting.json)
 и исходная готовая crAPI пара сохранены, включая failed generators, отмены и
 qualification overhead. Предыдущий native current experiment finished/current,
@@ -42,3 +43,19 @@ review остаётся unscored до отдельной source adjudication.
 после нормализации только новых identities/maxModelCalls1→2; проходит.
 Python research suite24tests/0skips проходит. Runtime7331passed/151declared skips,
 650compaction cases, touched Go/wire/lint evidence сохранены в V547-006.
+
+[Квалификация](long-source-summary24-repair-20261212/qualification.json):
+14/14успешных released Runs,3 976 911tokens с полным phase accounting,
+10committed checkpoints, received/native traces согласованы. Наблюдавшихся
+двух-вызовных size repairs0: это не live proof этого branch, deterministic
+V547-006 proof остаётся отдельно. Модель/alias и policy2 проверены на каждом
+Run. Control и narrow прошли gate continuation с ненулевым Task/Run budget.
+
+[Новый formal protocol](long-source-summary24-repair-20261212/protocol.json),
+[preflight до Start](long-source-summary24-repair-20261212/formal-preflight.json).
+Native experiment `experiment-8b107e44618dafeb802cae9117981c68`.
+В нём8позиций, maxInFlight1,128 000 000observed tokens и43 200 000ms(12h),
+в точности прежний полный formal allowance; qualification costs отдельны.
+Старые4пары остаются в прежних identities. Новая серия исследует общий пакет
+24KiB/guidance/repair и не является изолированным причинным тестом только
+второй попытки. Protocol коммитится до модели, без selective replacement.
