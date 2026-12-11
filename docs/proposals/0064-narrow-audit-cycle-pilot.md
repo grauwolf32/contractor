@@ -123,7 +123,7 @@ smoke с полученными debug traces. Диагноз сети отдел
 неподтверждённая причина не объявляется исправленной. Tasks:
 [V546-001](../../tasks/done/v546-001-control-plane-pilot-qualification.yml),
 [V546-002](../../tasks/done/v546-002-proposal-budget-context.yml),
-[V546-003](../../tasks/v546-003-budget-aware-audit-repeat.yml). Результаты R2
+[V546-003](../../tasks/done/v546-003-budget-aware-audit-repeat.yml). Результаты R2
 получены и сохранены отдельно; профиль по умолчанию не меняется.
 
 Общее представление бюджета реализовано в `9488965575506c4050fd353b3437637808c5fe13`

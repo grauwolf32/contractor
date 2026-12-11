@@ -6,7 +6,7 @@
 полном расходе токенов, но оба варианта покрыли все известные дефекты.
 Это описательный сигнал малого пилота; @5 остаётся opt-in.
 
-[V546-003](../../tasks/v546-003-budget-aware-audit-repeat.yml) ·
+[V546-003](../../tasks/done/v546-003-budget-aware-audit-repeat.yml) ·
 [Native Eval](http://127.0.0.1:4174/evals/experiments/experiment-5d10286f6bb5b35902ebe645bd9bc5e0/overview) ·
 [Протокол до dispatch](narrow-audit-budget-repeat-20261211/protocol.json) ·
 [Полные знаменатели](narrow-audit-budget-repeat-20261211/summary.json) ·

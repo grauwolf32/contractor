@@ -5,7 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 707864e624bff0e4356903df6213b1916eec6e5b
 depends_on: [V546-001, V546-002]
 languages: [python, markdown, json]
 goal: Compare the existing control4 and candidate5 under the same budget-aware implementation without infrastructure censoring or replacement of original outcomes.
