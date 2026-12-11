@@ -37,7 +37,7 @@ def attributes(items):
 
 def spans_for(trace_root, run):
     run_id = run['runId']
-    if Path(run_id).name != run_id or '/' in run_id or '\\' in run_id:
+    if run_id in ('.', '..') or Path(run_id).name != run_id or '/' in run_id or '\\' in run_id:
         raise ValueError('Run path identity')
     paths = sorted((trace_root / 'traces' / run_id).glob('*.json'))
     if len(paths) > 4096 or sum(p.stat().st_size for p in paths) > 128 << 20:
@@ -77,7 +77,7 @@ def analyze(evidence, output):
         raise ValueError('All eight original positions are required')
     for member in members:
         ident = member['member']['memberId']
-        if Path(ident).name != ident:
+        if ident in ('.', '..') or Path(ident).name != ident:
             raise ValueError('Member path identity')
         arm, case_id = member['member']['variantId'], member['member']['caseId']
         project = case_id.rsplit('-repeat-', 1)[0]
@@ -89,6 +89,7 @@ def analyze(evidence, output):
             continue
         tasks, runs = load(folder / 'tasks.json'), load(folder / 'runs.json')
         audit, cost, hypotheses = load(folder / 'audit.json'), load(folder / 'cost.json'), load(folder / 'hypotheses.json')
+        findings = load(folder / 'findings.json')
         run_rows = {}
         for run in runs.values():
             source = run['collectedSource']
@@ -122,10 +123,14 @@ def analyze(evidence, output):
             reads = {selector(c) for c in native_tools}
             reads.discard(None)
             overview, memory_bytes, overview_payload_gaps = [], 0, 0
+            committed_ends = [c['end'] for c in observed['checkpoints'] if c['outcome'] == 'succeeded']
+            after_checkpoint_tools = collections.Counter()
             for span in spans:
                 if span['name'] != 'contractor.worker.tool':
                     continue
                 attrs = attributes(span.get('attributes', []))
+                if attrs.get('outcome') == 'succeeded' and any(end <= int(span['startTimeUnixNano']) for end in committed_ends):
+                    after_checkpoint_tools[attrs.get('tool.name', 'unknown')] += 1
                 response = attrs.get('contractor.output')
                 # Content fields are not safe identifier attributes; retain only
                 # read_hypothesis_results tool responses, never model content.
@@ -152,6 +157,7 @@ def analyze(evidence, output):
                 'compactionProgress': [d['compaction'] for d in diags if 'compaction' in d],
                 'exposedBeforeSubmission': True if observed['committedBeforeSubmission'] > 0 else False if coverage and observed['acceptedSubmissionStart'] is not None and observed['committedCheckpoints'] == committed_native else None,
                 'toolCounts': dict(collections.Counter(c['tool'] for c in native_tools)),
+                'successfulToolCountsAfterCommittedCheckpoint': dict(after_checkpoint_tools),
                 'toolFailures': dict(collections.Counter(c['tool'] + ':' + c.get('error', {}).get('code', 'unknown') for c in native_tools if c['outcome'] != 'succeeded')),
                 'exportedMemoryReadResponseBytes': memory_bytes, 'overviewResponsePayloadGaps': overview_payload_gaps,
                 'termination': [dict(stageExecutionId=s['stageExecutionId'], termination=s.get('termination'), state=s['state']) for s in run['attempts'] if s['state'] != 'succeeded'],
@@ -187,6 +193,7 @@ def analyze(evidence, output):
             ordinals = {t['document']['task_id']: t['ordinal'] for t in tasks}
             generations.append(common | {
                 'runSubmitted': True, 'remainingBudget': context['remaining_budget'], 'savedPackage': package,
+                'remainingWorkRunSlots': min(context['remaining_budget']['tasks'], context['remaining_budget']['submitted_runs']),
                 'explicitEmpty': accepted and package is not None and package['hypotheses'] == package['work'] == 0,
                 'hypothesesOnly': accepted and package is not None and package['hypotheses'] > 0 and package['work'] == 0,
                 'selectedObservationCount': len(selection), 'selectedObservationIds': sorted(selection),
@@ -207,7 +214,11 @@ def analyze(evidence, output):
             'memberId': ident, 'variant': arm, 'caseId': case_id, 'submitted': True, 'auditId': audit['auditId'],
             'auditState': audit['state'], 'holdState': audit['holdState'], 'stopReason': audit.get('stopReason'),
             'tokens': member['usage']['totalTokens'], 'cost': cost, 'tasks': len(tasks), 'hypotheses': len(hypotheses),
+            'hypothesisRevisionDistribution': dict(collections.Counter(str(h['document']['revision']) for h in hypotheses)),
             'hypothesesWithoutAssignedChecks': sum(h['document']['id'] not in assigned_hypotheses for h in hypotheses),
+            'publishedFindings': len(findings), 'findingNativeStates': dict(collections.Counter(f['state'] for f in findings)),
+            'nativeDuplicateFindings': sum(f.get('duplicateTargetId') is not None for f in findings),
+            'findingQualityScope': 'Primary review covers exact assigned check conclusions. Incidental publications are retained but are not an independently reviewed finding-precision denominator.',
             'checks': checks, 'generations': generations,
             'runs': [{k: v for k, v in r.items() if not k.startswith('_')} for r in run_rows.values()],
             'runOutcomes': dict(collections.Counter(r['state'] for r in runs.values())),
@@ -218,7 +229,20 @@ def analyze(evidence, output):
             raise ValueError('Review ID collision')
         mapping[review_id] = ident
         packets.append({'reviewId': review_id, 'project': project, 'checks': [{k: c[k] for k in ('ordinal', 'objective', 'hypothesis', 'items')} for c in checks]})
-    native = {'experimentId': protocol['experimentId'], 'expectedMembers': 8, 'members': rows, 'status': 'collected, quality requires explicit source adjudication', 'modelPoliciesVerified': True, 'nativeHumanReview': 'unscored', 'upstreamWeightsAttested': False}
+    public_rows = []
+    for row in rows:
+        checks = []
+        for check in row['checks']:
+            hypothesis = check['hypothesis']
+            checks.append({k: v for k, v in check.items() if k not in ('objective', 'hypothesis', 'items')} | {
+                'hypothesis': {'id': hypothesis['id'], 'revision': hypothesis['revision'],
+                               'statementSHA256': digest(hypothesis['statement'].encode()),
+                               'scopeSHA256': digest(json.dumps(hypothesis['scope'], sort_keys=True).encode())} if hypothesis else None,
+                'items': [{k: item[k] for k in ('author', 'verdict', 'origin', 'item_key') if k in item} for item in check['items']],
+            })
+        public_rows.append(row | {'checks': checks, 'generations': [{k: v for k, v in g.items() if k != 'objective'} for g in row['generations']]})
+    native = {'experimentId': protocol['experimentId'], 'expectedMembers': 8, 'members': public_rows, 'status': 'collected, quality requires explicit source adjudication', 'modelPoliciesVerified': True, 'nativeHumanReview': 'unscored', 'upstreamWeightsAttested': False,
+              'contentBoundary': 'Full original statements, scopes, rationales and source evidence remain in private immutable native exports/review packets. Public evidence retains exact IDs, statement/scope hashes, verdicts and accounting.'}
     write(output / 'native-evidence.json', native)
     write(evidence / 'review-packets.json', packets)
     write(evidence / 'review-mapping.json', mapping)

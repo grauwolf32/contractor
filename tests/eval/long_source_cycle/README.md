@@ -71,3 +71,23 @@ go test ./tests/eval/long_source_cycle
 methods; it never edits their original identities. The catalog test resolves the
 actual union and proves methods, authority and main budget policies are retained.
 Private references stay outside model inputs and are not an automatic truth grader.
+
+After all original members settle, the offline evidence path is:
+
+```sh
+python3 tests/eval/long_source_cycle/analyze.py PRIVATE_EVIDENCE PUBLIC_REPORT_DIRECTORY
+python3 tests/eval/long_source_cycle/review.py PRIVATE_EVIDENCE PUBLIC_REPORT_DIRECTORY
+python3 tests/eval/long_source_cycle/summarize.py PUBLIC_REPORT_DIRECTORY
+python3 tests/eval/long_source_cycle/verify.py PRIVATE_EVIDENCE --output PUBLIC_REPORT_DIRECTORY
+```
+
+`review.py` only joins manually supplied source judgments to exact native IDs;
+missing, duplicate or unaccepted check judgments fail. It does not infer truth
+from hypothesis text, verdict words, private annotations or finding titles.
+The reviewer packets omit arm labels, but the same assistant runs the study and
+reviews source, so this is not independent or double-blind assessment. Incidental
+Finding publications are retained as native metadata; they are outside the
+assigned-check precision denominator unless explicitly reviewed separately.
+Exported tool-response bytes measure delivered telemetry content, not tokens or
+comprehension. Successful tool reads after a checkpoint do not by themselves
+prove redundant re-reading or loss of the earlier fact.

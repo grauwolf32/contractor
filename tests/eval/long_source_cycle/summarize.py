@@ -41,12 +41,15 @@ def summarize(output):
             raise ValueError('Child/native token totals differ')
         early_groups = {group for j in useful if ordinal[j['taskId']] <= 30 for group in j['groups']}
         late_groups = {group for j in useful if ordinal[j['taskId']] > 30 for group in j['groups']}
+        useful_groups = {group for j in useful for group in j['groups']}
+        family_mentions = sum(len(j['groups']) for j in useful)
         row = {
             'memberId': ident, 'variant': member['variant'], 'caseId': member['caseId'], 'submitted': member['submitted'],
             'auditState': member.get('auditState'), 'holdState': member.get('holdState'), 'stopReason': member.get('stopReason'),
             'runs': len(run_rows), 'runOutcomes': member.get('runOutcomes', {}),
             'assignedChecks': len(member['checks']), 'acceptedModelChecks': len(supplied), 'strictCorrect': len(correct),
-            'usefulUniqueFamilies': len({group for j in useful for group in j['groups']}),
+            'correctUsefulChecks': len(useful), 'usefulUniqueFamilies': len(useful_groups),
+            'repeatedUsefulFamilyMentions': family_mentions - len(useful_groups),
             'lateAcceptedChecks': len(late), 'lateStrictCorrect': sum(j['correct'] for j in late),
             'lateUsefulFamilies': len(late_groups), 'lateNewUsefulFamilies': len(late_groups - early_groups),
             'checkpointExposedAcceptedChecks': len(exposed), 'checkpointExposedCorrect': sum(j['correct'] for j in exposed),
@@ -61,6 +64,8 @@ def summarize(output):
             'compactionFailureCauses': dict(collections.Counter(d['lastCause'] for r in run_rows for d in r['compactionProgress'] if d.get('lastCause'))),
             'explicitEmptyDecisions': sum(g.get('explicitEmpty', False) for g in member['generations']),
             'hypothesesOnlyDecisions': sum(g.get('hypothesesOnly', False) for g in member['generations']),
+            'emptyDecisionsWithWorkSlots': sum(g.get('explicitEmpty', False) and g.get('remainingWorkRunSlots', 0) > 0 for g in member['generations']),
+            'hypothesesOnlyWithWorkSlots': sum(g.get('hypothesesOnly', False) and g.get('remainingWorkRunSlots', 0) > 0 for g in member['generations']),
             'maxSelectedObservations': max((g.get('selectedObservationCount', 0) for g in member['generations']), default=0),
             'maxContextJSONBytes': max((g.get('contextJSONBytes', 0) for g in member['generations']), default=0),
             'omittedPriorSelections': sum(g.get('omittedFromPreviousSelection', 0) for g in member['generations']),
@@ -74,7 +79,7 @@ def summarize(output):
     if len(judged) != sum(r['acceptedModelChecks'] for r in rows):
         raise ValueError('Review contains unknown extra member judgments')
     arms = {}
-    sums = ('runs', 'assignedChecks', 'acceptedModelChecks', 'strictCorrect', 'usefulUniqueFamilies', 'lateAcceptedChecks', 'lateStrictCorrect', 'lateUsefulFamilies', 'lateNewUsefulFamilies', 'checkpointExposedAcceptedChecks', 'checkpointExposedCorrect', 'acceptedChecksWithUnknownExposure', 'knownTokens', 'committedCheckpoints', 'compactionFailures', 'explicitEmptyDecisions', 'hypothesesOnlyDecisions', 'hypothesesWithoutAssignedChecks', 'omittedPriorSelections', 'runsWithCommittedCheckpoint', 'failedRunsWithCommittedCheckpoint', 'runsAttemptingCompaction')
+    sums = ('runs', 'assignedChecks', 'acceptedModelChecks', 'strictCorrect', 'correctUsefulChecks', 'usefulUniqueFamilies', 'repeatedUsefulFamilyMentions', 'lateAcceptedChecks', 'lateStrictCorrect', 'lateUsefulFamilies', 'lateNewUsefulFamilies', 'checkpointExposedAcceptedChecks', 'checkpointExposedCorrect', 'acceptedChecksWithUnknownExposure', 'knownTokens', 'committedCheckpoints', 'compactionFailures', 'explicitEmptyDecisions', 'hypothesesOnlyDecisions', 'emptyDecisionsWithWorkSlots', 'hypothesesOnlyWithWorkSlots', 'hypothesesWithoutAssignedChecks', 'omittedPriorSelections', 'runsWithCommittedCheckpoint', 'failedRunsWithCommittedCheckpoint', 'runsAttemptingCompaction')
     for arm in ('control', 'candidate'):
         members = [r for r in rows if r['variant'] == arm]
         if len(members) != 4:
