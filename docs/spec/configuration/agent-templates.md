@@ -1004,15 +1004,16 @@ allocation carries that captured selection as `compactorModelPolicy`, separate
 from behavior; it is required exactly for `compact@1`.
 
 **TPL-R118.** A compactor ModelPolicy declares `contextWindowTokens`, a
-positive `maxOutputTokens` below it, `maxModelCalls: 1` (one call per
-compaction) and a finite positive `maxTotalTokens`; it declares neither
-`maxToolCalls` nor `maxWorkerCalls`. Its own window may be smaller than the
-main Planner window. The main Planner's cumulative budgets stay authoritative
-for every compactor call (PLN-R127). The Worker compactor of a `compact@1`
-Agent binding uses the same one-shot policy ([WFL-R92](workflows.md)); there the
-owning Worker's cumulative tokens and deadline stay authoritative, while the
-compactor is independent of its renewable main-model call window
-([WRK-R186](../execution/worker.md)).
+positive `maxOutputTokens` below it and a finite positive `maxTotalTokens`;
+it declares neither `maxToolCalls` nor `maxWorkerCalls`. Planner compactors
+require `maxModelCalls: 1`; Worker compactors accept `1` or `2`. Two permits
+only the one size-repair call of [WRK-R189](../execution/worker.md), not a
+general retry allowance. The compactor token limit covers the entire checkpoint,
+including a repair. Its own window may be smaller than the main Planner window.
+The main Planner's cumulative budgets stay authoritative (PLN-R127). For a
+Worker `compact@1` binding ([WFL-R92](workflows.md)), cumulative tokens and the
+original deadline remain authoritative while compactor calls are independent
+of the renewable main-model call window ([WRK-R186](../execution/worker.md)).
 
 ### Read endpoints
 

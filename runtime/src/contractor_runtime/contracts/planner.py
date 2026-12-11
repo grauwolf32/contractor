@@ -48,6 +48,8 @@ class PlannerCompaction(WireModel):
     def validate_compaction(self) -> Self:
         _require_text("instructions", self.instructions)
         _require_worker_compactor_policy(self.policy)
+        if self.policy.max_model_calls != 1:
+            raise ValueError("Planner compactor requires maxModelCalls=1")
         return self
 
 

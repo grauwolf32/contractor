@@ -1,0 +1,77 @@
+{
+  "task": "V547-006",
+  "at": "2026-12-11T19:19:22.844200+00:00",
+  "status": "verified implementation; current live deployment untouched",
+  "decisions": {
+    "acceptedSummaryUTF8Bytes": 24576,
+    "firstTargetBytes": 12288,
+    "repairTargetBytes": 8192,
+    "maxCallsPerCheckpoint": 2,
+    "optIn": "new Worker compactor ModelPolicy maxModelCalls2",
+    "plannerAcceptedSummaryBytes": 16384,
+    "plannerMaxCalls": 1
+  },
+  "focusedRuntime": {
+    "tests": 519,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "baselineRegression": {
+    "baselineCommit": "7a842fc971ae65d686baa2ee0b6447024f987e7f",
+    "exitCode": 1,
+    "expectedBehavioralFailure": true,
+    "selectedTests": 5,
+    "testModelCalls": "scripted local fakes only",
+    "liveDemoMutations": false
+  },
+  "goTouchedPackages": "passed with disposable PostgreSQL enabled",
+  "lint": {
+    "result": "passed",
+    "scriptTests": 239,
+    "scriptSkipped": 4,
+    "runtimeLayerContracts": 4
+  },
+  "wire": {
+    "firstParallelPackageAttempt": "failed7 PostgreSQL roots;Python1875passed; historical log retained",
+    "isolatedSevenRoots": "all passed under go test -p1",
+    "fullSerialPackageRetry": {
+      "result": "passed",
+      "fixtures": 452,
+      "goSharedTests": 509,
+      "pythonSharedRoots": 329,
+      "pythonCasesPassed": 1875,
+      "optionalDiskHeavySkipped": 1,
+      "packageConcurrency": "GOFLAGS=-p=1"
+    }
+  },
+  "fullRuntime": {
+    "result": "passed",
+    "passed": 7331,
+    "skipped": 151,
+    "failures": 0,
+    "compactionSelectedCasesPassed": 650,
+    "reportVerification": "verify-runtime and verify-compaction-runtime passed",
+    "ffufVersion": "2.3.0 from existing project-provisioned tool path"
+  },
+  "mapBrowser": {
+    "passed": 21,
+    "skipped": 0
+  },
+  "deployment": "not performed; current native comparison remains on prior immutable release",
+  "nextTask": "V547-007 after current experiment terminal/current and all releases",
+  "testDatabaseCleanup": {
+    "database": "contractor_v547_006_20261211",
+    "task": "V547-006",
+    "dropped": true,
+    "remainingDatabasesWithExactName": 0,
+    "at": "2026-12-11T19:11:10.799398+00:00"
+  },
+  "runtimeFirstAttempt": {
+    "result": "failed",
+    "passed": 7308,
+    "skipped": 155,
+    "failures": 18,
+    "reason": "17 ffuf tests resolved unsupported Homebrew2.1.0 instead of existing project-pinned2.3.0; mutation fixture index changed during that early run. Full gate repeated from final source/fixtures with pinned tool PATH."
+  }
+}
