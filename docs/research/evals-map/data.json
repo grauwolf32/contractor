@@ -878,9 +878,10 @@
         "checklistq537",
         "infra546",
         "budget546",
-        "long547"
+        "long547",
+        "long547r2interim"
       ],
-      "detail": "R2 завершена без замены8 исходных участников; успешную серию не повторяли только ради concurrency1. Следующий предложенный срез: checker-only против совместного пакета на независимых fixtures и с независимым reviewer; заранее определить exact-claim, yield и stop rubric. Явные unknown adapter cases должны отличать отсутствие mapping от доказанного HTTP-исхода. Сохранить production cache/audit-log unknown, согласованность supported/refuted с положительной формулировкой и сокращение incidental Findings одной причины. Отдельно улучшить наблюдаемость причин recovered submit errors: в R2 восемь tool_input_invalid не имеют error response payload. Долгие контексты/compaction здесь не измерялись. Короткий ответ GLM/4096 и batch1 остаются неисполненными альтернативами; нового опыта нет. New long547 common-compaction comparison is qualified and frozen before dispatch. Checker-only ablation and independent reviewer remain separate unrun proposals.",
+      "detail": "R2 завершена без замены8 исходных участников; успешную серию не повторяли только ради concurrency1. Следующий предложенный срез: checker-only против совместного пакета на независимых fixtures и с независимым reviewer; заранее определить exact-claim, yield и stop rubric. Явные unknown adapter cases должны отличать отсутствие mapping от доказанного HTTP-исхода. Сохранить production cache/audit-log unknown, согласованность supported/refuted с положительной формулировкой и сокращение incidental Findings одной причины. Отдельно улучшить наблюдаемость причин recovered submit errors: в R2 восемь tool_input_invalid не имеют error response payload. Долгие контексты/compaction здесь не измерялись. Короткий ответ GLM/4096 и batch1 остаются неисполненными альтернативами; нового опыта нет. New long547 common-compaction comparison is qualified and frozen before dispatch. Checker-only ablation and independent reviewer remain separate unrun proposals. New long32k repeat yields one completed pair (10vs16checks,15.54%fewerwholeAudittokens/check for candidate) but both lastgenerators fail on16KiBsummary cap/ineffectiveprompt; ordinal>30 not reached. Observer falsecancel interrupts other positions. Next unrun choices: restore native progress before capacity checks; choose six remaining positions versus full8; separately examine fixed prompt/history delivery and summary constraints without tuning the frozen current comparison.",
       "limits": "Это следующие предложения, не реализованные или измеренные изменения. Local Qwen admission1 сохраняется для будущих серий; повтор текущей успешной R2 не требуется.",
       "native": "Не измерен",
       "kind": "next",
@@ -1525,20 +1526,42 @@
       "id": "long547r2",
       "topic": "hyp",
       "title": "Длинный цикл · повтор32k",
-      "metric": "8positions · concurrency1",
-      "summary": "Полный повтор запущен после trace/compaction qualification",
+      "metric": "2complete ·1cancel ·5unrun",
+      "summary": "Одна crAPI пара:16vs10 checks; серия отменена наблюдателем",
       "date": "2026-12-11",
       "sources": [
         "long547r2report",
         "long547r2protocol",
-        "long547r2start"
+        "long547r2start",
+        "long547r2interim",
+        "long547r2next"
       ],
-      "detail": "Native experiment-ddaecfc3fe71b535d16d24e7b0514efe running/current after frozen protocol commit da3a175216f8d95b3f8eaf9312d2a8e3af2d9c8d. Same exact crAPI/VaultPay snapshots, profile4/5 methods, two repeats/arm,60Tasks/60Runs, unchanged Qwen and serial admission1/maxInFlight1. Only common compactor output policy changes8192to32768, context trigger remains32768. Qualification12/12 original Runs successful/released,10committedCP and full received/native trace counts; native control Audit cancelled on read409 after5/5 success retained, candidate completed7/7. Exact-policy authorization repaired without model/build change. Rejection fix V547-004 verified separately, not deployed in measured series.",
-      "limits": "Running: no formal quality ranking, cost denominator or late-ordinal conclusion yet. All8 original repeat positions retained; no selective retry. Structural qualification is separate from formal8. Prior original80Run/26trace-gap history remains invalid for primary comparison. Familiar fixtures, native human review unscored, one assistant source reviewer.",
-      "native": "running; human unscored",
+      "detail": "Native experiment-ddaecfc3fe71b535d16d24e7b0514efe running/current after frozen protocol commit da3a175216f8d95b3f8eaf9312d2a8e3af2d9c8d. Same exact crAPI/VaultPay snapshots, profile4/5 methods, two repeats/arm,60Tasks/60Runs, unchanged Qwen and serial admission1/maxInFlight1. Only common compactor output policy changes8192to32768, context trigger remains32768. Qualification12/12 original Runs successful/released,10committedCP and full received/native trace counts; native control Audit cancelled on read409 after5/5 success retained, candidate completed7/7. Exact-policy authorization repaired without model/build change. Rejection fix V547-004 verified separately, not deployed in measured series. Interim completed crAPI pair41Runs: control15success/1compactionfailed,10checks,5435762tokens,19committedCP/8checksafterCP; candidate24success/1compactionfailed,16checks,7345399tokens,27CP/13checksafterCP. All41traceinventories reconcile. Candidate60%morechecks with35.13%moretokens,15.54%fewerwholeAudittokens/check; not verified-finding yield. Both lastgenerators stop: summary_too_large16KiBUTF8 cap versus ineffective(afterPrompt49695>32768). NoTaskordinal>30. Assistantobserverreattach17:29UTC used uninitializedprogress in480slotpreflight, falsely cancelled healthyexistingexperiment. VaultPay13Runs12success/1cancel retained3918245knowntokens/partialprice USD0.4249529; fiveunsubmitted retained. Sixremainingpositioncontinuation proposed, unrun.",
+      "limits": "Only one completed pair; no full source precision/late-horizon claim. Audit completed/native member succeeded does not mean all child Runs succeeded. One manually verified candidate Task15 exact-claim overstatement afterCP; not a precision estimate or causal compaction effect. Interrupted VaultPay partial coverage cannot be ranked. Receiver not exhausted; false cancellation belongs to observer, V547-005 pending. Original identities/costs and all5 unsubmitted retained.",
+      "native": "cancelled;2succeeded/1cancelled/5not_submitted; human unscored",
       "kind": "eval",
       "aux": false,
-      "status": "Выполняется",
+      "status": "Отменён наблюдателем",
+      "stats": []
+    },
+    {
+      "id": "observer547",
+      "topic": "hyp",
+      "title": "Observer resume · ложная отмена",
+      "metric": "progress не восстановлен",
+      "summary": "Проверка требовала480 свободных slots у уже начатой кампании",
+      "date": "2026-12-11",
+      "sources": [
+        "long547r2report",
+        "long547r2interim",
+        "long547r2next"
+      ],
+      "detail": "Assistant reattached a disappeared observer without restoring KNOWN_RUNS before initial capacity gate; false shortage entered generic cancellation. Native model work had continued without observer, receiver remained healthy and completed41Runpair traces reconcile. Original8 now2completed/1cancelled/5unsubmitted. Pending V547-005 restores exact native progress before gating and distinguishes preflight from cancellation authority. Recommended six-position continuation preserves completed pair and partial interruption overhead; no new model dispatch authorized by the proposal.",
+      "limits": "Observed incident, not a delivered supervisor fix. Previous observer exit cause unknown. Continuation choice is open; no silent replacement, new model, prompt or compaction-limit tuning.",
+      "native": "original experiment cancelled; new proposal unrun",
+      "kind": "diagnostic",
+      "aux": false,
+      "status": "Исправление/решение ожидаются",
       "stats": []
     }
   ],
@@ -2249,6 +2272,13 @@
       "type": "follow",
       "basis": "documented",
       "label": "qualified full8 restart"
+    },
+    {
+      "source": "long547r2",
+      "target": "observer547",
+      "type": "follow",
+      "basis": "documented",
+      "label": "ошибка resume / остановка"
     }
   ],
   "sources": {
@@ -2579,9 +2609,17 @@
     "long547r2start": {
       "title": "Native full8 execution start",
       "href": "../long-source-cycle-budget32k-restart-20261211/execution-start.json"
+    },
+    "long547r2interim": {
+      "title": "One completed crAPI pair and observer cancellation",
+      "href": "../long-source-cycle-budget32k-restart-20261211/interim-comparison.json"
+    },
+    "long547r2next": {
+      "title": "Unrun six-position continuation proposal",
+      "href": "../long-source-cycle-budget32k-restart-20261211/continuation-proposal.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 11 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained. Long547 original finished8/80,72success8fail,21.109Mtokscomplete;26tracegaps fromshared256-Runcollector preventpostCPconclusion. Userrequests fullrestart,sameQwen1,compactor32768. Fresh explicitcampaignreceiverready,qualificationgated. Полный длинный source-cycle повтор32768 после ремонта trace/credential запущен:8 позиций, same Qwen/concurrency1; результаты ещё не измерены.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 11 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained. Long547 original finished8/80,72success8fail,21.109Mtokscomplete;26tracegaps fromshared256-Runcollector preventpostCPconclusion. Userrequests fullrestart,sameQwen1,compactor32768. Fresh explicitcampaignreceiverready,qualificationgated. Полный длинный source-cycle повтор32768 после ремонта trace/credential запущен:8 позиций, same Qwen/concurrency1; результаты ещё не измерены. Update:long32k original8 cancelled by assistant observer resume error17:29UTC; completed1crAPI pair reported separately, partialVaultPay and5unsubmitted retained; continuation proposal unrun.",
   "overview": [
     {
       "topic": "hyp",
@@ -2603,9 +2641,10 @@
         "budget546",
         "long547",
         "trace547",
-        "long547r2"
+        "long547r2",
+        "observer547"
       ],
-      "chain": "узкий цикл → R2 → trace/permission repair → длинный повтор32k"
+      "chain": "узкий цикл →1crAPI пара/compaction limits → observer stop/продолжение"
     },
     {
       "topic": "context",
@@ -2703,7 +2742,8 @@
       "budget546",
       "long547",
       "trace547",
-      "long547r2"
+      "long547r2",
+      "observer547"
     ],
     "context": [
       "c123",

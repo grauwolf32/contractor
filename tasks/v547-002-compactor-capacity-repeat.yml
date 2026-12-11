@@ -11,6 +11,7 @@ depends_on: [V546-003, V546-005, V547-003]
 languages: [yaml, python, go, markdown, json]
 goal: Reach and measure late result accumulation without censoring both methods through the common8192-token compactor output ceiling.
 context:
+  decision_needed: Native repeat cancelled by false observer capacity alarm2026-12-11T17:29Z. Preserve completed crAPI pair and interrupted VaultPay/all5 unsubmitted positions. Choose separately frozen six-position continuation or a full new8 after V547-005; no silent replacement or new model calls until this choice.
   authority: User decision2026-12-11 requests long runs on larger projects with the same model/concurrency1 and explicitly authorizes adding compaction. User follow-up explicitly selects raising the shared compactor output limit fourfold,8192-to32768, for both arms. This does not authorize changing models or production defaults.
   review: docs/research/long-source-cycle-evaluation-20261211.md
   restart_authority: User explicitly requests a fresh restart after trace corruption and rejects the reused256-Run ceiling. Prepared/published capacity identities remain valid; new model qualification/formal execution waits for V547-003 and uses new native identities, retaining the first interrupted qualification.
@@ -48,3 +49,11 @@ tests:
     covers: [A2, A3]
   - command: python3 docs/research/evals-map/build.py --check
     covers: [A3]
+
+execution:
+  native_experiment: experiment-ddaecfc3fe71b535d16d24e7b0514efe
+  state: Interrupted; not complete. Two original positions completed, one cancelled, five not submitted.
+  interim_evidence: docs/research/long-source-cycle-budget32k-restart-20261211/interim-comparison.json
+  result: One crAPI pair has41 reconciled Runs,10 versus16 accepted checks,5435762 versus7345399 complete tokens,8 versus13 check conclusions after committed compaction. Both last generators failed compaction; no late ordinal above30. Source precision remains unscored except a separately labeled spot check.
+  interruption: Assistant reattached the observer before restoring original Run progress; false full480-slot demand entered generic cancel. Receiver was not exhausted. Preserve13Run VaultPay interruption,3918245 known tokens and partial price/token coverage; no automatic retry.
+  next: V547-005 and the explicit continuation decision; compaction output/byte limits and prompts stay frozen for any comparable continuation.

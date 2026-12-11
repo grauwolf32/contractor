@@ -1,9 +1,80 @@
 # Длинный source cycle: повтор с лимитом компактора32768
 
-Дата:2026-12-11. Статус: подготовлены новые immutable research identities;
-первая квалификация прервана; новый receiver работает, разрешения исправлены,
-структурная квалификация завершена; новый formal8 выполняется с admission1.
+Дата:2026-12-11. Текущий статус: native повтор **отменён наблюдателем в20:29MSK**.
+Сохранены2 завершённые позиции crAPI,1 прерванный control/VaultPay и5
+неотправленных позиций. Модель Qwen и model admission1 сохранены.
 [V547-002](../../tasks/v547-002-compactor-capacity-repeat.yml).
+
+## Промежуточное сравнение одной завершённой пары
+
+[Точные числа, failed Runs и source spot check](long-source-cycle-budget32k-restart-20261211/interim-comparison.json).
+Это одна пара crAPI; native human review остаётся unscored. В обоих Audit
+последний generator Run failed, хотя native member/Audit завершён как
+succeeded/completed. Все41 Run этой пары имеют сверенные received/native
+traces; повторной потери trace inventories здесь нет.
+
+| Показатель | Control, метод4 | Узкий, метод5 |
+| --- | ---: | ---: |
+| Accepted model checks | 10 | 16 |
+| Tasks / child Runs | 16 | 25 |
+| Успешные / failed child Runs | 15 /1 | 24 /1 |
+| Все токены, включая генерацию, compaction и сбой | 5 435 762 | 7 345 399 |
+| Все токены на accepted check | 543 576 | 459 087 |
+| Выводы checks после committed checkpoint | 8 | 13 |
+| Committed checkpoints, всего | 19 | 27 |
+| Токены compaction | 578 582 (10,64%) | 862 288 (11,74%) |
+
+Новый профиль выполнил на60% больше проверок при на35,13% большем общем
+расходе; на accepted check приходится на15,54% меньше токенов. Это пока
+эффективность выполнения проверок, **не стоимость достоверного Finding**:
+полная source adjudication не завершена. Один явный контрпример уже проверен
+по exact source: candidate Task15 после compaction принят как supported,
+хотя среди утверждённых полей ответа есть `name`, отсутствующее в
+UserDetailsSerializer (его поля: user и available_credit; вложенные: email
+и number). Это не оценка precision всех16 checks и не доказательство, что
+ошибку вызвала compaction.
+
+Оба конца цикла ограничены compaction при ещё ненулевом бюджете:
+control generator Task16 завершился `summary_too_large` с44 оставшимися
+Task/Run slots; candidate generator Task25 — `ineffective` с35 slots.
+Повышение output ceiling8192→32768 не отменяет **отдельный16KiB UTF-8
+лимит сохраняемой сводки** (`worker/compaction.py:47,467`). В candidate
+неудачном Run последний measured afterPrompt=49695 всё ещё выше
+trigger32768; сохранение checkpoint само по себе не доказывает, что
+следующий полный prompt вернулся под порог. Native beforePrompt=36784
+и afterPrompt=49695 сохраняются как измерения; это не изолированное
+измерение причинного вклада одной сводки.
+
+Late-условие ordinal>30 пока не достигнуто ни в одном варианте. Данные
+показывают больше итераций исследования с узким профилем, но ещё не
+доказывают качество на длинном горизонте или универсальный выигрыш.
+
+## Ошибка наблюдателя и остановка
+
+Прежний observer перестал наблюдаться после последней записи16:41:58UTC;
+причина его выхода не установлена. Нативный контроллер продолжал model
+серии, receiver оставался healthy. При переподключении observer ассистент
+не восстановил KNOWN_RUNS перед первым capacity gate. Gate потребовал
+полные480 свободных formal slots у уже использованного inventory, а
+общий exception handler отправил native cancel. **Это ошибка ассистента
+и исследовательской обвязки, не реальное исчерпание receiver.**
+
+Control/VaultPay сохранён:13 submitted Runs,12 succeeded/1 cancelled,
+3918245 известных tokens с partial coverage и synthetic USD0.4249529
+с partial price coverage. Это не нулевые расходы и не полный сопоставимый
+Audit. Все8 исходных identities и5 unsubmitted позиций остаются в отчёте.
+Новых model retries, замен участников или изменений prompt/model не было.
+
+Создана отдельная pending
+[V547-005](../../tasks/v547-005-supervisor-resume-capacity.yml).
+[Конкретное предложение продолжения](long-source-cycle-budget32k-restart-20261211/continuation-proposal.json):
+сохранить готовую crAPI пару и отдельно досчитать6 оставшихся исходных
+позиций с теми же исходниками, профилями и Qwen/admission1; прерванный
+VaultPay оставить отдельным overhead. Альтернатива — новый полный8.
+Оба варианта не запускались: frozen original protocol запрещает
+незаметную замену участников, решение о продолжении ещё не принято.
+
+Следующие разделы сохраняют ход подготовки и запуска до этой остановки.
 
 Пользователь явно выбрал увеличение лимита ответа компактора в четыре раза:
 8192→32768 tokens в обоих вариантах. Exact Qwen upstream, sampling, main
@@ -20,10 +91,10 @@ maxOutputTokens; она проходит. Новая квалификация д
 бюджета. [Критерии квалификации](long-source-cycle-budget32k-20261211/qualification-protocol.json)
 фиксируются до вызовов модели; semantic answers не используются для tuning.
 
-Все8 исходных участников завершены и released; новые identities опубликованы.
+Все8 исходных R1 участников завершены и released; новые identities опубликованы.
 После квалификации — отдельные8 позиций на тех же двух snapshots, два повтора
 каждого варианта, global model admission1/maxInFlight1. Native human-review
-останется unscored. Результатов повтора пока нет.
+останется unscored. На момент подготовки результатов повтора ещё не было; текущий срез приведён выше.
 
 
 ## Запрос пользователя на полный перезапуск

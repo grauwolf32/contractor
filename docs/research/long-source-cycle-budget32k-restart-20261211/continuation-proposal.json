@@ -1,0 +1,47 @@
+{
+  "status": "unrun agent proposal; user decision needed before replacing interrupted positions",
+  "reason": "Existing original experiment was cancelled by the observer error; its frozen protocol prohibits selective retries/replacements. Preserve all original identities, outputs, known costs and unknown usage.",
+  "recommended": "Keep the completed crAPI pair and run a separately identified continuation for the six remaining original positions; interrupted VaultPay control overhead remains visible.",
+  "positions": [
+    {
+      "caseId": "vaultpay-repeat-1",
+      "variant": "control"
+    },
+    {
+      "caseId": "vaultpay-repeat-1",
+      "variant": "candidate"
+    },
+    {
+      "caseId": "vaultpay-repeat-2",
+      "variant": "control"
+    },
+    {
+      "caseId": "vaultpay-repeat-2",
+      "variant": "candidate"
+    },
+    {
+      "caseId": "crapi-workshop-repeat-2",
+      "variant": "control"
+    },
+    {
+      "caseId": "crapi-workshop-repeat-2",
+      "variant": "candidate"
+    }
+  ],
+  "alternative": "Repeat all eight positions after the observer fix, retaining this entire interrupted attempt as overhead.",
+  "unchanged": [
+    "Exact Qwen route and main/compactor model aliases",
+    "Global model admission1 and maxInFlight1",
+    "Existing source snapshots and review contract",
+    "Existing control/candidate profiles, tools, Skills and sampling",
+    "60Tasks/60Runs per Audit",
+    "Compactor output32768 and context trigger32768; summary-byte cap unchanged"
+  ],
+  "conditions": [
+    "Fix observer bootstrap and test restart against a used inventory before live work",
+    "Freeze a new native continuation identity/protocol before any model dispatch",
+    "Retain partial cancelled VaultPay tokens/cost as partial, never zero or successful",
+    "Carry the original observed-token/wall allowances forward explicitly; disclose any unavailable cancelled-call usage",
+    "Do not change compaction limits or prompts based on the interim semantic results"
+  ]
+}
