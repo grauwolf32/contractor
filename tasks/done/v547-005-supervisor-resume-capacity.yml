@@ -6,7 +6,7 @@ epic: evals
 kind: defect
 introduced_by: V547-003
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown, json]
 goal: Reattaching research supervision to an existing native experiment preserves completed work and never cancels a healthy campaign because its in-memory progress starts empty.
@@ -79,3 +79,5 @@ execution:
   native_read_validation: Original cancelled experiment restores54 Runs and terminal collection; new separately prepared6-position plan restores0 Runs,360 required slots and available capacity. No model calls or native commands during read validation.
   continuation: experiment-fd0f3b810a6b64d2be38503cb4f834c7 is ready, not started; exact old caseSha256/bindingSha256 retained for6 positions. V547-002 freezes its protocol before dispatch.
   verification: Map build/check and21 browser tests pass. make lint passed, including239 script tests with4 declared skips; direct Ruff check passed. No model calls in deterministic validation.
+
+implementation_commit: 9108bbf4992d231c7b1cc535e7a0ff6d24927f4c
