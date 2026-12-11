@@ -185,4 +185,4 @@ conclusion inconclusive; source adjudication выполнена ассистен
 добавление идентичного6 не требуются. Модель и local Qwen admission1 сохранены;
 existing Audit/Eval pins и другие семейства профилей не меняются. Транспорт и
 бюджетный контракт уже работают на demo. Новая модельная серия для принятия
-решения не запускалась. [V546-005](../../tasks/v546-005-adopt-narrow-source-cycle.yml).
+решения не запускалась. [V546-005](../../tasks/done/v546-005-adopt-narrow-source-cycle.yml).

@@ -5,7 +5,8 @@ milestone: audit-maintenance-2026-10
 epic: audits
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: c0c6fd4fb91e4e9de9c86b748d9b69e04c178f25
 depends_on: [V545-001, V546-001, V546-002, V546-003]
 languages: [markdown, json]
 goal: New iterative source-only Audits use the measured hypothesis-source-cycle5 selection, with unchanged models and serial local Qwen admission.

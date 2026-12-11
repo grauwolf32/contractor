@@ -204,4 +204,4 @@ UI; руководство и агентские правила закрепля
 доказанное универсальное преимущество. Исторические результаты, denominators,
 unknown error causes и human-review unscored/inconclusive выше остаются точными.
 [Решение и проверка выбора](narrow-source-cycle-adoption-20261211.json) ·
-[V546-005](../../tasks/v546-005-adopt-narrow-source-cycle.yml).
+[V546-005](../../tasks/done/v546-005-adopt-narrow-source-cycle.yml).
