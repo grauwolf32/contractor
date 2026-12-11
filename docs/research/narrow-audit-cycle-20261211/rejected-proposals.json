@@ -1,0 +1,38 @@
+[
+  {
+    "memberId": "efe7079952ca1b908fd8f5df550ddbd2bc82e0691f3b3ab767ed4fb8f8965bf0",
+    "variant": "control",
+    "caseId": "case-vault-repeat-2",
+    "ordinal": 12,
+    "runId": "run_c29cd9950f564acf82364be47e3d05fa",
+    "gap": "prepared-work-invalid",
+    "output": {
+      "namespace": "outputs",
+      "name": "proposals",
+      "revision": "rev_47ffae5a957d3036e5643b3e70c5ee07"
+    },
+    "sha256": "sha256:fc33caf6fdb14a844c338a0f06060512b3d7c0602be0472de5a7c25d8a20a8cb",
+    "newHypotheses": 2,
+    "proposedWork": 2,
+    "acceptedHypothesesInMember": 7,
+    "acceptedTasksInMember": 12
+  },
+  {
+    "memberId": "d5b90b96c3a06f12575294e06d1a0fc6d3d9316a2f5b7be08d712b087b58890b",
+    "variant": "candidate",
+    "caseId": "expense-desk-repeat-2",
+    "ordinal": 11,
+    "runId": "run_e811a7c199b07eba62ad1141bccada6f",
+    "gap": "task-budget-exhausted",
+    "output": {
+      "namespace": "outputs",
+      "name": "proposals",
+      "revision": "rev_435050859376cef25e704a8c0967e175"
+    },
+    "sha256": "sha256:cfc2d372597e7eec7694c610cb05d4006248a0beef553b4202a86260f7691f8d",
+    "newHypotheses": 2,
+    "proposedWork": 2,
+    "acceptedHypothesesInMember": 6,
+    "acceptedTasksInMember": 11
+  }
+]

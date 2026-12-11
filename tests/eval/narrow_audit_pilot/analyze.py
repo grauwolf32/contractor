@@ -15,7 +15,8 @@ def analyze(root,output):
  freeze=load(root/'freeze.json');members=load(root/'finished/members.json');rows=[];packets=[];traces={r['runId']:r for r in load(root/'trace-analysis.json')['records']};mapping={}
  if len(members)!=8:raise RuntimeError('Expected every original member')
  selected=next(m for m in freeze['modelSettings']['models']if m['id']==freeze['modelSettings']['selection']['defaultModel'])
- expected_model=selected['upstreamModel']+'@'+selected['digest'].split(':')[1][:16]+'/worker-model'
+ model_prefix=selected['upstreamModel']+'@'+selected['digest'].split(':')[1][:16]
+ expected_models={'worker':model_prefix+'/worker-model','audit_completion_worker':model_prefix+'/audit-completion-model'}
  for member in members:
   m=member['member'];folder=root/'finished'/m['memberId'];tasks=load(folder/'tasks.json');hyps=load(folder/'hypotheses.json');runs=load(folder/'runs.json');audit=load(folder/'audit.json');cost=load(folder/'cost.json')
   case='case_vault'if m['caseId'].startswith('case-vault')else'expense_desk';source=freeze['inputs'][case]['source'];policy=freeze['inputs'][case]['material'];policies=[];tools=collections.Counter();errors=collections.Counter();records=[];generate=[]
@@ -24,7 +25,7 @@ def analyze(root,output):
    for st in r['attempts']:
     for agent in st['executionConfig']['agents'].values():
      p=agent['modelPolicy'];ref=p['policyId']+'@'+p['version'];role='audit_completion_worker'if r['workflow'].startswith('audit-source-check@')else'worker'
-     if agent['model']!=expected_model or ref!=selected['policies'][role]:raise RuntimeError('Configured model/policy mismatch')
+     if agent['model']!=expected_models[role] or ref!=selected['policies'][role]:raise RuntimeError('Configured model/policy mismatch')
      policies.append(dict(model=agent['model'],policy=ref,digest=p['digest']))
     for calls in st['toolCallsByAgent'].values():
      for c in calls['items']:
@@ -32,7 +33,7 @@ def analyze(root,output):
       if c['outcome']!='succeeded':errors[c['tool']+':'+c.get('error',{}).get('code','unknown')]+=1
   for t in tasks:
    rid=next((x.get('run_id')for x in t['collectedAttempts']if x.get('run_id')),None);r=runs.get(rid);calls=[c for st in r['attempts']for calls in st['toolCallsByAgent'].values()for c in calls['items']]if r else[]
-   trace=traces.get(rid,{});common=dict(taskId=t['document']['task_id'],ordinal=t['ordinal'],runId=rid,runState=r['state']if r else'unsubmitted',gap=t.get('gap_code'),traceComplete=trace.get('countsComplete',False),objective=t['document']['objective'])
+   trace=traces.get(rid,{});common=dict(taskId=t['document']['task_id'],ordinal=t['ordinal'],runId=rid,runState=r['state']if r else'unsubmitted',gap=t.get('gap_code'),traceComplete=trace.get('countsComplete',False),objective=t['document']['objective'],runMetrics={k:sum(st.get('metrics',{}).get(k,0)for st in r['attempts'])for k in ['modelCalls','inputTokens','outputTokens','totalTokens','toolCalls','toolFailures']}if r else None,runReportsComplete=bool(r)and all(st.get('metrics',{}).get('reportsComplete',False)for st in r['attempts']))
    if t['document']['workflow']=='check':
     items=t.get('collectedResult',{}).get('items',[]);actual=r.get('collectedDocumentDigests',{}).get('material',{}).get('sha256')if r else None;reads={selector(c)for c in calls};reads.discard(None)
     assigned=t['document']['inputs'].get('material',{}).get('digest')
@@ -43,7 +44,11 @@ def analyze(root,output):
     for o in trace.get('hypothesisResultToolOutputs',[]):
      if isinstance(o,dict):seen.update({v['task_id']:v for v in o.get('observations',[])})
     expected={o['task_id']for o in ctx.get('observations',[])};generate.append(dict(**common,sourceKind=t['source']['kind'],selectedObservations=len(expected),overviewReads=sum(c['tool']=='read_hypothesis_results'and c['outcome']=='succeeded'for c in calls),allSelectedObserved=expected<=set(seen),proposal=t.get('collectedResult')))
-  token=member['usage']['totalTokens'];row=dict(memberId=m['memberId'],variant=m['variantId'],caseId=m['caseId'],auditId=audit['auditId'],auditState=audit['state'],holdState=audit['holdState'],stopReason=audit.get('stopReason'),tokens=token,cost=cost,tasks=len(tasks),hypotheses=len(hyps),runs=len(runs),runOutcomes=dict(collections.Counter(r['state']for r in runs.values())),checks=records,generations=generate,toolCalls=dict(tools),toolFailures=dict(errors),effectivePolicies=[dict(t)for t in {tuple(sorted(v.items()))for v in policies}],traceComplete=all(traces[r['runId']]['countsComplete']for r in runs.values()))
+  token=member['usage']['totalTokens'];unavailable=sum(phase.get('tokenUsageUnavailable',0)for r in runs.values()for st in r['attempts']for diag in st.get('collectedRuntimeDiagnostics',[])for phase in diag.get('modelPhases',{}).values())
+  diagnostic_gaps=sum(not st.get('collectedRuntimeDiagnostics') or not all(v.get('complete',False)for v in st['collectedRuntimeDiagnostics'])for r in runs.values()for st in r['attempts'])
+  terminations=[dict(runId=r['runId'],stageState=st['state'],termination=st.get('termination'),diagnostics=st.get('diagnostics'),runtimeDiagnostics=st.get('collectedRuntimeDiagnostics'))for r in runs.values()for st in r['attempts']if st['state']!='succeeded']
+  findings=load(folder/'findings.json')
+  row=dict(usageUnavailablePhases=unavailable,diagnosticGaps=diagnostic_gaps,terminations=terminations,findings=[dict(findingId=v['findingId'],title=v['title'],claim=v['claim'],firstReceiptId=v['firstReceiptId'],firstProposal=v['firstProposal'],sourceReceipts=[z['receiptId']for z in v['collectedSources']])for v in findings],memberId=m['memberId'],variant=m['variantId'],caseId=m['caseId'],auditId=audit['auditId'],auditState=audit['state'],holdState=audit['holdState'],stopReason=audit.get('stopReason'),tokens=token,cost=cost,tasks=len(tasks),hypotheses=len(hyps),runs=len(runs),runOutcomes=dict(collections.Counter(r['state']for r in runs.values())),checks=records,generations=generate,toolCalls=dict(tools),toolFailures=dict(errors),effectivePolicies=[dict(t)for t in sorted({tuple(sorted(v.items()))for v in policies})],traceComplete=all(traces[r['runId']]['countsComplete']for r in runs.values()))
   rows.append(row);review_id=hashlib.sha256(m['memberId'].encode()).hexdigest()[:10];mapping[review_id]=m['memberId']
   packets.append(dict(reviewId=review_id,case=case,hypotheses=hyps,checks=[{k:v for k,v in c.items()if k not in ['runId','taskId','traceComplete']}for c in records]))
  result=dict(status='collected',experimentId=freeze['experimentId'],members=rows,expectedMembers=8,modelPoliciesVerified=True,upstreamWeightsAttested=False,traceComplete=all(r['traceComplete']for r in rows),review='Agent adjudication separate; no automatic semantic scoring')

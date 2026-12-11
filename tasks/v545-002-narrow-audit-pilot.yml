@@ -37,5 +37,14 @@ tests:
     covers: [A1]
   - command: Existing demo smoke and eight-member native Eval at concurrency4 using unchanged model
     covers: [A1, A2, A3]
+  - command: python3 tests/eval/narrow_audit_pilot/verify.py .local/narrow-audit-pilot-20261211
+    covers: [A2, A3]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A3]
   - command: python3 docs/research/evals-map/build.py --check
     covers: [A3]
+
+verification:
+  report: docs/research/narrow-audit-cycle-evaluation-20261211.md
+  evidence: docs/research/narrow-audit-cycle-20261211/verification.json
+  outcome: All8 original members and58child Runs are terminal/released;32/33checks retained exact results and all32 have agent review. Five interrupted Runs and incomplete accounting limit inference. Native inconclusive/human unscored; no promotion or model change.

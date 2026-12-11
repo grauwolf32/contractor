@@ -1,6 +1,6 @@
 {
   "title": "Карта проведённых evals Contractor",
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "timezone": "Europe/Moscow",
   "topics": [
     {
@@ -715,7 +715,7 @@
       "title": "Документы помогают policy",
       "metric": "Qwen:21→26/36 · ответы72/72",
       "summary": "Неопределённость и дубли остаются",
-      "date": "Синтез на 09.12.2026",
+      "date": "Синтез на 11.12.2026",
       "sources": [
         "r8",
         "r9",
@@ -727,9 +727,10 @@
         "checklist537",
         "checklistq537",
         "workflow544method",
-        "workflow544http4"
+        "workflow544http4",
+        "narrow545"
       ],
-      "detail": "R9: 25→31; R11: 24→26; S6: 27→33; G7: 37→44 полезных. Стоимость ниже в каждом срезе. Compact cycle: документы помогают проверке политики. Source-checklist при том же GLM/4096: принятые ответы36→6/36, корректные24→6/36;45 output-limit отказов у кандидата. Это разные workflow и метрики, их нельзя складывать. Повтор Qwen4/32768: все 72 ответа приняты, верные 21→26/36 благодаря policy-check; 0 output-limit. Остались 18 ошибочных production-выводов на два варианта и 1 инверсия verdict у кандидата; повторные Findings 5→10. V544: method/graph27/36 each arm and0/9 deployment uncertainties correctly inconclusive; HTTP observable controls6/6 each with explicit scope. More available evidence/tools alone does not establish improved judgement.",
+      "detail": "R9: 25→31; R11: 24→26; S6: 27→33; G7: 37→44 полезных. Стоимость ниже в каждом срезе. Compact cycle: документы помогают проверке политики. Source-checklist при том же GLM/4096: принятые ответы36→6/36, корректные24→6/36;45 output-limit отказов у кандидата. Это разные workflow и метрики, их нельзя складывать. Повтор Qwen4/32768: все 72 ответа приняты, верные 21→26/36 благодаря policy-check; 0 output-limit. Остались 18 ошибочных production-выводов на два варианта и 1 инверсия verdict у кандидата; повторные Findings 5→10. V544: method/graph27/36 each arm and0/9 deployment uncertainties correctly inconclusive; HTTP observable controls6/6 each with explicit scope. More available evidence/tools alone does not establish improved judgement. Narrow545:8members released but5interrupted child Runs;no improvement established. Policy retained by both arms. Instruction-only narrowing did not demonstrate checker token savings and did not avoid over-budget continuation packages.",
       "limits": "R11 сохранил docs-only регрессию 14→12. Положительные controls включены в usefulness; это не vulnerability recall. Новая доставка документов подтверждена, но прежний budget не обеспечил завершение checklist; принятие только успешных ответов скрыло бы регрессию. Новая Qwen-серия не разделяет эффект модели и output budget относительно прежней GLM. USD Qwen — synthetic gateway estimate.",
       "native": "Синтез",
       "kind": "learning",
@@ -1401,6 +1402,28 @@
       "aux": false,
       "status": "Завершено",
       "stats": []
+    },
+    {
+      "id": "narrow545",
+      "topic": "hyp",
+      "title": "Узкий Audit · @4 против @5",
+      "metric": "8/8released ·32/33checks",
+      "summary": "Преимущество не установлено;5 Runs прерваны",
+      "date": "2026-12-11",
+      "sources": [
+        "narrow545",
+        "narrow545protocol",
+        "narrow545counts",
+        "narrow545review",
+        "narrow545verify"
+      ],
+      "detail": "All8 original members released,58child Runs:control34/35 and candidate19/23 succeed. Accepted exact results21/21 vs11/12;agent strict correctness20/21 vs11/11;useful property families19 vs11 (not vulnerabilities).Known target checks6/8 vs7/8,with infrastructure gaps.Whole-member tokens5613069 vs2915606 are incomplete lower bounds;complete token members3/4 vs1/4.56/58Run traces reconcile. Four matched successful Case Vault checker pairs use674991 vs691902tokens(+2.5%candidate),post-hoc. Every accepted check retained/read original policy. Candidate still proposed2checks with one remaining Task slot.",
+      "limits": "Five interrupted Runs across four members;no whole-Audit efficiency ranking. Native human unscored and upstream weights/build not attested. Familiar fixtures,combined package,not component ablation. Qwen prices are synthetic estimates. One strict control verdict mismatch acknowledged KeyError vs ValueError. No promotion;stable Control Plane and trusted remaining-budget context remain open.",
+      "native": "inconclusive; human unscored",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
     }
   ],
   "edges": [
@@ -2068,6 +2091,13 @@
       "label": "correct HTTP/1.1 before dispatch; new IDs",
       "type": "sequence",
       "basis": "documented"
+    },
+    {
+      "source": "cycle530",
+      "target": "narrow545",
+      "label": "current profile@4 control; scoped checker/context/continuation package",
+      "type": "sequence",
+      "basis": "documented"
     }
   ],
   "sources": {
@@ -2278,9 +2308,29 @@
     "workflow544structural": {
       "title": "40 output-structure checks, explicitly not security quality",
       "href": "../workflow-improvements-20261210/evidence/structural-only-assessments.json"
+    },
+    "narrow545": {
+      "title": "Узкий checker: frozen pilot, smoke and unchanged Qwen model",
+      "href": "../narrow-audit-cycle-evaluation-20261211.md"
+    },
+    "narrow545protocol": {
+      "title": "Frozen eight-member native plan and protocol",
+      "href": "../narrow-audit-cycle-20261211/protocol.json"
+    },
+    "narrow545counts": {
+      "title": "All eight members, denominators and accounting",
+      "href": "../narrow-audit-cycle-20261211/summary.json"
+    },
+    "narrow545review": {
+      "title": "Explicit agent review of all32 accepted checks",
+      "href": "../narrow-audit-cycle-20261211/agent-review.json"
+    },
+    "narrow545verify": {
+      "title": "Released membership and exact linkage checks",
+      "href": "../narrow-audit-cycle-20261211/verification.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate.",
   "overview": [
     {
       "topic": "hyp",
@@ -2298,7 +2348,7 @@
         "w544method",
         "w544http4"
       ],
-      "chain": "checklist → method → HTTP"
+      "chain": "checklist → method → HTTP → узкий цикл → inconclusive / остаток бюджета"
     },
     {
       "topic": "context",
@@ -2390,7 +2440,8 @@
       "w544http",
       "w544methods",
       "w544methods4",
-      "w544http4"
+      "w544http4",
+      "narrow545"
     ],
     "context": [
       "c123",

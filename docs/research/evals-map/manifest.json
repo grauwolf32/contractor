@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-10",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion.",
+  "date": "2026-12-11",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 9 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -209,11 +209,31 @@
     "workflow544structural": {
       "path": "docs/research/workflow-improvements-20261210/evidence/structural-only-assessments.json",
       "sha256": "3536687e6b014ae2ce1b2ac8bd9fd7230b3233127c3ceafe22735ffb780fc573"
+    },
+    "narrow545": {
+      "path": "docs/research/narrow-audit-cycle-evaluation-20261211.md",
+      "sha256": "781d16bb3ab993f0de830c86f9e9b8080ab7680898180779b9a58c2142e900ce"
+    },
+    "narrow545protocol": {
+      "path": "docs/research/narrow-audit-cycle-20261211/protocol.json",
+      "sha256": "c32b81311c4c9316040294000c6232b4ef0d1e2839fd5e86802279297f93df10"
+    },
+    "narrow545counts": {
+      "path": "docs/research/narrow-audit-cycle-20261211/summary.json",
+      "sha256": "917cf1d1631aa8bb659447fdf1cb7288c887fef273d2e13453737e830c8e1a92"
+    },
+    "narrow545review": {
+      "path": "docs/research/narrow-audit-cycle-20261211/agent-review.json",
+      "sha256": "00c662a2ad48bf242ae9e4e5f04a33187f2be8527cf3bae2867d86ac30805dd3"
+    },
+    "narrow545verify": {
+      "path": "docs/research/narrow-audit-cycle-20261211/verification.json",
+      "sha256": "c401f2af4e0941b8a24df341453b01755d5f5167a5f341a157cf635992e8fa79"
     }
   },
   "inputs": {
-    "data.json": "733e4e94613e4573c512bc4855545537a45a7abae0a0533a42564df2fb3dc678",
+    "data.json": "31e42990edf238dc45f7370eb5951756c30e847493ffda28e893e3a76068dc95",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "bb984504b36072146653de07fe8f149210c35bab3d012bb55f89bd80513311ce"
+  "htmlSHA256": "85d6747697f5612994a3fe89a1ec66eb95a599fea2371c2115f59d2b78823670"
 }

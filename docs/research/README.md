@@ -35,3 +35,5 @@ task owns it. The findings below that section describe the reviewed revision.
 Evaluation methodology lives in the [portable evaluation specification](../spec/evals/format.md),
 the [instruction-evaluation fixtures](../../tests/eval/agent_instructions/README.md)
 and the [live-model evaluation commands](../testing/live-models.md).
+
+- [Пилот узкого checker и продолжения Audit, 11 декабря 2026](narrow-audit-cycle-evaluation-20261211.md):@4/@5 на той же Qwen,8 released members;inconclusive из-за инфраструктуры и неполного учёта.
