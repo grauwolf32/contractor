@@ -32,6 +32,10 @@ with independent evidence and ordinary Run execution.
 The [hypothesis-centered Audit proposal](proposals/0060-hypothesis-centered-audit-structure.md)
 describes goals as research roles, information and checking tasks, optional
 attack-path projections and bounded ranking over the existing execution model.
+The [research context quality proposal](proposals/0061-research-context-quality.md)
+uses synthetic-cycle results to propose evidence-aware context, scoped memory
+reuse and targeted reassessment, starting with a controlled comparison against
+simple loops and improved instructions.
 
 Accepted contracts belong in the specification; implementation status belongs
 in [task files](../tasks/) governed by [tasks/index.yml](../tasks/index.yml).
