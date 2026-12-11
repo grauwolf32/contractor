@@ -1324,6 +1324,14 @@
 }
 
 @media (max-width: 820px) {
+  .ui-panes-back
+    + .projects-workspace
+    > .ui-detail-pane
+    > .ui-detail-header
+    > .ui-breadcrumb {
+    display: none;
+  }
+
   .projects-search input {
     width: 100%;
   }
