@@ -1,0 +1,76 @@
+schema_version: '1.0'
+id: V560-001
+title: Distinguish saved sitemap snapshots from full maps in Materials
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V558-001, V429-038]
+languages: [typescript, go, markdown]
+goal: Readers can tell a selection from a full map and understand which revision and file references the saved JSON records.
+demonstration: >-
+  Open an exact saved snapshot on a phone and desktop. Inspect its source revision and reference count,
+  switch to the original Source and verify that no referenced files or live map were opened.
+context:
+  authority: >-
+    The user requested continuation after V558 on 2026-12-13. This UI slice is an agent proposal
+    based on the verified lifetime of copied documents and the existing full-map input contract.
+  specification: [docs/spec/ui/ui.md#UI-R236, docs/spec/artifacts/project-sitemap.md#SMT-R16, docs/spec/artifacts/artifact-store.md#ART-R80]
+  design: docs/design/ui/sitemap-preview.md
+  boundary: >-
+    Labels follow declared media types. The saved document supplies display facts only. Showing the
+    JSON as a full map would imply a different scope and could direct readers to foreign attachments.
+    Keep revision identifiers in Technical details and reuse the exact material reader. Revisit links
+    only if the Server supplies a scoped, authorized source for this particular copy.
+scope:
+  in:
+    - Distinct map and snapshot format labels, bounded read-only selection summary, exact Source and download.
+    - Shared fixture for the stored shape and browser coverage of valid, invalid and oversized selections.
+  out:
+    - New read endpoints, membership rules, matching policy, automatic reference resolution, collection or deployment.
+requirements:
+  - id: R1
+    text: Validate the existing typed snapshot envelope, selection and embedded document before presenting saved counts.
+  - id: R2
+    text: Explain file retention without inferring access or liveness. Keep ordinary data, admission and full-map rendering unchanged.
+failure_outcomes:
+  - operation: Existing exact preview read
+    permanent: Malformed or unsupported snapshots have no summary and retain Source and download. Oversized files use existing download behavior.
+    retryable: The current exact material reader owns retries.
+    ambiguous: Read only, no receipt or publication.
+    cancelled: Reuse the pinned preview lifecycle and discard stale render plans.
+    timeout: No new request or timeout.
+cardinality:
+  - collection: One already loaded snapshot
+    expected: One exact source, a nonempty selection and optional file references.
+    maximum: LIM-UI-12, existing snapshot request and original file limits.
+    bound: One local parse and fixed-size summary. No per-reference fetches or rows.
+lifecycle:
+  - entity: Local summary
+    delete: Discarded when the selected material changes.
+    cascade: No new storage or dependent records.
+    retention: Existing artifact retention only.
+acceptance_criteria:
+  - id: A1
+    given: A map and a snapshot with arbitrary binding names
+    when: Presented as materials, including output files
+    then: Their format labels are distinct and only a snapshot shows the saved selection summary.
+  - id: A2
+    given: Valid saved bytes or a malformed, contradictory or oversized selection
+    when: Preview opens
+    then: Only valid bounded selections show source and count details. Source and download retain the existing limits.
+  - id: A3
+    given: A snapshot with references
+    when: A reader opens its details at 390 and 1440 px in all three themes
+    then: The display fits and issues no additional read of references, writes or live map queries.
+tests:
+  - command: go test -count=1 ./internal/projectsitemap
+    covers: [A2]
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("sitemap-preview","Sitemap",["e2e/sitemap-preview.spec.ts"])'
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
