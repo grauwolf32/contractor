@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V2-002
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 8a77663560a7fe7738cdbfa29fb940cc71864d6e
 depends_on: []
 languages: [python, markdown]
 goal: Distinguish complete archive searches and resume omitted matches.
@@ -35,3 +36,10 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  focused: >-
+    86 tests passed. Archive tests cover 100 and 201 matches, exact cursor positions in Unicode CRLF text, changed queries and archives, elapsed and byte budgets, and files larger than the scan budget. The cursor carries the character offset so continuation does not recount a long prefix.
+  combined: >-
+    The combined affected Runtime suite passed 826 tests with warnings as errors.
+    One Linux-only local filename test was skipped on macOS. make lint and
+    git diff --check passed. No live model or deployment was used.

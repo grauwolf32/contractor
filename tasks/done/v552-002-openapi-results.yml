@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V2-003
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: a47b4867d26ee3e0a2010908cdca8bd89bb71635
 depends_on: []
 languages: [python, markdown]
 goal: Preserve JSON changes and enforce accurate OpenAPI results.
@@ -35,3 +36,10 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  focused: >-
+    129 tests passed including real Vacuum cases and simulated malformed output. The ADK transcript confirmed a new stored revision for a numeric-to-boolean edit and bounded errors instead of 280225 and 262189 byte responses.
+  combined: >-
+    The combined affected Runtime suite passed 826 tests with warnings as errors.
+    One Linux-only local filename test was skipped on macOS. make lint and
+    git diff --check passed. No live model or deployment was used.

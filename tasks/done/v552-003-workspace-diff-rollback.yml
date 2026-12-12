@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-009
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 81a04962b1d9e3955a54535ca645620338db52d2
 depends_on: []
 languages: [python, markdown]
 goal: Preserve empty file changes and skip unchanged workspace restores.
@@ -35,3 +36,10 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  focused: >-
+    236 tests passed. One Linux-only filename test was skipped on macOS and is excluded. Git applied mixed empty-file and ordinary changes with the expected contents. A prepared export remained valid after a clean rollback.
+  combined: >-
+    The combined affected Runtime suite passed 826 tests with warnings as errors.
+    One Linux-only local filename test was skipped on macOS. make lint and
+    git diff --check passed. No live model or deployment was used.

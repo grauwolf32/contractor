@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V479-001
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: d84b405fe4a64d67ebba3e886d6c42c924568d48
 depends_on: []
 languages: [python, markdown]
 goal: Select artifact versions only after successful reads and resume document seeds safely.
@@ -35,3 +36,10 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  focused: >-
+    587 tests passed across the affected readers, publishers, image delivery and Worker modules. With a scripted ADK Worker and an in-memory revision store, a concurrent report edit survived invalid line and offset reads. A subsequent successful read selected the new version. Valid JSON and plain text seeds converted on their first load. Invalid ZIP and document loads left bindings unchanged.
+  combined: >-
+    The combined affected Runtime suite passed 826 tests with warnings as errors.
+    One Linux-only local filename test was skipped on macOS. make lint and
+    git diff --check passed. No live model or deployment was used.
