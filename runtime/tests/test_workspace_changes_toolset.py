@@ -402,3 +402,32 @@ def limits() -> WorkspaceLimits:
         max_managed_text_bytes=1 << 19,
         max_file_bytes=1 << 18,
     )
+
+
+def test_diff_checks_the_same_revision_it_renders(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        session = await overlay("diff-revision")
+        tools = await make_tools(
+            tmp_path, session.changes_view(), WorkerState(), ["diff", "changed_paths"]
+        )
+        for bad in (False, 0, None, [], {}):
+            for name in tools:
+                with pytest.raises(FilesystemToolError, match="cursor_invalid"):
+                    await tools[name](cursor=bad)
+        await session.write_text("modified.txt", "a" * 100)
+        page = await tools["diff"]("modified.txt", max_bytes=40)
+        await session.write_text("other.txt", "unrelated")
+        assert await tools["diff"]("modified.txt", cursor=page["nextCursor"])
+        original = session.diff
+
+        async def edit_before_render(*args: Any, **kwargs: Any) -> Any:
+            await session.write_text("modified.txt", "b" * 100)
+            return await original(*args, **kwargs)
+
+        monkeypatch.setattr(session, "diff", edit_before_render)
+        with pytest.raises(FilesystemToolError, match="cursor_invalid"):
+            await tools["diff"]("modified.txt", cursor=page["nextCursor"])
+
+    asyncio.run(scenario())

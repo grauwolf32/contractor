@@ -869,6 +869,12 @@ advances at least one line before returning its continuation.
 | `diff(path="", cursor="", max_bytes=65536)` | Bounded deterministic `B -> F` unified diff. |
 | `rollback_changes(path="")` | Restore checkpoint for one path/subtree or the whole workspace. |
 
+Only the empty string starts a fresh cursor sequence in WSP-R132 and
+WSP-R134. Non-string cursors fail with `workspace_cursor_invalid`.
+Each diff page validates and signs the selected subtree identity from the
+same checkpoint and working tree used for rendering. An intervening change
+to the selected diff invalidates its cursor. Changes outside it do not.
+
 The signature defaults above are registered limits: the page size `limit=100`
 of `ls`, `glob`, `grep` and `changed_paths` (LIM-WSP-11), the `read_file` page
 `max_lines=200` (LIM-WSP-12) and the `diff` output bound `max_bytes=65536`

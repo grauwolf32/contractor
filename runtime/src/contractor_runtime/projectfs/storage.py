@@ -47,6 +47,7 @@ class WorkspaceObservationMetadata:
 
 @dataclass(frozen=True, slots=True)
 class WorkspaceDiff:
+    fingerprint: str = field(repr=False)
     text: str = field(repr=False)
     returned_bytes: int
     truncated: bool
@@ -118,7 +119,12 @@ class WorkspaceChanges(Protocol):
     async def change_entries(self, path: str = "") -> tuple[WorkspaceChange, ...]: ...
 
     async def diff(
-        self, path: str = "", *, max_bytes: int = 65536, offset_bytes: int = 0
+        self,
+        path: str = "",
+        *,
+        max_bytes: int = 65536,
+        offset_bytes: int = 0,
+        expected_fingerprint: str | None = None,
     ) -> WorkspaceDiff: ...
 
     async def rollback_changes(self, path: str = "") -> None: ...
@@ -202,9 +208,19 @@ class WorkspaceChangesView:
         return await self.__changes.change_entries(path)
 
     async def diff(
-        self, path: str = "", *, max_bytes: int = 65536, offset_bytes: int = 0
+        self,
+        path: str = "",
+        *,
+        max_bytes: int = 65536,
+        offset_bytes: int = 0,
+        expected_fingerprint: str | None = None,
     ) -> WorkspaceDiff:
-        return await self.__changes.diff(path, max_bytes=max_bytes, offset_bytes=offset_bytes)
+        return await self.__changes.diff(
+            path,
+            max_bytes=max_bytes,
+            offset_bytes=offset_bytes,
+            expected_fingerprint=expected_fingerprint,
+        )
 
     async def rollback_changes(self, path: str = "") -> None:
         await self.__changes.rollback_changes(path)

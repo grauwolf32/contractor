@@ -386,6 +386,7 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         *,
         max_bytes: int = 65536,
         offset_bytes: int = 0,
+        expected_fingerprint: str | None = None,
     ) -> WorkspaceDiff:
         normalized = normalize_project_path(path, allow_root=True)
         if (
@@ -401,10 +402,17 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
             # difflib is superlinear in file size. The lock keeps both trees
             # unchanged until the thread returns, even when this call is cancelled.
             return await to_thread_until_done(
-                self._diff_page, normalized, max_bytes, offset_bytes, name="workspace-diff"
+                self._diff_page,
+                normalized,
+                max_bytes,
+                offset_bytes,
+                expected_fingerprint,
+                name="workspace-diff",
             )
 
-    def _diff_page(self, root: str, maximum: int, offset: int) -> WorkspaceDiff:
+    def _diff_page(
+        self, root: str, maximum: int, offset: int, expected_fingerprint: str | None
+    ) -> WorkspaceDiff:
         cached, self._diff_cache = self._diff_cache, None
         if (
             cached is not None
@@ -414,7 +422,9 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         ):
             pager = cached[1]
         else:
-            pager = _DiffPager(root, _changed_paths(self._checkpoint, self._tree, root))
+            pager = _DiffPager.create(self._checkpoint, self._tree, root)
+        if expected_fingerprint is not None and pager.fingerprint != expected_fingerprint:
+            raise WorkspaceStorageError("workspace_cursor_invalid")
         result = pager.page(self._checkpoint, self._tree, offset, maximum)
         # Every mutation advances the generation, so a retained pager is only
         # resumed over the same trees it has already rendered.
@@ -749,7 +759,7 @@ def _workspace_diff(
     maximum: int,
     offset: int,
 ) -> WorkspaceDiff:
-    pager = _DiffPager(root, _changed_paths(before, after, root))
+    pager = _DiffPager.create(before, after, root)
     return pager.page(before, after, offset, maximum)
 
 
@@ -774,9 +784,18 @@ class _DiffPager:
 
     root: str
     paths: tuple[str, ...]
+    fingerprint: str
     rendered_paths: int = 0
     start: int = 0
     window: bytearray = field(default_factory=bytearray)
+
+    @classmethod
+    def create(
+        cls, before: ManagedWorkspaceTree, after: ManagedWorkspaceTree, root: str
+    ) -> _DiffPager:
+        paths = _changed_paths(before, after, root)
+        fingerprint = jcs_digest([[path, _change_token(before, after, path)] for path in paths])
+        return cls(root, paths, fingerprint)
 
     def page(
         self,
@@ -811,6 +830,7 @@ class _DiffPager:
             end = len(self.window)
         used = end - relative
         return WorkspaceDiff(
+            fingerprint=self.fingerprint,
             text=self.window[relative:end].decode("utf-8"),
             returned_bytes=used,
             truncated=truncated,

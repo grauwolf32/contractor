@@ -165,7 +165,7 @@ class _FilesystemSession:
         snapshot = await self._snapshot()
         _require_directory(snapshot, root)
         query = query_digest({"tool": "ls", "path": root})
-        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor else 0
+        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor != "" else 0
         page = await to_thread_until_done(
             _listing_page,
             snapshot,
@@ -188,7 +188,7 @@ class _FilesystemSession:
         limit = _limit(limit)
         snapshot = await self._snapshot()
         query = query_digest({"tool": "glob", "pattern": matcher.pattern})
-        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor else 0
+        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor != "" else 0
         # Matching up to MAX_SCAN_PATHS candidates is CPU work (WSP-R74).
         page = await to_thread_until_done(
             _listing_page,
@@ -287,7 +287,7 @@ class _FilesystemSession:
         )
         position = (
             self._cursor_offset(cursor, snapshot, query)
-            if cursor
+            if cursor != ""
             else _Cursor(snapshot="", query="", offset=0)
         )
         cancelled = threading.Event()

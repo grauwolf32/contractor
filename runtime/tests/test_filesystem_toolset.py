@@ -897,3 +897,22 @@ def workspace_limits() -> WorkspaceLimits:
         max_managed_text_bytes=1 << 20,
         max_file_bytes=1 << 20,
     )
+
+
+def test_falsy_values_are_not_fresh_cursors(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        session = await workspace("overlay", "cursor-types")
+        queries = {"glob": {"pattern": "**/*"}, "ls": {}, "grep": {"pattern": "a", "regex": False}}
+        tools = await create_tools(
+            FilesystemToolsetFactory(),
+            session.reader_view(),
+            WorkerState(),
+            tmp_path,
+            list(queries),
+        )
+        for name, query in queries.items():
+            for bad in (False, 0, None, [], {}):
+                with pytest.raises(FilesystemToolError, match="cursor_invalid"):
+                    await tools[name](cursor=bad, **query)
+
+    asyncio.run(scenario())
