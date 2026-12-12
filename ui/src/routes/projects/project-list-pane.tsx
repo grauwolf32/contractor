@@ -55,8 +55,13 @@ function Status({ tone, children }: { tone: StatusTone; children: ReactNode }) {
 const IN_FLIGHT_STATES: readonly AuditState[] = LIVE_AUDIT_STATES;
 
 /** "Check running", "2 checks waiting for you". */
-function checksIn(count: number, stateLabel: string): string {
+function checksIn(
+  count: number,
+  stateLabel: string,
+  incomplete: boolean,
+): string {
   const phrase = stateLabel.toLowerCase();
+  if (incomplete) return `${count}+ checks ${phrase}`;
   return count === 1 ? `Check ${phrase}` : `${count} checks ${phrase}`;
 }
 
@@ -107,7 +112,7 @@ function rowStatus(
       if (tone === "idle") tone = label.tone;
       parts.push(
         <Status key={state} tone={label.tone}>
-          {checksIn(count, label.label)}
+          {checksIn(count, label.label, activity.checksIncomplete)}
         </Status>,
       );
     }
@@ -128,7 +133,7 @@ function rowStatus(
       tone = label.tone;
       parts.push(
         <Status key="paused" tone={label.tone}>
-          {checksIn(paused, label.label)}
+          {checksIn(paused, label.label, activity.checksIncomplete)}
         </Status>,
       );
     }
@@ -332,6 +337,15 @@ export function ProjectListPane({
                 retryPending={query.isFetching}
               />
             )}
+            {activity.incomplete && visible.length > 0 ? (
+              <p
+                className="projects-list-error"
+                role={secondary ? undefined : "status"}
+              >
+                Only some activity was loaded. Check and issue counts may be
+                higher.
+              </p>
+            ) : null}
             {searching && (index.partial || index.truncated) ? (
               <div
                 className="projects-list-error"
@@ -381,7 +395,7 @@ export function ProjectListPane({
                   {visible.map((project) => {
                     const status = rowStatus(
                       project,
-                      activity.get(project.projectId),
+                      activity.byProject.get(project.projectId),
                     );
                     return (
                       <ListRow

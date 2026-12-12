@@ -58,6 +58,10 @@ VALUES($1,$2,'sha256:'||encode(sha256(convert_to($1,'UTF8')),'hex'),'{}',json_bu
 	if first.Complete || len(first.Gaps) == 0 || first.Page.NextCursor == nil || len(first.Items) != 1 || first.Items[0].Execution.Kind != "audit" {
 		t.Fatal("parent inventory", first)
 	}
+	var project string
+	if err := h.pool.QueryRow(t.Context(), "SELECT project_id FROM audits WHERE audit_id=$1", audit).Scan(&project); err != nil || first.Items[0].ProjectID == nil || *first.Items[0].ProjectID != project || !first.Items[0].Available || len(first.Gaps) != 3 {
+		t.Fatalf("parent project or unresolved/deleted gaps: %+v, %v", first, err)
+	}
 	roles := map[string]evalstore.InventoryEntry{}
 	next := first.Page.NextCursor
 	for next != nil {

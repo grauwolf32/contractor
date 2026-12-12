@@ -20,12 +20,16 @@ function matches(url: URL, field: string, value: string): boolean {
 }
 
 /** One page of `items` at the numeric `cursor` offset. */
-function offsetPage(url: URL, items: unknown[]): Response {
+function offsetPage<T>(
+  url: URL,
+  items: T[],
+  project: (window: T[]) => unknown[] = (rows) => rows,
+): Response {
   const offset = Number(url.searchParams.get("cursor") ?? 0);
   const limit = Number(url.searchParams.get("limit") ?? 50);
   const hasMore = offset + limit < items.length;
   return json({
-    items: items.slice(offset, offset + limit),
+    items: project(items.slice(offset, offset + limit)),
     page: {
       hasMore,
       ...(hasMore ? { nextCursor: String(offset + limit) } : {}),
@@ -34,8 +38,7 @@ function offsetPage(url: URL, items: unknown[]): Response {
 }
 
 /**
- * Answers an owner-wide list request (`GET /v1/audits`, `/v1/findings`,
- * `/v1/reviews`) from `data`, or undefined for any other path. Like the
+ * Answers an owner-wide list request (`GET /v1/audits`, `/v1/findings`) from `data`, or undefined for any other path. Like the
  * Server it lists only checks of active ordinary Projects and applies the
  * state, verdict and severity filters.
  */
@@ -56,9 +59,8 @@ export function ownerListResponse(
     case "/v1/audits":
       return offsetPage(url, audits("state"));
     case "/v1/findings": {
-      return offsetPage(
-        url,
-        (data.findings ?? [])
+      return offsetPage(url, data.findings ?? [], (candidates) =>
+        candidates
           .filter(
             (f) =>
               projects.has(f.projectId) &&

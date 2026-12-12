@@ -372,11 +372,11 @@ interface CachedRevision {
  * hash of its key prefix (the key without the revision). One pass over the
  * cache.
  */
-function cachedRevisions(queryClient: QueryClient) {
+export function cachedRevisions(queryClient: QueryClient, scope: QueryKey) {
   const newest = new Map<string, CachedRevision>();
   for (const query of queryClient
     .getQueryCache()
-    .findAll({ queryKey: queryKeys.crossProject.all })) {
+    .findAll({ queryKey: scope })) {
     const revision = checkRevisionOf(query.queryKey);
     const data: unknown = query.state.data;
     if (revision === undefined || data === undefined) continue;
@@ -385,7 +385,8 @@ function cachedRevisions(queryClient: QueryClient) {
     if (known === undefined || revision > known.revision)
       newest.set(prefix, { revision, data });
   }
-  return newest;
+  return <T>(prefix: QueryKey) =>
+    newest.get(hashKey(prefix))?.data as T | undefined;
 }
 
 function useCheckReads<T, R>(
@@ -398,9 +399,11 @@ function useCheckReads<T, R>(
     // Looked up once per change of the reads, not on every render: the
     // previous revision of a check stays listed while its new one loads.
     const previous =
-      reads.length === 0 ? undefined : cachedRevisions(queryClient);
+      reads.length === 0
+        ? undefined
+        : cachedRevisions(queryClient, queryKeys.crossProject.all);
     return reads.map((read) => {
-      const placeholder = previous?.get(hashKey(read.key));
+      const placeholder = previous?.<T>(read.key);
       return {
         queryKey: [...read.key, read.check.audit.revision],
         queryFn: ({ signal }: { signal: AbortSignal }) => read.load(signal),
@@ -417,9 +420,7 @@ function useCheckReads<T, R>(
         refetchIntervalInBackground: false,
         refetchOnWindowFocus: false,
         retry: false,
-        ...(placeholder === undefined
-          ? {}
-          : { placeholderData: placeholder.data as T }),
+        ...(placeholder === undefined ? {} : { placeholderData: placeholder }),
       };
     });
   }, [enabled, queryClient, reads]);
@@ -649,7 +650,7 @@ interface AllReports extends CrossProjectStatus {
   };
 }
 
-const REPORT_WINDOW_SIZE = 20;
+export const REPORT_WINDOW_SIZE = 20;
 
 function reportMerger(statusKey: string) {
   const statuses = statusKey === "" ? undefined : new Set(statusKey.split(","));

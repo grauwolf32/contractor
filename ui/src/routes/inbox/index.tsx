@@ -42,8 +42,9 @@ interface RowChoice {
 function listing(ref: InboxRef, data: InboxData): boolean {
   switch (ref.kind) {
     case "issue":
+      return data.pending.decide;
     case "report":
-      return data.checks.isPending || data.reports.pending;
+      return data.checks.isPending;
     case "check":
       return data.checks.isPending;
     case "run":
@@ -253,11 +254,17 @@ export function InboxRoute() {
   ]);
 
   const decideCount = data.summary.needsDecision ?? model.decide.length;
-  const settled = !data.pending.decide || model.order.length > 0;
+  const settled =
+    model.order.length > 0 || !Object.values(data.pending).some(Boolean);
   const subtitle = settled
     ? inboxSubtitle({
         decide: decideCount,
         decideIncomplete: data.summary.partial || data.summary.truncated,
+        limited:
+          data.unavailable.unblock ||
+          data.unavailable.ready ||
+          data.limited.unblock ||
+          data.limited.ready,
         unblock: distinctCount(model.unblock),
         ready: distinctCount(model.ready),
         running: model.running.length,

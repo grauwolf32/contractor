@@ -1204,7 +1204,12 @@ attempts.
 
 **EVM-R185.** Managed member execution lists use indexed authoritative Run and
 Audit associations, not label search or item-to-Run guesses. Rows retain
-unavailable or deleted refs with an explicit gap.
+unavailable or deleted refs with an explicit gap. Paged and full execution
+lists include the execution Project for available project-scoped executions.
+A pending Run is accepted, a waiting Run is running, and a final child
+submission failure without a Run is not submitted. Member and inventory
+views use the same mapping. Clients stop periodic inventory reads for
+ineligible members and permanently unavailable parents, retaining manual refresh.
 
 **EVM-R186.** Execution-list cursors bind to owner, member and an
 execution-inventory revision. A new child execution association invalidates the

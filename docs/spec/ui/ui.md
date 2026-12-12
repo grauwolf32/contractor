@@ -365,6 +365,13 @@ status, safe Markdown and downloads. A completed check without an aggregate
 report links to its ordinary task results. Inbox retains its queue navigation
 and return context, without a duplicate Run/capacity summary.
 
+Inbox checks the recovery status of all waiting Runs on the first active
+page before selecting five manual retries. Failed, successful and active
+Run lists read one page each. The creation-time cursor cannot exclude
+later pages containing recent completions. A further page retains a link
+to Runs even when no visible row matches. Unread pages and failed reads
+cannot establish that the queue or affected section is empty.
+
 **UI-R238.** Reports resolves availability for at most twenty report-capable
 checks on the selected page (LIM-UI-24), after applying the Project filter.
 Previous and Next reach other pages of the loaded check inventory. Page and
@@ -379,7 +386,10 @@ Availability reads use the existing shared two-slot report transfer queue. Leavi
 Reports and Inbox share status-only availability reads keyed by check ID and
 revision. Moving between the lists reuses settled statuses, and a new revision
 loads its status again. Selected detail owns the complete report. Inbox keeps
-its existing seven-day eligibility window.
+its seven-day eligibility window and reads the first page of eligible
+checks up to LIM-UI-24. Only a settled status classifies a check as ready
+or lacking a ready report. A larger inventory shows the limited scope with
+links to Reports and Checks. Counts in that window describe listed items.
 The existing report API still transmits content with availability, so page
 bounds limit that work without adding a separate endpoint.
 
@@ -861,12 +871,12 @@ larger neighbouring contract.
 **UI-R112.** The Project root is a bounded Overview rather than a concatenation
 of every workspace collection. It reads:
 
-- the Project's newest page of Audits, up to 50 (LIM-UI-4), the read the
-  cross-project lists share;
-- the first page of proposed findings of each of those Audits with the Server's
-  total, keyed by the Audit revision, so an unchanged Audit is not read again
-  and a changed one stays counted while its new revision loads;
-- three Audits waiting for review (LIM-UI-5);
+- the Project's newest page of Audits, up to 50 (LIM-UI-4);
+- canonical Project Findings up to LIM-UI-15, counted once across Audits
+  using the common review predicate (FND-R235). A retryable revision
+  conflict retains the partial warning and restarts the GET from its first
+  page after backoff. The next result replaces the previous snapshot;
+- three possible issues waiting for review (LIM-UI-5);
 - five recent Runs (LIM-UI-6);
 - three successful Runs (LIM-UI-7);
 - a sample of five current Artifacts in material-category order, plus up to
@@ -877,7 +887,10 @@ of every workspace collection. It reads:
 (LIM-UI-4); the Run and Artifact samples are not total counts.
 
 **UI-R114.** The Projects list counts each Project's possible issues to review
-from the same per-Audit reads, so the list and the Overview agree.
+from the owner-wide canonical Finding list using the same predicate as
+the Overview. Their read windows can differ. Failed continuations and
+load limits keep counts qualified as lower bounds, including an explicit
+notice when the loaded window contains no matches.
 
 Project name, description and ID filtering searches the shared bounded Project
 inventory across API pages before paging the matching results in groups of 50.
@@ -1375,9 +1388,9 @@ Limits ([registry](../platform/limits.md)):
   retry of a guarded request (UI-R34).
 - LIM-UI-3 — Workflow discovery: one card per logical Workflow name
   (UI-R61).
-- LIM-UI-4 — Project Overview and cross-project lists: newest page of up to 50
+- LIM-UI-4 — Project Overview: newest page of up to 50
   Audits (UI-R112, UI-R113).
-- LIM-UI-5 — Project Overview: three Audits waiting for review (UI-R112).
+- LIM-UI-5 — Project Overview: three possible issues waiting for review (UI-R112).
 - LIM-UI-6 — Project Overview: five recent Runs (UI-R112).
 - LIM-UI-7 — Project Overview: three successful Runs (UI-R112).
 - LIM-UI-8 — Project Overview Artifact sample: five current materials in

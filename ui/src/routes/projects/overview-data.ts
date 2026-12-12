@@ -66,6 +66,7 @@ export function usePossibleIssuesToReview(projectId: string) {
     refetchInterval: pollInterval<LoadedPages<unknown>>({
       interval: OVERVIEW_POLL_MS,
       readError: (data) => data.error,
+      restartOnConflict: true,
     }),
   });
   const items = (query.data?.items ?? []).filter((finding) =>

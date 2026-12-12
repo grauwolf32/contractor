@@ -14,10 +14,16 @@ import { readableValue } from "../../app/vocabulary";
 import { Button, StatusChip, type StatusTone } from "../../ui";
 import { executionRefLabel } from "./labels";
 
-// The first page polls until the inventory is complete.
-const inventoryPoll = pollInterval<{ inventoryComplete: boolean }>({
+type ExecutionPage = Awaited<ReturnType<typeof listEvalExecutions>>;
+
+function unavailableParent(page: ExecutionPage): boolean {
+  const parent = page.items[0];
+  return parent?.parent === null && !parent.available;
+}
+
+const inventoryPoll = pollInterval<ExecutionPage>({
   interval: EVAL_POLL_MS,
-  settled: (inventory) => inventory.inventoryComplete,
+  settled: (page) => page.inventoryComplete || unavailableParent(page),
 });
 
 /**
@@ -107,7 +113,10 @@ export function MemberExecutions({
   const inventory = useQuery({
     queryKey: queryKeys.evals.inventory(id, member.member.memberId, cursor),
     queryFn: () => listEvalExecutions(api, id, member.member.memberId, cursor),
-    refetchInterval: cursor ? false : inventoryPoll,
+    refetchInterval:
+      cursor || member.member.eligibility !== "eligible"
+        ? false
+        : inventoryPoll,
   });
   return (
     <section className="eval-executions">
@@ -177,6 +186,17 @@ export function MemberExecutions({
               >
                 First executions
               </Button>
+              {!cursor &&
+              (member.member.eligibility !== "eligible" ||
+                unavailableParent(data)) ? (
+                <Button
+                  size="xs"
+                  disabled={inventory.isFetching}
+                  onClick={() => void inventory.refetch()}
+                >
+                  Refresh executions
+                </Button>
+              ) : null}
               {data.page.hasMore ? (
                 <Button
                   size="xs"

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
+import { REPORT_WINDOW_SIZE } from "../../api/cross-project";
 import { Icon } from "../../app/icon";
 import { RecordedTime } from "../../app/recorded-time";
 import { checkStateLabel } from "../../app/vocabulary";
@@ -21,7 +22,6 @@ import { deriveRunTriage } from "../runs/triage";
 import type { InboxData, RunList } from "./data";
 import {
   inboxSearch,
-  moreRecentRunsMayFollow,
   runTime,
   type InboxRow,
   type InboxRowOf,
@@ -345,7 +345,9 @@ function Section({
             ? "Loading…"
             : data.unavailable[id]
               ? UNAVAILABLE
-              : section.empty}
+              : data.limited[id]
+                ? "No matches in the loaded items."
+                : section.empty}
         </li>
       )}
       {children}
@@ -353,38 +355,39 @@ function Section({
   );
 }
 
-/**
- * What a cut list of recent Runs leaves out: "3 more failed Runs in the last
- * 7 days." ("3+" when the Server's next page may hold more of them), or that
- * older ones are not listed when the Server has more pages.
- */
+/** Creation order cannot establish the last completion time across pages. */
 function runsLeftOut(
-  list: RunList,
-  now: number,
+  { recent, query }: RunList,
   one: string,
   many: string,
 ): string {
-  const { recent, query } = list;
-  const page = query.data;
-  const more =
-    page !== undefined &&
-    moreRecentRunsMayFollow(page.items, page.page.hasMore, now);
+  const more = query.data?.page.hasMore;
   if (recent.hidden > 0)
-    return `${formatNumber(recent.hidden)}${more ? "+" : ""} more ${
-      recent.hidden === 1 && !more ? one : many
-    } in the last 7 days. `;
-  return page?.page.hasMore === true
-    ? `Older ${many} are not listed here. `
-    : "";
+    return `${formatNumber(recent.hidden)}${more ? "+" : ""} more ${recent.hidden === 1 && !more ? one : many} in the last 7 days. `;
+  return more ? "Only the first page was checked. " : "";
 }
 
 function UnblockMore({ data }: { data: InboxData }) {
-  if (data.failedRuns.recent.shown.length === 0) return null;
+  const activeMore = data.activeRuns.data?.page.hasMore;
+  const hidden = data.model.hiddenWaiting;
   return (
-    <More>
-      {runsLeftOut(data.failedRuns, data.now, "failed Run", "failed Runs")}
-      <Link to={FAILED_RUNS_PATH}>See all failed Runs</Link>
-    </More>
+    <>
+      {activeMore || hidden > 0 ? (
+        <More>
+          {hidden > 0
+            ? `${formatNumber(hidden)}${activeMore ? "+" : ""} more waiting for a retry. `
+            : "Only the first page of active Runs was checked. "}
+          <Link to="/runs">See all active Runs</Link>
+        </More>
+      ) : null}
+      {data.failedRuns.recent.shown.length > 0 ||
+      data.failedRuns.query.data?.page.hasMore ? (
+        <More>
+          {runsLeftOut(data.failedRuns, "failed Run", "failed Runs")}
+          <Link to={FAILED_RUNS_PATH}>See all failed Runs</Link>
+        </More>
+      ) : null}
+    </>
   );
 }
 
@@ -392,13 +395,20 @@ function ReadyMore({ data }: { data: InboxData }) {
   const { model } = data;
   return (
     <>
-      {model.hiddenReports === 0 ? null : (
+      {data.moreReportCandidates ? (
+        <More>
+          This list covers the first {REPORT_WINDOW_SIZE} recent checks.{" "}
+          <Link to="/reports">See all reports</Link>
+          {" · "}
+          <Link to="/checks">See all checks</Link>
+        </More>
+      ) : model.hiddenReports === 0 ? null : (
         <More>
           {plural(model.hiddenReports, "more report", "more reports")}.{" "}
           <Link to="/reports">See all reports</Link>
         </More>
       )}
-      {model.hiddenFinishedChecks === 0 ? null : (
+      {data.moreReportCandidates || model.hiddenFinishedChecks === 0 ? null : (
         <More>
           {plural(
             model.hiddenFinishedChecks,
@@ -408,14 +418,10 @@ function ReadyMore({ data }: { data: InboxData }) {
           . <Link to="/checks">See all checks</Link>
         </More>
       )}
-      {data.succeededRuns.recent.shown.length === 0 ? null : (
+      {data.succeededRuns.recent.shown.length === 0 &&
+      !data.succeededRuns.query.data?.page.hasMore ? null : (
         <More>
-          {runsLeftOut(
-            data.succeededRuns,
-            data.now,
-            "finished Run",
-            "finished Runs",
-          )}
+          {runsLeftOut(data.succeededRuns, "finished Run", "finished Runs")}
           <Link to={SUCCEEDED_RUNS_PATH}>See all finished Runs</Link>
         </More>
       )}

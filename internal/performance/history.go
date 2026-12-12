@@ -2,13 +2,14 @@ package performance
 
 import (
 	"context"
-	"encoding/json"
 	"math"
+	"reflect"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/apierror"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
 )
@@ -21,21 +22,37 @@ func (m Minute) Validate() error {
 }
 
 func (m Minute) encode() ([]byte, error) {
+	if err := m.validateFields(); err != nil {
+		return nil, err
+	}
+	return encodeRecord(m)
+}
+
+// decodeMinute checks the original byte bound before allocating the typed
+// record. The final history point has its own output bound after aggregation.
+func decodeMinute(raw []byte, m *Minute) error {
+	if len(raw) > MaxRecordBytes || strictjson.Decode(raw, m) != nil || m.validateFields() != nil || !validNumbers(reflect.ValueOf(m)) {
+		return errInvalidRecord
+	}
+	return nil
+}
+
+func (m Minute) validateFields() error {
 	if m.Version != 1 || strings.TrimSpace(m.Generation) == "" || len(m.Generation) > 128 || m.MinuteStart.IsZero() || !m.MinuteStart.Equal(m.MinuteStart.Truncate(time.Minute)) || m.CoverageSeconds < 0 || m.CoverageSeconds > 60 || math.IsNaN(m.CoverageSeconds) || math.IsInf(m.CoverageSeconds, 0) {
-		return nil, errInvalidRecord
+		return errInvalidRecord
 	}
 	if m.Status != OK && m.Status != Partial && m.Status != Unavailable {
-		return nil, errInvalidRecord
+		return errInvalidRecord
 	}
 	if m.GPU != nil && m.GPU.Validate(m.MinuteStart.Add(time.Minute)) != nil {
-		return nil, errInvalidRecord
+		return errInvalidRecord
 	}
 	if m.CPU != nil && (m.CPU.DurationSeconds <= 0 || m.CPU.DurationSeconds > 60) {
-		return nil, errInvalidRecord
+		return errInvalidRecord
 	}
 	for _, g := range []*GaugeSummary{m.Process.RSSBytes, m.Process.HeapLiveBytes, m.Process.Goroutines, m.Pool.Acquired, m.Pool.Idle, m.Pool.Total, m.Pool.Max} {
 		if g != nil && (g.Samples == 0 || g.ObservedAt.IsZero() || g.ObservedAt.After(m.MinuteStart.Add(time.Minute)) || g.Min > g.Last || g.Last > g.Max) {
-			return nil, errInvalidRecord
+			return errInvalidRecord
 		}
 	}
 	sample := Sample{Version: 1, Generation: m.Generation, ObservedAt: m.MinuteStart.Add(time.Minute), Database: m.Database, DatabaseSize: m.DatabaseSize, Pool: m.PoolLast}
@@ -45,10 +62,10 @@ func (m Minute) encode() ([]byte, error) {
 	if m.HTTP != nil {
 		sample.HTTP = &HTTP{Freshness: freshness(m.MinuteStart, m.MinuteStart.Add(time.Minute), 1, "", true), Surfaces: *m.HTTP}
 	}
-	if sample.Validate() != nil {
-		return nil, errInvalidRecord
+	if sample.validateFields() != nil {
+		return errInvalidRecord
 	}
-	return encodeRecord(m)
+	return nil
 }
 
 // Flush performs one idempotent bounded batch and one bounded expiry pass in a
@@ -160,7 +177,7 @@ func (r *HistoryRepository) Read(ctx context.Context, from, to time.Time, step t
 			return nil, err
 		}
 		var m Minute
-		if len(raw) > MaxRecordBytes || json.Unmarshal(raw, &m) != nil || m.Generation != generation || !m.MinuteStart.Equal(start) || m.Validate() != nil {
+		if decodeMinute(raw, &m) != nil || m.Generation != generation || !m.MinuteStart.Equal(start) {
 			return nil, errInvalidRecord
 		}
 		if err = b.add(m); err != nil {
