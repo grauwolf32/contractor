@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V368-035
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -52,3 +52,8 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 1fb5bca38197622ef8e3543818a1c420c61c2a62
+verification: PostgreSQL regression injects cancellation at the output fork, verifies one count per claim
+  and one exhausted receipt. Mixed current, historical, missing and repeated bindings use four metadata
+  queries for 107 positions. A transaction locks 104 exact positions in four queries. A competing FOR
+  UPDATE NOWAIT fails until release.
