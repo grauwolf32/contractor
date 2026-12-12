@@ -713,6 +713,25 @@ describe("Inbox", () => {
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
   });
 
+  it("jumps between queue headings without changing the selected item", async () => {
+    const user = userEvent.setup();
+    const { router } = renderApplication("/", {
+      server: inboxServer(busyServer()),
+    });
+    await findSection("Decide");
+    const nav = await screen.findByRole("navigation", {
+      name: "Inbox sections",
+    });
+    const location = router.state.location;
+    for (const title of ["Ready", "Unblock", "Running", "Decide"]) {
+      await user.click(
+        within(nav).getByRole("button", { name: `Jump to ${title}` }),
+      );
+      expect(within(await findSection(title)).getByText(title)).toHaveFocus();
+      expect(router.state.location).toEqual(location);
+    }
+  });
+
   it("says plainly when a section is empty", async () => {
     renderApplication("/", { server: inboxServer(emptyServer()) });
 

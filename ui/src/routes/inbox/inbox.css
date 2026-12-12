@@ -6,6 +6,29 @@
 
 /* ---------- List pane ---------- */
 
+.inbox-workspace .ui-list-pane-toolbar:has(.inbox-jumps) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface);
+}
+
+.inbox-jumps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.inbox-jumps .ui-btn[data-size="xs"] {
+  min-height: 2rem;
+  padding-inline: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.inbox-sections :is(.ui-list-section-title span, .ui-row-control) {
+  scroll-margin-top: 3.25rem;
+}
+
 .inbox-notice {
   display: flex;
   gap: var(--space-2);

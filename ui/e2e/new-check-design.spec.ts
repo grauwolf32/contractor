@@ -61,6 +61,19 @@ for (const theme of ["light", "dark", "black"])
           });
         return fulfillEmptyPageOrNotFound(route);
       });
+      if (width === 390 && theme === "dark") {
+        await page.goto("/checks/new?project=project_shop");
+        const picker = page.locator(".start-type-picker");
+        const setup = page.getByRole("region", { name: "Set up the check" });
+        await expect(picker.locator(".ui-row-control").first()).toBeAttached();
+        await expect(picker).toHaveJSProperty("open", false);
+        await expect(setup).toBeInViewport();
+        await picker.locator("summary").click();
+        await picker.locator(".ui-row-control").last().click();
+        await expect(picker).toHaveJSProperty("open", false);
+        await expect(picker.locator("summary")).toBeInViewport();
+        await expect(setup).toBeInViewport();
+      }
       await page.goto("/checks/new?project=project_shop&type=source-checklist");
       await expect(
         page.getByRole("heading", {

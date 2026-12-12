@@ -1,7 +1,7 @@
 import { MaterialsCard } from "./materials";
 import { ExecutionParameters } from "./execution-parameters";
 import { useState, useSyncExternalStore } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { EmptyState, useListNavigation } from "../../../ui";
 import {
@@ -32,10 +32,7 @@ export function StartCheckPage({
   const navigate = useNavigate();
   const model = useStartCheck(projectId, initialObjective);
   const narrow = useSyncExternalStore(subscribeWidth, narrowWidth);
-  const location = useLocation();
-  const [pickerOpen, setPickerOpen] = useState(
-    () => !new URLSearchParams(location.search).has("type"),
-  );
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState("");
   const ordered = model.ordered.filter((row) =>
     `${row.presentation.label} ${row.presentation.description}`
@@ -43,7 +40,13 @@ export function StartCheckPage({
       .includes(search.trim().toLowerCase()),
   );
   const { selection } = model;
+  const needsChoice =
+    model.unknownType !== undefined ||
+    (model.listReady && selection === undefined) ||
+    model.catalog.query.isError;
+  const showPicker = !narrow || needsChoice || pickerOpen;
   const { containerProps } = useListNavigation({
+    enabled: showPicker,
     count: model.listReady ? ordered.length : 0,
     index: ordered.findIndex((row) => row.selected),
     onMove: (index) => {
@@ -76,9 +79,9 @@ export function StartCheckPage({
       <div className="start-workbench">
         <details
           className="start-type-picker"
-          open={!narrow || pickerOpen}
+          open={showPicker}
           onToggle={(event) => {
-            if (narrow) setPickerOpen(event.currentTarget.open);
+            if (narrow && !needsChoice) setPickerOpen(event.currentTarget.open);
           }}
         >
           <summary>
@@ -92,10 +95,20 @@ export function StartCheckPage({
             onClickCapture={(event) => {
               if (
                 narrow &&
+                !event.metaKey &&
+                !event.ctrlKey &&
+                !event.shiftKey &&
+                !event.altKey &&
                 event.target instanceof Element &&
-                event.target.closest("a[href]")
-              )
+                event.target.closest("a.ui-row-control")
+              ) {
                 setPickerOpen(false);
+                const summary = event.currentTarget
+                  .closest("details")
+                  ?.querySelector("summary");
+                summary?.focus({ preventScroll: true });
+                summary?.scrollIntoView?.({ block: "start" });
+              }
             }}
           >
             <TypeList
