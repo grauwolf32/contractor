@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V410-005
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: A delayed renewal alone cannot revoke an unchanged live Run owner during a Server operation.
@@ -37,3 +37,11 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: b5ca6ef98545fdda004340d15e7f8341bde97a19
+verification:
+  decision: >-
+    RunStore checks identity in its existing row lock. SQL expiry remains a scheduling eligibility condition. The active Server exclusion and Stage checks still apply.
+  regression: >-
+    PostgreSQL originally returned a conflict after delayed renewal with an unchanged claim. The operation now accepts the same owner, refuses a replaced owner even on replay and continues to reject released ownership.
+  checks: >-
+    The listed Go packages and make lint passed. Database fixtures used an isolated PostgreSQL 17 cluster.
