@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 371382516432f9aec139d4bddba88394526d2aff
 depends_on: []
 languages: [typescript]
 goal: Help project owners and analysts explain the latest check, its limits and its cost from Overview, Checks and Reports.
@@ -28,3 +29,13 @@ tests:
     covers: [A1, A2, A3, A4]
   - command: make ui-gates
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    make ui-verify passed serially with 2735 passing UI tests, one expected
+    failure and 17 static server tests. The initial parallel run timed out in
+    the existing Evidence fixture. All six Evidence tests also passed alone.
+    make ui-gates and make lint passed. The 53 browser checks covered the
+    project, check detail, long timeline titles and responsive layout.
+    Read-only review of the production UI with demo data exercised the same
+    check at widths 320, 390, 820, 1024 and 1440, including clipboard and
+    finding navigation. The candidate health endpoint returned 1.0.0.
