@@ -806,8 +806,27 @@ Trailmark allocation child receives the provider's physical root
 |---|---|
 | `ls(path="", cursor="", limit=100)` | Sorted immediate entries with type and text size; bounded cursor pagination. |
 | `glob(pattern, cursor="", limit=100)` | Sorted relative path matches; bounded scan and pagination. |
-| `read_file(path, start_line=1, max_lines=200, with_line_numbers=False)` | Bounded text lines with total/next metadata and preserved newline information. `start_line == totalLines + 1` returns an empty page; larger values return `workspace_line_invalid`. Optional true prefixes each text with its absolute `N \| ` line number; prefix UTF-8 bytes count toward the existing output limit. |
+| `read_file(path, start_line=1, max_lines=200, with_line_numbers=False, cursor="")` | Read UTF-8 lines with their original line endings and an optional absolute `N \| ` display prefix. A fresh read at `start_line == totalLines + 1` returns an empty page. Larger values fail with `workspace_line_invalid`. |
 | `grep(pattern, regex, path="", glob="**/*", case_sensitive=true, cursor="", limit=100)` | Bounded text matches with line and truncated excerpt. Required `regex` explicitly selects regular expressions (`true`) or literal text (`false`); no implicit mode or syntax inference. Successful results include the effective `regex` and `caseSensitive` booleans, including empty results. |
+
+`read_file` reads only the selected file on each call (WSP-R63). Under
+LIM-WSP-12, `returnedBytes` counts UTF-8 bytes of displayed text, including
+any repeated line number prefixes. Line endings are separate metadata.
+A later line that would exceed the page budget starts the next page. If the
+first line alone exceeds the budget, the tool returns a nonempty fragment
+ending at a UTF-8 character boundary. The row has `truncated=true` and
+`newline=none` until its final fragment, which carries the original line
+ending. All fragments keep the same absolute line number.
+
+Every truncated page returns an opaque `nextCursor` for the first unread
+byte and a `nextLine` naming its line. For a split line, only the cursor
+preserves the position within the line. Both fields are null at EOF.
+An empty cursor starts a fresh read. With a cursor, the default `start_line`
+resumes from the cursor and any non-default value must match its line.
+`max_lines` may change between pages. The signed cursor binds the tool session,
+normalized path, numbering mode and digest of the selected file (WSP-R69).
+Malformed, mismatched and stale cursors fail with `workspace_cursor_invalid`.
+Edits to other files do not invalidate a read.
 
 The `grep` elapsed scan budget is 120 seconds per page (LIM-WSP-16), separate
 from workspace snapshot acquisition. The scanner checks the budget between

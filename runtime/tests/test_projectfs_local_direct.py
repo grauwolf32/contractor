@@ -98,6 +98,54 @@ def test_external_changes_refresh_snapshots_metadata_and_classification(tmp_path
     asyncio.run(scenario())
 
 
+def test_read_file_cursor_is_scoped_to_the_current_file_and_session(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with workspace(tmp_path) as (session, root):
+            path = root / "src/a.txt"
+            path.write_bytes(b"first\nsecond\nthird")
+            (root / "other.txt").write_bytes(path.read_bytes())
+
+            async def make_reader():
+                tools = await create_tools(
+                    FilesystemToolsetFactory(),
+                    session.reader_view(),
+                    WorkerState(),
+                    tmp_path,
+                    ["read_file"],
+                )
+                return tools["read_file"]
+
+            read, independent = await make_reader(), await make_reader()
+            try:
+                page = await read("src/a.txt", max_lines=1)
+                cursor = page["nextCursor"]
+                for reader, args in (
+                    (independent, {}),
+                    (read, {"path": "other.txt"}),
+                    (read, {"with_line_numbers": True}),
+                    (read, {"start_line": 3}),
+                    (read, {"cursor": cursor + "x"}),
+                    (read, {"cursor": False}),
+                ):
+                    with pytest.raises(FilesystemToolError, match="workspace_cursor_invalid"):
+                        await reader(**({"path": "src/a.txt", "cursor": cursor} | args))
+
+                rest = await read("src/a.txt", cursor=cursor)
+                assert [row["text"] for row in rest["lines"]] == ["second", "third"]
+                (root / "other.txt").write_bytes(b"unrelated edit")
+                assert await read("src/a.txt", cursor=cursor) == rest
+                before = path.stat()
+                path.write_bytes(b"FIRST\nsecond\nthird")
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                with pytest.raises(FilesystemToolError, match="workspace_cursor_invalid"):
+                    await read("src/a.txt", cursor=cursor)
+            finally:
+                await read.close()
+                await independent.close()
+
+    asyncio.run(scenario())
+
+
 def test_file_paths_are_current_without_payload_reads_or_digest(tmp_path, monkeypatch):
     from contractor_runtime.projectfs import storage as storage_module
 

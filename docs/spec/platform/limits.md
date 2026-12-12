@@ -1047,7 +1047,7 @@ its owning requirement.
 | `LIM-WSP-9` | 3 context lines | the single exact replacement hunk used for inputs above LIM-WSP-8 | Runtime workspace diff renderer | [WSP-R124](../tools/workspace.md) |
 | `LIM-WSP-10` | 5 seconds for repetitive files above 4 MiB, including patch rendering | workspace diff rendering (regression budget) | workspace diff regression test | [WSP-R125](../tools/workspace.md) |
 | `LIM-WSP-11` | 100 entries (default `limit`) | page size of `ls`, `glob`, `grep` and `changed_paths` | filesystem@1 and workspace-changes@1 tools | [WSP-R132](../tools/workspace.md) |
-| `LIM-WSP-12` | 200 lines (default `max_lines`) | page size of `read_file` | filesystem@1 read_file | [WSP-R132](../tools/workspace.md) |
+| `LIM-WSP-12` | 1–400 lines (default 200), 128 KiB of displayed UTF-8 text per page, 16 MiB of UTF-8 input per file | `read_file` window and scan bounds | filesystem@1 read_file | [WSP-R132](../tools/workspace.md) |
 | `LIM-WSP-13` | 65536 bytes (default `max_bytes`) | output of `diff` | workspace-changes@1 diff | [WSP-R134](../tools/workspace.md) |
 | `LIM-WSP-14` | 16 MiB | overlay workspace state export and decode budget, independent of the generic Artifact payload ceiling (LIM-ART-4, currently 64 MiB); the exporter uses the minimum of this ceiling and the generic Artifact transport limit | Runtime overlay exporter and state decoder | [WSP-R141](../tools/workspace.md) |
 | `LIM-WSP-15` | 30 seconds (default); finite and positive | process-local `operation_timeout_seconds` of local direct filesystem work | Runtime workspace provider; set by --workspace-operation-timeout-seconds or CONTRACTOR_WORKSPACE_OPERATION_TIMEOUT_SECONDS | [WSP-R155](../tools/workspace.md) |

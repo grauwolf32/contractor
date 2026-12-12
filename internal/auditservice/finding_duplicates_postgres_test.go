@@ -198,14 +198,14 @@ func TestSharedFindingDuplicateWeaknessContextPostgres(t *testing.T) {
 	createCorrelationAudit(t, ctx, pool, owner, project, audit)
 	service := &Service{pool: pool, storage: artifactpgtest.NewStorage(), now: time.Now}
 	var cases []struct {
-		Name        string
-		Left, Right auditdomain.DuplicateReviewInput
-		Candidate   bool
+		Name                    string
+		Left, Right             auditdomain.DuplicateReviewInput
+		Candidate, Corroborated bool
 	}
 	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "public", "finding-duplicate-review-cases.json"), &cases); err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) < 20 {
+	if len(cases) < 26 {
 		t.Fatalf("missing regression cases: %d", len(cases))
 	}
 	for i, tc := range cases {
@@ -215,6 +215,9 @@ func TestSharedFindingDuplicateWeaknessContextPostgres(t *testing.T) {
 				suffix := fmt.Sprintf("weakness-%d-%d", i, j)
 				doc := auditFindingDocument(suffix)
 				doc.Title, doc.Subject, doc.Locations = input.Title, nil, input.Locations
+				if input.Description != "" {
+					doc.Description = input.Description
+				}
 				doc.StandardRefs = input.StandardRefs
 				if doc.StandardRefs == nil {
 					// A complete large source is omitted by the real bounded read, not by intake.
@@ -226,6 +229,18 @@ func TestSharedFindingDuplicateWeaknessContextPostgres(t *testing.T) {
 			review, err := service.ReviewFindingDuplicates(ctx, owner, project, selection)
 			if err != nil || (len(review.Groups) > 0) != tc.Candidate {
 				t.Fatalf("review: %+v %v; candidate=%v", review, err, tc.Candidate)
+			}
+			if tc.Corroborated {
+				pairs := review.Groups[0].Pairs
+				if len(pairs) != 1 || !strings.Contains(strings.Join(pairs[0].Reasons, " "), "description") {
+					t.Fatalf("missing explanation for corroborated titles: %+v", pairs)
+				}
+				for _, item := range selection {
+					finding, err := service.reads().GetProjectFinding(ctx, owner, project, item.FindingID)
+					if err != nil || finding.Revision != item.Revision || finding.DuplicateTargetID != nil {
+						t.Fatalf("review changed finding: %+v %v", finding, err)
+					}
+				}
 			}
 			for _, group := range review.Groups {
 				for _, member := range group.Members {
