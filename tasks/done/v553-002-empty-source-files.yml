@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V553-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V553-001]
 languages: [go, markdown]
 goal: Preserve creation and deletion of empty files when applying a source comparison alongside ordinary changes.
@@ -35,3 +35,7 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 83dab53f1f3f12351b897f65c56d252742e2fb31
+verification:
+  regression: Before the fix Git accepted the patch and failed to create the requested empty file. The same test now checks the full resulting selection, including names with spaces, added and removed empty files, modified text and truncation.
+  checks: Both packages passed with a disposable PostgreSQL instance. The dependency graph, specification and lint checks passed.
