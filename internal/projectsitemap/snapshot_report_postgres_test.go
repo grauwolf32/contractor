@@ -13,8 +13,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts/artifactstest"
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/rundeletion"
-	"github.com/grauwolf32/contractor/internal/runstore"
 )
 
 func TestPostgresSitemapSnapshotRebindsReportEvidenceToAuthorizedOriginalInput(t *testing.T) {
@@ -93,16 +91,8 @@ func TestPostgresSitemapSnapshotRebindsReportEvidenceToAuthorizedOriginalInput(t
 	}
 	// Purge both original producers before materializing; snapshot only needs
 	// its explicitly selected local original fork and must never reread them.
-	runs := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 	for _, runID := range []string{"producer", "repeat-producer"} {
-		for _, transition := range [][2]runstore.WorkflowRunState{{runstore.RunInitializing, runstore.RunPending}, {runstore.RunPending, runstore.RunRunning}, {runstore.RunRunning, runstore.RunSucceeded}} {
-			if _, err := runs.TransitionRun(ctx, runID, transition[0], transition[1], runstore.Reason{Code: "fixture-complete"}); err != nil {
-				t.Fatal(err)
-			}
-		}
-		if err := rundeletion.New(pool, artifactpgtest.NewStorage()).DeleteReleasedTerminalRun(ctx, "owner", runID); err != nil {
-			t.Fatal(err)
-		}
+		purgeSitemapFixtureRun(t, pool, artifactpgtest.NewStorage(), runID)
 	}
 	producer, _ := stores.Run("producer")
 	if _, err := producer.Read(ctx, report); !errors.Is(err, artifacts.ErrArtifactNotFound) {
