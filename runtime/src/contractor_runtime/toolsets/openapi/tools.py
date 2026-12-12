@@ -1182,6 +1182,13 @@ class _OpenAPIDumper(yaml.SafeDumper):
     both read it as that string; every other string is quoted (SCN-R124).
     """
 
+    def represent_scalar(self, tag: str, value: str, style: str | None = None) -> yaml.ScalarNode:
+        # A literal NEL folds to whitespace even in single-quoted YAML.
+        # Double quotes make the emitter escape it in both keys and values.
+        if "\x85" in value:
+            style = '"'
+        return super().represent_scalar(tag, value, style)
+
     def ignore_aliases(self, data: Any) -> bool:
         del data
         return True
@@ -1480,23 +1487,53 @@ def _validate_reference_siblings(value: Any, version: str) -> None:
 def _validate_schema_shapes(document: dict[str, Any], version: str) -> None:
     """Validate high-value Schema Object invariants without a second CLI call."""
 
-    components = document.get("components", {})
-    schemas = components.get("schemas", {}) if isinstance(components, dict) else {}
-    if isinstance(schemas, dict):
-        for schema in schemas.values():
-            _validate_schema_shape(schema, version)
+    # Only parameters, headers and media types have a schema field. Follow
+    # their structural containers, never example payloads or extension data.
+    def visit(value: Any, kind: str) -> None:
+        if not isinstance(value, dict):
+            return
+        if kind == "schemas":
+            _validate_schema_shape(value, version)
+            return
+        if kind in {"parameters", "headers", "content"} and "schema" in value:
+            _validate_schema_shape(value["schema"], version)
+        if kind == "callbacks":
+            for expression, path_item in value.items():
+                if not expression.startswith("x-"):
+                    visit(path_item, "pathItems")
+            return
+        for key, child in value.items():
+            if key in {"get", "put", "post", "delete", "options", "head", "patch", "trace"}:
+                visit(child, "operation")
+            elif key == "requestBody":
+                visit(child, "requestBodies")
+            elif key == "parameters" and isinstance(child, list):
+                for parameter in child:
+                    visit(parameter, key)
+            elif key in {"responses", "headers", "content", "encoding", "callbacks"} and isinstance(
+                child, dict
+            ):
+                for name, entry in child.items():
+                    if key != "responses" or not name.startswith("x-"):
+                        visit(entry, key)
 
-    def visit(value: Any) -> None:
-        if isinstance(value, dict):
-            for key, child in value.items():
-                if key == "schema" and isinstance(child, dict):
-                    _validate_schema_shape(child, version)
-                visit(child)
-        elif isinstance(value, list):
-            for child in value:
-                visit(child)
-
-    visit(document)
+    for section, entries in document.get("components", {}).items():
+        if section in {
+            "schemas",
+            "parameters",
+            "headers",
+            "responses",
+            "requestBodies",
+            "callbacks",
+            "pathItems",
+        }:
+            for entry in entries.values():
+                visit(entry, section)
+    for section in ("paths", "webhooks"):
+        entries = document.get(section)
+        if isinstance(entries, dict):
+            for entry in entries.values():
+                visit(entry, "pathItems")
 
 
 def _validate_schema_shape(value: Any, version: str) -> None:
@@ -1564,8 +1601,8 @@ def _validate_local_refs(document: dict[str, Any]) -> None:
 
     def collect(value: Any) -> None:
         if isinstance(value, dict):
-            ref = value.get("$ref")
-            if ref is not None:
+            if "$ref" in value:
+                ref = value["$ref"]
                 if not isinstance(ref, str) or not ref.startswith("#/"):
                     raise ToolInputError("OpenAPI $ref must be a local JSON pointer")
                 refs.append(ref)

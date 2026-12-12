@@ -976,3 +976,37 @@ def test_replace_requires_explicit_count_for_overlapping_matches(tmp_path: Path)
         assert (await tools["read_likec4"]())["text"] == "Xba"
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        b'{"errors":[{"message":"failure"}],"errors":[]}',
+        b'Update [notice] available\n{"valid":false,"valid":true,"errors":[]}',
+        b'{"errors":[{"message":"failure"}]}\n{"errors":[]}',
+        b'{"errors":[{"message":"failure"}], "unclosed":{"errors":[]}',
+        b'{"errors":[\n{"errors":[]}',
+        b'[\n{"errors":[]}',
+        b'CLI\nnull\n{"errors":[]}',
+        b'{"errors": [],"stats":{"count":NaN}}',
+    ],
+)
+def test_likec4_rejects_ambiguous_validator_reports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, output: bytes
+) -> None:
+    async def scenario() -> None:
+        tools = await make_tools(
+            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="architecture"
+        )
+        await tools["write_likec4"](BASE_DOCUMENT)
+        monkeypatch.setattr(likec4_module.shutil, "which", lambda _name: "/bin/likec4")
+        monkeypatch.setattr(
+            likec4_module,
+            "run_tool_command",
+            AsyncMock(return_value=subprocess.CompletedProcess([], 0, output, b"")),
+        )
+        result = await tools["validate_likec4"]()
+        assert result["valid"] is False
+        assert result["validatorExecutionError"] == "LikeC4 returned invalid JSON"
+
+    asyncio.run(scenario())

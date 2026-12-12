@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V557-004
+title: Reuse a stable change listing across workspace pages
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-009
+priority: P2
+status: completed
+implementation_commit: b8272caf1dd45e7fda3c46d37cf047437afc8ad2
+depends_on: []
+languages: [python, markdown]
+goal: Reuse a stable change listing across workspace pages.
+context:
+  authority: On 2026-12-13 the user requested the eight reviewed tool corrections in one pass. Grouping and implementation are agent proposals.
+  specification: [docs/spec/tools/workspace.md#WSP-R134]
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/workspace_changes/tools.py:102 and projectfs/overlay.py:389 hash 2000 changed files 20 times on 20 pages and again for a malformed cursor.
+  siblings: >-
+    Reuse immutable entries and their fingerprint for the current overlay generation. Preserve content-based cursor checks on edits, imports, rollback and export.
+scope:
+  in:
+    - Reuse a stable change listing across workspace pages through the existing Runtime interfaces with regression coverage.
+  out:
+    - Deployment, live runs, public API and Server storage changes.
+acceptance_criteria:
+  - id: A1
+    text: Reading 2000 unchanged entries over 20 pages computes their tokens only once and malformed cursors require no scan.
+  - id: A2
+    text: Content changes invalidate continuations and fresh pages reflect committed checkpoints.
+  - id: A3
+    text: Reproduce the original failure through the Runtime tool or workspace and retain an automated regression test.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_projectfs_*.py tests/test_workspace_*.py tests/test_edit_files_toolset.py tests/test_filesystem_toolset.py tests/test_toolset_cursors.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression: >-
+    For 2000 changed files over 20 pages the tool computed 2000 tokens and one listing fingerprint. A malformed cursor computed zero tokens. A stale continuation after export failed.
+  gates: >-
+    345 workspace tests passed with warnings as errors. One Linux-only filename test was skipped on macOS.
+    make lint and make test-wire-cross-language passed with the updated fixture.
+    The latter used disposable PostgreSQL and verified 452 shared fixtures.
+    One optional disk-heavy test was skipped and is excluded from coverage.
