@@ -1,0 +1,36 @@
+schema_version: "1.0"
+id: V553-003
+title: Use a registered 503 response in the evaluation workspace retry test
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V497-031
+priority: P2
+status: in_progress
+depends_on: [V497-031]
+languages: [typescript]
+goal: Keep public API verification meaningful for the integrated Studio and project navigation changes.
+context:
+  authority: Verification prerequisite found during V553-001 integration on 2026-12-13.
+  severity: low
+  finding: >-
+    ui/src/routes/projects/projects-v3b.test.tsx:1588 returns the unregistered code unavailable. After integrating 2bbc00e80 the API contract test TestBrowserTestDoublesAnswerRegisteredCodes fails on this line.
+  siblings: >-
+    The existing registry check inspects all browser test doubles. This is the single occurrence of the invalid code in these tests.
+scope:
+  in:
+    - Return a registered retryable 503 in the second-page workspace fixture and retain the real UI retry scenario and API registry checks.
+  out:
+    - Production behavior, new API codes and changes to the contract gate.
+acceptance_criteria:
+  - id: A1
+    text: The workspace still permits retry after the failed page and then displays the matching workspace.
+  - id: A2
+    text: The original failing API registry check passes without exceptions.
+tests:
+  - command: make verify-public-api
+    covers: [A2]
+  - command: make ui-verify
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]

@@ -1585,7 +1585,7 @@ describe("Evaluation workspaces", () => {
           if (!url.searchParams.has("cursor"))
             return json(page([evaluation], "second"));
           return unavailable
-            ? failure(503, "unavailable", "Try later")
+            ? failure(503, "storage_transaction_conflict", "Try later")
             : json(page([other]));
         },
       },
