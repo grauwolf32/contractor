@@ -1061,9 +1061,10 @@ var RuntimeLifecycle_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	Artifact_Read_FullMethodName          = "/contractor.runtime.v1alpha1.Artifact/Read"
-	Artifact_Write_FullMethodName         = "/contractor.runtime.v1alpha1.Artifact/Write"
-	Artifact_SubmitFinding_FullMethodName = "/contractor.runtime.v1alpha1.Artifact/SubmitFinding"
+	Artifact_Read_FullMethodName            = "/contractor.runtime.v1alpha1.Artifact/Read"
+	Artifact_ReadPrefixBatch_FullMethodName = "/contractor.runtime.v1alpha1.Artifact/ReadPrefixBatch"
+	Artifact_Write_FullMethodName           = "/contractor.runtime.v1alpha1.Artifact/Write"
+	Artifact_SubmitFinding_FullMethodName   = "/contractor.runtime.v1alpha1.Artifact/SubmitFinding"
 )
 
 // ArtifactClient is the client API for Artifact service.
@@ -1074,6 +1075,9 @@ const (
 // Allocation. One header precedes ordered bounded chunks; EOF precedes commit.
 type ArtifactClient interface {
 	Read(ctx context.Context, in *ArtifactReadTarget, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ArtifactReadFrame], error)
+	// One batch_count, that many header and chunk sequences in name order,
+	// then OK EOF. Requires namespace, literal name_prefix and limit, no cursor.
+	ReadPrefixBatch(ctx context.Context, in *ArtifactListRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ArtifactReadFrame], error)
 	Write(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[ArtifactWriteFrame, ArtifactPayloadMetadata], error)
 	SubmitFinding(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[FindingSubmissionFrame, FindingSubmissionReceipt], error)
 }
@@ -1105,9 +1109,28 @@ func (c *artifactClient) Read(ctx context.Context, in *ArtifactReadTarget, opts 
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type Artifact_ReadClient = grpc.ServerStreamingClient[ArtifactReadFrame]
 
+func (c *artifactClient) ReadPrefixBatch(ctx context.Context, in *ArtifactListRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ArtifactReadFrame], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &Artifact_ServiceDesc.Streams[1], Artifact_ReadPrefixBatch_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[ArtifactListRequest, ArtifactReadFrame]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Artifact_ReadPrefixBatchClient = grpc.ServerStreamingClient[ArtifactReadFrame]
+
 func (c *artifactClient) Write(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[ArtifactWriteFrame, ArtifactPayloadMetadata], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &Artifact_ServiceDesc.Streams[1], Artifact_Write_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &Artifact_ServiceDesc.Streams[2], Artifact_Write_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1120,7 +1143,7 @@ type Artifact_WriteClient = grpc.ClientStreamingClient[ArtifactWriteFrame, Artif
 
 func (c *artifactClient) SubmitFinding(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[FindingSubmissionFrame, FindingSubmissionReceipt], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &Artifact_ServiceDesc.Streams[2], Artifact_SubmitFinding_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &Artifact_ServiceDesc.Streams[3], Artifact_SubmitFinding_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1139,6 +1162,9 @@ type Artifact_SubmitFindingClient = grpc.ClientStreamingClient[FindingSubmission
 // Allocation. One header precedes ordered bounded chunks; EOF precedes commit.
 type ArtifactServer interface {
 	Read(*ArtifactReadTarget, grpc.ServerStreamingServer[ArtifactReadFrame]) error
+	// One batch_count, that many header and chunk sequences in name order,
+	// then OK EOF. Requires namespace, literal name_prefix and limit, no cursor.
+	ReadPrefixBatch(*ArtifactListRequest, grpc.ServerStreamingServer[ArtifactReadFrame]) error
 	Write(grpc.ClientStreamingServer[ArtifactWriteFrame, ArtifactPayloadMetadata]) error
 	SubmitFinding(grpc.ClientStreamingServer[FindingSubmissionFrame, FindingSubmissionReceipt]) error
 	mustEmbedUnimplementedArtifactServer()
@@ -1153,6 +1179,9 @@ type UnimplementedArtifactServer struct{}
 
 func (UnimplementedArtifactServer) Read(*ArtifactReadTarget, grpc.ServerStreamingServer[ArtifactReadFrame]) error {
 	return status.Error(codes.Unimplemented, "method Read not implemented")
+}
+func (UnimplementedArtifactServer) ReadPrefixBatch(*ArtifactListRequest, grpc.ServerStreamingServer[ArtifactReadFrame]) error {
+	return status.Error(codes.Unimplemented, "method ReadPrefixBatch not implemented")
 }
 func (UnimplementedArtifactServer) Write(grpc.ClientStreamingServer[ArtifactWriteFrame, ArtifactPayloadMetadata]) error {
 	return status.Error(codes.Unimplemented, "method Write not implemented")
@@ -1192,6 +1221,17 @@ func _Artifact_Read_Handler(srv interface{}, stream grpc.ServerStream) error {
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type Artifact_ReadServer = grpc.ServerStreamingServer[ArtifactReadFrame]
 
+func _Artifact_ReadPrefixBatch_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(ArtifactListRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(ArtifactServer).ReadPrefixBatch(m, &grpc.GenericServerStream[ArtifactListRequest, ArtifactReadFrame]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Artifact_ReadPrefixBatchServer = grpc.ServerStreamingServer[ArtifactReadFrame]
+
 func _Artifact_Write_Handler(srv interface{}, stream grpc.ServerStream) error {
 	return srv.(ArtifactServer).Write(&grpc.GenericServerStream[ArtifactWriteFrame, ArtifactPayloadMetadata]{ServerStream: stream})
 }
@@ -1217,6 +1257,11 @@ var Artifact_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "Read",
 			Handler:       _Artifact_Read_Handler,
+			ServerStreams: true,
+		},
+		{
+			StreamName:    "ReadPrefixBatch",
+			Handler:       _Artifact_ReadPrefixBatch_Handler,
 			ServerStreams: true,
 		},
 		{

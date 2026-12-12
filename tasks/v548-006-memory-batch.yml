@@ -12,9 +12,12 @@ goal: "A full notebook needs one Runtime request instead of a list and up to 128
 demonstration: "Read a notebook through the private artifact service backed by PostgreSQL and search 128 notes from the Runtime."
 context:
   authority: On 2026-12-12 the user requested all reviewed tool improvements together. The implementation choice below is the agent proposal.
-  specification: docs/spec/tools/memory.md#MEM-R47
+  specification:
+    - docs/spec/tools/memory.md#MEM-R47
+    - docs/spec/artifacts/artifact-store.md#ART-R21
+    - docs/spec/execution/control-plane.md#CTL-R177
   siblings: "Reuse the Planner prefix batch and existing transfer admission. Single note and write operations keep their semantics. No public API change."
-  boundary: "One fixed prefix server operation uses one transfer slot. Parallel note RPCs would compete with other allocations. Revisit only if the notebook bounds change."
+  boundary: "ART-R21 requires a domain-neutral Artifact API. Use ReadPrefixBatch under ordinary Run read authority and one transfer slot, with Memory selecting its literal prefix and owning the notebook limits. Parallel note RPCs would compete with other allocations. Revisit only if the notebook bounds change."
 scope:
   in:
     - "Load the active Memory notebook in one private read with regression coverage on the real tool path."
@@ -47,7 +50,7 @@ acceptance_criteria:
   - id: A2
     text: "Missing, corrupt, excessive and interrupted responses never become partial search results. No retry loop or new persistent state."
 tests:
-  - command: cd runtime && uv run pytest -W error tests/test_memory.py tests/test_memory_toolset.py tests/test_memory_fact_sources.py tests/test_allocation_rpc.py
+  - command: cd runtime && uv run pytest -W error tests/test_memory.py tests/test_memory_toolset.py tests/test_memory_fact_sources.py tests/test_allocation_rpc.py tests/test_artifacts.py tests/test_bulk_rpc.py tests/test_unconfigured_artifact_clients.py
     covers: [A1, A2]
   - command: go test -tags integration -count=1 ./internal/httpapi/privateartifacts ./internal/artifacts/postgres ./internal/memory
     covers: [A1, A2]

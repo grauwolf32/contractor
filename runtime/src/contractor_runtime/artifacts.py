@@ -98,6 +98,10 @@ class ArtifactTransport(Protocol):
         self, allocation_id: str, value: Mapping, *, max_response_bytes: int
     ) -> PayloadDownload: ...
 
+    async def read_prefix_batch(
+        self, allocation_id: str, value: Mapping, *, max_item_bytes: int, max_total_bytes: int
+    ) -> list[PayloadDownload]: ...
+
     async def write_artifact(self, allocation_id: str, value: Mapping, data: bytes) -> Mapping: ...
 
     async def submit_finding(self, allocation_id: str, submission) -> Mapping: ...
@@ -315,24 +319,71 @@ class ArtifactClient:
         response = await self._transport.read_artifact(
             self.allocation_id, value, max_response_bytes=max_bytes
         )
+        metadata = self._download_metadata(response, max_bytes)
+        if (
+            metadata.artifact.namespace != ref.namespace
+            or metadata.artifact.name != ref.name
+            or (ref.revision is not None and metadata.artifact.revision != ref.revision)
+        ):
+            raise ArtifactTransportError("Artifact RPC payload does not match the request")
+        if target is None:
+            self._remember(metadata.artifact)
+        return self._download_value(metadata, response.data)
+
+    async def read_artifact_prefix(
+        self, namespace: str, name_prefix: str, *, limit: int, max_bytes: int
+    ) -> list[ArtifactValue]:
+        """Read a bounded current Run prefix, publishing refs only after complete validation."""
+        validate_artifact_name("namespace", namespace)
+        validate_artifact_name("name prefix", name_prefix)
+        _validate_list_limit(limit)
+        maximum = artifact_payload_max_bytes()
+        if type(max_bytes) is not int or not 0 < max_bytes <= maximum:
+            raise ValueError("artifact read byte limit is invalid")
+        downloads = await self._transport.read_prefix_batch(
+            self.allocation_id,
+            {"namespace": namespace, "namePrefix": name_prefix, "limit": limit},
+            max_item_bytes=max_bytes,
+            max_total_bytes=maximum,
+        )
+        if not isinstance(downloads, list) or len(downloads) > limit:
+            raise ArtifactTransportError("Artifact RPC returned an invalid batch")
+        results = []
+        previous = ""
+        for response in downloads:
+            metadata = self._download_metadata(response, min(max_bytes, maximum))
+            ref = metadata.artifact
+            if (
+                ref.namespace != namespace
+                or not ref.name.startswith(name_prefix)
+                or ref.name <= previous
+            ):
+                raise ArtifactTransportError("Artifact RPC returned an invalid batch binding")
+            maximum -= metadata.size
+            previous = ref.name
+            results.append(self._download_value(metadata, response.data))
+        for item in results:
+            self._remember(item.artifact)
+        return results
+
+    def _download_metadata(
+        self, response: PayloadDownload, max_bytes: int
+    ) -> ArtifactPayloadMetadata:
         if not isinstance(response, PayloadDownload) or not isinstance(response.data, bytes):
             raise ArtifactTransportError("Artifact RPC returned an invalid payload result")
         if len(response.data) > max_bytes:
             raise ArtifactResponseLimitError("Artifact payload exceeds the read limit")
         metadata = self._payload_metadata(response.metadata)
-        if (
-            metadata.artifact.namespace != ref.namespace
-            or metadata.artifact.name != ref.name
-            or (ref.revision is not None and metadata.artifact.revision != ref.revision)
-            or metadata.size != len(response.data)
-        ):
+        if metadata.size != len(response.data):
             raise ArtifactTransportError("Artifact RPC payload does not match the request")
-        if target is None:
-            self._remember(metadata.artifact)
+        return metadata
+
+    @staticmethod
+    def _download_value(metadata: ArtifactPayloadMetadata, data: bytes) -> ArtifactValue:
         return ArtifactValue(
             artifact=metadata.artifact,
             media_type=metadata.media_type,
-            data=response.data,
+            data=data,
             binding_created_at=metadata.binding_created_at,
             revision_created_at=metadata.revision_created_at,
         )
@@ -503,6 +554,11 @@ class MTLSArtifactTransport:
     async def read_artifact(self, allocation_id, value, *, max_response_bytes):
         return await self._bulk.read_artifact(
             allocation_id, value, max_response_bytes=max_response_bytes
+        )
+
+    async def read_prefix_batch(self, allocation_id, value, *, max_item_bytes, max_total_bytes):
+        return await self._bulk.read_prefix_batch(
+            allocation_id, value, max_item_bytes=max_item_bytes, max_total_bytes=max_total_bytes
         )
 
     async def write_artifact(self, allocation_id, value, data):
