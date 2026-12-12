@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-007
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: cfcef839e285f2d04a251e5ca91c768db00908ec
 depends_on: []
 languages: [python, markdown]
 goal: A Worker can reconstruct an unchanged text file by following bounded read_file pages.
@@ -67,3 +68,24 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  regression_before: >-
+    The initial 13 new cases failed before implementation, including a nextLine
+    that skipped a multibyte row and an oversized final row with no continuation.
+  focused: >-
+    The six Runtime modules above passed all 156 tests with warnings as errors.
+    The existing filesystem wire-format test and its golden bytes are unchanged.
+    make lint and git diff --check passed.
+  reconstruction: >-
+    Additional deterministic checks reconstructed 250 samples over 1993 pages
+    with varying row and byte budgets, Unicode and mixed line endings. A 16 MiB
+    input containing an oversized Unicode row, CRLF and a final character
+    reconstructed with an identical SHA-256 digest in 129 pages in each display mode.
+  wider_suite: >-
+    An intermediate make test-runtime run reported 7330 passed, 155 skipped
+    and 18 failed. One failure exposed an incompatible internal cursor encoder
+    call. Restoring snapshot handling fixed it in the final focused suite.
+    Replaying the failing cases with the original Runtime sources at
+    8d91136b1c6b6c69e3149a31be7e008357453661 reproduced exactly the other 17
+    failures in test_ffuf_engagement.py. That module was unchanged. The full
+    Runtime gate was not rerun or claimed as passing.
