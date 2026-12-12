@@ -1,0 +1,57 @@
+schema_version: "1.0"
+id: V548-006
+title: Load the active Memory notebook in one private read
+milestone: memory-query-efficiency-2026-10
+epic: memory
+kind: feature
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go, python, markdown]
+goal: "A full notebook needs one Runtime request instead of a list and up to 128 serial reads."
+demonstration: "Read a notebook through the private artifact service backed by PostgreSQL and search 128 notes from the Runtime."
+context:
+  authority: On 2026-12-12 the user requested all reviewed tool improvements together. The implementation choice below is the agent proposal.
+  specification: docs/spec/tools/memory.md#MEM-R47
+  siblings: "Reuse the Planner prefix batch and existing transfer admission. Single note and write operations keep their semantics. No public API change."
+  boundary: "One fixed prefix server operation uses one transfer slot. Parallel note RPCs would compete with other allocations. Revisit only if the notebook bounds change."
+scope:
+  in:
+    - "Load the active Memory notebook in one private read with regression coverage on the real tool path."
+  out:
+    - Changes to model selection, deployment, live Evals and public API clients.
+requirements:
+  - id: R1
+    text: "A full notebook needs one Runtime request instead of a list and up to 128 serial reads."
+cardinality:
+  - collection: One active notebook
+    expected: One bounded result
+    maximum: 128 notes, probe at 129 with existing payload and transfer limits
+    bound: 128 notes, probe at 129 with existing payload and transfer limits
+lifecycle:
+  - entity: Request state
+    delete: The Runtime releases the session at close.
+    cascade: No dependent records.
+    retention: No new durable state.
+failure_outcomes:
+  - operation: Load the active Memory notebook in one private read
+    success: "A full notebook needs one Runtime request instead of a list and up to 128 serial reads."
+    permanent: Reject invalid batches as memory_unavailable without partial results.
+    retryable: Preserve existing error mapping without additional retries.
+    ambiguous: Never repeat a mutation on an ambiguous response. Reads have no durable effect.
+    cancelled: Propagate cancellation and join owned work before releasing resources.
+    timeout: Preserve the existing operation deadlines.
+acceptance_criteria:
+  - id: A1
+    text: "One bounded read returns only the authorized current notebook, including empty and full notebooks."
+  - id: A2
+    text: "Missing, corrupt, excessive and interrupted responses never become partial search results. No retry loop or new persistent state."
+tests:
+  - command: cd runtime && uv run pytest -W error tests/test_memory.py tests/test_memory_toolset.py tests/test_memory_fact_sources.py tests/test_allocation_rpc.py
+    covers: [A1, A2]
+  - command: go test -tags integration -count=1 ./internal/httpapi/privateartifacts ./internal/artifacts/postgres ./internal/memory
+    covers: [A1, A2]
+  - command: make test-wire-cross-language
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

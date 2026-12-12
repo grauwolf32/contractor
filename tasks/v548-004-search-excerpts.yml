@@ -1,0 +1,42 @@
+schema_version: "1.0"
+id: V548-004
+title: Prevent artificial regex boundaries and show the matched text
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-007
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: "A Worker sees genuine matches and useful snippets even late on long lines."
+context:
+  authority: On 2026-12-12 the user requested all reviewed tool improvements together. The implementation choice below is the agent proposal.
+  specification: docs/spec/tools/workspace.md#WSP-R132
+  severity: high
+  finding: "runtime/src/contractor_runtime/toolsets/filesystem/tools.py:787 runs regex on a clipped line, so good$ can match goodyes. It and source_analysis/tools.py:384 always display the first 500 characters."
+  siblings: "Cover literal, case-insensitive and regex matches for workspace and archive search. Only workspace grep uses the clipped candidate."
+  boundary: "Keep existing search work bounds. Omit unverified regex candidates with incomplete set and position bounded excerpts using original character offsets."
+scope:
+  in:
+    - "Prevent artificial regex boundaries and show the matched text with regression coverage on the real tool path."
+  out:
+    - Changes to model selection, deployment, live Evals and public API clients.
+failure_outcomes:
+  - operation: Prevent artificial regex boundaries and show the matched text
+    success: "A Worker sees genuine matches and useful snippets even late on long lines."
+    permanent: Reject invalid input before mutation and retain classified tool errors.
+    retryable: Preserve existing error mapping without additional retries.
+    ambiguous: Never repeat a mutation on an ambiguous response. Reads have no durable effect.
+    cancelled: Propagate cancellation and join owned work before releasing resources.
+    timeout: Preserve the existing operation deadlines.
+acceptance_criteria:
+  - id: A1
+    text: "A clipped candidate cannot manufacture a regex hit and later lines remain reachable."
+  - id: A2
+    text: "Both tools show late matches within the excerpt budget even after case folding."
+tests:
+  - command: cd runtime && uv run pytest -W error tests/test_filesystem_toolset.py tests/test_filesystem_observations.py tests/test_source_analysis_toolset.py
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

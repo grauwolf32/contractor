@@ -1,0 +1,42 @@
+schema_version: "1.0"
+id: V548-002
+title: Bind each diff cursor to the rendered workspace and reject non-string cursors
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-009
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: "Workers can page one coherent diff while editing files concurrently."
+context:
+  authority: On 2026-12-12 the user requested all reviewed tool improvements together. The implementation choice below is the agent proposal.
+  specification: docs/spec/tools/workspace.md#WSP-R134
+  severity: high
+  finding: "runtime/src/contractor_runtime/toolsets/workspace_changes/tools.py:128-134 collects the identity and renders in different critical sections. A concurrent write can sign the wrong text. At :104 and filesystem/tools.py:168,191,290 falsy non-strings restart paging."
+  siblings: "Both overlay diff paths use the same pager. All six workspace readers use strict cursor types. No change to public clients or stored data."
+  boundary: "Validate the selected subtree identity under the same overlay lock as rendering. Reuse the cached pager rather than taking an independent snapshot."
+scope:
+  in:
+    - "Bind each diff cursor to the rendered workspace and reject non-string cursors with regression coverage on the real tool path."
+  out:
+    - Changes to model selection, deployment, live Evals and public API clients.
+failure_outcomes:
+  - operation: Bind each diff cursor to the rendered workspace and reject non-string cursors
+    success: "Workers can page one coherent diff while editing files concurrently."
+    permanent: Reject invalid input before mutation and retain classified tool errors.
+    retryable: Preserve existing error mapping without additional retries.
+    ambiguous: Never repeat a mutation on an ambiguous response. Reads have no durable effect.
+    cancelled: Propagate cancellation and join owned work before releasing resources.
+    timeout: Preserve the existing operation deadlines.
+acceptance_criteria:
+  - id: A1
+    text: "A concurrent edit cannot yield mixed pages and a stale cursor fails."
+  - id: A2
+    text: "False, zero, null and empty containers are rejected by every workspace listing and diff. Empty strings still start a listing."
+tests:
+  - command: cd runtime && uv run pytest -W error tests/test_filesystem_toolset.py tests/test_workspace_changes_toolset.py tests/test_projectfs_overlay.py tests/test_toolset_cursors.py
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
