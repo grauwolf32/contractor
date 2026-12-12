@@ -77,7 +77,7 @@ func DeleteProjectReceiptsBatch(ctx context.Context, tx pgx.Tx, projectID string
 	}
 	budget := CleanupBudget{RowLimit: CleanupBatchRows, ByteLimit: 64 << 20}
 	gone, err := DeleteWithinBudget(ctx, tx, &budget, BoundedDelete{Table: "mutation_receipts",
-		Filter: `project_id=$5 AND key_scope[1]='project'`, RowBytes: receiptRowBytes, RowCost: 1, Args: []any{projectID}})
+		Filter: `project_id=$5 AND key_scope[1]='project'`, RowBytes: receiptRowBytes, Args: []any{projectID}})
 	if err != nil {
 		return false, WrapError("purge Project mutation receipts", err)
 	}
@@ -240,7 +240,7 @@ func DeleteEvalReceiptsWithinBudget(
 ) (bool, error) {
 	gone, err := DeleteWithinBudget(ctx, db, budget, BoundedDelete{
 		Table: "mutation_receipts", Filter: `owner_id = $5 AND project_id = $6 AND key_scope[1] = 'eval'`,
-		RowBytes: receiptRowBytes, RowCost: 1, Args: []any{ownerID, projectID},
+		RowBytes: receiptRowBytes, Args: []any{ownerID, projectID},
 	})
 	if err != nil {
 		return false, WrapError("purge Eval mutation receipts", err)

@@ -62,7 +62,7 @@ func PurgeProjectReceipts(ctx context.Context, tx pgx.Tx, projectID string, stor
 	budget := persistencepostgres.CleanupBudget{RowLimit: receiptPurgeBatchSize, ByteLimit: receiptPurgeBatchBytes}
 	gone, err := persistencepostgres.DeleteWithinBudget(ctx, tx, &budget, persistencepostgres.BoundedDelete{
 		Table: "finding_proposal_receipts", Filter: "project_id = $5", Order: "receipt_id",
-		RowBytes: receiptPurgeBytes, RowCost: 1, Args: []any{projectID},
+		RowBytes: receiptPurgeBytes, Args: []any{projectID},
 	})
 	if err != nil {
 		return false, fmt.Errorf("purge Project finding proposal receipts: %w", err)

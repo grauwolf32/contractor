@@ -28,23 +28,34 @@ func OwnerListedProjectSQL(projectID, ownerID string) string {
          AND ` + listedProjectSQL("listed_project") + `)`
 }
 
-// listProjectsSQL returns one page of an owner's projects, newest first,
-// optionally filtered by kind ($2). Workspace Projects owned by an eval
-// submission are hidden. $3/$4 are the (created_at, project_id)
-// keyset cursor of the previous page; a NULL $3 starts at the first page.
-// Used by PostgresStore.List.
+// Each kind has its own created order in projects_owner_kind_created_idx.
+// A mixed page merges two disjoint ordered streams. Apply visibility before
+// each branch limit so hidden Eval workspaces consume no page slots.
 var listProjectsSQL = `
+SELECT * FROM (
+    (` + projectKindPageSQL(KindProject) + `)
+    UNION ALL
+    (` + projectKindPageSQL(KindEvaluation) + `)
+) AS visible
+ORDER BY created_at DESC, project_id DESC
+LIMIT $5`
+
+// kind is one of the two constants above. $2 selects a single branch or,
+// when NULL, both. The cursor is an index condition even in generic plans.
+func projectKindPageSQL(kind Kind) string {
+	return `
 SELECT project_id, owner_id, kind, name, description,
        http_target_url, http_target_credential_id, http_target_credential_kind, active_checks,
        lifecycle_state, deletion_phase, deletion_requested_at,
        revision, created_at, updated_at
 FROM projects
 WHERE owner_id = $1
-  AND ($2::text IS NULL OR kind = $2)
+  AND kind = '` + string(kind) + `' AND ($2::text IS NULL OR $2 = '` + string(kind) + `')
   AND ` + listedProjectSQL("projects") + `
-  AND ($3::timestamptz IS NULL OR (created_at, project_id) < ($3, $4))
+  AND (created_at, project_id) < (COALESCE($3::timestamptz, 'infinity'), $4)
 ORDER BY created_at DESC, project_id DESC
 LIMIT $5`
+}
 
 // updateProjectSQL replaces a project's name, description and HTTP target
 // under CAS on revision ($8), only while lifecycle_state is 'active'. It bumps

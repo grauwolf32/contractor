@@ -67,9 +67,6 @@ var foreignKeyProbeAllowances = map[string]probeAllowance{
 	"workflow_run_output_publicati_source_scope_kind_run_id_sou_fkey": {
 		prefixIndex: "workflow_run_output_publications_pkey", reason: "the output publications of one Run",
 	},
-	"workflow_run_output_publicati_target_scope_kind_project_id_fkey": {
-		prefixIndex: "workflow_run_output_publications_project_idx", reason: "the output publications into one Project",
-	},
 	"workflow_run_output_publications_run_id_project_id_fkey": {
 		prefixIndex: "workflow_run_output_publications_pkey", reason: "the output publications of one Run",
 	},

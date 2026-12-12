@@ -1,0 +1,58 @@
+schema_version: '1.0'
+id: V555-001
+title: Seek Audit events, Projects, Runs and the Run queue directly from their cursors
+milestone: database-schema-verification-2026-10
+epic: persistence
+kind: defect
+introduced_by: V370-027
+priority: P1
+status: completed
+depends_on: []
+languages:
+- go
+goal: Seek Audit events, Projects, Runs and the Run queue directly from their cursors.
+context:
+  authority: User 2026-12-12 requested one implementation pass for the SQL and ERD review of c8abe34a9.
+  severity: high
+  finding: Review 2-4. internal/auditstore/internal/pgstore/workspace_sql.go:37 filters 49900 prior events
+    for 51. internal/projectstore/store_sql.go:43 sorts 12000 Projects. internal/runstore/store_sql.go:95
+    and queue_store_sql.go:30 lose seek conditions in generic plans.
+  siblings: Frozen Audit prefix (AUD-R211), Project kinds including hidden workspaces, Run project scope
+    and filters, queue membership and direction. Existing Eval summary and Inbox pages already seek.
+  decision: Use fixed indexable predicates on current indexes. Keep owner and visibility filters before
+    limits, snapshot and cursor validation unchanged. Avoid fetching full Audit snapshots to page events.
+  history: git blame stops at the v2.1 baseline 14dddad61. Earlier tasks identify the original behavior.
+scope:
+  in:
+  - Use fixed indexable predicates on current indexes. Keep owner and visibility filters before limits,
+    snapshot and cursor validation unchanged. Avoid fetching full Audit snapshots to page events.
+  - Cover the real PostgreSQL paths and preserve caller-visible contracts.
+  out:
+  - Live deployment, demo data changes and changes to existing migration files.
+acceptance_criteria:
+- id: A1
+  text: First page and deep continuation agree with the existing order including ties and frozen prefixes.
+    Invalid cursors and owner checks keep their errors.
+- id: A2
+  text: Real generic and custom plans bound rows read on dense pages, including mixed Project types and
+    sparse per-Project Run selections.
+- id: A3
+  text: The PostgreSQL suites exercise the public handlers, optional filters and empty pages.
+tests:
+- command: go test -count=1 -tags=integration -p 2 ./internal/projectstore ./internal/runstore ./internal/auditstore/internal/pgstore
+    ./internal/httpapi/public
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: a3e279b393b321108bcdfbf247f4c8abb2ae45cb
+verification: PostgreSQL 17 integration suites passed for the page stores and public API. Both
+  custom and generic plan checks passed. On the synthetic review data an Audit page read 51 events
+  in five buffer accesses after six small pages. The mixed Project list read 52 for 51 results, the
+  Project Run list read nine for nine and the queue read 51 for 51. These are row and buffer counts
+  on local fixtures.
