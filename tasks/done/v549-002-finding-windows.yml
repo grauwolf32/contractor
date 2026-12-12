@@ -6,7 +6,8 @@ epic: findings
 kind: defect
 introduced_by: V471-001
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: c283a6a7eb19d55a67853b698fde184bea021996
 depends_on: []
 languages:
 - go
@@ -22,6 +23,10 @@ context:
     ui/src/test/owner-lists.ts:56 prefilters test rows.
   siblings: Audit, owner and Project lists share the domain predicate, including informational records
     and sparse empty pages. The test HTTP handler must advance by the candidate window.
+  decision: >-
+    The store advances by candidate before applying the common domain predicate. A sparse empty
+    page can still have a continuation. Any change to that order must preserve the read budget and
+    cursor semantics.
 scope:
   in:
   - Remove the duplicate SQL predicate path and accept the documented filter intersection. Keep revision
@@ -54,3 +59,9 @@ tests:
   covers:
   - A1
   - A2
+
+execution:
+  verification: >-
+    The PostgreSQL service and public handler accept combined needs_review and high filters. Public
+    API checks with and without PostgreSQL passed. Sparse windows, informational exclusion and
+    continuation were also checked in the UI fixtures. All listed test commands passed.
