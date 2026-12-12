@@ -5,7 +5,7 @@ milestone: project-sitemap-2026-10
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V410-005]
 languages: [yaml, go, markdown]
 goal: Owners can compare two saved documents and explicitly apply a contract to their Project map without writing a Workflow.
@@ -62,3 +62,14 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+implementation_commit: 6c2a6fb0fed9ed8f1846880fd83fa985ed0fec8c
+verification:
+  date: '2026-12-13'
+  result: passed
+  lint: Full make lint passed with one optional Podman storage fixture skipped.
+  evidence: >-
+    The locked catalog validated with both new identities. The production process gate passed
+    with real Server, Scheduler and disposable PostgreSQL without a Runtime or model. JSON without
+    deployment and YAML with deployment each proved an unchanged map on comparison, exact new
+    publication on apply and no output or overwrite on a stale second apply. Distinct report slots
+    preserve independent Project recommendations. No deployment or full sitemap release is claimed.

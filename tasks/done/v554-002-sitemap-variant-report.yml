@@ -6,7 +6,7 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V410-005
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, markdown]
 goal: Owners can attribute a reported difference to its exact saved member even when several members share the same method and path.
@@ -34,3 +34,13 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+implementation_commit: 2bbc15c4341576e37d901269e7cfe1d9b9b8b0ac
+verification:
+  date: '2026-12-13'
+  result: passed
+  lint: Full make lint passed with one optional Podman storage fixture skipped.
+  evidence: >-
+    The shared Go package run passed with 307 top-level tests and one disabled heavy-I/O case
+    (TestPostgresSitemapSingleRunExceedsRemovedPublicationCaps). The process gate passed with
+    real Server and disposable PostgreSQL. Member selection, ordered repetitions, absent values,
+    name-only projection and byte/count omission limits are checked in the domain suite.

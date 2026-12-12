@@ -6,7 +6,7 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V455-008
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, python, markdown]
 goal: Preserve independent observations while applying a saved contract and merge repeated source facts once.
@@ -42,3 +42,17 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: ff8a3bbe34054324cea0d6dbb0e3ea213826a51f
+verification:
+  date: '2026-12-13'
+  result: passed
+  lint: Full make lint passed with one optional Podman storage fixture skipped.
+  evidence: >-
+    The two new PostgreSQL scenarios reproduced the lost apply and repeated-note bugs before
+    correction. The full affected Go packages passed with 307 top-level tests, including the
+    scheduler and real-store regressions. All 133 Runtime sitemap tests passed. The opt-in
+    TestPostgresSitemapSingleRunExceedsRemovedPublicationCaps was skipped, so publication volume
+    remains unproven here. The original reducer and apply fixes landed in
+    3b4fcb8e5895d687a507d0a439ca0acf9f351382. The final change shortened the Runtime help.
+    The existing macOS release-report test raised PermissionError in an earlier lint attempt.
+    Its isolated suite and subsequent full lint passed without changing the report runner.

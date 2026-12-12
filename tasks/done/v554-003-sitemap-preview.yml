@@ -6,7 +6,7 @@ epic: ui
 kind: defect
 introduced_by: V429-038
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [typescript, markdown]
 goal: Owners see consistent saved record labels across template groups and can distinguish structural variants in search and navigation.
@@ -40,3 +40,14 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 637645356b060f30bed2e5bf124ee7264f601d45
+verification:
+  date: '2026-12-13'
+  result: passed
+  lint: Full make lint passed with one optional Podman storage fixture skipped.
+  evidence: >-
+    The production browser gate passed all 12 Chromium cases, including 390 and 1440 px, three
+    themes, search, suppression and the linked concrete record. Full make ui-verify passed
+    with VITEST_MAX_WORKERS=1 on UI 0.11.68 after unrelated timeouts under load.
+    Vitest reported 2727 passes and one expected failure. All 17 UI server tests passed.
+    No timeout, UI budget or test assertion was relaxed.
