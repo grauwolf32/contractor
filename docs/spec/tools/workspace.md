@@ -842,7 +842,13 @@ If the next line exceeds the remaining budget, it starts the next page. A
 single line larger than the entire budget consumes that budget, uses only its
 bounded matching candidate and reports `incomplete`; continuation advances
 past it so later lines remain reachable. The line candidate remains bounded
-to 65536 characters, with `incomplete` when content is excluded. The budget
+to 65536 characters, with `incomplete` when content is excluded. Literal
+search can match the inspected prefix. Regex skips clipped lines because
+the artificial boundary can produce false matches. Both `grep` and
+`search_source` center excerpts of up to 500 characters on the first hit,
+showing its beginning for longer hits. `column` and `excerptStartColumn`
+(`textStartColumn` in archives) count original Unicode characters from 1.
+The budget
 counts newly visited lines, excluding relocation to a line cursor. Relocation
 checks cancellation and shares the elapsed deadline; after expiry, the page
 advances at least one line before returning its continuation.

@@ -48,6 +48,7 @@ from contractor_runtime.toolsets.common.line_window import (
     bounded_line_window,
 )
 from contractor_runtime.toolsets.common.resources import ToolResources
+from contractor_runtime.toolsets.common.search_excerpt import literal_span, search_excerpt
 from contractor_runtime.toolsets.common.source_archive import (
     _extract_archive,
     _SourceFile,
@@ -61,7 +62,6 @@ MAX_LIST_RESULTS = 200
 MAX_SEARCH_RESULTS = 100
 MAX_SEARCH_QUERY_CHARS = 512
 MAX_SEARCH_SCANNED_BYTES = 32 * 1024 * 1024
-MAX_SEARCH_SNIPPET_CHARS = 500
 MAX_SEARCH_SECONDS = 2.0
 REGEX_LINE_TIMEOUT_SECONDS = 0.01
 DEFAULT_READ_LINES = 200
@@ -364,21 +364,24 @@ class _SourceArchiveSession:
                     truncated = True
                     break
                 try:
-                    found = (
-                        compiled.search(line, timeout=REGEX_LINE_TIMEOUT_SECONDS) is not None
-                        if compiled is not None
-                        else needle in (line if case_sensitive else line.casefold())
-                    )
+                    if compiled is not None:
+                        match = compiled.search(line, timeout=REGEX_LINE_TIMEOUT_SECONDS)
+                        span = match.span() if match is not None else None
+                    else:
+                        span = literal_span(line, needle, case_sensitive)
                 except TimeoutError as error:
                     raise ToolInputError("regular expression search timed out") from error
-                if not found:
+                if span is None:
                     continue
+                excerpt, offset = search_excerpt(line, span)
                 matches.append(
                     {
                         "path": source.path,
                         "line": line_number,
-                        "text": line[:MAX_SEARCH_SNIPPET_CHARS],
-                        "textTruncated": len(line) > MAX_SEARCH_SNIPPET_CHARS,
+                        "text": excerpt,
+                        "column": span[0] + 1,
+                        "textStartColumn": offset + 1,
+                        "textTruncated": len(line) > len(excerpt),
                     }
                 )
                 if len(matches) >= max_results:
