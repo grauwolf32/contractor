@@ -712,7 +712,8 @@ media type `text/x-diff`, relative paths, LF syntax and bounded context.
 separators such as form feed or U+2028 stay in their line), and a side without a
 final newline carries `\ No newline at end of file`, so the text changes apply
 with `git apply`. Empty text file creation and deletion use Git file mode
-headers with no content hunk. Both paged and exported diffs preserve them.
+headers with no content hunk. Quote paths containing spaces or double quotes
+in both paged and exported diffs so Git preserves date-like suffixes.
 
 **WSP-R123.** The human diff is for analysis and review, not
 authoritative reconstruction.
@@ -898,6 +899,10 @@ WSP-R134. Non-string cursors fail with `workspace_cursor_invalid`.
 Each diff page validates and signs the selected subtree identity from the
 same checkpoint and working tree used for rendering. An intervening change
 to the selected diff invalidates its cursor. Changes outside it do not.
+`changed_paths` checks cursor syntax and binding before reading the tree.
+Successive pages reuse the immutable listing and its fingerprint while
+the checkpoint and tree remain unchanged. After a mutation a continuation
+must still match the resulting content fingerprint.
 
 The signature defaults above are registered limits: the page size `limit=100`
 of `ls`, `glob`, `grep` and `changed_paths` (LIM-WSP-11), the `read_file` page
@@ -931,6 +936,11 @@ indicates completion.
 limits before changing state.
 
 **WSP-R139.** Line-oriented edits retain the existing CRLF style.
+In files with mixed line endings, `edit` matches and replaces literal text.
+Uniform files normalize both arguments to the file's line ending.
+`replace_range` uses the selected lines' style, preserves mixed input in a
+mixed range and restores a missing terminator from the last replaced line
+when the replacement is nonempty.
 
 **WSP-R140.** `edit` cannot silently choose among multiple matches.
 Both `edit` and `replace_likec4` check uniqueness including overlapping
@@ -952,6 +962,10 @@ of that ceiling and the generic Artifact transport limit to export preparation.
 
 **WSP-R142.** Increasing transport capacity must not make
 small overlay exports invalid or implicitly raise overlay decode budgets.
+Before either write the encoded state must fit the receiving decoder budget
+under the same workspace limits, including JSON escaping. Exceeding it fails
+with `workspace_limit_exceeded` and leaves the checkpoint unchanged.
+The decoder budget applies only to state, independently of the diff.
 
 **WSP-R143.** For overlay with `export`, the Runtime augments every
 successful normal `WorkerResult` after semantic output and deterministic

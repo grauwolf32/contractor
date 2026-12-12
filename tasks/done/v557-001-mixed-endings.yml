@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V557-001
+title: Match exact text and retain local line endings in mixed files
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-008
+priority: P1
+status: completed
+implementation_commit: 7c52a8836d12d8ee89f1ed0d8af2339a80189861
+depends_on: []
+languages: [python, markdown]
+goal: Match exact text and retain local line endings in mixed files.
+context:
+  authority: On 2026-12-13 the user requested the eight reviewed tool corrections in one pass. Grouping and implementation are agent proposals.
+  specification: [docs/spec/tools/workspace.md#WSP-R139]
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/edit_files/tools.py:350 changes the wrong X in X\none\r\nX\r\n. Line 406 changes CRLF on an identical range replacement.
+  siblings: >-
+    Use the same edit transform across direct local and memory workspaces and overlays. Retain LF input convenience on uniform CRLF files.
+scope:
+  in:
+    - Match exact text and retain local line endings in mixed files through the existing Runtime interfaces with regression coverage.
+  out:
+    - Deployment, live runs, public API and Server storage changes.
+acceptance_criteria:
+  - id: A1
+    text: Single and bulk edits honor exact matches in mixed files and reject ambiguous matches.
+  - id: A2
+    text: Range replacements keep the replaced line ending and identical edits report no change.
+  - id: A3
+    text: Reproduce the original failure through the Runtime tool or workspace and retain an automated regression test.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_projectfs_*.py tests/test_workspace_*.py tests/test_edit_files_toolset.py tests/test_filesystem_toolset.py tests/test_toolset_cursors.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression: >-
+    The mixed-ending reproduction passed on local direct, memory direct and memory overlay storage. Uniform CRLF edits retained their style.
+  gates: >-
+    345 workspace tests passed with warnings as errors. One Linux-only filename test was skipped on macOS.
+    make lint and make test-wire-cross-language passed with the updated fixture.
+    The latter used disposable PostgreSQL and verified 452 shared fixtures.
+    One optional disk-heavy test was skipped and is excluded from coverage.

@@ -156,6 +156,7 @@
     {"yaml": "!e k", "verdict": "rejected"}
   ],
   "documents": [
+    {"name": "escaped-next-line", "yaml": "? \"a\\Nb\"\n: \"one\\Ntwo\"\na b: plain\n", "verdict": "accepted", "value": {"a\u0085b": "one\u0085two", "a b": "plain"}},
     {"name": "merge-key-flow", "yaml": "x-m: {<<: {a: 1}, b: 2}\n", "verdict": "rejected"},
     {"name": "merge-key-block", "yaml": "x-m:\n  <<: {a: 1}\n  b: 2\n", "verdict": "rejected"},
     {"name": "merge-key-alias", "yaml": "x-base: &base {a: 1}\nx-m:\n  <<: *base\n  b: 2\n", "verdict": "rejected"},

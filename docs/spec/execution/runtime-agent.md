@@ -857,6 +857,13 @@ preparation through the external validator, and then waits for the lock, so
 the session is cleared only after every started preparation and validator has
 finished; close does not cancel a mutation, which completes or fails first.
 
+OpenAPI YAML serialization preserves U+0085 in both keys and values.
+A present `$ref` must be a local JSON pointer string, including during load
+and before publishing an edit. Schema shape checks follow component schemas,
+parameter, header and media type schemas and their nested schemas. A literal
+`schema` key inside an example or specification extension is ordinary data.
+The independent local-reference checks still apply to the entire document.
+
 OpenAPI editing compares JSON values recursively. Boolean and numeric values
 are distinct even when the host language compares them as equal. Full and
 targeted reads must fit [LIM-RTA-16](../platform/limits.md) after UTF-8 JSON encoding of the entire result,
@@ -864,6 +871,11 @@ including metadata and escaped text. An oversized selection fails explicitly.
 The Runtime validates the entire Vacuum diagnostic list before filtering.
 Each row requires a nonempty message and integer severity from 0 through 3.
 Only severities 0 and 1 block a clean validation on a well-formed list.
+
+LikeC4 validation accepts a single JSON report after optional text banner
+lines. Duplicate keys, nonstandard JSON constants, truncated reports and
+multiple reports produce a validator execution error and `valid=false`.
+The parser must never select a nested or trailing object as the report.
 Malformed output reports a validator error and cannot yield a valid result.
 
 Rationale: an OpenAPI document may reach 2 MiB

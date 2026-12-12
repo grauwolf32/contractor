@@ -209,6 +209,9 @@ def test_workspace_diff_is_a_patch_git_applies_exactly(
     before = ManagedWorkspaceTree(
         directories={"dir"},
         text_files={
+            "report": "old\r\n",
+            "report 2026-12-12": "old\r\n",
+            "gone 2026-12-12": "remove\n",
             "grows.txt": "one\ntwo",
             "shrinks.txt": "one\ntwo\n",
             "separators.txt": "a\fb\x1cc\x1dd\x1ee\x85f\u2028g\u2029h\vi\n",
@@ -222,6 +225,9 @@ def test_workspace_diff_is_a_patch_git_applies_exactly(
     after = ManagedWorkspaceTree(
         directories={"dir"},
         text_files={
+            "report": "old\r\n",
+            "report 2026-12-12": "new\r\n",
+            'new "name" 2026-12-12': "create\n",
             "grows.txt": "one\ntwo\nthree",
             "shrinks.txt": "one\ntwo",
             "separators.txt": "a\fb\x1cc\x1dd\x1ee\x85f\u2028g\u2029H\vi\n",
@@ -249,6 +255,7 @@ def test_workspace_diff_is_a_patch_git_applies_exactly(
         check=False,
     )
     assert applied.returncode == 0, applied.stderr
+    assert not (work / "gone 2026-12-12").exists()
     assert not (work / "dir/removed.txt").exists()
     assert not (work / "dir/empty removed.txt").exists()
     for path, text in after.text_files.items():
@@ -336,3 +343,36 @@ def test_pathological_workspace_diff_is_bounded_and_applies_exactly(tmp_path: Pa
     )
     assert applied.returncode == 0, applied.stderr
     assert (tmp_path / "large.txt").read_bytes() == after_text.encode()
+
+
+def test_paged_and_exported_diff_quote_dated_paths_identically() -> None:
+    async def scenario() -> None:
+        spec, reader = workspace_inputs([("source", "", archive({"report 2026-12-12": b"old\n"}))])
+        spec.mode = "overlay"
+        provider = MemoryWorkspaceProvider(settings("memory"))
+        session = await hydrate_workspace(
+            provider=provider,
+            spec=spec,
+            artifact_reader=reader,
+            allocation_id="dated",
+            timeout_seconds=5,
+        )
+        assert isinstance(session, OverlayWorkspaceSession)
+        try:
+            await session.write_text("report 2026-12-12", "new\n")
+            exported = await session.prepare_export()
+            chunks = []
+            offset = 0
+            while True:
+                page = await session.diff(max_bytes=11, offset_bytes=offset)
+                chunks.append(page.text)
+                if page.next_offset is None:
+                    break
+                offset = page.next_offset
+            assert "".join(chunks).encode() == exported.diff
+            assert b'+++ "b/report 2026-12-12"\n' in exported.diff
+        finally:
+            await session.close()
+            await provider.cleanup(session.storage)
+
+    asyncio.run(scenario())

@@ -115,6 +115,7 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         # The latest diff query and the generation it rendered. Diff worker
         # threads and close replace it, always under the session lock.
         self._diff_cache: tuple[int, _DiffPager] | None = None
+        self._change_cache: tuple[int, tuple[WorkspaceChange, ...]] | None = None
 
     def source_view(self) -> WorkspaceSourceReader:
         return WorkspaceSourceView(self)
@@ -379,10 +380,17 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         normalized = normalize_project_path(path, allow_root=True)
         async with self._lock:
             self._require_open()
-            # Tokens hash every changed text; every diff page fingerprints them.
-            return await to_thread_until_done(
+            # The paginated listing always covers the root. Reuse its immutable
+            # tuple until either the checkpoint or the effective tree changes.
+            cached = self._change_cache
+            if not normalized and cached is not None and cached[0] == self._generation:
+                return cached[1]
+            entries = await to_thread_until_done(
                 self._change_entries, normalized, name="workspace-change-entries"
             )
+            if not normalized:
+                self._change_cache = (self._generation, entries)
+            return entries
 
     def _change_entries(self, root: str) -> tuple[WorkspaceChange, ...]:
         return tuple(
@@ -517,8 +525,10 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
     def _prepare_export_bundle(self, max_payload_bytes: int) -> WorkspaceExportBundle:
         snapshot = self._tree.snapshot()
         state = encode_workspace_state(self._source, self._tree)
+        if len(state) > min(max_payload_bytes, _state_byte_limit(self._limits)):
+            raise WorkspaceStorageError("workspace_limit_exceeded")
         diff = _workspace_diff(self._checkpoint, self._tree, "", max_payload_bytes, 0)
-        if len(state) > max_payload_bytes or diff.truncated:
+        if diff.truncated:
             raise WorkspaceStorageError("workspace_limit_exceeded")
         return WorkspaceExportBundle(
             snapshot=snapshot,
@@ -545,6 +555,7 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         async with asyncio.timeout_at(deadline), self._lock:
             self._closed = True
             self._diff_cache = None
+            self._change_cache = None
             self._source_origins.clear()
             for tree in (self._tree, self._source, self._checkpoint):
                 tree.directories.clear()
@@ -567,16 +578,19 @@ def encode_workspace_state(
     return jcs.canonicalize(document)
 
 
+def _state_byte_limit(limits: WorkspaceLimits) -> int:
+    return min(
+        MAX_WORKSPACE_EXPORT_BYTES,
+        max(1 << 20, limits.max_managed_text_bytes + 512 * limits.max_files),
+    )
+
+
 def decode_workspace_state(
     payload: bytes,
     source: ManagedWorkspaceTree,
     limits: WorkspaceLimits,
 ) -> ManagedWorkspaceTree:
-    maximum = min(
-        MAX_WORKSPACE_EXPORT_BYTES,
-        max(1 << 20, limits.max_managed_text_bytes + 512 * limits.max_files),
-    )
-    if not isinstance(payload, bytes) or len(payload) > maximum:
+    if not isinstance(payload, bytes) or len(payload) > _state_byte_limit(limits):
         raise WorkspaceStateError("workspace_state_invalid")
     document = _strict_json_document(payload)
     if set(document) != {
@@ -908,17 +922,23 @@ def _path_diff(
     after_text = after.text_files.get(path)
     if before_text is None and after_text is None:
         return ()
-    if (before_text is None and after_text == "") or (after_text is None and before_text == ""):
+    # Git reads a date after a space as a timestamp in an unquoted hunk header.
+    empty_change = (before_text is None and after_text == "") or (
+        after_text is None and before_text == ""
+    )
+    old, new = f"a/{path}", f"b/{path}"
+    if empty_change or " " in path or '"' in path:
+        old = json.dumps(old, ensure_ascii=False)
+        new = json.dumps(new, ensure_ascii=False)
+    if empty_change:
         # Empty files have no hunks. Git needs a mode header, followed by
         # a separator so the next unified diff is not parsed as its content.
         kind = "new file" if before_text is None else "deleted file"
-        old = json.dumps(f"a/{path}", ensure_ascii=False)
-        new = json.dumps(f"b/{path}", ensure_ascii=False)
         return (f"diff --git {old} {new}\n{kind} mode 100644\n\n",)
     before_lines = [] if before_text is None else split_patch_lines(before_text)
     after_lines = [] if after_text is None else split_patch_lines(after_text)
-    fromfile = "/dev/null" if before_text is None else f"a/{path}"
-    tofile = "/dev/null" if after_text is None else f"b/{path}"
+    fromfile = "/dev/null" if before_text is None else old
+    tofile = "/dev/null" if after_text is None else new
     if len(before_lines) * len(after_lines) > MAX_DIFF_LINE_PAIRS:
         return _linear_unified_diff(before_lines, after_lines, fromfile, tofile)
     return difflib.unified_diff(

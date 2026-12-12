@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V557-002
+title: Preserve dated paths in workspace patches
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-009
+priority: P1
+status: completed
+implementation_commit: d150a7c736c817fed1e72e324e7add73092b8bb0
+depends_on: []
+languages: [python, markdown]
+goal: Preserve dated paths in workspace patches.
+context:
+  authority: On 2026-12-13 the user requested the eight reviewed tool corrections in one pass. Grouping and implementation are agent proposals.
+  specification: [docs/spec/tools/workspace.md#WSP-R122]
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, projectfs/overlay.py:920 emits a bare report 2026-12-12 header and Git changes report instead.
+  siblings: >-
+    Cover normal and linear hunks, additions, modifications, deletions, paged reads and exports. Empty file headers already quote paths.
+scope:
+  in:
+    - Preserve dated paths in workspace patches through the existing Runtime interfaces with regression coverage.
+  out:
+    - Deployment, live runs, public API and Server storage changes.
+acceptance_criteria:
+  - id: A1
+    text: Git applies changes only to their intended paths even when identical neighbors exist.
+  - id: A2
+    text: Paged and exported patches agree and apply with mixed or missing line endings.
+  - id: A3
+    text: Reproduce the original failure through the Runtime tool or workspace and retain an automated regression test.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_projectfs_*.py tests/test_workspace_*.py tests/test_edit_files_toolset.py tests/test_filesystem_toolset.py tests/test_toolset_cursors.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression: >-
+    Git applied both hunk formats to the dated filename and left its shorter neighbor unchanged. Exported and paged patch bytes agreed.
+  gates: >-
+    345 workspace tests passed with warnings as errors. One Linux-only filename test was skipped on macOS.
+    make lint and make test-wire-cross-language passed with the updated fixture.
+    The latter used disposable PostgreSQL and verified 452 shared fixtures.
+    One optional disk-heavy test was skipped and is excluded from coverage.

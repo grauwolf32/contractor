@@ -2633,3 +2633,104 @@ def test_validate_openapi_rejects_malformed_diagnostics(tmp_path: Path, monkeypa
         assert (await tools["validate_openapi"]())["valid"]
 
     asyncio.run(scenario())
+
+
+def test_shared_yaml_next_line_round_trips_as_data_in_keys_and_values(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="openapi",
+            project_workspace=StaticWorkspaceReader({"app.py": "example"}),
+        )
+        description = "one\x85two"
+        fixture = next(
+            case
+            for case in openapi_yaml_cases()["documents"]
+            if case["name"] == "escaped-next-line"
+        )
+        assert openapi_module._dump_document(fixture["value"]).decode() == fixture["yaml"]
+        await tools["initialize_openapi"]("Title", description=description)
+        value = {"a\x85b": 1, "a b": 2, "unicode": "текст\x85続き"}
+        saved = await tools["upsert_openapi_component"](
+            "examples", "Data", {"value": value}, ["app.py"]
+        )
+        loaded = await tools["load_openapi"]("openapi", "openapi")
+        assert loaded["artifact"] == saved["artifact"]
+        assert (await tools["get_openapi_info"]())["info"]["description"] == description
+        example = await tools["get_openapi_component"]("examples", "Data")
+        assert example["component"]["value"] == value
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("version", ["3.0.3", "3.1.0"])
+def test_null_reference_cannot_replace_current_schema(tmp_path: Path, version: str) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="openapi",
+            project_workspace=StaticWorkspaceReader({"app.py": "example"}),
+        )
+        doc = minimal_document("References")
+        doc["openapi"] = version
+        client.seed("inputs", "seed", "application/json", json.dumps(doc).encode())
+        await tools["load_openapi"]("inputs", "seed")
+        upsert = tools["upsert_openapi_component"]
+        await upsert("schemas", "Item", {"type": "string", "maxLength": 18}, ["app.py"])
+        before = await tools["get_openapi_component"]("schemas", "Item")
+        writes = client.write_count
+        with pytest.raises(ToolInputError, match=r"\$ref must be a local"):
+            await upsert("schemas", "Item", {"$ref": None}, ["app.py"])
+        doc["components"] = {"schemas": {"Broken": {"$ref": None}}}
+        client.seed("inputs", "broken", "application/json", json.dumps(doc).encode())
+        with pytest.raises(ToolInputError, match=r"\$ref must be a local"):
+            await tools["load_openapi"]("inputs", "broken")
+        assert client.write_count == writes
+        assert await tools["get_openapi_component"]("schemas", "Item") == before
+
+    asyncio.run(scenario())
+
+
+def test_schema_checks_distinguish_example_data_from_definition_sites(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="openapi",
+            project_workspace=StaticWorkspaceReader({"app.py": "example"}),
+        )
+        payload = {"schema": {"required": False}}
+        doc = minimal_document("Literal data")
+        doc["components"] = {"x-info": payload}
+        client.seed("inputs", "seed", "application/json", json.dumps(doc).encode())
+        await tools["load_openapi"]("inputs", "seed")
+        upsert = tools["upsert_openapi_component"]
+        files = ["app.py"]
+        await upsert("examples", "Data", {"value": payload}, files)
+        await upsert("schemas", "Item", {"example": payload, "default": payload}, files)
+        item = valid_path_item()
+        media = item["get"]["responses"]["200"]["content"]["application/json"]
+        media.update({"example": payload, "examples": {"schema": {"value": payload}}})
+        item["get"]["x-data"] = payload
+        await tools["upsert_openapi_path"]("/example", item, files)
+        writes = client.write_count
+        media["schema"] = {"required": False}
+        with pytest.raises(ToolInputError, match="schema required"):
+            await tools["upsert_openapi_path"]("/example", item, files)
+        for section in ("parameters", "headers"):
+            with pytest.raises(ToolInputError, match="schema required"):
+                await upsert(section, "x-custom", payload, files)
+        assert client.write_count == writes
+        await tools["load_openapi"]("openapi", "openapi")
+        example = await tools["get_openapi_component"]("examples", "Data")
+        assert example["component"]["value"] == payload
+
+    asyncio.run(scenario())

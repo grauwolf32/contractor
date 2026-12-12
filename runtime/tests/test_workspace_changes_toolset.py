@@ -20,6 +20,7 @@ from contractor_runtime.projectfs import (
 from contractor_runtime.projectfs import overlay as overlay_module
 from contractor_runtime.projectfs.config import WorkspaceLimits, WorkspaceSettings
 from contractor_runtime.toolsets.common.filesystem_errors import FilesystemToolError
+from contractor_runtime.toolsets.workspace_changes import tools as changes_module
 from contractor_runtime.toolsets.workspace_changes.tools import WorkspaceChangesToolsetFactory
 from contractor_runtime.workspace import AllocationWorkspace
 
@@ -484,5 +485,69 @@ def test_clean_rollback_preserves_export_and_empty_changes_survive_paging(tmp_pa
             assert not await session.change_entries()
         finally:
             await session.close()
+
+    asyncio.run(scenario())
+
+
+def test_change_pages_hash_once_per_generation_and_preflight_cursor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        budget = WorkspaceLimits(
+            max_files=2000,
+            max_expanded_bytes=1 << 20,
+            max_managed_text_bytes=1 << 20,
+            max_file_bytes=1024,
+        )
+        provider = MemoryWorkspaceProvider(WorkspaceSettings(storage="memory", limits=budget))
+        session = OverlayWorkspaceSession(
+            storage=await provider.create("pages"),
+            limits=budget,
+            directories=set(),
+            text_files={},
+            binary_paths=set(),
+        )
+        tools = await make_tools(tmp_path, session.changes_view(), WorkerState(), ["changed_paths"])
+        changes = tools["changed_paths"]
+        original = overlay_module._change_token
+        fingerprint = changes_module._change_fingerprint
+        calls = fingerprints = 0
+
+        def counted_fingerprint(*args: Any) -> str:
+            nonlocal fingerprints
+            fingerprints += 1
+            return fingerprint(*args)
+
+        def counted(*args: Any) -> str:
+            nonlocal calls
+            calls += 1
+            return original(*args)
+
+        try:
+            paths = [f"file-{i:04d}" for i in range(2000)]
+            for path in paths:
+                await session.write_text(path, "a" * 500)
+            monkeypatch.setattr(overlay_module, "_change_token", counted)
+            monkeypatch.setattr(changes_module, "_change_fingerprint", counted_fingerprint)
+            with pytest.raises(FilesystemToolError, match="cursor_invalid"):
+                await changes("invalid")
+            assert calls == 0
+            seen = []
+            cursor = ""
+            for _ in range(20):
+                page = await changes(cursor, 100)
+                seen.extend(item["path"] for item in page["changes"])
+                cursor = page["nextCursor"]
+            assert cursor is None and seen == paths
+            assert calls == len(paths)
+            assert fingerprints == 1
+            stale = (await changes())["nextCursor"]
+            await session.commit_export(await session.prepare_export())
+            with pytest.raises(FilesystemToolError, match="cursor_invalid"):
+                await changes(stale)
+            assert not (await changes())["changes"]
+        finally:
+            await session.close()
+            await provider.cleanup(session.storage)
 
     asyncio.run(scenario())

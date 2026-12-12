@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V557-005
+title: Preserve OpenAPI scalars and distinguish examples from schema checks
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V2-003
+priority: P1
+status: completed
+implementation_commit: f2f5d641293f13e8d568c5bf82263bcde67f5500
+depends_on: []
+languages: [python, markdown]
+goal: Preserve OpenAPI scalars and distinguish examples from schema checks.
+context:
+  authority: On 2026-12-13 the user requested the eight reviewed tool corrections in one pass. Grouping and implementation are agent proposals.
+  specification: [docs/spec/execution/runtime-agent.md#RTA-R115]
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/openapi/tools.py:1737 folds U+0085 in keys and values. Line 1568 lets null replace a component reference. Line 1492 checks literal schema keys inside examples and extensions.
+  siblings: >-
+    Share semantic traversal across loads and mutations. Keep the independent validator input restrictions. Retain existing reference replacement behavior.
+scope:
+  in:
+    - Preserve OpenAPI scalars and distinguish examples from schema checks through the existing Runtime interfaces with regression coverage.
+  out:
+    - Deployment, live runs, public API and Server storage changes.
+acceptance_criteria:
+  - id: A1
+    text: Descriptions and distinct example keys survive YAML persistence. Null references fail before changing the current revision.
+  - id: A2
+    text: Example payloads and specification extensions accept literal schema fields while genuine malformed schemas still fail.
+  - id: A3
+    text: Reproduce the original failure through the Runtime tool or workspace and retain an automated regression test.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_openapi_toolset.py tests/test_likec4_toolset.py tests/test_toolset_cursors.py tests/test_document*.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression: >-
+    Reload preserved NEL keys and values. OpenAPI 3.0 and 3.1 rejected null references before writing. Literal schema fields survived in examples and extensions while invalid component and media schemas failed. Both Go readers passed the shared YAML case.
+  gates: >-
+    166 document and cursor tests passed with warnings as errors.
+    make lint and make test-wire-cross-language passed with the updated fixture.
+    The latter used disposable PostgreSQL and verified 452 shared fixtures.
+    One optional disk-heavy test was skipped and is excluded from coverage.
