@@ -11,6 +11,7 @@ from contractor_runtime.llm.openai import (
 from contractor_runtime.worker.compaction import (
     WorkerCompactionError,
 )
+from contractor_runtime.worker.sessions import WorkerSessionLifecycleError
 
 
 def _chained_error[E: BaseException](error: BaseException, kind: type[E]) -> E | None:
@@ -41,6 +42,14 @@ def _compaction_failure(error: WorkerCompactionError) -> WorkerFailure:
 
 def _failure(code: str, message: str, retryable: bool) -> WorkerFailure:
     return WorkerFailure(code=code, message=message, retryable=retryable)
+
+
+def _session_failure(error: WorkerSessionLifecycleError) -> WorkerFailure:
+    return _failure(
+        "worker_session_lifecycle_failed",
+        f"Worker session lifecycle failed ({error.code})",
+        error.code == "tool_history_unavailable",
+    )
 
 
 def _summarizer_failure(cause: str, *, retryable: bool = True) -> WorkerFailure:

@@ -505,6 +505,18 @@ class MetricsState:
         self.final_outcome = normalized
         self._increment(f"outcomes.{normalized}")
 
+    def fail_recorded_success(self) -> None:
+        """Reclassify the one successful turn whose session could not be released."""
+        key = "outcomes.succeeded"
+        count = self.counters.get(key, 0)
+        if not count:
+            raise RuntimeError("No successful Worker outcome to correct")
+        if count == 1:
+            del self.counters[key]
+        else:
+            self.counters[key] = count - 1
+        self.record_outcome("failed")
+
     def record_tool_report_failure(self) -> None:
         # Publishing is a Worker operation, separate from the scanner's outcome.
         # Never attach transport exception text, paths, or report payloads here.

@@ -3216,6 +3216,76 @@ def test_cleanup_failure_does_not_mask_cancelled_invocation(
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize(
+    "cause",
+    [
+        "create_failed",
+        "delete_failed",
+        "state_too_large",
+        "tool_history_unavailable",
+        "sync_failed",
+    ],
+)
+def test_session_failure_has_one_consistent_outcome(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cause: str
+) -> None:
+    async def scenario() -> None:
+        state = WorkerState()
+        runtime = await create_runtime(
+            tmp_path,
+            state,
+            {},
+            scripted_model([terminal_text("first"), terminal_text("second")]),
+            session_mode=WorkerSessionMode.ISOLATED,
+        )
+        first = await runtime.invoke(stage_request())
+        assert first.result is not None
+        sessions = runtime._session_lifecycle
+
+        async def service_failure(**kwargs: Any) -> None:
+            raise RuntimeError("session unavailable")
+
+        async def fail_lifecycle(*args: Any) -> None:
+            raise WorkerSessionLifecycleError(cause)
+
+        with monkeypatch.context() as patch:
+            if cause == "create_failed":
+                patch.setattr(sessions.service, "create_session", service_failure)
+            elif cause == "delete_failed":
+                patch.setattr(sessions.service, "delete_session", service_failure)
+            elif cause == "state_too_large":
+                # Even the empty JSON object exceeds this carry budget.
+                patch.setattr(sessions, "_max_carried_state_bytes", 1)
+            elif cause == "sync_failed":
+                patch.setattr(runtime, "_sync_worker_state", fail_lifecycle)
+            else:
+                patch.setattr(sessions, "finish_invocation", fail_lifecycle)
+            completion = await runtime.invoke(stage_request())
+
+        snapshot = await state.snapshot()
+        assert completion.result is None
+        assert completion.failure is not None
+        assert completion.failure.code == "worker_session_lifecycle_failed"
+        assert cause in completion.failure.message
+        assert completion.failure.retryable is (cause == "tool_history_unavailable")
+        assert completion.state_revision == snapshot["stateRevision"]
+        assert snapshot["currentInvocation"] is None
+        last = snapshot["lastCompletedInvocation"]
+        if cause == "create_failed":
+            assert last["invocationId"] == first.invocation_id
+            assert last["phase"] == "succeeded"
+        else:
+            assert last["invocationId"] == completion.invocation_id
+            assert last["phase"] == "failed"
+        assert snapshot["metrics"]["finalOutcome"] == state.metrics.final_outcome == "failed"
+        assert snapshot["metrics"]["counters"]["outcomes.succeeded"] == 1
+        assert snapshot["metrics"]["counters"]["outcomes.failed"] == 1
+        assert not runtime._accepting
+        await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
 def test_session_cleanup_timeout_is_bounded_and_keeps_invocation_identity(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -3239,7 +3309,11 @@ def test_session_cleanup_timeout_is_bounded_and_keeps_invocation_identity(
         assert completion.result is None
         assert completion.failure is not None
         assert "cleanup_timeout" in completion.failure.message
+        assert not completion.failure.retryable
         snapshot = await state.snapshot()
+        assert snapshot["lastCompletedInvocation"]["phase"] == "failed"
+        assert snapshot["metrics"]["counters"].get("outcomes.succeeded", 0) == 0
+        assert snapshot["metrics"]["counters"]["outcomes.failed"] == 1
         assert completion.invocation_id == snapshot["lastCompletedInvocation"]["invocationId"]
         assert completion.state_revision == snapshot["stateRevision"]
         assert runtime._invocation.task is None

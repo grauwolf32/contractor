@@ -77,6 +77,30 @@ def assert_complete_state(state: dict[str, object]) -> None:
     }
 
 
+def test_session_failure_only_corrects_the_matching_success_once() -> None:
+    async def scenario() -> None:
+        state = WorkerStateStore()
+        metrics = empty_invocation_metrics()
+        await state.begin_invocation(invocation_id="current", subtask_id="0", metrics=metrics)
+        state.metrics.record_outcome("succeeded")
+        original = await state.complete_invocation(
+            invocation_id="current", phase="succeeded", metrics=metrics
+        )
+        with pytest.raises(WorkerStateError, match="Stale"):
+            await state.fail_completed_invocation("previous")
+        assert await state.snapshot() == original
+        assert state.metrics.final_outcome == "succeeded"
+        corrected = await state.fail_completed_invocation("current")
+        assert original["lastCompletedInvocation"]["phase"] == "succeeded"
+        assert corrected["lastCompletedInvocation"]["phase"] == "failed"
+        with pytest.raises(WorkerStateError, match="Stale"):
+            await state.fail_completed_invocation("current")
+        assert await state.snapshot() == corrected
+        assert state.metrics.counters["outcomes.failed"] == 1
+
+    asyncio.run(scenario())
+
+
 def test_state_tracks_sequential_invocations_with_immutable_snapshots() -> None:
     async def scenario() -> None:
         allocation_metrics = MetricsState()
