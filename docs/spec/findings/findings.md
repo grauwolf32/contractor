@@ -2149,7 +2149,9 @@ regardless of producer facade. Needs review means an unassessed or explicitly
 reopened/proposed record whose presentation severity is not informational; unknown
 severity remains eligible. Project/Audit/owner lists, UI and workspace counts apply
 this same predicate. The API query is `verdict=needs_review` and workspace count is
-`needsReviewFindings`; neither is a persisted state or analyst verdict.
+`needsReviewFindings`; neither is a persisted state or analyst verdict. Where supported, severity
+and verdict filters intersect, including `needs_review`. A bounded page
+advances past examined candidates even if no record matches.
 
 
 **FND-R236.** For a new submission whose producer `severity_suggestion` is
