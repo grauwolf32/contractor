@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-77 open tasks: 15 in progress, 44 pending, 1 partial, 17 deferred. 2001 finished: 1979 completed, 22 archived.
+76 open tasks: 14 in progress, 44 pending, 1 partial, 17 deferred. 2002 finished: 1980 completed, 22 archived.
 
 ## In progress
 
@@ -23,7 +23,6 @@ the epics are in [epics.yml](epics.yml).
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
-| [V549-003](v549-003-history-validation.yml) | operations | defect | P2 | Avoid repeated JSON round trips when reading minute history |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 | [V549-005](v549-005-ui-read-completeness.yml) | ui | defect | P1 | Show incomplete windows honestly and bound Inbox reads |
 
@@ -191,7 +190,7 @@ tasks in `introduced_by`.
 | Evaluations (`evals`) | 11 | 29 | 71 | 69 | 86 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 2 | 62 | 91 | 49 | 95 |
-| Operations, authentication, CLI and deployment (`operations`) | 3 | 23 | 63 | 17 | 40 |
+| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 63 | 17 | 40 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |
 | Quality, CI and process (`quality`) | 11 | 2 | 40 | 166 | 33 |
