@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-008
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 7c52a8836d12d8ee89f1ed0d8af2339a80189861
 depends_on: []
 languages: [python, markdown]
 goal: Match exact text and retain local line endings in mixed files.
@@ -35,3 +36,11 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  regression: >-
+    The mixed-ending reproduction passed on local direct, memory direct and memory overlay storage. Uniform CRLF edits retained their style.
+  gates: >-
+    345 workspace tests passed with warnings as errors. One Linux-only filename test was skipped on macOS.
+    make lint and make test-wire-cross-language passed with the updated fixture.
+    The latter used disposable PostgreSQL and verified 452 shared fixtures.
+    One optional disk-heavy test was skipped and is excluded from coverage.

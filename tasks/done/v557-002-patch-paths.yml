@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-009
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: d150a7c736c817fed1e72e324e7add73092b8bb0
 depends_on: []
 languages: [python, markdown]
 goal: Preserve dated paths in workspace patches.
@@ -35,3 +36,11 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  regression: >-
+    Git applied both hunk formats to the dated filename and left its shorter neighbor unchanged. Exported and paged patch bytes agreed.
+  gates: >-
+    345 workspace tests passed with warnings as errors. One Linux-only filename test was skipped on macOS.
+    make lint and make test-wire-cross-language passed with the updated fixture.
+    The latter used disposable PostgreSQL and verified 452 shared fixtures.
+    One optional disk-heavy test was skipped and is excluded from coverage.

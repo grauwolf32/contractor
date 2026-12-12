@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V2-003
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: f2f5d641293f13e8d568c5bf82263bcde67f5500
 depends_on: []
 languages: [python, markdown]
 goal: Preserve OpenAPI scalars and distinguish examples from schema checks.
@@ -35,3 +36,11 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  regression: >-
+    Reload preserved NEL keys and values. OpenAPI 3.0 and 3.1 rejected null references before writing. Literal schema fields survived in examples and extensions while invalid component and media schemas failed. Both Go readers passed the shared YAML case.
+  gates: >-
+    166 document and cursor tests passed with warnings as errors.
+    make lint and make test-wire-cross-language passed with the updated fixture.
+    The latter used disposable PostgreSQL and verified 452 shared fixtures.
+    One optional disk-heavy test was skipped and is excluded from coverage.
