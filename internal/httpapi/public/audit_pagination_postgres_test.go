@@ -23,13 +23,18 @@ func seedPublicPaginationFinding(t *testing.T, ctx context.Context, pool *pgxpoo
 	ownerID, projectID, auditID, suffix string, fingerprints ...auditdomain.FindingFingerprint,
 ) string {
 	t.Helper()
+	return seedPublicFindingSeverity(t, ctx, pool, ownerID, projectID, auditID, suffix, "medium", fingerprints...)
+}
+
+func seedPublicFindingSeverity(t *testing.T, ctx context.Context, pool *pgxpool.Pool, ownerID, projectID, auditID, suffix, severity string, fingerprints ...auditdomain.FindingFingerprint) string {
+	t.Helper()
 	document := auditdomain.FindingProposal{
 		Schema: auditdomain.FindingProposalSchema, ClientKey: "candidate-" + suffix,
 		Title: "Candidate " + suffix, Description: "Retained pagination test candidate.",
 		Subject:       &auditdomain.FindingSubject{Kind: "component", Key: suffix},
 		Preconditions: []string{}, StandardRefs: []auditdomain.StandardReference{},
 		EvidenceIDs: []string{"evidence-1"}, ProposedChecks: []auditdomain.ProposedCheck{},
-		SeveritySuggestion: "medium", Limitations: []string{},
+		SeveritySuggestion: severity, Limitations: []string{},
 	}
 
 	evidenceBytes := []byte("Exact source evidence " + suffix)

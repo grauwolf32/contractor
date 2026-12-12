@@ -1175,8 +1175,12 @@ serializes no record. The reducer and the canonical State share these
 projections read-only: a mutation copies only the invocation sections it may
 change, admission (WRK-R101) replaces rather than edits a value it trims, and
 every snapshot that leaves the store remains an independent deep copy
-(WRK-R160). Copying the retained references stays linear in the retained
-detail.
+(WRK-R160). The reducer retains each record’s compact UTF-8 byte count with its
+projection. Admission measures the envelope with empty lists and accounts
+for records and separators in order, preserving the oldest error prefix
+before the oldest tool-call prefix. Copying references and sizing stay
+linear in the retained record count. The outgoing snapshot still undergoes
+the complete wire validation.
 
 **WRK-R161.** Counters saturate at their declared bounds. Semantic
 observation detail preserves its first-observation admission order and stops

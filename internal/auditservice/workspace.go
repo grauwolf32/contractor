@@ -45,22 +45,7 @@ func (s *Service) ListFindingsPage(ctx context.Context, params auditstore.Findin
 		(params.ProjectRevision != nil && *params.ProjectRevision != result.ProjectRevision) {
 		return result, auditstore.ErrConflict
 	}
-	raw := params
-	raw.State, raw.Verdict, raw.Severity = nil, nil, nil
-	raw.NeedsReview = false
-	candidates, readErr := s.reads().ListFindings(ctx, raw)
-	err = readErr
-	if len(candidates) == params.Limit {
-		candidates = candidates[:len(candidates)-1]
-		last := candidates[len(candidates)-1]
-		result.ContinueAfter = &last
-	}
-	result.Items = make([]auditstore.ProjectFindingSummary, 0, len(candidates))
-	for _, row := range candidates {
-		if row.Matches(params.State, params.Verdict, params.NeedsReview, params.Severity) {
-			result.Items = append(result.Items, row)
-		}
-	}
+	result.Items, result.ContinueAfter, err = s.reads().ListFindings(ctx, params)
 	if err != nil {
 		return result, err
 	}

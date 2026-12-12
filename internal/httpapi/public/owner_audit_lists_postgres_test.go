@@ -74,7 +74,7 @@ func TestPublicOwnerAuditLists(t *testing.T) {
 	for i := range 201 {
 		projectID, auditID := fmt.Sprintf("project-owner-%02d", i%2), fmt.Sprintf("audit-owner-%02d", i%2)
 		suffix := fmt.Sprintf("owner-%03d", i)
-		seedPublicPaginationFinding(t, ctx, pool, owner, projectID, auditID, suffix)
+		seedPublicFindingSeverity(t, ctx, pool, owner, projectID, auditID, suffix, "high")
 	}
 	for _, pair := range []struct{ project, audit, owner string }{{"project-foreign", "audit-foreign", "user-foreign"}, {"project-deleting", "audit-deleting", owner}} {
 		seedPublicPaginationFinding(t, ctx, pool, pair.owner, pair.project, pair.audit, pair.audit)
@@ -86,6 +86,18 @@ func TestPublicOwnerAuditLists(t *testing.T) {
 	router, err := gorillamux.NewRouter(document)
 	if err != nil {
 		t.Fatal(err)
+	}
+	for _, path := range []string{"/v1/findings", "/v1/audits/audit-owner-00/findings"} {
+		for _, severity := range []string{"high", "medium", "informational"} {
+			res := serveAndValidatePublicContract(t, router, fixture.handler, newPublicContractRequest(http.MethodGet, path+"?verdict=needs_review&severity="+severity+"&limit=10", nil), true)
+			var window struct {
+				Items []json.RawMessage `json:"items"`
+				Page  pageInfoResponse  `json:"page"`
+			}
+			if res.Code != 200 || json.Unmarshal(res.Body.Bytes(), &window) != nil || !window.Page.HasMore || (len(window.Items) > 0) != (severity == "high") {
+				t.Fatalf("combined filters %s %s: %d %s", path, severity, res.Code, res.Body)
+			}
+		}
 	}
 	for _, list := range []struct {
 		path, id string

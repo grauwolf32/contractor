@@ -15,7 +15,7 @@ from contractor_runtime.contracts import (
 from contractor_runtime.contracts.base import json_byte_size
 from contractor_runtime.contracts.compaction import WorkerCompactionProgress
 from contractor_runtime.shared_config import get_shared_config
-from contractor_runtime.telemetry.metrics import MetricsState
+from contractor_runtime.telemetry.metrics import MetricDetailSizes, MetricsState
 from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.worker.observations import validate_workspace_observation
 
@@ -85,14 +85,15 @@ class WorkerStateStore:
     def __init__(self, metrics: MetricsState | None = None) -> None:
         self.metrics = metrics or MetricsState()
         self._lock = asyncio.Lock()
+        snapshot, sizes = self.metrics.state_snapshot()
         self._state: dict[str, Any] = {
             "schemaVersion": WORKER_STATE_SCHEMA_VERSION,
             "stateRevision": 1,
-            "metrics": self.metrics.snapshot(),
+            "metrics": snapshot,
             "currentInvocation": None,
             "lastCompletedInvocation": None,
         }
-        self._state = _fit_snapshot(self._state)
+        self._state = _fit_snapshot(self._state, sizes)
         self._validated_revision: int | None = None
 
     async def begin_invocation(
@@ -356,7 +357,7 @@ class WorkerStateStore:
 
     async def encoded_snapshot_size(self) -> int:
         snapshot = await self.snapshot()
-        return await asyncio.to_thread(_envelope_size, snapshot)
+        return await to_thread_until_done(_envelope_size, snapshot, name="worker-state-size")
 
     async def agent_state_snapshot(self) -> AgentStateSnapshot:
         """Validate an immutable snapshot through the exact JSON wire boundary."""
@@ -378,7 +379,7 @@ class WorkerStateStore:
 
     async def _mutate(self, transform: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
         while True:
-            metrics_snapshot = self.metrics.snapshot()
+            metrics_snapshot, sizes = self.metrics.state_snapshot()
             async with self._lock:
                 base_revision = int(self._state["stateRevision"])
                 # Every revision replaces the allocation metrics with a fresh
@@ -395,7 +396,9 @@ class WorkerStateStore:
             if progress is not None:
                 WorkerCompactionProgress.model_validate(progress)
             candidate["stateRevision"] = base_revision + 1
-            candidate = await asyncio.to_thread(_fit_snapshot, candidate)
+            candidate = await to_thread_until_done(
+                _fit_snapshot, candidate, sizes, name="worker-state-admission"
+            )
 
             async with self._lock:
                 if self._state["stateRevision"] != base_revision:
@@ -558,44 +561,48 @@ def _workspace_observation_copy(value: Mapping[str, Any] | None) -> dict[str, An
         raise WorkerStateError("Worker workspace observation is invalid") from error
 
 
-def _fit_snapshot(candidate: dict[str, Any]) -> dict[str, Any]:
-    """Admit optional metric detail while preserving the fixed State envelope.
+def _fit_snapshot(candidate: dict[str, Any], sizes: MetricDetailSizes) -> dict[str, Any]:
+    """Size the fixed envelope once, keeping the oldest errors, then calls."""
 
-    The caller owns ``candidate``. Overflow admission edits its containers in
-    place and only re-slices the shared record projections, never mutating them.
-    """
-
-    if _envelope_size(candidate) <= get_shared_config().worker_state_max_bytes:
+    metrics = candidate["metrics"]
+    calls, errors = metrics["toolCalls"], metrics["errors"]
+    if len(calls) != len(sizes.calls) or len(errors) != len(sizes.errors):
+        raise WorkerStateError("Worker State metric detail is inconsistent")
+    maximum = get_shared_config().worker_state_max_bytes
+    metrics["toolCalls"], metrics["errors"] = [], []
+    fixed = _envelope_size(candidate)
+    if fixed + sizes.total() <= maximum:
+        metrics["toolCalls"], metrics["errors"] = calls, errors
         return candidate
 
-    metrics = candidate.get("metrics")
-    if not isinstance(metrics, dict):
-        raise WorkerStateError("Worker State metrics projection is invalid")
-    tool_calls = metrics.get("toolCalls")
-    errors = metrics.get("errors")
-    if not isinstance(tool_calls, list) or not isinstance(errors, list):
-        raise WorkerStateError("Worker State metric detail is invalid")
-
-    metrics["toolCalls"] = []
-    metrics["errors"] = []
-    metrics["truncated"] = True
-    _trim_workspace_detail(candidate)
-    if _envelope_size(candidate) > get_shared_config().worker_state_max_bytes:
-        raise WorkerStateError("mandatory Worker State exceeds the 4 MiB envelope")
-
-    admitted_errors = _largest_fitting_prefix(candidate, metrics, "errors", errors)
-    metrics["errors"] = errors[:admitted_errors]
-    admitted_calls = _largest_fitting_prefix(candidate, metrics, "toolCalls", tool_calls)
-    metrics["toolCalls"] = tool_calls[:admitted_calls]
-    if _envelope_size(candidate) > get_shared_config().worker_state_max_bytes:
-        raise WorkerStateError("Worker State admission produced an oversized envelope")
+    if not metrics["truncated"]:
+        metrics["truncated"] = True
+        fixed -= 1  # compact JSON true is one byte shorter than false
+    if fixed > maximum:
+        fixed = _trim_workspace_detail(candidate, maximum)
+    remaining = maximum - fixed
+    error_count, remaining = _fitting_prefix(sizes.errors, remaining)
+    call_count, _ = _fitting_prefix(sizes.calls, remaining)
+    metrics["errors"] = errors[:error_count]
+    metrics["toolCalls"] = calls[:call_count]
     return candidate
 
 
-def _trim_workspace_detail(state: dict[str, Any]) -> None:
+def _fitting_prefix(sizes: tuple[int, ...], remaining: int) -> tuple[int, int]:
+    """Brackets already belong to the envelope. Each subsequent element needs a comma."""
+
+    for index, size in enumerate(sizes):
+        cost = size + (1 if index else 0)
+        if cost > remaining:
+            return index, remaining
+        remaining -= cost
+    return len(sizes), remaining
+
+
+def _trim_workspace_detail(state: dict[str, Any], maximum: int) -> int:
     """Deterministically reduce optional invocation path detail until it fits."""
 
-    while _envelope_size(state) > get_shared_config().worker_state_max_bytes:
+    while True:
         choices: list[tuple[int, int, dict[str, Any], str]] = []
         for invocation_order, field_name in enumerate(
             ("lastCompletedInvocation", "currentInvocation")
@@ -611,7 +618,7 @@ def _trim_workspace_detail(state: dict[str, Any]) -> None:
                         (len(values), -(invocation_order * 2 + section_order), invocation, section)
                     )
         if not choices:
-            return
+            raise WorkerStateError("mandatory Worker State exceeds the 4 MiB envelope")
         _, _, invocation, section = max(choices, key=lambda item: (item[0], item[1]))
         workspace = invocation["workspace"]
         values = workspace[section]
@@ -622,25 +629,9 @@ def _trim_workspace_detail(state: dict[str, Any]) -> None:
             section: values[: len(values) // 2],
             "scopeComplete" if section == "scopePaths" else "detailComplete": False,
         }
-
-
-def _largest_fitting_prefix(
-    state: dict[str, Any],
-    metrics: dict[str, Any],
-    field: str,
-    values: list[Any],
-) -> int:
-    low = 0
-    high = len(values)
-    while low < high:
-        middle = (low + high + 1) // 2
-        metrics[field] = values[:middle]
-        if _envelope_size(state) <= get_shared_config().worker_state_max_bytes:
-            low = middle
-        else:
-            high = middle - 1
-    metrics[field] = []
-    return low
+        size = _envelope_size(state)
+        if size <= maximum:
+            return size
 
 
 def _envelope_size(state: Mapping[str, Any]) -> int:

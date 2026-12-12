@@ -1,4 +1,4 @@
-import { findingNeedsReview, findingSeverity } from "./audits";
+import { ownerListResponse } from "../test/owner-lists";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -134,19 +134,11 @@ function setup(state: ServerState) {
     else if (url.pathname === "/v1/projects/project_a/findings")
       items = (state.findings?.project_a ?? []).map(build.findingSummary);
     else if (url.pathname === "/v1/findings")
-      items = Object.values(state.findings ?? {})
-        .flat()
-        .filter(
-          (f) =>
-            state.projects.some((p) => p.projectId === f.projectId) &&
-            wanted("state", f.state ?? "") &&
-            (url.searchParams.get("verdict") === "needs_review"
-              ? findingNeedsReview(f)
-              : wanted("verdict", f.analystVerdict ?? "")) &&
-            (!url.searchParams.has("severity") ||
-              wanted("severity", findingSeverity(f))),
-        )
-        .map(build.findingSummary);
+      return ownerListResponse(url, {
+        projects: state.projects,
+        audits,
+        findings: Object.values(state.findings ?? {}).flat(),
+      })!;
     else {
       const match = /^\/v1\/audits\/([^/]+)\/report$/.exec(url.pathname);
       const found = match === null ? undefined : state.reports?.[match[1]!];
@@ -566,6 +558,29 @@ describe("owner-wide lists", () => {
     });
     await waitFor(() => expect(result.current.needsDecision).toBe(200));
     expect(result.current).toMatchObject({ partial: true, truncated: false });
+  });
+  it("continues after an empty candidate window with intersecting filters", async () => {
+    const state = base();
+    const rows = Array.from({ length: 201 }, (_, i) =>
+      finding("project_a", "issue-" + i, {
+        severity: i === 200 ? "high" : "low",
+      }),
+    );
+    state.findings = { audit_a: rows };
+    const server = setup(state);
+    const { result } = renderHook(
+      () =>
+        useAllPossibleIssues({
+          verdicts: ["needs_review"],
+          severities: ["high"],
+        }),
+      { wrapper: server.wrapper },
+    );
+    await settled(result);
+    expect(result.current.issues.map((i) => i.finding.findingId)).toEqual([
+      "issue-200",
+    ]);
+    expect(server.count("/v1/findings")).toBeGreaterThan(1);
   });
   it("filters needs review by suggested severity", async () => {
     const server = setup(base());

@@ -64,3 +64,19 @@ func TestSharedLifecycleStatesMatchSharedCases(t *testing.T) {
 		}
 	}
 }
+
+func TestExecutionStateAcrossRunAndAuditLifecycles(t *testing.T) {
+	for want, states := range map[string][]string{
+		"accepted": {"initializing", "pending", "draft"}, "running": {"running", "waiting", "cancelling", "active", "paused", "finalizing"},
+		"succeeded": {"succeeded", "completed"}, "failed": {"failed"}, "cancelled": {"cancelled"}, "unknown": {"other"},
+	} {
+		for _, state := range states {
+			if got := ExecutionState(&state); got != want {
+				t.Errorf("%s: got %s, want %s", state, got, want)
+			}
+		}
+	}
+	if ExecutionState(nil) != "unknown" {
+		t.Fatal("unobserved state must remain unknown")
+	}
+}

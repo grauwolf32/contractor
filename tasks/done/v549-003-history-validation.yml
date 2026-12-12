@@ -1,0 +1,56 @@
+schema_version: '1.0'
+id: V549-003
+title: Avoid repeated JSON round trips when reading minute history
+milestone: operations-performance-and-profiling
+epic: operations
+kind: defect
+introduced_by: V32-003
+priority: P2
+status: completed
+implementation_commit: b369e530731e306021f8ced4ba77463a09f3c42b
+depends_on: []
+languages:
+- go
+goal: Validate stored minutes without building extra JSON trees. Preserve invalid-row failure and server
+  generation isolation.
+context:
+  authority: User request 2026-12-12 to correct all findings from the review of 8d91136b1 in this batch.
+  severity: medium
+  finding: internal/performance/history.go:163 validates through two serializations and two generic decodes
+    per minute. A 10080 minute read allocates about 541 MiB.
+  siblings: Sample and Minute typed constraints, numeric precision, encoded record limits, histogram checks
+    and final point validation remain enforced.
+  decision: >-
+    Keep stored byte bounds on read, typed numeric and semantic validation on both paths and
+    encoded bounds on output. Add explicit numeric handling and tests if a new field kind is
+    introduced.
+scope:
+  in:
+  - Validate stored minutes without building extra JSON trees. Preserve invalid-row failure and server
+    generation isolation.
+  - Regression coverage using existing production readers and fixtures.
+  out:
+  - Deployment, live evaluations and changes to existing business data.
+acceptance_criteria:
+- id: A1
+  text: A seven-day PostgreSQL fixture returns 168 hourly points with the same coverage. Corrupt records
+    still fail.
+- id: A2
+  text: Test exact integer bounds and nonnegative numbers. Compare allocations with the same minute fixture
+    independent of wall-clock speed.
+tests:
+- command: go test -count=1 -tags=integration ./internal/performance
+  covers:
+  - A1
+  - A2
+- command: make lint
+  covers:
+  - A1
+  - A2
+
+execution:
+  verification: >-
+    The integration suite covered corrupt data and seven days of PostgreSQL records. With 10080
+    rows the same 168 points took 62.09 to 62.15 MiB of cumulative Go allocations in three local
+    probes, down from 540.84 MiB. No live GPU or opt-in heavy IO coverage claimed. All listed test
+    commands passed.

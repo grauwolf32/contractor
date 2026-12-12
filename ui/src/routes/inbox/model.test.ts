@@ -13,7 +13,6 @@ import {
   finishedRecently,
   inboxSearch,
   inboxSubtitle,
-  moreRecentRunsMayFollow,
   nextToDecide,
   parseRefKey,
   recentRuns,
@@ -76,7 +75,7 @@ function input(overrides: Partial<InboxInput> = {}): InboxInput {
     now: NOW,
     issues: [],
     checks: [],
-    reports: [],
+    availability: new Map(),
     workspaces: new Map(),
     failedRuns: { shown: [], hidden: 0 },
     succeededRuns: { shown: [], hidden: 0 },
@@ -186,7 +185,10 @@ describe("Inbox sections", () => {
           done,
           check("audit_plain", "completed", { finishedAt: ago(9) }),
         ],
-        reports: [report],
+        availability: new Map([
+          ["audit_done", report.report],
+          ["audit_plain", null],
+        ]),
       }),
     );
     expect(model.ready.map((row) => row.key)).toEqual([
@@ -205,17 +207,6 @@ describe("Inbox sections", () => {
     expect(runs.shown).toHaveLength(5);
     expect(runs.hidden).toBe(3);
     expect(runs.shown[0]?.runId).toBe("run_0");
-  });
-
-  it("knows when recent Runs may continue on the Server's next page", () => {
-    const recent = [run("run_a", "failed", 10), run("run_b", "failed", 20)];
-    const old = run("run_old", "failed", RECENT_MINUTES + 10);
-    // A full page of recent Runs: the next page may hold more of them.
-    expect(moreRecentRunsMayFollow(recent, true, NOW)).toBe(true);
-    // The page reaches past the 7 days, or it is the last page.
-    expect(moreRecentRunsMayFollow([...recent, old], true, NOW)).toBe(false);
-    expect(moreRecentRunsMayFollow(recent, false, NOW)).toBe(false);
-    expect(moreRecentRunsMayFollow([], true, NOW)).toBe(false);
   });
 
   it("reads reports only of checks that finished in the last 7 days", () => {

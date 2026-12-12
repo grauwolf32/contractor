@@ -100,12 +100,12 @@ func TestProjectFactsOptionalTaskOriginAndProjectRequired(t *testing.T) {
 			if err != nil || workspace.NeedsReviewFindings != 2 {
 				t.Fatalf("workspace count=%+v %v", workspace, err)
 			}
-			rows, err := reader.ListFindings(ctx, auditstore.FindingListParams{OwnerID: owner, AuditID: origin.AuditID, NeedsReview: true, Limit: 64})
+			rows, _, err := reader.ListFindings(ctx, auditstore.FindingListParams{OwnerID: owner, AuditID: origin.AuditID, NeedsReview: true, Limit: 64})
 			if err != nil || len(rows) != workspace.NeedsReviewFindings {
 				t.Fatalf("needs-review list/count mismatch: %+v %v", rows, err)
 			}
 			informational := auditstore.SeverityInformational
-			facts, err := reader.ListFindings(ctx, auditstore.FindingListParams{OwnerID: owner, AuditID: origin.AuditID, Severity: &informational, Limit: 64})
+			facts, _, err := reader.ListFindings(ctx, auditstore.FindingListParams{OwnerID: owner, AuditID: origin.AuditID, Severity: &informational, Limit: 64})
 			if err != nil || len(facts) == 0 {
 				t.Fatalf("informational severity view=%+v %v", facts, err)
 			}

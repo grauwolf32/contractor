@@ -572,8 +572,8 @@ def _report_bytes(report: ExecutionReport) -> int:
     )
 
 
-def _projections(records) -> list[dict]:
-    return [record.model_dump(mode="json", by_alias=True, exclude_none=True) for record in records]
+def _projections(records):
+    return [metrics_module._record_projection(record) for record in records]
 
 
 def _trim(report: ExecutionReport, maximum: int) -> ExecutionReport:
@@ -761,8 +761,8 @@ def test_shared_report_trim_measures_the_complete_report_at_most_three_times(mon
     report = state.build_report(report_id="worker-maximum-detail", duration_ms=1)
 
     # The candidate, the envelope without detail and the retained result; each
-    # admitted record is measured once and none is projected again.
-    assert counts == {"reports": 3, "records": MAX_METRIC_TOOL_CALLS + MAX_METRIC_ERRORS}
+    # retained record has already been measured at admission.
+    assert counts == {"reports": 3, "records": 0}
     assert projected == []
     removed = MAX_METRIC_TOOL_CALLS - len(report.tool_calls)
     assert 0 < removed < MAX_METRIC_TOOL_CALLS
