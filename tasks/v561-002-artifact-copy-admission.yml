@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V561-002
+title: Fork exact artifacts without transfer admission
+milestone: artifact-transfer-reliability-2026-10
+epic: projects-artifacts
+kind: defect
+introduced_by: V474-003
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go]
+goal: An exact artifact copy succeeds with all four payload slots occupied.
+context:
+  authority: User decision 2026-12-13 to fix the five functional defects in the Server and Runtime review in one pass.
+  review: Server and Runtime review of b3c9677d6, finding 2
+  specification: docs/spec/artifacts/blob-storage.md#BLB-R26
+  severity: high
+  finding: >-
+    internal/operations/artifactcopy/operation.go:50 takes a transfer slot before a metadata fork. Capacity bypasses classification and reaches internal/scheduler/server_operation.go:109 as a permanent failure.
+  siblings: >-
+    PostgreSQL Fork uses metadata only. Content readers and writers still require transfer admission under BLB-R24 and BLB-R25. Preserve SOP-R13 replay.
+scope:
+  in:
+    - Remove the unnecessary reservation while retaining the transaction and ownership checks.
+    - Exercise the original failure through the production path.
+  out:
+    - Performance work from the review, changes to public contracts, live dispatch and deployment.
+acceptance_criteria:
+  - id: A1
+    text: An exact artifact copy succeeds with all four payload slots occupied.
+  - id: A2
+    text: Replay returns the same exact target. Full payload reads still respect the transfer limit.
+  - id: A3
+    text: Use a real PostgreSQL copy and replay under saturation that fail before the change.
+tests:
+  - command: go test -count=1 ./internal/operations/artifactcopy
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
