@@ -517,8 +517,10 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
     def _prepare_export_bundle(self, max_payload_bytes: int) -> WorkspaceExportBundle:
         snapshot = self._tree.snapshot()
         state = encode_workspace_state(self._source, self._tree)
+        if len(state) > min(max_payload_bytes, _state_byte_limit(self._limits)):
+            raise WorkspaceStorageError("workspace_limit_exceeded")
         diff = _workspace_diff(self._checkpoint, self._tree, "", max_payload_bytes, 0)
-        if len(state) > max_payload_bytes or diff.truncated:
+        if diff.truncated:
             raise WorkspaceStorageError("workspace_limit_exceeded")
         return WorkspaceExportBundle(
             snapshot=snapshot,
@@ -567,16 +569,19 @@ def encode_workspace_state(
     return jcs.canonicalize(document)
 
 
+def _state_byte_limit(limits: WorkspaceLimits) -> int:
+    return min(
+        MAX_WORKSPACE_EXPORT_BYTES,
+        max(1 << 20, limits.max_managed_text_bytes + 512 * limits.max_files),
+    )
+
+
 def decode_workspace_state(
     payload: bytes,
     source: ManagedWorkspaceTree,
     limits: WorkspaceLimits,
 ) -> ManagedWorkspaceTree:
-    maximum = min(
-        MAX_WORKSPACE_EXPORT_BYTES,
-        max(1 << 20, limits.max_managed_text_bytes + 512 * limits.max_files),
-    )
-    if not isinstance(payload, bytes) or len(payload) > maximum:
+    if not isinstance(payload, bytes) or len(payload) > _state_byte_limit(limits):
         raise WorkspaceStateError("workspace_state_invalid")
     document = _strict_json_document(payload)
     if set(document) != {

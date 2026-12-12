@@ -958,6 +958,10 @@ of that ceiling and the generic Artifact transport limit to export preparation.
 
 **WSP-R142.** Increasing transport capacity must not make
 small overlay exports invalid or implicitly raise overlay decode budgets.
+Before either write the encoded state must fit the receiving decoder budget
+under the same workspace limits, including JSON escaping. Exceeding it fails
+with `workspace_limit_exceeded` and leaves the checkpoint unchanged.
+The decoder budget applies only to state, independently of the diff.
 
 **WSP-R143.** For overlay with `export`, the Runtime augments every
 successful normal `WorkerResult` after semantic output and deterministic
