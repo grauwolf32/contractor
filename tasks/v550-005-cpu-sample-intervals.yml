@@ -1,0 +1,45 @@
+schema_version: '1.0'
+id: V550-005
+title: Measure CPU over actual process sample intervals
+milestone: operations-performance-and-profiling
+epic: operations
+kind: defect
+introduced_by: V32-002
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Keep current and aggregate CPU readings independent of variable GPU sampling time.
+context:
+  authority: User request 2026-12-12 to group and implement all Server and Runtime review findings in
+    a single series.
+  review: Server and Runtime review of aa96f8a7d, reproduced on the paths shared with main 8d91136b1.
+  severity: medium
+  finding: Review 6. internal/performance/collector.go:141,156,199 measures process counters before the
+    GPU and elapsed time after it. A constant core yields 0.9375 and 1.0714 cores.
+  siblings: Current CPU, missing or reset counters, minute aggregation in accumulators.go:66, scheduled
+    coverage and minute boundaries.
+  decision: Use monotonic elapsed time at process sampling for current and aggregated CPU (OPS-R112 and
+    OPS-R158), preserving existing wire coverage and gauge policy.
+scope:
+  in:
+  - Keep current and aggregate CPU readings independent of variable GPU sampling time.
+  - Add regression coverage on production paths with deterministic fixtures.
+  out:
+  - Changes to the public wire contract, deployment, live models and demo data.
+acceptance_criteria:
+- id: A1
+  text: An injected one-second GPU delay leaves both adjacent CPU rates at one core.
+- id: A2
+  text: Minute CPU uses actual elapsed seconds even for jitter within the scheduled window. Test reset
+    or gaps and preserve existing coverage boundaries.
+tests:
+- command: go test -count=1 -tags=integration ./internal/performance
+  covers:
+  - A1
+  - A2
+- command: make lint
+  covers:
+  - A1
+  - A2
