@@ -177,7 +177,10 @@ func unified(out *bytes.Buffer, path string, old, next []byte, was, is bool) err
 		if was {
 			action = "deleted"
 		}
-		fmt.Fprintf(out, "diff --git %q %q\n%s file mode 100644\n\n", a, b, action)
+		// Valid source paths exclude backslashes and ASCII controls. Escape
+		// only quotes: Git does not understand Go's Unicode escapes.
+		quoted := strings.ReplaceAll(path, `"`, `\"`)
+		fmt.Fprintf(out, "diff --git \"a/%s\" \"b/%s\"\n%s file mode 100644\n\n", quoted, quoted, action)
 		if out.Len() > maxPatch {
 			return contracts.Invalidf("patch budget exceeded")
 		}
