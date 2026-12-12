@@ -206,6 +206,9 @@ export function Overview({ context }: { context: DetailContext }) {
     title = "Some Inbox items couldn't be loaded";
     description =
       "Loaded items are still available in the queue. Retry to refresh the missing information.";
+  } else if (first === undefined && Object.values(data.limited).some(Boolean)) {
+    title = "Only part of your Inbox is shown";
+    description = "Open the full lists to check for other items.";
   } else if (first !== undefined) {
     title = "Choose an item";
     description = "Open a possible issue, report or check from your Inbox.";
@@ -220,7 +223,8 @@ export function Overview({ context }: { context: DetailContext }) {
               ? "progress"
               : data.incomplete
                 ? "warning"
-                : first === undefined
+                : first === undefined &&
+                    !Object.values(data.limited).some(Boolean)
                   ? "done"
                   : "info"
           }
