@@ -52,6 +52,33 @@ afterEach(() => {
 });
 
 describe("Report detail", () => {
+  it("separates the retained report from the current review and gaps", async () => {
+    const { user } = renderRoutes(
+      "/reports/audit_ready",
+      reportsServer(state()),
+    );
+    const outcome = within(
+      await screen.findByRole("region", { name: "Check outcome" }),
+    );
+    expect(await outcome.findByText("4 issues need a decision")).toBeVisible();
+    expect(outcome.getByText("6 of 7 tasks")).toBeVisible();
+    expect(outcome.getByRole("link", { name: "View gaps" })).toHaveAttribute(
+      "href",
+      "/projects/project_payment/audits/audit_ready/work?work=gap",
+    );
+    expect(
+      outcome.getByRole("link", { name: "Review issues" }),
+    ).toHaveAttribute(
+      "href",
+      "/projects/project_payment/audits/audit_ready/findings",
+    );
+    await user.click(outcome.getByRole("button", { name: "Team brief" }));
+    expect(await outcome.findByText(/Report — Ready/)).toHaveTextContent(
+      "4 of 5 awaiting review",
+    );
+    expect(outcome.queryByText(/confirmed|assessed/i)).toBeNull();
+  });
+
   it("shows a ready report with its header, links and files", async () => {
     const user = userEvent.setup();
     renderRoutes("/reports/audit_ready", reportsServer(state()));

@@ -117,6 +117,20 @@ export function reportsServer(state: ServerState) {
         ? failure(404, "not_found", "not found")
         : json(found, 200, { ETag: `"${found.revision}"` });
     }),
+    "GET /v1/audits/{auditId}/workspace": held(({ params }) => {
+      const current = auditOf(params.auditId);
+      return current
+        ? json(
+            build.workspace(current, {
+              totalTasks: 7,
+              completedTasks: 6,
+              gaps: 1,
+              findings: 5,
+              needsReviewFindings: 4,
+            }),
+          )
+        : failure(404);
+    }),
     "GET /v1/audits/{auditId}/report": held(({ params }) => {
       const found = auditOf(params.auditId);
       if (found === undefined) return failure(404, "not_found", "not found");

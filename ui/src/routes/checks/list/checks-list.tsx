@@ -290,6 +290,13 @@ export function ChecksListPane({
                   <StatusChip key="state" tone={label.tone} size="sm">
                     {label.label}
                   </StatusChip>,
+                  workspace &&
+                  workspace.auditRevision >= audit.revision &&
+                  workspace.needsReviewFindings > 0 ? (
+                    <StatusChip key="review" tone="review" size="sm">
+                      {formatNumber(workspace.needsReviewFindings)} to review
+                    </StatusChip>
+                  ) : null,
                   <span key="updated">
                     Updated <RecordedTime value={audit.updatedAt} />
                   </span>,

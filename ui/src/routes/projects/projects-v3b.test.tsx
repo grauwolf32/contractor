@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   ARTIFACT_STORAGE_TIMESTAMPS,
+  workspace,
   findingSummary,
 } from "../../test/builders";
 import { deferred } from "../../test/deferred";
@@ -220,6 +221,23 @@ function serve(server: FakeServer) {
         if (server.mutateAudit === undefined)
           throw new Error(`unexpected POST ${path}`);
         return server.mutateAudit(match[1]!, match[2]!);
+      }
+      match = /^\/v1\/audits\/([^/]+)\/workspace$/.exec(path);
+      if (match !== null) {
+        const auditId = match[1];
+        const audit = Object.values(server.audits ?? {})
+          .flat()
+          .find((item) => item.auditId === auditId);
+        return audit
+          ? json(
+              workspace(audit, {
+                totalTasks: 1,
+                completedTasks: 1,
+                findings: 1,
+                needsReviewFindings: 1,
+              }),
+            )
+          : failure(404);
       }
       match = /^\/v1\/audits\/([^/]+)$/.exec(path);
       if (match !== null && request.method === "GET") {
@@ -899,6 +917,50 @@ describe("Project overview", () => {
     ],
   };
 
+  it("reads just the selected outcome and keeps the new objective on switch", async () => {
+    const { user, requests } = renderAt(overviewServer, "/projects/project_a");
+    const panel = within(
+      await screen.findByRole("region", { name: "Check outcome" }),
+    );
+    expect(await panel.findByText("1 issue needs a decision")).toBeVisible();
+    expect(reads(requests, "/v1/audits/audit_done/workspace")).toBe(0);
+    const objective = screen.getByRole("textbox", {
+      name: "What do you want to check?",
+    });
+    await user.type(objective, "Draft");
+    await user.click(panel.getByRole("button", { name: "Team brief" }));
+    await user.selectOptions(
+      panel.getByRole("combobox", { name: "Recent checks" }),
+      "audit_done",
+    );
+    expect(
+      await panel.findByRole("link", { name: "Review issues" }),
+    ).toHaveAttribute("href", "/projects/project_a/audits/audit_done/findings");
+    expect(panel.getByRole("link", { name: "View report" })).toHaveAttribute(
+      "href",
+      "/reports/audit_done",
+    );
+    expect(panel.queryByRole("button", { name: "Copy brief" })).toBeNull();
+    expect(objective).toHaveValue("Draft");
+    expect(reads(requests, "/v1/audits/audit_done/workspace")).toBe(1);
+    expect(reads(requests, "/v1/audits/audit_wait/workspace")).toBe(0);
+  });
+
+  it("keeps the composer first for draft-only projects", async () => {
+    renderAt(
+      {
+        projects: [projectA],
+        audits: { project_a: [check("project_a", "audit_draft", "draft")] },
+      },
+      "/projects/project_a",
+    );
+    expect(
+      await screen.findByRole("textbox", {
+        name: "What do you want to check?",
+      }),
+    ).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Check outcome" })).toBeNull();
+  });
   it("counts possible issues of every listed check and links each cell", async () => {
     renderAt(overviewServer, "/projects/project_a");
     const glance = await screen.findByRole("region", { name: "At a glance" });

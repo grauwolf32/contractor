@@ -21,7 +21,7 @@ import { CursorControls } from "../../../app/cursor-controls";
 import { useDocumentTitle } from "../../../app/document-title";
 import { formatNumber } from "../../../app/format";
 import { Icon } from "../../../app/icon";
-import { LLMCostPanel } from "../../../app/llm-cost";
+import { LLMCostPanelView } from "../../../app/llm-cost";
 import { useURLCursorStack } from "../../../app/pagination";
 import { pollInterval } from "../../../app/polling";
 import { QueryView } from "../../../app/query-view";
@@ -42,7 +42,8 @@ import {
   StatusGlyph,
   TechnicalDetails,
 } from "../../../ui";
-import { useCheckWorkspace } from "../../../modules/checks/workspace";
+import { useCheckOutcome } from "../../../modules/checks/outcome";
+import { CheckOutcome } from "../../../widgets/check-outcome/view";
 import { timeLimitText } from "../../../modules/checks/time-limit";
 import { checkPath, CHECK_SECTIONS } from "../../../modules/checks/links";
 import { useCheckNavigation } from "./check-navigation";
@@ -300,7 +301,7 @@ export function ResearchAuditDetail({ audit }: { audit: Audit }) {
     queryKey: queryKeys.projects.detail(audit.projectId),
     queryFn: () => getProject(api, audit.projectId),
   });
-  const workspace = useCheckWorkspace(audit, audit.state !== "draft");
+  const { workspace, cost, outcome } = useCheckOutcome(audit);
   const tasks = useTaskPage(audit);
   const hypotheses = useHypothesisPage(
     audit,
@@ -362,6 +363,19 @@ export function ResearchAuditDetail({ audit }: { audit: Audit }) {
             New Audit Runs are paused. Admitted work can finish and collect;
             accepted tasks remain for Continue.
           </p>
+        ) : null}
+        {section === "overview" ? (
+          <CheckOutcome
+            {...outcome}
+            key={audit.auditId}
+            context="check"
+            project={project.data?.name}
+            links={{
+              review: href("findings"),
+              gaps: href("work", { work: "gap" }),
+              work: href("work"),
+            }}
+          />
         ) : null}
         {audit.scope.objective ? (
           <section className="research-goal" aria-label="Research objective">
@@ -453,12 +467,7 @@ export function ResearchAuditDetail({ audit }: { audit: Audit }) {
                 )}
               </QueryView>
             </div>
-            <LLMCostPanel
-              scope="audit"
-              id={audit.auditId}
-              active={auditPollInterval([audit]) !== false}
-              refreshKey={`${audit.revision}:${audit.state}:${audit.outstandingRunCount}:${audit.collectionPending}`}
-            />
+            <LLMCostPanelView query={cost} />
           </div>
         ) : (
           <p className="ui-caption">

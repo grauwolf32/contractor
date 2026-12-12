@@ -1,0 +1,41 @@
+schema_version: "1.0"
+id: V497-032
+title: Present check outcomes, review status and a team brief consistently
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 371382516432f9aec139d4bddba88394526d2aff
+depends_on: []
+languages: [typescript]
+goal: Help project owners and analysts explain the latest check, its limits and its cost from Overview, Checks and Reports.
+context:
+  decision: A finished check and a ready report can still have outstanding analyst decisions or missing work.
+scope:
+  in: [Check-specific outcome summary, team brief, responsive presentation, UI major version]
+  out: [Server, execution, stored decisions, generated report contents, price calculation]
+acceptance_criteria:
+  - id: A1
+    text: Project Overview shows an outcome for a project with an existing check, keeps starting a new check accessible and works without any checks.
+  - id: A2
+    text: Checks and Reports distinguish recorded work, review and report availability. Missing or partial data never implies full coverage or approval.
+  - id: A3
+    text: The team brief is readable and copyable, shows cost precision when available and keeps technical details and existing actions accessible on phones and desktops.
+  - id: A4
+    text: The UI declares version 1.0.0 without changing the Server or public API version.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3, A4]
+  - command: make ui-gates
+    covers: [A1, A2, A3]
+verification:
+  result: >-
+    make ui-verify passed serially with 2735 passing UI tests, one expected
+    failure and 17 static server tests. The initial parallel run timed out in
+    the existing Evidence fixture. All six Evidence tests also passed alone.
+    make ui-gates and make lint passed. The 53 browser checks covered the
+    project, check detail, long timeline titles and responsive layout.
+    Read-only review of the production UI with demo data exercised the same
+    check at widths 320, 390, 820, 1024 and 1440, including clipboard and
+    finding navigation. The candidate health endpoint returned 1.0.0.
