@@ -171,6 +171,22 @@ func testSitemapCatalogWorkflows(t *testing.T, h *placementProcessHarness, name,
 		}
 		t.Fatal("contract deployment was not retained")
 	}
+	// Same Project and revision, different kind of material. Even a selection
+	// covering every group must not be accepted as the complete map.
+	var selected projectsitemap.Document
+	h.decode(t, h.operations.request(http.MethodGet, base+"/artifacts/sitemap/map", nil, http.StatusOK, nil), &selected)
+	if len(selected.Groups) != 1 {
+		t.Fatalf("expected one saved group, got %d", len(selected.Groups))
+	}
+	snapshot, err := json.Marshal(map[string]any{
+		"schema": "project-sitemap-context@1", "source": seed.Ref, "inputs": []contracts.ExactArtifact{},
+		"selection": projectsitemap.SnapshotSelection{Revision: *seed.Ref.Revision, Groups: []string{selected.Groups[0].ID}},
+		"document":  selected,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	contextRef := uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, project.ProjectID, "documents", "selection", projectsitemap.SnapshotMediaType, snapshot)
 	current := seed.Ref
 	for _, step := range []struct {
 		key, workflow, report, state string
@@ -180,11 +196,25 @@ func testSitemapCatalogWorkflows(t *testing.T, h *placementProcessHarness, name,
 		{"publish", "sitemap-openapi-apply@1", "sitemap_publication", "succeeded", 1},
 		{"stale", "sitemap-openapi-apply@1", "sitemap_publication", "failed", 0},
 	} {
-		body, err := json.Marshal(map[string]any{"workflow": step.workflow, "parameters": params, "artifacts": map[string]any{"sitemap": seed.Ref, "openapi": contract}})
+		key := name + "-" + step.key
+		request := func(ref contracts.ArtifactRef) map[string]any {
+			return map[string]any{"workflow": step.workflow, "parameters": params, "artifacts": map[string]any{"sitemap": ref, "openapi": contract}}
+		}
+		if step.state == "succeeded" {
+			// A rejected input must neither publish a revision nor claim the key.
+			var rejected struct {
+				Code string `json:"code"`
+			}
+			h.decode(t, h.operations.request(http.MethodPost, base+"/runs", request(contracts.ArtifactRef(contextRef)), http.StatusBadRequest, map[string]string{"Idempotency-Key": key}), &rejected)
+			if rejected.Code != "invalid_request" || !current.SameExact(liveRef()) {
+				t.Fatalf("%s rejected context incorrectly: %s", step.workflow, rejected.Code)
+			}
+		}
+		body, err := json.Marshal(request(seed.Ref))
 		if err != nil {
 			t.Fatal(err)
 		}
-		run := postProjectRun(t, h.operations.client, h.operations.baseURL, project.ProjectID, name+"-"+step.key, body, false)
+		run := postProjectRun(t, h.operations.client, h.operations.baseURL, project.ProjectID, key, body, false)
 		status := h.terminal(t, run, step.state)
 		if len(status.Outputs) != step.outputs || len(status.Attempts) != 1 || status.Attempts[0].PlannerStartedAt != nil {
 			t.Fatalf("%s unexpected outputs or execution: %+v", step.key, status)

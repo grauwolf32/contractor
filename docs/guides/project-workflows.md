@@ -301,6 +301,23 @@ source or manual edits changed, review a fresh comparison before applying.
 Use each Run's own outputs for the latest result. Automatic copies under
 Project `outputs/` are create-only.
 
+### What a saved selection keeps
+
+A selected snapshot (`application/vnd.contractor.project-sitemap-context+json`)
+records the chosen entries and their source revision. It stays a selection
+even when it contains every group. Both OpenAPI Workflows reject that file
+in the `sitemap` slot with HTTP 400 `invalid_request` before creating a Run.
+Choose the original full `sitemap/map` revision. If it has expired, review a
+new comparison against a retained revision.
+
+When a snapshot is published as a Project document and later selected as an
+ordinary input, the receiving Run gets the saved JSON exactly as published.
+References inside that JSON do not copy the files they describe. Deleting the
+producing Run leaves the published document and any existing input copies
+intact. The producing Run's private attachments can disappear, and its hold
+on the source map ends. Keep any files that need an independent lifetime as
+separate Project materials.
+
 ## LikeC4 from a standalone Run workspace
 
 `likec4-from-workspace@1` reuses the same graph-backed dependency and project

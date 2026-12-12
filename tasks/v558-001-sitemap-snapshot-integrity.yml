@@ -18,6 +18,7 @@ context:
     - docs/spec/artifacts/artifact-store.md#ART-R80
     - docs/spec/artifacts/projects.md#PRJ-R25
     - docs/spec/artifacts/retention-and-deletion.md#DEL-R63
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R27
   review: >-
     V410-006 A3 needs evidence for the lifetime of a selected document. Separate tests currently
     exercise full-map input history and creation of a snapshot with retained originals. The catalog
@@ -32,7 +33,7 @@ acceptance_criteria:
   - id: A1
     text: After the map advances, a second Run retains exactly the selected snapshot bytes and source revision. An evicted selection fails without substituting current.
   - id: A2
-    text: Only the explicitly selected document crosses the Run boundary. The original attachment is frozen in the producing Run and its nested reference grants no copy in the recipient.
+    text: Only the explicitly selected document crosses the Run boundary. The original attachment is frozen in the producing Run and its nested reference grants no copy in the recipient. Removing the fixture Run leaves the published document intact and releases its map hold.
   - id: A3
     text: Both shipped saved-document Workflows reject an incompatible context before execution. The original map stays unchanged and valid inputs still work.
 tests:
