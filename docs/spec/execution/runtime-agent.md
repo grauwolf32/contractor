@@ -871,6 +871,11 @@ including metadata and escaped text. An oversized selection fails explicitly.
 The Runtime validates the entire Vacuum diagnostic list before filtering.
 Each row requires a nonempty message and integer severity from 0 through 3.
 Only severities 0 and 1 block a clean validation on a well-formed list.
+
+LikeC4 validation accepts a single JSON report after optional text banner
+lines. Duplicate keys, nonstandard JSON constants, truncated reports and
+multiple reports produce a validator execution error and `valid=false`.
+The parser must never select a nested or trailing object as the report.
 Malformed output reports a validator error and cannot yield a valid result.
 
 Rationale: an OpenAPI document may reach 2 MiB
