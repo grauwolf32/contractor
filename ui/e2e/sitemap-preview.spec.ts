@@ -370,3 +370,102 @@ test("long saved origins and paths wrap at 390px without losing their values", a
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
 });
+
+for (const width of [1440, 390]) {
+  test(`concrete declarations share only exact saved records at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const template = fixture.groups.find(
+      (row) => row.route === "/v1/orders/{id}" && row.method === "GET",
+    )!;
+    const record = template.members.find(
+      (member) => member.path === "/v1/orders/42",
+    )!;
+    const marker = fixture.markers[0]!;
+    const owner = marker.provenance;
+    const selection = (values: string[]) => [{ name: "view", values }];
+    const structural = selection(["grid", "list", "grid"]);
+    const concrete = {
+      ...template,
+      id: "1".repeat(64),
+      route: record.path,
+      structural,
+      members: [],
+      declarations: [
+        {
+          rule: false,
+          pointer: "manual",
+          provenance: owner,
+          parameters: ["view"],
+        },
+      ],
+    };
+    const groups = [
+      { ...template, structural, members: [record], declarations: [] },
+      concrete,
+      { ...concrete, id: "2".repeat(64), structural: selection(["list"]) },
+      { ...concrete, id: "3".repeat(64), structural: selection([]) },
+      { ...concrete, id: "4".repeat(64), structural: selection([""]) },
+      { ...concrete, id: "5".repeat(64), method: "POST" },
+      { ...concrete, id: "6".repeat(64), origin: "https://other.test" },
+    ];
+    const writes = await install(
+      page,
+      JSON.stringify({
+        ...empty,
+        groups,
+        sources: fixture.sources,
+        markers: [{ ...marker, members: [record.id] }],
+      }),
+    );
+    await load(page);
+    const nav = await browse(page, width);
+    await expect(page.locator(".sm-facts dd").last()).toHaveText("1");
+    const find = page.getByLabel("Find a route", { exact: true });
+    const filter = page.getByRole("combobox", { name: "Records", exact: true });
+    await filter.selectOption("declared");
+    await expect(nav.getByRole("button")).toHaveCount(5);
+    await expect(
+      nav.getByRole("button", {
+        name: "GET /v1/orders/42?view= 0",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      nav
+        .getByRole("button", { name: /view|absent/ })
+        .filter({ hasText: "absent view" }),
+    ).toHaveCount(1);
+    await find.fill("view=list");
+    await expect(nav.getByRole("button")).toHaveCount(3);
+    await find.fill("view=grid&view=list&view=grid");
+    await filter.selectOption("recorded");
+    await expect(nav.getByRole("button")).toHaveCount(2);
+    await filter.selectOption("suppressed");
+    await expect(nav.getByRole("button")).toHaveCount(2);
+    await nav
+      .getByRole("button", {
+        name: "GET /v1/orders/42?view=grid&view=list&view=grid 1",
+        exact: true,
+      })
+      .click();
+    const detail = page.locator(".sm-details");
+    await expect(detail.locator(".sm-route-head")).toContainText("Recorded");
+    await expect(detail.locator(".sm-route-head")).toContainText(
+      "Concrete path saved under /v1/orders/{id}",
+    );
+    await expect(detail.locator(".sm-member")).toContainText("Suppressed");
+    await expect(detail.locator(".sm-member")).toContainText("200");
+    await expect(
+      detail.getByText("Declared route", { exact: false }),
+    ).toBeVisible();
+    await expect(
+      detail.getByText('"grid", "list", "grid"', { exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    expect(writes).toEqual([]);
+  });
+}
