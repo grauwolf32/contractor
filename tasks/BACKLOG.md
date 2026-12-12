@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-78 open tasks: 16 in progress, 43 pending, 1 partial, 18 deferred. 2039 finished: 2017 completed, 22 archived.
+79 open tasks: 17 in progress, 43 pending, 1 partial, 18 deferred. 2039 finished: 2017 completed, 22 archived.
 
 ## In progress
 
@@ -27,6 +27,7 @@ the epics are in [epics.yml](epics.yml).
 | [V561-001](v561-001-worker-session-outcomes.yml) | planner-worker | defect | P1 | Settle Worker outcomes after session cleanup |
 | [V561-002](v561-002-artifact-copy-admission.yml) | projects-artifacts | defect | P1 | Fork exact artifacts without transfer admission |
 | [V561-003](v561-003-gateway-probe-expiry.yml) | execution-core | defect | P2 | Reject expired Gateway probe success |
+| [V561-004](v561-004-operation-claim-ownership.yml) | execution-core | defect | P2 | Use the Scheduler claim rule for Server operations |
 
 ## Pending
 
@@ -176,7 +177,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 4 | 55 | 87 | 56 | 124 |
+| Run execution core (`execution-core`) | 5 | 55 | 88 | 56 | 124 |
 | Planners and the Worker model boundary (`planner-worker`) | 8 | 58 | 75 | 58 | 119 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
@@ -187,7 +188,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 42 | 27 | 22 | 44 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 49 | 27 | 89 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 49 | 27 | 90 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |

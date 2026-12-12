@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V561-004
+title: Use the Scheduler claim rule for Server operations
+milestone: scheduler-result-and-report-correctness-2026-10
+epic: execution-core
+kind: defect
+introduced_by: V410-005
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go]
+goal: A delayed renewal alone cannot revoke an unchanged live Run owner during a Server operation.
+context:
+  authority: User decision 2026-12-13 to fix the five functional defects in the Server and Runtime review in one pass.
+  review: Server and Runtime review of b3c9677d6, finding 4
+  specification: docs/spec/execution/scheduler.md#SCH-R119
+  severity: medium
+  finding: >-
+    internal/runstore/operation_store.go:20 additionally compares SQL expiry after locking the Run. The same transaction accepts the unchanged claim in lock_store.go:25 but rejects it for a Stage operation.
+  siblings: >-
+    Start, read and publication checks all call LockStageOperation. SCH-R120 distinguishes replacement or release from mere expiry. Scheduling a new claim has distinct eligibility rules.
+scope:
+  in:
+    - Use the transaction-scoped LockClaimedRunState while retaining the Stage checks and lock order.
+    - Exercise the original failure through the production path.
+  out:
+    - Performance work from the review, changes to public contracts, live dispatch and deployment.
+acceptance_criteria:
+  - id: A1
+    text: A delayed renewal alone cannot revoke an unchanged live Run owner during a Server operation.
+  - id: A2
+    text: Reject a replaced or released claim, a cancelled Run or an ineligible Stage.
+  - id: A3
+    text: Use PostgreSQL to expire a claim with an unchanged ID and then change or release ownership. The original implementation rejects the valid owner.
+tests:
+  - command: go test -count=1 ./internal/runstore ./internal/operations/... ./internal/scheduler
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
