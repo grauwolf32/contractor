@@ -320,15 +320,19 @@ func TestPostgresServerOperationClaimFenceRejectsOldOwner(t *testing.T) {
 }
 
 func TestPostgresServerOperationPreservesAppendsAndRejectsChangedIntent(t *testing.T) {
-	for _, scenario := range []string{"append", "edit", "output-conflict", "cancel"} {
+	for _, scenario := range []string{"append", "annotated-append", "edit", "output-conflict", "cancel"} {
 		t.Run(scenario, func(t *testing.T) {
 			h := newOperationHarness(t, true)
 			ctx := t.Context()
 			project, _ := h.artifacts.Project("operation-project")
 			executor := operationCallFunc(func(ctx context.Context, ref string, call operations.Call) (stageresult.StageContentResult, error) {
 				switch scenario {
-				case "append":
-					_, err := h.sitemap.Mutate(ctx, projectsitemap.Authority{OwnerID: "user-1", ProjectID: "operation-project", RunID: call.RunID, SourceID: "capture", Kind: "http", CanObserve: true}, "append", projectsitemap.Mutation{Operation: "observe", Observations: []projectsitemap.Observation{{URL: "https://example.test/concurrent", Method: "GET", Outcome: "response", Status: 200, At: "2026-10-29T00:00:00Z"}}})
+				case "append", "annotated-append":
+					note := ""
+					if scenario == "annotated-append" {
+						note = "Source note"
+					}
+					_, err := h.sitemap.Mutate(ctx, projectsitemap.Authority{OwnerID: "user-1", ProjectID: "operation-project", RunID: call.RunID, SourceID: "capture", Kind: "http", CanObserve: true}, "append", projectsitemap.Mutation{Operation: "observe", Observations: []projectsitemap.Observation{{URL: "https://example.test/concurrent", Note: note, Method: "GET", Outcome: "response", Status: 200, At: "2026-10-29T00:00:00Z"}}})
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -374,7 +378,7 @@ func TestPostgresServerOperationPreservesAppendsAndRejectsChangedIntent(t *testi
 				t.Fatal(err)
 			}
 			want := runstore.RunFailed
-			if scenario == "append" {
+			if scenario == "append" || scenario == "annotated-append" {
 				want = runstore.RunSucceeded
 			}
 			if scenario == "cancel" {
@@ -391,11 +395,16 @@ func TestPostgresServerOperationPreservesAppendsAndRejectsChangedIntent(t *testi
 			if err != nil {
 				t.Fatal(err)
 			}
-			if scenario == "append" {
+			if scenario == "append" || scenario == "annotated-append" {
 				found := false
 				for _, group := range document.Groups {
 					for _, member := range group.Members {
-						found = found || member.Path == "/concurrent"
+						if member.Path == "/concurrent" {
+							found = true
+							if scenario == "annotated-append" && (len(member.Annotations) != 1 || member.Annotations[0].Note != "Source note") {
+								t.Fatal("apply lost source annotation")
+							}
+						}
 					}
 				}
 				if !found {

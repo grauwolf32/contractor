@@ -382,8 +382,8 @@ operation failures. The HTTP-tools area owns this best-effort limitation;
 reopen the design only when a concrete consumer requires durable zero-loss
 collection and supplies the decision that depends on it.
 
-**SMT-R22.** Structured imports accept an explicit `ffuf-report@1` or
-`katana-report@1` format and an exact current-Run ArtifactRef at the Runtime tool
+**SMT-R22.** Structured imports accept an explicit `ffuf-report@1`,
+`katana-report@1` or `nuclei-report@1` format and an exact current-Run ArtifactRef at the Runtime tool
 boundary. Runtime reads exact bytes through the ordinary ArtifactClient and
 performs bounded parsing off the event loop. Server knows neither report formats
 nor provider payloads; it receives the same normalized batch as any other producer.
@@ -500,7 +500,9 @@ live Project map. `sitemap-apply-openapi@1` is a separate explicit operation wit
 the same bindings, applying only the computed source change to the current map.
 It preserves concurrent observations but compares the selected predecessor's
 source generation/exact descriptor/policy and manual rules, annotations and
-suppression state. A conflict never refreshes the selected intent. Its output
+suppression state. Only manual annotations participate in the edit precondition.
+Concurrent source-owned notes and tags survive application just like summaries.
+A conflict never refreshes the selected intent. Its output
 contains the map actually published; its comparison basis remains the pinned
 input map. An optional JSON report names exact input descriptors, comparison and
 actual Project publication ref. No report or patch copy is mandatory.
@@ -613,9 +615,10 @@ suppression.
 
 **SMT-R31.** Normalized observations may additionally carry a bounded source-owned
 note and tags. They become ordinary member annotations with the same source
-provenance, preserving manual annotations and suppression. Repeated facts merge
-without duplicate annotations; byte/tag/source limits produce explicit projection
-gaps. Runtime Nuclei adapters supply supported technology/version facts through
+provenance, preserving manual annotations and suppression. Independent updates from one source merge distinct note lines and tags.
+Repeating a multiline fact must leave its note unchanged. An over-limit merge
+retains the previous note and records a projection gap. Tag and source limits
+also produce explicit projection gaps. Manual edits preserve free-form text. Runtime Nuclei adapters supply supported technology/version facts through
 the existing report collector independently of Finding publication. Missing
 concrete request method produces a projection gap rather than an invented member;
 missing response records only the factual request attempt. No target traffic or
