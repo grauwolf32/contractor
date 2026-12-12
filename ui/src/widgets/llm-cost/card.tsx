@@ -7,15 +7,10 @@ import { RecordedTime } from "../../app/recorded-time";
 import { RefreshButton } from "../../app/refresh-button";
 import "./cost.css";
 
-const BASIS = {
-  reported: "Reported",
-  estimated: "Estimate",
-  mixed: "Mixed sources",
-  none: "No price data",
-} as const;
+import { costBasis } from "./basis";
 
 export function CostBasisLabel({ basis }: { basis: LLMCost["basis"] }) {
-  return BASIS[basis];
+  return costBasis[basis];
 }
 
 export function CostAmount({ amount }: { amount: string | null }) {
@@ -60,7 +55,7 @@ export function LLMCostCard({
                 tone={value.basis === "reported" ? "info" : "warning"}
                 size="sm"
               >
-                {BASIS[value.basis]}
+                {costBasis[value.basis]}
               </StatusChip>
             ) : null}
             {coverage !== "complete" ? (
@@ -151,7 +146,7 @@ export function LLMCostCard({
         <div className="llm-cost-details" id={detailsId}>
           <div className="llm-cost-detail-title">
             <h3>Cost breakdown</h3>
-            <span className="ui-caption">{BASIS[value.basis]}</span>
+            <span className="ui-caption">{costBasis[value.basis]}</span>
             {onRefresh ? (
               <RefreshButton
                 size="sm"
@@ -195,7 +190,7 @@ export function LLMCostCard({
                   <div>
                     <strong>{row.label}</strong>
                     <small>
-                      {count(row.calls)} calls · {BASIS[row.basis]}
+                      {count(row.calls)} calls · {costBasis[row.basis]}
                     </small>
                   </div>
                   <div>

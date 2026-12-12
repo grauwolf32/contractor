@@ -917,8 +917,15 @@ bounded selection in the URL, with explicit All/none behavior. Expanding it
 keeps the shared connector, status icons and time column. Filtered direct URLs
 open the disclosure. Existing per-check reads supply at most three possible-issue
 attention links, without a new read or a guessed aggregate count.
-Project Overview leads with the objective composer, then decisions
-waiting for review, recent results, recent Runs and the existing Timeline with
+Project Overview leads with the latest non-draft, non-deleting check on the
+newest page and allows choosing another check from that page. The objective
+composer leads when there is no such check. Only the selected check needs
+workspace and cost reads. The same summary in Checks and Reports distinguishes
+execution, gaps and pending analyst decisions from report availability.
+The optional Team brief copies the current counts, time and qualified check
+cost as plain text. Unknown cost stays unknown. The retained report and its
+downloads stay unchanged. Project-wide decisions waiting for review follow
+the composer, then recent results, recent Runs and the existing Timeline with
 its connectors, status icons and filters. Materials and qualified summary counts
 form supporting context. The composer uses one input/action surface and opens
 ordinary check setup, preserving the objective, format-match suggestions and

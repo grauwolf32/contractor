@@ -16,6 +16,8 @@ import {
   IdChip,
 } from "../../ui";
 import { auditProfileLabel } from "../../modules/checks/labels";
+import { useCheckOutcome } from "../../modules/checks/outcome";
+import { CheckOutcome } from "../../widgets/check-outcome/view";
 import { useAuditReport } from "../../modules/checks/reports";
 import {
   ReportContent,
@@ -39,6 +41,8 @@ export function NoReportSelected() {
 function LoadedReport({ audit }: { audit: Audit }) {
   const api = usePublicAPI();
   const query = useAuditReport(audit, api);
+  const { outcome } = useCheckOutcome(audit);
+  const work = sectionPath(audit.projectId, audit.auditId, "work");
   const project = useQuery({
     queryKey: queryKeys.projects.detail(audit.projectId),
     queryFn: () => getProject(api, audit.projectId),
@@ -77,12 +81,24 @@ function LoadedReport({ audit }: { audit: Audit }) {
         />
       }
     >
+      <CheckOutcome
+        {...outcome}
+        key={audit.auditId}
+        context="report"
+        project={project.data?.name}
+        report={query.isError ? undefined : query.data?.status}
+        links={{
+          review: sectionPath(audit.projectId, audit.auditId, "findings"),
+          work,
+          gaps: work + "?work=gap",
+        }}
+      />
       <ReportContent
         audit={audit}
         query={query}
         links={{
           taskResults: checkPath(audit.projectId, audit.auditId),
-          coverageGaps: `${sectionPath(audit.projectId, audit.auditId, "work")}?work=gap`,
+          coverageGaps: work + "?work=gap",
         }}
       />
     </DetailPane>

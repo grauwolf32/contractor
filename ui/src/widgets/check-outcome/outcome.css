@@ -1,0 +1,100 @@
+.check-outcome {
+  container: outcome / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  overflow-wrap: anywhere;
+}
+.outcome-head,
+.outcome-caption,
+.outcome-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.outcome-head {
+  justify-content: space-between;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.outcome-caption {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+.check-outcome .outcome-message h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+.outcome-message p,
+.outcome-brief p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted-strong);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+.outcome-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+.outcome-metrics dt {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.outcome-metrics dd {
+  margin: var(--space-1) 0 0;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-md);
+  font-weight: 650;
+}
+.outcome-metrics dd[data-pending] {
+  color: var(--warning);
+}
+.outcome-metrics .outcome-limits {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.outcome-brief {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.outcome-brief p {
+  white-space: pre-line;
+  margin: 0 0 var(--space-3);
+}
+@container outcome (max-width: 31rem) {
+  .outcome-metrics {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+  .outcome-metrics > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    justify-content: space-between;
+  }
+  .outcome-metrics dd {
+    margin: 0;
+  }
+  .outcome-limits {
+    flex-basis: 100%;
+  }
+  .check-outcome .outcome-message h2 {
+    font-size: 1.125rem;
+  }
+}
