@@ -1431,12 +1431,14 @@ class ArtifactPayloadMetadata(_message.Message):
     def __init__(self, api_version: _Optional[str] = ..., artifact: _Optional[_Union[ArtifactRef, _Mapping]] = ..., media_type: _Optional[str] = ..., size: _Optional[int] = ..., binding_created_at: _Optional[str] = ..., revision_created_at: _Optional[str] = ...) -> None: ...
 
 class ArtifactReadFrame(_message.Message):
-    __slots__ = ("header", "chunk")
+    __slots__ = ("header", "chunk", "batch_count")
     HEADER_FIELD_NUMBER: _ClassVar[int]
     CHUNK_FIELD_NUMBER: _ClassVar[int]
+    BATCH_COUNT_FIELD_NUMBER: _ClassVar[int]
     header: ArtifactPayloadMetadata
     chunk: bytes
-    def __init__(self, header: _Optional[_Union[ArtifactPayloadMetadata, _Mapping]] = ..., chunk: _Optional[bytes] = ...) -> None: ...
+    batch_count: int
+    def __init__(self, header: _Optional[_Union[ArtifactPayloadMetadata, _Mapping]] = ..., chunk: _Optional[bytes] = ..., batch_count: _Optional[int] = ...) -> None: ...
 
 class ArtifactWriteHeader(_message.Message):
     __slots__ = ("artifact", "media_type", "size", "create_only", "expected_revision")

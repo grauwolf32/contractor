@@ -18,6 +18,7 @@ from fakes.worker_state import WorkerState
 from google.adk.tools import FunctionTool
 from shared_config_defaults import MAX_ARTIFACT_BYTES
 
+from contractor_runtime._bulk_rpc import PayloadDownload
 from contractor_runtime.artifacts import (
     ArtifactAPIError,
     ArtifactClient,
@@ -495,7 +496,9 @@ def test_memory_ignores_large_ordinary_artifact_namespace(note_count: int) -> No
             assert corrupt.value.code == "memory_unavailable"
             return
         assert len(await tools["list_memories"]()) == note_count
+        assert backend.batch_reads == 1 and not backend.single_reads
         assert await tools["search_memory"](["absent"]) == []
+        assert backend.batch_reads == 2 and not backend.single_reads
         assert await tools["list_memory_tags"]() == []
         if note_count == MAXIMUM_NOTES:
             with pytest.raises(MemoryToolError) as full:
@@ -746,10 +749,10 @@ def test_unexpected_tool_failure_is_normalized_before_metrics_and_model_dispatch
         retryable = False
 
     class FailingClient(FakeArtifactClient):
-        async def list_artifact_prefix(
-            self, namespace: str, name_prefix: str, *, limit: int
-        ) -> list[ArtifactRef]:
-            del namespace, name_prefix, limit
+        async def read_artifact_prefix(
+            self, namespace: str, name_prefix: str, *, limit: int, max_bytes: int
+        ) -> list[ArtifactValue]:
+            del namespace, name_prefix, limit, max_bytes
             raise ArbitraryFailure("unexpected-memory-detail-canary")
 
     async def scenario() -> None:
@@ -932,6 +935,26 @@ class FaultingArtifactTransport(AllocationRPCFixture):
         self.write_faults: list[str] = []
         self.put_attempts: list[ArtifactRequestAttempt] = []
 
+    async def read_prefix_batch(self, allocation_id, value, *, max_item_bytes, max_total_bytes):
+        items = await self.backend.read_artifact_prefix(
+            value["namespace"], value["namePrefix"], limit=value["limit"], max_bytes=max_item_bytes
+        )
+        assert sum(len(item.data) for item in items) <= max_total_bytes
+        return [
+            PayloadDownload(
+                {
+                    "apiVersion": API_VERSION,
+                    "artifact": item.artifact.model_dump(by_alias=True),
+                    "size": len(item.data),
+                    "mediaType": item.media_type,
+                    "bindingCreatedAt": _wire_timestamp(item.binding_created_at),
+                    "revisionCreatedAt": _wire_timestamp(item.revision_created_at),
+                },
+                item.data,
+            )
+            for item in items
+        ]
+
     async def request(
         self,
         method: str,
@@ -945,26 +968,6 @@ class FaultingArtifactTransport(AllocationRPCFixture):
         parts = [unquote(part) for part in parsed.path.strip("/").split("/")]
         if len(parts) < 3 or parts[:1] != ["allocations"] or parts[2] != "artifacts":
             raise AssertionError(f"unexpected Artifact path {path!r}")
-        if method == "GET" and len(parts) == 3:
-            query = parse_qs(parsed.query, keep_blank_values=True)
-            if set(query) != {"namespace", "namePrefix", "limit"}:
-                raise AssertionError(f"Memory used a non-prefix Artifact listing {path!r}")
-            refs = await self.backend.list_artifact_prefix(
-                query["namespace"][0], query["namePrefix"][0], limit=int(query["limit"][0])
-            )
-            response = self._json_response(
-                200,
-                {
-                    "apiVersion": API_VERSION,
-                    "artifacts": [
-                        ref.model_dump(mode="json", by_alias=True, exclude_none=True)
-                        for ref in refs
-                    ],
-                },
-            )
-            if len(response.body) > max_response_bytes:
-                raise ArtifactTransportError("Artifact list response exceeds the byte limit")
-            return response
         if len(parts) != 5:
             raise AssertionError(f"unexpected Artifact path {path!r}")
         target = ArtifactRef(namespace=parts[3], name=parts[4])
@@ -1096,6 +1099,8 @@ class FakeArtifactClient:
         self.maximum_active_operations = 0
         self._known: dict[tuple[str, str, str], ArtifactRef] = {}
         self.read_limits: set[int] = set()
+        self.batch_reads = 0
+        self.single_reads = 0
 
     @property
     def known_exact_refs(self) -> tuple[ArtifactRef, ...]:
@@ -1111,22 +1116,37 @@ class FakeArtifactClient:
         finally:
             self.active_operations -= 1
 
-    async def list_artifact_prefix(
-        self, namespace: str, name_prefix: str, *, limit: int
-    ) -> list[ArtifactRef]:
+    async def read_artifact_prefix(
+        self, namespace: str, name_prefix: str, *, limit: int, max_bytes: int
+    ) -> list[ArtifactValue]:
         async with self._operation():
+            self.batch_reads += 1
             if self.list_error is not None:
                 raise self.list_error
-            return [
-                ArtifactRef(namespace=item_namespace, name=name)
-                for item_namespace, name in sorted(self._bindings)
-                if item_namespace == namespace and name.startswith(name_prefix)
-            ][:limit]
+            result = []
+            for (ns, name), stored in sorted(self._bindings.items()):
+                if namespace != ns or not name.startswith(name_prefix):
+                    continue
+                if len(stored.payload) > max_bytes:
+                    raise ArtifactResponseLimitError("oversized batch item")
+                result.append(
+                    ArtifactValue(
+                        artifact=ArtifactRef(namespace=ns, name=name, revision=stored.revision),
+                        media_type=stored.media_type,
+                        data=stored.payload,
+                        binding_created_at=stored.binding_created_at,
+                        revision_created_at=stored.revision_created_at,
+                    )
+                )
+                if len(result) == limit:
+                    break
+            return result
 
     async def read_artifact(
         self, ref: ArtifactRef, *, max_bytes: int = MAX_ARTIFACT_BYTES
     ) -> ArtifactValue:
         async with self._operation():
+            self.single_reads += 1
             if self.read_error is not None:
                 raise self.read_error
             stored = self._bindings.get((ref.namespace, ref.name))

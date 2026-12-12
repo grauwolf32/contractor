@@ -840,7 +840,7 @@ def _require_worker_compactor_policy(policy: ResolvedModelPolicy) -> None:
         policy.context_window_tokens is None
         or policy.max_output_tokens is None
         or policy.max_total_tokens is None
-        or policy.max_model_calls != 1
+        or policy.max_model_calls not in (1, 2)
         or policy.max_tool_calls is not None
         or policy.max_worker_calls is not None
     ):

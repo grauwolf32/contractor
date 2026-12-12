@@ -181,6 +181,18 @@ def collected_runtime(tmp_path):
         pytest.param(None, "worker_result_missing", True, id="missing"),
         pytest.param("private-decoder-canary", "worker_result_invalid", True, id="malformed"),
         pytest.param("[]", "worker_result_invalid", True, id="non-object"),
+        pytest.param(
+            '{"subtaskId":"1","subtaskId":"0","result":"Ready."}',
+            "worker_result_invalid",
+            True,
+            id="duplicate-id",
+        ),
+        pytest.param(
+            '{"subtaskId":"0","result":"First.","result":"Ready."}',
+            "worker_result_invalid",
+            True,
+            id="duplicate-text",
+        ),
         pytest.param('{"subtaskId":"0"}', "worker_result_invalid", True, id="missing-text"),
         pytest.param(
             '{"subtaskId":"0","result":"done","artifacts":{}}',

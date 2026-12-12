@@ -707,6 +707,10 @@ func (laneNoopPersistence) FinishCancelledRun(context.Context, string) error {
 
 type laneNoopArtifacts struct{}
 
+func (laneNoopArtifacts) ResolveBatch(context.Context, string, []contracts.ArtifactRef) ([]*ResolvedArtifact, error) {
+	return nil, errors.New("unexpected artifact resolution")
+}
+
 func (laneNoopArtifacts) Resolve(context.Context, string, contracts.ArtifactRef) (ResolvedArtifact, error) {
 	return ResolvedArtifact{}, errors.New("unexpected artifact resolution")
 }

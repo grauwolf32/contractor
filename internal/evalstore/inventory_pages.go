@@ -22,10 +22,10 @@ func (s *Store) InventoryPage(ctx context.Context, owner, id, member, after stri
 		return out, err
 	}
 	var kind string
-	var parentID, state *string
+	var parentID, state, project *string
 	var available, closed bool
-	var unresolved, deleted int
-	err = s.db.QueryRow(ctx, inventoryPageMemberSQL, owner, id, member).Scan(&out.Revision, &kind, &parentID, &state, &available, &closed, &unresolved, &deleted)
+	var unresolved, deleted bool
+	err = s.db.QueryRow(ctx, inventoryPageMemberSQL, owner, id, member).Scan(&out.Revision, &kind, &parentID, &state, &available, &closed, &project, &unresolved, &deleted)
 	if err != nil {
 		return out, normalize(err)
 	}
@@ -36,29 +36,19 @@ func (s *Store) InventoryPage(ctx context.Context, owner, id, member, after stri
 		out.Gaps = append(out.Gaps, "Member execution is not confirmed.")
 		return out, nil
 	}
-	parent := evaldomain.ExecutionRef{Kind: kind, ID: *parentID}
-	parentState := "unknown"
-	if state != nil {
-		parentState = ordinaryState(*state)
-	}
-	out.Complete = available && closed && (parentState == "succeeded" || parentState == "failed" || parentState == "cancelled") && unresolved == 0 && deleted == 0
-	if !available {
-		out.Gaps = append(out.Gaps, "Parent execution was deleted or is unavailable.")
-	}
-	if !closed || state == nil || parentState == "running" || parentState == "accepted" {
-		out.Gaps = append(out.Gaps, "Parent execution inventory is still open.")
-	}
-	if unresolved > 0 {
+	parent, complete, gaps := inventoryParent(kind, *parentID, state, project, available, closed)
+	out.Complete, out.Gaps = complete && !unresolved && !deleted, gaps
+	if unresolved {
 		out.Gaps = append(out.Gaps, "Child dispatch or collection remains unresolved.")
 	}
-	if deleted > 0 {
+	if deleted {
 		out.Gaps = append(out.Gaps, "Owned child executions are unavailable.")
 	}
 	if after == "" {
-		out.Items = append(out.Items, InventoryEntry{Execution: &parent, State: parentState, Available: available})
+		out.Items = append(out.Items, parent)
 		out.LastKey = "0"
 	}
-	if kind != "audit" {
+	if kind != "audit" || !available {
 		return out, nil
 	}
 	rows, err := s.db.Query(ctx, inventoryPageAuditExecutionsSQL, owner, *parentID, afterChild, limit-len(out.Items)+1)
@@ -67,25 +57,13 @@ func (s *Store) InventoryPage(ctx context.Context, owner, id, member, after stri
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var child InventoryEntry
-		var run, state, outcome *string
-		if err = rows.Scan(&child.IntentID, &run, &child.Workflow, &child.Iteration, &state, &child.Available, &outcome); err != nil {
-			return out, err
-		}
 		if len(out.Items) == limit {
 			out.HasMore = true
 			break
 		}
-		child.Parent = &parent
-		child.State = "unknown"
-		if run != nil {
-			child.Execution = &evaldomain.ExecutionRef{Kind: "run", ID: *run}
-		}
-		if state != nil {
-			child.State = ordinaryState(*state)
-		}
-		if run == nil && outcome != nil && *outcome == "submission-failed" {
-			child.State = "not_submitted"
+		child, _, err := inventoryChild(rows, parent.Execution)
+		if err != nil {
+			return out, err
 		}
 		out.Items = append(out.Items, child)
 		out.LastKey = "1" + child.IntentID

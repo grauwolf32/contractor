@@ -42,7 +42,18 @@ class Authority:
     ],
     ids=["model-unloaded", "engine-terminated", "nested-terminated", "litellm-terminated"],
 )
-def test_model_unavailability_retries_only_identical_model_request(error_body):
+def test_model_unavailability_retries_only_identical_model_request(error_body, monkeypatch):
+    from contractor_runtime.llm import client
+
+    encoded = []
+    encode = client.encode_request
+
+    def track(payload):
+        encoded.append(encode(payload))
+        return encoded[-1]
+
+    monkeypatch.setattr(client, "encode_request", track)
+
     async def scenario():
         authority = Authority()
         requests = []
@@ -64,6 +75,7 @@ def test_model_unavailability_retries_only_identical_model_request(error_body):
             payload = {"model": "worker", "messages": [{"role": "tool", "content": "already done"}]}
             assert await handle.complete(payload) == {"ok": True}
         assert len(requests) == 2
+        assert encoded == [requests[0].content]
         assert (
             requests[0].content
             == requests[1].content

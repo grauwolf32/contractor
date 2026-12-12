@@ -131,6 +131,9 @@ func freshness(start, end time.Time, expected uint64, reason Reason, known bool)
 	return f
 }
 
+// Both endpoints of a scheduled minute may differ from their UTC labels.
+const sampleJitter = SampleInterval / 10
+
 // Collect serializes reader access; it is also the deterministic sampling seam
 // used by tests. Reader failures cannot escape as scheduler/lifecycle failures.
 func (c *Collector) Collect() { c.collect(context.Background(), time.Time{}) }
@@ -138,7 +141,6 @@ func (c *Collector) Collect() { c.collect(context.Background(), time.Time{}) }
 func (c *Collector) collect(ctx context.Context, scheduled time.Time) {
 	c.sampleMu.Lock()
 	defer c.sampleMu.Unlock()
-	p, processReason := c.process()
 	pool, poolReason := c.pool()
 	var gpu *GPU
 	var gpuReason Reason
@@ -153,14 +155,17 @@ func (c *Collector) collect(ctx context.Context, scheduled time.Time) {
 	if c.diagnostics != nil {
 		diagnostic = c.diagnostics.Snapshot()
 	}
+	// Pair the counters with the monotonic endpoint, after variable-latency
+	// readers. Otherwise a delayed GPU poll skews two adjacent CPU rates.
+	p, processReason := c.process()
 	at := c.clock.Now()
 	observedAt := at
 	// A normal timer tick belongs to its scheduled window even when reader work
 	// finishes a few milliseconds after the minute boundary. Long delays keep
 	// their actual timestamp so missed sampling remains visible.
 	if !scheduled.IsZero() && scheduled.After(c.lastObserved) &&
-		!at.Before(scheduled.Add(-SampleInterval/10)) &&
-		!at.After(scheduled.Add(SampleInterval/10)) {
+		!at.Before(scheduled.Add(-sampleJitter)) &&
+		!at.After(scheduled.Add(sampleJitter)) {
 		observedAt = scheduled
 	}
 	start, expected := c.last, uint64(1)
@@ -212,6 +217,9 @@ func (c *Collector) collect(ctx context.Context, scheduled time.Time) {
 		poolReason = CounterReset
 	}
 	p.Freshness = freshness(coverageStart, observedAt, expected, processReason, p.CPUUserSeconds != nil || p.RSSBytes != nil || p.HeapLiveBytes != nil)
+	// Keep the scheduled coverage labels for grouping. The CPU accumulator
+	// needs the same measured denominator as the live rate (OPS-R89).
+	p.Freshness.Coverage.DurationSeconds = elapsed
 	pool.Freshness = freshness(coverageStart, observedAt, expected, poolReason, pool.TotalConnections != nil)
 	// Reject faulty groups independently. A bad process reading must not discard
 	// valid HTTP counters, nor may an invalid pool statistic hide process data.

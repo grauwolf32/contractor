@@ -157,15 +157,27 @@ func (s *Scheduler) validateCandidate(
 			}
 		}
 	}
-	mediaTypes := make(map[string]string, len(names))
-	for _, name := range names {
+	refs := make([]contracts.ArtifactRef, len(names))
+	for i, name := range names {
 		ref := result.Artifacts[name]
 		if artifactpolicy.IsReservedMemoryBinding(ref.Namespace, ref.Name) {
 			return fmt.Errorf("Stage result artifact %q identifies a reserved Memory binding", name)
 		}
-		resolvedArtifact, err := s.artifacts.Resolve(ctx, runID, ref)
+		refs[i] = ref
+	}
+	var resolvedArtifacts []*ResolvedArtifact
+	if len(refs) > 0 {
+		var err error
+		resolvedArtifacts, err = s.artifacts.ResolveBatch(ctx, runID, refs)
 		if err != nil {
-			return verificationFailure(fmt.Errorf("verify Stage result artifact %q: %w", name, err))
+			return verificationFailure(fmt.Errorf("verify Stage result artifacts: %w", err))
+		}
+	}
+	mediaTypes := make(map[string]string, len(names))
+	for i, name := range names {
+		ref, resolvedArtifact := refs[i], resolvedArtifacts[i]
+		if resolvedArtifact == nil {
+			return verificationFailure(fmt.Errorf("verify Stage result artifact %q: %w", name, artifacts.ErrArtifactNotFound))
 		}
 		if !ref.SameExact(resolvedArtifact.Ref) ||
 			!contracts.AcceptsMediaType(stage.Result.Artifacts[name].MediaTypes, resolvedArtifact.MediaType) {

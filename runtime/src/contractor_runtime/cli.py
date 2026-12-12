@@ -359,6 +359,9 @@ async def _serve(
             if server_task in done:
                 await server_task
                 raise RuntimeError("runtime private server stopped before shutdown")
+            if registration_task in done:
+                # A concurrent stop must not hide a permanent rejection.
+                registration_task.result()
             if stop_task in done:
                 return
             if not await registration_task:
@@ -375,11 +378,14 @@ async def _serve(
             if server_task in done:
                 await server_task
                 raise RuntimeError("runtime private server stopped before shutdown")
-            if heartbeat_task in done:
-                await heartbeat_task
-                raise RuntimeError("runtime heartbeat loop stopped before shutdown")
-            if watchdog_task in done:
-                await watchdog_task
+            # FIRST_COMPLETED may include both a stop signal and normal loop
+            # exits. Surface real failures even when shutdown won the race.
+            for task in (heartbeat_task, watchdog_task):
+                if task in done:
+                    await task
+            if not stop.is_set():
+                if heartbeat_task in done:
+                    raise RuntimeError("runtime heartbeat loop stopped before shutdown")
                 raise RuntimeError("runtime lease watchdog stopped before shutdown")
         finally:
             shutdown.start()

@@ -806,8 +806,27 @@ Trailmark allocation child receives the provider's physical root
 |---|---|
 | `ls(path="", cursor="", limit=100)` | Sorted immediate entries with type and text size; bounded cursor pagination. |
 | `glob(pattern, cursor="", limit=100)` | Sorted relative path matches; bounded scan and pagination. |
-| `read_file(path, start_line=1, max_lines=200, with_line_numbers=False)` | Bounded text lines with total/next metadata and preserved newline information. `start_line == totalLines + 1` returns an empty page; larger values return `workspace_line_invalid`. Optional true prefixes each text with its absolute `N \| ` line number; prefix UTF-8 bytes count toward the existing output limit. |
+| `read_file(path, start_line=1, max_lines=200, with_line_numbers=False, cursor="")` | Read UTF-8 lines with their original line endings and an optional absolute `N \| ` display prefix. A fresh read at `start_line == totalLines + 1` returns an empty page. Larger values fail with `workspace_line_invalid`. |
 | `grep(pattern, regex, path="", glob="**/*", case_sensitive=true, cursor="", limit=100)` | Bounded text matches with line and truncated excerpt. Required `regex` explicitly selects regular expressions (`true`) or literal text (`false`); no implicit mode or syntax inference. Successful results include the effective `regex` and `caseSensitive` booleans, including empty results. |
+
+`read_file` reads only the selected file on each call (WSP-R63). Under
+LIM-WSP-12, `returnedBytes` counts UTF-8 bytes of displayed text, including
+any repeated line number prefixes. Line endings are separate metadata.
+A later line that would exceed the page budget starts the next page. If the
+first line alone exceeds the budget, the tool returns a nonempty fragment
+ending at a UTF-8 character boundary. The row has `truncated=true` and
+`newline=none` until its final fragment, which carries the original line
+ending. All fragments keep the same absolute line number.
+
+Every truncated page returns an opaque `nextCursor` for the first unread
+byte and a `nextLine` naming its line. For a split line, only the cursor
+preserves the position within the line. Both fields are null at EOF.
+An empty cursor starts a fresh read. With a cursor, the default `start_line`
+resumes from the cursor and any non-default value must match its line.
+`max_lines` may change between pages. The signed cursor binds the tool session,
+normalized path, numbering mode and digest of the selected file (WSP-R69).
+Malformed, mismatched and stale cursors fail with `workspace_cursor_invalid`.
+Edits to other files do not invalidate a read.
 
 The `grep` elapsed scan budget is 120 seconds per page (LIM-WSP-16), separate
 from workspace snapshot acquisition. The scanner checks the budget between
@@ -823,7 +842,13 @@ If the next line exceeds the remaining budget, it starts the next page. A
 single line larger than the entire budget consumes that budget, uses only its
 bounded matching candidate and reports `incomplete`; continuation advances
 past it so later lines remain reachable. The line candidate remains bounded
-to 65536 characters, with `incomplete` when content is excluded. The budget
+to 65536 characters, with `incomplete` when content is excluded. Literal
+search can match the inspected prefix. Regex skips clipped lines because
+the artificial boundary can produce false matches. Both `grep` and
+`search_source` center excerpts of up to 500 characters on the first hit,
+showing its beginning for longer hits. `column` and `excerptStartColumn`
+(`textStartColumn` in archives) count original Unicode characters from 1.
+The budget
 counts newly visited lines, excluding relocation to a line cursor. Relocation
 checks cancellation and shares the elapsed deadline; after expiry, the page
 advances at least one line before returning its continuation.
@@ -850,6 +875,12 @@ advances at least one line before returning its continuation.
 | `diff(path="", cursor="", max_bytes=65536)` | Bounded deterministic `B -> F` unified diff. |
 | `rollback_changes(path="")` | Restore checkpoint for one path/subtree or the whole workspace. |
 
+Only the empty string starts a fresh cursor sequence in WSP-R132 and
+WSP-R134. Non-string cursors fail with `workspace_cursor_invalid`.
+Each diff page validates and signs the selected subtree identity from the
+same checkpoint and working tree used for rendering. An intervening change
+to the selected diff invalidates its cursor. Changes outside it do not.
+
 The signature defaults above are registered limits: the page size `limit=100`
 of `ls`, `glob`, `grep` and `changed_paths` (LIM-WSP-11), the `read_file` page
 `max_lines=200` (LIM-WSP-12) and the `diff` output bound `max_bytes=65536`
@@ -865,12 +896,29 @@ is exactly one logical root.
 **WSP-R137.** Read responses are bounded; truncation is explicit and
 resumable.
 
+`read_source` and `read_likec4` accept an optional `cursor` and return
+`nextCursor` for the first unread character, including within a split
+`partialLine`. Concatenation preserves original line endings and UTF-8 text.
+Pages retain the 128 KiB and 400 line limits. The default `start_line`
+resumes from the cursor. An explicit non-default line must match it.
+`list_openapi_paths` and `list_openapi_components` use the same cursor
+convention to return sorted pages of up to 500 names within 256 KiB for
+the entire JSON response. A name that cannot fit fails the call.
+All four continuations bind the tool session, exact selected revision
+and applicable file, listing and section. Invalid continuations fail as
+tool input errors. An empty string starts a read and null `nextCursor`
+indicates completion.
+
 **WSP-R138.** Mutations preflight the resulting file/count/managed-byte
 limits before changing state.
 
 **WSP-R139.** Line-oriented edits retain the existing CRLF style.
 
 **WSP-R140.** `edit` cannot silently choose among multiple matches.
+Both `edit` and `replace_likec4` check uniqueness including overlapping
+occurrences. Explicit replace-all and explicit counts replace disjoint
+occurrences left to right. Edit tools report `changed=false` for identical
+text or an existing directory. Worker observations follow WRK-R92 and WRK-R93.
 
 Which successful `read_file`, `grep`, `glob`, `ls`, edit, annotation and
 `workspace-changes` calls record paths as read, discovered or modified in Worker

@@ -60,6 +60,16 @@ func (c *countingDB) QueryRow(ctx context.Context, sql string, args ...any) pgx.
 	return c.DBTX.QueryRow(ctx, sql, args...)
 }
 
+type countingRevisionTx struct {
+	pgx.Tx
+	statements int
+}
+
+func (tx *countingRevisionTx) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error) {
+	tx.statements++
+	return tx.Tx.Query(ctx, sql, args...)
+}
+
 // DescribeExact returns the descriptors Metadata reports for every exact
 // revision in request order, reads them in one payload-free statement per
 // MaxExactReadBatchSize references, and keeps an invalid reference distinct
@@ -133,6 +143,51 @@ func TestDescribeExactReadsBoundedMetadataBatchesWithoutPayloads(t *testing.T) {
 	mixed := append(append([]ArtifactRef{}, refs[:MaxExactReadBatchSize+1]...), missing)
 	if result, err := store.DescribeExact(ctx, mixed); result != nil || !errors.Is(err, ErrArtifactNotFound) {
 		t.Fatalf("missing revision = (%v, %v), want ErrArtifactNotFound", result, err)
+	}
+	// Current and requested historical revisions can coexist with a missing
+	// alias. Repetition and holes preserve their exact requested positions.
+	lookup := append(append([]ArtifactRef{}, refs...), logical, missing, logical)
+	counter.reset()
+	bindings, err := store.ResolveBindings(ctx, lookup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reads, payloads := counter.reset(); reads != (len(lookup)+MaxExactReadBatchSize-1)/MaxExactReadBatchSize || payloads != 0 {
+		t.Fatalf("lookup statements %d payloads %d", reads, payloads)
+	}
+	for i, expected := range want {
+		if expected.Verify(bindings[i]) != nil {
+			t.Fatalf("binding %d differs from exact version", i)
+		}
+	}
+	if bindings[len(refs)+1] != (contracts.ExactArtifact{}) || !bindings[len(refs)].Ref.SameExact(refs[3]) || !bindings[len(refs)+2].Ref.SameExact(refs[3]) {
+		t.Fatal("current or missing positions lost")
+	}
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(ctx)
+	counted := &countingRevisionTx{Tx: tx}
+	repo := artifactpgtest.NewStorage().TxRepository(counted)
+	if n, err := repo.RequireRevisions(ctx, scope, refs); err != nil || n != len(refs) || counted.statements != batches {
+		t.Fatalf("locked %d revisions in %d queries: %v", n, counted.statements, err)
+	}
+	if n, err := repo.RequireRevisions(ctx, scope, mixed); n != len(mixed)-1 || !errors.Is(err, ErrArtifactNotFound) {
+		t.Fatalf("missing revision at %d: %v", n, err)
+	}
+	if _, err := repo.RequireRevisions(ctx, scope, []ArtifactRef{logical}); !errors.Is(err, ErrExactRevisionRequired) {
+		t.Fatalf("current reference allowed as pin: %v", err)
+	}
+	// A competing transaction cannot delete or update a locked key.
+	_, err = pool.Exec(ctx, `SELECT 1 FROM artifact_binding_revisions
+WHERE scope_kind=$1 AND scope_id=$2 AND namespace=$3 AND name=$4 AND revision=$5
+FOR UPDATE NOWAIT`, scope.Kind(), scope.ID(), refs[0].Namespace, refs[0].Name, *refs[0].Revision)
+	if persistencepostgres.SQLState(err) != persistencepostgres.SQLStateLockNotAvailable {
+		t.Fatalf("missing key-share lock: %v", err)
+	}
+	if err := tx.Rollback(ctx); err != nil {
+		t.Fatal(err)
 	}
 	foreignScope, _ := UserScope("another-owner")
 	foreign, err := service.Scoped(foreignScope)

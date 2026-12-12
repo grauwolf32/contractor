@@ -2149,7 +2149,9 @@ regardless of producer facade. Needs review means an unassessed or explicitly
 reopened/proposed record whose presentation severity is not informational; unknown
 severity remains eligible. Project/Audit/owner lists, UI and workspace counts apply
 this same predicate. The API query is `verdict=needs_review` and workspace count is
-`needsReviewFindings`; neither is a persisted state or analyst verdict.
+`needsReviewFindings`; neither is a persisted state or analyst verdict. Where supported, severity
+and verdict filters intersect, including `needs_review`. A bounded page
+advances past examined candidates even if no record matches.
 
 
 **FND-R236.** For a new submission whose producer `severity_suggestion` is
@@ -2492,14 +2494,14 @@ its selected count and Project revision. It describes only the explicit selectio
 
 **FND-R257.** Review derives advisory candidate groups from reported subjects,
 exact HTTP origin/path with query values omitted, source files, source standard
-references and shared title terms. It leaves unknown subjects unknown. Case-fold Unicode letter/number title
-tokens, omit tokens shorter than three bytes and the fixed common-word list,
-strip a trailing plural `s` from words longer than four bytes, and compare token
-sets. At least two shared terms and Dice similarity of 0.45 qualify when a
-coordinate or subject agrees; text-only candidates additionally require four
-shared terms. Description excerpts aid analyst inspection and do not enter this
-heuristic. Methods, source snapshots and issue context may differ and remain
-visible through exact source details. These are candidate reasons only.
+references and shared title terms. It leaves unknown subjects unknown. Case-fold
+Unicode letter/number tokens in titles and description excerpts, omit tokens
+shorter than three bytes and the fixed common-word list, strip a trailing plural
+`s` from words longer than four bytes, and compare token sets. The ordinary
+title rule requires at least two shared terms and Dice similarity of at least
+0.45 when a coordinate or subject agrees. Text-only candidates additionally
+require four shared terms. Methods, source snapshots and issue context may
+differ and remain visible through exact source details.
 
 Before title matching, compare the complete sets of reported CWE identities. When
 both sets are nonempty they must agree, after normalizing CWE-530, CWE-538 and
@@ -2516,11 +2518,35 @@ different exposed resources. It is independent of filename and Project. Exact
 reported CWE identities remain available in the returned references; family and
 resource agreement are explanations, not confirmation of the underlying issue.
 
-Sort selected Finding IDs lexically, then place each observation in the first
-group with a direct match to every member, or create a new group. Return groups
-with at least two members and anchor-to-member explanations. This deterministic
-complete-link rule prevents transitive bridges. Original claims, exact evidence,
-analyst assessment and qualified automatic identities retain their existing owners.
+When two titles share at least two terms but fall below the ordinary Dice
+threshold, reciprocal support in the existing description excerpts can qualify
+a pair under all of these conditions.
+
+- Both claims report the same single CWE outside the file-exposure family.
+  If both subjects are known, they agree.
+- Each claim has one location. HTTP locations have the same explicit method,
+  scheme, case-insensitive host including port and escaped path, ignoring query
+  and fragment. Source locations have the same case-sensitive file and exact
+  inclusive span. A line equals the corresponding one-line range. File alone
+  or partial overlap is insufficient.
+- Exclude terms from that location (method and origin/path or file and line
+  endpoints) when checking support. At least one shared title term remains.
+  For each title, the opposite description contains at least one additional
+  term absent from the opposite title. The opposite title and description
+  together cover at least half the remaining distinct terms of that title.
+  Reasons identify the classification, location, shared title terms and
+  reciprocal support without quoting description text or HTTP query values.
+
+In lexical Finding ID order, place each observation in the first group with
+a direct ordinary title or file-resource match to every member, or create a
+new group. Retain groups of two or more in creation order. Reconsider singletons
+in lexical order with the additional reciprocal rule enabled, again requiring
+a direct match to every member. Try retained groups before forming new ones.
+Evaluate each unordered pair at most once under LIM-FND-64. Return only groups
+with at least two members, with members and groups ordered by lexical Finding ID
+and explanations from each group's first member to the others. Original claims,
+exact evidence, analyst assessment and qualified automatic identities retain
+their existing owners.
 
 **FND-R258.** An explicit analyst duplicate-group command selects one retained
 same-Project target and 1–63 distinct members, each at an expected revision, plus
@@ -2560,3 +2586,12 @@ may miss duplicates classified under other different CWEs, or incomplete/mixed
 claims. The findings domain owns this bound and policy; shared labelled fixtures
 and a real-store regression detect drift. Reopen family normalization only with
 additional labelled examples; no claim of general semantic precision or recall.
+
+Candidate-policy decision (2026-12-12, implementation proposal following a
+user request to improve deduplication). Longer titles can dilute overlap even
+when each description corroborates the other title. Applying a lower threshold
+to all pairs would give incidental words more weight. The findings domain
+therefore uses reciprocal support only for precise, classified locations and
+preserves the first pass before considering these weaker matches. Truncated
+excerpts may miss support, and boilerplate may still suggest unrelated claims.
+Analysts control confirmation. Revisit the rule with labelled counterexamples.

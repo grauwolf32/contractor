@@ -1,0 +1,54 @@
+schema_version: '1.0'
+id: V547-009
+title: Explain malformed proposal arguments before bounded same-model correction
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: defect
+priority: P1
+status: completed
+implementation_commit: aa02743d513b9ba8246fd8c885f16e967fe0641c
+depends_on: []
+languages: [python, markdown, json, yaml]
+goal: A generator receives a precise safe correction for malformed proposal JSON instead of an opaque rejection that provoked a full response of repetitive reasoning.
+context:
+  authority: User2026-12-12 requests diagnosing/fixing the generator output limit and continuing on the same model/concurrency1 without repeating completed results. After observing the original eight positions already finished, the user selects a separate short boundary qualification rather than repeating them.
+  specification:
+  - docs/spec/audits/hypotheses.md#HG-R7
+  - docs/spec/execution/worker.md
+  finding: runtime/src/contractor_runtime/toolsets/audit_results/proposals.py:276-292 decodes work_json without field-specific syntax diagnostics. Run run_baeae370654082d9c63eaafcac7d70bd rejected a1491-character work_json argument at line1/column1324 with generic Invalid proposal content or selected binding; the next same-Qwen response consumed32768 output tokens entirely as reasoning, without a corrected tool call. This was main phase, with no compaction/finalization, and no saved proposals.
+  origin: The generic parser predates shallow source boundary14dddad61; the original introducing task is not recoverable. Later shape diagnostics did not introduce the parser fallback. Do not invent an introduced_by attribution.
+  siblings: hypotheses_json/work_json/selected_materials_json share strict JSON decoding. Cover syntax, duplicate keys and nonstandard constants without echoing keys, values, fragments or native parser exception strings. Valid JSON still passes existing schema/binding/budget/CAS checks.
+  boundary: Keep the existing encoded-argument tool contract and strict parser; deterministic Runtime explains a rejected argument. No automatic repair, relaxed parsing, write, retry, extra model call, higher output ceiling or thinking-mode/model change. Real-model qualification is separate from the finished long series and has authored benign input, exact same Qwen and serial admission.
+scope:
+  in:
+  - Identify the declared malformed argument and safe parser location with a bounded Runtime-authored correction message.
+  - Distinguish duplicate object keys and nonstandard constants without revealing supplied text; keep the same tool_input_invalid classification and no writes on rejection.
+  - Test the actual tool boundary through rejection and explicit corrected save; assert secret sentinels never appear and one failed call is charged once.
+  - Preserve all167Runs/eight finished members and their native costs/errors; record final counts and limits in the report/research map.
+  - Deploy the verified Runtime-only fix on the existing idle demo and run a separately frozen short same-Qwen boundary qualification. No finished research position or checking result is replayed.
+  out:
+  - Raising output/token budgets, changing the model/sampling/prompts of the old series, reinterpreting a failed Run as success, forcing a favorable outcome or broad tool-protocol redesign.
+acceptance_criteria:
+- id: A1
+  text: Malformed JSON in each of the three arguments returns its exact declared field, syntax location when available and a safe explicit correction action; no supplied fragments/aliases/values or native exception text leak.
+- id: A2
+  text: Duplicate keys and NaN/Infinity remain strict rejections; malformed calls do not write. An explicit corrected call saves once through the ordinary CAS path; the regression fails on the previous source.
+- id: A3
+  text: Full Runtime tests and lint pass with declared skips recorded; a separately frozen short qualification retains every outcome/usage/trace and uses the same Qwen/admission1. A failure is reported rather than silently repeated. All old167Runs remain unchanged.
+tests:
+- command: cd runtime && uv run pytest -q tests/test_audit_proposals.py
+  covers: [A1, A2]
+- command: make test-runtime
+  covers: [A1, A2, A3]
+- command: make lint
+  covers: [A1, A2, A3]
+- command: Same-demo short native qualification on unchanged Qwen with maxConcurrentRuns1 and original results preserved
+  covers: [A3]
+
+execution:
+  evidence: tasks/evidence/v547-009-proposal-json-correction-20261212.json
+  qualification: docs/research/proposal-json-repair-20261212/qualification.json
+  verification: Focused78passed; fullRuntime7331passed/151declared skips including650compaction cases; make lint passed after target formatting. Separate frozen qualification2Audits/4released succeededRuns,2accepted checks,327121tokens with complete phases/traces; same Qwen/concurrency1, no old position repeated.
+  preservation: All167oldRun state/output/revision/Stage identities re-read unchanged and released; original experiment finished/current. Original cloud-llm binding restored by CAS and owned home inhibitor released; configured models unchanged.
+  delivery: Runtime fix deployed as experimental releasec5b51fe765c04d3e693de89d3fc5a8340057fa81 on existing demo; four source hashes/execution paths verified, no migrations. Research/release branches not merged into main.
+  limits: Two explicitly prompted benign cases do not establish general model recovery or long-project quality; selected_materials_json has deterministic coverage only, qualification compaction calls0. Long-series correctness/uniqueness remains unadjudicated.

@@ -3,6 +3,7 @@ package artifacts
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
@@ -159,6 +160,28 @@ func (s ScopedStore) DescribeExact(ctx context.Context, refs []ArtifactRef) ([]c
 			return nil, err
 		}
 		result = append(result, described...)
+	}
+	return result, nil
+}
+
+// ResolveBindings returns one descriptor per requested position, leaving
+// missing references empty so callers can apply their own requiredness rules.
+func (s ScopedStore) ResolveBindings(ctx context.Context, refs []ArtifactRef) ([]contracts.ExactArtifact, error) {
+	for _, ref := range refs {
+		if err := ValidateRef(ref); err != nil {
+			return nil, err
+		}
+	}
+	result := make([]contracts.ExactArtifact, 0, len(refs))
+	for batch := range slices.Chunk(refs, MaxExactReadBatchSize) {
+		values, err := s.service.repository.ResolveBindings(ctx, s.scope, batch)
+		if err != nil {
+			return nil, err
+		}
+		if len(values) != len(batch) {
+			return nil, blob.ErrIntegrity
+		}
+		result = append(result, values...)
 	}
 	return result, nil
 }

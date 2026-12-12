@@ -452,3 +452,25 @@ exactly as in R20; production feedback/instructions change in both arms. The
 operator-only route probe has a30s joined budget; individual requests stay
 bounded. Server/Runtime source remains the deployed ab9adb3459e8 revision.
 Do not change or reuse R20 results or keys; no origin push.
+
+
+## Campaign trace capacity — 2026-12-11
+
+The current receiver requires explicit `--run-budget`, `--spool-byte-budget` and
+`--file-budget`; there is no implicit shared256-Run admission ceiling. Historical
+locks and spools above remain historical evidence, not readiness for a new study.
+Use a campaign-owned inventory and derive its cardinality from every planned
+formal/qualification Run plus a declared reserve. Per-request16MiB, per-Run128MiB
+and4096-span bounds retain their existing owner. `GET /healthz` reports content-free
+identity, declared budgets, durable counters, remaining capacity and gap status;
+optional viewer forwarding is separate from durable acceptance. Recovered admitted
+evidence is preserved at capacity, and a recorded gap stays visible.
+
+The long source-cycle restart reserves8×60 formal +2×7 qualification Runs and an
+explicit50-Run reserve (10% rounded up). The corresponding byte/file budgets
+cover the declared per-Run maximum; preflight verifies free disk and remaining
+capacity before model work. Wrong inventory, drifted budgets, a recorded gap or
+lost delivery closes further native dispatch; in-flight work and all costs remain
+in the denominator. This maintenance does not resume or refreeze the historical
+Planner/Worker matrix. Its current preparation lock already differs from three
+base files before this change; future use requires its own new preparation.

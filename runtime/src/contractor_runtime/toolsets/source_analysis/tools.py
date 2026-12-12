@@ -39,6 +39,7 @@ from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
     _reject_unconfigured_client,
 )
+from contractor_runtime.toolsets.common.document_page import DocumentCursors
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.line_window import (
     MAX_READ_BYTES as MAX_VISIBLE_READ_BYTES,
@@ -48,6 +49,7 @@ from contractor_runtime.toolsets.common.line_window import (
     bounded_line_window,
 )
 from contractor_runtime.toolsets.common.resources import ToolResources
+from contractor_runtime.toolsets.common.search_excerpt import literal_span, search_excerpt
 from contractor_runtime.toolsets.common.source_archive import (
     _extract_archive,
     _SourceFile,
@@ -61,7 +63,6 @@ MAX_LIST_RESULTS = 200
 MAX_SEARCH_RESULTS = 100
 MAX_SEARCH_QUERY_CHARS = 512
 MAX_SEARCH_SCANNED_BYTES = 32 * 1024 * 1024
-MAX_SEARCH_SNIPPET_CHARS = 500
 MAX_SEARCH_SECONDS = 2.0
 REGEX_LINE_TIMEOUT_SECONDS = 0.01
 DEFAULT_READ_LINES = 200
@@ -146,6 +147,7 @@ class _SourceArchiveSession:
         self._workspace = workspace
         self._source_path = workspace.path / "source"
         self._lock = asyncio.Lock()
+        self._cursors = DocumentCursors()
         self._guard = WorkspaceOperationGuard()
         self._operation_timeout_seconds = operation_timeout_seconds
         self._closed = False
@@ -254,29 +256,42 @@ class _SourceArchiveSession:
                 "origin": "pinned-source",
             }
 
-    async def read(self, path: str, start_line: int, max_lines: int) -> dict[str, Any]:
+    async def read(self, path: str, start_line: int, max_lines: int, cursor: str) -> dict[str, Any]:
         normalized = _validate_requested_path(path)
         _validate_read_window(start_line, max_lines)
         async with self._lock:
-            self._require_open()
+            summary = self._require_open()
             source = self._files.get(normalized)
             if source is None:
                 raise ToolInputError(
                     "source path is absent or not a readable text file",
                     code="source_path_not_found",
                 )
+            page = self._cursors.page(
+                cursor,
+                {
+                    "archive": summary.artifact.model_dump(by_alias=True),
+                    "path": source.path,
+                    "digest": source.digest,
+                },
+                start_line,
+            )
             return await self._guard.run(
-                lambda: self._read_window(source, start_line, max_lines),
+                lambda: page.finish_text(
+                    self._read_window(source, page.line, max_lines, page.offset)
+                ),
                 deadline=self._deadline(),
             )
 
-    def _read_window(self, source: _SourceFile, start_line: int, max_lines: int) -> dict[str, Any]:
+    def _read_window(
+        self, source: _SourceFile, start_line: int, max_lines: int, offset: int = 0
+    ) -> dict[str, Any]:
         content = self._read_file(source)
         window: list[str] = []
         total_lines = 0
         for total_lines, (start, end) in enumerate(line_spans(content), start=1):
             if start_line <= total_lines < start_line + max_lines:
-                window.append(content[start:end])
+                window.append(content[start + (offset if total_lines == start_line else 0) : end])
         if total_lines and start_line > total_lines:
             raise ToolInputError("start_line exceeds source file line count")
         selected, relative_end, partial_line = bounded_line_window(
@@ -297,6 +312,7 @@ class _SourceArchiveSession:
     async def close(self) -> None:
         async with self._lock:
             self._closed = True
+            self._cursors = DocumentCursors()
             await self._guard.close(
                 lambda: _remove_path(self._source_path), deadline=self._deadline()
             )
@@ -364,21 +380,24 @@ class _SourceArchiveSession:
                     truncated = True
                     break
                 try:
-                    found = (
-                        compiled.search(line, timeout=REGEX_LINE_TIMEOUT_SECONDS) is not None
-                        if compiled is not None
-                        else needle in (line if case_sensitive else line.casefold())
-                    )
+                    if compiled is not None:
+                        match = compiled.search(line, timeout=REGEX_LINE_TIMEOUT_SECONDS)
+                        span = match.span() if match is not None else None
+                    else:
+                        span = literal_span(line, needle, case_sensitive)
                 except TimeoutError as error:
                     raise ToolInputError("regular expression search timed out") from error
-                if not found:
+                if span is None:
                     continue
+                excerpt, offset = search_excerpt(line, span)
                 matches.append(
                     {
                         "path": source.path,
                         "line": line_number,
-                        "text": line[:MAX_SEARCH_SNIPPET_CHARS],
-                        "textTruncated": len(line) > MAX_SEARCH_SNIPPET_CHARS,
+                        "text": excerpt,
+                        "column": span[0] + 1,
+                        "textStartColumn": offset + 1,
+                        "textTruncated": len(line) > len(excerpt),
                     }
                 )
                 if len(matches) >= max_results:
@@ -539,13 +558,14 @@ class ReadSourceTool(_BaseSourceTool):
     name = "read_source"
     description = """Read a UTF-8 line window from the archive opened by open_source_archive.
 
-    Output is limited to 128 KiB. Continue at endLine + 1; partialLine means one
-    line alone exceeds the limit and only its prefix is returned.
+    Output is limited to 128 KiB. Pass nextCursor to continue even within a
+    split line (partialLine). A null nextCursor means the file is complete.
 
     Args:
         path: Exact archive-relative file path from list_source_files or search_source.
         start_line: First line to read, 1-based and inclusive; defaults to 1.
         max_lines: Maximum lines to return, from 1 to 400; defaults to 200.
+        cursor: Opaque nextCursor from this selection. Omit start_line when resuming.
 
     Returns:
         File metadata, text, startLine, endLine, totalLines, truncated and partialLine.
@@ -556,11 +576,12 @@ class ReadSourceTool(_BaseSourceTool):
         path: str,
         start_line: int = 1,
         max_lines: int = DEFAULT_READ_LINES,
+        cursor: str = "",
     ) -> dict[str, Any]:
         arguments = {"path": path, "start_line": start_line, "max_lines": max_lines}
         return await self._call(
             arguments,
-            self._session.read(path, start_line, max_lines),
+            self._session.read(path, start_line, max_lines, cursor),
             lambda result: {
                 "path": result["path"],
                 "size": result["size"],

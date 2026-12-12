@@ -138,6 +138,35 @@ describe("pollInterval", () => {
     }
   });
 
+  it.each([
+    { restartOnConflict: true, retryable: true, code: "conflict", reads: 3 },
+    { restartOnConflict: false, retryable: true, code: "conflict", reads: 1 },
+    { restartOnConflict: true, retryable: false, code: "conflict", reads: 1 },
+    { restartOnConflict: true, retryable: true, code: "other", reads: 1 },
+  ])(
+    "only restarts a revision read for an opted-in retryable conflict ($restartOnConflict, $retryable, $code)",
+    async ({ restartOnConflict, retryable, code, reads }) => {
+      const error = new PublicAPIError({
+        status: 409,
+        code,
+        message: "Conflict",
+        retryable,
+      });
+      const polled = observe(async () => ({ error }), {
+        interval: 1_000,
+        readError: (data) => data.error,
+        restartOnConflict,
+      });
+      try {
+        await vi.advanceTimersByTimeAsync(7_000);
+        expect(polled.reads).toHaveLength(reads);
+        if (reads > 1) expect(polled.gaps()).toEqual([2_000, 4_000]);
+      } finally {
+        polled.stop();
+      }
+    },
+  );
+
   it.each([403, 408, 429])(
     "classifies a partial result's HTTP %i",
     async (status) => {

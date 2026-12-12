@@ -338,6 +338,17 @@ appears, the execution deadline expires or cancellation is requested
 (FAIL-SCH-1). This covers both busy compatible agents and an environment
 capability that is not yet represented in the live fleet.
 
+**SCH-R187.** When Control Plane reports the all-candidate configuration
+rejection of [CTL-R179](control-plane.md), Scheduler ends preparation through
+the existing abort path with an interrupted StageTermination,
+`code="worker_execution_config_unavailable"`, `retryable=false` and
+`phase="preparing"`. The safe message states that live compatible Runtime
+Agents reject the selected Worker configuration. The rejection allocates no
+Worker and invokes no Planner/model; it applies before admission as well as
+during preparation. It consumes no additional Workflow attempt implicitly.
+Ordinary absent/busy capacity continues under SCH-R19; no separate queue
+deadline or lease is introduced.
+
 **SCH-R20.** Capacity backoff while preparing one attempt is an infrastructure
 concern and does not consume another Workflow attempt.
 

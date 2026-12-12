@@ -185,6 +185,7 @@ flowchart TD
 - `workspace_state_invalid` (non-retryable);
 - `workspace_path_invalid`;
 - `workspace_not_found`;
+- `workspace_cursor_invalid` (malformed, mismatched or stale continuation);
 - `workspace_line_invalid` (read or edit line outside an existing file's
   valid range);
 - `workspace_type_conflict`;
@@ -799,7 +800,7 @@ Assembled from every document.
 | `worker_compaction_failed` | — | yes, except for non-retryable local input_capacity and wrapped permanent Gateway failures | A `compact@1` context checkpoint failed: complete request capacity rejection, unsafe or incomplete history, compactor provider or output failure, ineffective compaction, a stale selection or an uncommitted or unverifiable marker. The bounded cause is in the message and span; no content. | [WRK-R194](../execution/worker.md) |
 | `worker_context_limit_exceeded` | — | no | A `compact@1` Worker reached a deterministic context bound: checkpoints per invocation or allocation, protected recent groups, compactor input or retained history | [WRK-R194](../execution/worker.md) |
 | `worker_deadline_exceeded` | — | yes | The deadline of a Worker invocation expired. | [PLN-R123](../execution/planners.md) |
-| `worker_execution_config_unavailable` | — | yes only for a transient cause (an ended context or an unavailable database); otherwise no | The Workers' model execution configuration, including a pinned credential, could not be resolved during Stage preparation; interrupted StageTermination. | [SCH-R184](../execution/scheduler.md) |
+| `worker_execution_config_unavailable` | — | yes only for a transient cause (an ended context or an unavailable database); otherwise no | The Workers' execution configuration, including a pinned credential or main/auxiliary model authorization, could not be resolved during Stage preparation; interrupted StageTermination. An all-candidate configuration rejection is permanent and can occur before admission. | [SCH-R184](../execution/scheduler.md), [SCH-R187](../execution/scheduler.md) |
 | `worker_execution_failed` | — | yes | An exception escaped the Worker invocation; it is returned as a bounded WorkerCompletion on a failed A2A Task, never as a Task left working or a provider or exception message | [RTA-R82](../execution/runtime-agent.md) |
 | `worker_gateway_invalid_request` | — | no | Local, deterministic adapter failure while constructing a Gateway request from ADK content | [WRK-R21](../execution/worker.md) |
 | `worker_gateway_unavailable` | — | per Gateway classification: yes for connection failures, timeouts and HTTP 408/409/429/5xx; no for other HTTP errors and insufficient_quota, budget_exceeded or context_length_exceeded | LLM Gateway provider failure of the ordinary Worker or its result finalizer, preserving the Gateway retryability flag | [WRK-R19](../execution/worker.md) |
@@ -827,6 +828,7 @@ Assembled from every document.
 | `worker_unavailable` | — | yes; no when the A2A client is not configured | The Worker's A2A endpoint is unavailable, or the Worker invocation failed for another reason. | [PLN-R123](../execution/planners.md) |
 | `workspace_capacity_exceeded` | — | yes | Workspace placement/resource failure: capacity exceeded | [ERR-R10](errors.md), [WSP-R173](../tools/workspace.md) |
 | `workspace_cleanup_unconfirmed` | 503 | no | Allocation workspace cleanup could not be joined or confirmed; the slot is fenced and the Runtime exits instead of reusing it. | [RTA-R25](../execution/runtime-agent.md) |
+| `workspace_cursor_invalid` | — | no | Workspace cursor is malformed, belongs to another session or query, or refers to changed content | [ERR-R10](errors.md), [WSP-R69 and WSP-R132](../tools/workspace.md) |
 | `workspace_export_failed` | — | yes | Overlay workspace export failed because of a temporary Artifact API failure; invalid state, quota and fence failures are classified by their own stable cause instead (WSP-R152) | [ERR-R10](errors.md), [WSP-R152](../tools/workspace.md) |
 | `workspace_limit_exceeded` | — | no | Workspace limit exceeded; a deterministic quota violation (WSP-R174) | [ERR-R10](errors.md), [WSP-R93](../tools/workspace.md) |
 | `workspace_line_invalid` | — | not specified | Read or edit line outside an existing file's valid range | [ERR-R10](errors.md), [WSP-R132](../tools/workspace.md) |

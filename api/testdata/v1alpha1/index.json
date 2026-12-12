@@ -256,6 +256,10 @@
     "stage-content-planner-request.json": {
       "schema": "stage-content.schema.json",
       "type": "StageContentRequest"
+    },
+    "allocation-spec-compact-two-calls.json": {
+      "type": "AllocationSpec",
+      "schema": "allocation.schema.json"
     }
   },
   "invalid": {
@@ -677,11 +681,6 @@
       "schema": "allocation.schema.json",
       "strict": true
     },
-    "allocation-spec-compact-two-calls.json": {
-      "type": "AllocationSpec",
-      "schema": "allocation.schema.json",
-      "strict": true
-    },
     "allocation-spec-compact-no-context-window.json": {
       "type": "AllocationSpec",
       "schema": "allocation.schema.json",
@@ -871,6 +870,11 @@
       "schema": "stage-content.schema.json",
       "strict": true,
       "type": "StageContentRequest"
+    },
+    "allocation-spec-compact-three-calls.json": {
+      "type": "AllocationSpec",
+      "schema": "allocation.schema.json",
+      "strict": true
     }
   }
 }

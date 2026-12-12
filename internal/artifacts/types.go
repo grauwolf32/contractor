@@ -264,6 +264,9 @@ type Repository interface {
 	CreateFrozen(context.Context, Scope, ArtifactRef, Payload) (WriteResult, error)
 	Read(context.Context, Scope, ArtifactRef) (ReadResult, error)
 	Metadata(context.Context, Scope, ArtifactRef) (Metadata, error)
+	// ResolveBindings resolves current and pinned revisions in request order.
+	// Missing positions have zero descriptors. No payloads are read.
+	ResolveBindings(context.Context, Scope, []ArtifactRef) ([]contracts.ExactArtifact, error)
 	// DescribeExact returns the exact descriptors of at most
 	// MaxExactReadBatchSize exact revisions of one scope in request order,
 	// without reading their payloads.

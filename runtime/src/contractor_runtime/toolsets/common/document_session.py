@@ -11,6 +11,7 @@ from contractor_runtime.contracts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
+from contractor_runtime.toolsets.common.document_page import DocumentCursors
 from contractor_runtime.toolsets.common.document_write import write_document_exact
 
 
@@ -38,6 +39,7 @@ class DocumentSession[D]:
         self._client = client
         self._namespace = namespace
         self._lock = asyncio.Lock()
+        self._cursors = DocumentCursors()
         self._validation_task: asyncio.Task | None = None
         self._document: D | None = None
         self._target_name: str | None = None
@@ -111,6 +113,7 @@ class DocumentSession[D]:
         # An operation keeps the lock until its preparation thread has returned.
         async with self._lock:
             self._document = None
+            self._cursors = DocumentCursors()
             self._target_name = None
             self._revision = None
 

@@ -197,6 +197,7 @@ func (r *InMemoryRegistry) releaseAllocation(allocationID string, lostOnly bool)
 func (r *InMemoryRegistry) removeAllocationAuthorityLocked(allocationID string, entry *agentEntry) {
 	delete(entry.allocationIDs, allocationID)
 	delete(r.allocations, allocationID)
+	r.allocationKeys = nil
 	for _, candidate := range r.agents {
 		if len(entry.allocationIDs) == 0 && candidate.blockedByInstanceID != nil && *candidate.blockedByInstanceID == entry.registration.InstanceID {
 			candidate.blockedByInstanceID = nil

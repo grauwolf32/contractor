@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"strings"
 	"sync"
 	"time"
 
@@ -59,7 +60,12 @@ func bulkReceiveError(ctx context.Context, err error) error {
 }
 
 func isBulkRPC(method string) bool {
-	return method == pb.Artifact_Read_FullMethodName || method == pb.Artifact_Write_FullMethodName || method == pb.Artifact_SubmitFinding_FullMethodName
+	switch method {
+	case pb.Artifact_Read_FullMethodName, pb.Artifact_ReadPrefixBatch_FullMethodName,
+		pb.Artifact_Write_FullMethodName, pb.Artifact_SubmitFinding_FullMethodName:
+		return true
+	}
+	return false
 }
 
 func (h *allocationRPCServer) Read(request *pb.ArtifactReadTarget, stream grpc.ServerStreamingServer[pb.ArtifactReadFrame]) error {
@@ -73,26 +79,77 @@ func (h *allocationRPCServer) Read(request *pb.ArtifactReadTarget, stream grpc.S
 		if err != nil {
 			return err
 		}
-		metadata, err := payloadRPCMetadata(ctx, result.Ref, result.Payload.MediaType, int64(len(result.Payload.Data)), result.BindingCreatedAt, result.RevisionCreatedAt)
-		if err != nil {
-			return err
-		}
 		_ = scope.controller.SetWriteDeadline(time.Now().Add(artifacttransfer.Duration(int64(len(result.Payload.Data)))))
-		if err := stream.Send(&pb.ArtifactReadFrame{Frame: &pb.ArtifactReadFrame_Header{Header: metadata}}); err != nil {
-			return err
-		}
-		for offset := 0; offset < len(result.Payload.Data); {
-			length := runtimewire.BulkChunkSize(len(result.Payload.Data) - offset)
-			if err := stream.Send(&pb.ArtifactReadFrame{Frame: &pb.ArtifactReadFrame_Chunk{Chunk: result.Payload.Data[offset : offset+length]}}); err != nil {
-				return err
-			}
-			offset += length
-		}
-		return nil
+		return sendArtifactPayload(stream, result)
 	})
 	scope.beforeReceipt()
 	if err != nil {
 		return allocationDomainError(ctx, err)
+	}
+	return nil
+}
+
+func sendArtifactPayload(stream grpc.ServerStreamingServer[pb.ArtifactReadFrame], result artifacts.ReadResult) error {
+	metadata, err := payloadRPCMetadata(stream.Context(), result.Ref, result.Payload.MediaType, int64(len(result.Payload.Data)), result.BindingCreatedAt, result.RevisionCreatedAt)
+	if err != nil {
+		return err
+	}
+	if err := stream.Send(&pb.ArtifactReadFrame{Frame: &pb.ArtifactReadFrame_Header{Header: metadata}}); err != nil {
+		return err
+	}
+	for offset := 0; offset < len(result.Payload.Data); {
+		length := runtimewire.BulkChunkSize(len(result.Payload.Data) - offset)
+		if err := stream.Send(&pb.ArtifactReadFrame{Frame: &pb.ArtifactReadFrame_Chunk{Chunk: result.Payload.Data[offset : offset+length]}}); err != nil {
+			return err
+		}
+		offset += length
+	}
+	return nil
+}
+
+// ReadPrefixBatch holds the ordinary Run read authority and one transfer
+// permit through the last send. The count makes a short stream detectable.
+func (h *allocationRPCServer) ReadPrefixBatch(request *pb.ArtifactListRequest, stream grpc.ServerStreamingServer[pb.ArtifactReadFrame]) error {
+	ctx := stream.Context()
+	scope := ctx.Value(allocationRPCContextKey{}).(allocationRPCContext)
+	var input artifactListRPC
+	if runtimewire.DecodeDomain(request, &input, runtimewire.BulkHeaderBytes, runtimewire.BulkHeaderBytes+rpcEnvelopeBytes) != nil ||
+		input.Namespace == nil || input.NamePrefix == nil || input.Cursor != nil {
+		return allocationDomainError(ctx, errInvalidRequest)
+	}
+	store, err := h.owner.runStoreForGrant(scope.grant.AllocationID, scope.grant, scope.identity, false)
+	if err != nil {
+		return allocationDomainError(ctx, err)
+	}
+	scope.beginStorage()
+	defer scope.beforeReceipt()
+	bounded, cancel := artifacttransfer.StorageContext(ctx)
+	results, err := store.ReadPrefixBatch(bounded, *input.Namespace, *input.NamePrefix, input.Limit)
+	cancel()
+	if err != nil {
+		return allocationDomainError(ctx, err)
+	}
+	if len(results) > input.Limit {
+		return runtimewire.Error(ctx, codes.Internal, "invalid_response", false)
+	}
+	var size int64
+	var previous string
+	for _, result := range results {
+		size += int64(len(result.Payload.Data))
+		if size > artifacts.MaxPayloadSize || result.Ref.Namespace != *input.Namespace ||
+			!strings.HasPrefix(result.Ref.Name, *input.NamePrefix) || result.Ref.Name <= previous {
+			return runtimewire.Error(ctx, codes.Internal, "invalid_response", false)
+		}
+		previous = result.Ref.Name
+	}
+	_ = scope.controller.SetWriteDeadline(time.Now().Add(artifacttransfer.Duration(size)))
+	if err := stream.Send(&pb.ArtifactReadFrame{Frame: &pb.ArtifactReadFrame_BatchCount{BatchCount: uint32(len(results))}}); err != nil {
+		return err
+	}
+	for _, result := range results {
+		if err := sendArtifactPayload(stream, result); err != nil {
+			return err
+		}
 	}
 	return nil
 }

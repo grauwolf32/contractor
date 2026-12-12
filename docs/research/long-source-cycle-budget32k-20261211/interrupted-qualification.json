@@ -1,0 +1,27 @@
+{
+  "status": "user-requested cancellation before fresh full restart",
+  "summary": {
+    "auditId": "audit_6f534401515093bf6f68ac39aef7290e",
+    "state": "cancelled",
+    "stopReason": {
+      "code": "cancel_requested",
+      "message": "Audit cancellation was requested by its owner."
+    },
+    "tasks": 1,
+    "taskRoles": {
+      "generate": 1
+    },
+    "taskOrigins": {
+      "initial": 1
+    },
+    "hypotheses": 0,
+    "runs": 1,
+    "runOutcomes": {
+      "cancelled": 1
+    },
+    "cost": null,
+    "costCoverage": "unavailable"
+  },
+  "observerFailure": "KeyError confirmedLeaseUntil before optional fields became available after Server reconnect",
+  "nativeModelConclusion": "not scored; cancelled, no successful qualification claim"
+}

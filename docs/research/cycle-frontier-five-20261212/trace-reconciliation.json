@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "members": 8,
+  "model_spans": 48,
+  "unknown_token_attributes": 0,
+  "native_tokens_equal_trace_tokens": true,
+  "scope": "Every formal native member; output correctness graded separately."
+}

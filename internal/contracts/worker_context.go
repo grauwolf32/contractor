@@ -153,7 +153,7 @@ func (c WorkerContextManagement) ValidateAllocation(spec AllocationContext) erro
 		if spec.CompactorModelPolicy == nil {
 			return Invalidf("compact@1 requires compactorModelPolicy")
 		}
-		if err := spec.CompactorModelPolicy.ValidateForCompactor(); err != nil {
+		if err := spec.CompactorModelPolicy.ValidateForWorkerCompactor(); err != nil {
 			return err
 		}
 		if err := ValidateCompactionTarget(spec.Template, spec.SessionMode); err != nil {
@@ -225,8 +225,8 @@ func ValidateCompactedWorkerPolicy(policy ResolvedModelPolicy) error {
 	return nil
 }
 
-// ValidateForCompactor checks the one compactor ModelPolicy rule shared by
-// the Planner and Worker compact@1 consumers (TPL-R118): an exact context
+// ValidateForCompactor checks the one-call Planner compactor rule and the
+// common Worker policy base (TPL-R118): an exact context
 // window, one bounded response below it (validateModelPolicy), exactly one
 // model call per compaction, a finite total and no tool or Worker budget.
 func (p ResolvedModelPolicy) ValidateForCompactor() error {
@@ -243,6 +243,16 @@ func (p ResolvedModelPolicy) ValidateForCompactor() error {
 		return Invalidf("compactor modelPolicy must omit maxToolCalls and maxWorkerCalls")
 	}
 	return nil
+}
+
+// ValidateForWorkerCompactor permits one optional size-only repair call. The
+// existing one-call validator still owns Planner policy admission.
+func (p ResolvedModelPolicy) ValidateForWorkerCompactor() error {
+	if p.MaxModelCalls != 1 && p.MaxModelCalls != 2 {
+		return Invalidf("Worker compactor modelPolicy requires maxModelCalls=1 or2")
+	}
+	p.MaxModelCalls = 1
+	return p.ValidateForCompactor()
 }
 
 func (c WorkerContextManagement) validateCompaction() error {

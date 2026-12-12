@@ -82,18 +82,17 @@ interface InboxInput {
   now: number;
   /** Possible issues that need a review, newest first. */
   issues: readonly CrossProjectIssue[];
-  /** Optional Project Finding annotations, newest first. */
   /** Listed checks, newest first. */
   checks: readonly CrossProjectCheck[];
-  /** Ready reports, newest check first. */
-  reports: readonly CrossProjectReport[];
+  /** Only checks with a settled availability result can be classified. */
+  availability: ReadonlyMap<string, CrossProjectReport["report"] | null>;
   /** Workspace counters by check ID. */
   workspaces: ReadonlyMap<string, AuditWorkspace>;
   /** Failed Runs of the last 7 days (see `recentRuns`). */
   failedRuns: Shown<RunSummary>;
   /** Succeeded Runs of the last 7 days. */
   succeededRuns: Shown<RunSummary>;
-  /** Runs waiting for the model whose status has been read. */
+  /** Runs waiting for the model on the first active page. */
   waitingRuns: readonly RunSummary[];
   /** Run status by Run ID, where it has been read. */
   runStatuses: ReadonlyMap<string, RunStatus>;
@@ -110,7 +109,8 @@ export interface InboxModel {
    * rows as shown.
    */
   order: InboxRow[];
-  /** Matching items left out of Ready (reports, finished checks). */
+  /** Known matches beyond the visible rows in Unblock and Ready. */
+  hiddenWaiting: number;
   hiddenReports: number;
   hiddenFinishedChecks: number;
 }
@@ -222,20 +222,6 @@ export function finishedRecently(
 }
 
 /**
- * Whether Runs beyond the Server's first page may still have ended in the
- * last 7 days: more pages follow and even the earliest-ending Run on this
- * one is recent. Counts of recent Runs are then lower bounds.
- */
-export function moreRecentRunsMayFollow(
-  runs: readonly RunSummary[],
-  hasMore: boolean,
-  now: number,
-): boolean {
-  if (!hasMore || runs.length === 0) return false;
-  return runs.every((run) => isRecent(runTime(run), now));
-}
-
-/**
  * Runs of one state that ended in the last 7 days, newest first, cut to
  * SHOWN_PER_KIND. The Server's first page is the newest Runs.
  */
@@ -256,12 +242,11 @@ export function recentRuns(
   };
 }
 
-/** Active Runs waiting for the model, newest first, at most SHOWN_PER_KIND. */
+/** Active Runs waiting for the model, newest first. Check recovery before cutting. */
 export function waitingRuns(runs: readonly RunSummary[]): RunSummary[] {
   return runs
     .filter((run) => run.state === "waiting")
-    .sort((left, right) => time(right.updatedAt) - time(left.updatedAt))
-    .slice(0, SHOWN_PER_KIND);
+    .sort((left, right) => time(right.updatedAt) - time(left.updatedAt));
 }
 
 /** The model connection needs the user: automatic recovery has ended. */
@@ -328,10 +313,13 @@ export function buildInbox(input: InboxInput): InboxModel {
   ];
 
   const checks = input.checks;
+  const manual = cut(
+    input.waitingRuns.filter((run) =>
+      needsModelRetry(runStatuses.get(run.runId)),
+    ),
+  );
   const unblock: InboxRow[] = [
-    ...input.waitingRuns
-      .filter((run) => needsModelRetry(runStatuses.get(run.runId)))
-      .map((run) => runRow("unblock", run, "model", runStatuses)),
+    ...manual.shown.map((run) => runRow("unblock", run, "model", runStatuses)),
     ...checks
       .filter((check) => check.audit.state === "paused")
       .map((check) => checkRow("unblock", check, "paused", workspaces)),
@@ -353,17 +341,17 @@ export function buildInbox(input: InboxInput): InboxModel {
     ),
   ];
 
-  const recentReports = input.reports.filter((entry) =>
-    isRecent(checkTime(entry), now),
-  );
-  const reported = new Set(recentReports.map((entry) => entry.audit.auditId));
-  const reports = cut(recentReports);
-  const finished = cut(
-    checks.filter(
-      (check) =>
-        finishedRecently(check, now) && !reported.has(check.audit.auditId),
-    ),
-  );
+  const withReport: CrossProjectReport[] = [];
+  const withoutReport: CrossProjectCheck[] = [];
+  for (const check of checks) {
+    const status = input.availability.get(check.audit.auditId);
+    if (status === undefined || !finishedRecently(check, now)) continue;
+    if (status?.status === "ready")
+      withReport.push({ ...check, report: status });
+    else withoutReport.push(check);
+  }
+  const reports = cut(withReport);
+  const finished = cut(withoutReport);
   const ready: InboxRow[] = [
     ...reports.shown.map((report): InboxRow => {
       const ref: InboxRef = { kind: "report", auditId: report.audit.auditId };
@@ -393,6 +381,7 @@ export function buildInbox(input: InboxInput): InboxModel {
     ready,
     running,
     order: [...decide, ...unblock, ...ready, ...running],
+    hiddenWaiting: manual.hidden,
     hiddenReports: reports.hidden,
     hiddenFinishedChecks: finished.hidden,
   };
@@ -408,6 +397,7 @@ interface SubtitleCounts {
   decide: number;
   /** The decision total is a lower bound, or unknown if no row was read. */
   decideIncomplete?: boolean;
+  limited?: boolean;
   unblock: number;
   ready: number;
   /** Running checks. */
@@ -428,6 +418,10 @@ export function inboxSubtitle(counts: SubtitleCounts): string {
       ? plural(counts.running, "check is running", "checks are running")
       : "",
   ].filter((part) => part !== "");
+  if (counts.limited)
+    parts.push(
+      parts.length ? "some items may be missing" : "Some items may be missing",
+    );
   return parts.length === 0
     ? "Nothing needs you right now."
     : `${parts.join(", ")}.`;

@@ -959,8 +959,8 @@ its owning requirement.
 | `LIM-UI-1` | exactly 1 absolute apiBaseUrl | /runtime-config.json runtime config served by Node | Web UI build and Node static server | [UI-R9](../ui/ui.md) |
 | `LIM-UI-2` | 1 session re-read and 1 retry of a guarded request | unsafe request answered with 403 | SPA transport adapter (session handling) | [UI-R34](../ui/ui.md) |
 | `LIM-UI-3` | 1 card per logical Workflow name | Project and Catalog Workflow discovery cards | Web UI Workflow discovery | [UI-R61](../ui/ui.md) |
-| `LIM-UI-4` | up to 50 Audits (newest page) | Project Overview Audit read, shared by the cross-project lists and the Projects list counts | Web UI Project Overview | [UI-R112](../ui/ui.md) |
-| `LIM-UI-5` | 3 Audits waiting for review | Project Overview | Web UI Project Overview | [UI-R112](../ui/ui.md) |
+| `LIM-UI-4` | up to 50 Audits (newest page) | Project Overview Audit read | Web UI Project Overview | [UI-R112](../ui/ui.md) |
+| `LIM-UI-5` | 3 possible issues waiting for review | Project Overview | Web UI Project Overview | [UI-R112](../ui/ui.md) |
 | `LIM-UI-6` | 5 recent Runs | Project Overview | Web UI Project Overview | [UI-R112](../ui/ui.md) |
 | `LIM-UI-7` | 3 successful Runs | Project Overview | Web UI Project Overview | [UI-R112](../ui/ui.md) |
 | `LIM-UI-8` | 5 recent Artifacts, plus up to 3 each in sources and openapi | Project Overview Artifact sample | Web UI Project Overview | [UI-R112](../ui/ui.md) |
@@ -979,7 +979,7 @@ its owning requirement.
 | `LIM-UI-21` | No automatic content reads | New check descriptive Scope | Selected exact metadata only; content uses explicit Material Preview with its existing bounds | [UI-R230](../ui/ui.md) |
 | `LIM-UI-22` | 50 rows | One sitemap navigation or larger detail-collection page | Web UI sitemap Preview; local search/paging over one document within LIM-UI-12 | [UI-R236](../ui/ui.md) |
 | `LIM-UI-23` | 50 rows | One engagement route-navigation or nested-value page | Web UI engagement Preview; local search/paging over one document within LIM-UI-12 | [UI-R237](../ui/ui.md) |
-| `LIM-UI-24` | 20 candidate checks per page; 2 report transfers in flight per API client | Reports list availability reads | Project filter before paging; shared cancelable report-read queue; full content retained only by selected detail | [UI-R238](../ui/ui.md) |
+| `LIM-UI-24` | 20 candidate checks per page; 2 report transfers in flight per API client | Reports and Inbox availability reads | Project or recent-completion filter before paging; shared cancelable report-read queue; full content retained only by selected detail | [UI-R238](../ui/ui.md) |
 | `LIM-UI-25` | 16,000 syntax tree visits and rendered token spans combined; depth 64 | Syntax colouring of one retained code snippet | Web UI; beyond either budget show the complete escaped snippet without syntax spans | [UI-R248](../ui/ui.md) |
 | `LIM-UIJ-1` | 7 days | Audit Start/Continue time-limit dialog: seven-day preset, which is also the UI default for Start and for resuming after the time limit | Web UI (Audit time-limit dialog) | [journeys](../ui/journeys.md) |
 | `LIM-UIJ-2` | 24 hours | Audit Start/Continue time-limit dialog: 24-hour preset | Web UI (Audit time-limit dialog) | [UIJ-R77](../ui/journeys.md) |
@@ -1028,7 +1028,7 @@ its owning requirement.
 | `LIM-WRK-30` | 32 | Committed `compact@1` checkpoints per allocation, across invocations | Runtime compaction coordinator (fails `worker_context_limit_exceeded`) | [WRK-R187](../execution/worker.md) |
 | `LIM-WRK-31` | 128 KiB | Protected recent groups (`keepRecentGroups`) of one checkpoint, measured as their compact UTF-8 JSON projection without reasoning plus 96 bytes of index overhead per group | Runtime compaction coordinator (fails `worker_context_limit_exceeded` before the compactor call) | [WRK-R187](../execution/worker.md) |
 | `LIM-WRK-32` | 8 MiB | One compactor input document: preamble, checkpoint header with the task and previous summary, selected group evidence, and a reserved LIM-WRK-29 reasoning budget when reasoning is included | Runtime compaction coordinator (selects the longest fitting prefix of eligible groups; fails `worker_context_limit_exceeded` when not even one group fits) | [WRK-R187](../execution/worker.md) |
-| `LIM-WRK-33` | 16 KiB UTF-8 | One accepted compactor summary | Runtime compaction coordinator (rejects with `worker_compaction_failed`, cause `summary_too_large`) | [WRK-R189](../execution/worker.md) |
+| `LIM-WRK-33` | 24 KiB UTF-8 | One accepted compactor summary | Runtime compaction coordinator (rejects with `worker_compaction_failed`, cause `summary_too_large`) | [WRK-R189](../execution/worker.md) |
 | `LIM-WRK-34` | 32 MiB | Retained history projection of one invocation: every complete group's compact UTF-8 JSON projection (tagged reasoning included when selected) plus 96 bytes of index overhead per group | Runtime context archive (fails `worker_context_limit_exceeded` when a group would exceed it) | [WRK-R187](../execution/worker.md) |
 | `LIM-WRK-35` | 4,096 | Complete history groups retained by one invocation's context archive | Runtime context archive (fails `worker_context_limit_exceeded`) | [WRK-R187](../execution/worker.md) |
 | `LIM-WRK-36` | 32 KiB and 8 groups | One `read_context_history` page, measured as its compact UTF-8 JSON serialization; a group larger than the page returns bounded fragments with a continuation position | Runtime `read_context_history` tool | [WRK-R191](../execution/worker.md) |
@@ -1047,7 +1047,7 @@ its owning requirement.
 | `LIM-WSP-9` | 3 context lines | the single exact replacement hunk used for inputs above LIM-WSP-8 | Runtime workspace diff renderer | [WSP-R124](../tools/workspace.md) |
 | `LIM-WSP-10` | 5 seconds for repetitive files above 4 MiB, including patch rendering | workspace diff rendering (regression budget) | workspace diff regression test | [WSP-R125](../tools/workspace.md) |
 | `LIM-WSP-11` | 100 entries (default `limit`) | page size of `ls`, `glob`, `grep` and `changed_paths` | filesystem@1 and workspace-changes@1 tools | [WSP-R132](../tools/workspace.md) |
-| `LIM-WSP-12` | 200 lines (default `max_lines`) | page size of `read_file` | filesystem@1 read_file | [WSP-R132](../tools/workspace.md) |
+| `LIM-WSP-12` | 1–400 lines (default 200), 128 KiB of displayed UTF-8 text per page, 16 MiB of UTF-8 input per file | `read_file` window and scan bounds | filesystem@1 read_file | [WSP-R132](../tools/workspace.md) |
 | `LIM-WSP-13` | 65536 bytes (default `max_bytes`) | output of `diff` | workspace-changes@1 diff | [WSP-R134](../tools/workspace.md) |
 | `LIM-WSP-14` | 16 MiB | overlay workspace state export and decode budget, independent of the generic Artifact payload ceiling (LIM-ART-4, currently 64 MiB); the exporter uses the minimum of this ceiling and the generic Artifact transport limit | Runtime overlay exporter and state decoder | [WSP-R141](../tools/workspace.md) |
 | `LIM-WSP-15` | 30 seconds (default); finite and positive | process-local `operation_timeout_seconds` of local direct filesystem work | Runtime workspace provider; set by --workspace-operation-timeout-seconds or CONTRACTOR_WORKSPACE_OPERATION_TIMEOUT_SECONDS | [WSP-R155](../tools/workspace.md) |

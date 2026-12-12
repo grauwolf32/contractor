@@ -435,7 +435,7 @@ func (l *loader) compactorPolicy(raw string) (contracts.ResolvedModelPolicy, err
 	if !ok {
 		return contracts.ResolvedModelPolicy{}, fmt.Errorf("compactorModelPolicy selects unknown ModelPolicy %q", selector)
 	}
-	if err := policy.ValidateForCompactor(); err != nil {
+	if err := policy.ValidateForWorkerCompactor(); err != nil {
 		return contracts.ResolvedModelPolicy{}, err
 	}
 	return policy.Clone(), nil

@@ -66,6 +66,7 @@ def test_source_read_prepares_only_the_requested_window_off_loop(tmp_path, monke
         await tools["open_source_archive"]("inputs", "source")
         try:
             result = await tools["read_source"]("large.py", start_line=2, max_lines=1)
+            assert result.pop("nextCursor")
             assert result == {
                 "path": "large.py",
                 "size": len(payload),
@@ -1093,3 +1094,46 @@ def test_configured_source_declared_and_streamed_budgets() -> None:
         pytest.raises(ValueError, match="streamed limit"),
     ):
         source_archive_module._read_member_bounded(archive, archive.infolist()[0], limits)
+
+
+def test_source_excerpts_include_late_matches(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = ReadOnlyArtifactClient()
+        content = "ß" * 700 + "BLUEberry" + "z" * 800
+        client.seed("inputs", "source", "application/zip", make_zip({"main.py": content}))
+        tools = await make_tools(tmp_path, client, WorkerState())
+        await tools["open_source_archive"]("inputs", "source")
+        for regex in (True, False):
+            (hit,) = (await tools["search_source"]("blueberry", regex=regex))["matches"]
+            assert hit["column"] == 701 and hit["textTruncated"]
+            assert len(hit["text"]) == 500 and "BLUEberry" in hit["text"]
+            assert content[hit["textStartColumn"] - 1 :][:500] == hit["text"]
+
+    asyncio.run(scenario())
+
+
+def test_source_cursor_recovers_all_text_including_oversized_eof(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        text = "界" * 110000 + "\r\nnext\r" + "🦊" * 40000
+        client = ReadOnlyArtifactClient()
+        client.seed("inputs", "source", "application/zip", make_zip({"a": text, "b": "other"}))
+        tools = await make_tools(tmp_path, client, WorkerState())
+        await tools["open_source_archive"]("inputs", "source")
+        read = tools["read_source"]
+        page = await read("a")
+        assert page["partialLine"]
+        cursor = page["nextCursor"]
+        for bad in [None, False, 0, cursor + "a"]:
+            with pytest.raises(ToolInputError, match="cursor"):
+                await read("a", cursor=bad)
+        with pytest.raises(ToolInputError, match="cursor"):
+            await read("b", cursor=cursor)
+        joined = page["text"]
+        while page["nextCursor"]:
+            page = await read("a", cursor=page["nextCursor"], max_lines=1)
+            assert page["text"] and len(page["text"].encode()) <= 128 * 1024
+            joined += page["text"]
+        assert not page["truncated"] and joined == text
+        await read.close()
+
+    asyncio.run(scenario())

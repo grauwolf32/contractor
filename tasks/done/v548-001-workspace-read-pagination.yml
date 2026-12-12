@@ -1,0 +1,91 @@
+schema_version: "1.0"
+id: V548-001
+title: Resume workspace file reads without skipping UTF-8 text at page boundaries
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-007
+priority: P2
+status: completed
+implementation_commit: cfcef839e285f2d04a251e5ca91c768db00908ec
+depends_on: []
+languages: [python, markdown]
+goal: A Worker can reconstruct an unchanged text file by following bounded read_file pages.
+context:
+  authority: >-
+    On 2026-12-12 the user requested Contractor tool improvements. The agent
+    selected this correction to the existing resumable-read guarantee in WSP-R137.
+  specification:
+    - docs/spec/tools/workspace.md#WSP-R63
+    - docs/spec/tools/workspace.md#WSP-R69
+    - docs/spec/tools/workspace.md#WSP-R132
+    - docs/spec/tools/workspace.md#WSP-R137
+  severity: medium
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/filesystem/tools.py:803-814 emits a
+    partial row even after whole rows. At :621-629 nextLine advances past that
+    row. With one byte left and a following multibyte character, the row can
+    even be empty. A single oversized line at EOF has no way to read its tail.
+  siblings: >-
+    Plain and numbered displays share the same implementation across local,
+    memory, direct and overlay workspaces. Artifact reads already continue within
+    oversized lines. Archive and LikeC4 excerpts have their own partialLine
+    contracts. No Server, CLI, public API, wire or UI client pages read_file.
+  boundary: >-
+    The Runtime owns the model-facing window. Use the existing signed filesystem
+    cursor for a line and UTF-8 byte position bound to the session, normalized
+    path, display mode and exact text of the one file. Reacquire from the reader
+    each time. No retained files, extra workspace snapshots or persistent state.
+    A change to an unrelated file has no bearing on the selected text.
+  alternatives: >-
+    Whole-line deferral alone leaves oversized lines unreadable. An unsigned
+    offset can combine revisions. Revisit indexing or retention only if measured
+    reread cost requires it and the workspace owner can guarantee freshness.
+scope:
+  in:
+    - Resume ordinary and split rows with exact byte counts, absolute numbering and final-only newline metadata.
+    - Keep the existing 16 MiB input, 128 KiB visible text and 400 row caps, off-loop processing and joined cancellation.
+    - Test the selected callable on real workspace sessions and document the continuation contract.
+  out:
+    - New tool names, storage or snapshot semantics, other text readers, deployment and live Evals.
+failure_outcomes:
+  - operation: Read one workspace file page
+    success: Return complete rows when possible and a progressing continuation for every truncated page.
+    permanent: Reject invalid or stale continuations as workspace_cursor_invalid and preserve existing file and range errors.
+    retryable: Keep existing storage error handling without internal retries.
+    ambiguous: Read-only operation with no writes or receipts. Reusing the same cursor on unchanged text returns the same window.
+    cancelled: Join the owned read and window processing before propagating cancellation.
+    timeout: Keep existing workspace operation deadlines and input bounds.
+acceptance_criteria:
+  - id: A1
+    text: A later row that does not fit remains whole for the following page, with or without line numbers.
+  - id: A2
+    text: A single oversized UTF-8 row can span several bounded pages including at EOF. Reassembly preserves CRLF, LF, CR, empty and unterminated lines.
+  - id: A3
+    text: Wrong-session, wrong-query, altered and stale cursors fail. Unrelated edits do not invalidate a read. Real tool regressions fail on the original code.
+tests:
+  - command: cd runtime && uv run pytest -W error tests/test_filesystem_toolset.py tests/test_numbered_file_reads.py tests/test_filesystem_observations.py tests/test_projectfs_local_direct.py tests/test_capabilities.py tests/test_toolset_cursors.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression_before: >-
+    The initial 13 new cases failed before implementation, including a nextLine
+    that skipped a multibyte row and an oversized final row with no continuation.
+  focused: >-
+    The six Runtime modules above passed all 156 tests with warnings as errors.
+    The existing filesystem wire-format test and its golden bytes are unchanged.
+    make lint and git diff --check passed.
+  reconstruction: >-
+    Additional deterministic checks reconstructed 250 samples over 1993 pages
+    with varying row and byte budgets, Unicode and mixed line endings. A 16 MiB
+    input containing an oversized Unicode row, CRLF and a final character
+    reconstructed with an identical SHA-256 digest in 129 pages in each display mode.
+  wider_suite: >-
+    An intermediate make test-runtime run reported 7330 passed, 155 skipped
+    and 18 failed. One failure exposed an incompatible internal cursor encoder
+    call. Restoring snapshot handling fixed it in the final focused suite.
+    Replaying the failing cases with the original Runtime sources at
+    8d91136b1c6b6c69e3149a31be7e008357453661 reproduced exactly the other 17
+    failures in test_ffuf_engagement.py. That module was unchanged. The full
+    Runtime gate was not rerun or claimed as passing.

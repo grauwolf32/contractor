@@ -151,7 +151,10 @@
           "maximum": 16
         },
         "policy": {
-          "$ref": "common.schema.json#/$defs/workerCompactorModelPolicy"
+          "allOf": [
+            {"$ref": "common.schema.json#/$defs/workerCompactorModelPolicy"},
+            {"properties": {"maxModelCalls": {"const": 1}}}
+          ]
         }
       }
     }

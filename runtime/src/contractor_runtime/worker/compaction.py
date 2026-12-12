@@ -15,7 +15,7 @@ import json
 import math
 import uuid
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
 from google.adk.agents import LlmAgent
@@ -37,6 +37,7 @@ from contractor_runtime.reasoning import (
     REASONING_TRUNCATED_MEMBER,
     ReasoningBudget,
 )
+from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.worker.summarizer import _project_event, _without_reasoning
 
@@ -44,7 +45,9 @@ from contractor_runtime.worker.summarizer import _project_event, _without_reason
 MAX_COMPACTIONS_PER_ALLOCATION = 32
 MAX_RECENT_GROUPS_BYTES = 128 * 1024
 MAX_COMPACTOR_INPUT_BYTES = 8 * 1024 * 1024
-MAX_COMPACTION_SUMMARY_BYTES = 16 * 1024
+MAX_COMPACTION_SUMMARY_BYTES = 24 * 1024
+_COMPACTION_SUMMARY_TARGET_BYTES = MAX_COMPACTION_SUMMARY_BYTES // 2
+_COMPACTION_REPAIR_TARGET_BYTES = 8 * 1024
 MAX_RETAINED_HISTORY_BYTES = 32 * 1024 * 1024
 MAX_RETAINED_HISTORY_GROUPS = 4096
 MAX_HISTORY_PAGE_BYTES = 32 * 1024
@@ -179,6 +182,7 @@ class ContextArchive:
         self._active: list[Event] = []
         self._pending_calls: set[str] = set()
         self._bytes = 0
+        self._continuations: set[tuple[int, int]] = set()
         self.unsafe: str | None = None
 
     @property
@@ -193,12 +197,24 @@ class ContextArchive:
         return event_id in self._ids
 
     def history_page(self, first: int, position: Any, *, last: int) -> Mapping[str, Any]:
-        projection = self._groups[first - 1].projection
-        if type(position) is not int or not 0 <= position < max(1, len(projection)):
+        if type(position) is not int or (
+            position != 0 and (first, position) not in self._continuations
+        ):
             raise ToolInputError(
                 "position must be a nextPosition of the same group", code="invalid_history_position"
             )
-        return _history_page(self._groups, first, position, last=last)
+        page = _history_page(self._groups, first, position, last=last)
+        # One deterministic boundary per fragment. Replays neither consume nor
+        # grow this invocation's index, bounded by the retained archive.
+        if page.get("nextPosition"):
+            self._continuations.add((first, page["nextPosition"]))
+        return page
+
+    def commit_projections(self, changes: tuple[_Group, ...]) -> None:
+        for group in changes:
+            index = group.ordinal - 1
+            self._bytes += group.size - self._groups[index].size
+            self._groups[index] = group
 
     async def observe(self, event: Event) -> None:
         if event.author in {"user", MARKER_AUTHOR} or event.content is None:
@@ -289,6 +305,7 @@ class CheckpointPlan:
     document: str
     source_bytes: int
     groups_seen: int
+    projected_changes: tuple[_Group, ...] = ()
     reasoning_available: int = 0
     reasoning_included: int = 0
     reasoning_truncated: int = 0
@@ -422,7 +439,7 @@ class CompactionCoordinator:
             header[REASONING_TRUNCATED_MEMBER] = budget.omitted or any(
                 group.reasoning_truncated for group in selected
             )
-        document = await to_thread_until_done(
+        document, changes = await to_thread_until_done(
             _compactor_document,
             _dump(header),
             tuple(selected),
@@ -440,6 +457,7 @@ class CompactionCoordinator:
             source_bytes=sum(group.evidence_size for group in selected)
             + len(self._memory.encode("utf-8")),
             groups_seen=len(groups),
+            projected_changes=changes,
             reasoning_available=sum(group.reasoning_available for group in selected),
             reasoning_included=len(admitted),
             reasoning_truncated=sum(
@@ -450,12 +468,18 @@ class CompactionCoordinator:
             ),
         )
 
-    def validate_summary(self, plan: CheckpointPlan, candidate: str | None) -> str:
+    def validate_summary(
+        self,
+        plan: CheckpointPlan,
+        candidate: str | None,
+        *,
+        is_private: Callable[[str], bool] | None = None,
+    ) -> str:
         if candidate is None or not candidate.strip():
             raise WorkerCompactionError.failed("empty_output")
         try:
-            value = json.loads(candidate)
-        except ValueError:
+            value = strict_json_loads(candidate)
+        except (ValueError, RecursionError):
             raise WorkerCompactionError.failed("invalid_output") from None
         if not isinstance(value, dict) or set(value) != {"summary"}:
             raise WorkerCompactionError.failed("invalid_output")
@@ -463,6 +487,8 @@ class CompactionCoordinator:
         if not isinstance(summary, str) or not summary.strip():
             raise WorkerCompactionError.failed("invalid_output")
         summary = summary.strip()
+        if is_private is not None and is_private(summary):
+            raise WorkerCompactionError.failed("unsafe_output")
         size = len(summary.encode("utf-8"))
         if size > MAX_COMPACTION_SUMMARY_BYTES:
             raise WorkerCompactionError.failed("summary_too_large")
@@ -496,6 +522,9 @@ class CompactionCoordinator:
             raise WorkerCompactionError.failed("stale_checkpoint")
 
     def commit(self, plan: CheckpointPlan, summary: str, marker: Event) -> None:
+        if self._archive is None:
+            raise RuntimeError("Worker compaction has no active invocation")
+        self._archive.commit_projections(plan.projected_changes)
         self._compacted_groups = plan.last_group
         self._compacted_ids = plan.event_ids
         self._memory = summary
@@ -561,18 +590,21 @@ class CompactionCoordinator:
 
 def _compactor_document(
     head: str, groups: tuple[_Group, ...], reasoning_groups: frozenset[int]
-) -> str:
-    history = ",".join(
-        f'{{"group":{group.ordinal},"events":{_group_events(group, reasoning_groups)}}}'
-        for group in groups
-    )
-    return f'{_COMPACTOR_PREAMBLE}{{"checkpoint":{head},"history":[{history}]}}'
-
-
-def _group_events(group: _Group, reasoning_groups: frozenset[int]) -> str:
-    if not group.reasoning_bytes or group.ordinal in reasoning_groups:
-        return group.projection
-    return _dump(_without_reasoning(json.loads(group.projection)))
+) -> tuple[str, tuple[_Group, ...]]:
+    # Prepare the exact history view once, off the loop. Failed marker writes
+    # must leave all original groups available for selection.
+    changes = []
+    history = []
+    for group in groups:
+        events = group.projection
+        if group.reasoning_bytes and group.ordinal not in reasoning_groups:
+            events = _dump(_without_reasoning(json.loads(events)))
+            changes.append(
+                replace(group, projection=events, size=group.evidence_size, reasoning_bytes=0)
+            )
+        history.append(f'{{"group":{group.ordinal},"events":{events}}}')
+    document = f'{_COMPACTOR_PREAMBLE}{{"checkpoint":{head},"history":[{",".join(history)}]}}'
+    return document, tuple(changes)
 
 
 def _json_bytes(value: Any) -> int:
@@ -691,7 +723,8 @@ _COMPACTOR_SYSTEM_INSTRUCTION = (
     "summary with one updated summary of the supplied history and return only the "
     "required structured object with its summary field. "
     f"The summary must be at most {MAX_COMPACTION_SUMMARY_BYTES} bytes of UTF-8. "
-    "Keep it concise and smaller than the history it replaces."
+    "Preserve decisions, unresolved questions and exact references; group repeated details "
+    "instead of accumulating a transcript. Keep it smaller than the history it replaces."
 )
 
 
@@ -728,6 +761,12 @@ class _OneShotCompactorModel(OneShotModel):
         self._usage = usage_metadata
 
 
+@dataclass(frozen=True, slots=True)
+class CompactorReply:
+    candidate: str | None
+    total_tokens: int | None
+
+
 async def run_compactor(
     *,
     model: BaseLlm,
@@ -736,7 +775,8 @@ async def run_compactor(
     document: str,
     invocation_id: str,
     observer: CompactorObserver,
-) -> str | None:
+    repair: bool = False,
+) -> CompactorReply:
     """One tool-free compactor call charged to the owning invocation (WRK-R186)."""
 
     one_shot = _OneShotCompactorModel(model)
@@ -753,9 +793,22 @@ async def run_compactor(
         await observer.before_context_compactor_call(invocation_id=invocation_id)
         started = True
 
-    instruction = f"{_COMPACTOR_SYSTEM_INSTRUCTION}\n\n{config.instructions.text}"
+    target = _COMPACTION_REPAIR_TARGET_BYTES if repair else _COMPACTION_SUMMARY_TARGET_BYTES
+    instruction = (
+        f"{_COMPACTOR_SYSTEM_INSTRUCTION} Aim for at most {target} UTF-8 bytes to leave headroom."
+        f"\n\n{config.instructions.text}"
+    )
     if config.include_reasoning:
         instruction = f"{instruction}\n\n{REASONING_INPUT_INSTRUCTION}"
+    if repair:
+        instruction += (
+            "\n\nThe previous compaction response exceeded the accepted UTF-8 byte limit. "
+            "Rebuild a shorter summary from the same original history. "
+            f"Aim for at most {_COMPACTION_REPAIR_TARGET_BYTES} UTF-8 bytes. "
+            "Merge repeated details and retain only decisions, open questions and exact "
+            "references needed to continue. Earlier details remain available through history. "
+            "Return the same required JSON object."
+        )
     agent = LlmAgent(
         name="contractor_worker_context_compactor",
         description="Compact earlier Worker history into one bounded summary.",
@@ -799,4 +852,4 @@ async def run_compactor(
     limit = policy.max_total_tokens
     if total is not None and limit is not None and total > limit:
         raise WorkerCompactionError.failed("compactor_token_limit")
-    return candidate
+    return CompactorReply(candidate=candidate, total_tokens=total)

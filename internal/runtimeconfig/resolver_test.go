@@ -346,6 +346,13 @@ func TestResolverRejectsUnauthorizedRoutesAndCredentialKinds(t *testing.T) {
 			t.Fatalf("compactor-authorized shared route = (%+v, %v)", resolved, err)
 		}
 
+		compactor.MaxModelCalls = 2
+		input.CompactorModelPolicy = &compactor
+		repaired, repairErr := ResolveRuntimeConfig(input)
+		if repairErr != nil || repaired.Validate() != nil || repaired.CompactorModelPolicy.MaxModelCalls != 2 {
+			t.Fatalf("repair policy resolution failed: %v", repairErr)
+		}
+
 		withTools := compactor
 		withTools.MaxToolCalls = 1
 		input.CompactorModelPolicy = &withTools

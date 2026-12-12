@@ -1,0 +1,163 @@
+{
+  "at": "2026-12-11T21:07:35.658508+00:00",
+  "state": "ready",
+  "releaseSource": {
+    "sourceCommit": "cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e",
+    "deployedBaselineCommit": "9488965575506c4050fd353b3437637808c5fe13",
+    "verifiedImplementationCommit": "21a56c69da54f8fea2734efe840dd4c797905c13",
+    "productionCodePins": {
+      "internal/config/execution_config.go": "sha256:42d80d23b84ed5edb41ab40ceccda0df6bc1410a8a3eca83c123c9cac60a2f0f",
+      "internal/config/resolved/execution_config.go": "sha256:1d005a662bad74beb32fbadeda41e5ad700f18703242e4cf07bbf87ccfcad92b",
+      "internal/contracts/worker_context.go": "sha256:72777635f7242094707b2990cb0ef4abb50b0051c16d5fe26da6dc7c2a31cc6b",
+      "internal/runtimeconfig/resolver.go": "sha256:79d7d801e184772418d106c2d779976ed2e7f490b43c260c80de2258f93b9797",
+      "runtime/src/contractor_runtime/contracts/planner.py": "sha256:3b8fbb802e03a7ff6f5854f692497d589dc0c5a8fbc858b18c01f763477207d7",
+      "runtime/src/contractor_runtime/contracts/settings.py": "sha256:0f92a8af44b954ef0ef74ccca693dfe29f12869ec7b1766127cd3786d9ddaede",
+      "runtime/src/contractor_runtime/worker/compaction.py": "sha256:6bb549cf27070a6d1a66918604de4a982f88c7c30f0b275ae4baec68b9da9c9a",
+      "runtime/src/contractor_runtime/worker/runtime.py": "sha256:677170bd8d7316300f916215aaf372f6a621a4741fed340d3d0483fbf4d74bfe",
+      "api/v1alpha1/common.schema.json": "sha256:efa5e062879714f9c74679cdc371dfa5c80164f8b3700eec80dc2b6b3994d1b0",
+      "api/v1alpha1/planner-execution.schema.json": "sha256:66a9f17e0db9606c4f1a2e1e7ab5eba29d36f93095899c4ef0c805dd5cc11035"
+    },
+    "placementChangeExcluded": true,
+    "schemaMigrations": [],
+    "at": "2026-12-11T21:01:59.490597+00:00"
+  },
+  "fleet": [
+    {
+      "instanceId": "runtime-604271cf-5934-4524-a445-66a7785376a8",
+      "placementLabels": [
+        "local"
+      ],
+      "allocationSlots": 4,
+      "state": "idle"
+    },
+    {
+      "instanceId": "runtime-e13386a2-b33e-4474-b67d-23ce094c092d",
+      "placementLabels": [
+        "cloud",
+        "cloud/cloudru1",
+        "cloud/cloudru1/htb"
+      ],
+      "allocationSlots": 1,
+      "state": "idle"
+    },
+    {
+      "instanceId": "runtime-fce7a67b-4a4f-45fb-a3c0-f49f0091d084",
+      "placementLabels": [
+        "local",
+        "local/v536-compactor"
+      ],
+      "allocationSlots": 4,
+      "state": "idle"
+    },
+    {
+      "instanceId": "runtime-fd566194-28e7-47c5-9243-848bcb6b68dd",
+      "placementLabels": [
+        "cloud",
+        "cloud/cloudru2"
+      ],
+      "allocationSlots": 4,
+      "state": "idle"
+    }
+  ],
+  "sameModel": true,
+  "sameScheduler": true,
+  "modelAdmission": 1,
+  "catalog": {
+    "state": "ready",
+    "newImmutableManifests": 9,
+    "sourceCommit": "d5125877e73be8494244deaf58bf95795fb33f65"
+  },
+  "authorization": {
+    "at": "2026-12-11T21:06:47.782184+00:00",
+    "credentialId": "cloud-llm-qwen4-summary24-20261212",
+    "maxParallelRequests": 1,
+    "addedPolicy": {
+      "policyId": "eval_long_source_compactor_24krepair",
+      "version": "1",
+      "digest": "sha256:6833998cbb22752672a2f75ffa20c0280134543b8de6942042e7638d809cfb45"
+    },
+    "runtimeConfig": {
+      "name": "cloud-llm",
+      "version": "qwen4-summary24-20261212",
+      "digest": "sha256:5a423ffbcaa360c8f1baa0e09a9ebc4ca93ebe8312bcbc48341569dd42c3fc1f"
+    },
+    "bindingRevision": "4",
+    "modelsUnchanged": true,
+    "schedulerUnchanged": true
+  },
+  "priorSeriesEvidence": "../long-source-cycle-continuation6-20261211/final-accounting.json",
+  "priorTraceInventoryPreserved": true,
+  "freshReceiver": {
+    "traceEvidenceRoot": "/Users/ruslan/.codex/worktrees/audit-budget-repeat-20261211/contractor/.local/long-source-summary24-repair-20261212/trace-evidence",
+    "receiverHealthURL": "http://127.0.0.1:16006/healthz",
+    "receiverInventoryId": "be15b1e1a58d7e85224e3b6c08324b9da381a5ef150d88f342618690c255a184",
+    "receiverBudget": {
+      "plannedRuns": 494,
+      "reserveRuns": 50,
+      "runBudget": 544,
+      "perRunByteLimit": 134217728,
+      "perRunSpanLimit": 4096,
+      "byteBudget": 73014444032,
+      "fileBudget": 2228224
+    },
+    "health": {
+      "byteBudget": 73014444032,
+      "diskFreeBytes": 1473963499520,
+      "fileBudget": 2228224,
+      "files": 0,
+      "gapRecorded": false,
+      "healthy": true,
+      "inventoryId": "be15b1e1a58d7e85224e3b6c08324b9da381a5ef150d88f342618690c255a184",
+      "perRunByteLimit": 134217728,
+      "perRunSpanLimit": 4096,
+      "remainingBytes": 73014444032,
+      "remainingFileSlots": 2228224,
+      "remainingRunSlots": 544,
+      "requestByteLimit": 16777216,
+      "runBudget": 544,
+      "runs": 0,
+      "spoolBytes": 0
+    }
+  },
+  "migrations": [],
+  "modelCallsStarted": false,
+  "deployedSourceVerification": {
+    "at": "2026-12-11T21:10:31.145180+00:00",
+    "sourceCommit": "cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e",
+    "verifiedChangedRuntimeFiles": {
+      "runtime/src/contractor_runtime/contracts/planner.py": "sha256:3b8fbb802e03a7ff6f5854f692497d589dc0c5a8fbc858b18c01f763477207d7",
+      "runtime/src/contractor_runtime/contracts/settings.py": "sha256:0f92a8af44b954ef0ef74ccca693dfe29f12869ec7b1766127cd3786d9ddaede",
+      "runtime/src/contractor_runtime/worker/compaction.py": "sha256:6bb549cf27070a6d1a66918604de4a982f88c7c30f0b275ae4baec68b9da9c9a",
+      "runtime/src/contractor_runtime/worker/runtime.py": "sha256:677170bd8d7316300f916215aaf372f6a621a4741fed340d3d0483fbf4d74bfe"
+    },
+    "fleet": {
+      "cloudru1": {
+        "sourceFilesMatch": true,
+        "files": 4,
+        "release": "/opt/contractor-runtime/releases/cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e",
+        "executingUnitReleaseMatches": true
+      },
+      "cloudru2": {
+        "sourceFilesMatch": true,
+        "files": 4,
+        "release": "/opt/contractor-runtime/releases/cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e",
+        "executingUnitReleaseMatches": true
+      },
+      "runtime-local-1": {
+        "sourceFilesMatch": true,
+        "files": 4,
+        "release": "/Users/ruslan/src/contractor/.local/demo/releases/summary24-repair-cc543e5bfba1"
+      },
+      "runtime-local-2": {
+        "sourceFilesMatch": true,
+        "files": 4,
+        "release": "/Users/ruslan/src/contractor/.local/demo/releases/summary24-repair-cc543e5bfba1"
+      }
+    },
+    "serverBinarySHA256": "sha256:214bacf34485cc972eb0b3107d5dbca0f6efd841c5769e75534cae67522fe19d",
+    "nativeBuildAttestationAvailable": false,
+    "scope": "Checked immutable filesystem bytes and local executing paths; model weights are not attested.",
+    "verifiedAt": "2026-12-11T21:15:17.789225+00:00"
+  },
+  "sourceHashesVerified": true
+}

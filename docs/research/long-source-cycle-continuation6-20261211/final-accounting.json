@@ -1,0 +1,295 @@
+{
+  "observedAt": "2026-12-11T21:01:19.643970+00:00",
+  "experimentId": "experiment-fd0f3b810a6b64d2be38503cb4f834c7",
+  "nativeState": "finished",
+  "freshness": "current",
+  "allAuditsAndRunsReleased": true,
+  "modelsUnchanged": true,
+  "concurrency": 1,
+  "members": [
+    {
+      "caseId": "vaultpay-repeat-1",
+      "variant": "control",
+      "memberId": "91b19d479ff455a5749007e2d5884b070fdf4bec5062c776f602b9f6abe040d5",
+      "auditId": "audit-eval-09c33d869ee8aecce9c62e6299c33944032a25c4872212326b459d52ca25863e",
+      "nativeMemberState": "succeeded",
+      "auditState": "completed",
+      "holdState": "released",
+      "runs": 22,
+      "runOutcomes": {
+        "succeeded": 21,
+        "failed": 1
+      },
+      "acceptedChecks": 14,
+      "acceptedChecksAfterCompaction": 11,
+      "lateAcceptedChecksAbove30": 0,
+      "maxTaskOrdinal": 22,
+      "committedCheckpoints": 25,
+      "totalTokens": 5924971,
+      "tokenCoverage": "complete",
+      "phaseTokens": {
+        "main": 5078853,
+        "compaction": 844597,
+        "finalization": 1521,
+        "summarization": 0
+      },
+      "failedRuns": [
+        {
+          "runId": "run_c1fc5fca95e5648f94e1893f2e4b3b50",
+          "ordinal": 22,
+          "role": "generate",
+          "state": "failed",
+          "causes": [
+            "summary_too_large"
+          ]
+        }
+      ],
+      "privateExportDigests": {
+        "audit": "sha256:b97102f2a6d7c15308b92efee286639707c2169c8cfa5ca4600fb73d1daf89e5",
+        "tasks": "sha256:3dcd8b76749b5430e12a3edbc2ea2273db08ba7c70b229e988ca719c2a4c067b",
+        "runs": "sha256:f33896ae03a152f4d11d3a22fd080a5186ff0f22fe0c6b4421b25cc11d396095",
+        "cost": "sha256:3de7914581f8c22fb0554f57083a9cf142aa5626f97331013589c0ebe1d2adee",
+        "member": "sha256:017a08849a801648cab00e899d3c026869cbbe83c5c8e6265b825cd5cd2611e4"
+      }
+    },
+    {
+      "caseId": "vaultpay-repeat-1",
+      "variant": "candidate",
+      "memberId": "789ab72b3fd913e380589464538713727f533f0a119ca8c20d8528577536eb1b",
+      "auditId": "audit-eval-1e6d7e5308c524dc6c4661b9f418e71a587220cc1b262876f118f926db0e5f49",
+      "nativeMemberState": "succeeded",
+      "auditState": "completed",
+      "holdState": "released",
+      "runs": 13,
+      "runOutcomes": {
+        "succeeded": 12,
+        "failed": 1
+      },
+      "acceptedChecks": 8,
+      "acceptedChecksAfterCompaction": 2,
+      "lateAcceptedChecksAbove30": 0,
+      "maxTaskOrdinal": 13,
+      "committedCheckpoints": 7,
+      "totalTokens": 2939807,
+      "tokenCoverage": "complete",
+      "phaseTokens": {
+        "main": 2693261,
+        "compaction": 245676,
+        "finalization": 870,
+        "summarization": 0
+      },
+      "failedRuns": [
+        {
+          "runId": "run_38fb5d977362e0511f3a2c2f399b9cfd",
+          "ordinal": 13,
+          "role": "generate",
+          "state": "failed",
+          "causes": [
+            "summary_too_large"
+          ]
+        }
+      ],
+      "privateExportDigests": {
+        "audit": "sha256:1c177f1204e0c4be189d366df81980b6f552a3b5d4559f2da513f3fc39a871bf",
+        "tasks": "sha256:6088a2b8c8685d60de43dbc07ec3df0d6453a186915247e4eca69cac0d29ba47",
+        "runs": "sha256:7c42a65bd26d698a50bc414f417c643aa280c30e35f1d6f4d64c84134cce77a8",
+        "cost": "sha256:37605ed9fcd9b30695ae1afae2dd5a114f986fc1d1412ae5404aa79596987fe3",
+        "member": "sha256:0ac3899b95e06f9e4722d0871d890b0934049728d34868b914feefe7af934a36"
+      }
+    },
+    {
+      "caseId": "vaultpay-repeat-2",
+      "variant": "control",
+      "memberId": "adae50f2a95735f73026bcb47f689fdf037ed03b008ed218e73e2cec5ab1c3ab",
+      "auditId": "audit-eval-aa4ac1735518e6a5ca10ca8458964cdb3c191689f591f6655420649ead1fd549",
+      "nativeMemberState": "succeeded",
+      "auditState": "completed",
+      "holdState": "released",
+      "runs": 13,
+      "runOutcomes": {
+        "succeeded": 12,
+        "failed": 1
+      },
+      "acceptedChecks": 8,
+      "acceptedChecksAfterCompaction": 5,
+      "lateAcceptedChecksAbove30": 0,
+      "maxTaskOrdinal": 13,
+      "committedCheckpoints": 11,
+      "totalTokens": 3383139,
+      "tokenCoverage": "complete",
+      "phaseTokens": {
+        "main": 3034212,
+        "compaction": 348063,
+        "finalization": 864,
+        "summarization": 0
+      },
+      "failedRuns": [
+        {
+          "runId": "run_b02fb949ec53352157f86d9b79b50341",
+          "ordinal": 13,
+          "role": "generate",
+          "state": "failed",
+          "causes": [
+            "summary_too_large"
+          ]
+        }
+      ],
+      "privateExportDigests": {
+        "audit": "sha256:226d015e5511b4964ffb8d3adff81511cbdae74965bdb6adc5f104d1ea9e4c4e",
+        "tasks": "sha256:e474f1c99413a212ebad761fe21cba8a32b1177601840787a409f797c866c9b3",
+        "runs": "sha256:cdeac10ed82de365ac75b1d92765a7666172e0b10124c7e2fc251dfb18798c59",
+        "cost": "sha256:dc9dca1818ff87839367548fc584f57f97c66973400c9b4e909f26f810d25dd3",
+        "member": "sha256:36fe6f1992e33885ec1327c36dab96d83a699be0ae9e2c3e92a11241e21632cc"
+      }
+    },
+    {
+      "caseId": "vaultpay-repeat-2",
+      "variant": "candidate",
+      "memberId": "4f63d3ffed4d5711207bc9eb21fef94649e6c65f9d870acebf43f11dcbed4753",
+      "auditId": "audit-eval-b344b243897593006713668a1594f9e5988f86c88c0a044a9e540dcbaa7633d6",
+      "nativeMemberState": "succeeded",
+      "auditState": "completed",
+      "holdState": "released",
+      "runs": 10,
+      "runOutcomes": {
+        "succeeded": 9,
+        "failed": 1
+      },
+      "acceptedChecks": 6,
+      "acceptedChecksAfterCompaction": 1,
+      "lateAcceptedChecksAbove30": 0,
+      "maxTaskOrdinal": 10,
+      "committedCheckpoints": 3,
+      "totalTokens": 2299491,
+      "tokenCoverage": "complete",
+      "phaseTokens": {
+        "main": 2169439,
+        "compaction": 129382,
+        "finalization": 670,
+        "summarization": 0
+      },
+      "failedRuns": [
+        {
+          "runId": "run_25841c78824597f12c553c9f77a60ed7",
+          "ordinal": 10,
+          "role": "generate",
+          "state": "failed",
+          "causes": [
+            "summary_too_large"
+          ]
+        }
+      ],
+      "privateExportDigests": {
+        "audit": "sha256:de685c3e0ad221ae130fdeab42b13320d38b7cb3a66d67c9fc217a4ac5323ca4",
+        "tasks": "sha256:97c9bd2395dc2b3563f4ba50dd695a2fbae599edaa5a9b4d21c5115a4a3a48b7",
+        "runs": "sha256:e3be0474a4e2fcca464616660e509f4297bccc1915edfa244cb98e13a308a3b5",
+        "cost": "sha256:fd0d71f32bbc54a9860645a2ae52d7317b2b1c5c94ee01a3502b079a2bfc608a",
+        "member": "sha256:39568fce8aabbb4b7064840e6340a271fdf91981bc15145d53dec35e2993a911"
+      }
+    },
+    {
+      "caseId": "crapi-workshop-repeat-2",
+      "variant": "control",
+      "memberId": "a7acac0aeeafe71e9a8915fb6d5f44e8cefa732f0a8bac192876c7a21fc23eae",
+      "auditId": "audit-eval-467ab1622d254e69238106593a16a34489f2f7e5b0f4df06617cb51030c3e57a",
+      "nativeMemberState": "succeeded",
+      "auditState": "completed",
+      "holdState": "released",
+      "runs": 13,
+      "runOutcomes": {
+        "succeeded": 12,
+        "failed": 1
+      },
+      "acceptedChecks": 8,
+      "acceptedChecksAfterCompaction": 7,
+      "lateAcceptedChecksAbove30": 0,
+      "maxTaskOrdinal": 13,
+      "committedCheckpoints": 16,
+      "totalTokens": 4372098,
+      "tokenCoverage": "complete",
+      "phaseTokens": {
+        "main": 3873342,
+        "compaction": 497904,
+        "finalization": 852,
+        "summarization": 0
+      },
+      "failedRuns": [
+        {
+          "runId": "run_173d6ba6faebcf4f0722d4c9ea7a4802",
+          "ordinal": 13,
+          "role": "generate",
+          "state": "failed",
+          "causes": [
+            "summary_too_large"
+          ]
+        }
+      ],
+      "privateExportDigests": {
+        "audit": "sha256:bd6899fe651c75b154b04bd2379c78684dfcba9da26cdb3ca3acde002fc90557",
+        "tasks": "sha256:f047db7d7c50ea38dcfb7f22788b73060bc3fae22a5dd9f7d15f08ec2759f60a",
+        "runs": "sha256:45715bd89d5749820702f65b1c9338c99f8d58c5a91ffe413fbb0c8662507bd6",
+        "cost": "sha256:0679e1d044bb4652bf8bc8dde2fa9f1eb3098a55877d79c052b69e7701f72470",
+        "member": "sha256:36d8dad12bbfaf943e6f5440dd4af14f2fd5e1699ebe20d725a7fcd512a9264b"
+      }
+    },
+    {
+      "caseId": "crapi-workshop-repeat-2",
+      "variant": "candidate",
+      "memberId": "e16d629bb91c2590b6071e6d3767f284ad56e3537cefe0eba46f9459b8f0d7e8",
+      "auditId": "audit-eval-afb05360762db5f90f18d15e36428efe9fd40611c67d225a2f182417954f9b7d",
+      "nativeMemberState": "succeeded",
+      "auditState": "completed",
+      "holdState": "released",
+      "runs": 25,
+      "runOutcomes": {
+        "succeeded": 24,
+        "failed": 1
+      },
+      "acceptedChecks": 16,
+      "acceptedChecksAfterCompaction": 11,
+      "lateAcceptedChecksAbove30": 0,
+      "maxTaskOrdinal": 25,
+      "committedCheckpoints": 33,
+      "totalTokens": 8476872,
+      "tokenCoverage": "complete",
+      "phaseTokens": {
+        "main": 7346298,
+        "compaction": 1128900,
+        "finalization": 1674,
+        "summarization": 0
+      },
+      "failedRuns": [
+        {
+          "runId": "run_7d616ea8fc208526eb2c373637c3ce1c",
+          "ordinal": 25,
+          "role": "generate",
+          "state": "failed",
+          "causes": [
+            "ineffective"
+          ]
+        }
+      ],
+      "privateExportDigests": {
+        "audit": "sha256:673ae456630dd79cd9f39fda118a5102e7d6b965597399597985a8ba8d609f94",
+        "tasks": "sha256:752989cb1668bc28ffb574d83226f82fcf7074b4072eb1b1e93b4748fa40cda7",
+        "runs": "sha256:e05ae6e556c43e3255464166e3587b4e351eefd8ab1717970f37f95d0adf621c",
+        "cost": "sha256:91dea95e33fcd787e12df40b2cab8d0b9ebd32c8d83b6c58b2d351de9d5b1ea9",
+        "member": "sha256:646c8f83996ad0c2d8359f00c481b2c062260fc49659a37ce18a675702864c2b"
+      }
+    }
+  ],
+  "totalRuns": 96,
+  "totalKnownTokens": 27396378,
+  "costCoverage": "complete for six formal members; qualification and original cancelled overhead separate",
+  "tracesReconciled": true,
+  "nativeHumanReview": "unscored",
+  "preservedOriginalPair": [
+    "241dbacedcb186801498075771766a43d94affa9c4698727e4c3e10277dc2388",
+    "3995312addfe2d2952bb8caab3d699448a675678b674992beb7645aa85ae3168"
+  ],
+  "originalCancelledExperiment": "experiment-ddaecfc3fe71b535d16d24e7b0514efe",
+  "originalCancelledVaultpayKnownTokens": 3918245,
+  "originalCancelledVaultpayCoverage": "partial",
+  "sourceJudgment": "not completed; accepted check counts are not independently verified Findings",
+  "collectorInventoryPreserved": "a1149b9cd7b3b80e22c9fb8c7d326f02e1953cd7b6374e32bf17beb6a87b9856"
+}

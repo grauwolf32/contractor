@@ -519,6 +519,124 @@ const FIRST_DECIDED =
   "Decision recorded on “Any user can read any report”: Not an issue.";
 
 describe("Inbox", () => {
+  it("checks manual recovery before cutting to five rows", async () => {
+    const state = emptyServer();
+    for (let i = 0; i < 6; i++) {
+      const run = summaryOf("run_wait_" + i, "triage@3", "waiting", i + 1);
+      state.runs.push(run);
+      state.statuses[run.runId] = statusOf(run, {
+        recovery: {
+          code: "model_unavailable",
+          since: ago(10),
+          automaticUntil: ago(i === 5 ? 1 : -5),
+          requiresRetry: i === 5,
+        },
+      });
+    }
+    const gate = deferred<void>();
+    state.delay = (url) =>
+      url.pathname.endsWith("/run_wait_5") ? gate.promise : undefined;
+    const { router } = renderApplication("/", { server: inboxServer(state) });
+    try {
+      await screen.findByText(
+        "Nothing needs a decision. New possible issues land here.",
+      );
+      expect(screen.queryByText("Nothing needs you right now.")).toBeNull();
+      expect(screen.getByText("Checking what needs you…")).toBeVisible();
+    } finally {
+      gate.resolve();
+    }
+    await waitFor(() =>
+      expect(router.state.location.search).toContain("item=run:run_wait_5"),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Retry model connection" }),
+    ).toBeVisible();
+    expect(screen.queryByText(/Nothing is stuck/)).toBeNull();
+  });
+
+  it("keeps a failed waiting status out of the clear state", async () => {
+    const state = emptyServer();
+    state.runs = [summaryOf("run_unread", "triage@3", "waiting", 3)];
+    renderApplication("/", { server: inboxServer(state) });
+    const unblock = within(await findSection("Unblock"));
+    expect(
+      await unblock.findByText(/Some of this could not be loaded/),
+    ).toBeVisible();
+    expect(unblock.queryByText(/Nothing is stuck/)).toBeNull();
+  });
+
+  it("shows links even if page one has no recent completions or waiting Runs", async () => {
+    const state = emptyServer();
+    state.override = (url) => {
+      if (url.pathname !== "/v1/runs") return undefined;
+      const kind = url.searchParams.get("state");
+      const runState =
+        kind === "failed" || kind === "succeeded" ? kind : "running";
+      return json(
+        page(
+          Array.from({ length: 50 }, (_, i) =>
+            summaryOf(
+              "run_" + runState + i,
+              "triage@3",
+              runState,
+              7 * 24 * 60 + 10 + i,
+            ),
+          ),
+          "more",
+        ),
+      );
+    };
+    renderApplication("/", { server: inboxServer(state) });
+    for (const name of [
+      "See all active Runs",
+      "See all failed Runs",
+      "See all finished Runs",
+    ]) {
+      expect(await screen.findByRole("link", { name })).toBeVisible();
+    }
+    expect(
+      screen.queryByText(/Nothing is stuck|Nothing finished in the last/),
+    ).toBeNull();
+    expect(screen.queryByText("Your Inbox is clear")).toBeNull();
+  });
+
+  it("reads just the first report window and never classifies unread checks", async () => {
+    const state = busyServer();
+    const recent = Array.from({ length: 120 }, (_, i) =>
+      audit("project_shop", "recent_" + i, "completed", {
+        finishedAt: ago(i + 1),
+      }),
+    );
+    state.audits = { project_shop: recent };
+    state.runs = [];
+    state.reports = Object.fromEntries(
+      recent.map((a) => [a.auditId, build.report(a.auditId, "ready")]),
+    );
+    const server = inboxServer(state);
+    const queryClient = createApplicationQueryClient();
+    renderApplication("/", { server, queryClient });
+    const ready = within(await findSection("Ready"));
+    expect(
+      await ready.findByRole("link", { name: "See all reports" }),
+    ).toHaveAttribute("href", "/reports");
+    await waitFor(() => {
+      const statuses = queryClient.getQueriesData({
+        queryKey: ["cross-project", "report"],
+      });
+      expect(
+        statuses.filter(([, status]) => status !== undefined),
+      ).toHaveLength(20);
+    });
+    expect(
+      server.requests.filter((r) =>
+        new URL(r.url).pathname.endsWith("/report"),
+      ),
+    ).toHaveLength(20);
+    expect(ready.queryByText(/more finished checks/)).toBeNull();
+    expect(ready.getAllByRole("link")).toHaveLength(7);
+  });
+
   it("opens a loaded decision while reports wait and reuses availability on Reports", async () => {
     const state = busyServer();
     const gate = deferred<void>();

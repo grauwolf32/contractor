@@ -158,7 +158,7 @@
           ],
           "properties": {
             "maxModelCalls": {
-              "const": 1
+              "enum": [1, 2]
             }
           },
           "not": {

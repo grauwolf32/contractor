@@ -1,0 +1,36 @@
+{
+  "state": "ready before model qualification",
+  "newPID": 7838,
+  "historicalInventoryPreserved": true,
+  "budget": {
+    "plannedRuns": 494,
+    "reserveRuns": 50,
+    "runBudget": 544,
+    "perRunByteLimit": 134217728,
+    "perRunSpanLimit": 4096,
+    "byteBudget": 73014444032,
+    "fileBudget": 2228224
+  },
+  "health": {
+    "byteBudget": 73014444032,
+    "diskFreeBytes": 1476228775936,
+    "fileBudget": 2228224,
+    "files": 0,
+    "gapRecorded": false,
+    "healthy": true,
+    "inventoryId": "a1149b9cd7b3b80e22c9fb8c7d326f02e1953cd7b6374e32bf17beb6a87b9856",
+    "perRunByteLimit": 134217728,
+    "perRunSpanLimit": 4096,
+    "remainingBytes": 73014444032,
+    "remainingFileSlots": 2228224,
+    "remainingRunSlots": 544,
+    "requestByteLimit": 16777216,
+    "runBudget": 544,
+    "runs": 0,
+    "spoolBytes": 0
+  },
+  "receiverSourceSHA256": "sha256:5251c9f7dd73971aa31eebb15488c440e0b702f78291ad460e3fb1226fd9a90b",
+  "sameModel": true,
+  "modelAdmission": 1,
+  "newStandCreated": false
+}

@@ -1,12 +1,14 @@
 package auditdomain
 
 import (
-	"github.com/grauwolf32/contractor/internal/contracts"
+	"fmt"
 	"net/url"
 	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
 const MaximumDuplicateReviewFindings = 64
@@ -38,84 +40,235 @@ type DuplicateReviewGroup struct {
 }
 
 // ReviewDuplicateFindings forms deterministic, disjoint complete-link groups.
-// Every pair must match directly, so a broad observation cannot bridge groups.
+// A weaker match must never take a member out of an established group.
 func ReviewDuplicateFindings(inputs []DuplicateReviewInput) []DuplicateReviewGroup {
 	inputs = slices.Clone(inputs)
 	slices.SortFunc(inputs, func(a, b DuplicateReviewInput) int { return strings.Compare(a.FindingID, b.FindingID) })
-	groups := []DuplicateReviewGroup{}
-	for _, input := range inputs {
-		placed := false
-		for i := range groups {
-			pairs := []DuplicateReviewPair{}
-			for _, member := range groups[i].Members {
-				reasons := duplicateReviewReasons(member, input)
-				if len(reasons) == 0 {
-					break
-				}
-				pairs = append(pairs, DuplicateReviewPair{LeftID: member.FindingID, RightID: input.FindingID, Reasons: reasons})
-			}
-			if len(pairs) == len(groups[i].Members) {
-				groups[i].Members = append(groups[i].Members, input)
-				groups[i].Pairs = append(groups[i].Pairs, pairs[0])
-				placed = true
-				break
-			}
-		}
-		if !placed {
-			groups = append(groups, DuplicateReviewGroup{Members: []DuplicateReviewInput{input}, Pairs: []DuplicateReviewPair{}})
+
+	// Compute each unordered pair once, including when a later singleton
+	// needs to be checked against a group it failed to join on the first pass.
+	claims := make([]duplicateClaim, len(inputs))
+	matches := make([][]duplicateMatch, len(inputs))
+	for i, input := range inputs {
+		claims[i] = prepareDuplicateClaim(input)
+		matches[i] = make([]duplicateMatch, len(inputs))
+		for j := range i {
+			match := compareDuplicateClaims(claims[j], claims[i])
+			matches[i][j], matches[j][i] = match, match
 		}
 	}
-	return slices.DeleteFunc(groups, func(g DuplicateReviewGroup) bool { return len(g.Members) < 2 })
+
+	var groups [][]int
+	for i := range inputs {
+		groups = placeDuplicate(groups, matches, i, false)
+	}
+	var singles []int
+	for _, group := range groups {
+		if len(group) == 1 {
+			singles = append(singles, group[0])
+		}
+	}
+	groups = slices.DeleteFunc(groups, func(group []int) bool { return len(group) == 1 })
+	for _, i := range singles {
+		groups = placeDuplicate(groups, matches, i, true)
+	}
+
+	result := []DuplicateReviewGroup{}
+	for _, group := range groups {
+		if len(group) < 2 {
+			continue
+		}
+		slices.Sort(group)
+		anchor := group[0]
+		out := DuplicateReviewGroup{Members: []DuplicateReviewInput{inputs[anchor]}}
+		for _, member := range group[1:] {
+			out.Members = append(out.Members, inputs[member])
+			out.Pairs = append(out.Pairs, DuplicateReviewPair{
+				LeftID: inputs[anchor].FindingID, RightID: inputs[member].FindingID,
+				Reasons: matches[anchor][member].reasons,
+			})
+		}
+		result = append(result, out)
+	}
+	slices.SortFunc(result, func(a, b DuplicateReviewGroup) int {
+		return strings.Compare(a.Members[0].FindingID, b.Members[0].FindingID)
+	})
+	return result
 }
 
-func duplicateReviewReasons(a, b DuplicateReviewInput) []string {
-	if a.StandardRefs == nil || b.StandardRefs == nil {
-		return nil
-	}
-	leftKinds, rightKinds := duplicateWeaknessKinds(a), duplicateWeaknessKinds(b)
-	if len(leftKinds) > 0 && len(rightKinds) > 0 && !slices.Equal(leftKinds, rightKinds) {
-		return nil
-	}
-	if slices.Equal(leftKinds, []string{"file-exposure"}) && slices.Equal(leftKinds, rightKinds) {
-		left, right := duplicateExposedResource(a), duplicateExposedResource(b)
-		if left == "" || left != right {
-			return nil
+type duplicateMatch struct {
+	reasons          []string
+	needsDescription bool
+}
+
+func placeDuplicate(groups [][]int, matches [][]duplicateMatch, candidate int, allowDescription bool) [][]int {
+nextGroup:
+	for i, group := range groups {
+		for _, member := range group {
+			match := matches[candidate][member]
+			if len(match.reasons) == 0 || (match.needsDescription && !allowDescription) {
+				continue nextGroup
+			}
 		}
-		return []string{"Same reported file-exposure family (CWE-530/538/552)", "Same HTTP resource: " + left}
+		groups[i] = append(group, candidate)
+		return groups
+	}
+	return append(groups, []int{candidate})
+}
+
+// All signals are local to the bounded first-source excerpt. Locations and
+// title terms are reused across pairs; original report fields stay untouched.
+type duplicateClaim struct {
+	DuplicateReviewInput
+	kinds            []string
+	titleWords       map[string]bool
+	sites            []duplicateSite
+	resource         string
+	resourceReason   string
+	preciseReason    string
+	coordinateWords  map[string]bool
+	descriptionWords map[string]bool
+}
+
+// Keep hosts separate for EqualFold. Lowercasing the entire URL would also
+// make case-sensitive paths equivalent and loses Unicode host distinctions.
+type duplicateSite struct {
+	file, scheme, host, path string
+	detail                   string // explicit HTTP method or inclusive source span
+	reason                   string
+}
+
+func (s duplicateSite) sameSite(other duplicateSite) bool {
+	return s.file == other.file && s.scheme == other.scheme && s.path == other.path &&
+		strings.EqualFold(s.host, other.host)
+}
+
+func prepareDuplicateClaim(input DuplicateReviewInput) duplicateClaim {
+	claim := duplicateClaim{
+		DuplicateReviewInput: input,
+		kinds:                duplicateWeaknessKinds(input),
+		titleWords:           duplicateWords(input.Title),
+	}
+	if slices.Equal(claim.kinds, []string{"file-exposure"}) {
+		claim.resource = duplicateExposedResource(input)
+		claim.resourceReason = "Same HTTP resource: " + claim.resource
+	}
+	for _, location := range input.Locations {
+		var site duplicateSite
+		if location.File != "" {
+			site.file = location.File
+			site.reason = "Same source file: " + site.file
+			if location.Line != nil {
+				site.detail = fmt.Sprintf("%d-%d", *location.Line, *location.Line)
+			} else if r := location.Range; r != nil {
+				site.detail = fmt.Sprintf("%d-%d", r.StartLine, r.EndLine)
+			}
+		} else {
+			u, err := url.Parse(location.URL)
+			if err != nil || u.Host == "" || u.User != nil {
+				continue
+			}
+			site.scheme, site.host, site.path = u.Scheme, u.Host, u.EscapedPath()
+			site.detail = location.Method
+			site.reason = "Same HTTP path: " + site.scheme + "://" + site.host + site.path
+		}
+		claim.sites = append(claim.sites, site)
+	}
+	if claim.canCorroborate() {
+		site := claim.sites[0]
+		coordinate := site.file + ":" + site.detail
+		if site.file == "" {
+			coordinate = site.detail + " " + site.scheme + "://" + site.host + site.path
+		}
+		claim.preciseReason = "Same reported location: " + coordinate
+		claim.descriptionWords = duplicateWords(input.Description)
+		claim.coordinateWords = duplicateWords(coordinate)
+	}
+	return claim
+}
+
+func (c duplicateClaim) canCorroborate() bool {
+	return len(c.kinds) == 1 && c.kinds[0] != "file-exposure" &&
+		len(c.Locations) == 1 && len(c.sites) == 1 && c.sites[0].detail != ""
+}
+
+func compareDuplicateClaims(a, b duplicateClaim) duplicateMatch {
+	if a.StandardRefs == nil || b.StandardRefs == nil {
+		return duplicateMatch{}
+	}
+	if len(a.kinds) > 0 && len(b.kinds) > 0 && !slices.Equal(a.kinds, b.kinds) {
+		return duplicateMatch{}
+	}
+	if slices.Equal(a.kinds, []string{"file-exposure"}) && slices.Equal(a.kinds, b.kinds) {
+		if a.resource == "" || a.resource != b.resource {
+			return duplicateMatch{}
+		}
+		return duplicateMatch{reasons: []string{"Same reported file-exposure family (CWE-530/538/552)", a.resourceReason}}
+	}
+
+	shared := sharedDuplicateWords(a.titleWords, b.titleWords)
+	if len(shared) < 2 {
+		return duplicateMatch{}
+	}
+	if 2*len(shared)*100 < 45*(len(a.titleWords)+len(b.titleWords)) {
+		return corroboratedDuplicate(a, b, shared)
 	}
 	reasons := []string{}
 	if a.Subject != nil && b.Subject != nil && *a.Subject == *b.Subject {
 		reasons = append(reasons, "Same reported subject")
 	}
-	for _, left := range a.Locations {
-		for _, right := range b.Locations {
-			if left.File != "" && left.File == right.File {
-				reasons = append(reasons, "Same source file: "+left.File)
-			}
-			if left.URL != "" && right.URL != "" {
-				l, le := url.Parse(left.URL)
-				r, re := url.Parse(right.URL)
-				if le == nil && re == nil && l.Scheme == r.Scheme && strings.EqualFold(l.Host, r.Host) && l.EscapedPath() == r.EscapedPath() {
-					reasons = append(reasons, "Same HTTP path: "+l.Scheme+"://"+l.Host+l.EscapedPath())
-				}
-			}
+	for _, site := range a.sites {
+		if slices.ContainsFunc(b.sites, site.sameSite) {
+			reasons = append(reasons, site.reason)
 		}
 	}
-	shared, similar := sharedDuplicateWords(a.Title, b.Title)
-	// A coordinate alone frequently covers different security rules. Text must
-	// independently support a candidate, even when coordinates agree.
-	if !similar {
-		return nil
-	}
 	if len(reasons) == 0 && len(shared) < 4 {
-		return nil
+		return duplicateMatch{}
 	}
 	slices.Sort(reasons)
 	reasons = slices.Compact(reasons)
-	if len(reasons) > 3 {
-		reasons = reasons[:3]
+	return duplicateMatch{reasons: append(reasons[:min(3, len(reasons))], sharedTitleReason(shared))}
+}
+
+func corroboratedDuplicate(a, b duplicateClaim, shared []string) duplicateMatch {
+	if !a.canCorroborate() || !b.canCorroborate() ||
+		!a.sites[0].sameSite(b.sites[0]) || a.sites[0].detail != b.sites[0].detail ||
+		(a.Subject != nil && b.Subject != nil && *a.Subject != *b.Subject) {
+		return duplicateMatch{}
 	}
-	return append(reasons, "Shared title terms: "+strings.Join(shared, ", "))
+	if !supportsTitle(a, b) || !supportsTitle(b, a) {
+		return duplicateMatch{}
+	}
+	return duplicateMatch{needsDescription: true, reasons: []string{
+		"Same reported classification: " + a.kinds[0],
+		a.preciseReason,
+		sharedTitleReason(shared),
+		"Each description contains at least one extra term from the other title",
+	}}
+}
+
+// Do not count the location again as independent support. At least one
+// shared term and one term supported only by the opposite description must
+// remain, together covering at least half the non-location title terms.
+func supportsTitle(claim, other duplicateClaim) bool {
+	total, shared, extra := 0, 0, 0
+	for word := range claim.titleWords {
+		if claim.coordinateWords[word] {
+			continue
+		}
+		total++
+		if other.titleWords[word] {
+			shared++
+		} else if other.descriptionWords[word] {
+			extra++
+		}
+	}
+	return shared > 0 && extra > 0 && 2*(shared+extra) >= total
+}
+
+func sharedTitleReason(shared []string) string {
+	slices.Sort(shared)
+	return "Shared title terms: " + strings.Join(shared[:min(8, len(shared))], ", ")
 }
 
 // Classification is a conservative guard, not a taxonomy or an identity key.
@@ -156,20 +309,14 @@ func duplicateExposedResource(input DuplicateReviewInput) string {
 	return u.String()
 }
 
-func sharedDuplicateWords(a, b string) ([]string, bool) {
-	left, right := duplicateWords(a), duplicateWords(b)
+func sharedDuplicateWords(left, right map[string]bool) []string {
 	shared := []string{}
 	for word := range left {
 		if right[word] {
 			shared = append(shared, word)
 		}
 	}
-	slices.Sort(shared)
-	similar := len(shared) >= 2 && 2*len(shared)*100 >= 45*(len(left)+len(right))
-	if len(shared) > 8 {
-		shared = shared[:8]
-	}
-	return shared, similar
+	return shared
 }
 
 func duplicateWords(text string) map[string]bool {

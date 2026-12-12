@@ -143,9 +143,10 @@ func newAllocationGRPCHandler(owner *handler) (http.Handler, error) {
 }
 
 func allocationRPCLimit(method string) int {
-	switch method {
-	case pb.Artifact_Read_FullMethodName, pb.Artifact_Write_FullMethodName, pb.Artifact_SubmitFinding_FullMethodName:
+	if isBulkRPC(method) {
 		return runtimewire.BulkHeaderBytes
+	}
+	switch method {
 	case pb.Allocation_PlannerOperation_FullMethodName:
 		return contracts.MaxPlannerOperationBytes
 	case pb.Allocation_GatewayRecovery_FullMethodName:

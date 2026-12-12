@@ -18,11 +18,11 @@ from test_filesystem_toolset import create_tools, workspace
 from contractor_runtime import toolsets
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.observations import (
+    WorkspaceChangeResult,
     WorkspaceToolObservation,
     annotation_tool_observation,
-    edit_tool_observation,
     filesystem_tool_observation,
-    workspace_changes_observation,
+    modified_observation,
 )
 from contractor_runtime.projectfs import WorkspaceObservationMetadata
 from contractor_runtime.toolsets.code_analysis.tools import SearchDefinitionTool
@@ -95,11 +95,11 @@ class Extractor:
             "cp",
             "mv",
         }:
-            return edit_tool_observation(self.operation, tool_args, result)
+            return modified_observation(result)
         if self.operation == "annotate_trace":
             return annotation_tool_observation(tool_args, result)
         if self.operation == "changed_paths":
-            return workspace_changes_observation(tool_args, result)
+            return modified_observation(result)
         return None
 
 
@@ -128,7 +128,7 @@ def test_only_reviewed_workspace_tools_expose_observation_extractors() -> None:
     )
     assert edit.contractor_observation(
         {"path": "b.py", "old": SECRET, "new": "safe"},
-        {"changed": True},
+        WorkspaceChangeResult({"changed": True}, ("b.py",)),
     ) == WorkspaceToolObservation(modified=("b.py",))
     assert annotation.contractor_observation(
         {"path": "c.py", "symbol": SECRET},
@@ -136,7 +136,7 @@ def test_only_reviewed_workspace_tools_expose_observation_extractors() -> None:
     ) == WorkspaceToolObservation(modified=("c.py",))
     assert changes.contractor_observation(
         {},
-        {"changes": [{"path": "d.py", "change": "created"}]},
+        WorkspaceChangeResult({"changes": [{"path": "d.py", "change": "created"}]}, ("d.py",)),
     ) == WorkspaceToolObservation(modified=("d.py",))
     assert not hasattr(analyzer, "contractor_observation")
 
@@ -176,38 +176,9 @@ def test_every_workspace_observation_extractor_is_declared_by_its_toolset(
     assert len(declared) == 17
 
 
-@pytest.mark.parametrize(
-    ("operation", "arguments", "expected"),
-    [
-        ("write_file", {"path": "cafe\u0301.py"}, ("café.py",)),
-        ("append_file", {"path": "cafe\u0301.py"}, ("café.py",)),
-        ("rm", {"path": "cafe\u0301.py"}, ("café.py",)),
-        ("insert_line", {"path": "cafe\u0301.py"}, ("café.py",)),
-        ("edit", {"path": "cafe\u0301.py"}, ("café.py",)),
-        ("replace_range", {"path": "cafe\u0301.py"}, ("café.py",)),
-        ("cp", {"source": "a.py", "destination": "cafe\u0301.py"}, ("café.py",)),
-        (
-            "mv",
-            {"source": "cafe\u0301.py", "destination": "re\u0301sume\u0301.py"},
-            ("café.py", "résumé.py"),
-        ),
-    ],
-)
-def test_successful_edits_observe_canonical_argument_paths(
-    operation: str, arguments: dict[str, str], expected: tuple[str, ...]
-) -> None:
-    assert edit_tool_observation(operation, arguments, {"changed": True}) == (
-        WorkspaceToolObservation(modified=expected)
-    )
-    assert edit_tool_observation(operation, arguments, {"changed": False}) == (
-        WorkspaceToolObservation()
-    )
-
-
-@pytest.mark.parametrize("path", ["", "../escape.py", "/absolute.py", "a//b.py", "C:\\bad.py"])
-def test_edit_observation_rejects_invalid_argument_paths(path: str) -> None:
-    with pytest.raises(ValueError, match="workspace observation path is invalid"):
-        edit_tool_observation("write_file", {"path": path}, {"changed": True})
+def test_missing_writer_observation_is_not_inferred_from_arguments() -> None:
+    with pytest.raises(ValueError, match="missing workspace change"):
+        modified_observation({"changed": True})
 
 
 def test_decomposed_edit_path_keeps_workspace_observation_complete() -> None:
@@ -237,7 +208,7 @@ def test_decomposed_edit_path_keeps_workspace_observation_complete() -> None:
             "write_file",
             Extractor("write_file"),
             {"path": "cafe\u0301.py", "content": SECRET},
-            {"changed": True},
+            WorkspaceChangeResult({"changed": True}, ("café.py",)),
         )
 
         completed = await plugin.complete_invocation(invocation_id=invocation_id, phase="succeeded")
@@ -334,7 +305,7 @@ def test_plugin_records_only_successful_visible_workspace_facts() -> None:
             "edit",
             Extractor("edit"),
             {"path": "c.py", "old": SECRET, "new": "safe"},
-            {"changed": True},
+            WorkspaceChangeResult({"changed": True}, ("c.py",)),
         )
         await call(
             plugin,
@@ -350,7 +321,7 @@ def test_plugin_records_only_successful_visible_workspace_facts() -> None:
             "changed_paths",
             Extractor("changed_paths"),
             {},
-            {"changes": [{"path": "c.py", "change": "modified"}]},
+            WorkspaceChangeResult({"changes": [{"path": "c.py", "change": "modified"}]}, ("c.py",)),
         )
         await call(
             plugin,

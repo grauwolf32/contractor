@@ -1254,3 +1254,45 @@ def test_shared_private_rpc_origins():
     for value in cases["invalid"]:
         with pytest.raises(ValueError):
             parse_private_rpc_origin("endpoint", value)
+
+
+def test_shared_compactor_call_policy():
+    from contractor_runtime.contracts.planner import PlannerCompaction
+    from contractor_runtime.contracts.settings import (
+        ResolvedModelPolicy,
+        _require_worker_compactor_policy,
+    )
+    from contractor_runtime.worker.compaction import MAX_COMPACTION_SUMMARY_BYTES
+
+    fixture = json.loads((FIXTURES.parent / "compactor-policy-cases.json").read_text())
+    assert fixture["summaryLimits"]["worker"] == MAX_COMPACTION_SUMMARY_BYTES
+    for case in fixture["cases"]:
+        raw = {
+            "ref": {"policyId": "compactor", "version": "1", "digest": "sha256:" + "a" * 64},
+            "model": "test-model",
+            "contextWindowTokens": 131072,
+            "maxOutputTokens": 2048,
+            "maxTotalTokens": 140000,
+            "maxModelCalls": case["calls"],
+        }
+
+        def worker(raw=raw):
+            _require_worker_compactor_policy(ResolvedModelPolicy.model_validate(raw))
+
+        def planner(raw=raw):
+            PlannerCompaction.model_validate(
+                {
+                    "instructions": "Compact.",
+                    "threshold": 100,
+                    "keepRecentGroups": 1,
+                    "maxCompactions": 8,
+                    "policy": raw,
+                }
+            )
+
+        for valid, validate in [(case["workerValid"], worker), (case["plannerValid"], planner)]:
+            if valid:
+                validate()
+            else:
+                with pytest.raises(ValueError):
+                    validate()

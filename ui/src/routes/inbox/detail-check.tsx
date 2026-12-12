@@ -4,7 +4,10 @@ import { Link } from "react-router";
 
 import { getAuditWorkspace, type AuditWorkspace } from "../../api/audits";
 import { usePublicAPI } from "../../api/context";
-import type { CrossProjectCheck } from "../../api/cross-project";
+import {
+  cachedRevisions,
+  type CrossProjectCheck,
+} from "../../api/cross-project";
 import { queryKeys } from "../../api/query-keys";
 import { formatTimestamp } from "../../app/format";
 import { QueryView } from "../../app/query-view";
@@ -20,7 +23,7 @@ import {
 } from "../../ui";
 import { checkPath } from "../../modules/checks/links";
 import { describeStopReason } from "../../modules/checks/stop-reason";
-import { newestCached, pinned } from "./data";
+import { pinned } from "./data";
 import {
   Block,
   DetailBar,
@@ -61,8 +64,10 @@ export function CheckDetail({
   const placeholder = useCallback(
     (previous: AuditWorkspace | undefined) =>
       previous ??
-      newestCached<AuditWorkspace>(
+      cachedRevisions(
         queryClient,
+        queryKeys.inbox.all,
+      )<AuditWorkspace>(
         queryKeys.inbox.workspace(auditId, revision).slice(0, -1),
       ),
     [auditId, queryClient, revision],

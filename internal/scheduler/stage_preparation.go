@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"reflect"
+	"maps"
+	"slices"
 	"sort"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/controlplane"
@@ -50,35 +50,30 @@ func (s *Scheduler) buildStageCreation(
 		Parameters: clone.Map(run.Parameters),
 		Artifacts:  make(map[string]runstore.PinnedContextArtifact, len(workflow.stage.Context.Artifacts)),
 	}
-	names := make([]string, 0, len(workflow.stage.Context.Artifacts))
-	for name := range workflow.stage.Context.Artifacts {
-		names = append(names, name)
-	}
-	sort.Strings(names)
 	if configuration.context != nil {
 		contextSnapshot = configuration.context.Clone()
-	}
-	for _, name := range names {
-		if configuration.context != nil {
-			continue
+	} else if declarations := workflow.stage.Context.Artifacts; len(declarations) != 0 {
+		names := slices.Sorted(maps.Keys(declarations))
+		refs := make([]contracts.ArtifactRef, len(names))
+		for i, name := range names {
+			declaration := declarations[name]
+			refs[i] = auditPinnedContextRef(run, contracts.ArtifactRef{Namespace: declaration.Namespace, Name: declaration.Name})
 		}
-		declaration := workflow.stage.Context.Artifacts[name]
-		current := auditPinnedContextRef(run, contracts.ArtifactRef{Namespace: declaration.Namespace, Name: declaration.Name})
-		resolvedArtifact, resolveErr := s.artifacts.Resolve(ctx, run.RunID, current)
-		if errors.Is(resolveErr, artifacts.ErrArtifactNotFound) {
-			contextSnapshot.Artifacts[name] = runstore.PinnedContextArtifact{Required: declaration.Required}
-			continue
+		values, err := s.artifacts.ResolveBatch(ctx, run.RunID, refs)
+		if err != nil {
+			return NextStageCreation{}, fmt.Errorf("resolve StageContext artifacts: %w", err)
 		}
-		if resolveErr != nil {
-			return NextStageCreation{}, fmt.Errorf("resolve StageContext artifact %q: %w", name, resolveErr)
-		}
-		if resolvedArtifact.Ref.Namespace != declaration.Namespace || resolvedArtifact.Ref.Name != declaration.Name || (current.Revision != nil && !reflect.DeepEqual(current, resolvedArtifact.Ref)) {
-			return NextStageCreation{}, fmt.Errorf("ArtifactStore resolved StageContext artifact %q to another binding", name)
-		}
-		exact := resolvedArtifact.Ref.Clone()
-		contextSnapshot.Artifacts[name] = runstore.PinnedContextArtifact{
-			Required: declaration.Required,
-			Artifact: &exact,
+		for i, name := range names {
+			pin := runstore.PinnedContextArtifact{Required: declarations[name].Required}
+			if value := values[i]; value != nil {
+				ref := refs[i]
+				if value.Ref.Namespace != ref.Namespace || value.Ref.Name != ref.Name || (ref.Revision != nil && !ref.SameExact(value.Ref)) {
+					return NextStageCreation{}, fmt.Errorf("ArtifactStore resolved StageContext artifact %q to another binding", name)
+				}
+				exact := value.Ref.Clone()
+				pin.Artifact = &exact
+			}
+			contextSnapshot.Artifacts[name] = pin
 		}
 	}
 	pins := contextSnapshot.Pins()
@@ -167,6 +162,11 @@ type preparedStageWorkers struct {
 
 func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution, stageDeadline time.Time) (*preparedStageWorkers, error) {
 	reservations, fresh, err := s.liveOrNewReservations(ctx, run, workflow, execution)
+	if errors.Is(err, controlplane.ErrConfigurationRejected) {
+		return nil, s.beginAbort(ctx, run, workflow, execution, nil, planner.Failure{
+			Code: "worker_execution_config_unavailable", Message: "Live compatible Runtime Agents reject the selected Worker configuration", Retryable: false,
+		})
+	}
 	if errors.Is(err, controlplane.ErrInsufficientCapacity) {
 		if execution.AdmittedAt != nil && !s.now().Before(stageDeadline) {
 			return nil, s.beginAbort(ctx, run, workflow, execution, nil, stageDeadlineFailure())

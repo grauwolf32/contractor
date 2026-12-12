@@ -3,6 +3,7 @@ package controlplane
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strconv"
@@ -14,6 +15,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/llmgateway"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/helpers/clone"
+	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/telemetry"
 )
 
@@ -344,26 +346,67 @@ func (r *InMemoryRegistry) SnapshotOperations() OperationsSnapshot {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	result := OperationsSnapshot{
-		Cursor:        OperationsCursor{Generation: r.operationsGeneration, Revision: r.operationsRevision},
-		RuntimeAgents: make([]RuntimeAgentObservation, 0, len(r.agents)),
-		Allocations:   make([]AllocationObservation, 0, len(r.allocations)),
+	return OperationsSnapshot{
+		Cursor:        r.operationsCursorLocked(),
+		RuntimeAgents: r.agentPageLocked("", len(r.agents)),
+		Allocations:   r.allocationPageLocked("", len(r.allocations)),
 	}
-	for _, entry := range r.agents {
+}
+
+// SnapshotOperationsPage projects only the requested live page. Both cursor
+// and rows belong to one revision, but an older page may still supply after.
+func (r *InMemoryRegistry) SnapshotOperationsPage(resource OperationsResource, after string, fetch int) (OperationsSnapshot, error) {
+	if !pagelimit.ValidFetch(fetch) {
+		return OperationsSnapshot{}, ErrInvalidRequest
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	result := OperationsSnapshot{Cursor: r.operationsCursorLocked()}
+	switch resource {
+	case OperationsRuntimeAgent:
+		result.RuntimeAgents = r.agentPageLocked(after, fetch)
+	case OperationsAllocation:
+		result.Allocations = r.allocationPageLocked(after, fetch)
+	default:
+		return OperationsSnapshot{}, ErrInvalidRequest
+	}
+	return result, nil
+}
+
+func (r *InMemoryRegistry) operationsCursorLocked() OperationsCursor {
+	return OperationsCursor{Generation: r.operationsGeneration, Revision: r.operationsRevision}
+}
+
+func orderedAfter[T any](keys *[]string, items map[string]T, after string) []string {
+	if *keys == nil {
+		*keys = slices.Sorted(maps.Keys(items))
+	}
+	ids := *keys
+	return ids[sort.Search(len(ids), func(i int) bool { return ids[i] > after }):]
+}
+
+func (r *InMemoryRegistry) agentPageLocked(after string, fetch int) []RuntimeAgentObservation {
+	ids := orderedAfter(&r.agentKeys, r.agents, after)
+	result := make([]RuntimeAgentObservation, 0, min(fetch, len(ids)))
+	for _, id := range ids {
+		entry := r.agents[id]
 		if entry.superseded && len(entry.allocationIDs) == 0 {
 			continue
 		}
-		result.RuntimeAgents = append(result.RuntimeAgents, r.runtimeObservation(entry))
+		result = append(result, r.runtimeObservation(entry))
+		if len(result) == fetch {
+			break
+		}
 	}
-	sort.Slice(result.RuntimeAgents, func(left, right int) bool {
-		return result.RuntimeAgents[left].InstanceID < result.RuntimeAgents[right].InstanceID
-	})
-	for _, stored := range r.allocations {
-		result.Allocations = append(result.Allocations, allocationObservation(stored, r.agents))
+	return result
+}
+
+func (r *InMemoryRegistry) allocationPageLocked(after string, fetch int) []AllocationObservation {
+	ids := orderedAfter(&r.allocationKeys, r.allocations, after)
+	result := make([]AllocationObservation, min(fetch, len(ids)))
+	for i := range result {
+		result[i] = allocationObservation(r.allocations[ids[i]], r.agents)
 	}
-	sort.Slice(result.Allocations, func(left, right int) bool {
-		return result.Allocations[left].AllocationID < result.Allocations[right].AllocationID
-	})
 	return result
 }
 
@@ -622,15 +665,7 @@ func (r *InMemoryRegistry) runtimeObservation(entry *agentEntry) RuntimeAgentObs
 			Ref: capability.Ref, Tools: append([]string{}, capability.Tools...),
 		}
 	}
-	sort.Strings(result.SupportedRuntimes)
-	sort.Strings(result.SupportedSandboxProfiles)
-	sort.Strings(result.SupportedRuntimeAdapters)
-	for index := range result.SupportedToolsets {
-		sort.Strings(result.SupportedToolsets[index].Tools)
-	}
-	sort.Slice(result.SupportedToolsets, func(left, right int) bool {
-		return result.SupportedToolsets[left].Ref < result.SupportedToolsets[right].Ref
-	})
+	// Registration normalization already canonicalizes every capability list.
 	if !entry.lastAcceptedHeartbeatAt.IsZero() {
 		accepted := entry.lastAcceptedHeartbeatAt
 		result.LastAcceptedHeartbeat = &accepted

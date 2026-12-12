@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: ModelPolicy
+metadata:
+  name: eval_proposal_json_check
+  version: '1'
+spec:
+  model: lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model
+  temperature: 0.6
+  contextWindowTokens: 262144
+  maxOutputTokens: 16384
+  maxModelCalls: 16
+  maxToolCalls: 32
+  maxTotalTokens: 1000000

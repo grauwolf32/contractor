@@ -159,7 +159,7 @@ func applyResolvedExecutionSelectionOverride(
 		selection.Origins.SummarizerModelPolicy = origin
 	}
 	if override.CompactorModelPolicy != nil {
-		if err := override.CompactorModelPolicy.ValidateForCompactor(); err != nil {
+		if err := override.CompactorModelPolicy.ValidateForWorkerCompactor(); err != nil {
 			return err
 		}
 		policy := override.CompactorModelPolicy.Clone()
@@ -407,7 +407,7 @@ func validateAgentContextManagement(
 	if selection.CompactorModelPolicy == nil || strings.TrimSpace(selection.Origins.CompactorModelPolicy) == "" {
 		return fmt.Errorf("compact@1 requires compactorModelPolicy and its origin")
 	}
-	if err := selection.CompactorModelPolicy.ValidateForCompactor(); err != nil {
+	if err := selection.CompactorModelPolicy.ValidateForWorkerCompactor(); err != nil {
 		return err
 	}
 	if err := contracts.ValidateCompactionTarget(binding.Template, stage.Session); err != nil {

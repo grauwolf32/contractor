@@ -32,14 +32,33 @@ from contractor_runtime.state import ProcessState, RuntimeState
 from contractor_runtime.work_root_lock import hold_work_roots
 
 
+@pytest.mark.parametrize("reply", ["inflight", "ack", "failure"])
 def test_shutdown_cancels_inflight_heartbeat_and_stops_listener(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reply: str
 ) -> None:
     async def scenario() -> None:
         settings = make_settings(tmp_path)
         state = RuntimeState(instance_id="runtime-cli")
         stop = asyncio.Event()
         transport = InflightTransport()
+        ready = asyncio.Event()
+        if reply != "inflight":
+
+            async def heartbeat(payload):
+                transport.heartbeat_started.set()
+                await ready.wait()
+                if reply == "failure":
+                    raise ControlRPCError(
+                        grpc.StatusCode.INVALID_ARGUMENT, "invalid_request", False, "request_1"
+                    )
+                return {
+                    "apiVersion": "contractor/v1alpha1",
+                    "ackSeq": payload["heartbeatSeq"],
+                    "action": "continue",
+                    "allocationActions": [],
+                }
+
+            monkeypatch.setattr(transport, "heartbeat", heartbeat)
         fake_server = FakeServer()
         monkeypatch.setattr(
             runtime_cli,
@@ -66,9 +85,14 @@ def test_shutdown_cancels_inflight_heartbeat_and_stops_listener(
         # Startup includes threaded filesystem policy and application setup;
         # this guard detects hangs rather than imposing a startup benchmark.
         await asyncio.wait_for(transport.heartbeat_started.wait(), timeout=10)
+        ready.set()
         stop.set()
-        await asyncio.wait_for(task, timeout=2)
-        assert transport.heartbeat_cancelled
+        if reply == "failure":
+            with pytest.raises(ControlRPCError):
+                await asyncio.wait_for(task, timeout=2)
+        else:
+            await asyncio.wait_for(task, timeout=2)
+        assert transport.heartbeat_cancelled == (reply == "inflight")
         assert fake_server.stopped
         assert (await state.snapshot()).process_state is ProcessState.STOPPING
         await asyncio.sleep(0)

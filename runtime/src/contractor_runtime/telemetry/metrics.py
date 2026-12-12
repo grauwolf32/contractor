@@ -23,7 +23,11 @@ from contractor_runtime.contracts import (
     WorkerCompletionDiagnostics,
     WorkerSummarizerMetrics,
 )
-from contractor_runtime.contracts.base import ARGUMENT_NUMBER_MARKER, argument_number_in_range
+from contractor_runtime.contracts.base import (
+    ARGUMENT_NUMBER_MARKER,
+    argument_number_in_range,
+    json_byte_size,
+)
 from contractor_runtime.contracts.compaction import (
     WorkerCompactionProgress,
     WorkerModelPhases,
@@ -106,6 +110,23 @@ def reset_tool_metric_correlation(token: Token[str | None]) -> None:
     _TOOL_METRIC_CORRELATION.reset(token)
 
 
+@dataclass(frozen=True, slots=True)
+class _RecordProjection:
+    data: dict[str, Any]
+    size: int
+
+
+@dataclass(frozen=True, slots=True)
+class MetricDetailSizes:
+    """Sizes captured with a State revision, independent of later reducer eviction."""
+
+    calls: tuple[int, ...]
+    errors: tuple[int, ...]
+
+    def total(self) -> int:
+        return _list_size(self.calls) + _list_size(self.errors)
+
+
 @dataclass(slots=True)
 class MetricsState:
     """Allocation-wide counters and bounded detail accumulated across A2A calls.
@@ -123,8 +144,8 @@ class MetricsState:
     _errors: list[ExecutionError] = field(default_factory=list)
     # Index-aligned with the record lists and bounded by the same retention
     # limits. The dictionaries are never mutated after admission.
-    _tool_call_projections: list[dict[str, Any]] = field(default_factory=list, repr=False)
-    _error_projections: list[dict[str, Any]] = field(default_factory=list, repr=False)
+    _tool_call_projections: list[_RecordProjection] = field(default_factory=list, repr=False)
+    _error_projections: list[_RecordProjection] = field(default_factory=list, repr=False)
     _tool_metrics: dict[str, dict[str, int]] = field(default_factory=dict)
     _next_call_number: int = 1
     _worker_budget: WorkerBudgetMetrics | None = None
@@ -495,6 +516,14 @@ class MetricsState:
             )
         )
 
+    def state_snapshot(self) -> tuple[dict[str, Any], MetricDetailSizes]:
+        """Capture the lists and their sizes together before any mutation can interleave."""
+
+        return self.snapshot(), MetricDetailSizes(
+            calls=tuple(item.size for item in self._tool_call_projections),
+            errors=tuple(item.size for item in self._error_projections),
+        )
+
     def snapshot(self) -> dict[str, Any]:
         """Return the ADK State projection; it intentionally contains no raw results.
 
@@ -508,8 +537,8 @@ class MetricsState:
             "counters": dict(sorted(self.counters.items())),
             # Copies of the reference lists: linear in retained records, but
             # no record is serialized again.
-            "toolCalls": list(self._tool_call_projections),
-            "errors": list(self._error_projections),
+            "toolCalls": [item.data for item in self._tool_call_projections],
+            "errors": [item.data for item in self._error_projections],
             "finalOutcome": self.final_outcome,
             "truncated": self.truncated,
         }
@@ -641,8 +670,8 @@ def trim_report_detail(
     report: ExecutionReport,
     maximum: int,
     *,
-    tool_call_projections: Sequence[Mapping[str, Any]],
-    error_projections: Sequence[Mapping[str, Any]],
+    tool_call_projections: Sequence[_RecordProjection],
+    error_projections: Sequence[_RecordProjection],
 ) -> ExecutionReport:
     """Bound a report's JSON size by removing its oldest detail (OBS-R41, OBS-R110).
 
@@ -666,8 +695,8 @@ def trim_report_detail(
     if _report_size(report) <= maximum:
         return report
     envelope = report.model_copy(update={"tool_calls": [], "errors": [], "truncated": True})
-    call_sizes = [_json_size(projection) for projection in tool_call_projections]
-    error_sizes = [_json_size(projection) for projection in error_projections]
+    call_sizes = [projection.size for projection in tool_call_projections]
+    error_sizes = [projection.size for projection in error_projections]
     size = _report_size(envelope) + _list_size(call_sizes) + _list_size(error_sizes)
     # The candidate does not fit, so at least one record goes even when the
     # shorter "truncated":true alone would make it fit.
@@ -696,10 +725,11 @@ def trim_report_detail(
     return result
 
 
-def _record_projection(record: ToolCallRecord | ExecutionError) -> dict[str, Any]:
+def _record_projection(record: ToolCallRecord | ExecutionError) -> _RecordProjection:
     """The JSON projection of one record, as the complete report renders it."""
 
-    return record.model_dump(mode="json", by_alias=True, exclude_none=True)
+    data = record.model_dump(mode="json", by_alias=True, exclude_none=True)
+    return _RecordProjection(data, json_byte_size(data))
 
 
 def _report_size(report: ExecutionReport) -> int:

@@ -20,6 +20,7 @@ import (
 // and allocation ID. Capability lists (including tool names) are sorted too.
 type OperationsReader interface {
 	SnapshotOperations() controlplane.OperationsSnapshot
+	SnapshotOperationsPage(controlplane.OperationsResource, string, int) (controlplane.OperationsSnapshot, error)
 }
 
 type PerformanceReader interface {
@@ -86,24 +87,11 @@ func (h *operationsHandlers) listRuntimeAgents(w http.ResponseWriter, r *http.Re
 	if err != nil {
 		return err
 	}
-	snapshot, err := h.operationsSnapshot()
+	snapshot, err := h.operationsPage(encodedCursor, "operations:runtime-agents", controlplane.OperationsRuntimeAgent, limit)
 	if err != nil {
 		return err
 	}
-	after, err := h.operationsPageAfter(encodedCursor, "operations:runtime-agents", snapshot.Cursor.Generation)
-	if err != nil {
-		return err
-	}
-	items := make([]controlplane.RuntimeAgentObservation, 0, min(pagelimit.FetchRows(limit), len(snapshot.RuntimeAgents)))
-	for _, item := range snapshot.RuntimeAgents {
-		if item.InstanceID <= after {
-			continue
-		}
-		items = append(items, item)
-		if len(items) == pagelimit.FetchRows(limit) {
-			break
-		}
-	}
+	items := snapshot.RuntimeAgents
 	items, page, err := paginate(h.cursors, items, limit, "operations:runtime-agents", func(last controlplane.RuntimeAgentObservation) []string {
 		return []string{snapshot.Cursor.Generation, last.InstanceID}
 	})
@@ -121,24 +109,11 @@ func (h *operationsHandlers) listAllocations(w http.ResponseWriter, r *http.Requ
 	if err != nil {
 		return err
 	}
-	snapshot, err := h.operationsSnapshot()
+	snapshot, err := h.operationsPage(encodedCursor, "operations:allocations", controlplane.OperationsAllocation, limit)
 	if err != nil {
 		return err
 	}
-	after, err := h.operationsPageAfter(encodedCursor, "operations:allocations", snapshot.Cursor.Generation)
-	if err != nil {
-		return err
-	}
-	items := make([]controlplane.AllocationObservation, 0, min(pagelimit.FetchRows(limit), len(snapshot.Allocations)))
-	for _, item := range snapshot.Allocations {
-		if item.AllocationID <= after {
-			continue
-		}
-		items = append(items, item)
-		if len(items) == pagelimit.FetchRows(limit) {
-			break
-		}
-	}
+	items := snapshot.Allocations
 	items, page, err := paginate(h.cursors, items, limit, "operations:allocations", func(last controlplane.AllocationObservation) []string {
 		return []string{snapshot.Cursor.Generation, last.AllocationID}
 	})
@@ -160,19 +135,26 @@ func (h *operationsHandlers) operationsSnapshot() (controlplane.OperationsSnapsh
 	return snapshot, nil
 }
 
-func (h *operationsHandlers) operationsPageAfter(
-	encoded string,
-	kind string,
-	generation string,
-) (string, error) {
+func (h *operationsHandlers) operationsPage(encoded, kind string, resource controlplane.OperationsResource, limit int) (controlplane.OperationsSnapshot, error) {
 	values, err := h.cursors.decodePageCursor(encoded, kind, 2)
-	if err != nil || len(values) == 0 {
-		return "", err
+	if err != nil {
+		return controlplane.OperationsSnapshot{}, err
 	}
-	if values[0] != generation {
-		return "", fmt.Errorf("%w: Operations list cursor belongs to a different Server generation", errInvalidRequest)
+	after := ""
+	if len(values) > 0 {
+		after = values[1]
 	}
-	return values[1], nil
+	snapshot, err := h.Operations.SnapshotOperationsPage(resource, after, pagelimit.FetchRows(limit))
+	if err != nil {
+		return controlplane.OperationsSnapshot{}, err
+	}
+	if err := snapshot.Validate(); err != nil {
+		return controlplane.OperationsSnapshot{}, fmt.Errorf("invalid Operations page: %w", err)
+	}
+	if len(values) > 0 && values[0] != snapshot.Cursor.Generation {
+		return controlplane.OperationsSnapshot{}, fmt.Errorf("%w: Operations list cursor belongs to a different Server generation", errInvalidRequest)
+	}
+	return snapshot, nil
 }
 
 func operationsCursor(source controlplane.OperationsCursor) operationsCursorResponse {
