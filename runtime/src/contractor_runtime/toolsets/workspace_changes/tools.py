@@ -90,23 +90,33 @@ class _ChangesSession:
         self._changes = changes
         self._key = bytearray(secrets.token_bytes(32))
         self._closed = False
+        self._listing: tuple[tuple[WorkspaceChange, ...], str] | None = None
 
     async def close(self) -> None:
         self._closed = True
+        self._listing = None
         self._key[:] = b"\x00" * len(self._key)
 
     async def changed_paths(self, cursor: str, limit: int) -> dict[str, Any]:
         self._require_open()
         limit = _limit(limit)
+        document = _cursor_document(self._key, cursor, "changed_paths") if cursor != "" else None
         try:
             entries = await self._changes.change_entries()
         except (ProjectPathError, WorkspaceStorageError) as error:
             raise _mapped(error) from None
-        fingerprint = await to_thread_until_done(
-            _change_fingerprint, entries, name="workspace-change-fingerprint"
-        )
-        offset = self._decode_cursor(cursor, "changed_paths", fingerprint) if cursor != "" else 0
-        if offset > len(entries):
+        # Identity avoids a linear equality check. The cursor itself remains
+        # content-bound even if an edit has been completely undone.
+        cached = self._listing
+        if cached is not None and cached[0] is entries:
+            fingerprint = cached[1]
+        else:
+            fingerprint = await to_thread_until_done(
+                _change_fingerprint, entries, name="workspace-change-fingerprint"
+            )
+            self._listing = (entries, fingerprint)
+        offset = document["offset"] if document else 0
+        if offset > len(entries) or (document and document["fingerprint"] != fingerprint):
             raise FilesystemToolError("workspace_cursor_invalid")
         page = entries[offset : offset + limit]
         next_offset = offset + len(page)
@@ -169,12 +179,6 @@ class _ChangesSession:
         return encode_cursor(
             self._key, {"query": query, "fingerprint": fingerprint, "offset": offset}
         )
-
-    def _decode_cursor(self, value: str, query: str, fingerprint: str) -> int:
-        document = _cursor_document(self._key, value, query)
-        if document["fingerprint"] != fingerprint:
-            raise FilesystemToolError("workspace_cursor_invalid")
-        return document["offset"]
 
     def _require_open(self) -> None:
         if self._closed:

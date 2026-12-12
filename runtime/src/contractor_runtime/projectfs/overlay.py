@@ -115,6 +115,7 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         # The latest diff query and the generation it rendered. Diff worker
         # threads and close replace it, always under the session lock.
         self._diff_cache: tuple[int, _DiffPager] | None = None
+        self._change_cache: tuple[int, tuple[WorkspaceChange, ...]] | None = None
 
     def source_view(self) -> WorkspaceSourceReader:
         return WorkspaceSourceView(self)
@@ -379,10 +380,17 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         normalized = normalize_project_path(path, allow_root=True)
         async with self._lock:
             self._require_open()
-            # Tokens hash every changed text; every diff page fingerprints them.
-            return await to_thread_until_done(
+            # The paginated listing always covers the root. Reuse its immutable
+            # tuple until either the checkpoint or the effective tree changes.
+            cached = self._change_cache
+            if not normalized and cached is not None and cached[0] == self._generation:
+                return cached[1]
+            entries = await to_thread_until_done(
                 self._change_entries, normalized, name="workspace-change-entries"
             )
+            if not normalized:
+                self._change_cache = (self._generation, entries)
+            return entries
 
     def _change_entries(self, root: str) -> tuple[WorkspaceChange, ...]:
         return tuple(
@@ -547,6 +555,7 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         async with asyncio.timeout_at(deadline), self._lock:
             self._closed = True
             self._diff_cache = None
+            self._change_cache = None
             self._source_origins.clear()
             for tree in (self._tree, self._source, self._checkpoint):
                 tree.directories.clear()

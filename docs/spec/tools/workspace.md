@@ -899,6 +899,10 @@ WSP-R134. Non-string cursors fail with `workspace_cursor_invalid`.
 Each diff page validates and signs the selected subtree identity from the
 same checkpoint and working tree used for rendering. An intervening change
 to the selected diff invalidates its cursor. Changes outside it do not.
+`changed_paths` checks cursor syntax and binding before reading the tree.
+Successive pages reuse the immutable listing and its fingerprint while
+the checkpoint and tree remain unchanged. After a mutation a continuation
+must still match the resulting content fingerprint.
 
 The signature defaults above are registered limits: the page size `limit=100`
 of `ls`, `glob`, `grep` and `changed_paths` (LIM-WSP-11), the `read_file` page
