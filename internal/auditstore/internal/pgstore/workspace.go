@@ -36,7 +36,7 @@ func (s *QueryStore) GetWorkspace(ctx context.Context, ownerID, auditID string) 
 func (s *QueryStore) ListEventsPage(
 	ctx context.Context, p auditstore.EventListParams,
 ) (uint64, []auditstore.Event, error) {
-	if !auditstore.ValidFindingIdentity(p.OwnerID, 256) || !auditstore.ValidFindingIdentity(p.AuditID, 256) ||
+	if !auditstore.ValidFindingIdentity(p.OwnerID, 256) || validateID("auditID", p.AuditID) != nil ||
 		!pagelimit.ValidFetch(p.Limit) ||
 		(p.ThroughSequence == nil) != (p.BeforeSequence == nil) ||
 		(p.ThroughSequence != nil && (*p.ThroughSequence > math.MaxInt64 ||
@@ -46,23 +46,30 @@ func (s *QueryStore) ListEventsPage(
 	var through uint64
 	var events []auditstore.Event
 	err := persistencepostgres.Within(ctx, s.db, snapshotTransaction, func(tx pgx.Tx) error {
-		audit, err := (&store{db: tx}).get(ctx, p.OwnerID, p.AuditID)
+		var last int64
+		err := tx.QueryRow(ctx, `
+SELECT next_event_sequence - 1 FROM audits
+WHERE owner_id = $1 AND audit_id = $2`, p.OwnerID, p.AuditID).Scan(&last)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return auditstore.ErrNotFound
+		}
 		if err != nil {
 			return err
 		}
-		through = audit.EventSequence
+		if last < 0 {
+			return errors.New("stored Audit event sequence is invalid")
+		}
+		through = uint64(last)
 		if p.ThroughSequence != nil {
-			if *p.ThroughSequence > audit.EventSequence {
+			if *p.ThroughSequence > through {
 				return auditstore.ErrInvalid
 			}
 			through = *p.ThroughSequence
+			// A continuation is positive and at most through. Keep the
+			// frozen total, but seek directly to the next inclusive key.
+			last = int64(*p.BeforeSequence - 1)
 		}
-		var before *int64
-		if p.BeforeSequence != nil {
-			value := int64(*p.BeforeSequence)
-			before = &value
-		}
-		rows, err := tx.Query(ctx, listEventsBeforeSQL, p.AuditID, int64(through), before, p.Limit)
+		rows, err := tx.Query(ctx, listEventsBeforeSQL, p.AuditID, last, p.Limit)
 		if err != nil {
 			return err
 		}
