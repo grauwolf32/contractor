@@ -6,7 +6,7 @@ epic: persistence
 kind: defect
 introduced_by: V370-023
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -56,6 +56,9 @@ tests:
   - A2
   - A3
   - A4
+- command: go test -count=1 -tags=integration -timeout=40m ./internal/findingintake
+  covers:
+  - A3
 - command: make docs-erd
   covers:
   - A1
@@ -74,3 +77,12 @@ tests:
   - A2
   - A3
   - A4
+implementation_commit: bec2c3cd2195b00cb0faee4aa018b78193cdda58
+verification: Migration 000008 upgraded a seven-migration database and rejected an incomplete Run
+  atomically on a separate fixture. Across three Projects and 16000 receipts, 32 unrelated evictions
+  made 64 indexed probes with zero full scans. A referenced target stayed protected until receipt
+  cleanup. Deleting 333 dataset revisions rewrote two rows. A 1000-mutation pass fit 998 deletions
+  and both collection updates. The controller removed 1500 revisions and 1200 receipts in three
+  passes. PostgreSQL package suites passed. Both ERD layouts and all 60 sheets passed local Chromium
+  checks at 390 and 1440 px, including 20 alternate keys, 17 one-child bounds and six initially
+  deferred links.
