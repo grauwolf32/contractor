@@ -5,7 +5,8 @@ milestone: memory-query-efficiency-2026-10
 epic: memory
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 691a319f0ec23a3b0cb121eaeb840dc01df84838
 depends_on: []
 languages: [go, python, markdown]
 goal: "A full notebook needs one Runtime request instead of a list and up to 128 serial reads."
@@ -58,3 +59,16 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  focused: >-
+    177 Runtime tests passed with warnings as errors. make lint and git diff --check passed.
+  results: >-
+    The three Go packages passed against a disposable PostgreSQL instance. The Python Memory reader used exactly one native RPC per search through the Go service for empty, 128 and 129 binding notebooks. Near-limit notes were returned at capacity and the overfull notebook failed. The cross-language gate covered 452 shared fixtures with 509 Go and 329 Python shared tests. One optional disk-heavy test was skipped and is excluded from coverage.
+  combined: >-
+    The combined suite of affected tools, storage, transport and ADK Worker modules
+    passed 795 tests. The Linux-only filename fixture was skipped on macOS.
+  wider_suite: >-
+    make test-runtime reported 7331 passed, 155 skipped and 17 failed, all in
+    the unchanged test_ffuf_engagement.py module. The prior baseline check
+    recorded in V548-001 also reproduced those 17 failures. The full Runtime
+    gate remains red. Skips are excluded from passing coverage.

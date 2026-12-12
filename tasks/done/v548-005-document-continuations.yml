@@ -5,7 +5,8 @@ milestone: project-workflows-mvp
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 7b830e64183d8fd37537b513b251723378403326
 depends_on: []
 languages: [python, markdown]
 goal: "Workers can follow bounded continuations through source, LikeC4 and OpenAPI documents."
@@ -51,3 +52,16 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  focused: >-
+    174 Runtime tests passed with warnings as errors. make lint and git diff --check passed.
+  results: >-
+    Tool calls reconstructed split Unicode lines, including a partial final line. The selected source proof kept its own range semantics. OpenAPI returned 520 paths across two pages and long path and component names across byte-limited pages without gaps. Stale and wrong-section cursors were rejected.
+  combined: >-
+    The combined suite of affected tools, storage, transport and ADK Worker modules
+    passed 795 tests. The Linux-only filename fixture was skipped on macOS.
+  wider_suite: >-
+    make test-runtime reported 7331 passed, 155 skipped and 17 failed, all in
+    the unchanged test_ffuf_engagement.py module. The prior baseline check
+    recorded in V548-001 also reproduced those 17 failures. The full Runtime
+    gate remains red. Skips are excluded from passing coverage.

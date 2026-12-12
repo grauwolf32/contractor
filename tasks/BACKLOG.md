@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-79 open tasks: 17 in progress, 44 pending, 1 partial, 17 deferred. 1999 finished: 1977 completed, 22 archived.
+74 open tasks: 12 in progress, 44 pending, 1 partial, 17 deferred. 2004 finished: 1982 completed, 22 archived.
 
 ## In progress
 
@@ -23,11 +23,6 @@ the epics are in [epics.yml](epics.yml).
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
-| [V548-002](v548-002-workspace-page-identity.yml) | workspaces | defect | P1 | Bind each diff cursor to the rendered workspace and reject non-string cursors |
-| [V548-003](v548-003-mutation-observations.yml) | workspaces | defect | P1 | Check overlapping replacements and report only affected text paths |
-| [V548-004](v548-004-search-excerpts.yml) | workspaces | defect | P1 | Prevent artificial regex boundaries and show the matched text |
-| [V548-005](v548-005-document-continuations.yml) | workflows | feature | P2 | Resume split document lines and enumerate complete OpenAPI listings |
-| [V548-006](v548-006-memory-batch.yml) | memory | feature | P2 | Load the active Memory notebook in one private read |
 
 ## Pending
 
@@ -180,14 +175,14 @@ tasks in `introduced_by`.
 | Run execution core (`execution-core`) | 3 | 55 | 84 | 55 | 121 |
 | Planners and the Worker model boundary (`planner-worker`) | 6 | 58 | 72 | 58 | 117 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
-| Shared Memory tools (`memory`) | 1 | 8 | 9 | 3 | 15 |
+| Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
-| Run workspaces and project filesystem (`workspaces`) | 4 | 16 | 23 | 8 | 24 |
+| Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 23 | 8 | 24 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 34 |
 | Findings tools and collections (`findings`) | 0 | 29 | 25 | 18 | 45 |
-| Workflow catalog and document workflows (`workflows`) | 7 | 40 | 23 | 22 | 39 |
+| Workflow catalog and document workflows (`workflows`) | 6 | 40 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 197 |
 | Evaluations (`evals`) | 11 | 29 | 70 | 69 | 85 |

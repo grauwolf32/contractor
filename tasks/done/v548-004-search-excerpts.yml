@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-007
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: b30ae796c6bdff19762151de1ce55469f0370300
 depends_on: []
 languages: [python, markdown]
 goal: "A Worker sees genuine matches and useful snippets even late on long lines."
@@ -40,3 +41,16 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  focused: >-
+    98 Runtime tests passed with warnings as errors. make lint and git diff --check passed.
+  results: >-
+    The real grep rejected false end anchors, word boundaries and negative lookahead at the 65536-character cut. Both tools located late literal and regex matches in the original Unicode text after length-changing case folding.
+  combined: >-
+    The combined suite of affected tools, storage, transport and ADK Worker modules
+    passed 795 tests. The Linux-only filename fixture was skipped on macOS.
+  wider_suite: >-
+    make test-runtime reported 7331 passed, 155 skipped and 17 failed, all in
+    the unchanged test_ffuf_engagement.py module. The prior baseline check
+    recorded in V548-001 also reproduced those 17 failures. The full Runtime
+    gate remains red. Skips are excluded from passing coverage.

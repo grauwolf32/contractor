@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-008
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: da406636567af3ceef61932ccf6afc2ef2072b21
 depends_on: []
 languages: [python, markdown]
 goal: "Workers avoid ambiguous edits and can rely on modified file counts."
@@ -40,3 +41,16 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  focused: >-
+    139 Runtime tests passed with warnings as errors. make lint and git diff --check passed.
+  results: >-
+    Real memory, local-direct and overlay writers checked no-op changes and recursive path effects. The ADK Worker reported zero modified files for an empty directory or identical edit, and two for a copied pair of text files. Both replacement tools rejected implicit overlapping matches and preserved explicit replacement semantics.
+  combined: >-
+    The combined suite of affected tools, storage, transport and ADK Worker modules
+    passed 795 tests. The Linux-only filename fixture was skipped on macOS.
+  wider_suite: >-
+    make test-runtime reported 7331 passed, 155 skipped and 17 failed, all in
+    the unchanged test_ffuf_engagement.py module. The prior baseline check
+    recorded in V548-001 also reproduced those 17 failures. The full Runtime
+    gate remains red. Skips are excluded from passing coverage.

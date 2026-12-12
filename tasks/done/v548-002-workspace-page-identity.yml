@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-009
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 00692b30cf1ebb906b251106b5ac9e8004516142
 depends_on: []
 languages: [python, markdown]
 goal: "Workers can page one coherent diff while editing files concurrently."
@@ -40,3 +41,16 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  focused: >-
+    55 Runtime tests passed with warnings as errors. make lint and git diff --check passed.
+  results: >-
+    The interleaving regression mutates the selected file just before rendering. The old cursor now fails, while an unrelated edit is allowed. All six workspace tools rejected false as a cursor through a scripted ADK Worker. Three concurrent diff and write trials each reconstructed one revision.
+  combined: >-
+    The combined suite of affected tools, storage, transport and ADK Worker modules
+    passed 795 tests. The Linux-only filename fixture was skipped on macOS.
+  wider_suite: >-
+    make test-runtime reported 7331 passed, 155 skipped and 17 failed, all in
+    the unchanged test_ffuf_engagement.py module. The prior baseline check
+    recorded in V548-001 also reproduced those 17 failures. The full Runtime
+    gate remains red. Skips are excluded from passing coverage.
