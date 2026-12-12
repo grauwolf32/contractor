@@ -185,6 +185,7 @@ flowchart TD
 - `workspace_state_invalid` (non-retryable);
 - `workspace_path_invalid`;
 - `workspace_not_found`;
+- `workspace_cursor_invalid` (malformed, mismatched or stale continuation);
 - `workspace_line_invalid` (read or edit line outside an existing file's
   valid range);
 - `workspace_type_conflict`;
@@ -827,6 +828,7 @@ Assembled from every document.
 | `worker_unavailable` | — | yes; no when the A2A client is not configured | The Worker's A2A endpoint is unavailable, or the Worker invocation failed for another reason. | [PLN-R123](../execution/planners.md) |
 | `workspace_capacity_exceeded` | — | yes | Workspace placement/resource failure: capacity exceeded | [ERR-R10](errors.md), [WSP-R173](../tools/workspace.md) |
 | `workspace_cleanup_unconfirmed` | 503 | no | Allocation workspace cleanup could not be joined or confirmed; the slot is fenced and the Runtime exits instead of reusing it. | [RTA-R25](../execution/runtime-agent.md) |
+| `workspace_cursor_invalid` | — | no | Workspace cursor is malformed, belongs to another session or query, or refers to changed content | [ERR-R10](errors.md), [WSP-R69 and WSP-R132](../tools/workspace.md) |
 | `workspace_export_failed` | — | yes | Overlay workspace export failed because of a temporary Artifact API failure; invalid state, quota and fence failures are classified by their own stable cause instead (WSP-R152) | [ERR-R10](errors.md), [WSP-R152](../tools/workspace.md) |
 | `workspace_limit_exceeded` | — | no | Workspace limit exceeded; a deterministic quota violation (WSP-R174) | [ERR-R10](errors.md), [WSP-R93](../tools/workspace.md) |
 | `workspace_line_invalid` | — | not specified | Read or edit line outside an existing file's valid range | [ERR-R10](errors.md), [WSP-R132](../tools/workspace.md) |

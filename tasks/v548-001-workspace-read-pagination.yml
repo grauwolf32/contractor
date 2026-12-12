@@ -63,7 +63,7 @@ acceptance_criteria:
   - id: A3
     text: Wrong-session, wrong-query, altered and stale cursors fail. Unrelated edits do not invalidate a read. Real tool regressions fail on the original code.
 tests:
-  - command: cd runtime && uv run pytest -W error tests/test_filesystem_toolset.py tests/test_numbered_file_reads.py tests/test_filesystem_observations.py tests/test_projectfs_local_direct.py tests/test_capabilities.py
+  - command: cd runtime && uv run pytest -W error tests/test_filesystem_toolset.py tests/test_numbered_file_reads.py tests/test_filesystem_observations.py tests/test_projectfs_local_direct.py tests/test_capabilities.py tests/test_toolset_cursors.py
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
