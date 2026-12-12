@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V64-028
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: b616a444377115ed04129cf6e9eb38fcf158ad5f
 depends_on: []
 languages:
 - typescript
@@ -22,6 +23,11 @@ context:
   siblings: Handle active, failed and successful Runs, Reports and Inbox availability cache, cross-project
     and Overview counts. The V3B queue originated in untracked 0641a95ba, project aggregation in cc1678270,
     and report fallback in V64-028.
+  decision: >-
+    Retain the existing first Run pages and twenty-check Reports window. Expose lower bounds,
+    loading and links to the full lists. Revisit a Server projection when exact global totals or
+    completion-time order are required. Only opted-in reads restart after a retryable revision
+    conflict.
 scope:
   in:
   - Check the first active window before cutting manual results, expose unread pages and use the existing
@@ -46,3 +52,9 @@ tests:
   covers:
   - A1
   - A2
+
+execution:
+  verification: >-
+    Real UI hooks and HTTP fixtures covered a delayed sixth waiting Run, unread pages, failed
+    statuses, 20 report reads for 120 recent checks, partial Project totals and a stale revision
+    followed by a fresh first page. All listed test commands passed.
