@@ -908,17 +908,23 @@ def _path_diff(
     after_text = after.text_files.get(path)
     if before_text is None and after_text is None:
         return ()
-    if (before_text is None and after_text == "") or (after_text is None and before_text == ""):
+    # Git reads a date after a space as a timestamp in an unquoted hunk header.
+    empty_change = (before_text is None and after_text == "") or (
+        after_text is None and before_text == ""
+    )
+    old, new = f"a/{path}", f"b/{path}"
+    if empty_change or " " in path or '"' in path:
+        old = json.dumps(old, ensure_ascii=False)
+        new = json.dumps(new, ensure_ascii=False)
+    if empty_change:
         # Empty files have no hunks. Git needs a mode header, followed by
         # a separator so the next unified diff is not parsed as its content.
         kind = "new file" if before_text is None else "deleted file"
-        old = json.dumps(f"a/{path}", ensure_ascii=False)
-        new = json.dumps(f"b/{path}", ensure_ascii=False)
         return (f"diff --git {old} {new}\n{kind} mode 100644\n\n",)
     before_lines = [] if before_text is None else split_patch_lines(before_text)
     after_lines = [] if after_text is None else split_patch_lines(after_text)
-    fromfile = "/dev/null" if before_text is None else f"a/{path}"
-    tofile = "/dev/null" if after_text is None else f"b/{path}"
+    fromfile = "/dev/null" if before_text is None else old
+    tofile = "/dev/null" if after_text is None else new
     if len(before_lines) * len(after_lines) > MAX_DIFF_LINE_PAIRS:
         return _linear_unified_diff(before_lines, after_lines, fromfile, tofile)
     return difflib.unified_diff(

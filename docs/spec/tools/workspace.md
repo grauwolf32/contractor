@@ -712,7 +712,8 @@ media type `text/x-diff`, relative paths, LF syntax and bounded context.
 separators such as form feed or U+2028 stay in their line), and a side without a
 final newline carries `\ No newline at end of file`, so the text changes apply
 with `git apply`. Empty text file creation and deletion use Git file mode
-headers with no content hunk. Both paged and exported diffs preserve them.
+headers with no content hunk. Quote paths containing spaces or double quotes
+in both paged and exported diffs so Git preserves date-like suffixes.
 
 **WSP-R123.** The human diff is for analysis and review, not
 authoritative reconstruction.
