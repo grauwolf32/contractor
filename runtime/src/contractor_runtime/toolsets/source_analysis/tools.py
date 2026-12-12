@@ -466,6 +466,7 @@ class OpenSourceArchiveTool(_BaseSourceTool):
     async def _open(self, namespace: str, name: str) -> dict[str, Any]:
         ref = await self._client.select(namespace, name)
         summary = await self._session.open(ref)
+        self._client.versions.observe(summary.artifact)
         return summary.payload()
 
 

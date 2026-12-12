@@ -75,6 +75,9 @@ def test_project_read_target_keeps_run_provenance_and_shared_metadata_contract(
         if model_adapter:
             client = ModelArtifacts(client, versions)
         run = await client.read_artifact(ref)
+        if model_adapter:
+            assert versions.base(ref.namespace, ref.name) is None
+            versions.observe(run.artifact)
         cursor = client.observation_cursor
         target = ArtifactReadTarget(scope="project", operation="read_report")
         value = await client.read_artifact(project_ref, max_bytes=3, target=target)
