@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-77 open tasks: 15 in progress, 44 pending, 1 partial, 17 deferred. 1997 finished: 1975 completed, 22 archived.
+78 open tasks: 16 in progress, 44 pending, 1 partial, 17 deferred. 1997 finished: 1975 completed, 22 archived.
 
 ## In progress
 
@@ -26,6 +26,7 @@ the epics are in [epics.yml](epics.yml).
 | [V549-001](v549-001-eval-inventory.yml) | evals | defect | P2 | Unify Eval execution projections and bound completeness checks |
 | [V549-002](v549-002-finding-windows.yml) | findings | defect | P2 | Apply common Finding predicates after candidate pagination |
 | [V549-003](v549-003-history-validation.yml) | operations | defect | P2 | Avoid repeated JSON round trips when reading minute history |
+| [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 
 ## Pending
 
@@ -176,7 +177,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 84 | 55 | 121 |
-| Planners and the Worker model boundary (`planner-worker`) | 6 | 58 | 72 | 58 | 117 |
+| Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 73 | 58 | 118 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
