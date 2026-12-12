@@ -251,3 +251,46 @@ def test_closing_one_client_during_backoff_preserves_other_allocation(
             await second.close()
 
     asyncio.run(scenario())
+
+
+def test_encode_once_off_loop_before_transport(monkeypatch):
+    import threading
+
+    from contractor_runtime.llm import client
+
+    loop_thread = threading.get_ident()
+    calls = []
+    sent = []
+    encode = client.encode_request
+
+    def track(payload):
+        calls.append(threading.get_ident())
+        return encode(payload)
+
+    async def gateway(request):
+        sent.append(request.content)
+        return httpx.Response(503 if len(sent) < 4 else 200, content=b"{}")
+
+    async def wait(_):
+        pass
+
+    async def scenario():
+        monkeypatch.setattr(client, "encode_request", track)
+        monkeypatch.setattr(client, "sleep", wait)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(gateway)) as http:
+            handle = new_gateway_client(
+                base_url="https://gateway.test/v1",
+                api_key=None,
+                timeout_seconds=7,
+                http_client=http,
+            )
+            payload = {"model": "fixture", "messages": [{"role": "user", "content": "€" * 350000}]}
+            assert await handle.complete(payload) == {}
+            assert len(calls) == 1 and calls[0] != loop_thread
+            assert sent == [encode(payload)] * 4
+            with pytest.raises(ValueError):
+                await handle.complete({"model": "fixture", "value": float("nan")})
+            assert len(sent) == 4
+            await handle.close()
+
+    asyncio.run(scenario())

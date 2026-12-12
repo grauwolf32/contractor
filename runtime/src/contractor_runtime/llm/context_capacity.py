@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 
 from google.adk.models.llm_request import LlmRequest
 
 from contractor_runtime.contracts import ResolvedModelPolicy
-from contractor_runtime.llm.request import completion_request
+from contractor_runtime.llm.request import completion_request, encode_request
 from contractor_runtime.threads import to_thread_until_done
 
 
@@ -46,9 +45,7 @@ async def measure_auxiliary_request(model: str, request: LlmRequest) -> RequestC
 
     def measure() -> RequestCapacity:
         payload = completion_request(model, request)
-        size = len(
-            json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
-        )
+        size = len(encode_request(payload))
         return RequestCapacity(size, len(payload["messages"]))
 
     return await to_thread_until_done(measure, name="auxiliary-context-admission")

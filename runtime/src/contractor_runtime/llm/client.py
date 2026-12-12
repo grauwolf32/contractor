@@ -30,6 +30,7 @@ from contractor_runtime.llm.recovery import (
     GatewayRecoveryClient,
     RecoveryStoppedError,
 )
+from contractor_runtime.llm.request import encode_request
 from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.threads import consume_task_exception, to_thread_until_done
 
@@ -82,6 +83,12 @@ class GatewayRequestError(RuntimeError):
         super().__init__(f"LLM gateway request failed ({provider_error_type})")
 
 
+@dataclass(frozen=True, slots=True, repr=False)
+class _EncodedRequest:
+    model: str
+    content: bytes
+
+
 @dataclass(slots=True)
 class GatewayClientHandle:
     """Send non-streaming Chat Completions over one allocation's HTTP route."""
@@ -114,10 +121,21 @@ class GatewayClientHandle:
         """Return one response after a bounded series of physical attempts."""
 
         with bind_correlation(callId=correlation_fields().get("callId") or uuid.uuid4().hex):
+            if self.closed:
+                raise GatewayClientClosedError("LLM Gateway client is closed")
+            # Validate before acquiring a recovery probe. Rebuild only the
+            # attempt-specific HTTP metadata after a transport failure.
+            model = payload["model"] if self.recovery is not None else str(payload.get("model", ""))
+            encoded = _EncodedRequest(
+                model,
+                await to_thread_until_done(
+                    encode_request, payload, name="gateway-request-encoding"
+                ),
+            )
             if self.recovery is not None:
-                return await self._complete_with_recovery(payload)
+                return await self._complete_with_recovery(encoded)
             return await self._complete_transport(
-                payload, self.max_retries, self.request_timeout_seconds
+                encoded, self.max_retries, self.request_timeout_seconds
             )
 
     async def _complete_transport(self, payload, max_retries, request_timeout_seconds):
@@ -126,14 +144,13 @@ class GatewayClientHandle:
             url = self._completion_url
             if client is None or url is None:
                 raise GatewayClientClosedError("LLM Gateway client is closed")
-            # Build before the transport boundary: an invalid local payload is
-            # not a connection failure and must not be sent repeatedly.
             credential = self._api_key
             request = client.build_request(
                 "POST",
                 url,
-                json=payload,
+                content=payload.content,
                 headers={
+                    "content-type": "application/json",
                     "authorization": f"Bearer {credential}",
                     "accept": "application/json",
                     "x-stainless-retry-count": str(attempt),
@@ -274,18 +291,18 @@ class GatewayClientHandle:
         with contextlib.suppress(Exception), phase("cost_observation"):
             await to_thread_until_done(
                 self.cost_observer,
-                str(payload.get("model", "")),
+                payload.model,
                 headers,
                 body,
                 name="gateway-cost-observation",
             )
 
-    async def _complete_with_recovery(self, payload: dict[str, Any]) -> Any:
+    async def _complete_with_recovery(self, payload: _EncodedRequest) -> Any:
         """Keep one logical model call alive; previously executed tools never replay."""
         recovery = self.recovery
         if recovery is None:
             raise RuntimeError("model recovery requires an authority client")
-        model = payload["model"]
+        model = payload.model
         request_id = uuid.uuid4().hex
         attempt = 0
         try:
