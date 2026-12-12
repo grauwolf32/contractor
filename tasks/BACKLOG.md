@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-77 open tasks: 15 in progress, 43 pending, 1 partial, 18 deferred. 2039 finished: 2017 completed, 22 archived.
+78 open tasks: 16 in progress, 43 pending, 1 partial, 18 deferred. 2039 finished: 2017 completed, 22 archived.
 
 ## In progress
 
@@ -26,6 +26,7 @@ the epics are in [epics.yml](epics.yml).
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 | [V561-001](v561-001-worker-session-outcomes.yml) | planner-worker | defect | P1 | Settle Worker outcomes after session cleanup |
 | [V561-002](v561-002-artifact-copy-admission.yml) | projects-artifacts | defect | P1 | Fork exact artifacts without transfer admission |
+| [V561-003](v561-003-gateway-probe-expiry.yml) | execution-core | defect | P2 | Reject expired Gateway probe success |
 
 ## Pending
 
@@ -175,7 +176,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 86 | 56 | 123 |
+| Run execution core (`execution-core`) | 4 | 55 | 87 | 56 | 124 |
 | Planners and the Worker model boundary (`planner-worker`) | 8 | 58 | 75 | 58 | 119 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
