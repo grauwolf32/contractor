@@ -387,7 +387,9 @@ describe("Projects list pane", () => {
   );
 
   it("restarts the Overview from the head after a stale continuation and replaces the old revision", async () => {
-    vi.useFakeTimers();
+    // Control the observer's poll clock only. Network promises and React
+    // notifications must settle independently of that clock.
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     try {
       const cursors: (string | null)[] = [];
       const server = fakeServer({
@@ -418,19 +420,17 @@ describe("Projects list pane", () => {
         );
       }
       const view = renderWithAPI(<Count />, { server });
-      // Flush the partial response before advancing the polling clock. The
-      // observer can schedule its interval when React commits the result.
-      const advance = (ms: number) =>
-        act(async () => {
-          await vi.advanceTimersByTimeAsync(ms);
-        });
-      await advance(100);
-      expect(view.container).toHaveTextContent("partial old");
-      await advance(OVERVIEW_POLL_MS);
+      expect(await screen.findByText("partial old")).toBeVisible();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(OVERVIEW_POLL_MS);
+      });
       expect(cursors).toEqual([null, "stale"]);
-      await advance(OVERVIEW_POLL_MS + 100);
-      expect(view.container).toHaveTextContent("complete new");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(OVERVIEW_POLL_MS);
+      });
+      expect(await screen.findByText("complete new")).toBeVisible();
       expect(cursors).toEqual([null, "stale", null]);
+      view.unmount();
     } finally {
       vi.useRealTimers();
     }
