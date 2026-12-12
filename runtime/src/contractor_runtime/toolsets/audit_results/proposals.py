@@ -1,5 +1,6 @@
 """Typed local producer output; persisted identities belong to the Audit owner."""
 
+import json
 from itertools import islice
 from types import MappingProxyType
 
@@ -14,7 +15,11 @@ from contractor_runtime.contracts.audit_documents import decode_audit_document
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.redaction import runtime_secrets
-from contractor_runtime.strict_json import strict_json_loads
+from contractor_runtime.strict_json import (
+    DuplicateJSONKey,
+    NonStandardJSONConstant,
+    strict_json_loads,
+)
 from contractor_runtime.toolsets.audit_results.proposal_context import (
     ReadHypothesisResultsTool,
     read_proposal_context,
@@ -44,6 +49,26 @@ class _ProposalBindingError(ToolInputError, ToolResultDiagnostic):
     def __init__(self, field, message):
         super().__init__(message)
         self.model_details = argument_details(field)
+
+
+def _decode_proposal_argument(value: str, field: str, kind: str):
+    """Explain a strict rejection without copying supplied text or parser messages."""
+    if len(value.encode()) > 1 << 20:
+        raise ValueError("proposal argument bytes")
+    try:
+        return strict_json_loads(value)
+    except json.JSONDecodeError as error:
+        cause = f"Invalid JSON at line {error.lineno}, column {error.colno}."
+    except DuplicateJSONKey:
+        cause = "Remove duplicate object keys from this argument."
+    except NonStandardJSONConstant:
+        cause = "Replace non-standard JSON constants with valid JSON values."
+    raise _ProposalBindingError(
+        field,
+        f"{field} must encode one complete JSON {kind}. {cause} "
+        "Correct this argument and call submit_hypothesis_proposals again; "
+        "send the corrected arguments directly instead of narrating the repair.",
+    ) from None
 
 
 def _proposal_schema_error(error):
@@ -176,9 +201,12 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
                 if error.code != "artifact_not_found":
                     raise
             try:
-                if len(selected_materials_json.encode()) > 1 << 20:
-                    raise ValueError("selection bytes")
-                selected = strict_json_loads(selected_materials_json)
+                selected = await threads.to_thread_until_done(
+                    lambda: _decode_proposal_argument(
+                        selected_materials_json, "selected_materials_json", "object"
+                    ),
+                    name="audit-proposal-selection-argument",
+                )
                 if not isinstance(selected, dict) or len(selected) > 32:
                     raise ValueError("selection shape")
                 selected = {
@@ -275,8 +303,11 @@ def assemble_proposals(
     if len(hypotheses_json.encode()) + len(work_json.encode()) > 1 << 20:
         raise ValueError("proposal bytes")
     trusted = decode_audit_document(context, schema="contractor.audit.proposal-context.v1")
-    seeds, work = strict_json_loads(hypotheses_json), strict_json_loads(work_json)
-    selected = strict_json_loads(selected_materials_json)
+    seeds = _decode_proposal_argument(hypotheses_json, "hypotheses_json", "object")
+    work = _decode_proposal_argument(work_json, "work_json", "array")
+    selected = _decode_proposal_argument(
+        selected_materials_json, "selected_materials_json", "object"
+    )
     value = {"schema": "contractor.audit.proposals.v1", "hypotheses": seeds, "work": work}
     if selected:
         value["selected_materials"] = selected

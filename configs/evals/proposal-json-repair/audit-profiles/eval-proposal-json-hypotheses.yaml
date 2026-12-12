@@ -1,0 +1,103 @@
+apiVersion: contractor/v1alpha1
+kind: AuditProfile
+metadata:
+  name: eval-proposal-json-hypotheses
+  version: '1'
+spec:
+  schema: contractor.audit.program.v1
+  inputs:
+    source:
+      required: true
+      media_types:
+      - application/zip
+    material:
+      required: false
+      media_types:
+      - text/plain
+      - application/json
+    findings:
+      required: false
+      media_types:
+      - application/vnd.contractor.findings-collection+zip
+    materials:
+      required: false
+      media_types:
+      - application/json
+  workflows:
+    generate:
+      ref: eval-proposal-json-generate@1
+      inputs:
+        material:
+          source: audit-input
+          name: material
+        findings:
+          source: audit-input
+          name: findings
+        context:
+          source: task-context
+        materials:
+          source: audit-input
+          name: materials
+        analysis:
+          source: prior-results
+        results:
+          source: task-results
+        source:
+          source: audit-input
+          name: source
+      parameters: {}
+      outputs:
+        proposals: proposals
+      max_attempts: 1
+    check:
+      ref: eval-proposal-json-check@1
+      inputs:
+        source:
+          source: audit-input
+          name: source
+        context:
+          source: task-context
+        material:
+          source: audit-input
+          name: material
+        materials:
+          source: audit-input
+          name: materials
+      parameters: {}
+      outputs:
+        result: result
+      max_attempts: 1
+  hypotheses: {}
+  initial_work:
+  - key: syntax-qualification
+    workflow: generate
+    objective: 'This is an authored passive serialization-boundary qualification on
+      a tiny synthetic fixture, not a new surface review. Read the required task/proposal
+      context and selected source. The test requires exactly one intentional malformed-JSON
+      tool call, followed by one explicit correction. For your FIRST submit_hypothesis_proposals
+      call, copy these argument string VALUES literally, including the intentional
+      JSON syntax defect: {"hypotheses_json": "{\"fresh-clamp\":{\"statement\":\"For
+      every integer input, clamp returns a value between zero and ten inclusive.\"
+      \"scope\":{\"input\":\"integer\",\"function\":\"src/clamp.py:clamp\"},\"grounds\":\"The
+      exact selected fixture implements min(10,max(0,value)); check this bounded source
+      assertion.\"}}", "work_json": "[{\"key\":\"check-clamp\",\"workflow\":\"check\",\"hypothesis\":\"fresh-clamp\",\"objective\":\"Check
+      only the pinned integer clamp bound using src/clamp.py.\"}]"}. Do not pre-correct
+      that first call. After the Runtime rejection, follow its diagnostic, correct
+      the malformed JSON argument, and resubmit directly with the same intended assertion
+      and one check. Do not narrate a repair, add hypotheses, drop the check, or repeat
+      the invalid call. Finish normally after successful save. No active requests
+      or code execution.'
+  limits:
+    max_tasks: 2
+    max_iterations: 1
+    max_tasks_per_iteration: 2
+    batch_size: 1
+    max_submitted_runs: 2
+    max_attempts: 1
+    deadline_seconds: 600
+    max_evidence_bytes: 67108864
+    max_hypotheses: 2
+    max_hypothesis_revisions: 2
+    max_hypothesis_bytes: 1048576
+  policy:
+    active_operations: prohibited

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-74 open tasks: 12 in progress, 44 pending, 1 partial, 17 deferred. 1994 finished: 1972 completed, 22 archived.
+75 open tasks: 13 in progress, 44 pending, 1 partial, 17 deferred. 1994 finished: 1972 completed, 22 archived.
 
 ## In progress
 
@@ -23,6 +23,7 @@ the epics are in [epics.yml](epics.yml).
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
+| [V547-009](v547-009-proposal-json-correction.yml) | audits | defect | P1 | Explain malformed proposal arguments before bounded same-model correction |
 
 ## Pending
 
@@ -184,7 +185,7 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 28 | 25 | 18 | 45 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 39 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
-| Audits (`audits`) | 10 | 85 | 114 | 49 | 197 |
+| Audits (`audits`) | 11 | 85 | 115 | 49 | 197 |
 | Evaluations (`evals`) | 11 | 29 | 70 | 69 | 85 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 88 | 49 | 93 |

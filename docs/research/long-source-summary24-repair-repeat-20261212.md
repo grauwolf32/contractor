@@ -1,12 +1,11 @@
 # Повтор длинного source cycle:24KiB summary и одна size repair
 
 Дата:2026-12-12. [V547-007](../../tasks/v547-007-summary-repair-long-cycle-repeat.yml).
-Статус на01:39МСК: **running**, старт00:28:44МСК12декабря.
-Обе crAPI repeat1 позиции завершены с2принятыми проверками каждая. У control
-сохранён прежний intake gap; у candidate следующий generator остановлен
-`worker_output_limit_exceeded`. Эти результаты не заменяются. После исправления
-работает control/VaultPay repeat1, уже2принятые проверки; остальные5позиций ещё не
-отправлены. Очередь открыта, admission1.
+**Завершено:8/8 исходных позиций,167 released Runs,52 413 256 native tokens.**
+Старт00:28:44МСК, последняя позиция завершилась05:49:39МСК12декабря.
+Все167received/native trace inventories согласованы; выборочных замен нет.
+Нативные Audit/member succeeded сохраняются отдельно от ошибок дочерних Runs.
+[Полные финальные знаменатели и фазы](long-source-summary24-repair-20261212/final-accounting.json).
 [Снимок остановок и восстановления](long-source-summary24-repair-20261212/incident-interim.json).
 [Выкладка и сохранённое продолжение](long-source-summary24-repair-20261212/continuation-repair.json).
 [Запуск и live metadata](long-source-summary24-repair-20261212/execution-start.json).
@@ -16,6 +15,71 @@
 и исходная готовая crAPI пара сохранены, включая failed generators, отмены и
 qualification overhead. Предыдущий native current experiment finished/current,
 все6Audit/96Runs released, traces полностью сверены.
+
+## Результат по выбранному критерию объёма исследования
+
+User2026-12-12 считает большее число проверок преимуществом и просит
+задокументировать результаты. По этому критерию candidate выигрывает:
+**64принятые проверки против42(+52,4%)**. Это принятые checker conclusions,
+а не число независимых уязвимостей или проверенная уникальность гипотез.
+Новая оценка точной корректности/полезных семейств для этой серии ещё не проведена.
+
+| Показатель, по4исходных позиции | Control | Candidate |
+| --- | ---: | ---: |
+| Принятые проверки | 42 | **64** |
+| Все Tasks/Runs, включая генераторы и ошибки | 67 | 100 |
+| Все native tokens | 20 023 128 | 32 390 128 |
+| Tokens / принятая проверка | 476 741 | 506 096 |
+| Проверки после committed checkpoint в своём Run | 35 | 26 |
+| Проверки с Task ordinal>30 | 0 | **8** |
+| Сумма native member wall time | 1:31:07 | 3:49:35 |
+
+Candidate расходует на61,8%больше tokens, на6,2%больше tokens/check.
+Вся серия укладывается в исходные128M/12h; фактический расход arms различается
+из-за выбранного пути и ранних остановок. Wall включает suspend model host и
+операционную паузу, поэтому его нельзя приравнивать к времени вычисления GPU.
+Календарное время серии5:20:55; qualification3 976 911tokens остаётся отдельной.
+Native token completeness сохранена; один не вернувшийся запрос до recovery
+имеет неизвестный usage поверх доступного native учёта, а не нулевую стоимость.
+
+| Сопоставимая позиция | Control checks /tokens | Candidate checks /tokens |
+| --- | ---: | ---: |
+| crAPI repeat1 | 2 /1 115 522 | 2 /1 228 338 |
+| VaultPay repeat1 | 14 /6 272 225 | **28 /14 529 982** |
+| VaultPay repeat2 | 16 /7 184 284 | **20 /9 332 911** |
+| crAPI repeat2 | 10 /5 451 097 | **14 /7 298 897** |
+
+Первую пару нельзя выдавать за чистое сравнение исправленного intake: у control
+сохранён `prepared-work-invalid`, candidate получил Gateway recovery и последующий
+output-limit failure. В остальных трёх парах обе arms используют одинаковое
+Server-only исправление V547-008. Их дополнительный описательный срез:
+40vs62checks,18 907 606vs31 161 790tokens. Основной знаменатель остаётся все8позиций.
+
+## Длинные циклы и оставшиеся границы
+
+Всего204committed checkpoints;61принятая проверка имела committed checkpoint
+до успешного result submission в своём Run. В предыдущем полном сравнении
+были40vs46checks и0checks с ordinal>30. Теперь candidate/VaultPay repeat1
+достиг43Tasks/28checks, из которых8 имеют ordinal>30; maximum check ordinal42.
+Это продолжительность общего Audit, а не число checkpoint одного Worker.
+Рост количества проверок candidate не означает большего количества его проверок
+после compaction: последнее равно26vs35 и зависит от выбранных путей/размера контекста.
+
+Пять финальных генераторов закончились `worker_compaction_failed` с причиной
+**ineffective**. Прежних final `summary_too_large` в этой серии нет. Двухвызовных
+compactions/живых size repairs0: ветка дополнительной попытки остаётся доказанной
+детерминированными тестами, но не этой модельной экспозицией. Control/VaultPay
+repeat2 закончил без технической ошибки пакетом4гипотезы/0новых проверок: это
+валидная hypotheses-only публикация, а не четыре проверенных вывода. Две оставшиеся
+остановки — сохранённый intake gap и отдельный `worker_output_limit_exceeded`.
+Повышение24KiB/guidance/repair и изменённый intake не изолированы друг от друга;
+это описательный результат текущего полного пакета, без статистического превосходства.
+
+По приоритету пользователя сохраняем достигнутый прирост исследованного объёма.
+Следующие вопросы: точная корректность и уникальность дополнительных выводов;
+состав обязательного/сохраняемого контекста при ineffective; отдельная абляция
+checker/generator/context handoff. Новая короткая квалификация JSON correction
+не повторяет ни одной из этих готовых позиций.
 
 [Deployment и source proof](long-source-summary24-repair-20261212/deployment.json).
 Новый release `cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e` сохраняет прежний

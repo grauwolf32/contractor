@@ -89,6 +89,14 @@ examines at most128 direct failures from the owning proposals schema branch.
 Unrecognized/deeper schema failures and unclassified content/authority failures
 keep the bounded generic error. Already-classified `ToolInputError` failures
 retain their existing owner's safe Runtime-authored correction message.
+Malformed JSON in `hypotheses_json`, `work_json` or `selected_materials_json`
+identifies that declared argument and its expected encoded object/array. Syntax
+errors include bounded line/column numbers; duplicate object keys and non-standard
+constants have static correction messages. The response directs an explicit
+corrected tool call, without narrating the repair. It never echoes supplied
+keys, values, fragments or native parser exception text. Strict rejection,
+ordinary failed-call accounting and the existing explicit correction/CAS path
+remain unchanged; no automatic retry, argument repair or relaxed parser is added.
 No supplied alias, value, native validation text or parser message enters the
 diagnostic. Every rejection remains one failed ordinary call before writes;
 correction is another explicit call through the same strict validator and CAS.

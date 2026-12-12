@@ -11,6 +11,7 @@ depends_on: [V547-006]
 languages: [yaml, python, go, markdown, json]
 goal: Measure whether24KiB summaries plus one budgeted repair allow both profiles to reach long accumulation under the same Qwen and token allowance.
 context:
+  volume_priority: User2026-12-12 prefers more accepted checks under the existing allowance and requests documenting the result. Preserve volume gain separately from token cost, unchecked hypotheses and ungraded correctness/uniqueness.
   continuation_authority: User2026-12-12 requests fixing prepared-work-invalid and gateway_timeout and continuing the same experiment/model/concurrency1 while preserving completed results. This supersedes the no-mid-series-code-change restriction only for these corrections; protocol and historical outcomes stay immutable, no completed member is replaced, and model-request recovery preserves its invocation. V547-008 is tracked separately; mixed-build exposure must be reported.
   deployment_authority: User2026-12-12 explicitly authorizes checking completed native work, deploying the fix and starting the repeat on the same model/admission1 and previous budget, preserving old results.
   authority: User2026-12-11 requests the repair while preserving the current run, followed by a repeat on the same model and concurrency1; user selects24KiB and one extra compression attempt.
@@ -54,3 +55,5 @@ execution:
   validation: Full catalog closure parity test and24Python research tests passed;21map browser tests and make lint passed. V547-006 full Runtime/Go/wire evidence retained. Study outcomes and source adjudication remain pending.
 
   continuation_repair: User-authorized mid-series Server-only V547-008 release4c15c6fb908735746799de623917973b28b0a7d5 applied on idle boundary; same native experiment/model/concurrency1/protocol/budget. Control intake gap retained; candidate checker recovered in same invocation, later generator output-limit failure retained. First VaultPay control active. Home suspend confirmed and campaign desktop sleep inhibitor active until terminal or original deadline. See docs/research/long-source-summary24-repair-20261212/continuation-repair.json.
+
+  final_native: Finished/current2026-12-12T02:49:39Z,all8originalmembers/167Runs released and traced,52413256native tokens.Control42checks/20023128tokens vs candidate64/32390128;204CP,35vs26checksafterCP,8latechecks onlycandidate. All5CPfailuresineffective;two-callrepair exposure0. Source correctness/unique property adjudication remains pending, so this task is not closed as a quality result. See docs/research/long-source-summary24-repair-20261212/final-accounting.json.

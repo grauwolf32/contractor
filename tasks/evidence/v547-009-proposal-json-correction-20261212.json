@@ -1,0 +1,35 @@
+{
+  "task": "V547-009",
+  "status": "verified locally; live qualification pending",
+  "observedFailure": {
+    "runId": "run_baeae370654082d9c63eaafcac7d70bd",
+    "field": "work_json",
+    "syntaxLine": 1,
+    "syntaxColumn": 1324,
+    "argumentCharacters": 1491,
+    "nextOutputTokens": 32768,
+    "nextOutputPart": "reasoning",
+    "nextCallDurationMs": 151533,
+    "savedProposals": 0,
+    "mainModelCalls": 11,
+    "mainTotalTokens": 294527,
+    "compactionCalls": 0,
+    "finalizationCalls": 0
+  },
+  "regression": {
+    "before": "failed with missing field in actual safe tool response",
+    "after": "78 focused tests passed; all three arguments cover syntax/duplicate keys/nonstandard constants, zero writes on reject and explicit corrected CAS save"
+  },
+  "runtime": {
+    "command": "make test-runtime",
+    "passed": 7331,
+    "declaredSkipped": 151,
+    "compactionCasesPassed": 650,
+    "durationSeconds": 557.2
+  },
+  "lint": {
+    "initial": "failed4line-length errors; target formatting fixed",
+    "final": "running"
+  },
+  "qualification": "Two newly authored benign cases, max4Runs/4Mworker tokens, same configured Qwen and admission1; no old position repeated. Frozen protocol separate."
+}
