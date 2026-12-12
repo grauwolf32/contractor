@@ -47,7 +47,7 @@ const tables = schema.tables.map((t) => {
   const cols = t.cols.map((c) => ({ n: c.n, t: shortType(c.t), nn: c.nn, pk: pk.has(c.n), fk: fk.has(c.n), gen: c.gen }));
   return {
     name: t.name, group, desc, why: why || '', procs: procs || [], cols, pk: t.pk || [], uniq: t.uniq || [],
-    triggers: t.triggers || [], usage: usage[t.name] || [],
+    uniqueIndexes: t.uniqueIndexes || [], triggers: t.triggers || [], usage: usage[t.name] || [],
   };
 });
 
@@ -123,7 +123,7 @@ async function layout(mode) {
     geom: G,
     schemaVersion,
     groups: meta.groups.map((g) => ({ ...g, count: tables.filter((t) => t.group === g.id).length })),
-    tables, fks: schema.fks.map((f) => ({ from: f.from, to: f.to, fc: f.fc, tc: f.tc, del: f.del })),
+    tables, fks: schema.fks,
     flags: meta.flags, tags: meta.tags, removed: meta.removed || {},
     layouts: { keys, all },
   };

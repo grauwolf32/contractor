@@ -34,8 +34,10 @@ func purgeProgress(budget pg.CleanupBudget, done bool) PurgeProgress {
 // purgeDelete is the bounded delete of the rows of table that filter selects,
 // charged at the row cost and bytes the purge declares for that table.
 func purgeDelete(table, filter string, args ...any) pg.BoundedDelete {
+	rows, bytes := purgeStatementCost(table)
 	return pg.BoundedDelete{
-		Table: table, Filter: filter, RowBytes: purgeChargedBytes(table), RowCost: purgeRowCost(table), Args: args,
+		Table: table, Filter: filter, RowBytes: purgeRowBytes[table], Args: args,
+		StatementRows: rows, StatementBytes: bytes,
 	}
 }
 
