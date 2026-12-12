@@ -5,7 +5,7 @@ milestone: project-sitemap-2026-10
 epic: projects-artifacts
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V410-002, V554-004]
 languages: [go, markdown]
 goal: Preserve the distinction between a saved selection, its original attachments and the full Project map when documents move between Runs.
@@ -43,3 +43,15 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: c2e52a32a10ee55714a87b5a8b75dac094f2570f
+verification:
+  date: '2026-12-13'
+  result: passed
+  evidence: >-
+    The real-store suite passed 67 top-level tests, including the new snapshot subtest.
+    TestPostgresSitemapSingleRunExceedsRemovedPublicationCaps was disabled by the heavy I/O
+    opt-in rule. The process gate passed both catalog cases. Each incompatible selection
+    returned HTTP 400 invalid_request, preserved the map and allowed a valid request with
+    the same key. Full make lint passed with one optional storage fixture skipped.
+    The storage test exercises publication and two Run scopes using production stores.
+    End-to-end creation of a selection by a shipped Workflow remains outside this evidence.
