@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V550-003
+title: Handle coincident Runtime shutdown and encode Gateway requests once
+milestone: runtime-resource-bounds-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V433-001
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- python
+goal: Allow clean stop while heartbeat completes and keep repeated large JSON encoding off the event loop.
+context:
+  authority: User request 2026-12-12 to group and implement all Server and Runtime review findings in
+    a single series.
+  review: Server and Runtime review of aa96f8a7d, reproduced on the paths shared with main 8d91136b1.
+  severity: medium
+  finding: Review 2 and 9. runtime/src/contractor_runtime/cli.py:371 reports a normal heartbeat exit as
+    failure. llm/client.py:132 encodes a 1 MiB request four times on the loop after three 503s.
+  siblings: Heartbeat, watchdog, unexpected server exit, exception propagation. Gateway transport (V42-001),
+    coordinated recovery, auxiliary capacity sizing, header and cost accounting.
+  decision: Check actual task failures before interpreting successful completion. Keep transport bytes
+    local to a logical call and release response buffers between attempts. Use joined thread work.
+scope:
+  in:
+  - Allow clean stop while heartbeat completes and keep repeated large JSON encoding off the event loop.
+  - Add regression coverage on production paths with deterministic fixtures.
+  out:
+  - Changes to the public wire contract, deployment, live models and demo data.
+acceptance_criteria:
+- id: A1
+  text: Drive serve through coincident stop and heartbeat. Normal completion cleans up once and real failures
+    remain visible.
+- id: A2
+  text: With HTTPX retries and coordinated recovery, send identical bytes with correct per-attempt headers.
+    Test serialization count, loop thread and invalid input before sending.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+- command: make lint
+  covers:
+  - A1
+  - A2
