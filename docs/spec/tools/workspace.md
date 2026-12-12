@@ -772,6 +772,21 @@ tree until that thread returns (WSP-R75, FAIL-WSP-3); the guard's operation
 deadline bounds the step and fences the session when it expires. Results,
 ordering, totals and truncation do not depend on where the step runs.
 
+`search_source` pages in path and line order. A signed `nextCursor` binds the
+exact archive, query, glob, case and regex options to the first unread file
+and line, including its character offset to avoid recounting the prefix.
+Changing the page size is allowed. Invalid or mismatched cursors
+fail before scanning. A full page looks ahead for another match within the
+remaining [LIM-WSP-18](../platform/limits.md) budget. Exhaustion at exactly
+the requested count is complete. A time or byte boundary resumes at the first
+unscanned position, with at least one line of forward progress on a nonempty
+first member after relocation. The session guard still owns the deadline.
+
+Files are verified whole. A member larger than the entire scan budget is
+counted in `skippedFiles` and skipped so later files remain reachable. A page
+reports `truncated` if it skipped files or has a continuation. A null cursor
+ends pagination. For omitted members use `list_source_files` and `read_source`.
+
 `read_source` also prepares its complete response inside that operation guard:
 file reading, line counting and the bounded UTF-8 window run off the event loop.
 Counting visits every line to retain the exact total, but retains only the
