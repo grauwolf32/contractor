@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-76 open tasks: 14 in progress, 44 pending, 1 partial, 17 deferred. 1997 finished: 1975 completed, 22 archived.
+77 open tasks: 15 in progress, 44 pending, 1 partial, 17 deferred. 1997 finished: 1975 completed, 22 archived.
 
 ## In progress
 
@@ -25,6 +25,7 @@ the epics are in [epics.yml](epics.yml).
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-001](v549-001-eval-inventory.yml) | evals | defect | P2 | Unify Eval execution projections and bound completeness checks |
 | [V549-002](v549-002-finding-windows.yml) | findings | defect | P2 | Apply common Finding predicates after candidate pagination |
+| [V549-003](v549-003-history-validation.yml) | operations | defect | P2 | Avoid repeated JSON round trips when reading minute history |
 
 ## Pending
 
@@ -190,7 +191,7 @@ tasks in `introduced_by`.
 | Evaluations (`evals`) | 12 | 29 | 71 | 69 | 86 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 90 | 49 | 95 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 62 | 17 | 39 |
+| Operations, authentication, CLI and deployment (`operations`) | 3 | 23 | 63 | 17 | 40 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |
 | Quality, CI and process (`quality`) | 11 | 2 | 40 | 166 | 33 |
