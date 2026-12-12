@@ -13,8 +13,9 @@ from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics
 from contractor_runtime.digests import jcs_digest
 from contractor_runtime.observations import (
+    WorkspaceChangeResult,
     WorkspaceToolObservation,
-    workspace_changes_observation,
+    modified_observation,
 )
 from contractor_runtime.projectfs.paths import ProjectPathError
 from contractor_runtime.projectfs.storage import (
@@ -114,11 +115,14 @@ class _ChangesSession:
             if next_offset < len(entries)
             else None
         )
-        return {
-            "changes": [{"path": entry.path, "change": entry.change} for entry in page],
-            "nextCursor": next_cursor,
-            "truncated": next_cursor is not None,
-        }
+        return WorkspaceChangeResult(
+            {
+                "changes": [{"path": entry.path, "change": entry.change} for entry in page],
+                "nextCursor": next_cursor,
+                "truncated": next_cursor is not None,
+            },
+            tuple(entry.path for entry in page if entry.managed_text),
+        )
 
     async def diff(self, path: str, cursor: str, max_bytes: int) -> dict[str, Any]:
         self._require_open()
@@ -221,7 +225,7 @@ class ChangedPathsTool(_BaseChangesTool):
         tool_args: Mapping[str, Any],
         result: Any,
     ) -> WorkspaceToolObservation:
-        return workspace_changes_observation(tool_args, result)
+        return modified_observation(result)
 
     async def __call__(self, cursor: str = "", limit: int = MAX_PAGE_ITEMS) -> dict[str, Any]:
         return await self._invoke(lambda: self._session.changed_paths(cursor, limit))

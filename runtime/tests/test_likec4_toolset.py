@@ -945,3 +945,18 @@ class MemoryArtifactClient:
     def _remember(self, ref: ArtifactRef) -> None:
         assert ref.revision is not None
         self._known[(ref.namespace, ref.name, ref.revision)] = ref
+
+
+def test_replace_requires_explicit_count_for_overlapping_matches(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="architecture")
+        await tools["write_likec4"]("ababa")
+        writes = client.write_count
+        with pytest.raises(ValueError, match="ambiguous"):
+            await tools["replace_likec4"]("aba", "X")
+        assert client.write_count == writes
+        await tools["replace_likec4"]("aba", "X", count=1)
+        assert (await tools["read_likec4"]())["text"] == "Xba"
+
+    asyncio.run(scenario())

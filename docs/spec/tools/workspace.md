@@ -902,6 +902,10 @@ limits before changing state.
 **WSP-R139.** Line-oriented edits retain the existing CRLF style.
 
 **WSP-R140.** `edit` cannot silently choose among multiple matches.
+Both `edit` and `replace_likec4` check uniqueness including overlapping
+occurrences. Explicit replace-all and explicit counts replace disjoint
+occurrences left to right. Edit tools report `changed=false` for identical
+text or an existing directory. Worker observations follow WRK-R92 and WRK-R93.
 
 Which successful `read_file`, `grep`, `glob`, `ls`, edit, annotation and
 `workspace-changes` calls record paths as read, discovered or modified in Worker

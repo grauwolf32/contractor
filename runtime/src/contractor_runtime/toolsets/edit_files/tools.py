@@ -16,9 +16,17 @@ from contractor_runtime.core.tool_metrics import (
     ToolMetrics,
     instrumented_call,
 )
-from contractor_runtime.observations import WorkspaceToolObservation, edit_tool_observation
+from contractor_runtime.observations import (
+    WorkspaceChangeResult,
+    WorkspaceToolObservation,
+    modified_observation,
+)
 from contractor_runtime.projectfs.paths import ProjectPathError
-from contractor_runtime.projectfs.storage import WorkspaceStorageError, WorkspaceWriter
+from contractor_runtime.projectfs.storage import (
+    WorkspaceMutation,
+    WorkspaceStorageError,
+    WorkspaceWriter,
+)
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.filesystem_errors import FilesystemToolError
 from contractor_runtime.toolsets.common.resources import ToolResources
@@ -94,12 +102,14 @@ class _EditSession:
     async def close(self) -> None:
         self._closed = True
 
-    async def invoke(self, operation: Callable[[], Awaitable[None]]) -> dict[str, bool]:
+    async def invoke(
+        self, operation: Callable[[], Awaitable[WorkspaceMutation]]
+    ) -> dict[str, bool]:
         if self._closed:
             raise FilesystemToolError("workspace_not_found")
         try:
-            await operation()
-            return {"changed": True}
+            result = await operation()
+            return WorkspaceChangeResult({"changed": result.changed}, result.modified)
         except asyncio.CancelledError:
             raise
         except FilesystemToolError:
@@ -140,9 +150,11 @@ class _BaseEditTool:
         tool_args: Mapping[str, Any],
         result: Any,
     ) -> WorkspaceToolObservation | None:
-        return edit_tool_observation(self.name, tool_args, result)
+        return modified_observation(result)
 
-    async def _invoke(self, operation: Callable[[], Awaitable[None]]) -> dict[str, bool]:
+    async def _invoke(
+        self, operation: Callable[[], Awaitable[WorkspaceMutation]]
+    ) -> dict[str, bool]:
         return await instrumented_call(
             RecordedToolCall(self._metrics, self.name, {}),
             self._session.invoke(operation),
@@ -159,7 +171,7 @@ class WriteFileTool(_BaseEditTool):
         content: Complete replacement text, without displayed line numbers.
 
     Returns:
-        {"changed": true} after the write succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, path: str, content: str) -> dict[str, bool]:
@@ -177,7 +189,7 @@ class AppendFileTool(_BaseEditTool):
         content: Text to append, without displayed line numbers.
 
     Returns:
-        {"changed": true} after the append succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, path: str, content: str) -> dict[str, bool]:
@@ -200,7 +212,7 @@ class MakeDirectoryTool(_BaseEditTool):
         parents: Create missing parent directories too; defaults to false.
 
     Returns:
-        {"changed": true} after directory creation succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, path: str, parents: bool = False) -> dict[str, bool]:
@@ -219,7 +231,7 @@ class RemovePathTool(_BaseEditTool):
         recursive: Allow removal of a directory subtree; defaults to false.
 
     Returns:
-        {"changed": true} after removal succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, path: str, recursive: bool = False) -> dict[str, bool]:
@@ -239,7 +251,7 @@ class CopyPathTool(_BaseEditTool):
         recursive: Allow copying a directory subtree; defaults to false.
 
     Returns:
-        {"changed": true} after the copy succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(
@@ -260,7 +272,7 @@ class MovePathTool(_BaseEditTool):
         destination: Project-relative destination path.
 
     Returns:
-        {"changed": true} after the move succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, source: str, destination: str) -> dict[str, bool]:
@@ -279,7 +291,7 @@ class InsertLineTool(_BaseEditTool):
         content: Text to insert, without displayed line numbers.
 
     Returns:
-        {"changed": true} after insertion succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, path: str, line: int, content: str) -> dict[str, bool]:
@@ -318,7 +330,7 @@ class EditTextTool(_BaseEditTool):
         replace_all: Replace every occurrence; false requires exactly one match.
 
     Returns:
-        {"changed": true} after replacement succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(
@@ -338,7 +350,7 @@ class EditTextTool(_BaseEditTool):
             needle = _normalize_newlines(old, style)
             replacement = _normalize_newlines(new, style)
             count = current.count(needle)
-            if count == 0 or (not replace_all and count != 1):
+            if count == 0 or (not replace_all and current.find(needle) != current.rfind(needle)):
                 raise FilesystemToolError("workspace_edit_match_invalid")
             if count > MAX_EDIT_REPLACEMENTS:
                 raise FilesystemToolError("workspace_limit_exceeded")
@@ -362,7 +374,7 @@ class ReplaceRangeTool(_BaseEditTool):
             the selected lines.
 
     Returns:
-        {"changed": true} after replacement succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(

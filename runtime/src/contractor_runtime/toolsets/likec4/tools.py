@@ -707,7 +707,7 @@ def _replace_candidate(
             "old fragment is absent from the LikeC4 document", code="fragment_not_found"
         )
     if count is None:
-        if occurrences != 1:
+        if current.find(old) != current.rfind(old):
             raise ToolInputError("old fragment is ambiguous; pass an explicit replacement count")
         replacement_count = 1
     else:

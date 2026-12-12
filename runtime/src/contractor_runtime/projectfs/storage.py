@@ -46,6 +46,27 @@ class WorkspaceObservationMetadata:
 
 
 @dataclass(frozen=True, slots=True)
+class WorkspaceMutation:
+    """Committed effects from the writer's own preflight, never a second read."""
+
+    changed: bool
+    modified: tuple[str, ...] = ()
+
+    @classmethod
+    def between(
+        cls, before: ManagedWorkspaceTree, after: ManagedWorkspaceTree
+    ) -> WorkspaceMutation:
+        paths = tuple(
+            sorted(
+                path
+                for path in before.text_files.keys() | after.text_files.keys()
+                if before.text_files.get(path) != after.text_files.get(path)
+            )
+        )
+        return cls(bool(paths) or before.directories != after.directories, paths)
+
+
+@dataclass(frozen=True, slots=True)
 class WorkspaceDiff:
     fingerprint: str = field(repr=False)
     text: str = field(repr=False)
@@ -57,6 +78,7 @@ class WorkspaceDiff:
 
 @dataclass(frozen=True, slots=True)
 class WorkspaceChange:
+    managed_text: bool
     path: str
     change: str
     token: str = field(repr=False)
@@ -100,19 +122,21 @@ class WorkspaceReader(Protocol):
 
 
 class WorkspaceWriter(WorkspaceReader, Protocol):
-    async def write_text(self, path: str, text: str) -> None: ...
+    async def write_text(self, path: str, text: str) -> WorkspaceMutation: ...
 
-    async def make_directory(self, path: str, *, parents: bool = False) -> None: ...
+    async def make_directory(self, path: str, *, parents: bool = False) -> WorkspaceMutation: ...
 
-    async def delete_path(self, path: str, *, recursive: bool = False) -> None: ...
+    async def delete_path(self, path: str, *, recursive: bool = False) -> WorkspaceMutation: ...
 
     async def copy_path(
         self, source: str, destination: str, *, recursive: bool = False
-    ) -> None: ...
+    ) -> WorkspaceMutation: ...
 
-    async def move_path(self, source: str, destination: str) -> None: ...
+    async def move_path(self, source: str, destination: str) -> WorkspaceMutation: ...
 
-    async def update_text(self, path: str, transform: Callable[[str], str]) -> None: ...
+    async def update_text(
+        self, path: str, transform: Callable[[str], str]
+    ) -> WorkspaceMutation: ...
 
 
 class WorkspaceChanges(Protocol):
@@ -177,23 +201,25 @@ class WorkspaceWriterView:
     async def observation_metadata(self) -> WorkspaceObservationMetadata:
         return await self.__writer.observation_metadata()
 
-    async def write_text(self, path: str, text: str) -> None:
-        await self.__writer.write_text(path, text)
+    async def write_text(self, path: str, text: str) -> WorkspaceMutation:
+        return await self.__writer.write_text(path, text)
 
-    async def make_directory(self, path: str, *, parents: bool = False) -> None:
-        await self.__writer.make_directory(path, parents=parents)
+    async def make_directory(self, path: str, *, parents: bool = False) -> WorkspaceMutation:
+        return await self.__writer.make_directory(path, parents=parents)
 
-    async def delete_path(self, path: str, *, recursive: bool = False) -> None:
-        await self.__writer.delete_path(path, recursive=recursive)
+    async def delete_path(self, path: str, *, recursive: bool = False) -> WorkspaceMutation:
+        return await self.__writer.delete_path(path, recursive=recursive)
 
-    async def copy_path(self, source: str, destination: str, *, recursive: bool = False) -> None:
-        await self.__writer.copy_path(source, destination, recursive=recursive)
+    async def copy_path(
+        self, source: str, destination: str, *, recursive: bool = False
+    ) -> WorkspaceMutation:
+        return await self.__writer.copy_path(source, destination, recursive=recursive)
 
-    async def move_path(self, source: str, destination: str) -> None:
-        await self.__writer.move_path(source, destination)
+    async def move_path(self, source: str, destination: str) -> WorkspaceMutation:
+        return await self.__writer.move_path(source, destination)
 
-    async def update_text(self, path: str, transform: Callable[[str], str]) -> None:
-        await self.__writer.update_text(path, transform)
+    async def update_text(self, path: str, transform: Callable[[str], str]) -> WorkspaceMutation:
+        return await self.__writer.update_text(path, transform)
 
 
 class WorkspaceChangesView:
@@ -389,7 +415,7 @@ class DirectWorkspaceSession:
             except KeyError:
                 raise WorkspaceStorageError("workspace_not_found") from None
 
-    async def write_text(self, path: str, text: str) -> None:
+    async def write_text(self, path: str, text: str) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.write_text(path, text)
@@ -405,9 +431,9 @@ class DirectWorkspaceSession:
                 raise WorkspaceStorageError("workspace_type_conflict")
             _require_parent(candidate, normalized)
             candidate.text_files[normalized] = text
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
-    async def update_text(self, path: str, transform: Callable[[str], str]) -> None:
+    async def update_text(self, path: str, transform: Callable[[str], str]) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.update_text(path, transform)
@@ -424,9 +450,9 @@ class DirectWorkspaceSession:
             _validate_managed_text(updated, self._limits)
             candidate = self._tree.clone()
             candidate.text_files[normalized] = updated
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
-    async def make_directory(self, path: str, *, parents: bool = False) -> None:
+    async def make_directory(self, path: str, *, parents: bool = False) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.make_directory(path, parents=parents)
@@ -436,7 +462,7 @@ class DirectWorkspaceSession:
             candidate = self._tree.clone()
             existing = candidate.kind(normalized)
             if existing == "directory":
-                return
+                return WorkspaceMutation(False)
             if existing is not None:
                 raise WorkspaceStorageError("workspace_type_conflict")
             missing = [
@@ -450,9 +476,9 @@ class DirectWorkspaceSession:
                     raise WorkspaceStorageError("workspace_type_conflict")
                 candidate.directories.add(parent)
             candidate.directories.add(normalized)
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
-    async def delete_path(self, path: str, *, recursive: bool = False) -> None:
+    async def delete_path(self, path: str, *, recursive: bool = False) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.delete_path(path, recursive=recursive)
@@ -469,9 +495,11 @@ class DirectWorkspaceSession:
                 raise WorkspaceStorageError("workspace_type_conflict")
             candidate = self._tree.clone()
             _remove_tree(candidate, normalized)
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
-    async def copy_path(self, source: str, destination: str, *, recursive: bool = False) -> None:
+    async def copy_path(
+        self, source: str, destination: str, *, recursive: bool = False
+    ) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.copy_path(source, destination, recursive=recursive)
@@ -486,9 +514,9 @@ class DirectWorkspaceSession:
                 normalized_destination,
                 recursive=recursive,
             )
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
-    async def move_path(self, source: str, destination: str) -> None:
+    async def move_path(self, source: str, destination: str) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.move_path(source, destination)
@@ -504,7 +532,7 @@ class DirectWorkspaceSession:
                 recursive=True,
             )
             _remove_tree(candidate, normalized_source)
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
     async def close(self, *, deadline: float | None = None) -> None:
         if self._local is not None:
@@ -517,9 +545,11 @@ class DirectWorkspaceSession:
             self._tree.text_files.clear()
             self._tree.binary_paths.clear()
 
-    def _commit_candidate(self, candidate: ManagedWorkspaceTree) -> None:
+    def _commit_candidate(self, candidate: ManagedWorkspaceTree) -> WorkspaceMutation:
         _validate_managed_tree(candidate, self._limits)
+        result = WorkspaceMutation.between(self._tree, candidate)
         self._tree = candidate
+        return result
 
     def _require_open(self) -> None:
         if self._closed:

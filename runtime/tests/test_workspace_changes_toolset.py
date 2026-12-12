@@ -431,3 +431,19 @@ def test_diff_checks_the_same_revision_it_renders(
             await tools["diff"]("modified.txt", cursor=page["nextCursor"])
 
     asyncio.run(scenario())
+
+
+def test_change_page_observes_only_text_in_the_returned_page(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        session = await overlay("files-only")
+        tools = await make_tools(tmp_path, session.changes_view(), WorkerState(), ["changed_paths"])
+        changes = tools["changed_paths"]
+        await session.make_directory("dir")
+        await session.write_text("dir/file", "text")
+        first = await changes(limit=1)
+        assert first["changes"][0]["path"] == "dir"
+        assert not changes.contractor_observation({}, first).modified
+        second = await changes(cursor=first["nextCursor"])
+        assert changes.contractor_observation({}, second).modified == ("dir/file",)
+
+    asyncio.run(scenario())
