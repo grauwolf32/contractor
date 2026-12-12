@@ -711,8 +711,10 @@ and exact-copy validation has succeeded.
 
 **WRK-R53.** Ordinary result-finalizer and terminal-summarizer
 outputs pass through the bounded model-JSON decoder before the common Runtime
-result assembly. How the Audit strategy's trusted completion fields enter that
-assembly is owned by [Audit Worker completion](../audits/worker-completion.md).
+result assembly. The decoder rejects duplicate object keys and non-standard
+numeric constants before field checks, including when the last value matches.
+How the Audit strategy's trusted completion fields enter that assembly is
+owned by [Audit Worker completion](../audits/worker-completion.md).
 
 ### Trusted artifact projection
 
@@ -1654,8 +1656,9 @@ from compacted or retained groups.
 #### Output and commit
 
 **WRK-R189.** The compactor's only output is a strict object with one
-non-blank `summary` string. Runtime-generated instructions state the same
-24 KiB UTF-8 byte ceiling as validation (LIM-WRK-33), with a first-call target
+non-blank `summary` string. The same strict JSON rules as WRK-R53 apply.
+Runtime-generated instructions state the same 24 KiB UTF-8 byte ceiling as
+validation (LIM-WRK-33), with a first-call target
 of half that ceiling. Empty or thought-only output, invalid JSON/members,
 output-limit replies, a summary exposing a credential/private endpoint or a
 byte-admissible summary not smaller than the evidence it replaces fails as
@@ -1697,9 +1700,10 @@ fence. A repeated callback or SDK turn cannot renew capacity.
 current invocation only, marked as historical data: whole groups as projected
 JSON while they fit one page of 32 KiB and 8 groups (LIM-WRK-36), otherwise
 one bounded fragment of one group with its position, a completion flag and
-the next position. A group outside the compacted range, a position that is not
-a returned continuation, or a call from another invocation is a tool input
-error. The tool returns the same redacted projection the compactor saw, without
+the next position. Zero starts a group. A returned nonzero position can be
+replayed for the same group within the invocation. A group outside the
+compacted range, a position that is not a returned continuation, or a call
+from another invocation is a tool input error. The tool returns the same redacted projection the compactor saw, without
 reasoning unless it was selected, and with the Skill notice in place of Skill
 content.
 

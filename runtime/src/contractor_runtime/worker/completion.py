@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import json
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
@@ -44,6 +43,7 @@ from contractor_runtime.projectfs import (
     MAX_EXPORTED_RESULT_JSON_BYTES,
 )
 from contractor_runtime.shared_config import get_shared_config
+from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.worker.budget import WorkerBudgetExceeded
 from contractor_runtime.worker.failures import (
@@ -513,8 +513,8 @@ def _decode_model_result(
             "worker_result_too_large", "Worker structured result exceeds its limit", False
         )
     try:
-        raw_candidate = json.loads(candidate)
-    except (json.JSONDecodeError, TypeError):
+        raw_candidate = strict_json_loads(candidate)
+    except (ValueError, RecursionError, TypeError):
         return _failure(
             "worker_result_invalid", "Worker returned an invalid structured result", True
         )
