@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 44 pending, 1 partial, 17 deferred. 2014 finished: 1992 completed, 22 archived.
+78 open tasks: 16 in progress, 44 pending, 1 partial, 17 deferred. 2014 finished: 1992 completed, 22 archived.
 
 ## In progress
 
@@ -24,6 +24,9 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V554-001](v554-001-sitemap-source-notes.yml) | projects-artifacts | defect | P1 | Keep source notes idempotent and independent of manual sitemap edits |
+| [V554-002](v554-002-sitemap-variant-report.yml) | projects-artifacts | defect | P2 | Distinguish retained structural selections in sitemap comparison reports |
+| [V554-003](v554-003-sitemap-preview.yml) | ui | defect | P2 | Present saved sitemap declarations alongside their exact concrete records |
 
 ## Pending
 
@@ -181,14 +184,14 @@ tasks in `introduced_by`.
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 23 | 8 | 24 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
-| Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 34 |
+| Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 40 | 23 | 22 | 39 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 86 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 2 | 44 | 47 | 26 | 87 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 198 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 62 | 91 | 49 | 95 |
+| Web UI (`ui`) | 2 | 62 | 92 | 49 | 96 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 64 | 17 | 41 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |

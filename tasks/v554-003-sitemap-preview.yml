@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V554-003
+title: Present saved sitemap declarations alongside their exact concrete records
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V429-038
+priority: P2
+status: in_progress
+depends_on: []
+languages: [typescript, markdown]
+goal: Owners see consistent saved record labels across template groups and can distinguish structural variants in search and navigation.
+context:
+  authority: User 2026-12-12 requested grouped sitemap review corrections.
+  specification: [docs/spec/ui/ui.md#UI-R236, docs/spec/artifacts/project-sitemap.md#SMT-R6]
+  finding: >-
+    ui/src/widgets/artifact-preview/previews/sitemap.tsx:163 only considers local members, so a recorded
+    concrete path can appear under Declared only. Lines 165 and 335 omit structural values.
+  siblings: >-
+    V429-038 owns the preview, moved since the release baseline. All Material scopes use the same
+    renderer. Match saved fields locally without template inference, identity hashing or another read.
+scope:
+  in:
+    - Fix labels, concrete details, suppressions, counts, filters, navigation and structural display within the existing preview limit.
+    - Add regressions through the actual preview at phone and desktop widths and preserve ordinary Source.
+  out:
+    - Larger downloads, remote calls, new APIs or domain regrouping.
+acceptance_criteria:
+  - id: A1
+    text: A saved member under a template and its manual declaration agree in filters and detail without double-counting.
+  - id: A2
+    text: The selector identifies variants in navigation and search, preserving multiplicity, order and absence. Unrelated paths stay distinct.
+  - id: A3
+    text: Existing theme, mobile, mounted-row and exact-revision browser checks pass.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("sitemap-preview","Sitemap",["e2e/sitemap-preview.spec.ts"])'
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

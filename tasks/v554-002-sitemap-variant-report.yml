@@ -1,0 +1,36 @@
+schema_version: '1.0'
+id: V554-002
+title: Distinguish retained structural selections in sitemap comparison reports
+milestone: project-sitemap-2026-10
+epic: projects-artifacts
+kind: defect
+introduced_by: V410-005
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go, markdown]
+goal: Owners can attribute a reported difference to its exact saved member even when several members share the same method and path.
+context:
+  authority: User 2026-12-12 requested grouped sitemap review corrections.
+  specification: docs/spec/artifacts/project-sitemap.md#SMT-R28
+  finding: internal/projectsitemap/openapi_join.go:23 emits only method and path for observed differences, making grid and list selections indistinguishable.
+  siblings: >-
+    Both Server operations use the same report. All four observation-based difference kinds need the retained selection.
+    Pure declarations lack a member. No public API exposes this report object. Git history starts at the release baseline.
+scope:
+  in:
+    - Preserve ordered selector values on retained member differences, check JSON and existing omission bounds.
+  out:
+    - Adding raw query values, changing matching or creating new transport fields.
+acceptance_criteria:
+  - id: A1
+    text: Same-path variants with different responses retain distinct selectors and exact member identity in the saved report.
+  - id: A2
+    text: Retained selector order, repetition, empty values, declaration-only differences and report size bounds remain truthful.
+tests:
+  - command: go test -count=1 ./internal/projectsitemap ./internal/operations/sitemapjoin ./internal/scheduler
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=e2e -run '^TestProjectSitemapServerOperationsAcrossProductionProcesses$' ./tests/e2e
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
