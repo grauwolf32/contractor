@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-78 open tasks: 16 in progress, 44 pending, 1 partial, 17 deferred. 1997 finished: 1975 completed, 22 archived.
+79 open tasks: 17 in progress, 44 pending, 1 partial, 17 deferred. 1997 finished: 1975 completed, 22 archived.
 
 ## In progress
 
@@ -27,6 +27,7 @@ the epics are in [epics.yml](epics.yml).
 | [V549-002](v549-002-finding-windows.yml) | findings | defect | P2 | Apply common Finding predicates after candidate pagination |
 | [V549-003](v549-003-history-validation.yml) | operations | defect | P2 | Avoid repeated JSON round trips when reading minute history |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V549-005](v549-005-ui-read-completeness.yml) | ui | defect | P1 | Show incomplete windows honestly and bound Inbox reads |
 
 ## Pending
 
@@ -188,10 +189,10 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 1 | 28 | 26 | 18 | 46 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 39 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
-| Audits (`audits`) | 10 | 85 | 115 | 49 | 197 |
+| Audits (`audits`) | 10 | 85 | 115 | 49 | 198 |
 | Evaluations (`evals`) | 12 | 29 | 71 | 69 | 86 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 62 | 90 | 49 | 95 |
+| Web UI (`ui`) | 2 | 62 | 91 | 49 | 95 |
 | Operations, authentication, CLI and deployment (`operations`) | 3 | 23 | 63 | 17 | 40 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |

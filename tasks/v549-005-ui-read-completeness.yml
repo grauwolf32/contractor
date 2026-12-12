@@ -1,0 +1,48 @@
+schema_version: '1.0'
+id: V549-005
+title: Show incomplete windows honestly and bound Inbox reads
+milestone: ui-consolidation-2026-10
+epic: ui
+kind: defect
+introduced_by: V64-028
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- typescript
+goal: Check the first active window before cutting manual results, expose unread pages and use the existing
+  bounded report window with continuation. Preserve the seven-day filter, show lower bounds and restart
+  only revision-conflicted reads.
+context:
+  authority: User request 2026-12-12 to correct all findings from the review of 8d91136b1 in this batch.
+  severity: high
+  finding: ui/src/routes/inbox/model.ts:264 hides the sixth manual recovery and line 235 assumes creation
+    order matches finish time. data.ts:296 requests 120 reports for five results. ui/src/routes/projects/project-activity.ts:37
+    loses truncation. ui/src/app/polling.ts:60 stops overview after a revision conflict.
+  siblings: Handle active, failed and successful Runs, Reports and Inbox availability cache, cross-project
+    and Overview counts. The V3B queue originated in untracked 0641a95ba, project aggregation in cc1678270,
+    and report fallback in V64-028.
+scope:
+  in:
+  - Check the first active window before cutting manual results, expose unread pages and use the existing
+    bounded report window with continuation. Preserve the seven-day filter, show lower bounds and restart
+    only revision-conflicted reads.
+  - Regression coverage using existing production readers and fixtures.
+  out:
+  - Deployment, live evaluations and changes to existing business data.
+acceptance_criteria:
+- id: A1
+  text: With six waiting Runs the last manual action is visible. Mark omitted pages, failed statuses and
+    truncated counts. A changed project revision restarts at the head after backoff.
+- id: A2
+  text: A cold queue of 120 finished checks makes only a bounded window of availability reads and exposes
+    remaining results. Reuse newest cached revisions in one pass per batch.
+tests:
+- command: make ui-verify
+  covers:
+  - A1
+  - A2
+- command: make lint
+  covers:
+  - A1
+  - A2
