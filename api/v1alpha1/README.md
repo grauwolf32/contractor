@@ -222,17 +222,20 @@ character limit does not guarantee a 2,000-token upper bound.
 Every `AllocationSpec` carries a required `contextManagement` object, the one
 effective context branch of the Worker (WRK-R184): `{"strategy": "none"}`
 when the template has no summarizer, `{"strategy": "terminal@1"}` when it
-has one, or `compact@1` with every member explicit beside the strategy:
-the pinned tool-free compactor `modelPolicy` (exact ref, digest and body),
-`instructions` (`ref`, `digest`, `text`), a JSON boolean `includeReasoning`,
-`contextWindowRatio`, `keepRecentGroups` and `maxCompactions`. Other strategies
-carry no members. Both sides reject a branch that disagrees with the template
-summarizer, `compact@1` for a `tool@1` template, a `shared` session or Audit
-completion, and `summarizerModelPolicy` outside `terminal@1`. The compactor
-uses the allocation's Gateway route and credential, which the Server
-authorizes for the compactor model before placement (CTL-R154). The shared cases
-are `api/testdata/workflow-context-management-cases.json` and the
-`allocation-spec-compact*` fixtures.
+has one, or `compact@1` with explicit `instructions` (`ref`, `digest`, `text`),
+`includeReasoning`, `contextWindowRatio`, `keepRecentGroups` and `maxCompactions`.
+The pinned tool-free policy is the separate allocation `compactorModelPolicy`
+(exact ref, digest and body), required only for `compact@1`. Its
+`maxModelCalls` is1 or2;2 permits one size-only repair after a valid oversized
+summary (WRK-R189). Planner compactor policies still require1. Both sides
+reject `compact@1` for `tool@1` or shared sessions and reject
+`summarizerModelPolicy` outside `terminal@1`; isolated Audit Workers support
+compaction with ordinary completion authority. The compactor uses the
+allocation's Gateway route and credential, authorized before placement
+(CTL-R154). Shared cases include `compactor-policy-cases.json`,
+`workflow-context-management-cases.json` and the `allocation-spec-compact*`
+fixtures. Summary text never becomes wire authority:24KiB is the Worker
+acceptance ceiling,16KiB the independent Planner ceiling.
 
 `AgentStateSnapshot.state.schemaVersion` is `2`: every current/completed invocation
 contains bounded invocation metrics and a closed summarizer phase/usage record.

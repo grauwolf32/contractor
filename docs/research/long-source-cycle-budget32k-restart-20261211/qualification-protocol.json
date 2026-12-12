@@ -1,0 +1,62 @@
+{
+  "task": "V547-002",
+  "status": "fresh restart criteria frozen before new model dispatch",
+  "profiles": [
+    "eval-long-source32k-control-smoke@1",
+    "eval-long-source32k-candidate-smoke@1"
+  ],
+  "compactorModelPolicy": "eval_long_source_compactor_32k@1",
+  "mainAndCompactorUpstream": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4",
+  "onlyFormalExecutionChange": {
+    "compactorMaxOutputTokens": {
+      "before": 8192,
+      "after": 32768
+    }
+  },
+  "contextTriggerTokens": 32768,
+  "taskCeiling": 7,
+  "modelAdmission": 1,
+  "case": "crapi-workshop exact R1 archive and review contract",
+  "continuationGate": "Each arm must accept a continuation proposal after at least two selected observations with nonzero remaining Task/Run slots. Four to seven original submitted Runs, all successful and released. No quota-forcing by semantic answer.",
+  "checkpointGate": "At least one actual committed context_compaction before an accepted submission, exact compactor alias and native phase counts, received traces reconcile for every original qualification Run.",
+  "originalSeriesGate": "All eight original R1 positions settled/released before deployment/qualification/repeat; no replacement, mutation or selective retry.",
+  "costs": "All qualification outcomes/costs separate from formal8 denominators; preserve any failed qualification, do not selectively retry.",
+  "semanticTuningProhibited": true,
+  "nativeHumanReview": "unscored",
+  "authority": "User2026-12-11 requests restart after corrupt telemetry and rejects hidden256-Run capacity.",
+  "receiver": {
+    "traceEvidenceRoot": "/Users/ruslan/.codex/worktrees/audit-budget-repeat-20261211/contractor/.local/long-source-cycle-budget32k-restart-20261211/trace-evidence",
+    "receiverHealthURL": "http://127.0.0.1:16006/healthz",
+    "receiverInventoryId": "a1149b9cd7b3b80e22c9fb8c7d326f02e1953cd7b6374e32bf17beb6a87b9856",
+    "receiverBudget": {
+      "plannedRuns": 494,
+      "reserveRuns": 50,
+      "runBudget": 544,
+      "perRunByteLimit": 134217728,
+      "perRunSpanLimit": 4096,
+      "byteBudget": 73014444032,
+      "fileBudget": 2228224
+    },
+    "health": {
+      "byteBudget": 73014444032,
+      "diskFreeBytes": 1476228775936,
+      "fileBudget": 2228224,
+      "files": 0,
+      "gapRecorded": false,
+      "healthy": true,
+      "inventoryId": "a1149b9cd7b3b80e22c9fb8c7d326f02e1953cd7b6374e32bf17beb6a87b9856",
+      "perRunByteLimit": 134217728,
+      "perRunSpanLimit": 4096,
+      "remainingBytes": 73014444032,
+      "remainingFileSlots": 2228224,
+      "remainingRunSlots": 544,
+      "requestByteLimit": 16777216,
+      "runBudget": 544,
+      "runs": 0,
+      "spoolBytes": 0
+    }
+  },
+  "receiverSourceSHA256": "sha256:5251c9f7dd73971aa31eebb15488c440e0b702f78291ad460e3fb1226fd9a90b",
+  "stopRule": "During qualification, unhealthy collector or completed native Run/received trace mismatch cancels the owned Audit and withholds further arms/formal dispatch. During formal series, the same observed fault cancels the native experiment using its existing keyed command; all current/unsubmitted positions and costs retained. Poll15seconds plus bounded metadata requests; no atomic zero-extra-admission claim.",
+  "interruptedQualificationPreserved": "../long-source-cycle-budget32k-20261211/interrupted-qualification.json"
+}

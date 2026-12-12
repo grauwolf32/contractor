@@ -1113,15 +1113,45 @@ class AdkWorkerRuntime:
                 reasoning_truncated=plan.reasoning_truncated,
             )
             try:
-                with model_cost_phase("compaction"):
-                    candidate = await run_compactor(
-                        model=model,
-                        config=compaction.config,
-                        policy=policy,
-                        document=plan.document,
-                        invocation_id=invocation_id,
-                        observer=self._plugin,
+                spent_tokens = 0
+                call_limit = policy.max_model_calls
+                if call_limit not in (1, 2):
+                    raise RuntimeError("Invalid Worker compactor call limit")
+                for call_index in range(call_limit):
+                    # No failed candidate grants a new checkpoint or deadline.
+                    self._admit_semantic_work()
+                    if policy.max_total_tokens is None or spent_tokens >= policy.max_total_tokens:
+                        raise WorkerCompactionError.failed("compactor_token_limit")
+                    remaining_policy = policy.model_copy(
+                        update={"max_total_tokens": policy.max_total_tokens - spent_tokens}
                     )
+                    with model_cost_phase("compaction"):
+                        reply = await run_compactor(
+                            model=model,
+                            config=compaction.config,
+                            policy=remaining_policy,
+                            document=plan.document,
+                            invocation_id=invocation_id,
+                            observer=self._plugin,
+                            repair=call_index > 0,
+                        )
+                    spent_tokens += reply.total_tokens or 0
+                    try:
+                        summary = compaction.validate_summary(
+                            plan,
+                            reply.candidate,
+                            is_private=lambda text: _exposes_private_value(text, self._context),
+                        )
+                    except WorkerCompactionError as error:
+                        if error.cause != "summary_too_large" or call_index + 1 >= call_limit:
+                            raise
+                        # Retain exactly the same redacted source; rejected text
+                        # never enters the next request or the main session.
+                        del reply
+                        continue
+                    break
+                else:
+                    raise RuntimeError("Compactor call bound has no result")
             except WorkerCompactionError:
                 raise
             except Exception as error:
@@ -1139,9 +1169,6 @@ class AdkWorkerRuntime:
                         "gateway", retryable=_gateway_worker_failure(gateway_error).retryable
                     ) from None
                 raise WorkerCompactionError.failed("runtime_failed") from None
-            summary = compaction.validate_summary(plan, candidate)
-            if _exposes_private_value(summary, self._context):
-                raise WorkerCompactionError.failed("unsafe_output")
             self._admit_semantic_work()
             compaction.ensure_current(plan)
             marker = compaction.marker(plan, sdk_invocation_id=sdk_invocation_id)

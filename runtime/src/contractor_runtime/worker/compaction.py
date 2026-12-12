@@ -44,7 +44,9 @@ from contractor_runtime.worker.summarizer import _project_event, _without_reason
 MAX_COMPACTIONS_PER_ALLOCATION = 32
 MAX_RECENT_GROUPS_BYTES = 128 * 1024
 MAX_COMPACTOR_INPUT_BYTES = 8 * 1024 * 1024
-MAX_COMPACTION_SUMMARY_BYTES = 16 * 1024
+MAX_COMPACTION_SUMMARY_BYTES = 24 * 1024
+_COMPACTION_SUMMARY_TARGET_BYTES = MAX_COMPACTION_SUMMARY_BYTES // 2
+_COMPACTION_REPAIR_TARGET_BYTES = 8 * 1024
 MAX_RETAINED_HISTORY_BYTES = 32 * 1024 * 1024
 MAX_RETAINED_HISTORY_GROUPS = 4096
 MAX_HISTORY_PAGE_BYTES = 32 * 1024
@@ -450,7 +452,13 @@ class CompactionCoordinator:
             ),
         )
 
-    def validate_summary(self, plan: CheckpointPlan, candidate: str | None) -> str:
+    def validate_summary(
+        self,
+        plan: CheckpointPlan,
+        candidate: str | None,
+        *,
+        is_private: Callable[[str], bool] | None = None,
+    ) -> str:
         if candidate is None or not candidate.strip():
             raise WorkerCompactionError.failed("empty_output")
         try:
@@ -463,6 +471,8 @@ class CompactionCoordinator:
         if not isinstance(summary, str) or not summary.strip():
             raise WorkerCompactionError.failed("invalid_output")
         summary = summary.strip()
+        if is_private is not None and is_private(summary):
+            raise WorkerCompactionError.failed("unsafe_output")
         size = len(summary.encode("utf-8"))
         if size > MAX_COMPACTION_SUMMARY_BYTES:
             raise WorkerCompactionError.failed("summary_too_large")
@@ -691,7 +701,8 @@ _COMPACTOR_SYSTEM_INSTRUCTION = (
     "summary with one updated summary of the supplied history and return only the "
     "required structured object with its summary field. "
     f"The summary must be at most {MAX_COMPACTION_SUMMARY_BYTES} bytes of UTF-8. "
-    "Keep it concise and smaller than the history it replaces."
+    "Preserve decisions, unresolved questions and exact references; group repeated details "
+    "instead of accumulating a transcript. Keep it smaller than the history it replaces."
 )
 
 
@@ -728,6 +739,12 @@ class _OneShotCompactorModel(OneShotModel):
         self._usage = usage_metadata
 
 
+@dataclass(frozen=True, slots=True)
+class CompactorReply:
+    candidate: str | None
+    total_tokens: int | None
+
+
 async def run_compactor(
     *,
     model: BaseLlm,
@@ -736,7 +753,8 @@ async def run_compactor(
     document: str,
     invocation_id: str,
     observer: CompactorObserver,
-) -> str | None:
+    repair: bool = False,
+) -> CompactorReply:
     """One tool-free compactor call charged to the owning invocation (WRK-R186)."""
 
     one_shot = _OneShotCompactorModel(model)
@@ -753,9 +771,22 @@ async def run_compactor(
         await observer.before_context_compactor_call(invocation_id=invocation_id)
         started = True
 
-    instruction = f"{_COMPACTOR_SYSTEM_INSTRUCTION}\n\n{config.instructions.text}"
+    target = _COMPACTION_REPAIR_TARGET_BYTES if repair else _COMPACTION_SUMMARY_TARGET_BYTES
+    instruction = (
+        f"{_COMPACTOR_SYSTEM_INSTRUCTION} Aim for at most {target} UTF-8 bytes to leave headroom."
+        f"\n\n{config.instructions.text}"
+    )
     if config.include_reasoning:
         instruction = f"{instruction}\n\n{REASONING_INPUT_INSTRUCTION}"
+    if repair:
+        instruction += (
+            "\n\nThe previous compaction response exceeded the accepted UTF-8 byte limit. "
+            "Rebuild a shorter summary from the same original history. "
+            f"Aim for at most {_COMPACTION_REPAIR_TARGET_BYTES} UTF-8 bytes. "
+            "Merge repeated details and retain only decisions, open questions and exact "
+            "references needed to continue. Earlier details remain available through history. "
+            "Return the same required JSON object."
+        )
     agent = LlmAgent(
         name="contractor_worker_context_compactor",
         description="Compact earlier Worker history into one bounded summary.",
@@ -799,4 +830,4 @@ async def run_compactor(
     limit = policy.max_total_tokens
     if total is not None and limit is not None and total > limit:
         raise WorkerCompactionError.failed("compactor_token_limit")
-    return candidate
+    return CompactorReply(candidate=candidate, total_tokens=total)

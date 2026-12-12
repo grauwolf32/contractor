@@ -204,8 +204,8 @@ func TestPlacementOptimisticCachePreservesCandidateErrorClassification(t *testin
 		fixture.registerCandidateWithLabels(t, ctx, fmt.Sprintf("runtime-missing-%d", index), fmt.Sprintf("%x", index),
 			nil, []string{"missing-binding"})
 	}
-	if _, err := fixture.allocator.ReserveAllContext(ctx, fixture.request()); !errors.Is(err, ErrInsufficientCapacity) {
-		t.Fatalf("all candidates with unavailable labels = %v, want capacity", err)
+	if _, err := fixture.allocator.ReserveAllContext(ctx, fixture.request()); !errors.Is(err, ErrConfigurationRejected) {
+		t.Fatalf("all candidates with unavailable labels = %v, want configuration rejection", err)
 	}
 	opaque := errors.New("credential repository unavailable")
 	fixture.allocator.llmCredentials = &placementCountingLLMLookup{

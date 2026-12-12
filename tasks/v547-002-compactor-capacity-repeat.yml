@@ -1,0 +1,80 @@
+schema_version: '1.0'
+id: V547-002
+title: Repeat the entire long-cycle comparison with adequate same-model compactor output capacity
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+introduced_by: V547-001
+priority: P1
+status: in_progress
+depends_on: [V546-003, V546-005, V547-003, V547-005]
+languages: [yaml, python, go, markdown, json]
+goal: Reach and measure late result accumulation without censoring both methods through the common8192-token compactor output ceiling.
+context:
+  continuation_authority: User decision2026-12-11 explicitly selects the remaining six positions after the observer fix; retain the completed crAPI pair without repeating it, same model and concurrency1. Preserve the cancelled original8 and all known/unknown costs separately. This supersedes the earlier prohibition on an explicitly identified continuation, not the prohibition on silent replacement.
+  authority: User decision2026-12-11 requests long runs on larger projects with the same model/concurrency1 and explicitly authorizes adding compaction. User follow-up explicitly selects raising the shared compactor output limit fourfold,8192-to32768, for both arms. This does not authorize changing models or production defaults.
+  review: docs/research/long-source-cycle-evaluation-20261211.md
+  restart_authority: User explicitly requests a fresh restart after trace corruption and rejects the reused256-Run ceiling. Prepared/published capacity identities remain valid; new model qualification/formal execution waits for V547-003 and uses new native identities, retaining the first interrupted qualification.
+  finding: First original R1 crAPI members in both arms stop with generation execution-failed; Runtime compaction.lastCause=output_limit_exceeded and8192 output tokens. R1 remains frozen and must finish all8 positions before this repeat starts.
+  prerequisite_review: V547-001 is the retained source series and a repeat-dispatch gate, not a technical prerequisite for preparing new immutable identities. User follow-up2026-12-11 selects fourfold capacity now; preparation may proceed while R1 runs, but qualification/repeat dispatch waits for all8 R1 positions to settle and release. No acceptance criterion is waived.
+  specification:
+    - docs/spec/configuration/catalog.md
+    - docs/spec/configuration/workflows.md
+    - docs/spec/execution/worker.md
+    - docs/spec/evals/managed-evals.md
+  boundary: New immutable research ModelPolicy and Workflow/Profile identities, same Qwen alias/inference settings/context limit, only auxiliary maxOutputTokens8192-to32768. Original profiles, R1 identities, results and all costs remain intact. No selective retries or late changes to an existing native plan.
+  alternatives: Retaining8192 only characterizes the observed censoring and cannot establish late-horizon robustness. Prefer a new full repeat with32768, within the selected Qwen's advertised output capacity, over changing model, sampling, main budgets or prompts.
+scope:
+  in:
+    - New task-owned compactor policy with the same model and all other fields, plus separate long-cycle profiles/workflows deriving exactly from R1 with only the declared policy/ref changes.
+    - Exact same larger source/contract snapshots and native8 original positions in a fresh experiment, all at model/member admission1.
+    - Seven-Task qualification using the exact formal Workflow closures, including a continuation generator with nonzero remaining work slots and a real checkpoint; freeze structural criteria before dispatch. Qualification and repeat wait for all8 R1 positions to settle/release.
+    - Structural qualification and committed protocol before full repeat; preserve first-series failures, denominators and cost coverage separately.
+    - Actual late/checkpoint exposure, strict source judgments, phase costs and repeat analysis; conclude limits when late exposure is still absent.
+  out:
+    - Production/default rollout, new model, prompt tuning by benchmark answers, higher main model or Task quotas, selective reruns, dropping R1 failures or active target operations.
+acceptance_criteria:
+  - id: A1
+    text: Real catalog resolution proves only common auxiliary output capacity and exact research identities change; main/compactor inference model, sampling, tools, Skills, source inputs and work caps remain identical.
+  - id: A2
+    text: Original8 identities and failures remain intact. A separately frozen six-position continuation supplies only the user-selected missing positions; the completed pair is not repeated. Same Qwen and admission1.
+  - id: A3
+    text: R1 and R2 native outcomes, cost completeness, actual late/checkpoint exposure and source adjudication are reported separately with no automatic promotion.
+tests:
+  - command: go test ./tests/eval/long_source_cycle
+    covers: [A1]
+  - command: Existing demo same-model qualification, preserved completed pair and separately frozen remaining6-position continuation at admission1
+    covers: [A1, A2]
+  - command: python3 tests/eval/long_source_cycle/verify.py .local/long-source-cycle-budget32k-20261211
+    covers: [A2, A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
+
+execution:
+  native_experiment: experiment-ddaecfc3fe71b535d16d24e7b0514efe
+  state: Interrupted; not complete. Two original positions completed, one cancelled, five not submitted.
+  interim_evidence: docs/research/long-source-cycle-budget32k-restart-20261211/interim-comparison.json
+  result: One crAPI pair has41 reconciled Runs,10 versus16 accepted checks,5435762 versus7345399 complete tokens,8 versus13 check conclusions after committed compaction. Both last generators failed compaction; no late ordinal above30. Source precision remains unscored except a separately labeled spot check.
+  interruption: Assistant reattached the observer before restoring original Run progress; false full480-slot demand entered generic cancel. Receiver was not exhausted. Preserve13Run VaultPay interruption,3918245 known tokens and partial price/token coverage; no automatic retry.
+  next: Implement V547-005 then execute the user-selected six-position continuation; compaction output/byte limits and prompts stay frozen for any comparable continuation.
+
+continuation:
+  native_experiment: experiment-fd0f3b810a6b64d2be38503cb4f834c7
+  protocol: docs/research/long-source-cycle-continuation6-20261211/protocol.json
+  report: docs/research/long-source-cycle-continuation6-20261211.md
+  state: Running since2026-12-11T17:57:45Z after protocol commit c28c629bdde5e99b14f6a94ff3fecb8f9dba449f. Exact six case/binding pins retained; completed crAPI repeat1 pair remains unchanged.
+  budget: 111300594 observed tokens and39234175ms remain after the original known costs/execution window; cancelled-call usage remains partial. Repair downtime excluded explicitly.
+  observer: V547-005 completed;24 deterministic tests and make lint pass, native cancelled54Run and ready6position read checks pass without model calls.
+  live_observer_check: Restarted only observer; original native revision/Start receipt/Audit/Run and history prefix retained, no Cancel. First original Run succeeded and traces reconciled; exact worker/compactor Qwen aliases verified. No model member repeated by this check.
+
+interim_2137:
+  evidence: docs/research/long-source-cycle-continuation6-20261211/interim-2137.json
+  native: Two continuation positions settled, third running, three unsubmitted; exact model/concurrency1 retained. No observer errors or collector gap;38 continuation Runs reconciled, one active.
+  comparison: Retained crAPI pair10vs16 checks, continuation VaultPay14vs8; tokens per accepted check lower15.54pct and13.17pct for narrow respectively. Combined24vs24 checks,11.360733Mvs10.285206M tokens, after-compaction19vs15 accepted conclusions. All76 completed-pair Runs reconciled.
+  limitation: All four Audits ended with failed generator compaction, no check ordinal above30, source precision unscored. VaultPay both summary_too_large at22vs13 Tasks despite38vs47 remaining slots. Counts of accepted checks are not verified findings; interrupted original overhead remains separate and partial.
+
+final_native_collection:
+  evidence: docs/research/long-source-cycle-continuation6-20261211/final-accounting.json
+  state: Native finished/current;6completed members and all96Runs released, traces reconciled. Combined with preserved41Run pair, all8original comparison positions represented.
+  accounting: 27396378complete known tokens for continuation;40177539for all8positions.40vs46accepted model checks,31vs27afterCP,0ordinalabove30. All8last generators failed (6summary_too_large,2ineffective). Old cancelled13Run VaultPay3918245knownpartialtokens and all qualification overhead remain separate.
+  remaining: Source adjudication and final comparison synthesis remain unproven; this record does not close V547-002 or turn native success into confirmed Finding quality.

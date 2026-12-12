@@ -127,6 +127,8 @@ def compact_context(
     max_model_calls: int = 32,
     max_tool_calls: int = 32,
     max_total_tokens: int = 1_000_000,
+    compactor_calls: int = 1,
+    compactor_tokens: int = 140_000,
 ) -> WorkerBuildContext:
     tmp_path.mkdir(parents=True, exist_ok=True)
     context = build_context(tmp_path, state, tools)
@@ -143,7 +145,9 @@ def compact_context(
             }
         ),
         compaction=compaction(keep=keep, max_compactions=max_compactions),
-        compactor_model_policy=compactor_policy(),
+        compactor_model_policy=compactor_policy().model_copy(
+            update={"max_model_calls": compactor_calls, "max_total_tokens": compactor_tokens}
+        ),
     )
 
 
@@ -1824,3 +1828,323 @@ def test_compactor_rejects_complete_request_before_admission_or_provider() -> No
         assert model.requests == []
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("character", ["x", "é", "界", "😀"])
+def test_summary_24k_utf8_boundary_and_private_check_precedes_repair(character):
+    from contractor_runtime.worker.compaction import CheckpointPlan
+
+    coordinator = CompactionCoordinator(
+        compaction(), worker_policy=compactor_policy(), skill_tools=frozenset()
+    )
+    plan = CheckpointPlan(0, 1, 1, frozenset(), "{}", 64 * 1024, 1)
+    width = len(character.encode())
+    text = character * (MAX_COMPACTION_SUMMARY_BYTES // width)
+    assert len(text.encode()) == 24 * 1024
+    assert coordinator.validate_summary(plan, json.dumps({"summary": text})) == text
+    with pytest.raises(WorkerCompactionError, match="summary_too_large"):
+        coordinator.validate_summary(plan, json.dumps({"summary": text + character}))
+    with pytest.raises(WorkerCompactionError, match="unsafe_output"):
+        coordinator.validate_summary(
+            plan, json.dumps({"summary": text + character}), is_private=lambda _: True
+        )
+
+
+def test_oversized_summary_repairs_once_from_same_history_and_commits_once(tmp_path):
+    async def scenario():
+        effects = []
+        state = WorkerState()
+        model = scripted_model(
+            [step("a", 100), step("b", 600), usage(text_result("done"), 100)], model="worker-model"
+        )
+        compactor = scripted_model(
+            [usage(oversized_summary(), 100), usage(summary("recovered"), 200)],
+            model=COMPACTOR_MODEL,
+            auto_result_finalizer=False,
+        )
+        runtime = await compact_runtime(
+            tmp_path, state, {"step": recording_step(effects)}, model, compactor, compactor_calls=2
+        )
+        appended = []
+        append = runtime._session_service.append_event
+
+        async def record(session, event):
+            appended.append(event)
+            return await append(session, event)
+
+        runtime._session_service.append_event = record
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.failure is None, result.failure
+            assert effects == ["a", "b"]
+            assert len(compactor.requests) == 2
+            first, second = compactor.requests
+            assert first["contentText"] == second["contentText"]
+            assert "Aim for at most 8192 UTF-8 bytes" in second["systemInstruction"]
+            assert first["systemInstruction"] != second["systemInstruction"]
+            assert "x" * 100 not in second["contentText"]
+            assert len(markers(appended)) == 1
+            report = state.metrics.build_report(
+                report_id="repair",
+                duration_ms=1,
+                compaction=runtime._worker_state.compaction_progress(),
+            )
+            assert report.compaction.generation == 1
+            assert report.compaction.attempts == 1
+            assert report.compaction.failures == 0
+            assert report.compaction.summary_bytes == len("recovered")
+            assert report.metrics.model_phases.compaction.model_calls == 2
+            assert report.metrics.model_phases.compaction.total_tokens == 306
+        finally:
+            await finish(runtime)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "second,cause",
+    [
+        (oversized_summary(), "summary_too_large"),
+        (text_result("not json"), "invalid_output"),
+        (output_limited(), "output_limit_exceeded"),
+        (summary(SECRET), "unsafe_output"),
+    ],
+)
+def test_failed_size_repair_never_calls_third_time_or_commits(tmp_path, second, cause):
+    async def scenario():
+        effects = []
+        model = scripted_model([step("a", 100), step("b", 600)], model="worker-model")
+        compactor = scripted_model(
+            [oversized_summary(), second, summary("forbidden third")],
+            model=COMPACTOR_MODEL,
+            auto_result_finalizer=False,
+        )
+        runtime = await compact_runtime(
+            tmp_path,
+            WorkerState(),
+            {"step": recording_step(effects)},
+            model,
+            compactor,
+            compactor_calls=2,
+        )
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.failure is not None
+            assert "(" + cause + ")" in result.failure.message
+            assert len(compactor.requests) == 2
+            assert len(model.requests) == 2
+            assert effects == ["a", "b"]
+            assert runtime._worker_state.compaction_progress().generation == 0
+        finally:
+            await finish(runtime)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "response,cause",
+    [
+        (text_result("not json"), "invalid_output"),
+        (output_limited(), "output_limit_exceeded"),
+        (summary(SECRET + "x" * MAX_COMPACTION_SUMMARY_BYTES), "unsafe_output"),
+    ],
+)
+def test_policy_two_does_not_repair_non_size_or_private_failures(tmp_path, response, cause):
+    async def scenario():
+        model = scripted_model([step("a", 100), step("b", 600)], model="worker-model")
+        compactor = scripted_model(
+            [response, summary("forbidden repair")],
+            model=COMPACTOR_MODEL,
+            auto_result_finalizer=False,
+        )
+        runtime = await compact_runtime(
+            tmp_path,
+            WorkerState(),
+            {"step": recording_step([])},
+            model,
+            compactor,
+            compactor_calls=2,
+        )
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.failure is not None
+            assert "(" + cause + ")" in result.failure.message
+            assert len(compactor.requests) == 1
+            assert runtime._worker_state.compaction_progress().generation == 0
+        finally:
+            await finish(runtime)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("limit,expected_calls", [(10003, 1), (25000, 2)])
+def test_size_repair_compactor_token_limit_is_cumulative(tmp_path, limit, expected_calls):
+    async def scenario():
+        model = scripted_model([step("a", 100), step("b", 600)], model="worker-model")
+        compactor = scripted_model(
+            [usage(oversized_summary(), 10000), usage(summary("short"), 20000)],
+            model=COMPACTOR_MODEL,
+            auto_result_finalizer=False,
+        )
+        runtime = await compact_runtime(
+            tmp_path,
+            WorkerState(),
+            {"step": recording_step([])},
+            model,
+            compactor,
+            compactor_calls=2,
+            compactor_tokens=limit,
+        )
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.failure is not None
+            assert "(compactor_token_limit)" in result.failure.message
+            assert len(compactor.requests) == expected_calls
+            assert runtime._worker_state.compaction_progress().generation == 0
+        finally:
+            await finish(runtime)
+
+    asyncio.run(scenario())
+
+
+def test_cancellation_during_size_repair_leaves_no_checkpoint(tmp_path):
+    async def scenario():
+        model = scripted_model([step("a", 100), step("b", 600)], model="worker-model")
+        compactor = scripted_model(
+            [oversized_summary(), summary("never committed")],
+            model=COMPACTOR_MODEL,
+            auto_result_finalizer=False,
+        )
+        second_entered = asyncio.Event()
+        original = compactor.generate_content_async
+        calls = 0
+
+        async def generate(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                second_entered.set()
+                await asyncio.Event().wait()
+            async for response in original(*args, **kwargs):
+                yield response
+
+        object.__setattr__(compactor, "generate_content_async", generate)
+        runtime = await compact_runtime(
+            tmp_path,
+            WorkerState(),
+            {"step": recording_step([])},
+            model,
+            compactor,
+            compactor_calls=2,
+        )
+        appended = []
+        append = runtime._session_service.append_event
+
+        async def record(session, event):
+            appended.append(event)
+            return await append(session, event)
+
+        runtime._session_service.append_event = record
+        try:
+            task = asyncio.create_task(runtime.invoke(stage_request()))
+            await asyncio.wait_for(second_entered.wait(), timeout=10)
+            runtime.cancel_active(task)
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            assert calls == 2
+            assert markers(appended) == []
+            assert not runtime._compaction.active
+            assert runtime._invocation.task is None
+        finally:
+            await finish(runtime)
+
+    asyncio.run(scenario())
+
+
+def test_two_repaired_checkpoints_keep_tool_effects_and_account_all_calls(tmp_path):
+    async def scenario():
+        effects = []
+        state = WorkerState()
+        model = scripted_model(
+            [
+                step("a", 100),
+                step("b", 600),
+                step("c", 100),
+                step("d", 600),
+                usage(text_result("done"), 100),
+            ],
+            model="worker-model",
+        )
+        compactor = scripted_model(
+            [oversized_summary(), summary("S1"), oversized_summary(), summary("S2")],
+            model=COMPACTOR_MODEL,
+            auto_result_finalizer=False,
+        )
+        runtime = await compact_runtime(
+            tmp_path, state, {"step": recording_step(effects)}, model, compactor, compactor_calls=2
+        )
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.failure is None, result.failure
+            assert effects == ["a", "b", "c", "d"]
+            assert len(compactor.requests) == 4
+            assert compactor.requests[0]["contentText"] == compactor.requests[1]["contentText"]
+            assert compactor.requests[2]["contentText"] == compactor.requests[3]["contentText"]
+            report = state.metrics.build_report(
+                report_id="two-repairs",
+                duration_ms=1,
+                compaction=runtime._worker_state.compaction_progress(),
+            )
+            assert report.compaction.generation == report.compaction.attempts == 2
+            assert report.metrics.model_phases.compaction.model_calls == 4
+            assert report.compaction.failures == 0
+        finally:
+            await finish(runtime)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("stop", ["deadline", "tokens"])
+def test_size_repair_rechecks_original_deadline_and_invocation_budget(tmp_path, stop):
+    from fakes.clock import advance_clock, run_with_advanceable_clock
+
+    async def scenario():
+        model = scripted_model([step("a", 100), step("b", 600)], model="worker-model")
+        compactor = scripted_model(
+            [usage(oversized_summary(), 1000), summary("forbidden repair")],
+            model=COMPACTOR_MODEL,
+            auto_result_finalizer=False,
+        )
+        state = WorkerState()
+        runtime = await compact_runtime(
+            tmp_path,
+            state,
+            {"step": recording_step([])},
+            model,
+            compactor,
+            compactor_calls=2,
+            max_total_tokens=1000 if stop == "tokens" else 1000000,
+        )
+        after = runtime._plugin.after_context_compactor_call
+
+        async def after_call(**kwargs):
+            await after(**kwargs)
+            if stop == "deadline":
+                advance_clock(61)
+
+        runtime._plugin.after_context_compactor_call = after_call
+        try:
+            request = stage_request().model_copy(
+                update={"deadline": datetime.now(UTC) + timedelta(seconds=60)}
+            )
+            result = await runtime.invoke(request)
+            assert result.failure is not None
+            assert result.failure.code == (
+                "worker_timeout" if stop == "deadline" else "worker_budget_exhausted"
+            )
+            assert len(compactor.requests) == 1
+            assert runtime._worker_state.compaction_progress().generation == 0
+        finally:
+            await finish(runtime)
+
+    run_with_advanceable_clock(scenario())

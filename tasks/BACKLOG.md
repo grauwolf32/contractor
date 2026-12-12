@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-71 open tasks: 9 in progress, 44 pending, 1 partial, 17 deferred. 1991 finished: 1969 completed, 22 archived.
+74 open tasks: 12 in progress, 44 pending, 1 partial, 17 deferred. 1997 finished: 1975 completed, 22 archived.
 
 ## In progress
 
@@ -20,6 +20,9 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
+| [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
+| [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
+| [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 
 ## Pending
 
@@ -169,8 +172,8 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 83 | 55 | 121 |
-| Planners and the Worker model boundary (`planner-worker`) | 6 | 57 | 72 | 58 | 117 |
+| Run execution core (`execution-core`) | 3 | 55 | 84 | 55 | 121 |
+| Planners and the Worker model boundary (`planner-worker`) | 6 | 58 | 72 | 58 | 117 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
@@ -181,8 +184,8 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 28 | 25 | 18 | 45 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 39 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
-| Audits (`audits`) | 10 | 85 | 113 | 49 | 196 |
-| Evaluations (`evals`) | 8 | 29 | 68 | 66 | 81 |
+| Audits (`audits`) | 10 | 85 | 115 | 49 | 197 |
+| Evaluations (`evals`) | 11 | 29 | 70 | 69 | 85 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 90 | 49 | 95 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 62 | 17 | 39 |

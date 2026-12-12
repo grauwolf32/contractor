@@ -1,0 +1,100 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: eval-long-source-control-check
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes:
+      - application/zip
+    context:
+      required: true
+      mediaTypes:
+      - application/json
+    material:
+      required: false
+      mediaTypes:
+      - text/plain
+      - application/json
+    materials:
+      required: false
+      materialSet: true
+      mediaTypes:
+      - '*/*'
+  outputs:
+    result:
+      required: true
+      primary: true
+      mediaTypes:
+      - application/json
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: audit_completion_worker@2
+      compactorModelPolicy: compactor_qwen4_orcarouter_5b575331d2f5ddf4@1
+  entryStage: check
+  stages:
+    check:
+      objective: Evaluate the assigned immutable Audit task set against the supplied
+        source archive
+      instructions:
+        ref: instructions/audit-source-checker-worker-v5.md
+      planner: passthrough@1
+      agents:
+        checker:
+          template: audit_source_checker@5
+          namespace: audit-check
+          contextManagement:
+            strategy: compact@1
+            instructions:
+              ref: instructions/worker-compaction.md
+            includeReasoning: false
+            contextWindowRatio: 0.125
+            keepRecentGroups: 1
+            maxCompactions: 8
+      context:
+        artifacts:
+          source:
+            namespace: inputs
+            name: source
+            required: true
+          context:
+            namespace: inputs
+            name: context
+            required: true
+          material:
+            namespace: inputs
+            name: material
+            required: false
+          materials:
+            namespace: inputs
+            name: materials
+            required: false
+        workspace:
+          mode: overlay
+          sources:
+          - artifact: source
+            target: ''
+      result:
+        artifacts:
+          result:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: audit-check
+              name: result
+      workflowOutputs:
+        result: result
+      'on':
+        succeeded:
+          succeed: {}
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+  stageTimeoutSeconds: 3600

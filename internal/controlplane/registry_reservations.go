@@ -40,8 +40,8 @@ func (r *InMemoryRegistry) PlacementCandidates() []AgentSnapshot {
 }
 
 // liveCandidates returns detached snapshots of every slot that placement
-// could use once its current allocation, if any, is released. Only a model
-// Stage hold reads them (CTL-R155); they grant no capacity.
+// could use once its current allocation, if any, is released. Configuration
+// rejection checks and model Stage holds read them; they grant no capacity.
 func (r *InMemoryRegistry) liveCandidates() []AgentSnapshot {
 	monotonicNow := r.monotonicNow()
 	r.mu.Lock()

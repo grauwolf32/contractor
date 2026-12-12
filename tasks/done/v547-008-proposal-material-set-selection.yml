@@ -1,0 +1,47 @@
+schema_version: '1.0'
+id: V547-008
+title: Assemble selected proposal members into native material-set inputs
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: defect
+introduced_by: V528-002
+priority: P1
+status: completed
+implementation_commit: 5fa909574e862aae73c62c945b4fe8d075dd7ebc
+depends_on: []
+languages: [go, markdown]
+goal: A generator can pass one exact selected result to a checking material-set slot without constructing Contractor descriptor JSON or ending the Audit with prepared-work-invalid.
+context:
+  authority: User2026-12-12 requests fixing prepared-work-invalid and gateway_timeout and continuing the current series with the same model/concurrency1 while preserving completed results.
+  specification:
+  - docs/spec/audits/hypotheses.md#HG-R3
+  - docs/spec/audits/hypotheses.md#HG-R9
+  - docs/spec/audits/hypotheses.md#HG-R10
+  finding: internal/auditservice/proposals.go:170-182 passes flattened research member handles directly to target material-set inputs. In experiment-8b107e44618dafeb802cae9117981c68 the control continuation selected an exact contractor.audit.result.v1 JSON member for materials; Runtime accepted the allowed slot/media/handle, but Artifact set decoding rejected it after producer success. No proposed hypotheses/checks were accepted.
+  siblings: Proposal singleton inputs remain exact singletons. Proposal selected own-Run artifacts and context members use the same path. Manual/initial/prepared-work inputs already select native set descriptors and retain their strict existing contract. Server material-set validation remains authoritative; no payload sniffing, schema fallback or recursive expansion is added.
+  boundary: Proposal handles name individual readable selected artifacts. Server owns target Workflow structure and always assembles a singleton native descriptor for an explicitly selected material-set slot, retaining own-Run members through the existing authority/lineage path. Native manual/prepared selections are unchanged. Existing receipts, bounds and atomic membership admission apply; rejected work may retain ordinary artifacts but no domain membership.
+scope:
+  in:
+  - Assemble exact selected proposal members for target material-set slots through ordinary immutable Audit artifacts and retention.
+  - Validate member media types before assembly; preserve required slots, authority, original identities, cumulative material limits and replay.
+  - Real PostgreSQL controller/Run materialization regression including own-Run selections, duplicate source identity, incompatible members and receipt replay.
+  - Record the operational incident and mid-series deployment separately from historical outcomes; keep same model/concurrency1 and do not rerun completed members.
+  out:
+  - New descriptor authorship by the model, wire fields, stores, fallback readers, model/prompt/config changes, automatic profile promotion or rewriting old outputs.
+acceptance_criteria:
+- id: A1
+  text: A successful proposal producer selecting one exact ordinary member for a native set slot admits the whole batch and creates a readable checking Run with a native singleton set of that exact source.
+- id: A2
+  text: Context and selected own-Run members share authority/lineage and cumulative bounds; incompatible or foreign selections reject the whole batch without accepted hypotheses/Tasks; replay creates no duplicates.
+- id: A3
+  text: The real-store positive regression fails on the previous code, passes after correction, and both full touched Go packages plus lint pass. Historical finished member results remain byte-identical.
+tests:
+- command: CONTRACTOR_TEST_DATABASE_URL=<owned-disposable-db> go test -tags=integration -count=1 ./internal/auditservice ./internal/auditcontroller
+  covers: [A1, A2, A3]
+- command: make lint
+  covers: [A1, A2, A3]
+
+execution:
+  evidence: tasks/evidence/v547-008-proposal-material-set-20261212.json
+  deployment: Server-only release4c15c6fb908735746799de623917973b28b0a7d5 on same demo; Runtime/model/concurrency1 unchanged, no migrations, completed control preserved; same experiment continues.
+  gateway: Separate operational cause confirmed as home-host suspend00:35:17 to01:20MSK; same invocation recovered, native KDE power inhibitor active for campaign with bounded terminal/deadline release.

@@ -1,0 +1,83 @@
+schema_version: '1.0'
+id: V547-005
+title: Restore native campaign progress before resumed supervisor capacity checks
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+introduced_by: V547-003
+priority: P1
+status: completed
+depends_on: []
+languages: [python, markdown, json]
+goal: Reattaching research supervision to an existing native experiment preserves completed work and never cancels a healthy campaign because its in-memory progress starts empty.
+context:
+  authority: >-
+    User decision2026-12-11 explicitly requests fixing the observer and continuing
+    the six remaining original positions, preserving the completed crAPI pair.
+    Keep the exact configured Qwen model and concurrency1. The continuation is
+    separately frozen; original cancellation, partial costs and unsubmitted
+    positions remain historical evidence.
+  review: docs/research/long-source-cycle-budget32k-restart-20261211/interim-comparison.json
+  proposal: docs/research/long-source-cycle-budget32k-restart-20261211/continuation-proposal.json
+  severity: high
+  finding: >-
+    The private long-source pipeline.py main calls receiver_gate before discovering
+    existing native Task attempts. KNOWN_RUNS is initially empty, so a resumed
+    observer requires the full480 free formal Run slots even though many original
+    Runs are already retained. On2026-12-11T17:29:13Z the assistant reattached the
+    observer after its earlier process disappeared; the false capacity failure
+    entered the generic outer exception handler and sent native cancel. The original
+    full8 experiment now has2 completed positions,1 cancelled and5 not submitted.
+    The complete41Run crAPI pair has reconciled traces. This was an observer error,
+    not evidence of receiver exhaustion or a model-quality failure.
+  siblings: >-
+    Fresh versus resumed qualification/formal campaigns; original native member,
+    Task and Run identity reconciliation; qualification and unrelated receiver Run
+    IDs; unknown metadata and transient read failures; pre-start rejection versus
+    cancelling an already running experiment; preserved observation history;
+    cancelled native terminal states and collection, which must not wait only for
+    the successful finished state.
+  boundary: >-
+    Research supervisor owns progress restoration and capacity demand derived from
+    exact native identities. Receiver owns explicit durable inventory/capacity.
+    Native controllers own dispatch and existing pause/cancel receipts. No new
+    model, loop, credential, lease or telemetry store is introduced.
+  decision: >-
+    User selected the six-position continuation on2026-12-11. Do not rerun the
+    completed pair. Implement and verify the observer first, then freeze a new
+    native identity before dispatch. Original token and active wall allowances
+    carry forward; unavailable cancelled-call usage remains explicitly unknown.
+scope:
+  in:
+  - Restore original Run identities and collected counts before a resumed capacity gate, retaining the native experiment and start receipt without a new start or model retry.
+  - Derive remaining work from pinned native membership, never from total receiver Run count or an uninitialized zero; keep qualification and other Run IDs distinct.
+  - Separate an invalid pre-start preflight from authority to cancel existing work; incomplete progress must remain unknown until reconciled rather than become a false shortage.
+  - Preserve prior observations across reattachment and collect native cancelled outcomes with exact successful/cancelled/unsubmitted and partial-cost denominators.
+  - Real HTTP or native process regressions for fresh and used inventory, progress-read failure, true exhaustion and existing terminal cancellation; no model calls in deterministic tests.
+  out:
+  - Changing model/profile/prompt/compaction policy, rewriting the frozen original experiment, clearing old receipts or hiding the observer interruption.
+acceptance_criteria:
+- id: A1
+  text: A resumed480Run campaign with53 known original formal Runs and12 qualification Runs in a544Run inventory requires427 remaining formal slots, accepts the healthy479-slot remainder, and sends neither a new start nor cancel/model retry.
+- id: A2
+  text: Qualification or unrelated receiver IDs are not credited as completed original work; unknown progress cannot trigger a false cancellation. A genuine exhausted budget remains visible and follows the selected native stop contract.
+- id: A3
+  text: Previous observations and all original membership/outcomes survive resume and cancellation; cancelled native experiments collect without waiting indefinitely for a successful finished state, and unknown tokens/cost remain unknown.
+- id: A4
+  text: Regression fails on the previous order of operations; the selected continuation is frozen and all source/evidence/map records preserve the interrupted8 before any new model dispatch.
+tests:
+- command: python3 -m unittest discover -s tests/eval/long_source_cycle -p 'test_*.py'
+  covers: [A1, A2, A3, A4]
+- command: python3 docs/research/evals-map/build.py --check
+  covers: [A4]
+- command: make lint
+  covers: [A1, A2, A3, A4]
+
+execution:
+  implementation: tests/eval/long_source_cycle/campaign.py and supervisor.py; private old entry points retained as evidence and retired from execution.
+  regression: Entire long_source_cycle Python suite24passed,0skipped; old full480 requirement fails on the same544-slot fixture, fixed HTTP/native path restores53 original Runs and requires427. Real driver tests assert no extra Start/Cancel on resume/read uncertainty.
+  native_read_validation: Original cancelled experiment restores54 Runs and terminal collection; new separately prepared6-position plan restores0 Runs,360 required slots and available capacity. No model calls or native commands during read validation.
+  continuation: experiment-fd0f3b810a6b64d2be38503cb4f834c7 is ready, not started; exact old caseSha256/bindingSha256 retained for6 positions. V547-002 freezes its protocol before dispatch.
+  verification: Map build/check and21 browser tests pass. make lint passed, including239 script tests with4 declared skips; direct Ruff check passed. No model calls in deterministic validation.
+
+implementation_commit: 9108bbf4992d231c7b1cc535e7a0ff6d24927f4c

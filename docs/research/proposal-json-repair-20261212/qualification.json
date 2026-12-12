@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "task": "V547-009",
+  "status": "passed",
+  "observedAt": "2026-12-12T06:40:51.507016+00:00",
+  "purpose": "Separate authored benign JSON-correction boundary qualification; not a new long-series A/B or quality result.",
+  "protocolCommit": "be5eef4107bb0d976372f1e34c8c9524e87e8758",
+  "authorizationRepairCommit": "696a1999f27fe435022a22fa50000e0fb56b8e03",
+  "implementationCommit": "aa02743d513b9ba8246fd8c885f16e967fe0641c",
+  "deployedCommit": "c5b51fe765c04d3e693de89d3fc5a8340057fa81",
+  "model": "lm_studio/qwen4-35b-a3b-abliterated",
+  "modelSelection": "qwen4-orcarouter",
+  "temperature": 0.6,
+  "concurrency": 1,
+  "audits": 2,
+  "runs": 4,
+  "acceptedChecks": 2,
+  "tokens": 327121,
+  "tokenUsageUnavailable": 0,
+  "calendarSeconds": 419.222826,
+  "phaseTokens": {
+    "main": 326685,
+    "compaction": 0,
+    "finalization": 436,
+    "summarization": 0
+  },
+  "allTracesReconciled": true,
+  "outputLimitFailures": 0,
+  "oldPositionsReplayed": 0,
+  "cases": [
+    {
+      "case": "work",
+      "passed": true,
+      "auditId": "audit_86e494ec95e02089b6b74eb65d35c1c8",
+      "runs": 2,
+      "acceptedChecks": 1,
+      "submitOutcomes": [
+        "failed",
+        "succeeded"
+      ],
+      "fieldDiagnosticObserved": true,
+      "tokens": 182813,
+      "tokenUsageUnavailable": 0,
+      "phaseTokens": {
+        "main": 182604,
+        "compaction": 0,
+        "finalization": 209,
+        "summarization": 0
+      },
+      "sameConfiguredModelAndPinnedBounds": true,
+      "tracesComplete": true,
+      "runOutcomes": [
+        "succeeded",
+        "succeeded"
+      ],
+      "noOldPositionReplayed": true,
+      "startedAt": "2026-12-12T09:29:04.943594+03:00",
+      "finishedAt": "2026-12-12T09:35:35.534572+03:00",
+      "wallSeconds": 390.590978,
+      "nativeState": "completed",
+      "holdState": "released",
+      "reportedCost": "0.0187535",
+      "costCoverage": "complete",
+      "runMetrics": [
+        {
+          "runId": "run_e38b222520edf5333a41698914c18556",
+          "workflow": "eval-proposal-json-generate@1",
+          "state": "succeeded",
+          "released": true,
+          "stageExecutionId": "stage_execution_8ed82b13780edb5400ee0655afa89651",
+          "createdAt": "2026-12-12T09:29:05.632347+03:00",
+          "startedAt": "2026-12-12T09:35:12.417406+03:00",
+          "finishedAt": "2026-12-12T09:35:24.966341+03:00",
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 8,
+            "inputTokens": 78568,
+            "outputTokens": 1422,
+            "totalTokens": 79990,
+            "toolCalls": 13,
+            "toolFailures": 1,
+            "errorCount": 1,
+            "truncated": false
+          }
+        },
+        {
+          "runId": "run_130832505941c42d49c0064505013169",
+          "workflow": "eval-proposal-json-check@1",
+          "state": "succeeded",
+          "released": true,
+          "stageExecutionId": "stage_execution_90bdcccee1facdfdc3e691b80fd69ddb",
+          "createdAt": "2026-12-12T09:35:25.247661+03:00",
+          "startedAt": "2026-12-12T09:35:25.321366+03:00",
+          "finishedAt": "2026-12-12T09:35:35.300726+03:00",
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 6,
+            "inputTokens": 101884,
+            "outputTokens": 939,
+            "totalTokens": 102823,
+            "toolCalls": 10,
+            "toolFailures": 0,
+            "errorCount": 0,
+            "truncated": false
+          }
+        }
+      ]
+    },
+    {
+      "case": "hypotheses",
+      "passed": true,
+      "auditId": "audit_f29eb77697635e0fa48224035c374182",
+      "runs": 2,
+      "acceptedChecks": 1,
+      "submitOutcomes": [
+        "failed",
+        "succeeded"
+      ],
+      "fieldDiagnosticObserved": true,
+      "tokens": 144308,
+      "tokenUsageUnavailable": 0,
+      "phaseTokens": {
+        "main": 144081,
+        "compaction": 0,
+        "finalization": 227,
+        "summarization": 0
+      },
+      "sameConfiguredModelAndPinnedBounds": true,
+      "tracesComplete": true,
+      "runOutcomes": [
+        "succeeded",
+        "succeeded"
+      ],
+      "noOldPositionReplayed": true,
+      "startedAt": "2026-12-12T09:35:45.33133+03:00",
+      "finishedAt": "2026-12-12T09:36:04.16642+03:00",
+      "wallSeconds": 18.83509,
+      "nativeState": "completed",
+      "holdState": "released",
+      "reportedCost": "0.0148312",
+      "costCoverage": "complete",
+      "runMetrics": [
+        {
+          "runId": "run_8358496f5b2abe291da5f830079658a5",
+          "workflow": "eval-proposal-json-generate@1",
+          "state": "succeeded",
+          "released": true,
+          "stageExecutionId": "stage_execution_6aaa95aa579cd7bff1824b07b75a7d29",
+          "createdAt": "2026-12-12T09:35:45.626427+03:00",
+          "startedAt": "2026-12-12T09:35:45.691448+03:00",
+          "finishedAt": "2026-12-12T09:35:55.439757+03:00",
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 8,
+            "inputTokens": 81114,
+            "outputTokens": 1192,
+            "totalTokens": 82306,
+            "toolCalls": 12,
+            "toolFailures": 1,
+            "errorCount": 1,
+            "truncated": false
+          }
+        },
+        {
+          "runId": "run_e393b59c361691c546a97993f9dd0c24",
+          "workflow": "eval-proposal-json-check@1",
+          "state": "succeeded",
+          "released": true,
+          "stageExecutionId": "stage_execution_34685b052113d6b34e5255dae3a896f0",
+          "createdAt": "2026-12-12T09:35:55.900051+03:00",
+          "startedAt": "2026-12-12T09:35:55.953901+03:00",
+          "finishedAt": "2026-12-12T09:36:03.687107+03:00",
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 4,
+            "inputTokens": 61192,
+            "outputTokens": 810,
+            "totalTokens": 62002,
+            "toolCalls": 8,
+            "toolFailures": 0,
+            "errorCount": 0,
+            "truncated": false
+          }
+        }
+      ]
+    }
+  ],
+  "preparationIncident": {
+    "cause": "Agent-label credential overrides Run-label credential; new qualification policies absent from actual winning credential.",
+    "runReused": "run_e38b222520edf5333a41698914c18556",
+    "modelCallsBeforeAuthorizationRepair": 0,
+    "oldPolicyGrantsPreserved": true,
+    "repairRecordedBeforeModelDispatch": true,
+    "firstGeneratorPreparingSeconds": 366.785059,
+    "originalAgentLabelBindingRestored": true,
+    "preflightAttempt1StartedNoNativeModelWork": true
+  },
+  "preservation": {
+    "at": "2026-12-12T06:40:51.507016+00:00",
+    "oldRuns": 167,
+    "comparedFields": [
+      "runId",
+      "state",
+      "outputs",
+      "stageExecutionIds from attempts"
+    ],
+    "allOldIdentitiesUnchanged": true,
+    "allOldRunsReleased": true,
+    "mismatches": [],
+    "modelsUnchanged": true,
+    "maxConcurrentRuns": 1,
+    "cloudLabelOriginalConfigRestored": true,
+    "homeInhibitorReleased": true,
+    "oldExperiment": {
+      "experimentId": "experiment-8b107e44618dafeb802cae9117981c68",
+      "state": "finished",
+      "freshness": "current"
+    }
+  },
+  "limits": [
+    "Two explicitly prompted tiny authored cases; no unpatched same-model counterfactual.",
+    "selected_materials_json has deterministic coverage only, no live case in this qualification.",
+    "No compaction calls in these four Runs; compaction efficacy is measured only by the separate completed long series.",
+    "Diagnostic does not guarantee recovery for every malformed argument or eliminate all output-token failures.",
+    "No original research member or failed generator was replayed."
+  ]
+}

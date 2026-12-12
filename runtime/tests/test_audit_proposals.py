@@ -270,6 +270,49 @@ def test_shared_tool_resolves_configured_roles_cas_and_cumulative_selections():
             assert private_alias not in json.dumps(response)
             assert private_value not in json.dumps(response)
             assert client.writes == 0
+        # A syntax error used to become an opaque rejection. Exercise the real
+        # callable and model-visible response, before any metadata/write side effect.
+        malformed_arguments = [
+            ("hypotheses_json", '{"PRIVATE_ALIAS_SENTINEL":{} "other":{}}', "line 1"),
+            ("work_json", '[{"key":"PRIVATE_VALUE_SENTINEL" "workflow":"inspect"}]', "line 1"),
+            ("selected_materials_json", '{"PRIVATE_ALIAS_SENTINEL":{} "other":{}}', "line 1"),
+            (
+                "hypotheses_json",
+                '{"PRIVATE_ALIAS_SENTINEL":{},"PRIVATE_ALIAS_SENTINEL":{}}',
+                "duplicate",
+            ),
+            ("work_json", '[{"PRIVATE_ALIAS_SENTINEL":1,"PRIVATE_ALIAS_SENTINEL":2}]', "duplicate"),
+            (
+                "selected_materials_json",
+                '{"PRIVATE_ALIAS_SENTINEL":{},"PRIVATE_ALIAS_SENTINEL":{}}',
+                "duplicate",
+            ),
+            ("hypotheses_json", '{"PRIVATE_ALIAS_SENTINEL":NaN}', "non-standard"),
+            ("work_json", '[{"PRIVATE_ALIAS_SENTINEL":Infinity}]', "non-standard"),
+            ("selected_materials_json", '{"PRIVATE_ALIAS_SENTINEL":-Infinity}', "non-standard"),
+        ]
+        for field, malformed, hint in malformed_arguments:
+            arguments = {
+                "hypotheses_json": "{}",
+                "work_json": "[]",
+                "selected_materials_json": "{}",
+            }
+            arguments[field] = malformed
+            calls_before = len(tool._metrics.tool_calls)
+            with pytest.raises(ToolInputError) as rejected:
+                await tool(**arguments)
+            response = _safe_tool_response(tool.name, rejected.value)
+            assert response["error"]["code"] == "tool_input_invalid"
+            assert response["error"]["field"] == field
+            assert hint in response["error"]["message"]
+            assert "submit_hypothesis_proposals again" in response["error"]["message"]
+            assert "Expecting" not in response["error"]["message"]
+            assert not response["error"]["retryable"]
+            assert client.writes == 0
+            assert len(tool._metrics.tool_calls) == calls_before + 1
+            assert private_alias not in json.dumps(response)
+            assert private_value not in json.dumps(response)
+            assert len(json.dumps(response).encode()) < 512
         with pytest.raises(ToolInputError, match="Remove identical work"):
             await tool(
                 json.dumps(seed),

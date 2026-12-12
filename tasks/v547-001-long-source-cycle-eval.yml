@@ -1,0 +1,55 @@
+schema_version: '1.0'
+id: V547-001
+title: Compare long source hypothesis cycles under shared real compaction and accumulating results
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V546-003, V546-005]
+languages: [python, go, yaml, markdown, json]
+goal: Determine whether the adopted narrow source-cycle method retains useful output per token, exact-claim quality and reduced repetition on larger multi-file projects through real compaction and late continuation.
+context:
+  authority: User decision 2026-12-11 requests more complex projects and long runs, explicitly including compaction and accumulated results, with the same model and concurrency1. A follow-up explicitly authorizes adding compaction to both compared variants.
+  review: docs/research/narrow-audit-budget-repeat-20261211.md
+  specification:
+    - docs/spec/audits/hypotheses.md
+    - docs/spec/execution/worker.md
+    - docs/spec/configuration/workflows.md
+    - docs/spec/configuration/catalog.md
+    - docs/spec/evals/managed-evals.md
+  boundary: Shipped profiles4/5 currently have no compaction. New task-owned experimental profiles clone their exact methods and share isolated compact1 bindings plus larger identical Audit limits; original profiles and adoption stay unchanged. Worker checkpoints and bounded cross-Run result selection are separate mechanisms.
+  alternatives: A larger Audit alone does not activate Worker compaction. Choose one common controlled32768-token checkpoint threshold rather than adding a second no-compaction campaign or changing the configured model. This measures method behavior under a shared stress regime, not the causal effect of compaction itself or natural full-context performance.
+scope:
+  in:
+    - Pin two larger existing local Playground source snapshots, excluding oracle/spoiler documents and executable test instructions; no running targets or network operations.
+    - New immutable experimental profiles/workflows for control4 and candidate5 with the same model selection, tools, Skills, compactor policy and limits.
+    - Shared compact1 ratio0.125, keepRecentGroups1, maxCompactions8, includeReasoningfalse; current262144-token model window gives a32768-token checkpoint trigger without changing its hard context or model policies.
+    - Common60Tasks/60Runs/40hypotheses, one attempt, six-hour Audit deadline; eight formal members from two projects, two repeats and two arms, maxInFlight1 and global model admission1.
+    - Bounded qualification before formal protocol freeze; trace delivery and at least one real committed checkpoint required before formal dispatch. Qualification outcomes/costs remain separate, no tuning by semantic answers.
+    - Freeze protocol before formal dispatch, retain all original outcomes/unsubmitted positions, complete accounting and exact evidence, and analyze early/late and checkpoint exposure without selecting away failures.
+    - Record bounded result-history selection, truncation/full reads, evidence reuse, repeats/contradictions, phase costs and lease outcomes; update source report and Eval map.
+  out:
+    - Production compaction/default rollout, model changes, separate live stand, active testing or exploit reproduction, hidden-source oracle uploads, semantic prompt tuning after outcomes, selective retries or replacement of failed members.
+acceptance_criteria:
+  - id: A1
+    text: Fixtures are demonstrably larger than R2 and deterministic with a private-reference boundary; experimental profile methods derive exactly from4/5 except common declared compaction/limits and workflow identities.
+  - id: A2
+    text: Same configured/effective upstream model includes compactor, maxInFlight1/global model admission1 remain fixed; qualification proves received checkpoint/model/tool traces before the frozen formal series.
+  - id: A3
+    text: All eight original positions and all costs/failures are retained; actual committed compaction, accumulation and late exposure are reported. Lack of exposure or early stop cannot be called a post-compaction quality result.
+  - id: A4
+    text: Source-based quality judgments and native human unscored verdicts remain separate; full-token efficiency, early/late limits, selected-history omissions and repeat grouping are explicit in source evidence and the research map.
+tests:
+  - command: python3 -m unittest discover -s tests/eval/long_source_cycle -p 'test_*.py'
+    covers: [A1]
+  - command: go test ./tests/eval/long_source_cycle
+    covers: [A1, A2]
+  - command: Existing demo checkpoint qualification and frozen eight-member source-only series at unchanged model/concurrency1
+    covers: [A2, A3]
+  - command: python3 tests/eval/long_source_cycle/verify.py .local/long-source-cycle-20261211
+    covers: [A2, A3, A4]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A4]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A4]

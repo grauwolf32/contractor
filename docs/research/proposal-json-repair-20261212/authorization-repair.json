@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-12T06:35:02.604456+00:00",
+  "reason": "Agent-label credential overrides Run-label credential; authorize actual winning principal",
+  "newPolicies": 2,
+  "oldPoliciesPreserved": true,
+  "maxParallelRequests": 1,
+  "modelsUnchanged": true,
+  "pendingRunReused": "run_e38b222520edf5333a41698914c18556",
+  "modelCallsBeforeRepair": 0,
+  "restoreOriginalBindingAfterQualification": true
+}

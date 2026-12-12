@@ -1,0 +1,53 @@
+{
+  "status": "original series retained; user selected fresh restart after instrumentation loss",
+  "experimentId": "experiment-b9a05742e877f5d3bac8215734ed541c",
+  "members": 8,
+  "releasedRuns": 80,
+  "runOutcomes": {
+    "succeeded": 72,
+    "failed": 8
+  },
+  "tokens": 21108515,
+  "tokenCompleteMembers": 8,
+  "costCompleteMembers": 8,
+  "costEstimateSyntheticUSD": "2.258950899999999994",
+  "receivedTraceCompleteRuns": 54,
+  "traceIncompleteRunIds": [
+    "run_7b9dcb3effe411c5030494285576a4ce",
+    "run_ad462c2b58b11f4aa15b34fa4f457a59",
+    "run_002332484c7e8af204dcafed4436f91a",
+    "run_f76732a8ea174107c6d2ec99dfbbc6e6",
+    "run_9b7f24054697572b766a88eea8dfb80e",
+    "run_1de8c09f4dbf1930d6719eb9da14e50a",
+    "run_68742c7d81c3cc1533490f874bce3607",
+    "run_a91b860331e21055c9fa1261eb44d8a0",
+    "run_04f6bb32901668c2b7c9c5e4bc9d5a3f",
+    "run_aa2915fd15873758f41aa29c043b605f",
+    "run_3a55ff8d97bff08188cbd9aa92564249",
+    "run_0a703039e6e53a0604dbb1bc9dd2ca8b",
+    "run_451b3e8ff236a760ff34fa297f92a083",
+    "run_c421a703bb58d2a3734f00e84aa247de",
+    "run_2a8324f50ab606dd41a6148d2e10bc78",
+    "run_bfb69271fed0d63972af78019525c526",
+    "run_5afda5773b4a1aa32ec6107b5eb67318",
+    "run_eb43a1ce606e239509d0e045828bc2cd",
+    "run_d88260ce01e69454586a69c6b9f6ee6a",
+    "run_780ce38679ba170e2b071295285e836f",
+    "run_8ae5b794b3dca43a1d3d656a5fc7a756",
+    "run_71439f6faa45856cf9631083cc45db57",
+    "run_dee834cb8b4f88c56cffd37fd6cbb66b",
+    "run_f309afc32b83c8cfaeaf13360c65036b",
+    "run_07a1f8f19341270bc0f564d48810e038",
+    "run_910efd3998fdd26a4e98506fedd6258b"
+  ],
+  "failureCauses": {
+    "output_limit_exceeded": 7,
+    "summary_too_large": 1
+  },
+  "nativeCommittedCheckpoints": 51,
+  "traceWitnessedCheckpoints": 31,
+  "lateAssignedChecks": 0,
+  "nativeHumanReview": "unscored",
+  "primaryComparisonEligible": false,
+  "reason": "Shared historical receiver reached256 distinct Runs;26 original Runs have no received spans and native exporters report retryExhausted. Preserve native counts, costs and artifacts; do not claim long/post-compaction superiority."
+}

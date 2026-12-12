@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "calls": 0,
+      "workerValid": false,
+      "plannerValid": false
+    },
+    {
+      "calls": 1,
+      "workerValid": true,
+      "plannerValid": true
+    },
+    {
+      "calls": 2,
+      "workerValid": true,
+      "plannerValid": false
+    },
+    {
+      "calls": 3,
+      "workerValid": false,
+      "plannerValid": false
+    }
+  ],
+  "summaryLimits": {
+    "worker": 24576,
+    "planner": 16384
+  }
+}

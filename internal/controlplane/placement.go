@@ -111,7 +111,7 @@ func (a *PlacementAllocator) ReserveAllContext(
 	// may have prevented any compatible edge from being built. Refresh only on
 	// failure, after provisional reservations have been discarded, and retry
 	// once with the current durable principals.
-	changed, refreshErr := a.refreshCandidatePrincipals(ctx, matchingLocationCandidates(request.RequiredPlacementLabels, a.registry.PlacementCandidates()))
+	changed, refreshErr := a.refreshCandidatePrincipals(ctx, matchingLocationCandidates(request.RequiredPlacementLabels, a.registry.PlacementCandidates()), attempt)
 	if refreshErr != nil {
 		return nil, refreshErr
 	}
@@ -119,8 +119,8 @@ func (a *PlacementAllocator) ReserveAllContext(
 		attempt.discardMutable()
 		reservations, err = a.reserveAllContext(ctx, request, attempt)
 	}
-	if errors.Is(err, ErrInsufficientCapacity) && !request.ModelFree && ctx.Err() == nil {
-		a.holdForWaitingModelStage(ctx, request, attempt)
+	if errors.Is(err, ErrInsufficientCapacity) && (!request.ModelFree || attempt.hasConfigurationRejection) && ctx.Err() == nil {
+		return nil, a.waitingStageCapacity(ctx, request, attempt)
 	}
 	return reservations, err
 }
@@ -142,7 +142,7 @@ func (a *PlacementAllocator) reserveAllContext(
 	if len(candidates) == 0 {
 		return nil, ErrInsufficientCapacity
 	}
-	edges, optimistic, err := a.candidateEdges(ctx, request, candidates, attempt)
+	edges, optimistic, _, err := a.candidateEdges(ctx, request, candidates, attempt)
 	if err != nil {
 		return nil, err
 	}

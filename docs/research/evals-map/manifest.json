@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-11",
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 11 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged.",
+  "date": "2026-12-12",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 12 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained. Long547 original finished8/80,72success8fail,21.109Mtokscomplete;26tracegaps fromshared256-Runcollector preventpostCPconclusion. Userrequests fullrestart,sameQwen1,compactor32768. Fresh explicitcampaignreceiverready,qualificationgated. Полный длинный source-cycle повтор32768 после ремонта trace/credential запущен:8 позиций, same Qwen/concurrency1; результаты ещё не измерены. Update:long32k original8 cancelled by assistant observer resume error17:29UTC; completed1crAPI pair reported separately, partialVaultPay and5unsubmitted retained; continuation proposal unrun. User-selected six-position continuation started20:57MSK after committed protocol/observer repair; completed original pair retained. Live observer reconnect preserved ongoing native work. Snapshot20:59MSK. At21:37MSK continuation2/6settled,1running,3unsubmitted. Across retained crAPI and new VaultPay pairs narrow tokens/check remains lower, coverage direction reverses by fixture; all4cycles compaction-censored, no late>30 checks. User selected24KiB accepted Worker summary and one size repair. New implementation/tests are separate from unchanged live series; repeat after native release, same Qwen1. Final continuation is finished/current/released:96Runs fully reconciled, plus preserved41Run pair. Full8comparison40vs46checks remains compaction-censored; new24KiB/repair campaign is separately prepared. Dec12: prior long-cycle series completely collected; isolated24KiB/repair release deployed, fresh owned receiver, qualification criteria frozen before calls; same Qwen1, next formal128M/12h. New formal24KiB/repair repeat running since00:28MSKDec12 after14/14qualification; old results preserved, first2Run traces reconcile, same Qwen1 and128M/12h. Dec12 01:26MSK incident: current24KiB repeat1settled/1active/6unsubmitted; control prepared-work-invalid retained, candidate checker recovered with the same Run/Stage after upstream reachability returned. Same Qwen1; maintenance for separately tracked intake correction, no quality claim. Dec12 01:40MSK: UTC journals confirm suspend as upstream outage cause. Bounded native KDE power inhibition verified; Server-only intake patch deployed and same experiment continued on Qwen1. Both crAPI outcomes retained (control intake gap,candidate later generator output limit),VaultPay control active,5unsubmitted; no clean mid-series causal comparison. Dec12 final24KiB series:8finished/167released/106checks/52.413Mtokens;candidate64vs42 and8latechecks,all5CPfailuresineffective,no2callrepairseen. User favors morechecks while uniqueness/correctness remains ungraded. Separate short JSON correction qualification completed2/2newcases,4/4released succeededRuns and327121tokens complete; sameQwen1, nooldpositionsreplayed. FirstRun preparation366.785s fromactualAgentcredentialpermissions repairedbeforemodeldispatch; originalbindingrestored,167oldRunidentitiesunchanged.",
   "sources": {
     "facts": {
       "path": "docs/research/project-facts-evaluation-20261128.md",
@@ -281,11 +281,151 @@
     "adoption546": {
       "path": "docs/research/narrow-source-cycle-adoption-20261211.json",
       "sha256": "a37518bb55f9595e94d10e4b651956ae24a00dd591f99533cdabc4765063152d"
+    },
+    "long547": {
+      "path": "docs/research/long-source-cycle-evaluation-20261211.md",
+      "sha256": "39b0b196ecbebc3df0a269415565685d2fe88c415a6d21b42f0a17a216d964ff"
+    },
+    "long547protocol": {
+      "path": "docs/research/long-source-cycle-20261211/protocol.json",
+      "sha256": "9d956c1cda2629fab16158e2ec253fc914363d896ed518785b0f0f4edb722816"
+    },
+    "long547qualification": {
+      "path": "docs/research/long-source-cycle-20261211/qualification.json",
+      "sha256": "c5fe6b11433dcfe740029aa9bbd1c8c0d80ccdddf09fdbddbf4d1dcc8611ad94"
+    },
+    "long547start": {
+      "path": "docs/research/long-source-cycle-20261211/execution-start.json",
+      "sha256": "482513df8ace44c390e25e9d443af97eff19032cfeac54634f151ebeae0bf108"
+    },
+    "long547early": {
+      "path": "docs/research/long-source-cycle-20261211/early-failures.json",
+      "sha256": "243691a98d561d4c0f211c3a00a5e672ee045d4db0ccaf6e21c7aa01f87f1b9a"
+    },
+    "long547outcome": {
+      "path": "docs/research/long-source-cycle-20261211/instrumentation-outcome.json",
+      "sha256": "0260e9ba075d50a9252570f3c4e79974d812490a67ec9c0535ced2fef48dbed4"
+    },
+    "trace547report": {
+      "path": "docs/research/long-source-cycle-budget32k-evaluation-20261211.md",
+      "sha256": "91741838263587eb4318aae027fd6ba9dcc424dd176f7bfcd7567b35c09a2735"
+    },
+    "trace547ready": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/receiver-readiness.json",
+      "sha256": "bb62e7a03ad40b16f7bbfff1cbc3402811c02a1f12eb0a92a4e99c17208be823"
+    },
+    "trace547protocol": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/qualification-protocol.json",
+      "sha256": "eb3b478e91114ec04b13a3625bd483eac8ff473b8e13a59f1be85fb6a1259c32"
+    },
+    "long547r2report": {
+      "path": "docs/research/long-source-cycle-budget32k-evaluation-20261211.md",
+      "sha256": "91741838263587eb4318aae027fd6ba9dcc424dd176f7bfcd7567b35c09a2735"
+    },
+    "long547r2protocol": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/protocol.json",
+      "sha256": "2aa2309abea3176dbc7374175e5ac72cc38e5c632ffcaac4a66a383d42e6f33b"
+    },
+    "long547r2start": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/execution-start.json",
+      "sha256": "b27152b02b11929ec4d3977c90281c6756b33cd990718a15af1c727ec4eae8ee"
+    },
+    "long547r2interim": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/interim-comparison.json",
+      "sha256": "a5c9298168f2c88b8559bae05abe671ad121acda0e99fc639b18f6931d259496"
+    },
+    "long547r2next": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/continuation-proposal.json",
+      "sha256": "afff1df954dc09367defd0ca7de54cc1dc13eda6763a9b204c9454ed9a11279a"
+    },
+    "observer547repair": {
+      "path": "docs/research/long-source-observer-repair-20261211.md",
+      "sha256": "375f4fcb7c15a3a1e19d53b295e0f174872038e2cadfd10f7e4c37d8fe17a0ea"
+    },
+    "long547c6report": {
+      "path": "docs/research/long-source-cycle-continuation6-20261211.md",
+      "sha256": "713fba689a8dcc46ef9dcbea83dd8d6fc12adc5da63273478c3da733f09a059e"
+    },
+    "long547c6protocol": {
+      "path": "docs/research/long-source-cycle-continuation6-20261211/protocol.json",
+      "sha256": "f1256a97a6f5d0cbd852125236d29abd6ef81dcb4bd9a58def7edf7197ceefbf"
+    },
+    "long547c6start": {
+      "path": "docs/research/long-source-cycle-continuation6-20261211/execution-start.json",
+      "sha256": "ae8b6e2f25d4ca8f72e90566f3a385cd51a3db9bc6da787b3bae17e64d92358b"
+    },
+    "long547c6interim": {
+      "path": "docs/research/long-source-cycle-continuation6-20261211/interim-2137.json",
+      "sha256": "2d191c137193c8c4af8296d585b202878a7b534481de7fef30fdb82be02dad08"
+    },
+    "summary547repair": {
+      "path": "docs/research/compaction-summary-repair-20261211.md",
+      "sha256": "00cc20280f1015951f7eda635494be2004ed0d9bbeceeb8253f53e3ad603ea44"
+    },
+    "summary547proposal": {
+      "path": "docs/proposals/0065-bounded-compaction-summary-repair.md",
+      "sha256": "5968e282ac8aac18170a7342bb5d9f4adf01b822d279ac1e8e17bce7b78365d0"
+    },
+    "long547c6final": {
+      "path": "docs/research/long-source-cycle-continuation6-20261211/final-accounting.json",
+      "sha256": "1cdaf4fdb771dd316850d9e2367d28204f6faa3be54e936d8c86a0defbeaee69"
+    },
+    "summary547repeat": {
+      "path": "docs/research/long-source-summary24-repair-repeat-20261212.md",
+      "sha256": "57d0480fa114449eeae73174e7a37b3a5e2389c733c86831c4ab9c3c41b185c0"
+    },
+    "summary547deploy": {
+      "path": "docs/research/long-source-summary24-repair-20261212/deployment.json",
+      "sha256": "d23c6cef913670081e68cd1c700b057d23cd324932521ee4253c8537965c88e4"
+    },
+    "summary547qual": {
+      "path": "docs/research/long-source-summary24-repair-20261212/qualification-protocol.json",
+      "sha256": "eb08700a270961edac58a069b553929060e6bb5f8cc0f4b229f8d3f88d8d221d"
+    },
+    "summary547qpassed": {
+      "path": "docs/research/long-source-summary24-repair-20261212/qualification.json",
+      "sha256": "98a4cd442525b79e6193bed57edeed5ed3f0ba42f8ac0e745617a324051283ca"
+    },
+    "summary547protocol": {
+      "path": "docs/research/long-source-summary24-repair-20261212/protocol.json",
+      "sha256": "0a3449b5495746a28947cb57bec443aae738f3a680aa1b8f0d7e8ae4a2f6de3e"
+    },
+    "summary547start": {
+      "path": "docs/research/long-source-summary24-repair-20261212/execution-start.json",
+      "sha256": "8f5612eaa72ac30585333e009e2584bf6cd3a0f46a60b930faa3d242ba3493a4"
+    },
+    "summary547incident": {
+      "path": "docs/research/long-source-summary24-repair-20261212/incident-interim.json",
+      "sha256": "8477d960590870e41982cddcf7c99daec98b6d54acbcc19e3a69c8a7b290c6a7"
+    },
+    "summary547continuation": {
+      "path": "docs/research/long-source-summary24-repair-20261212/continuation-repair.json",
+      "sha256": "cc682b9e40268d1959969c101b58c9f29d01cfe2bb0de6f4b68b2ae920b964ca"
+    },
+    "summary547final": {
+      "path": "docs/research/long-source-summary24-repair-20261212/final-accounting.json",
+      "sha256": "85079e90cf46a80f731efce358e6aca04d82a02aaf7ebebe4387d6833ec70133"
+    },
+    "json547report": {
+      "path": "docs/research/proposal-json-repair-20261212.md",
+      "sha256": "9cb1dc031c2c77fd3e007b2154d26e77270bf21461d9a8863dc51593826d3f11"
+    },
+    "json547protocol": {
+      "path": "docs/research/proposal-json-repair-20261212/protocol.json",
+      "sha256": "f768214b1c25a00a89c64d0dd2fbfffd0dbfb12a5a3f767193c8597693e5c839"
+    },
+    "json547qualification": {
+      "path": "docs/research/proposal-json-repair-20261212/qualification.json",
+      "sha256": "0c1c66bef7140c345a7b7275d05d088cd05bbf750551ef238f956eea083ed94a"
+    },
+    "json547authorization": {
+      "path": "docs/research/proposal-json-repair-20261212/authorization-repair.json",
+      "sha256": "9a5635a127e649c98eb5b3240a349e0b8d7cde813b047616fc557932b5cc1515"
     }
   },
   "inputs": {
-    "data.json": "44745535f336c5ecb1094337bd799ea398955682ae8dd0e922a289a458aa6e29",
+    "data.json": "b278abb59f1675f6fa1db1c855d6f9c4902332e4d4da25081f790ddb47a6e733",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "60872c012c91692f5704b3c072f1af425f250a8de659c2192ed2ec47ee89764d"
+  "htmlSHA256": "7831570acc578a2fe5dbfaf773eaeabcf97baa248c10f13bf8a1a697f80f0048"
 }

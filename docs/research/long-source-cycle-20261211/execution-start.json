@@ -1,0 +1,12 @@
+{
+  "experimentId": "experiment-b9a05742e877f5d3bac8215734ed541c",
+  "stateObserved": "running",
+  "startedAt": "2026-12-11T13:19:18.099721Z",
+  "planSha256": "sha256:6c9e422931ba0b8a90d32afb6d71ac5e3cf5dd8651d809e8e6a260a562a49b0d",
+  "expectedMembers": 8,
+  "nativeMaxInFlight": 1,
+  "globalModelAdmission": 1,
+  "configuredModelUnchanged": true,
+  "protocolCommit": "81da3847870d11a8a61942a222792a334aa21e1d",
+  "source": "Observed existing native experiment; no replacement series."
+}

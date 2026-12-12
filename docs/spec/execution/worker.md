@@ -1589,20 +1589,23 @@ with no eligible history still fails as `ineffective` (WRK-R187); failed, stale,
 cancelled or unverified checkpoints grant no capacity. There is no fallback
 to another strategy.
 
-**WRK-R186.** The compactor is one tool-free, one-shot model call per
-checkpoint through its own model client, built from the pinned compactor
-ModelPolicy with no tools, Skills, workspace or summarizer. It charges the
-owning invocation's cumulative model-call metrics and token budget exactly once,
-under the separate model phase `compaction`. It is admitted independently of
-the exhausted main-model window and consumes none of the new window. Only this
-phase has that call-capacity exception: the result finalizer retains its one-shot
-limits and requires model capacity in the current window, as well as cumulative
-token capacity. Cancellation and the original deadline fence both phases.
-Compactor usage never replaces the main prompt measurement of
-WRK-R185. It also stays within the compactor policy's own `maxModelCalls: 1`
-and `maxTotalTokens`. Exhausting the owning invocation's budget returns
-`worker_budget_exhausted`; exceeding the compactor's own limits returns
-`worker_compaction_failed`.
+**WRK-R186.** Each checkpoint uses a tool-free compactor built from its pinned
+ModelPolicy with no tools, Skills, workspace or summarizer. `maxModelCalls: 1`
+permits one one-shot call; `maxModelCalls: 2` permits that call plus the single
+size-repair call of WRK-R189. Each call uses a fresh auxiliary session on the
+same isolated model client. Both calls charge the owning invocation's cumulative
+model-call metrics and token budget exactly once under phase `compaction`.
+They are admitted independently of the exhausted main-model window and consume
+none of the new window. Only this phase has that call-capacity exception: the
+result finalizer retains its one-shot limits and requires model capacity in the
+current window, as well as cumulative token capacity. Cancellation and the
+original deadline fence every call and the commit. Compactor usage never replaces
+the main prompt measurement of WRK-R185. Its `maxTotalTokens` bounds the sum of
+known usage from both calls; exhausted known capacity rejects another call, and
+a response exceeding the remaining capacity fails before commit. Missing usage
+remains unavailable in ordinary telemetry, never claimed as zero actual usage.
+Exhausting the invocation budget returns `worker_budget_exhausted`; exceeding
+the compactor limits returns `worker_compaction_failed`.
 Before provider dispatch or usage charge, the final ADK request must pass
 the common auxiliary context admission rule (PLN-R128). A rejection is
 non-retryable `worker_compaction_failed` with cause `input_capacity`; no
@@ -1651,14 +1654,26 @@ from compacted or retained groups.
 #### Output and commit
 
 **WRK-R189.** The compactor's only output is a strict object with one
-non-blank `summary` string. Runtime-generated instructions state the UTF-8
-byte ceiling from the same limit used by validation. Empty or thought-only
-output, invalid JSON or members, a summary above 16 KiB of UTF-8 (LIM-WRK-33), a summary not smaller
-than the evidence bytes it replaces, a response that reached its output
-limit, and a summary exposing a credential or private endpoint value each
-return `worker_compaction_failed` with a bounded cause. The new summary
-replaces the previous one; the compactor receives the previous summary in its
-input.
+non-blank `summary` string. Runtime-generated instructions state the same
+24 KiB UTF-8 byte ceiling as validation (LIM-WRK-33), with a first-call target
+of half that ceiling. Empty or thought-only output, invalid JSON/members,
+output-limit replies, a summary exposing a credential/private endpoint or a
+byte-admissible summary not smaller than the evidence it replaces fails as
+`worker_compaction_failed` with a bounded cause and no repair.
+
+Only an otherwise valid nonblank summary above the byte ceiling can use one
+size-repair call when the pinned policy declares `maxModelCalls: 2`. The repair
+gets the identical redacted source document (including the previous committed
+summary) and a fixed instruction to aim for 8 KiB. Rejected text is not added to
+the request or checkpoint. Runtime checks private values before permitting
+repair, rechecks invocation deadline/cancellation/budget before the second call,
+and validates its reply against the same 24 KiB ceiling and other invariants.
+The 8 KiB target is guidance, not a second acceptance limit. There is no third
+call, clipping, model switch or generic semantic retry. A second oversized reply
+fails with `summary_too_large`; all other errors retain their ordinary cause.
+Both calls belong to one checkpoint attempt and grant no call-window renewal
+before its single confirmed commit. The new accepted summary replaces the
+previous one; raw earlier details remain available through WRK-R191.
 
 **WRK-R190.** A valid summary is committed by appending one marker event to
 the ADK session: a Runtime-authored event whose metadata records only the
@@ -1850,7 +1865,7 @@ Limits ([registry](../platform/limits.md)):
 - LIM-WRK-30: 32 committed compactions per allocation (WRK-R187).
 - LIM-WRK-31: protected recent groups 128 KiB (WRK-R187).
 - LIM-WRK-32: compactor input document 8 MiB (WRK-R187).
-- LIM-WRK-33: compactor summary 16 KiB (WRK-R189).
+- LIM-WRK-33: compactor summary 24 KiB (WRK-R189).
 - LIM-WRK-34: retained history 32 MiB per invocation (WRK-R187).
 - LIM-WRK-35: retained history 4,096 groups per invocation (WRK-R187).
 - LIM-WRK-36: `read_context_history` page 32 KiB and 8 groups (WRK-R191).

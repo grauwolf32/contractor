@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-11T22:40:39.978639+00:00",
+  "experimentId": "experiment-8b107e44618dafeb802cae9117981c68",
+  "protocolSha256": "sha256:0a3449b5495746a28947cb57bec443aae738f3a680aa1b8f0d7e8ae4a2f6de3e",
+  "state": "running",
+  "observedTokens": 3063706,
+  "members": [
+    {
+      "caseId": "crapi-workshop-repeat-1",
+      "variantId": "control",
+      "state": "succeeded",
+      "tasks": 4,
+      "acceptedChecks": 2,
+      "gaps": [
+        "prepared-work-invalid"
+      ],
+      "tokens": 1115522,
+      "tokenCompleteness": "complete"
+    },
+    {
+      "caseId": "crapi-workshop-repeat-1",
+      "variantId": "candidate",
+      "state": "succeeded",
+      "tasks": 4,
+      "acceptedChecks": 2,
+      "gaps": [
+        "execution-failed"
+      ],
+      "tokens": 1228338,
+      "tokenCompleteness": "complete"
+    },
+    {
+      "caseId": "vaultpay-repeat-1",
+      "variantId": "control",
+      "state": "running",
+      "tasks": 4,
+      "acceptedChecks": 2,
+      "gaps": [],
+      "tokens": 719846,
+      "tokenCompleteness": "partial"
+    },
+    {
+      "caseId": "vaultpay-repeat-1",
+      "variantId": "candidate",
+      "state": "not_submitted",
+      "tasks": 0,
+      "acceptedChecks": 0,
+      "gaps": [],
+      "tokens": null,
+      "tokenCompleteness": null
+    },
+    {
+      "caseId": "vaultpay-repeat-2",
+      "variantId": "control",
+      "state": "not_submitted",
+      "tasks": 0,
+      "acceptedChecks": 0,
+      "gaps": [],
+      "tokens": null,
+      "tokenCompleteness": null
+    },
+    {
+      "caseId": "vaultpay-repeat-2",
+      "variantId": "candidate",
+      "state": "not_submitted",
+      "tasks": 0,
+      "acceptedChecks": 0,
+      "gaps": [],
+      "tokens": null,
+      "tokenCompleteness": null
+    },
+    {
+      "caseId": "crapi-workshop-repeat-2",
+      "variantId": "control",
+      "state": "not_submitted",
+      "tasks": 0,
+      "acceptedChecks": 0,
+      "gaps": [],
+      "tokens": null,
+      "tokenCompleteness": null
+    },
+    {
+      "caseId": "crapi-workshop-repeat-2",
+      "variantId": "candidate",
+      "state": "not_submitted",
+      "tasks": 0,
+      "acceptedChecks": 0,
+      "gaps": [],
+      "tokens": null,
+      "tokenCompleteness": null
+    }
+  ],
+  "serverRelease": "4c15c6fb908735746799de623917973b28b0a7d5",
+  "implementationCommit": "5fa909574e862aae73c62c945b4fe8d075dd7ebc",
+  "productionDelta": [
+    "internal/auditservice/continuation.go",
+    "internal/auditservice/proposals.go"
+  ],
+  "runtimeChanged": false,
+  "migrations": [],
+  "modelSelectionUnchanged": true,
+  "concurrency": 1,
+  "queuePaused": false,
+  "continuedAt": "2026-12-11T22:33:36.230453+00:00",
+  "completedControlNativeRunsUnchanged": true,
+  "completedControlExportSha256Unchanged": true,
+  "gatewayRecovery": {
+    "sameRun": "run_b09fcb7f47778dba5a1f15852ded6fbd",
+    "sameStageExecution": "stage_execution_8d8df95b7f034a5db2cc5ed605f5d88e",
+    "outcome": "succeeded",
+    "newTaskRunStageAttempts": 0,
+    "unreturnedRequestUsage": "unavailable",
+    "reachabilityRestored": true,
+    "underlyingLANFailureCause": "Host entered suspend during model request; native system/kernel/NetworkManager journal timestamps corroborate."
+  },
+  "comparisonLimit": "User-authorized mid-series intake correction; keep original control gap, no completed-position replacement and no clean compaction-only causal conclusion.",
+  "sleepPrevention": {
+    "manager": "kde-inhibit --power",
+    "scope": "desktop automatic power management",
+    "activeListed": true,
+    "deadlineUTC": "2026-12-12T09:28:44.450145+00:00",
+    "systemWidePowerSettingsChanged": false,
+    "journalProof": {
+      "suspendUTC": "2026-12-11T21:35:17Z",
+      "resumeUTC": "2026-12-11T22:20:00Z"
+    },
+    "release": "Owned watcher releases on terminal/current experiment; bounded child expiry at original12h deadline."
+  }
+}

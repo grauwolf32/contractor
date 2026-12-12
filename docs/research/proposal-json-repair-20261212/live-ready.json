@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-12T06:20:28.556995+00:00",
+  "sourceCommit": "c5b51fe765c04d3e693de89d3fc5a8340057fa81",
+  "verifiedImplementation": "aa02743d513b9ba8246fd8c885f16e967fe0641c",
+  "prepared": [
+    {
+      "case": "work",
+      "projectId": "project_b91db320bf95aeacc995de58fc847482",
+      "auditId": "audit_86e494ec95e02089b6b74eb65d35c1c8",
+      "revision": 1,
+      "profile": {
+        "name": "eval-proposal-json-work",
+        "version": "1",
+        "digest": "sha256:4db383e67c7b6240017aecab6ae982e8d3c5574822d3b568fe5a82a677e8ccfa"
+      },
+      "source": {
+        "namespace": "inputs",
+        "name": "source",
+        "revision": "rev_60066cb41cf558d83e62b52af1bb9c00"
+      }
+    },
+    {
+      "case": "hypotheses",
+      "projectId": "project_9644854b63641201523a87c5c71cece1",
+      "auditId": "audit_f29eb77697635e0fa48224035c374182",
+      "revision": 1,
+      "profile": {
+        "name": "eval-proposal-json-hypotheses",
+        "version": "1",
+        "digest": "sha256:b46aa4f657a384bb0c7351333eb36b5ab25719bb87137cb2e70b7c10856a53e3"
+      },
+      "source": {
+        "namespace": "inputs",
+        "name": "source",
+        "revision": "rev_cde5975d2a75733e5d8c40e9c0414a21"
+      }
+    }
+  ],
+  "modelSettingsUnchanged": true,
+  "concurrency": 1,
+  "original167RunsRetained": true,
+  "protocolSHA256": "sha256:f768214b1c25a00a89c64d0dd2fbfffd0dbfb12a5a3f767193c8597693e5c839",
+  "receiverHealthy": true,
+  "state": "prepared_not_started",
+  "cloudExecutingPathsVerified": true,
+  "lint": "passed",
+  "runtimeTests": {
+    "passed": 7331,
+    "declaredSkips": 151
+  }
+}

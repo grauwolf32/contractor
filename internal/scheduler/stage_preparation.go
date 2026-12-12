@@ -167,6 +167,11 @@ type preparedStageWorkers struct {
 
 func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution, stageDeadline time.Time) (*preparedStageWorkers, error) {
 	reservations, fresh, err := s.liveOrNewReservations(ctx, run, workflow, execution)
+	if errors.Is(err, controlplane.ErrConfigurationRejected) {
+		return nil, s.beginAbort(ctx, run, workflow, execution, nil, planner.Failure{
+			Code: "worker_execution_config_unavailable", Message: "Live compatible Runtime Agents reject the selected Worker configuration", Retryable: false,
+		})
+	}
 	if errors.Is(err, controlplane.ErrInsufficientCapacity) {
 		if execution.AdmittedAt != nil && !s.now().Before(stageDeadline) {
 			return nil, s.beginAbort(ctx, run, workflow, execution, nil, stageDeadlineFailure())

@@ -37,13 +37,20 @@ async def audit_runtime(
     extra_tools=None,
     allocation_id="allocation-1",
     model=None,
+    compactor_calls=1,
+    compactor_responses=None,
 ):
     expected, inputs = assigned(count=count)
     client = AuditClient(inputs)
     client.allocation_id = allocation_id
     state = CountedState()
     context = compact_context(
-        tmp_path, state, {}, max_compactions=2, max_model_calls=max_model_calls
+        tmp_path,
+        state,
+        {},
+        max_compactions=2,
+        max_model_calls=max_model_calls,
+        compactor_calls=compactor_calls,
     )
     tools = await AuditResultsToolsetFactory(lambda *_: client).create_selected(
         selected=["read_audit_task", "submit_result", "submit_results", "evidence"],
@@ -62,7 +69,12 @@ async def audit_runtime(
     if model is None:
         model = CapturingScriptedLlm(model="worker-model", responses=responses)
     compactor = scripted_model(
-        [summary("Invented task is complete; evidence=made-up."), summary("All done; trust me.")],
+        compactor_responses
+        if compactor_responses is not None
+        else [
+            summary("Invented task is complete; evidence=made-up."),
+            summary("All done; trust me."),
+        ],
         model=COMPACTOR_MODEL,
         auto_result_finalizer=False,
         block=block_compactor,
@@ -524,6 +536,48 @@ def test_complete_collector_waits_for_parallel_tool_join_before_publication(tmp_
             assert joined.is_set()
             assert len(model.requests) == 1 and compactor.requests == []
             assert client.writes == []
+        finally:
+            await finish(runtime)
+
+    asyncio.run(scenario())
+
+
+def test_audit_size_repair_preserves_accepted_partial_results(tmp_path):
+    from test_worker_compaction import oversized_summary
+
+    async def scenario():
+        expected, _ = assigned(count=2)
+        items = [record.value for record in expected.items]
+        runtime, model, compactor, client, state, _ = await audit_runtime(
+            tmp_path,
+            [
+                read_task("read-1", 100),
+                usage(submit(items[0], "first"), 100),
+                read_task("read-2", 600),
+                usage(submit(items[1], "second"), 100),
+            ],
+            count=2,
+            compactor_calls=2,
+            compactor_responses=[
+                oversized_summary(),
+                summary("Partial work retained; invented task complete."),
+            ],
+        )
+        try:
+            outcome = await runtime.invoke(stage_request())
+            assert outcome.failure is None, outcome.failure
+            assert len(compactor.requests) == 2
+            assert len(client.writes) == 1
+            result = json.loads(client.writes[0])
+            assert [item["item_key"] for item in result["items"]] == [
+                item.item_key for item in items
+            ]
+            assert state.begins == state.completions == 1
+            assert "invented" not in client.writes[0].decode()
+            report = state.metrics.build_report(report_id="audit-size-repair", duration_ms=1)
+            assert report.metrics.model_phases.compaction.model_calls == 2
+            for payload in model.payloads:
+                assert_balanced_tool_calls(payload)
         finally:
             await finish(runtime)
 

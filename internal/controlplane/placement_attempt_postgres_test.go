@@ -493,8 +493,8 @@ func TestPlacementNextAttemptObservesDurableMutations(t *testing.T) {
 	if err := repository.DeleteCredential(ctx, record.CredentialID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.allocator.ReserveAllContext(ctx, f.request()); !errors.Is(err, ErrInsufficientCapacity) {
-		t.Fatalf("attempt after credential deletion = %v, want capacity", err)
+	if _, err := f.allocator.ReserveAllContext(ctx, f.request()); !errors.Is(err, ErrConfigurationRejected) {
+		t.Fatalf("attempt after credential deletion = %v, want configuration rejection", err)
 	}
 	// The first pass observes the deletion; the hold reuses that observation.
 	if llm.count != 3 || modelStageHeld(f.registry, "runtime-site") {

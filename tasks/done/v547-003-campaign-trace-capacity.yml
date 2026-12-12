@@ -1,0 +1,110 @@
+schema_version: '1.0'
+id: V547-003
+title: Make research trace capacity explicit and stop dispatch on collector loss
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+introduced_by: V547-001
+priority: P1
+status: completed
+implementation_commit: da3a175216f8d95b3f8eaf9312d2a8e3af2d9c8d
+depends_on: []
+languages:
+- python
+- markdown
+- json
+goal: A restarted long research campaign proves end-to-end trace delivery and enough
+  declared capacity before dispatch, and stops further work when the collector becomes
+  unhealthy.
+context:
+  authority: User decisions2026-12-11 explicitly request restarting the corrupted
+    comparison and reject the arbitrary256-Run collector ceiling. Same Qwen, model
+    admission1 and compactor output32768 remain selected.
+  review: docs/research/long-source-cycle-evaluation-20261211.md
+  severity: high
+  finding: V547-001 reused a shared trace inventory without a campaign capacity preflight.
+    tests/eval/planner_worker_comparison/receiver.py:32 defaults runs256 and rejects
+    further Runs at122/174; the reused inventory reaches256 during the study, losing26/80
+    original Run trace inventories while model work continues. Native exporters report
+    retryExhausted/flush_failed; receiver events report run_count_bound.
+  siblings: Fix the research receiver CLI, content-free capacity health, long-cycle
+    preflight/observer and optional lease observations. Existing protobuf validation/durability/per-request/per-Run
+    byte/span limits remain in their current owner. Other historical studies keep
+    their evidence; do not clear a gap marker or delete the saturated spool.
+  boundary: Campaign-owned fresh spool and explicit capacity derived from planned
+    formal/qualification work plus declared reserve, bounded bytes/files/spans. This
+    is research infrastructure, not a new Server storage/API or a change to Runtime
+    telemetry semantics.
+  alternatives: Restarting the same saturated directory or doubling a hidden constant
+    postpones the defect. Use an explicit campaign budget with a health/capacity preflight
+    and native stop receipt on loss; retain current in-flight races and all costs
+    rather than claim atomic zero extra work.
+scope:
+  in:
+  - Make live receiver capacity explicit at startup, expose bounded content-free health/capacity,
+    preserve durable replay/receipts and all existing historical files.
+  - Derive/document capacity for8x60 formal Runs plus2x7 qualification and explicit
+    reserve; verify disk/bytes and fresh campaign identity before model work.
+  - Real HTTP receiver regression at more than256 distinct attributed Runs, bounds/restart
+    recovery and health before/after rejection.
+  - Long-cycle harness checks delivery/capacity before dispatch and monitors during
+    work; on a recorded collector failure close native dispatch using existing command/idempotency
+    mechanism and retain every outcome.
+  - Fix optional lease-observation fields without inventing lease proof; preserve
+    the first interrupted capacity qualification and costs. Restart both qualification
+    arms and the full8 positions under new execution identities after readiness.
+  - Update source reports/evidence and Eval map; unchanged Qwen and admission1.
+  out:
+  - Production Server/Runtime telemetry redesign, arbitrary unbounded storage, deleting
+    old traces or gap markers, model/prompt changes, selectively replacing formal
+    failures.
+acceptance_criteria:
+- id: A1
+  text: Live startup explicitly declares a campaign capacity budget; HTTP health verifies
+    remaining Run/byte capacity and gap status without exporting trace content or
+    secrets.
+- id: A2
+  text: A real HTTP/recovery regression accepts the declared campaign beyond256 distinct
+    Runs, rejects an exhausted budget visibly and preserves all admitted evidence.
+- id: A3
+  text: Fresh source-cycle restart is held until actual checkpoint/model/tool delivery
+    passes qualification; recorded collector loss closes native dispatch with retained
+    failure/unsubmitted denominators and bounded detection, no blind mutation retry.
+- id: A4
+  text: Original80 Runs/8failure outcomes,26 trace gaps and the interrupted capacity
+    qualification remain reported separately; same model/admission1 and selected32768
+    output capacity are proven.
+tests:
+- command: python3 -m unittest discover -s tests/eval/planner_worker_comparison -p
+    test_receiver.py
+  covers:
+  - A1
+  - A2
+- command: python3 -m unittest discover -s tests/eval/long_source_cycle -p 'test_*.py'
+  covers:
+  - A1
+  - A3
+- command: Existing demo fresh-campaign end-to-end trace qualification at same Qwen/admission1
+    before native full repeat
+  covers:
+  - A3
+  - A4
+- command: python3 docs/research/evals-map/build.py --check
+  covers:
+  - A4
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+  - A4
+
+verification:
+  evidence: docs/research/long-source-cycle-budget32k-restart-20261211/qualification.json
+  outcome: Explicit544Run/68GiB/file budget receiver is active on a fresh inventory; all12 submitted qualification Runs succeeded/released with exact received/native counts and10 committed checkpoints. Control native Audit remains cancelled after read409, all5 original Runs retained without retry; candidate completed7/7. Both original continuation gates pass. Model and admission1 unchanged.
+  checks:
+  - Real HTTP receiver9 tests passed, including494 distinct Run IDs, recovery, exhaustion and required CLI budgets.
+  - Long-source Python10 tests passed; live12Run checkpoint/model/tool delivery qualification passed all frozen structural gates.
+  - make lint and Eval map build/check passed.
+  - The broader historical planner-worker suite was also run with its SDK environment;37/39 passed,2 historical preparation-lock checks rejected source drift already present before this change. Their immutable preparation pins were preserved; this is not reported as a full39-test pass or permission to resume that old matrix.
+  - Original80Run/8failure/26trace-gap history and earlier cancelled1Run qualification remain separate. Bounded fresh-page GET409 recovery verified; mutations are not blindly repeated.

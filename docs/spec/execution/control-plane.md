@@ -1023,6 +1023,25 @@ environment capability that is not yet represented in the live fleet, and,
 for a model-free Stage, compatible idle Agents held for a waiting model Stage
 (CTL-R155).
 
+**CTL-R179.** An explicit deterministic configuration rejection is distinct
+from missing capacity. After the ordinary placement/principal-refresh pass
+cannot place the Stage, Control Plane checks configuration resolution for all
+location- and template-capability-compatible live candidates, including busy
+ones. Model-free work performs this check after its placement pass observes
+a configuration rejection; insufficient idle slots alone remain a capacity
+condition. If a binding has a candidate-local configuration rejection and no live
+candidate with a successfully resolved configuration, it returns a permanent
+configuration rejection rather than insufficient capacity. This includes
+unauthorized main, compactor and summarizer policies, missing selected
+credentials/configuration, and model-free Runtime configuration failures.
+A successfully resolved busy alternative, a candidate missing an adapter,
+absent fleet/location/capabilities and insufficient slots remain capacity
+conditions. No partial reservation is exposed. Before rejecting, any busy
+principal not already refreshed in the attempt is read once; a changed
+principal defers the decision to a fresh attempt. Opaque repository/provider
+errors and cancellation remain their original outcomes, not configuration
+rejections. Scheduler owns the durable result ([SCH-R187](scheduler.md)).
+
 **CTL-R155.** On a Runtime Agent that model and model-free Stages share, a
 model Stage comes first ([SCH-R176](scheduler.md)). A placement request
 states whether its Stage is model-free, that is of lane class `tool`
@@ -1039,8 +1058,10 @@ of any other Stage, and the replay of a reservation that already exists,
 ignore holds. Only a later failed placement of a model Stage extends a hold,
 and nothing ends it early. A hold is advisory, process-local Registry state
 like a reservation: it reaches no database, Runtime or public API, a Server
-restart clears it, and a failure while computing it holds nothing and never
-changes the placement outcome of the Stage that triggered it.
+restart clears it, and a failure in the Registry hold computation itself
+holds nothing and never changes the placement outcome. The preceding
+configuration classification and its repository/provider errors follow
+CTL-R179.
 
 **CTL-R85.** Planner never chooses, observes or changes physical
 placement.
@@ -1098,7 +1119,9 @@ not dropped this way.
 its first pass; when that pass returns insufficient compatible capacity, one
 re-read of the durable principals of the location-matching idle candidates
 and, when any principal changed, one more pass; and, for a model Stage that
-still finds no capacity, the hold computation (CTL-R155). Within one attempt
+still finds no capacity, the configuration classification and hold computation
+(CTL-R179, CTL-R155). A model-free Stage with an observed configuration
+rejection also checks live alternatives before classifying it. Within one attempt
 Control Plane reads each pinned default and Run-label version, each
 Agent-label binding with its version and each LLM or Runtime credential's
 metadata at most once, and resolves each binding for one exact ordered
@@ -1112,8 +1135,10 @@ attempt's reads, so the attempt discards every binding, credential and
 resolution observation before its next pass or hold and keeps only the
 immutable pinned versions. A repository or credential backend error in a
 placement pass or the principal re-read still ends the attempt with that
-error; the model Stage hold keeps its own outcome for such an error
-(CTL-R155). No observation outlives the attempt: the
+error; this includes reads needed to classify busy alternatives (CTL-R179).
+Each principal is re-read at most once in the attempt, including the busy
+principals checked before rejection. The advisory Registry hold has no
+repository reads of its own. No observation outlives the attempt: the
 next attempt, such as the next Scheduler poll of a waiting Stage, reads
 principals, bindings and credentials again, and the pinning transaction
 always re-reads and re-resolves the selected edges under its locks
