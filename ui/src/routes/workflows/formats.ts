@@ -1,4 +1,15 @@
-import { ENGAGEMENT_MEDIA_TYPE } from "../../api/artifacts";
+import {
+  ENGAGEMENT_MEDIA_TYPE,
+  SITEMAP_MEDIA_TYPE,
+  SITEMAP_CONTEXT_MEDIA_TYPE,
+} from "../../api/artifacts";
+
+// Display labels for saved documents. Keep upload suggestions separate.
+export function sitemapFormatLabel(mediaType: string): string | undefined {
+  if (mediaType === SITEMAP_MEDIA_TYPE) return "Sitemap";
+  if (mediaType === SITEMAP_CONTEXT_MEDIA_TYPE) return "Sitemap snapshot";
+  return undefined;
+}
 
 export const workflowFormats: Record<string, string> = {
   [ENGAGEMENT_MEDIA_TYPE]: "Engagement",

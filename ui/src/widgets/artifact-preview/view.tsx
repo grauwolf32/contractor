@@ -22,6 +22,7 @@ const OpenApiArtifactPreview = lazy(() => import("./previews/openapi"));
 const LikeC4ArtifactPreview = lazy(() => import("./previews/likec4"));
 const DiffArtifactPreview = lazy(() => import("./previews/diff"));
 const HTTPExchangePreview = lazy(() => import("./previews/http-exchange"));
+const SitemapContextPreview = lazy(() => import("./previews/sitemap-context"));
 const SitemapPreview = lazy(() => import("./previews/sitemap"));
 const EngagementPreview = lazy(() => import("./previews/engagement"));
 const CodeEvidencePreview = lazy(() => import("./previews/code-evidence"));
@@ -57,6 +58,8 @@ const RENDERER_LABELS = {
   "invalid-http": "HTTP exchange",
   sitemap: "Sitemap",
   "invalid-sitemap": "Sitemap",
+  "sitemap-context": "Sitemap snapshot",
+  "invalid-sitemap-context": "Sitemap snapshot",
   engagement: "Engagement",
   "invalid-engagement": "Engagement",
 } as const;
@@ -116,6 +119,15 @@ function Renderer({ plan, source }: { plan: RenderedPlan; source: string }) {
         <p className="artifact-renderer-error" role="alert">
           This engagement is invalid or unsupported. Source and download retain
           the original saved document.
+        </p>
+      );
+    case "sitemap-context":
+      return <SitemapContextPreview summary={plan.summary} />;
+    case "invalid-sitemap-context":
+      return (
+        <p className="artifact-renderer-error" role="alert">
+          This sitemap snapshot is invalid or unsupported. Open Source or
+          download the saved document.
         </p>
       );
     case "sitemap":
@@ -317,6 +329,8 @@ export function LoadedArtifactPreview({
               "invalid-check-result",
               "sitemap",
               "invalid-sitemap",
+              "sitemap-context",
+              "invalid-sitemap-context",
               "engagement",
               "invalid-engagement",
             ].includes(plan.kind)

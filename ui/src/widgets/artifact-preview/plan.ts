@@ -9,8 +9,10 @@ import type {
 import {
   HTTP_EXCHANGE_MEDIA_TYPE,
   SITEMAP_MEDIA_TYPE,
+  SITEMAP_CONTEXT_MEDIA_TYPE,
   ENGAGEMENT_MEDIA_TYPE,
 } from "../../api/artifacts";
+import type { SitemapContextSummary } from "./previews/sitemap-context-document";
 import type { SitemapDocument } from "./previews/sitemap-document";
 import type { EngagementDocument } from "./previews/engagement-document";
 import type { CodeEvidenceDocument } from "./previews/code-evidence-document";
@@ -46,6 +48,8 @@ export type ArtifactPreviewPlan =
   | { kind: "invalid-http" }
   | { kind: "sitemap"; document: SitemapDocument }
   | { kind: "invalid-sitemap" }
+  | { kind: "sitemap-context"; summary: SitemapContextSummary }
+  | { kind: "invalid-sitemap-context" }
   | { kind: "engagement"; document: EngagementDocument }
   | { kind: "invalid-engagement" }
   | { kind: "openapi"; document: Record<string, unknown> }
@@ -72,6 +76,14 @@ export async function createArtifactPreviewPlan(
   source: string,
   result = false,
 ): Promise<ArtifactPreviewPlan> {
+  if (mediaType === SITEMAP_CONTEXT_MEDIA_TYPE) {
+    const { parseSitemapContext } =
+      await import("./previews/sitemap-context-document");
+    const summary = parseSitemapContext(source);
+    return summary === undefined
+      ? { kind: "invalid-sitemap-context" }
+      : { kind: "sitemap-context", summary };
+  }
   const declared =
     mediaType === "application/vnd.contractor.finding-candidates+json"
       ? "candidates"
