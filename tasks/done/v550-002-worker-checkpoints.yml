@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V417-003
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -52,3 +52,20 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 83d950b067734ab652e64e6d76439ff93de32a92
+verification:
+  regression: Scripted ADK finalization and compaction reject duplicate keys. Two confirmed checkpoints
+    preserve the input projection, and multibyte offsets replay only at issued boundaries. Shared continuation
+    startup retains the existing cancellation fence.
+  locked_toolchain: 'make test-runtime passed at 157260d85 before integrating V549 with uv, Python, Go,
+    Node, Git, the required Nuclei dependency and system utilities on PATH. The earlier toolchain-only
+    trial (7276 passed and 236 skipped) was rejected by verify-runtime for missing required cases. 7319
+    passed and 193 skipped. Additional modules with skipped cases versus host: test_ffuf_engagement, test_openapi_toolset,
+    test_scan_ffuf_live, test_scan_katana_live, test_scan_sqlmap_live, test_sqlmap_engagement. These skips
+    do not establish external engine coverage.'
+  host: On the original host PATH make test-runtime had 7319 passes, 155 skips and 17 failures confined
+    to the unchanged test_ffuf_engagement.py. V548-001 reproduces those 17 failures on the common baseline
+    8d91136b1. The default host gate remains red. No external engine changes, test deselections or gate
+    changes in this task.
+  checks: All six original Runtime review probes passed. make lint passed. After integrating V549, 334
+    focused Runtime tests passed with warnings treated as errors.

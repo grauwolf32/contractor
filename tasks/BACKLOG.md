@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-77 open tasks: 15 in progress, 44 pending, 1 partial, 17 deferred. 2007 finished: 1985 completed, 22 archived.
+76 open tasks: 14 in progress, 44 pending, 1 partial, 17 deferred. 2008 finished: 1986 completed, 22 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
-| [V550-002](v550-002-worker-checkpoints.yml) | planner-worker | defect | P2 | Keep exact Worker history and validate model JSON before continuing |
 | [V550-003](v550-003-runtime-event-loop.yml) | execution-core | defect | P2 | Handle coincident Runtime shutdown and encode Gateway requests once |
 
 ## Pending
@@ -176,7 +175,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 4 | 55 | 86 | 56 | 123 |
-| Planners and the Worker model boundary (`planner-worker`) | 8 | 58 | 74 | 58 | 119 |
+| Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 74 | 58 | 119 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
