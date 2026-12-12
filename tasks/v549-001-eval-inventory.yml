@@ -1,0 +1,54 @@
+schema_version: '1.0'
+id: V549-001
+title: Unify Eval execution projections and bound completeness checks
+milestone: managed-evals-ui
+epic: evals
+kind: defect
+introduced_by: V38-006
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+- sql
+- typescript
+goal: Return the real execution project and common states across all readers. Use existing indexed open
+  and deletion markers with the same revision and authoritative associations. Keep blocked inventories
+  incomplete and stop redundant reads.
+context:
+  authority: User request 2026-12-12 to correct all findings from the review of 8d91136b1 in this batch.
+  severity: medium
+  finding: internal/evalstore/inventory_pages_sql.go:13 scans 5000 children twice on every page and omits
+    the Audit workspace project. inventory.go:26 and internal/evalservice/member_view.go:47 drop pending
+    and waiting. ui/src/routes/evals/member.tsx:110 polls a blocked member 31 times per minute.
+  siblings: Full and paged inventories, member cards and HTTP evidence links share one interpretation.
+    Include deleted Runs, rejected submissions, active recovery and blocked members.
+scope:
+  in:
+  - Return the real execution project and common states across all readers. Use existing indexed open
+    and deletion markers with the same revision and authoritative associations. Keep blocked inventories
+    incomplete and stop redundant reads.
+  - Regression coverage using existing production readers and fixtures.
+  out:
+  - Deployment, live evaluations and changes to existing business data.
+acceptance_criteria:
+- id: A1
+  text: For an available Audit the API and UI link its workspace. Pending, waiting and final rejection
+    agree across readers.
+- id: A2
+  text: For a large Audit, check indexed existence probes and page cursors including unresolved and deleted
+    children. A blocked card issues no periodic read. Active work can still refresh.
+tests:
+- command: go test -count=1 -tags=integration ./internal/evaldomain ./internal/evalstore ./internal/evalservice
+    ./internal/httpapi/public
+  covers:
+  - A1
+  - A2
+- command: make ui-verify
+  covers:
+  - A1
+  - A2
+- command: make lint
+  covers:
+  - A1
+  - A2
