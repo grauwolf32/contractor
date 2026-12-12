@@ -1,0 +1,34 @@
+schema_version: "1.0"
+id: V497-030
+title: Keep Run attempt metrics in view with long resolved configurations
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V429-009
+priority: P2
+status: completed
+implementation_commit: f59bdfed8e9c78acb04d18752e927e552eee9609
+depends_on: []
+languages: [typescript]
+goal: Surface attempt metrics before optional model configuration.
+context:
+  severity: low
+  finding: A long model configuration stretches the empty Subtasks card and pushes metrics into a half-width row.
+  siblings: All stage attempts in the Run detail share this layout.
+scope:
+  in: [Attempt layout, metric formatting, disclosure for exact configuration]
+  out: [Run data or execution settings]
+acceptance_criteria:
+  - id: A1
+    text: Available metrics use the full row immediately after the stage objective on desktop and phone.
+  - id: A2
+    text: Opening model details reveals the original consumer records without moving the metrics or stretching the Subtasks card.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm exec playwright test e2e/responsive-layout.spec.ts
+    covers: [A1, A2]
+verification:
+  result: >-
+    Verified the reported demo Run at 1440 and 390 px on UI 0.11.65. Its desktop Subtasks card shrank from 327 to 73 px. Mobile metrics start 318 px below the attempt body top instead of 996 px and stay in place when the configuration opens.
+    make ui-verify and make ui-gates passed, along with all 41 Chromium tests in the Issue review and responsive layout suites.

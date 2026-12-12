@@ -27,7 +27,7 @@ WITH page AS (
           OR ($3 = 'project' AND project.kind = 'project')
           OR ($3 = 'evaluation' AND project.kind = 'evaluation')
       )
-      AND ($4::timestamptz IS NULL OR (run.created_at, run.run_id) > ($4, $5))
+      AND (run.created_at, run.run_id) > (COALESCE($4::timestamptz, '-infinity'), $5)
     ORDER BY run.created_at, run.run_id
     LIMIT $6
 )

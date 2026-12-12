@@ -1431,15 +1431,11 @@ a.runs-publication-ref {
 
 .runs-attempt-body {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-3-5);
   border-top: 1px solid var(--line);
-}
-
-.runs-block-wide {
-  grid-column: 1 / -1;
 }
 
 .runs-block-head {
@@ -1810,7 +1806,6 @@ a.runs-publication-ref {
   }
 
   .runs-attempt-body {
-    grid-template-columns: minmax(0, 1fr);
     padding: var(--space-3);
   }
 

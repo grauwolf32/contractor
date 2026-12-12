@@ -232,8 +232,8 @@ SELECT count(*) FROM finding_proposal_receipts
 }
 
 // evalPurgeBatchRows is the shared CleanupBatchRows bound of one Eval purge
-// pass (EVM-R243), counting the two collection rows each deleted dataset
-// revision rewrites.
+// pass (EVM-R243), counting both collection writes per nonempty
+// dataset deletion statement.
 const evalPurgeBatchRows = 1000
 
 // A deleting evaluation Project's private Eval data goes first, one bounded
@@ -332,6 +332,16 @@ SELECT (SELECT count(*) FROM finding_proposal_receipts WHERE project_id = $1)
 		}
 		return rows
 	}
+	// The owner collection survives Project deletion. Reading its revision
+	// also detects per-row invalidations when the Project collection is gone.
+	ownerRevision := func() int {
+		t.Helper()
+		var revision int
+		if err := pool.QueryRow(ctx, "SELECT revision FROM eval_collections WHERE owner_id=$1 AND project_id=''", project.OwnerID).Scan(&revision); err != nil {
+			t.Fatal(err)
+		}
+		return revision
+	}
 	otherBefore := evalFootprint(other.ProjectID)
 	var logs bytes.Buffer
 	controller, err := New(pool, runstore.NewPostgresStore(pool, artifactpgtest.NewStorage()), rundeletion.New(pool, artifactpgtest.NewStorage()), &recordingNotifier{}, Options{Storage: artifactpgtest.NewStorage(),
@@ -341,9 +351,13 @@ SELECT (SELECT count(*) FROM finding_proposal_receipts WHERE project_id = $1)
 	if err != nil {
 		t.Fatal(err)
 	}
+	// All rows are small. Two dataset statements, one experiment with a
+	// claim, and the final Project collection deletion add nine mutations.
+	const wantSteps = (datasets + evalReceipts + 9 + evalPurgeBatchRows - 1) / evalPurgeBatchRows
 	evalSteps := 0
+	previous := ownerRevision()
 	for step := 0; ; step++ {
-		if step > (3*datasets+evalReceipts)/evalPurgeBatchRows+20 {
+		if step > wantSteps+20 {
 			t.Fatalf("Project deletion did not finish after %d steps", step)
 		}
 		before, laterBefore := evalFootprint(project.ProjectID), laterPhases()
@@ -352,9 +366,20 @@ SELECT (SELECT count(*) FROM finding_proposal_receipts WHERE project_id = $1)
 			t.Fatalf("Project deletion step %d = (%t, %v)", step, worked, err)
 		}
 		after, laterAfter := evalFootprint(project.ProjectID), laterPhases()
-		// An experiment costs its row, its claim and its two collection rows.
-		cost := 4*(before.experiments-after.experiments) + 3*(before.datasets-after.datasets) +
+		experiments, deleted := before.experiments-after.experiments, before.datasets-after.datasets
+		wantBumps := experiments
+		if deleted > 0 {
+			wantBumps++
+		}
+		current := ownerRevision()
+		if current-previous != wantBumps {
+			t.Fatalf("step %d advanced owner collection %d times, want %d", step, current-previous, wantBumps)
+		}
+		// Each experiment also deletes its claim. Each revision bump
+		// represents one owner update and one Project update.
+		cost := 2*experiments + deleted + 2*(current-previous) +
 			(before.collections - after.collections) + (before.receipts - after.receipts)
+		previous = current
 		if cost > evalPurgeBatchRows {
 			t.Fatalf("step %d spent %d Eval row mutations, more than %d", step, cost, evalPurgeBatchRows)
 		}
@@ -376,8 +401,8 @@ SELECT (SELECT count(*) FROM finding_proposal_receipts WHERE project_id = $1)
 			t.Fatal(err)
 		}
 	}
-	if want := (3*datasets + evalReceipts + evalPurgeBatchRows - 1) / evalPurgeBatchRows; evalSteps < want {
-		t.Fatalf("Eval purge took %d transactions, want at least %d", evalSteps, want)
+	if evalSteps != wantSteps {
+		t.Fatalf("Eval purge took %d transactions, want %d", evalSteps, wantSteps)
 	}
 	if got := evalFootprint(other.ProjectID); got != otherBefore {
 		t.Fatalf("another evaluation Project's Eval rows = %+v, want %+v", got, otherBefore)

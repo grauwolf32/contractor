@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useId, useState } from "react";
+import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 
 import type { Audit, AuditState } from "../../api/audits";
@@ -30,8 +30,9 @@ import {
   useListNavigation,
 } from "../../ui";
 import { type ProjectActivity, useProjectActivity } from "./project-activity";
+import { useProjectSearch } from "./project-search";
 import { projectPath } from "./project-sections";
-import { plural } from "../../app/format";
+import { compactId, plural } from "../../app/format";
 import { pollWhileAnyDeleting } from "./use-project-deletion";
 import { LIVE_AUDIT_STATES } from "../../api/states";
 
@@ -153,16 +154,6 @@ function rowStatus(
   return { tone, parts };
 }
 
-function matches(project: Project, filter: string): boolean {
-  const needle = filter.trim().toLowerCase();
-  return (
-    needle === "" ||
-    project.name.toLowerCase().includes(needle) ||
-    project.description.toLowerCase().includes(needle) ||
-    project.projectId.toLowerCase().includes(needle)
-  );
-}
-
 /**
  * The Projects list pane: one row per project with a one-line status,
  * paging, deletion in progress (polled every second) and "New project".
@@ -182,10 +173,8 @@ export function ProjectListPane({
   const navigate = useNavigate();
   const pages = useCursorStack();
   const cursor = pages.cursor;
-  const filterId = useId();
-  const [filter, setFilter] = useState("");
-  const searching = filter.trim() !== "";
-  const [searchPage, setSearchPage] = useState(0);
+  const search = useProjectSearch("Filter projects", "Project search pages");
+  const { searching, filter } = search;
   const index = useProjectsIndex({ enabled: searching, includeDeleting: true });
   const pageQuery = useQuery({
     queryKey: queryKeys.projects.list("project", cursor),
@@ -210,12 +199,7 @@ export function ProjectListPane({
       }
     : pageQuery;
   const items = query.data?.items ?? [];
-  const matchesFilter = items.filter((project) => matches(project, filter));
-  const searchPageCount = Math.max(1, Math.ceil(matchesFilter.length / 50));
-  const currentSearchPage = Math.min(searchPage, searchPageCount - 1);
-  const visible = searching
-    ? matchesFilter.slice(currentSearchPage * 50, (currentSearchPage + 1) * 50)
-    : matchesFilter;
+  const { visible, count, pagination } = search.results(items);
   const { containerProps } = useListNavigation({
     count: visible.length,
     index: visible.findIndex((project) => project.projectId === selectedId),
@@ -235,8 +219,8 @@ export function ProjectListPane({
   const subtitle =
     query.data === undefined
       ? undefined
-      : filter.trim() !== ""
-        ? `${matchesFilter.length} of ${plural(items.length, "project", "projects")}${index.partial || index.truncated ? " loaded" : ""}`
+      : searching
+        ? `${count} of ${plural(items.length, "project", "projects")}${index.partial || index.truncated ? " loaded" : ""}`
         : items.length === 0
           ? undefined
           : `${plural(items.length, "project", "projects")}${paged ? " on this page" : ""}${items.length > 1 ? ", newest first" : ""}`;
@@ -270,27 +254,7 @@ export function ProjectListPane({
           </Button>
         </>
       }
-      toolbar={
-        items.length === 0 && filter === "" ? undefined : (
-          <div className="projects-filter">
-            <label className="ui-visually-hidden" htmlFor={filterId}>
-              Filter projects
-            </label>
-            <Icon name="search" />
-            <input
-              id={filterId}
-              type="search"
-              placeholder="Filter projects"
-              autoComplete="off"
-              value={filter}
-              onChange={(event) => {
-                setFilter(event.target.value);
-                setSearchPage(0);
-              }}
-            />
-          </div>
-        )
-      }
+      toolbar={items.length === 0 && filter === "" ? undefined : search.field}
       footer={
         keyboard && visible.length > 1 ? (
           <span className="projects-keys">
@@ -403,8 +367,20 @@ export function ProjectListPane({
                         to={projectPath(project.projectId)}
                         selected={project.projectId === selectedId}
                         glyph={<StatusGlyph tone={status.tone} />}
-                        title={project.name}
-                        clamp={1}
+                        title={
+                          /^eval-[a-f0-9]{24,}$/i.test(project.name) ? (
+                            <span title={project.name}>
+                              <span aria-hidden="true">
+                                {compactId(project.name)}
+                              </span>
+                              <span className="ui-visually-hidden">
+                                {project.name}
+                              </span>
+                            </span>
+                          ) : (
+                            project.name
+                          )
+                        }
                         meta={status.parts}
                       />
                     );
@@ -417,25 +393,7 @@ export function ProjectListPane({
       </div>
       <div className="projects-list-pages">
         {searching ? (
-          searchPageCount > 1 ? (
-            <nav className="pagination" aria-label="Project search pages">
-              <Button
-                disabled={currentSearchPage === 0}
-                onClick={() => setSearchPage(currentSearchPage - 1)}
-              >
-                Previous
-              </Button>
-              <span className="ui-caption">
-                Page {currentSearchPage + 1} of {searchPageCount}
-              </span>
-              <Button
-                disabled={currentSearchPage + 1 >= searchPageCount}
-                onClick={() => setSearchPage(currentSearchPage + 1)}
-              >
-                Next
-              </Button>
-            </nav>
-          ) : null
+          pagination
         ) : (
           <CursorControls label="Projects pages" {...controls} />
         )}

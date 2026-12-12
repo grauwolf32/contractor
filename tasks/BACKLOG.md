@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-79 open tasks: 17 in progress, 43 pending, 1 partial, 18 deferred. 2018 finished: 1996 completed, 22 archived.
+79 open tasks: 17 in progress, 43 pending, 1 partial, 18 deferred. 2023 finished: 2001 completed, 22 archived.
 
 ## In progress
 
@@ -189,11 +189,11 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 41 | 24 | 22 | 41 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 2 | 44 | 48 | 26 | 88 |
-| Audits (`audits`) | 10 | 85 | 115 | 49 | 198 |
+| Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
-| Web UI (`ui`) | 2 | 62 | 92 | 49 | 96 |
+| Web UI (`ui`) | 2 | 62 | 95 | 49 | 99 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 64 | 17 | 41 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
-| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |
+| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
 | Quality, CI and process (`quality`) | 11 | 2 | 40 | 166 | 33 |

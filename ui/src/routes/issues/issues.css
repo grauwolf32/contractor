@@ -1206,6 +1206,11 @@ code.issues-attempt-request {
 }
 
 .issues-evidence-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
   padding: var(--space-2) var(--space-4);
   border-block-start: 1px solid var(--line);
   font-size: var(--text-xs);

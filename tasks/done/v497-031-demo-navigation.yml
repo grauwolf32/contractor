@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V497-031
+title: Improve navigation and readability with large project and workspace lists
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V429-009
+priority: P2
+status: completed
+implementation_commit: 6bc70c2495baa9b1b6a5821c920dbdb412f1c8a2
+depends_on: []
+languages: [typescript]
+goal: Make the demo lists and detail pages usable with long generated names and large queues.
+context:
+  severity: medium
+  finding: On phones long project links overflow Reports, project actions squeeze the tabs and large catalogs push the selected setup below the fold.
+  siblings: Project rows, Inbox groups and evaluation workspaces need direct access in long lists.
+scope:
+  in: [Report header wrapping, distinguishable project names, project tabs, Inbox jumps, phone check type picker, evaluation workspace search]
+  out: [Server, stored names, execution and decision behavior]
+acceptance_criteria:
+  - id: A1
+    text: Report links wrap at phone widths, generated project names show both ends, and project tabs retain the same available width across sections.
+  - id: A2
+    text: Inbox groups are reachable directly. On phones the chosen check type is visible with its setup and can be changed.
+  - id: A3
+    text: Workspace search matches names, descriptions and IDs across pages. Clearing restores browsing, and errors and empty results stay distinct.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3]
+  - command: make ui-gates
+    covers: [A1, A2, A3]
+verification:
+  result: >-
+    The candidate UI passed make ui-verify, make ui-gates, make lint and 63 Chromium tests.
+    The full UI suite passed with two workers after a five-second timeout in the existing 256-file Evidence test under load.
+    On the demo inventory, all four long report links fit 320 and 390 px, all 35 generated names were distinguishable,
+    all eight project tabs stayed visible, and the Inbox jumps retained selection and J/K navigation.
+    Changing the last catalog entry returned to setup. Workspace search found records across both pages,
+    restored the starting page on clear and recovered from a simulated failure on the second page.

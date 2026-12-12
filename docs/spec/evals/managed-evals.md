@@ -1332,6 +1332,8 @@ and sort. Experiment member and pair pages additionally bind to `viewSnapshot`.
 **EVM-R212.** Mutable experiment and dataset lists bind to an owner collection
 revision. A mutation invalidates the cursor and asks for an explicit reload
 instead of silently skipping or repeating moved rows (FAIL-EVM-8).
+Inserting or deleting dataset revisions advances each affected owner and
+Project collection once per statement. An empty change leaves cursors valid.
 
 **EVM-R213.** Sort is deterministic. Experiments are ordered newest first by
 immutable creation time plus lookup ID, not by update time, which usage ticks
@@ -1459,6 +1461,8 @@ no execution workspace that still exists; until then the controller waits.
   removes a row the pass has not counted. The pass charges each row it deletes
   or rewrites, including the collection rows its deletion triggers rewrite,
   at its stored size, and stops at the first unit that does not fit.
+  A nonempty batch of dataset revisions in one Project charges its two
+  collection updates once, together with the first deletion in the batch.
 - The first unit of a pass always goes, so every pass with work left deletes
   or rewrites at least one row. The byte bound exceeds the largest row a validated write
   stores (about 10.8 MiB), so only a row that no validated write produces can

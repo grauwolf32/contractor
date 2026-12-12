@@ -376,7 +376,11 @@ func (s *PostgresStore) ListRuns(ctx context.Context, params ListRunsParams) ([]
 		value := string(*params.Lifecycle)
 		lifecycle = &value
 	}
-	rows, err := s.db.Query(ctx, listRunsSQL,
+	query := listRunsSQL
+	if params.ProjectID != nil {
+		query = listProjectRunsSQL
+	}
+	rows, err := s.db.Query(ctx, query,
 		params.OwnerID, state, params.BeforeCreatedAt, params.BeforeRunID, params.Limit,
 		selectorKeys, selectorValues, params.ProjectID, lifecycle,
 	)

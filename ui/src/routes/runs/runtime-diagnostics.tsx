@@ -71,7 +71,7 @@ export function RuntimeDiagnostics({
   const pages = query.data?.pages;
   const items = pages?.flatMap((page) => page.items);
   return (
-    <div className="runs-block runs-block-wide">
+    <div className="runs-block">
       <h4 className="runs-block-title">Runtime adapter diagnostics</h4>
       <p className="runs-block-note">
         Retained delivery and shutdown facts. Missing measurements are unknown;
