@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-78 open tasks: 16 in progress, 44 pending, 1 partial, 17 deferred. 2014 finished: 1992 completed, 22 archived.
+79 open tasks: 17 in progress, 44 pending, 1 partial, 17 deferred. 2014 finished: 1992 completed, 22 archived.
 
 ## In progress
 
@@ -27,6 +27,7 @@ the epics are in [epics.yml](epics.yml).
 | [V554-001](v554-001-sitemap-source-notes.yml) | projects-artifacts | defect | P1 | Keep source notes idempotent and independent of manual sitemap edits |
 | [V554-002](v554-002-sitemap-variant-report.yml) | projects-artifacts | defect | P2 | Distinguish retained structural selections in sitemap comparison reports |
 | [V554-003](v554-003-sitemap-preview.yml) | ui | defect | P2 | Present saved sitemap declarations alongside their exact concrete records |
+| [V554-004](v554-004-sitemap-openapi-workflows.yml) | workflows | feature | P1 | Ship Project Workflows for reconciling and applying saved OpenAPI contracts |
 
 ## Pending
 
@@ -186,7 +187,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
-| Workflow catalog and document workflows (`workflows`) | 6 | 40 | 23 | 22 | 39 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 41 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 2 | 44 | 47 | 26 | 87 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 198 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |
