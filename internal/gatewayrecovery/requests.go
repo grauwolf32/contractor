@@ -150,11 +150,15 @@ func (s *Service) update(run *runState, participant bindingKey, key string, requ
 		state.probeID, state.probeRunID, state.probeUntil = request.RequestID, run.id, now.Add(timeout+s.policy.InitialDelay)
 		result.Allowed = true
 	case "succeeded", "finished":
-		opened := state.probeID == request.RequestID && state.probeRunID == run.id
+		// Expiry invalidates the response even before a new lease is issued.
+		owned := state.probeID == request.RequestID && state.probeRunID == run.id
+		opened := owned && state.activeProbe(now)
+		if owned {
+			state.release()
+		}
 		if opened {
 			state.blocked, state.code, state.failures = false, "", 0
 			state.blockedAt, state.next, state.automaticUntil = time.Time{}, time.Time{}, time.Time{}
-			state.release()
 			state.notifyWaitingRuns(run.id)
 		}
 		if s.clearWaiting(run, participant) || opened {
