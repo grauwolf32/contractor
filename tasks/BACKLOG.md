@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 44 pending, 1 partial, 17 deferred. 2018 finished: 1996 completed, 22 archived.
+81 open tasks: 19 in progress, 44 pending, 1 partial, 17 deferred. 2018 finished: 1996 completed, 22 archived.
 
 ## In progress
 
@@ -24,6 +24,12 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V557-001](v557-001-mixed-endings.yml) | workspaces | defect | P1 | Match exact text and retain local line endings in mixed files |
+| [V557-002](v557-002-patch-paths.yml) | workspaces | defect | P1 | Preserve dated paths in workspace patches |
+| [V557-003](v557-003-export-state.yml) | workspaces | defect | P1 | Preflight the workspace state import budget before publication |
+| [V557-004](v557-004-change-pages.yml) | workspaces | defect | P2 | Reuse a stable change listing across workspace pages |
+| [V557-005](v557-005-openapi-data.yml) | workflows | defect | P1 | Preserve OpenAPI scalars and distinguish examples from schema checks |
+| [V557-006](v557-006-likec4-output.yml) | workflows | defect | P2 | Require one unambiguous LikeC4 validation report |
 
 ## Pending
 
@@ -178,12 +184,12 @@ tasks in `introduced_by`.
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
-| Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 25 | 8 | 25 |
+| Run workspaces and project filesystem (`workspaces`) | 5 | 16 | 29 | 8 | 29 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 34 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
-| Workflow catalog and document workflows (`workflows`) | 6 | 40 | 24 | 22 | 41 |
+| Workflow catalog and document workflows (`workflows`) | 8 | 40 | 26 | 22 | 43 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 46 | 26 | 87 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 198 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |

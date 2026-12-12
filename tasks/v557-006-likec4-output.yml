@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V557-006
+title: Require one unambiguous LikeC4 validation report
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V2-005
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Require one unambiguous LikeC4 validation report.
+context:
+  authority: On 2026-12-13 the user requested the eight reviewed tool corrections in one pass. Grouping and implementation are agent proposals.
+  specification: [docs/spec/execution/runtime-agent.md#RTA-R115]
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/likec4/tools.py:580 accepts duplicate errors keys and line 594 selects a trailing object from a broken report.
+  siblings: >-
+    Handle bare output and banners with the same strict decoder and keep existing execution error reporting.
+scope:
+  in:
+    - Require one unambiguous LikeC4 validation report through the existing Runtime interfaces with regression coverage.
+  out:
+    - Deployment, live runs, public API and Server storage changes.
+acceptance_criteria:
+  - id: A1
+    text: Ambiguous, concatenated and truncated reports fail validation with an execution error.
+  - id: A2
+    text: A clean report and a real diagnostic keep their respective verdicts with or without a banner.
+  - id: A3
+    text: Reproduce the original failure through the Runtime tool or workspace and retain an automated regression test.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_openapi_toolset.py tests/test_likec4_toolset.py tests/test_toolset_cursors.py tests/test_document*.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
