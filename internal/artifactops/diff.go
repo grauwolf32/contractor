@@ -170,6 +170,19 @@ func TextDiff(inputs map[string]Input) ([]byte, error) {
 // suffix. Work is linear even for repetitive lines and uses no LCS table.
 func unified(out *bytes.Buffer, path string, old, next []byte, was, is bool) error {
 	a, b := "a/"+path, "b/"+path
+	// With no lines to put in a hunk, bare unified headers are ignored.
+	// Match the Runtime's explicit file records, separating adjacent patches.
+	if was != is && len(old) == 0 && len(next) == 0 {
+		action := "new"
+		if was {
+			action = "deleted"
+		}
+		fmt.Fprintf(out, "diff --git %q %q\n%s file mode 100644\n\n", a, b, action)
+		if out.Len() > maxPatch {
+			return contracts.Invalidf("patch budget exceeded")
+		}
+		return nil
+	}
 	if !was {
 		a = "/dev/null"
 	}

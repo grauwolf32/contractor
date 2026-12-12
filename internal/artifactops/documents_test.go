@@ -6,6 +6,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -107,6 +110,34 @@ func TestSourceAndDocumentDifferences(t *testing.T) {
 	in["after"] = doc("text/plain", strings.Repeat("x", maxPatch+1))
 	if _, err := TextDiff(in); err == nil {
 		t.Fatal("published partial patch")
+	}
+}
+
+func TestSourcePatchAppliesMixedEmptyFileChanges(t *testing.T) {
+	base := map[string]string{"b removed": "", "c.md": "first\nold\nlast\n", "d": "text"}
+	next := map[string]string{"a added": "", "c.md": "first\nnew\nlast\n", "d": "", "e": ""}
+	_, patch, err := SourceDiff(t.Context(), archive(t, base), archive(t, next))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	for name, content := range base {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cmd := exec.CommandContext(t.Context(), "git", "apply", "--unidiff-zero", "-")
+	cmd.Dir, cmd.Stdin = dir, bytes.NewReader(patch)
+	if msg, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("applying source patch: %v %s", err, msg)
+	}
+	for name, content := range next {
+		if raw, err := os.ReadFile(filepath.Join(dir, name)); err != nil || string(raw) != content {
+			t.Fatalf("wrong result for %q: %q, %v", name, raw, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(dir, "b removed")); !os.IsNotExist(err) {
+		t.Fatalf("deleted empty file remains: %v", err)
 	}
 }
 

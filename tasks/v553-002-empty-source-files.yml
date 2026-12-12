@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V553-002
+title: Preserve empty source files in mixed patches
+milestone: audit-workflow-composition
+epic: workflows
+kind: defect
+introduced_by: V553-001
+priority: P1
+status: in_progress
+depends_on: [V553-001]
+languages: [go, markdown]
+goal: Preserve creation and deletion of empty files when applying a source comparison alongside ordinary changes.
+context:
+  authority: Agent review on 2026-12-13 of the requested offline source comparison against the newly integrated Runtime change V552-003.
+  specification: docs/spec/execution/server-operations.md#SOP-R16
+  severity: medium
+  finding: >-
+    internal/artifactops/diff.go:179 emits headers without a hunk for an added or deleted empty file. The file appears in JSON but a patch reader can skip it.
+  siblings: >-
+    The same unified writer handles text comparison on two existing documents, where equal content must still give an empty patch. Runtime already emits explicit Git mode records in V552-003.
+scope:
+  in:
+    - Emit bounded explicit Git creation and deletion records for empty file changes and exercise a real Git reader.
+  out:
+    - File permissions, directory-only changes, binary patches and deployment.
+acceptance_criteria:
+  - id: A1
+    text: Applying a mixed source patch creates and removes the intended empty files and preserves ordinary text edits.
+  - id: A2
+    text: Retain the patch byte bound, existing-document semantics and deterministic ordering.
+  - id: A3
+    text: Prove the failing baseline with the production source transform and a Git process in a temporary directory.
+tests:
+  - command: go test -count=1 ./internal/artifactops ./internal/operations/transform
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

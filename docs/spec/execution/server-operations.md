@@ -204,8 +204,10 @@ in memory under the relative path rules. Reject ambiguous paths, unsupported
 members and oversized expansions. Compare file contents by path, reporting
 added, removed and modified files with applicable digests in sorted order.
 A binary change (invalid UTF-8 or NUL) appears only in JSON. Text comparison
-emits a deterministic replacement hunk between shared whole-line boundaries,
-including missing-final-newline markers. Equal texts give an empty patch. An
+emits a deterministic zero-context replacement hunk between shared whole-line
+boundaries, including missing-final-newline markers. Added and deleted empty
+files have explicit Git mode records with the regular-file default 100644.
+Source comparison does not track mode changes. Equal texts give an empty patch. An
 absent text baseline gives a comment stating that no baseline was selected.
 
 **SOP-R17.** Audit comparison accepts two supplied machine reports under
