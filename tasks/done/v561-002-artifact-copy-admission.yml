@@ -6,7 +6,7 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V474-003
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: An exact artifact copy succeeds with all four payload slots occupied.
@@ -37,3 +37,11 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 5ab31d2320a1e5bb25f0f14b2a608b79a6d640c1
+verification:
+  decision: >-
+    Keep admission with the payload reader or writer. An exact same-Run fork creates metadata and lineage under the ordinary transaction. Revisit only if Fork starts transferring bytes.
+  regression: >-
+    The PostgreSQL baseline returned transfer capacity on copy. Copy and identical replay now succeed while a full-content read is denied with all four independent transfer leases held.
+  checks: >-
+    The listed Go packages and make lint passed. Database fixtures used an isolated PostgreSQL 17 cluster.
