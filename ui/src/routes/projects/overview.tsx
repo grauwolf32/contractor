@@ -19,6 +19,7 @@ import { checkStateLabel } from "../../app/vocabulary";
 import { StatusChip, StatusGlyph } from "../../ui";
 import { artifactDetailPath } from "../../app/artifact-path";
 import { auditProfileLabel } from "../../modules/checks/labels";
+import { ProjectOutcome } from "./project-outcome";
 import { CheckComposer } from "./check-composer";
 import {
   type MaterialsSample,
@@ -405,7 +406,7 @@ function Attention({
 }
 
 /**
- * Objective and review needs lead; results, Runs and Timeline follow with
+ * The selected check and review needs lead; results, Runs and Timeline follow with
  * materials and qualified counts as supporting context. Every read is bounded;
  * counts say when they cover only the newest checks.
  */
@@ -416,6 +417,12 @@ export function ProjectOverview({ project }: { project: Project }) {
   const timelineFilter = parseTimelineFilter(searchParams.get("timeline"));
   const checks = useProjectChecks(projectId);
   const checkItems = checks.data?.items ?? NO_CHECKS;
+  const recent = checkItems.filter(
+    (check) =>
+      check.projectId === projectId &&
+      check.state !== "draft" &&
+      check.state !== "deleting",
+  );
   const issues = usePossibleIssuesToReview(projectId);
   const runs = useRecentRuns(projectId);
   const results = useSuccessfulRuns(projectId);
@@ -440,7 +447,12 @@ export function ProjectOverview({ project }: { project: Project }) {
 
   return (
     <div className="projects-overview">
-      <CheckComposer project={project} materials={materials.items} />
+      <ProjectOutcome key={projectId} project={project.name} checks={recent} />
+      <CheckComposer
+        project={project}
+        materials={materials.items}
+        compact={recent.length > 0}
+      />
       <Attention projectId={projectId} issues={issues} />
       {checks.error !== null && checks.data === undefined ? (
         <ErrorNotice

@@ -9,6 +9,14 @@ export function LLMCostPanel({
   ...options
 }: { scope: CostScope; id: string } & CostQueryOptions) {
   const query = useLLMCost(scope, id, options);
+  return <LLMCostPanelView query={query} />;
+}
+
+export function LLMCostPanelView({
+  query,
+}: {
+  query: ReturnType<typeof useLLMCost>;
+}) {
   return (
     <div className="llm-cost-panel">
       <QueryView
@@ -27,7 +35,7 @@ export function LLMCostPanel({
       >
         {(value) => (
           <LLMCostCard
-            key={`${scope}:${id}`}
+            key={`${value.scope}:${value.scopeId}`}
             value={value}
             refreshing={query.isFetching}
             onRefresh={() => void query.refetch()}

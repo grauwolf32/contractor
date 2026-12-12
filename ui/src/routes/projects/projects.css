@@ -870,6 +870,27 @@
   resize: vertical;
 }
 
+.projects-outcome-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.projects-inline-field.projects-outcome-choice select {
+  min-width: 0;
+  max-width: min(27rem, 100%);
+  min-height: 2.25rem;
+  flex: 1 1 auto;
+  text-overflow: ellipsis;
+}
+.projects-composer[data-compact] textarea {
+  min-height: 2.75rem;
+  padding: var(--space-2-5) var(--space-3);
+}
 .projects-composer textarea::placeholder {
   color: var(--muted);
   opacity: 1;

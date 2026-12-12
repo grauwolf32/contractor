@@ -66,6 +66,37 @@ for (const state of ["active", "draft"] as const) {
   });
 }
 
+test("the check outcome and long timeline titles fit narrow screens", async ({
+  page,
+}) => {
+  const { tasks } = await installResearchAPI(page, "active");
+  const title = "Collection_" + "a".repeat(90);
+  for (const task of tasks) {
+    if (task.hypothesis_snapshot) task.hypothesis_snapshot.statement = title;
+    else task.document.objective = title;
+  }
+  await page.goto(`/checks?check=${RESEARCH_AUDIT}`);
+  const summary = page.getByRole("region", { name: "Check outcome" });
+  await expect(
+    page.getByRole("heading", { name: title }).first(),
+  ).toBeVisible();
+  await summary.getByRole("button", { name: "Team brief" }).click();
+  await expect(
+    summary.getByRole("button", { name: "Copy brief" }),
+  ).toBeVisible();
+  for (const width of [320, 390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    expect(
+      await summary.evaluate((node) => node.scrollWidth - node.clientWidth),
+    ).toBeLessThanOrEqual(1);
+  }
+  await summary.getByRole("link", { name: "Review issues" }).click();
+  await expect(page).toHaveURL(/findings/);
+});
+
 test("an off-page selected Task receives its final collected result", async ({
   page,
 }) => {
