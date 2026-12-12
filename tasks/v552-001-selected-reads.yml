@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V552-001
+title: Select artifact versions only after successful reads and resume document seeds safely
+milestone: runtime-owned-tool-versions-2026-11
+epic: projects-artifacts
+kind: defect
+introduced_by: V479-001
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Select artifact versions only after successful reads and resume document seeds safely.
+context:
+  authority: On 2026-12-12 the user requested all eight reviewed tool fixes together. The implementation and grouping are agent proposals.
+  specification: [docs/spec/artifacts/artifact-store.md#ART-R147]
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/common/versions.py:157 and :164 remember bytes even after invalid UTF-8 or an invalid line window. A later write can replace an unseen report. toolsets/common/document_session.py:171 rejects the first valid format conversion on the same binding.
+  siblings: >-
+    Handle fresh and cached reads, document loads, archive opens and Worker observation. Keep raw Artifact transport, independent exact writes and ordinary conflict recovery intact.
+scope:
+  in:
+    - Select artifact versions only after successful reads and resume document seeds safely with regression tests through the Runtime tools.
+  out:
+    - Live runs, deployment, model selection, Server storage and public API changes.
+acceptance_criteria:
+  - id: A1
+    text: A failed content selection leaves the prior base unchanged even across model responses. A successful current read or cached read selects its exact revision.
+  - id: A2
+    text: A validated same-target conversion can use its own exact read on first load. Preserve frozen sibling bases and detect external changes without refreshing stale writes.
+  - id: A3
+    text: Reproduce the original failure on the real tool or workspace path and retain automated regression coverage.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/A.py tests/validated.py tests/same-target.py tests/conversion.py tests/can.py tests/use.py tests/its.py tests/own.py tests/exact.py tests/read.py tests/on.py tests/first.py tests/load..py tests/Preserve.py tests/frozen.py tests/sibling.py tests/bases.py tests/and.py tests/detect.py tests/external.py tests/changes.py tests/without.py tests/refreshing.py tests/stale.py tests/writes..py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

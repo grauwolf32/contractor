@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 44 pending, 1 partial, 17 deferred. 2014 finished: 1992 completed, 22 archived.
+79 open tasks: 17 in progress, 44 pending, 1 partial, 17 deferred. 2014 finished: 1992 completed, 22 archived.
 
 ## In progress
 
@@ -24,6 +24,10 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V552-001](v552-001-selected-reads.yml) | projects-artifacts | defect | P1 | Select artifact versions only after successful reads and resume document seeds safely |
+| [V552-002](v552-002-openapi-results.yml) | workflows | defect | P1 | Preserve JSON changes and enforce accurate OpenAPI results |
+| [V552-003](v552-003-workspace-diff-rollback.yml) | workspaces | defect | P1 | Preserve empty file changes and skip unchanged workspace restores |
+| [V552-004](v552-004-archive-search.yml) | workspaces | defect | P2 | Distinguish complete archive searches and resume omitted matches |
 
 ## Pending
 
@@ -178,13 +182,13 @@ tasks in `introduced_by`.
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
-| Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 23 | 8 | 24 |
+| Run workspaces and project filesystem (`workspaces`) | 3 | 16 | 25 | 8 | 25 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 34 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
-| Workflow catalog and document workflows (`workflows`) | 6 | 40 | 23 | 22 | 39 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 86 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 40 | 24 | 22 | 41 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 46 | 26 | 87 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 198 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |

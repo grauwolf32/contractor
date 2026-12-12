@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V552-002
+title: Preserve JSON changes and enforce accurate OpenAPI results
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V2-003
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Preserve JSON changes and enforce accurate OpenAPI results.
+context:
+  authority: On 2026-12-12 the user requested all eight reviewed tool fixes together. The implementation and grouping are agent proposals.
+  specification: [docs/spec/execution/runtime-agent.md#RTA-R115]
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/openapi/tools.py:1675 loses boolean and number substitutions. Lines 1692 and 1769 undercount escaped documents or metadata. Line 1936 discards malformed diagnostics as clean.
+  siblings: >-
+    One mutation owner covers paths, components and metadata. Bound full and targeted reads like existing name pages. Validate Vacuum diagnostics before filtering, retaining valid minor observations as non-blocking.
+scope:
+  in:
+    - Preserve JSON changes and enforce accurate OpenAPI results with regression tests through the Runtime tools.
+  out:
+    - Live runs, deployment, model selection, Server storage and public API changes.
+acceptance_criteria:
+  - id: A1
+    text: Edits changing a JSON boolean to a number or vice versa persist in nested structures. Equivalent documents keep their revision.
+  - id: A2
+    text: Every document read fits its encoded response limit or reports a bounded error. Malformed diagnostics cannot validate a document.
+  - id: A3
+    text: Reproduce the original failure on the real tool or workspace path and retain automated regression coverage.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/Every.py tests/document.py tests/read.py tests/fits.py tests/its.py tests/encoded.py tests/response.py tests/limit.py tests/or.py tests/reports.py tests/a.py tests/bounded.py tests/error..py tests/Malformed.py tests/diagnostics.py tests/cannot.py tests/validate.py tests/a.py tests/document..py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
