@@ -31,7 +31,7 @@ acceptance_criteria:
   - id: A3
     text: Reproduce the original failure on the real tool or workspace path and retain automated regression coverage.
 tests:
-  - command: cd runtime && uv run --locked pytest -W error -rs tests/Every.py tests/document.py tests/read.py tests/fits.py tests/its.py tests/encoded.py tests/response.py tests/limit.py tests/or.py tests/reports.py tests/a.py tests/bounded.py tests/error..py tests/Malformed.py tests/diagnostics.py tests/cannot.py tests/validate.py tests/a.py tests/document..py
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_openapi_toolset.py tests/test_likec4_toolset.py tests/test_toolset_cursors.py
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
