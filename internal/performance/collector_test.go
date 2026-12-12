@@ -182,7 +182,7 @@ func TestScheduledMinuteWindowsSurviveTickJitter(t *testing.T) {
 					t.Fatalf("minute %d lost HTTP windows: %+v", index, minute)
 				}
 				requestCount += minute.HTTP[0].Counts[0][1]
-				if (index > 0 || jitter < 0) && (minute.Status != OK || minute.OmittedWindows != 0 || minute.CoverageSeconds != 60 || minute.CPU == nil || minute.CPU.DurationSeconds != 60 || math.Abs(minute.CPU.UserSeconds-60) > .01) {
+				if (index > 0 || jitter < 0) && (minute.Status != OK || minute.OmittedWindows != 0 || minute.CoverageSeconds != 60 || minute.CPU == nil || math.Abs(minute.CPU.DurationSeconds-60) > .01 || math.Abs(minute.CPU.UserSeconds-minute.CPU.DurationSeconds) > 1e-9) {
 					t.Fatalf("minute %d incomplete under jitter: %+v", index, minute)
 				}
 			}
@@ -398,3 +398,41 @@ type discardWriter struct{ header http.Header }
 func (w *discardWriter) Header() http.Header         { return w.header }
 func (w *discardWriter) WriteHeader(int)             {}
 func (w *discardWriter) Write(p []byte) (int, error) { return len(p), nil }
+
+func TestCPUUsesProcessIntervalAcrossDelayedGPUAndMinuteBoundary(t *testing.T) {
+	clock := newFakeClock()
+	start := clock.Now()
+	diagnostics := NewDiagnostics(DiagnosticOptions{Clock: clock})
+	c := New(Options{Clock: clock, Diagnostics: diagnostics, ReadProcess: func() (Process, Reason) {
+		p := testProcess(0)
+		p.CPUUserSeconds = ptr(clock.Now().Sub(start).Seconds())
+		return p, ""
+	}, ReadPool: func() (Pool, Reason) { return testPool(), "" }, ReadGPU: func(context.Context) ([]GPUDevice, Reason) {
+		if clock.Now().Equal(start.Add(SampleInterval)) || clock.Now().Equal(start.Add(time.Minute)) {
+			clock.advance(time.Second)
+		}
+		return nil, GPUNotAvailable
+	}})
+	c.Collect()
+	for i := 1; i <= 8; i++ {
+		at := start.Add(time.Duration(i) * SampleInterval)
+		clock.advance(at.Sub(clock.Now()))
+		c.collect(context.Background(), at)
+		p := c.Snapshot().Current.Process
+		if p.CPUCores == nil || *p.CPUCores != 1 {
+			t.Fatalf("sample %d: want one core, got %+v", i, p)
+		}
+	}
+	if len(diagnostics.queue) != 2 {
+		t.Fatalf("expected two complete minutes, got %d", len(diagnostics.queue))
+	}
+	for i, seconds := range []float64{61, 59} {
+		var minute Minute
+		if err := json.Unmarshal(diagnostics.queue[i].raw, &minute); err != nil {
+			t.Fatal(err)
+		}
+		if minute.CPU == nil || minute.CPU.DurationSeconds != seconds || minute.CPU.Cores != 1 || minute.CoverageSeconds != 60 {
+			t.Fatalf("minute %d: CPU %+v, coverage %v", i, minute.CPU, minute.CoverageSeconds)
+		}
+	}
+}
