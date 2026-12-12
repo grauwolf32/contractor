@@ -6,7 +6,7 @@ epic: operations
 kind: defect
 introduced_by: V32-002
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -43,3 +43,7 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: fedff2d90f3f7a6245c3540fdf7df08e9c817f03
+verification: Deterministic variable GPU delays keep one-core readings stable. Two scheduled minutes report
+  61 and 59 actual CPU seconds respectively with 60-second HTTP coverage. The stored CPU duration admits
+  the existing tick tolerance at each endpoint.
