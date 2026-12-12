@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V553-002
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: Git can apply empty file creations and deletions containing valid Unicode path characters.
@@ -37,3 +37,11 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: b46e1bdd3d2d6d3b479f718645f568286f66470a
+verification:
+  decision: >-
+    RelativePathProblem excludes backslashes and ASCII control characters from the path. Git mode headers therefore need only quote escaping while preserving the original UTF-8 bytes. Revisit if the accepted path grammar changes.
+  regression: >-
+    Git returned exit 128 on the original mixed patch. Applying the new patch creates and removes names with U+00A0, U+200B, U+2028 and embedded quotes while preserving ordinary edits.
+  checks: >-
+    The listed Go packages and make lint passed. Database fixtures used an isolated PostgreSQL 17 cluster.
