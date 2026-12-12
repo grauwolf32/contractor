@@ -36,6 +36,7 @@ from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
     _unconfigured_client,
 )
+from contractor_runtime.toolsets.common.document_page import DocumentPage
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
     validate_target_name,
@@ -305,7 +306,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                 operation="set_tags",
             )
 
-    async def list_paths(self) -> dict[str, Any]:
+    async def list_paths(self, cursor: str) -> dict[str, Any]:
         async with self._lock:
             document, artifact = self._require_document()
             return await self._prepare(
@@ -313,6 +314,9 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                 {"artifact": artifact.model_dump(by_alias=True)},
                 "paths",
                 document["paths"],
+                self._cursors.page(
+                    cursor, {"artifact": artifact.model_dump(by_alias=True), "listing": "paths"}
+                ),
             )
 
     async def get_path(self, path: str) -> dict[str, Any]:
@@ -360,7 +364,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         result["path"] = normalized
         return result
 
-    async def list_components(self, section: str) -> dict[str, Any]:
+    async def list_components(self, section: str, cursor: str) -> dict[str, Any]:
         normalized = _validate_component_section(section)
         async with self._lock:
             document, artifact = self._require_document()
@@ -369,6 +373,14 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                 {"artifact": artifact.model_dump(by_alias=True), "section": normalized},
                 "components",
                 document.get("components", {}).get(normalized, {}),
+                self._cursors.page(
+                    cursor,
+                    {
+                        "artifact": artifact.model_dump(by_alias=True),
+                        "listing": "components",
+                        "section": normalized,
+                    },
+                ),
             )
 
     async def get_component(self, section: str, name: str) -> dict[str, Any]:
@@ -805,16 +817,19 @@ class ListOpenAPIPathsTool(_BaseOpenAPITool):
 
     Load or initialize the document first. Use get_openapi_path for one definition.
 
+    Args:
+        cursor: Opaque nextCursor from the same document.
+
     Returns:
         Sorted path strings, total, truncated and the exact artifact reference.
         At most 500 paths are listed, fewer when long paths reach the output
-        limit; truncated then marks the omitted suffix.
+        limit. Use nextCursor until it is null.
     """
 
-    async def __call__(self) -> dict[str, Any]:
+    async def __call__(self, cursor: str = "") -> dict[str, Any]:
         return await self._call(
             {},
-            self._session.list_paths(),
+            self._session.list_paths(cursor),
             lambda result: {
                 "artifact": result["artifact"],
                 "total": result["total"],
@@ -903,16 +918,18 @@ class ListOpenAPIComponentsTool(_BaseOpenAPITool):
         section: schemas, responses, parameters, examples, requestBodies, headers,
             securitySchemes, links, callbacks, or pathItems for OpenAPI 3.1.
 
+        cursor: Opaque nextCursor from the same document and section.
+
     Returns:
         Sorted component names, section, total, truncated and exact artifact reference.
         At most 500 names are listed, fewer when long names reach the output
-        limit; truncated then marks the omitted suffix.
+        limit. Use nextCursor until it is null.
     """
 
-    async def __call__(self, section: str) -> dict[str, Any]:
+    async def __call__(self, section: str, cursor: str = "") -> dict[str, Any]:
         return await self._call(
             {"section": section},
-            self._session.list_components(section),
+            self._session.list_components(section, cursor),
             lambda result: {
                 "artifact": result["artifact"],
                 "section": result["section"],
@@ -1759,24 +1776,42 @@ def _encoded_size(value: Any) -> int:
 
 
 def _bounded_name_listing(
-    envelope: dict[str, Any], field: str, keys: Iterable[str]
+    envelope: dict[str, Any],
+    field: str,
+    keys: Iterable[str],
+    page: DocumentPage,
 ) -> dict[str, Any]:
-    """Return the longest sorted prefix whose complete result fits model output."""
+    """Fit the entire sorted page including the signed continuation in the byte budget."""
 
     names = sorted(keys)
     selected: list[str] = []
-    # "truncated": false is the longer encoding, so the sized envelope never
-    # grows when the final flag is filled in.
-    result = {**envelope, field: selected, "total": len(names), "truncated": False}
+    result = {
+        **envelope,
+        field: selected,
+        "total": len(names),
+        "truncated": False,
+        "nextCursor": None,
+    }
     size = _encoded_size(result)
-    for name in names[:MAX_LIST_ITEMS]:
-        cost = _encoded_size(name) + (1 if selected else 0)
+    for name in names[page.offset : page.offset + MAX_LIST_ITEMS]:
+        cost = _encoded_size(name) + int(bool(selected))
         if size + cost > MAX_TARGETED_RESULT_BYTES:
             break
         selected.append(name)
         size += cost
-    result["truncated"] = len(selected) < len(names)
-    return result
+    if page.offset + len(selected) == len(names):
+        return result
+
+    result["truncated"] = True
+    # Account for replacing false/null by true/a signed cursor. Removing an
+    # item can shorten the offset, so sign the actual next position.
+    while selected:
+        cursor = page.cursor(page.offset + len(selected))
+        if size - 1 - len("null") + _encoded_size(cursor) <= MAX_TARGETED_RESULT_BYTES:
+            result["nextCursor"] = cursor
+            return result
+        size -= _encoded_size(selected.pop()) + int(bool(selected))
+    raise ToolInputError("OpenAPI name exceeds the model output limit")
 
 
 def _document_state(

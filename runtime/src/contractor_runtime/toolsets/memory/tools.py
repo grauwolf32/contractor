@@ -23,6 +23,7 @@ from contractor_runtime.artifacts import (
 from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
 from contractor_runtime.contracts.artifacts import PURPOSE_RESERVED_NAMESPACES
 from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics
+from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifact_write import (
     ArtifactReconciliationFailed,
     definite_write_rejection,
@@ -217,28 +218,27 @@ class _MemorySession:
 
     async def _load_all(self) -> list[_LoadedNote]:
         try:
-            refs = await self._client.list_artifact_prefix(
-                self._namespace, ARTIFACT_NAME_PREFIX, limit=MAXIMUM_NOTES + 1
+            values = await self._client.read_artifact_prefix(
+                self._namespace,
+                ARTIFACT_NAME_PREFIX,
+                limit=MAXIMUM_NOTES + 1,
+                max_bytes=MAXIMUM_PAYLOAD_BYTES,
             )
         except (ArtifactTransportError, ArtifactAPIError) as error:
             raise _mapped_client_error(error) from None
-        memory_refs = sorted(
-            (ref for ref in refs if ref.name.startswith(ARTIFACT_NAME_PREFIX)),
-            key=lambda ref: (ref.namespace, ref.name),
-        )
-        if len(memory_refs) > MAXIMUM_NOTES:
+        return await to_thread_until_done(self._decode_batch, values, name="memory-batch-decode")
+
+    def _decode_batch(self, values: Sequence[ArtifactValue]) -> list[_LoadedNote]:
+        if len(values) > MAXIMUM_NOTES:
             raise MemoryToolError("memory_unavailable")
         result: list[_LoadedNote] = []
-        seen: set[str] = set()
-        for ref in memory_refs:
-            if ref.namespace != self._namespace or ref.revision is not None or ref.name in seen:
+        previous = ""
+        for value in values:
+            name = value.artifact.name
+            if not name.startswith(ARTIFACT_NAME_PREFIX) or name <= previous:
                 raise MemoryToolError("memory_unavailable")
-            seen.add(ref.name)
-            try:
-                value = await self._client.read_artifact(ref, max_bytes=MAXIMUM_PAYLOAD_BYTES)
-            except (ArtifactTransportError, ArtifactAPIError) as error:
-                raise _mapped_client_error(error) from None
-            result.append(_decode_value(self._namespace, ref.name, value))
+            result.append(_decode_value(self._namespace, name, value))
+            previous = name
         if not _valid_ordinal_set(result):
             raise MemoryToolError("memory_unavailable")
         return result

@@ -4277,11 +4277,11 @@ class NoArtifactAccessClient:
     def __init__(self) -> None:
         self.calls: list[str] = []
 
-    async def list_artifact_prefix(
-        self, namespace: str, name_prefix: str, *, limit: int
-    ) -> list[ArtifactRef]:
-        del namespace, name_prefix, limit
-        self.calls.append("list_artifact_prefix")
+    async def read_artifact_prefix(
+        self, namespace: str, name_prefix: str, *, limit: int, max_bytes: int
+    ) -> list[ArtifactValue]:
+        del namespace, name_prefix, limit, max_bytes
+        self.calls.append("read_artifact_prefix")
         raise AssertionError("malformed Memory arguments reached ArtifactClient")
 
     async def read_artifact(self, ref: ArtifactRef) -> ArtifactValue:

@@ -20,6 +20,7 @@ from contractor_runtime.projectfs.operation_guard import WorkspaceOperationGuard
 from contractor_runtime.projectfs.paths import parent_paths
 from contractor_runtime.projectfs.storage import (
     ManagedWorkspaceTree,
+    WorkspaceMutation,
     WorkspaceObservationMetadata,
     WorkspaceSnapshot,
     _copy_tree,
@@ -104,8 +105,10 @@ class LocalDirectWorkspace:
 
         return await self._run(read)
 
-    async def _mutate(self, plan: _Plan, *, inspect: _Inspect = lambda _: set()) -> None:
-        def owned(fs: RootedLocalFilesystem, deadline: float) -> None:
+    async def _mutate(
+        self, plan: _Plan, *, inspect: _Inspect = lambda _: set()
+    ) -> WorkspaceMutation:
+        def owned(fs: RootedLocalFilesystem, deadline: float) -> WorkspaceMutation:
             acquired = fs.scan(deadline=deadline, contents=False)
             loaded: dict[str, str] = {}
             possible_text_bytes = acquired.expanded_bytes
@@ -160,7 +163,10 @@ class LocalDirectWorkspace:
                     acquired.texts[path] = loaded[path] = text
             candidate = _managed(acquired, metadata_only=True)
             opaque = frozenset(acquired.opaque_paths)
+            before = candidate.clone()
             mutation = plan(candidate, opaque)
+            # Compare before materializing any unrelated metadata-only leaves.
+            result = WorkspaceMutation.between(before, candidate)
             encoded_lengths: dict[str, int] = {}
             managed_bytes = _validate_managed_tree(
                 candidate, self._limits, encoded_lengths=encoded_lengths
@@ -187,6 +193,7 @@ class LocalDirectWorkspace:
                 raise WorkspaceStorageError("workspace_limit_exceeded")
             try:
                 mutation(fs, deadline)
+                return result
             except _NoEffectMutation as error:
                 # The primitive confirmed that no managed change survived and
                 # temporary cleanup completed. Keep the shared execution guard.
@@ -197,9 +204,9 @@ class LocalDirectWorkspace:
                 self.guard.fence()
                 raise WorkspaceStorageError("workspace_unavailable") from None
 
-        await self._run(owned)
+        return await self._run(owned)
 
-    async def write_text(self, path: str, text: str) -> None:
+    async def write_text(self, path: str, text: str) -> WorkspaceMutation:
         path = _normalized_path(path)
         data = _validate_managed_text(text, self._limits)
 
@@ -213,9 +220,9 @@ class LocalDirectWorkspace:
             tree.text_files[path] = text
             return lambda fs, deadline: fs.write(path, data, deadline=deadline)
 
-        await self._mutate(plan, inspect=lambda tree: _file_at(tree, path))
+        return await self._mutate(plan, inspect=lambda tree: _file_at(tree, path))
 
-    async def update_text(self, path: str, transform: Callable[[str], str]) -> None:
+    async def update_text(self, path: str, transform: Callable[[str], str]) -> WorkspaceMutation:
         path = _normalized_path(path)
 
         def plan(tree: ManagedWorkspaceTree, opaque: frozenset[str]) -> _Mutation:
@@ -229,9 +236,9 @@ class LocalDirectWorkspace:
             tree.text_files[path] = updated
             return lambda fs, deadline: fs.write(path, data, deadline=deadline)
 
-        await self._mutate(plan, inspect=lambda tree: _file_at(tree, path))
+        return await self._mutate(plan, inspect=lambda tree: _file_at(tree, path))
 
-    async def make_directory(self, path: str, *, parents: bool = False) -> None:
+    async def make_directory(self, path: str, *, parents: bool = False) -> WorkspaceMutation:
         path = _normalized_path(path)
 
         def plan(tree: ManagedWorkspaceTree, opaque: frozenset[str]) -> _Mutation:
@@ -248,9 +255,9 @@ class LocalDirectWorkspace:
             tree.directories.add(path)
             return lambda fs, deadline: fs.mkdir(path, parents=parents, deadline=deadline)
 
-        await self._mutate(plan)
+        return await self._mutate(plan)
 
-    async def delete_path(self, path: str, *, recursive: bool = False) -> None:
+    async def delete_path(self, path: str, *, recursive: bool = False) -> WorkspaceMutation:
         path = _normalized_path(path)
 
         def plan(tree: ManagedWorkspaceTree, opaque: frozenset[str]) -> _Mutation:
@@ -265,9 +272,11 @@ class LocalDirectWorkspace:
             _remove_tree(tree, path)
             return lambda fs, deadline: fs.remove(path, recursive=recursive, deadline=deadline)
 
-        await self._mutate(plan, inspect=lambda tree: _files_under(tree, path))
+        return await self._mutate(plan, inspect=lambda tree: _files_under(tree, path))
 
-    async def copy_path(self, source: str, destination: str, *, recursive: bool = False) -> None:
+    async def copy_path(
+        self, source: str, destination: str, *, recursive: bool = False
+    ) -> WorkspaceMutation:
         source, destination = _normalized_path(source), _normalized_path(destination)
 
         def plan(tree: ManagedWorkspaceTree, opaque: frozenset[str]) -> _Mutation:
@@ -277,9 +286,9 @@ class LocalDirectWorkspace:
                 source, destination, recursive=recursive, deadline=deadline
             )
 
-        await self._mutate(plan, inspect=lambda tree: _files_under(tree, source))
+        return await self._mutate(plan, inspect=lambda tree: _files_under(tree, source))
 
-    async def move_path(self, source: str, destination: str) -> None:
+    async def move_path(self, source: str, destination: str) -> WorkspaceMutation:
         source, destination = _normalized_path(source), _normalized_path(destination)
 
         def plan(tree: ManagedWorkspaceTree, opaque: frozenset[str]) -> _Mutation:
@@ -288,7 +297,7 @@ class LocalDirectWorkspace:
             _remove_tree(tree, source)
             return lambda fs, deadline: fs.move(source, destination, deadline=deadline)
 
-        await self._mutate(plan, inspect=lambda tree: _files_under(tree, source))
+        return await self._mutate(plan, inspect=lambda tree: _files_under(tree, source))
 
     def _deadline(self, enclosing: float | None) -> float:
         operation_deadline = time.monotonic() + self._operation_timeout_seconds

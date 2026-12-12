@@ -16,7 +16,7 @@ func TestPrivatePayloadNativeMethodsNeverReachStorage(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, method := range []string{http.MethodGet, http.MethodHead} {
-		for _, path := range []string{pb.Artifact_Read_FullMethodName, pb.Artifact_Write_FullMethodName, pb.Artifact_SubmitFinding_FullMethodName} {
+		for _, path := range []string{pb.Artifact_Read_FullMethodName, pb.Artifact_ReadPrefixBatch_FullMethodName, pb.Artifact_Write_FullMethodName, pb.Artifact_SubmitFinding_FullMethodName} {
 			request := trustedRequest(method, path, unreadAllocationBody{})
 			request.ProtoMajor = 2
 			request.ProtoMinor = 0

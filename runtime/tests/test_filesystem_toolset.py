@@ -242,10 +242,11 @@ def test_grep_dense_maximum_file_has_bounded_auxiliary_memory():
             (file,),
             "",
             paths_module.compile_project_glob("**"),
-            lambda s: True,
+            lambda s: (0, 0),
             0,
             0,
             1,
+            False,
             threading.Event(),
         )
         _, peak = tracemalloc.get_traced_memory()
@@ -264,13 +265,18 @@ def test_grep_oversized_line_is_explicit_and_later_lines_are_reachable(monkeypat
     monkeypatch.setattr(filesystem_module, "MAX_GREP_BYTES", 32)
     text = "é" * 40 + ending + ("needle\n" if ending else "")
     file = WorkspaceTextFile(path="long.txt", text=text, size=len(text.encode()))
-    args = ((file,), "", paths_module.compile_project_glob("**"), lambda s: "needle" in s)
-    page = filesystem_module._scan_grep(*args, 0, 0, 100, threading.Event())
+    args = (
+        (file,),
+        "",
+        paths_module.compile_project_glob("**"),
+        filesystem_module._grep_matcher("needle", False, True),
+    )
+    page = filesystem_module._scan_grep(*args, 0, 0, 100, False, threading.Event())
     assert page.incomplete and page.scanned_bytes == 32
     if ending:
         assert page.stopped and page.line_index == 1
         last = filesystem_module._scan_grep(
-            *args, page.file_index, page.line_index, 100, threading.Event()
+            *args, page.file_index, page.line_index, 100, False, threading.Event()
         )
         assert [m["line"] for m in last.matches] == [2]
         assert last.scanned_bytes == 7 and last.file_index == 1
@@ -301,7 +307,7 @@ def test_grep_cancellation_stops_between_lines_and_joins_the_scan(
                 entered.set()
                 if not release.wait(5):
                     raise AssertionError("test did not release the active line")
-                return True
+                return (0, 1)
 
             return match
 
@@ -897,3 +903,46 @@ def workspace_limits() -> WorkspaceLimits:
         max_managed_text_bytes=1 << 20,
         max_file_bytes=1 << 20,
     )
+
+
+def test_falsy_values_are_not_fresh_cursors(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        session = await workspace("overlay", "cursor-types")
+        queries = {"glob": {"pattern": "**/*"}, "ls": {}, "grep": {"pattern": "a", "regex": False}}
+        tools = await create_tools(
+            FilesystemToolsetFactory(),
+            session.reader_view(),
+            WorkerState(),
+            tmp_path,
+            list(queries),
+        )
+        for name, query in queries.items():
+            for bad in (False, 0, None, [], {}):
+                with pytest.raises(FilesystemToolError, match="cursor_invalid"):
+                    await tools[name](cursor=bad, **query)
+
+    asyncio.run(scenario())
+
+
+def test_grep_does_not_invent_line_end_and_reports_original_columns(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        session = await workspace("overlay", "long-hits")
+        content = "x" * 65532 + "goodyes\n" + "ß" * 700 + "BLUEberry" + "z" * 800 + "\ngood\n"
+        await session.write_text("long.txt", content)
+        tools = await create_tools(
+            FilesystemToolsetFactory(), session.reader_view(), WorkerState(), tmp_path, ["grep"]
+        )
+        for pattern in ("good$", r"good\b", "good(?!yes)"):
+            hits = await tools["grep"](pattern, regex=True, path="long.txt")
+            assert hits["incomplete"] and [row["line"] for row in hits["matches"]] == [3]
+        literal = await tools["grep"]("good", regex=False, path="long.txt")
+        assert literal["matches"][0]["excerpt"].endswith("good")
+        for regex in (True, False):
+            (hit,) = (
+                await tools["grep"]("blueberry", regex=regex, case_sensitive=False, path="long.txt")
+            )["matches"]
+            assert hit["column"] == 701 and hit["excerptTruncated"]
+            assert len(hit["excerpt"]) == 500
+            assert hit["excerpt"][701 - hit["excerptStartColumn"] :][:9] == "BLUEberry"
+
+    asyncio.run(scenario())

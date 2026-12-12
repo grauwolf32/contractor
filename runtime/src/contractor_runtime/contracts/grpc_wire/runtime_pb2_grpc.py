@@ -1089,6 +1089,11 @@ class ArtifactStub:
                 request_serializer=runtime__pb2.ArtifactReadTarget.SerializeToString,
                 response_deserializer=runtime__pb2.ArtifactReadFrame.FromString,
                 _registered_method=True)
+        self.ReadPrefixBatch = channel.unary_stream(
+                '/contractor.runtime.v1alpha1.Artifact/ReadPrefixBatch',
+                request_serializer=runtime__pb2.ArtifactListRequest.SerializeToString,
+                response_deserializer=runtime__pb2.ArtifactReadFrame.FromString,
+                _registered_method=True)
         self.Write = channel.stream_unary(
                 '/contractor.runtime.v1alpha1.Artifact/Write',
                 request_serializer=runtime__pb2.ArtifactWriteFrame.SerializeToString,
@@ -1112,6 +1117,14 @@ class ArtifactServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ReadPrefixBatch(self, request, context):
+        """One batch_count, that many header and chunk sequences in name order,
+        then OK EOF. Requires namespace, literal name_prefix and limit, no cursor.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def Write(self, request_iterator, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
@@ -1130,6 +1143,11 @@ def add_ArtifactServicer_to_server(servicer, server):
             'Read': grpc.unary_stream_rpc_method_handler(
                     servicer.Read,
                     request_deserializer=runtime__pb2.ArtifactReadTarget.FromString,
+                    response_serializer=runtime__pb2.ArtifactReadFrame.SerializeToString,
+            ),
+            'ReadPrefixBatch': grpc.unary_stream_rpc_method_handler(
+                    servicer.ReadPrefixBatch,
+                    request_deserializer=runtime__pb2.ArtifactListRequest.FromString,
                     response_serializer=runtime__pb2.ArtifactReadFrame.SerializeToString,
             ),
             'Write': grpc.stream_unary_rpc_method_handler(
@@ -1171,6 +1189,33 @@ class Artifact:
             target,
             '/contractor.runtime.v1alpha1.Artifact/Read',
             runtime__pb2.ArtifactReadTarget.SerializeToString,
+            runtime__pb2.ArtifactReadFrame.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ReadPrefixBatch(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_stream(
+            request,
+            target,
+            '/contractor.runtime.v1alpha1.Artifact/ReadPrefixBatch',
+            runtime__pb2.ArtifactListRequest.SerializeToString,
             runtime__pb2.ArtifactReadFrame.FromString,
             options,
             channel_credentials,

@@ -86,6 +86,15 @@ async def probe(
         from http_cookie_probe import cookie_probe
 
         return await cookie_probe(client, args.cookie_action, args.cookie_proxy)
+    if args.mode == "memory":
+        from contractor_runtime.toolsets.memory.tools import MemoryToolError, _MemorySession
+
+        session = _MemorySession(client, "builder")
+        try:
+            records = await session.search_memory(["batch"])
+        except MemoryToolError as error:
+            return {"error": error.code}
+        return {"count": len(records), "names": sorted(note["name"] for note in records)}
     if args.mode == "page":
         return await page_through(client, args.limit)
     if args.mode == "binary-read":
@@ -254,7 +263,7 @@ def main() -> None:
     parser.add_argument("--private-key", type=Path, required=True)
     parser.add_argument(
         "--mode",
-        choices=("normal", "fenced", "page", "binary-read", "cookies", "reconcile"),
+        choices=("normal", "fenced", "page", "binary-read", "cookies", "reconcile", "memory"),
         default="normal",
     )
     parser.add_argument(

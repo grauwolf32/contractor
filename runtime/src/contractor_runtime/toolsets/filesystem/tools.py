@@ -52,6 +52,7 @@ from contractor_runtime.toolsets.common.factory import require_metrics, require_
 from contractor_runtime.toolsets.common.filesystem_errors import FilesystemToolError
 from contractor_runtime.toolsets.common.line_window import MAX_READ_BYTES, MAX_READ_LINES
 from contractor_runtime.toolsets.common.resources import ToolResources
+from contractor_runtime.toolsets.common.search_excerpt import literal_span, search_excerpt
 from contractor_runtime.workspace import AllocationWorkspace
 
 MAX_PAGE_ITEMS = 100
@@ -60,7 +61,6 @@ MAX_GREP_BYTES = 16 * 1024 * 1024
 MAX_GREP_SECONDS = 120.0
 MAX_GREP_PATTERN_CHARS = 512
 MAX_GREP_LINE_CHARS = 65_536
-MAX_EXCERPT_CHARS = 500
 DEFAULT_READ_LINES = 200
 MAX_READ_SCAN_BYTES = 16 * 1024 * 1024
 REGEX_LINE_TIMEOUT_SECONDS = 0.01
@@ -165,7 +165,7 @@ class _FilesystemSession:
         snapshot = await self._snapshot()
         _require_directory(snapshot, root)
         query = query_digest({"tool": "ls", "path": root})
-        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor else 0
+        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor != "" else 0
         page = await to_thread_until_done(
             _listing_page,
             snapshot,
@@ -188,7 +188,7 @@ class _FilesystemSession:
         limit = _limit(limit)
         snapshot = await self._snapshot()
         query = query_digest({"tool": "glob", "pattern": matcher.pattern})
-        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor else 0
+        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor != "" else 0
         # Matching up to MAX_SCAN_PATHS candidates is CPU work (WSP-R74).
         page = await to_thread_until_done(
             _listing_page,
@@ -287,7 +287,7 @@ class _FilesystemSession:
         )
         position = (
             self._cursor_offset(cursor, snapshot, query)
-            if cursor
+            if cursor != ""
             else _Cursor(snapshot="", query="", offset=0)
         )
         cancelled = threading.Event()
@@ -301,6 +301,7 @@ class _FilesystemSession:
                 position.offset,
                 position.line,
                 limit,
+                regex,
                 cancelled,
                 name="filesystem-grep-cpu",
             ),
@@ -491,7 +492,8 @@ class GrepWorkspaceTool(_BaseFilesystemTool):
     "alpha|beta", false for the exact text "alpha|beta". Check the returned mode
     and scannedPaths/incomplete before inferring absence from no matches.
     Use a specific pattern and narrow the path or glob when output is truncated.
-    Regular expression matching has time and scan limits.
+    Regular expressions skip lines over 65536 characters and set incomplete.
+    Literal searches inspect the prefix. column and excerptStartColumn are 1-based.
 
     Args:
         pattern: Non-empty search text or expression, at most 512 characters.
@@ -727,10 +729,11 @@ def _scan_grep(
     files: tuple[WorkspaceTextFile, ...],
     root: str,
     glob: ProjectGlob,
-    matcher: Callable[[str], bool],
+    matcher: Callable[[str], tuple[int, int] | None],
     file_index: int,
     line_index: int,
     limit: int,
+    regex: bool,
     cancelled: threading.Event,
 ) -> _GrepScanResult:
     results: list[dict[str, Any]] = []
@@ -782,16 +785,21 @@ def _scan_grep(
             if content_end > start and text[content_end - 1] == "\r":
                 content_end -= 1
             candidate = text[start : min(content_end, start + MAX_GREP_LINE_CHARS)]
-            if content_end - start > MAX_GREP_LINE_CHARS or line_bytes > MAX_GREP_BYTES:
+            clipped = len(candidate) < content_end - start
+            if clipped or line_bytes > MAX_GREP_BYTES:
                 incomplete = True
-            if matcher(candidate):
-                excerpt = candidate[:MAX_EXCERPT_CHARS]
+            # A clipped regex subject can invent anchors, boundaries or negative lookahead.
+            span = None if clipped and regex else matcher(candidate)
+            if span is not None:
+                excerpt, offset = search_excerpt(candidate, span)
                 results.append(
                     {
                         "path": file.path,
                         "line": number + 1,
                         "excerpt": excerpt,
-                        "excerptTruncated": len(candidate) > len(excerpt),
+                        "column": span[0] + 1,
+                        "excerptStartColumn": offset + 1,
+                        "excerptTruncated": content_end - start > len(excerpt),
                     }
                 )
             line_index = number + 1
@@ -827,7 +835,9 @@ def _grep_line_bytes(text: str, start: int, end: int) -> int:
     return size
 
 
-def _grep_matcher(pattern: str, regex: bool, case_sensitive: bool) -> Callable[[str], bool]:
+def _grep_matcher(
+    pattern: str, regex: bool, case_sensitive: bool
+) -> Callable[[str], tuple[int, int] | None]:
     if regex:
         try:
             compiled = bounded_regex.compile(
@@ -836,15 +846,16 @@ def _grep_matcher(pattern: str, regex: bool, case_sensitive: bool) -> Callable[[
         except bounded_regex.error:
             raise FilesystemToolError("workspace_search_invalid") from None
 
-        def matches(value: str) -> bool:
+        def matches(value: str) -> tuple[int, int] | None:
             try:
-                return compiled.search(value, timeout=REGEX_LINE_TIMEOUT_SECONDS) is not None
+                match = compiled.search(value, timeout=REGEX_LINE_TIMEOUT_SECONDS)
+                return match.span() if match is not None else None
             except TimeoutError:
                 raise FilesystemToolError("workspace_search_timeout") from None
 
         return matches
     needle = pattern if case_sensitive else pattern.casefold()
-    return lambda value: needle in (value if case_sensitive else value.casefold())
+    return lambda value: literal_span(value, needle, case_sensitive)
 
 
 def _snapshot_token(snapshot: WorkspaceSnapshot) -> str:

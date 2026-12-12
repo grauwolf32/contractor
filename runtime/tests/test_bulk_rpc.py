@@ -414,3 +414,91 @@ def test_bulk_upload_joins_final_peer_status_after_local_send_error(
         assert call.status_reads == 2  # status normalization plus existing cleanup join
 
     asyncio.run(scenario())
+
+
+def test_prefix_download_requires_complete_ordered_bounded_stream(pki):
+    class Batch(Payloads):
+        async def ReadPrefixBatch(self, request, context):
+            assert request.namespace == "analysis" and request.name_prefix == "report"
+            if self.damage == "missing-count":
+                return
+            first = pb.ArtifactReadFrame(batch_count=3 if self.damage == "count" else 2)
+            if self.damage == "unknown":
+                first.MergeFromString(b"\xf8\x07\x01")
+            yield first
+            for index in range(2):
+                info = metadata(1)
+                info.artifact.name = f"report{index}"
+                if index:
+                    if self.damage == "blocked":
+                        self.entered.set()
+                        try:
+                            await self.release.wait()
+                        finally:
+                            self.joined.set()
+                    if self.damage == "missing":
+                        return
+                    if self.damage == "duplicate":
+                        info.artifact.name = "report0"
+                    if self.damage == "reversed":
+                        info.artifact.name = "report"
+                    if self.damage == "foreign":
+                        info.artifact.namespace = "other"
+                    if self.damage == "prefix":
+                        info.artifact.name = "other"
+                    if self.damage == "oversize":
+                        info.size = 2
+                yield pb.ArtifactReadFrame(header=info)
+                if self.damage == "short" and index:
+                    return
+                yield pb.ArtifactReadFrame(chunk=b"x")
+            if self.damage == "extra":
+                yield pb.ArtifactReadFrame(chunk=b"y")
+
+    async def scenario():
+        service = Batch()
+        server, origin = await serve(pki, Operations(), bulk=service)
+        owner = RPCConnections(runtime_context(pki), bulk=True)
+        client = BulkRPC(owner, origin, "runtime-1", 5)
+
+        def read(maximum=2):
+            return client.read_prefix_batch(
+                "allocation-1",
+                {"namespace": "analysis", "namePrefix": "report", "limit": 2},
+                max_item_bytes=1,
+                max_total_bytes=maximum,
+            )
+
+        try:
+            assert [item.data for item in await read()] == [b"x", b"x"]
+            with pytest.raises(ArtifactResponseLimitError):
+                await read(1)
+            for service.damage in (
+                "count",
+                "missing-count",
+                "missing",
+                "unknown",
+                "duplicate",
+                "reversed",
+                "foreign",
+                "prefix",
+                "short",
+                "extra",
+                "oversize",
+            ):
+                with pytest.raises(ArtifactTransportError):
+                    await read()
+                assert not owner._tasks
+            service.damage = "blocked"
+            pending = asyncio.create_task(read())
+            await asyncio.wait_for(service.entered.wait(), 5)
+            pending.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await pending
+            await asyncio.wait_for(service.joined.wait(), 5)
+            assert not owner._tasks
+        finally:
+            await owner.aclose()
+            await server.stop(0)
+
+    asyncio.run(scenario())

@@ -466,7 +466,12 @@ artifacts under ArtifactStore retention but do not count as active notes
 **MEM-R47.** Both adapters enumerate only the literal `memory.` name
 prefix through the existing ArtifactStore or Artifact API, with a limit of 129
 bindings (LIM-MEM-9). A result of 129 notes is rejected, never treated as a
-complete valid notebook. The paged model-visible listing
+complete valid notebook. The Runtime uses one `Artifact.ReadPrefixBatch`
+stream per enumeration, including list, tag search, tag listing and quota
+checks for creation. Each item must fit LIM-MEM-1. Missing or malformed
+items, duplicate names and unsuccessful stream completion fail the entire
+read as `memory_unavailable` under the existing error mapping. The Runtime
+retains no notebook cache between calls. The paged model-visible listing
 ([ART-R47](../artifacts/artifact-store.md)) excludes `memory.` bindings, so
 Memory never uses it.
 
