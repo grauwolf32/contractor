@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V451-002
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: Only a currently leased probe can reopen a blocked route.
@@ -37,3 +37,11 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: c5b8d6e1dd7e309dc01a64b711d356c4edc93379
+verification:
+  decision: >-
+    Probe freshness is a property of the existing process-local route under its mutex. Keep failure history until a live probe answers, even if an expired response still owns the stored IDs.
+  regression: >-
+    Both terminal outcomes incorrectly reset blocked state at and after expiry on the original code. Controlled clock cases now distinguish a live probe, the exact expiry boundary, delayed delivery and another probe after expiry.
+  checks: >-
+    The listed Go packages and make lint passed.

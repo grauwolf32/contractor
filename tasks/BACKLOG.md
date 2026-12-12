@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-79 open tasks: 17 in progress, 43 pending, 1 partial, 18 deferred. 2040 finished: 2018 completed, 22 archived.
+78 open tasks: 16 in progress, 43 pending, 1 partial, 18 deferred. 2041 finished: 2019 completed, 22 archived.
 
 ## In progress
 
@@ -25,7 +25,6 @@ the epics are in [epics.yml](epics.yml).
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 | [V561-001](v561-001-worker-session-outcomes.yml) | planner-worker | defect | P1 | Settle Worker outcomes after session cleanup |
-| [V561-003](v561-003-gateway-probe-expiry.yml) | execution-core | defect | P2 | Reject expired Gateway probe success |
 | [V561-004](v561-004-operation-claim-ownership.yml) | execution-core | defect | P2 | Use the Scheduler claim rule for Server operations |
 | [V561-005](v561-005-empty-file-patch-paths.yml) | workflows | defect | P3 | Quote Unicode paths in empty file changes for Git |
 
@@ -177,7 +176,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 5 | 55 | 88 | 56 | 124 |
+| Run execution core (`execution-core`) | 4 | 55 | 88 | 56 | 124 |
 | Planners and the Worker model boundary (`planner-worker`) | 8 | 58 | 75 | 58 | 119 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
