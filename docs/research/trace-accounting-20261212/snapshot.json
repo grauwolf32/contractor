@@ -1,0 +1,169 @@
+{
+  "revision": "df9b1db4f1cf8f8a7a160f5bd4621f142afd68f2",
+  "sources": {
+    "final-accounting.json": "b3cc967eab214aeb75a4064c011b3ac5ee78be748fff086897f521a14c1b4dd5",
+    "glm-trace-resumed.json": "535c58cafcae72d7baab8f4cb9ffcbc1178cb13e690d9463f2540333d821ab07",
+    "glm-claim-grades.json": "369097d78ce4cf92f16dfdf6d9d39b2550d8deca135c1c3b6db054deea786f15",
+    "native-checker-report.json": "f1f0f1de0ab4b049f1ae0e0cf3f757f53786890adb4390149c67a982008594b1",
+    "native-context-report.json": "1a52da528a455d22d56729ac183a4685705eb70523975caea4719e419b4e2b09",
+    "all-reads.json": "32b323a106f0d23c77f64c53a417bebf3c55c30c766dba32007906fda89e378c",
+    "measures.json": "4adea143167037a27a122061304f8b50d708007a704b486a73ee882ad5b2fffb",
+    "plan.json": "856b1adbc5b33bb61ab1011d80eae11fb05e19bd38ec6a5cd712e67367021af3",
+    "charges.json": "f6ce3cd2e8cfc6e70136d938387809a1825fc32a715244dbe941de4ef5e59bf4"
+  },
+  "runs_sha256": "6ef337591fa9d3dd89c2d0b0d5749c2360af1d36eef221dc3bd06b882a7cffa9",
+  "published_metrics_sha256": "6fcdb3c2ec65c8fa448186771390d7ee0496bd13972fafacf4583b74226aacf0",
+  "native": {
+    "checker": {
+      "experimentId": "experiment-38dbd2b53572c1113c4e299aea25c051",
+      "verdict": "inconclusive",
+      "completeQualityPairs": 0,
+      "pairs": 2
+    },
+    "context": {
+      "experimentId": "experiment-11a846f65621e28a3d4f9a041ac8722b",
+      "verdict": "inconclusive",
+      "completeQualityPairs": 0,
+      "pairs": 2
+    }
+  },
+  "members": {
+    "T01": {
+      "profile": "current",
+      "case": "crapi-workshop",
+      "duration_us": 2769826154,
+      "finalization": 1924,
+      "last": {
+        "lastPromptBefore": 36301,
+        "lastPromptAfter": 58119,
+        "lastSummaryBytes": 23783,
+        "toolFailures": 0
+      }
+    },
+    "T02": {
+      "profile": "selection",
+      "case": "crapi-workshop",
+      "duration_us": 2559621850,
+      "finalization": 1822,
+      "last": {
+        "lastPromptBefore": 38481,
+        "lastPromptAfter": 52259,
+        "lastSummaryBytes": 16381,
+        "toolFailures": 0
+      }
+    },
+    "T03": {
+      "profile": "exact",
+      "case": "crapi-workshop",
+      "duration_us": 2471882578,
+      "finalization": 1655,
+      "last": {
+        "lastPromptBefore": 33204,
+        "lastPromptAfter": 46861,
+        "lastSummaryBytes": 19245,
+        "toolFailures": 0
+      }
+    },
+    "T04": {
+      "profile": "exact",
+      "case": "vaultpay",
+      "duration_us": 1688952823,
+      "finalization": 1479,
+      "last": {
+        "lastPromptBefore": 33155,
+        "lastPromptAfter": 39574,
+        "lastSummaryBytes": 12466,
+        "toolFailures": 1
+      }
+    },
+    "T05": {
+      "profile": "selection",
+      "case": "vaultpay",
+      "duration_us": 1968611856,
+      "finalization": 1622,
+      "last": {
+        "lastPromptBefore": 35193,
+        "lastPromptAfter": 43270,
+        "lastSummaryBytes": 16824,
+        "toolFailures": 0
+      }
+    },
+    "T06": {
+      "profile": "context",
+      "case": "vaultpay",
+      "duration_us": 1987083130,
+      "finalization": 2175,
+      "last": {
+        "lastPromptBefore": 63822,
+        "lastPromptAfter": 11331,
+        "lastSummaryBytes": 9517,
+        "toolFailures": 0
+      }
+    },
+    "T07": {
+      "profile": "context",
+      "case": "crapi-workshop",
+      "duration_us": 2242486014,
+      "finalization": 1853,
+      "last": {
+        "lastPromptBefore": 51118,
+        "lastPromptAfter": 14253,
+        "lastSummaryBytes": 14180,
+        "toolFailures": 3
+      }
+    },
+    "T08": {
+      "profile": "current",
+      "case": "vaultpay",
+      "duration_us": 1828468952,
+      "finalization": 1524,
+      "last": {
+        "lastPromptBefore": 32988,
+        "lastPromptAfter": 40717,
+        "lastSummaryBytes": 11175,
+        "toolFailures": 0
+      }
+    }
+  },
+  "review": {
+    "previous_estimate_usd": 14.030524398,
+    "limit_usd": 17,
+    "resumed_requests": [
+      {
+        "tokens": null,
+        "gateway_usd": null,
+        "estimate_usd": 0.05848986
+      },
+      {
+        "tokens": 6408,
+        "gateway_usd": 0.00724181,
+        "estimate_usd": 0.04008708
+      },
+      {
+        "tokens": 2173,
+        "gateway_usd": 0.0035315,
+        "estimate_usd": 0.00905388
+      },
+      {
+        "tokens": 7781,
+        "gateway_usd": 0.0085443938,
+        "estimate_usd": 0.04965411
+      },
+      {
+        "tokens": 6571,
+        "gateway_usd": 0.01488769,
+        "estimate_usd": 0.04372566
+      },
+      {
+        "tokens": 4882,
+        "gateway_usd": 0.00782376,
+        "estimate_usd": 0.03192882
+      },
+      {
+        "tokens": 7178,
+        "gateway_usd": 0.0114934,
+        "estimate_usd": 0.04690488
+      }
+    ]
+  }
+}

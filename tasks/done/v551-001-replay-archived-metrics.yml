@@ -1,0 +1,62 @@
+schema_version: "1.0"
+id: V551-001
+title: Reproduce archived December 12 trace metrics from a clean checkout
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: completed
+implementation_commit: 859ab388d4eba946b8c628e9d093c7d468f1e4f8
+depends_on: []
+languages: [python, markdown, json]
+goal: Recompute the published counts, usage and checkpoint comparisons without a private worktree.
+context:
+  authority: >-
+    On 2026-12-12 the user requested versioning the local research scripts,
+    documentation with results, reproduction instructions and a merge to main.
+  finding: >-
+    The numerical review at df9b1db4f uses untracked Python files and a local
+    archive. Its script entry points, inputs and results are absent from main.
+  decision: >-
+    Port the offline arithmetic and freeze bounded data from the original exports.
+    Keep the accepted annotations as observations. Do not copy model sessions,
+    source excerpts or machine-specific dependencies into the checkout.
+scope:
+  in:
+    - Project a dated, anonymized numeric snapshot and verify its results against the historical totals.
+    - Document the scripts, calculation boundaries, original denominators, limitations and research map.
+  out:
+    - Live dispatch, model calls, prompt content, study targets, raw traces, credentials and product changes.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A clean checkout reproduces all eight positions, four profiles and whole-Run
+      token prefixes from 203 ordered records with no network or private files.
+  - id: A2
+    text: >-
+      Missing, changed or duplicate records and stale results fail verification.
+      Count first reads after a checkpoint separately from repeated reads.
+  - id: A3
+    text: >-
+      The research index and map link the versioned report and reproduction steps.
+      Preserve failed final Runs, missing cost coverage and incomplete grouping.
+tests:
+  - command: python3 -B -m unittest discover -s tests/eval/trace_accounting
+    covers: [A1, A2]
+  - command: python3 -B tests/eval/trace_accounting/publish_metrics.py --check
+    covers: [A1, A2, A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+completion:
+  report: docs/research/trace-accounting-20261212/README.md
+  results: docs/research/trace-accounting-20261212/results.md
+  verification: >-
+    All six replay tests, the report and map checks, 21 browser tests and make lint
+    succeeded. Four tests in the scripts suite were skipped. A clean git archive
+    with only the scripts and data reproduced the report byte for byte with Python
+    site packages disabled. The original profiles, members, prefixes and five
+    terminal fields match the recorded numerical projection at df9b1db4f.
