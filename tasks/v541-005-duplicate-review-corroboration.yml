@@ -1,0 +1,89 @@
+schema_version: "1.0"
+id: V541-005
+title: Suggest corroborated duplicates with differently worded titles
+milestone: finding-correlation-2026-10
+epic: findings
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V541-004]
+languages: [go]
+goal: >-
+  Analysts reviewing Check or Project findings can spot repeated claims whose
+  longer titles obscure the overlap, while retaining control of duplicate links.
+demonstration: >-
+  Publish independent claims with one matching classification and precise
+  location, then review their revisions. When each description independently
+  supports the other title, the response explains the group. A related claim
+  sharing only a location stays separate and no assessment is written.
+context:
+  specification: docs/spec/findings/findings.md#FND-R257
+  authority: >-
+    User request 2026-12-12 to improve finding deduplication. Agent proposal
+    within the existing analyst review boundary of FND-R256 through FND-R259.
+  decision: >-
+    In the saved 53-record review, some ungrouped observations share a classified
+    location and corroborate differently worded titles. Lowering Dice globally
+    would also promote incidental overlap. Use bounded descriptions only with
+    precise corroborating context and only after existing groups are formed.
+    Revisit thresholds with additional labelled examples of missed or unrelated
+    suggestions. Counts on unlabelled records cannot establish accuracy.
+scope:
+  in:
+    - Shared Check and Project duplicate review, reasons and policy in the findings domain.
+    - Shared labelled fixtures, real PostgreSQL review and deterministic group tests.
+  out:
+    - Automatic identity, candidate search tiers, export, original evidence, confirmation and deployments.
+    - New models, classification aliases, whole-project computation and public schema changes.
+requirements:
+  - id: R1
+    text: >-
+      Allow reciprocal title support from existing description excerpts only
+      for matching single CWE classifications and precise HTTP or source
+      locations. Require shared title words beyond the coordinate, compatible
+      subjects and independent extra support in both directions. Preserve
+      stricter file-exposure matching and reject omitted classifications.
+  - id: R2
+    text: >-
+      Preserve established groups, then consider remaining singletons against
+      every member. Explain each accepted anchor pair without echoing description
+      excerpts or query values in the additional reasons. Derive pair eligibility once.
+failure_outcomes:
+  - operation: Existing duplicate review read
+    permanent: Invalid selection 400, foreign or missing record 404, stale 409, oversized review 422.
+    retryable: Existing storage_transaction_conflict 503 and explicit retry.
+    ambiguous: Read only, repeat with the same revisions.
+    cancelled: Existing request context cancels database work. No new goroutines.
+    timeout: Existing request and database budgets. No new external calls.
+cardinality:
+  - collection: Explicit selection from a Project of any size
+    expected: 2 to 53 findings
+    maximum: 64 findings, 2016 unordered pairs
+    bound: LIM-FND-64 excerpts, at most four reasons per anchor pair and 256 KiB result.
+lifecycle:
+  - entity: Advisory candidate group
+    delete: Request-local, discarded after the response.
+    cascade: No new persisted state or references.
+    retention: Existing immutable sources and analyst approval history remain unchanged.
+acceptance_criteria:
+  - id: A1
+    given: Same classified operation or exact source span with reciprocal support and differently worded titles
+    when: An analyst reviews the selection through the service
+    then: Explained candidates are returned without an assessment or revision change.
+  - id: A2
+    given: Incidental coordinate terms, insufficient support, incompatible or missing classification, different methods or spans
+    when: The title rule fails
+    then: These pairs remain separate. Existing file-resource and title cases retain their outcomes.
+  - id: A3
+    given: A bridge or an earlier lexical singleton and a full 64-record selection
+    when: The input order changes
+    then: Existing groups survive, each member matches all peers directly and anchor explanations and order are stable.
+tests:
+  - command: go test -count=1 -json ./internal/auditdomain ./internal/auditservice
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm exec vitest run src/routes/issues/duplicate-review.test.tsx
+    covers: [A1, A2]
+  - command: make verify-public-api
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
