@@ -1,0 +1,54 @@
+schema_version: '1.0'
+id: V550-002
+title: Keep exact Worker history and validate model JSON before continuing
+milestone: worker-context-compaction-2026-10
+epic: planner-worker
+kind: defect
+introduced_by: V417-003
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- python
+goal: Keep history faithful to each confirmed checkpoint, reject ambiguous model output and centralize
+  SDK turn creation.
+context:
+  authority: User request 2026-12-12 to group and implement all Server and Runtime review findings in
+    a single series.
+  review: Server and Runtime review of aa96f8a7d, reproduced on the paths shared with main 8d91136b1.
+  severity: medium
+  finding: Review 3, 4, 5 and 11. runtime/src/contractor_runtime/worker/compaction.py:197,465,508,620
+    accepts arbitrary offsets and duplicate keys and returns excluded reasoning. completion.py:516 accepts
+    repeated result. runtime.py:782,866,926 repeats SDK turn startup.
+  siblings: Compaction and repair, result finalizer (V21-001), terminal summarizer, later checkpoints,
+    replay and invocation teardown.
+  decision: "Use the shared strict decoder. Prepare the exact projection once, publish only after confirmed\
+    \ marker and scope returned positions to that group and invocation (WRK-R189\u2013192). SDK turns\
+    \ keep the invocation budget."
+scope:
+  in:
+  - Keep history faithful to each confirmed checkpoint, reject ambiguous model output and centralize SDK
+    turn creation.
+  - Add regression coverage on production paths with deterministic fixtures.
+  out:
+  - Changes to the public wire contract, deployment, live models and demo data.
+acceptance_criteria:
+- id: A1
+  text: With the 64 KiB budget exceeded, every read matches the selected projection across commits. Only
+    zero and issued same-group offsets can be read or replayed.
+- id: A2
+  text: Real Worker with scripted model rejects repeated summary or result fields without a marker or
+    accepted result. Preserve size and error precedence.
+- id: A3
+  text: One SDK turn helper handles continuation paths without renewing budgets outside a confirmed checkpoint.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
