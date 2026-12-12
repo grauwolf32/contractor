@@ -291,3 +291,39 @@ def test_edit_effects_come_from_the_writer(tmp_path: Path, storage: str, mode: s
             await provider.cleanup(session.storage)
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("storage", "mode"), [("memory", "overlay"), ("local", "direct"), ("memory", "direct")]
+)
+def test_mixed_line_endings_target_only_exact_matches(
+    tmp_path: Path, storage: str, mode: str
+) -> None:
+    async def scenario() -> None:
+        session, provider = await hydrated_workspace(tmp_path, storage, mode, "mixed")
+        try:
+            tools = await make_tools(
+                tmp_path,
+                session.writer_view(),
+                WorkerState(),
+                ["write_file", "edit", "replace_range"],
+            )
+            path = "mixed.txt"
+            await tools["write_file"](path, "X\none\r\nX\r\n")
+            await tools["edit"](path, "X\r\n", "Y\r\n")
+            assert await session.read_text(path) == "X\none\r\nY\r\n"
+            assert not (await tools["replace_range"](path, 2, 2, "one"))["changed"]
+            assert not (await tools["replace_range"](path, 1, 2, "X\none\r\n"))["changed"]
+            await tools["replace_range"](path, 1, 2, "new")
+            assert await session.read_text(path) == "new\r\nY\r\n"
+            await tools["write_file"](path, "X\r\nX\nX\n")
+            with pytest.raises(FilesystemToolError, match="match_invalid"):
+                await tools["edit"](path, "X\n", "Y\n")
+            await tools["edit"](path, "X\n", "Y\n", True)
+            assert await session.read_text(path) == "X\r\nY\nY\n"
+            await tools["edit"]("crlf.txt", "one\ntwo", "first\nsecond")
+            assert await session.read_text("crlf.txt") == "first\r\nsecond\r\nthree"
+        finally:
+            await provider.cleanup(session.storage)
+
+    asyncio.run(scenario())

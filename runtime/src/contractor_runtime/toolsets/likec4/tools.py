@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import os
 import shutil
 import subprocess
@@ -22,6 +21,7 @@ from contractor_runtime.core.lines import split_lines
 from contractor_runtime.core.process import ProcessOutputLimitError, run_tool_command
 from contractor_runtime.probe import executable_responds
 from contractor_runtime.redaction import runtime_secrets
+from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
@@ -45,8 +45,6 @@ MAX_READ_LINES = 400
 DEFAULT_READ_LINES = 200
 MAX_REPLACE_OCCURRENCES = 100
 MAX_VALIDATOR_OUTPUT_BYTES = 1024 * 1024
-# Banner-tolerant JSON extraction tries at most this many candidate starts.
-MAX_JSON_FALLBACK_STARTS = 64
 MAX_VALIDATION_DIAGNOSTICS = 100
 MAX_DIAGNOSTIC_TEXT_BYTES = 4096
 MAX_DIAGNOSTIC_ITEMS = 32
@@ -569,36 +567,23 @@ def _likec4_report(returncode: int, stdout: bytes) -> dict[str, Any]:
 
 
 def _extract_json(text: str) -> Any:
-    """Decode CLI output that is JSON, possibly after a short text banner.
-
-    Each fallback start may scan the rest of the output, so only a bounded
-    number of ``[``/``{`` positions are tried. Nesting deeper than the decoder
-    supports is invalid output, not a Runtime failure.
-    """
-
+    """Skip complete text banner lines, then parse the entire report once."""
+    start = 0
+    while (end := text.find("\n", start)) != -1:
+        line = text[start:end].strip()
+        # Never retry at a later opening brace. It could be a nested value
+        # of a truncated report, or a second report hiding earlier errors.
+        if (
+            "{" in line
+            or (line and line[0] in '["-0123456789')
+            or line in {"null", "true", "false"}
+        ):
+            break
+        start = end + 1
     try:
-        return json.loads(text.strip())
-    except json.JSONDecodeError:
-        pass
+        return strict_json_loads(text[start:])
     except RecursionError:
         raise ValueError("LikeC4 output JSON is nested too deeply") from None
-    decoder = json.JSONDecoder()
-    attempts = 0
-    for index, character in enumerate(text):
-        if character not in "[{":
-            continue
-        if attempts >= MAX_JSON_FALLBACK_STARTS:
-            break
-        attempts += 1
-        try:
-            value, end = decoder.raw_decode(text, index)
-        except json.JSONDecodeError:
-            continue
-        except RecursionError:
-            raise ValueError("LikeC4 output JSON is nested too deeply") from None
-        if not text[end:].strip():
-            return value
-    raise ValueError("LikeC4 output contains no complete JSON value")
 
 
 def _sanitize_diagnostics(values: list[Any]) -> tuple[list[dict[str, Any]], bool]:

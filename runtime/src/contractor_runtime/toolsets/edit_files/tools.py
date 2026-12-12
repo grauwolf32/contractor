@@ -320,7 +320,8 @@ class EditTextTool(_BaseEditTool):
     description = """Replace an exact text fragment in an existing project file.
 
     Read the file first and include enough surrounding text to make old unique.
-    Matching preserves whitespace and indentation and normalizes newline style.
+    Matching preserves whitespace and indentation. Line endings are normalized
+    only in files with a uniform newline style. Mixed files use literal text.
     A missing match or ambiguous match fails unless replace_all allows ambiguity.
 
     Args:
@@ -346,7 +347,7 @@ class EditTextTool(_BaseEditTool):
 
         def transform(current: str) -> str:
             _require_editable_text(current)
-            style = newline_style(current)
+            style = _uniform_newline(current)
             needle = _normalize_newlines(old, style)
             replacement = _normalize_newlines(new, style)
             count = current.count(needle)
@@ -394,7 +395,10 @@ class ReplaceRangeTool(_BaseEditTool):
             lines = split_lines(current, keepends=True)
             if start_line > len(lines) or end_line > len(lines):
                 raise FilesystemToolError("workspace_line_invalid")
-            style = newline_style(current)
+            selected = "".join(lines[start_line - 1 : end_line])
+            style = _uniform_newline(selected)
+            if start_line == end_line and not _ends_newline(selected):
+                style = newline_style(current)
             replacement = _normalize_newlines(content, style)
             # The last replaced line keeps its line break, including the
             # file's trailing newline when the range ends at EOF.
@@ -403,16 +407,28 @@ class ReplaceRangeTool(_BaseEditTool):
                 and _ends_newline(lines[end_line - 1])
                 and not _ends_newline(replacement)
             ):
-                replacement += style
+                replacement += newline_style(lines[end_line - 1])
             lines[start_line - 1 : end_line] = [replacement] if replacement else []
             return "".join(lines)
 
         return await self._invoke(lambda: self._session._writer.update_text(path, transform))
 
 
-def _normalize_newlines(value: str, newline: str) -> str:
+def _uniform_newline(text: str) -> str | None:
+    """Normalizing a mixed file's needle could select an entirely different occurrence."""
+    pairs = text.count("\r\n")
+    if pairs:
+        return "\r\n" if text.count("\r") == text.count("\n") == pairs else None
+    if "\r" in text:
+        return None if "\n" in text else "\r"
+    return "\n"
+
+
+def _normalize_newlines(value: str, newline: str | None) -> str:
     if not isinstance(value, str):
         raise FilesystemToolError("binary_file_unsupported")
+    if newline is None:
+        return value
     return value.replace("\r\n", "\n").replace("\r", "\n").replace("\n", newline)
 
 
