@@ -100,3 +100,105 @@ def test_material_selectors_reject_versions_and_discovery_survives_response_boun
 def test_invalid_material_names_are_tool_input_errors(selector):
     with pytest.raises(ToolInputError, match="namespace/name only"):
         SelectedVersions().resolve(selector)
+
+
+def test_failed_window_never_selects_an_unseen_revision_even_on_cache_hits(tmp_path):
+    async def scenario():
+        client, state = MemoryArtifactClient(), WorkerState()
+        tools = await make_tools(tmp_path, client, state)
+        versions = state.resources.selected_versions
+        read = tools["read_artifact"]
+        key = ("worker-space", "report")
+        original = client.seed(*key, "text/markdown", b"first")
+        await read(*key)
+        current = client.seed(*key, "text/markdown", b"newer")
+        cursor = read.artifact_observation_cursor
+        for kwargs in ({"start_line": 42}, {"line_offset": 50}):
+            versions.begin_response()
+            with pytest.raises(ToolInputError):
+                await read(*key, **kwargs)
+            versions.begin_response()
+            assert versions.base(*key) == original.revision
+            assert read.observed_exact_refs_since(cursor) == ()
+            with pytest.raises(ValueError, match="CAS"):
+                await tools["write_report"]("unreviewed")
+            assert client.bindings[key].data == b"newer"
+        assert (await read(*key))["text"] == "newer"
+        assert client.read_calls == 2
+        versions.begin_response()
+        assert versions.base(*key) == current.revision
+        await tools["write_report"]("reviewed")
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("kind", ["openapi", "likec4", "source", "text"])
+def test_failed_load_does_not_select_an_existing_target(tmp_path, kind):
+    import test_likec4_toolset as likec4
+    import test_openapi_toolset as openapi
+    import test_source_analysis_toolset as source
+
+    async def scenario():
+        client, state = MemoryArtifactClient(), WorkerState()
+        versions = state.resources.selected_versions
+        tools = await make_tools(tmp_path, client, state)
+        ns = "worker-space"
+        name, media, loader = {
+            "openapi": ("openapi", "application/json", "load_openapi"),
+            "likec4": ("architecture", "text/plain", "load_likec4"),
+            "source": ("source", "application/zip", "open_source_archive"),
+            "text": ("report", "text/markdown", "read_artifact"),
+        }[kind]
+        if kind == "source":
+            tools.update(await source.make_tools(tmp_path, client, state))
+        elif kind in ("likec4", "openapi"):
+            module = likec4 if kind == "likec4" else openapi
+            tools.update(await module.make_tools(tmp_path, client, state, namespace=ns))
+        client.seed(ns, name, media, b"\xff")
+        versions.begin_response()
+        with pytest.raises(ValueError):
+            await tools[loader](ns, name)
+        versions.begin_response()
+        assert versions.base(ns, name) is None
+        with pytest.raises(ValueError, match="CAS"):
+            await tools["write_text_artifact"](name, "replacement", "text/plain")
+        assert client.bindings[ns, name].data == b"\xff"
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("kind", ["openapi", "likec4"])
+def test_initial_document_conversion_uses_its_own_validated_read_only(tmp_path, kind):
+    import json
+
+    import test_likec4_toolset as likec4
+    import test_openapi_toolset as openapi
+
+    async def scenario():
+        client, state = MemoryArtifactClient(), WorkerState()
+        versions = state.resources.selected_versions
+        ns = "worker-space"
+        if kind == "openapi":
+            module, name, media = openapi, "openapi", "application/json"
+            data = json.dumps(openapi.minimal_document("Example")).encode()
+        else:
+            module, name, media = likec4, "architecture", "text/plain"
+            data = likec4.BASE_DOCUMENT.encode()
+        tools = await module.make_tools(tmp_path, client, state, namespace=ns)
+        load = tools[f"load_{kind}"]
+        original = client.seed(ns, name, media, data)
+        versions.begin_response()
+        result = await load(ns, name)
+        assert result["changed"] and result["artifact"]["revision"] != original.revision
+        assert versions.base(ns, name) is None
+        assert client.write_calls == 1
+        versions.begin_response()
+        assert not (await load(ns, name))["changed"]
+        newer = client.seed(ns, name, media, data)
+        with pytest.raises(ToolInputError, match="changed"):
+            await load(ns, name)
+        versions.begin_response()
+        assert versions.base(ns, name) == result["artifact"]["revision"]
+        assert client.bindings[ns, name].revision == newer.revision
+
+    asyncio.run(scenario())

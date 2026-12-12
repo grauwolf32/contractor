@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V552-001
+title: Select artifact versions only after successful reads and resume document seeds safely
+milestone: runtime-owned-tool-versions-2026-11
+epic: projects-artifacts
+kind: defect
+introduced_by: V479-001
+priority: P1
+status: completed
+implementation_commit: d84b405fe4a64d67ebba3e886d6c42c924568d48
+depends_on: []
+languages: [python, markdown]
+goal: Select artifact versions only after successful reads and resume document seeds safely.
+context:
+  authority: On 2026-12-12 the user requested all eight reviewed tool fixes together. The implementation and grouping are agent proposals.
+  specification: [docs/spec/artifacts/artifact-store.md#ART-R147]
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/common/versions.py:157 and :164 remember bytes even after invalid UTF-8 or an invalid line window. A later write can replace an unseen report. toolsets/common/document_session.py:171 rejects the first valid format conversion on the same binding.
+  siblings: >-
+    Handle fresh and cached reads, document loads, archive opens and Worker observation. Keep raw Artifact transport, independent exact writes and ordinary conflict recovery intact.
+scope:
+  in:
+    - Select artifact versions only after successful reads and resume document seeds safely with regression tests through the Runtime tools.
+  out:
+    - Live runs, deployment, model selection, Server storage and public API changes.
+acceptance_criteria:
+  - id: A1
+    text: A failed content selection leaves the prior base unchanged even across model responses. A successful current read or cached read selects its exact revision.
+  - id: A2
+    text: A validated same-target conversion can use its own exact read on first load. Preserve frozen sibling bases and detect external changes without refreshing stale writes.
+  - id: A3
+    text: Reproduce the original failure on the real tool or workspace path and retain automated regression coverage.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_run_artifacts_toolset.py tests/test_text_artifacts_toolset.py tests/test_artifact_images.py tests/test_artifact_cursors.py tests/test_artifacts.py tests/test_worker_artifact_bindings.py tests/test_adk_runtime.py tests/test_likec4_toolset.py tests/test_openapi_toolset.py tests/test_source_analysis_toolset.py tests/test_sitemap_tools.py tests/test_tool_versions.py tests/test_report_authoring.py tests/test_tool_repeats.py tests/test_worker_guidance.py tests/test_findings_reader_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  focused: >-
+    587 tests passed across the affected readers, publishers, image delivery and Worker modules. With a scripted ADK Worker and an in-memory revision store, a concurrent report edit survived invalid line and offset reads. A subsequent successful read selected the new version. Valid JSON and plain text seeds converted on their first load. Invalid ZIP and document loads left bindings unchanged.
+  combined: >-
+    The combined affected Runtime suite passed 826 tests with warnings as errors.
+    One Linux-only local filename test was skipped on macOS. make lint and
+    git diff --check passed. No live model or deployment was used.

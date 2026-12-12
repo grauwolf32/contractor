@@ -215,6 +215,7 @@ def test_workspace_diff_is_a_patch_git_applies_exactly(
             "progress.log": "fetch 10%\rfetch 20%\ndone\n",
             "crlf.txt": "x\r\ny\r\n",
             "dir/removed.txt": "gone",
+            "dir/empty removed.txt": "",
         },
         binary_paths={"image.bin"},
     )
@@ -227,6 +228,7 @@ def test_workspace_diff_is_a_patch_git_applies_exactly(
             "progress.log": "fetch 10%\rfetch 30%\ndone\n",
             "crlf.txt": "x\r\nY\r\n",
             "dir/created.txt": "new",
+            'dir/empty "new".txt': "",
         },
     )
     patch = overlay._workspace_diff(before, after, "", overlay.MAX_DIFF_BYTES, 0).text
@@ -248,6 +250,7 @@ def test_workspace_diff_is_a_patch_git_applies_exactly(
     )
     assert applied.returncode == 0, applied.stderr
     assert not (work / "dir/removed.txt").exists()
+    assert not (work / "dir/empty removed.txt").exists()
     for path, text in after.text_files.items():
         assert (work / path).read_bytes() == text.encode("utf-8"), path
 

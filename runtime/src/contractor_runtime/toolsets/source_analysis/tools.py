@@ -24,7 +24,7 @@ from contractor_runtime.contracts.settings import (
     default_source_archive_limits,
 )
 from contractor_runtime.core.input_errors import ToolInputError
-from contractor_runtime.core.lines import line_spans, split_lines
+from contractor_runtime.core.lines import line_spans
 from contractor_runtime.projectfs.operation_guard import WorkspaceOperationGuard
 from contractor_runtime.projectfs.paths import (
     ProjectPathError,
@@ -39,7 +39,7 @@ from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
     _reject_unconfigured_client,
 )
-from contractor_runtime.toolsets.common.document_page import DocumentCursors
+from contractor_runtime.toolsets.common.document_page import DocumentCursors, DocumentPage
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.line_window import (
     MAX_READ_BYTES as MAX_VISIBLE_READ_BYTES,
@@ -218,14 +218,31 @@ class _SourceArchiveSession:
         regex: bool,
         case_sensitive: bool,
         max_results: int,
+        cursor: str,
     ) -> dict[str, Any]:
         _validate_search(query, path_pattern, regex, case_sensitive, max_results)
         async with self._lock:
-            files = self._require_open().files
+            summary = self._require_open()
+            page = self._cursors.page(
+                cursor,
+                {
+                    "archive": summary.artifact.model_dump(by_alias=True),
+                    "query": query,
+                    "pattern": path_pattern,
+                    "regex": regex,
+                    "caseSensitive": case_sensitive,
+                },
+                multi_file=True,
+            )
 
             def select_and_scan() -> dict[str, Any]:
                 return self._search_files(
-                    _select_files(files, path_pattern), query, regex, case_sensitive, max_results
+                    _select_files(summary.files, path_pattern),
+                    query,
+                    regex,
+                    case_sensitive,
+                    max_results,
+                    page,
                 )
 
             return await self._guard.run(select_and_scan, deadline=self._deadline())
@@ -351,6 +368,7 @@ class _SourceArchiveSession:
         use_regex: bool,
         case_sensitive: bool,
         max_results: int,
+        page: DocumentPage,
     ) -> dict[str, Any]:
         compiled: Any | None = None
         needle = query if case_sensitive else query.casefold()
@@ -363,22 +381,42 @@ class _SourceArchiveSession:
         matches: list[dict[str, Any]] = []
         scanned_bytes = 0
         scanned_files = 0
-        truncated = False
+        skipped_files = 0
+
+        def result(cursor: str | None) -> dict[str, Any]:
+            return {
+                "matches": matches,
+                "scannedFiles": scanned_files,
+                "scannedBytes": scanned_bytes,
+                "skippedFiles": skipped_files,
+                "truncated": cursor is not None or skipped_files > 0,
+                "nextCursor": cursor,
+            }
+
         deadline = time.monotonic() + MAX_SEARCH_SECONDS
-        for source in files:
+        # Sign the member index, line number and character position together
+        # so a late page does not have to recount all earlier lines.
+        for index in range(page.member, len(files)):
+            source = files[index]
+            if index > page.member and time.monotonic() >= deadline:
+                return result(page.cursor(0, member=index))
+            if source.size > MAX_SEARCH_SCANNED_BYTES:
+                # A whole-file digest is required. Retrying this same member
+                # on an empty page could never make progress.
+                skipped_files += 1
+                continue
             if scanned_bytes + source.size > MAX_SEARCH_SCANNED_BYTES:
-                truncated = True
-                break
-            if time.monotonic() >= deadline:
-                truncated = True
-                break
+                return result(page.cursor(0, member=index))
             content = self._read_file(source)
             scanned_bytes += source.size
             scanned_files += 1
-            for line_number, line in enumerate(split_lines(content), start=1):
-                if time.monotonic() >= deadline:
-                    truncated = True
-                    break
+            first = page.line if index == page.member else 1
+            offset = page.offset if index == page.member else 0
+            for line_number, (start, end) in enumerate(line_spans(content, offset), start=first):
+                # Always advance past at least one line after relocating.
+                if (index > page.member or line_number > first) and time.monotonic() >= deadline:
+                    return result(page.cursor(start, line=line_number, member=index))
+                line = content[start:end].rstrip("\r\n")
                 try:
                     if compiled is not None:
                         match = compiled.search(line, timeout=REGEX_LINE_TIMEOUT_SECONDS)
@@ -389,6 +427,8 @@ class _SourceArchiveSession:
                     raise ToolInputError("regular expression search timed out") from error
                 if span is None:
                     continue
+                if len(matches) == max_results:
+                    return result(page.cursor(start, line=line_number, member=index))
                 excerpt, offset = search_excerpt(line, span)
                 matches.append(
                     {
@@ -400,20 +440,7 @@ class _SourceArchiveSession:
                         "textTruncated": len(line) > len(excerpt),
                     }
                 )
-                if len(matches) >= max_results:
-                    truncated = True
-                    return {
-                        "matches": matches,
-                        "scannedFiles": scanned_files,
-                        "scannedBytes": scanned_bytes,
-                        "truncated": truncated,
-                    }
-        return {
-            "matches": matches,
-            "scannedFiles": scanned_files,
-            "scannedBytes": scanned_bytes,
-            "truncated": truncated,
-        }
+        return result(None)
 
     def _read_file(self, source: _SourceFile) -> str:
         path = self._source_path.joinpath(*PurePosixPath(source.path).parts)
@@ -466,6 +493,7 @@ class OpenSourceArchiveTool(_BaseSourceTool):
     async def _open(self, namespace: str, name: str) -> dict[str, Any]:
         ref = await self._client.select(namespace, name)
         summary = await self._session.open(ref)
+        self._client.versions.observe(summary.artifact)
         return summary.payload()
 
 
@@ -503,8 +531,9 @@ class SearchSourceTool(_BaseSourceTool):
     name = "search_source"
     description = """Search UTF-8 files in the archive opened by open_source_archive.
 
-    Search has time, scan and output limits. Narrow query or path_pattern if the
-    result is truncated.
+    Continue with nextCursor and the same query and matching options until it
+    is null. A positive skippedFiles count means that some members exceeded
+    the per-page scan budget. Use list_source_files and read_source for those files.
 
     Args:
         query: Non-empty literal string or regular expression, at most 512 characters.
@@ -513,9 +542,10 @@ class SearchSourceTool(_BaseSourceTool):
         regex: Interpret query as a regular expression; defaults to false.
         case_sensitive: Match letter case; defaults to false.
         max_results: Maximum matches to return, from 1 to 100; defaults to 100.
+        cursor: Opaque nextCursor from the previous page. Empty starts a search.
 
     Returns:
-        File/line matches and snippets, scannedFiles, scannedBytes and truncated.
+        Matches with snippets, scannedFiles, scannedBytes, skippedFiles, truncated and nextCursor.
     """
 
     async def __call__(
@@ -525,6 +555,7 @@ class SearchSourceTool(_BaseSourceTool):
         regex: bool = False,
         case_sensitive: bool = False,
         max_results: int = MAX_SEARCH_RESULTS,
+        cursor: str = "",
     ) -> dict[str, Any]:
         arguments = {
             "query_sha256": hashlib.sha256(query.encode("utf-8", errors="replace")).hexdigest()
@@ -544,10 +575,12 @@ class SearchSourceTool(_BaseSourceTool):
                 regex=regex,
                 case_sensitive=case_sensitive,
                 max_results=max_results,
+                cursor=cursor,
             ),
             lambda result: {
                 "matches": len(result["matches"]),
                 "scannedFiles": result["scannedFiles"],
+                "skippedFiles": result["skippedFiles"],
                 "scannedBytes": result["scannedBytes"],
                 "truncated": result["truncated"],
             },

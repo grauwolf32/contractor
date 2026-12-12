@@ -637,7 +637,9 @@ Workflow lineage, not evidence that a Worker edited the tree.
 **WSP-R104.** `rollback_changes` restores `B`, not original sources `S`;
 restoring one path also recreates its parent directories deleted since `B`, but
 fails with `workspace_type_conflict` instead of replacing a parent that became
-a file.
+a file. A successful rollback reports whether the selected tree changed.
+An unchanged selection preserves the generation and any prepared export.
+A path absent in both trees still fails with `workspace_not_found`.
 
 **WSP-R105.** Exported overlay state describes the cumulative `S -> F`.
 
@@ -709,7 +711,8 @@ media type `text/x-diff`, relative paths, LF syntax and bounded context.
 **WSP-R122.** As in git, only LF ends a line (CR, the CR of CRLF and Unicode
 separators such as form feed or U+2028 stay in their line), and a side without a
 final newline carries `\ No newline at end of file`, so the text changes apply
-with `git apply`.
+with `git apply`. Empty text file creation and deletion use Git file mode
+headers with no content hunk. Both paged and exported diffs preserve them.
 
 **WSP-R123.** The human diff is for analysis and review, not
 authoritative reconstruction.
@@ -768,6 +771,21 @@ their contents. Cancelling the call does not let `close` remove the extracted
 tree until that thread returns (WSP-R75, FAIL-WSP-3); the guard's operation
 deadline bounds the step and fences the session when it expires. Results,
 ordering, totals and truncation do not depend on where the step runs.
+
+`search_source` pages in path and line order. A signed `nextCursor` binds the
+exact archive, query, glob, case and regex options to the first unread file
+and line, including its character offset to avoid recounting the prefix.
+Changing the page size is allowed. Invalid or mismatched cursors
+fail before scanning. A full page looks ahead for another match within the
+remaining [LIM-WSP-18](../platform/limits.md) budget. Exhaustion at exactly
+the requested count is complete. A time or byte boundary resumes at the first
+unscanned position, with at least one line of forward progress on a nonempty
+first member after relocation. The session guard still owns the deadline.
+
+Files are verified whole. A member larger than the entire scan budget is
+counted in `skippedFiles` and skipped so later files remain reachable. A page
+reports `truncated` if it skipped files or has a continuation. A null cursor
+ends pagination. For omitted members use `list_source_files` and `read_source`.
 
 `read_source` also prepares its complete response inside that operation guard:
 file reading, line counting and the bounded UTF-8 window run off the event loop.

@@ -12,11 +12,10 @@ _LINE_BREAK = re.compile(_LINE_BREAK_PATTERN)
 LINE_BREAK_BYTES = re.compile(_LINE_BREAK_PATTERN.encode("ascii"))
 
 
-def line_spans(text: str) -> Iterator[tuple[int, int]]:
-    """Yield line boundaries, including their ends, without copying the lines."""
+def line_spans(text: str, start: int = 0) -> Iterator[tuple[int, int]]:
+    """Yield spans from a known line start without copying or scanning the prefix."""
 
-    start = 0
-    for match in _LINE_BREAK.finditer(text):
+    for match in _LINE_BREAK.finditer(text, start):
         yield start, match.end()
         start = match.end()
     if start < len(text):

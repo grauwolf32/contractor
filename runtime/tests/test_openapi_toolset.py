@@ -2536,3 +2536,100 @@ def test_openapi_name_cursor_stops_at_item_limit_and_rejects_stale_pages(tmp_pat
             await listing(cursor)
 
     asyncio.run(scenario())
+
+
+def test_openapi_mutations_preserve_json_scalar_types(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="openapi",
+            project_workspace=StaticWorkspaceReader({"app.py": "example"}),
+        )
+        await tools["initialize_openapi"]("Example")
+        upsert = tools["upsert_openapi_component"]
+        files = ["app.py"]
+        first = await upsert("examples", "Flag", {"value": {"flags": [1, False]}}, files)
+        second = await upsert("examples", "Flag", {"value": {"flags": [True, 0]}}, files)
+        assert second["changed"] and first["artifact"] != second["artifact"]
+        repeat = await upsert("examples", "Flag", {"value": {"flags": [True, 0]}}, files)
+        assert not repeat["changed"] and second["artifact"] == repeat["artifact"]
+        item = valid_path_item()
+        item["get"]["x-flag"] = False
+        await tools["upsert_openapi_path"]("/example", item, files)
+        result = await tools["upsert_openapi_path"]("/example", {"get": {"x-flag": 0}}, files)
+        assert result["changed"]
+        stored = yaml.safe_load(client.bindings["openapi", "openapi"].data)
+        assert type(stored["paths"]["/example"]["get"]["x-flag"]) is int
+        flags = stored["components"]["examples"]["Flag"]["value"]["flags"]
+        assert flags[0] is True and type(flags[1]) is int and flags[1] == 0
+
+    asyncio.run(scenario())
+
+
+def test_openapi_reads_bound_complete_encoded_results(tmp_path: Path, monkeypatch) -> None:
+    async def scenario() -> None:
+        tools = await make_tools(
+            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="openapi"
+        )
+        limit = openapi_module.MAX_TARGETED_RESULT_BYTES
+        for method, description in (
+            ("read_openapi_document", "\\" * 140000),
+            ("get_openapi_info", "x" * (limit - 94)),
+        ):
+            await tools["initialize_openapi"]("Example", description=description)
+            with pytest.raises(ToolInputError, match="model output limit"):
+                await tools[method]()
+        await tools["initialize_openapi"]("Example")
+        for method in (
+            "get_openapi_info",
+            "read_openapi_document",
+            "list_openapi_tags",
+            "list_openapi_servers",
+        ):
+            monkeypatch.setattr(openapi_module, "MAX_TARGETED_RESULT_BYTES", limit)
+            result = await tools[method]()
+            size = len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode())
+            monkeypatch.setattr(openapi_module, "MAX_TARGETED_RESULT_BYTES", size)
+            assert await tools[method]() == result
+            monkeypatch.setattr(openapi_module, "MAX_TARGETED_RESULT_BYTES", size - 1)
+            with pytest.raises(ToolInputError, match="model output limit"):
+                await tools[method]()
+
+    asyncio.run(scenario())
+
+
+def test_validate_openapi_rejects_malformed_diagnostics(tmp_path: Path, monkeypatch) -> None:
+    async def scenario() -> None:
+        tools = await make_tools(
+            tmp_path,
+            MemoryArtifactClient(),
+            WorkerState(),
+            namespace="openapi",
+            project_workspace=StaticWorkspaceReader({"app.py": "example"}),
+        )
+        await tools["initialize_openapi"]("Example")
+        await tools["upsert_openapi_path"]("/example", valid_path_item(), ["app.py"])
+        monkeypatch.setattr(openapi_module.shutil, "which", lambda _: "/fixture/vacuum")
+        report = subprocess.CompletedProcess([], 0, b"[]", b"")
+        monkeypatch.setattr(openapi_module, "run_tool_command", AsyncMock(return_value=report))
+        for raw in (
+            b"[null]",
+            b'[{"message":"missing severity"}]',
+            b'[{"severity":"0","message":"error"}]',
+            b'[{"severity":true,"message":"invalid"}]',
+            b'[{"severity":4,"message":"unknown"}]',
+            b'[{"severity":2,"message":"info"},{}]',
+            b'[{"severity":2,"message":null}]',
+            b'[{"severity":0,"severity":2,"message":"duplicate"}]',
+        ):
+            report.stdout = raw
+            result = await tools["validate_openapi"]()
+            assert not result["valid"] and result["validatorExecutionError"]
+            assert result["structuralErrors"] == []
+        report.stdout = b'[{"severity":2,"message":"info"}]'
+        assert (await tools["validate_openapi"]())["valid"]
+
+    asyncio.run(scenario())
