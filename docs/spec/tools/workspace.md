@@ -637,7 +637,9 @@ Workflow lineage, not evidence that a Worker edited the tree.
 **WSP-R104.** `rollback_changes` restores `B`, not original sources `S`;
 restoring one path also recreates its parent directories deleted since `B`, but
 fails with `workspace_type_conflict` instead of replacing a parent that became
-a file.
+a file. A successful rollback reports whether the selected tree changed.
+An unchanged selection preserves the generation and any prepared export.
+A path absent in both trees still fails with `workspace_not_found`.
 
 **WSP-R105.** Exported overlay state describes the cumulative `S -> F`.
 
@@ -709,7 +711,8 @@ media type `text/x-diff`, relative paths, LF syntax and bounded context.
 **WSP-R122.** As in git, only LF ends a line (CR, the CR of CRLF and Unicode
 separators such as form feed or U+2028 stay in their line), and a side without a
 final newline carries `\ No newline at end of file`, so the text changes apply
-with `git apply`.
+with `git apply`. Empty text file creation and deletion use Git file mode
+headers with no content hunk. Both paged and exported diffs preserve them.
 
 **WSP-R123.** The human diff is for analysis and review, not
 authoritative reconstruction.
