@@ -1,0 +1,44 @@
+schema_version: '1.0'
+id: V558-001
+title: Verify the scope and lifetime of selected sitemap document revisions
+milestone: project-sitemap-2026-10
+epic: projects-artifacts
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V410-002, V554-004]
+languages: [go, markdown]
+goal: Preserve the distinction between a saved selection, its original attachments and the full Project map when documents move between Runs.
+context:
+  authority: >-
+    User 2026-12-13 requested continuation after V554. This regression coverage is an agent proposal
+    for the existing saved document guarantees. The bridge remains the primary proxy and Caido optional.
+  specification:
+    - docs/spec/artifacts/project-sitemap.md#SMT-R16
+    - docs/spec/artifacts/artifact-store.md#ART-R80
+    - docs/spec/artifacts/projects.md#PRJ-R25
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R63
+  review: >-
+    V410-006 A3 needs evidence for the lifetime of a selected document. Separate tests currently
+    exercise full-map input history and creation of a snapshot with retained originals. The catalog
+    process test exercises valid maps but does not check the snapshot media type as a negative case.
+scope:
+  in:
+    - Test a stored selection across two Project Run scopes with the ordinary publication and input mechanisms, bounded history and local synthetic documents.
+    - Verify both saved-document Workflows reject a context in the full map slot at Run creation. Clarify the guide and the remaining acceptance boundary.
+  out:
+    - Production behavior or catalog changes, automatic reference expansion, network collection, deployment and completion of the wider composition or release gate.
+acceptance_criteria:
+  - id: A1
+    text: After the map advances, a second Run retains exactly the selected snapshot bytes and source revision. An evicted selection fails without substituting current.
+  - id: A2
+    text: Only the explicitly selected document crosses the Run boundary. The original attachment is frozen in the producing Run and its nested reference grants no copy in the recipient.
+  - id: A3
+    text: Both shipped saved-document Workflows reject an incompatible context before execution. The original map stays unchanged and valid inputs still work.
+tests:
+  - command: go test -count=1 ./internal/projectsitemap
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=e2e -run '^TestProjectSitemapServerOperationsAcrossProductionProcesses$' ./tests/e2e
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
