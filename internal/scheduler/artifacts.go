@@ -25,6 +25,28 @@ func NewArtifactServiceResolver(service *artifacts.Service) (*ArtifactServiceRes
 	return &ArtifactServiceResolver{service: service}, nil
 }
 
+func (r *ArtifactServiceResolver) ResolveBatch(ctx context.Context, runID string, refs []contracts.ArtifactRef) ([]*ResolvedArtifact, error) {
+	store, err := r.service.Run(runID)
+	if err != nil {
+		return nil, err
+	}
+	values, err := store.ResolveBindings(ctx, refs)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*ResolvedArtifact, len(refs))
+	for i, value := range values {
+		if value == (contracts.ExactArtifact{}) {
+			continue
+		}
+		if value.Ref.ValidateExact() != nil {
+			return nil, blob.ErrIntegrity
+		}
+		result[i] = &ResolvedArtifact{Ref: value.Ref, MediaType: value.MediaType}
+	}
+	return result, nil
+}
+
 func (r *ArtifactServiceResolver) Resolve(
 	ctx context.Context,
 	runID string,

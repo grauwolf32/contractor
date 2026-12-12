@@ -26,13 +26,13 @@ SELECT input.ordinality, revision.revision, version.media_type,
   JOIN artifact_blobs AS blob ON blob.sha256 = version.blob_sha256
  ORDER BY input.ordinality`
 
-// describeExactSQL resolves exact revisions $3..$5 of the bindings of scope
+// describeBindingsSQL resolves current or exact revisions of the bindings of scope
 // ($1, $2), passed as parallel arrays, to their media type, size and digest in
 // request order, tagging each row with its 1-based request ordinal; a missing
 // reference yields no row. It reads no payload. Used by
-// Repository.DescribeExact.
-var describeExactSQL = `
-SELECT input.ordinality, version.media_type, blob.size_bytes,
+// Repository.ResolveBindings and Repository.DescribeExact.
+var describeBindingsSQL = `
+SELECT input.ordinality, revision.revision, version.media_type, blob.size_bytes,
        'sha256:' || encode(blob.sha256, 'hex')
   FROM unnest($3::text[], $4::text[], $5::text[])
        WITH ORDINALITY AS input(namespace, name, revision, ordinality)
@@ -42,7 +42,20 @@ SELECT input.ordinality, version.media_type, blob.size_bytes,
   JOIN artifact_binding_revisions AS revision
     ON revision.scope_kind = binding.scope_kind AND revision.scope_id = binding.scope_id
    AND revision.namespace = binding.namespace AND revision.name = binding.name
-   AND revision.revision = input.revision
+   AND revision.revision = COALESCE(input.revision, binding.current_revision)
   JOIN artifact_versions AS version ON version.version_id = revision.version_id
   JOIN artifact_blobs AS blob ON blob.sha256 = version.blob_sha256
  ORDER BY input.ordinality`
+
+// lockRevisionsSQL locks in caller order, including repeated aliases.
+// The ordinal identifies the first gap without another round trip.
+const lockRevisionsSQL = `
+SELECT input.ordinality
+FROM unnest($3::text[], $4::text[], $5::text[])
+    WITH ORDINALITY AS input(namespace, name, revision, ordinality)
+JOIN artifact_binding_revisions AS revision
+  ON revision.scope_kind = $1 AND revision.scope_id = $2
+ AND revision.namespace = input.namespace AND revision.name = input.name
+ AND revision.revision = input.revision
+ORDER BY input.ordinality
+FOR KEY SHARE OF revision`

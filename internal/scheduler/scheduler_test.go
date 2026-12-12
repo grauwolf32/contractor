@@ -3048,6 +3048,21 @@ func (r *memoryArtifactResolver) SaveSummary(
 	return ref.Clone(), nil
 }
 
+func (r *memoryArtifactResolver) ResolveBatch(ctx context.Context, id string, refs []contracts.ArtifactRef) ([]*ResolvedArtifact, error) {
+	result := make([]*ResolvedArtifact, len(refs))
+	for i, ref := range refs {
+		value, err := r.Resolve(ctx, id, ref)
+		if errors.Is(err, artifacts.ErrArtifactNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		result[i] = &value
+	}
+	return result, nil
+}
+
 func (r *memoryArtifactResolver) Resolve(
 	_ context.Context, runID string, ref contracts.ArtifactRef,
 ) (ResolvedArtifact, error) {

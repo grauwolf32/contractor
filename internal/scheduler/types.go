@@ -228,6 +228,8 @@ type ResolvedArtifact struct {
 }
 
 type ArtifactResolver interface {
+	// ResolveBatch preserves request order and leaves missing positions nil.
+	ResolveBatch(context.Context, string, []contracts.ArtifactRef) ([]*ResolvedArtifact, error)
 	Resolve(context.Context, string, contracts.ArtifactRef) (ResolvedArtifact, error)
 	SaveSummary(ctx context.Context, runID, namespace, sourceStageID, summary string) (contracts.ArtifactRef, error)
 }
