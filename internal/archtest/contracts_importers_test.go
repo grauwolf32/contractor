@@ -37,6 +37,8 @@ var contractsImporters = map[string][]string{
 	"internal/operations/memorysnapshot":          {"ArtifactRef", "APIVersion"},
 	"internal/operations/publishfindings":         {"ArtifactRef", "APIVersion", "TerminationError"},
 	"internal/operations/openapiwork":             {"ArtifactRef", "APIVersion"},
+	"internal/operations/transform":               {"ArtifactRef", "APIVersion"},
+	"internal/artifactops":                        {"ExactArtifact", "ValidName"},
 	"internal/operations/artifactcopy":            {"ArtifactRef", "APIVersion"},
 	"internal/configload/configloadtest":          {"ResolvedAgentTemplate"},
 	"internal/operations":                         {"ArtifactRef", "ValidResourceID"},

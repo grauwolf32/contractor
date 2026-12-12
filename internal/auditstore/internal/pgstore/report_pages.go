@@ -9,7 +9,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
+
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
@@ -126,25 +126,8 @@ func (s *ClaimStore) prepareReportPage(ctx context.Context, audit auditstore.Aud
 	return nil
 }
 
-// reportTask projects the existing retained Task contract. It does not derive
-// a security verdict from technical completion or interpret provider payloads.
-type reportTaskEntry struct {
-	Task          auditcontract.Task                 `json:"task" strictjson:"required"`
-	Ordinal       int                                `json:"ordinal" strictjson:"required"`
-	Iteration     int                                `json:"iteration" strictjson:"required"`
-	Source        auditstore.TaskSource              `json:"source" strictjson:"required"`
-	State         auditstore.TaskState               `json:"state" strictjson:"required"`
-	Attempts      int                                `json:"attempts" strictjson:"required"`
-	LastExecution *string                            `json:"lastExecutionId" strictjson:"required,nullable"`
-	Hypothesis    *auditcontract.Hypothesis          `json:"hypothesis" strictjson:"required,nullable"`
-	Result        *auditcontract.Material            `json:"result" strictjson:"required,nullable"`
-	Findings      *auditstore.CanonicalFindingResult `json:"findings" strictjson:"required,nullable"`
-	Stop          *auditcontract.TaskStop            `json:"stop" strictjson:"required,nullable"`
-	Gap           *string                            `json:"gapCode" strictjson:"required,nullable"`
-}
-
-func reportTask(task auditstore.Task) reportTaskEntry {
-	return reportTaskEntry{Task: task.Document, Ordinal: task.Ordinal, Iteration: task.Iteration,
+func reportTask(task auditstore.Task) auditstore.ReportTaskEntry {
+	return auditstore.ReportTaskEntry{Task: task.Document, Ordinal: task.Ordinal, Iteration: task.Iteration,
 		Source: task.Source, State: task.State, Attempts: task.Attempts, LastExecution: task.LastExecution,
 		Hypothesis: task.Hypothesis, Result: task.Result, Findings: task.Findings, Stop: task.Stop, Gap: task.GapCode}
 }

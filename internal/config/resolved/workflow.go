@@ -114,7 +114,7 @@ func ValidateStageWorkspace(
 	export := context.Workspace.Export
 	state, stateExists := result.Artifacts[export.State]
 	diff, diffExists := result.Artifacts[export.Diff]
-	if !stateExists || len(state.MediaTypes) != 1 || state.MediaTypes[0] != "application/vnd.contractor.workspace-overlay+json" {
+	if !stateExists || len(state.MediaTypes) != 1 || state.MediaTypes[0] != contracts.OverlayMediaType {
 		return fmt.Errorf("context.workspace.export.state must name a result slot with exact workspace overlay media type")
 	}
 	if !diffExists || len(diff.MediaTypes) != 1 || diff.MediaTypes[0] != "text/x-diff" {
@@ -170,6 +170,16 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
 		if stage.Operation != nil {
+			if stage.Operation.Ref == contracts.MaterialSetMerge {
+				for _, input := range stage.Context.Artifacts {
+					if !workflow.Inputs[input.Name].MaterialSet {
+						return fmt.Errorf("material merge requires declared material sets")
+					}
+				}
+				if stage.Context.Artifacts["left"].Name == stage.Context.Artifacts["right"].Name {
+					return fmt.Errorf("material merge requires distinct input slots")
+				}
+			}
 			for _, binding := range stage.Operation.Arguments {
 				if binding.Source == "parameter" {
 					parameter, exists := workflow.Parameters[binding.Name]

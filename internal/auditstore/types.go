@@ -2,6 +2,7 @@ package auditstore
 
 import (
 	"encoding/json"
+	"fmt"
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
@@ -128,6 +129,22 @@ type Limits struct {
 	MaxSubmittedRuns   int   `json:"maxSubmittedRuns"`
 	MaxItemRunAttempts int   `json:"maxItemRunAttempts"`
 	MaxEvidenceBytes   int64 `json:"maxEvidenceBytes"`
+}
+
+func (value Limits) Validate() error {
+	if value.MaxRounds < 1 || value.MaxRounds > 32 || value.BatchSize < 1 || value.BatchSize > 64 ||
+		value.MaxItemsPerRound < 1 || value.MaxItemsPerRound > 10_000 ||
+		value.MaxItemsTotal < 1 || value.MaxItemsTotal > 100_000 ||
+		value.MaxSubmittedRuns < 1 || value.MaxSubmittedRuns > 1_000_000 ||
+		value.MaxItemRunAttempts < 1 || value.MaxItemRunAttempts > 10 ||
+		value.MaxEvidenceBytes < 1 || value.MaxEvidenceBytes > 1<<30 {
+		return fmt.Errorf("%w: Audit limits are invalid", ErrInvalid)
+	}
+	if value.BatchSize > value.MaxItemsPerRound || value.MaxItemsPerRound > value.MaxItemsTotal ||
+		value.MaxSubmittedRuns < (value.MaxItemsTotal+value.BatchSize-1)/value.BatchSize {
+		return fmt.Errorf("%w: Audit limits are inconsistent", ErrInvalid)
+	}
+	return nil
 }
 
 type ProfileIdentity struct {

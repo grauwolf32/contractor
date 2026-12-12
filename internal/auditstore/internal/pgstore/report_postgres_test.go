@@ -313,6 +313,10 @@ func TestSharedPostgresAuditReportUsesFirstReceiptProjection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Compare an actual finalized export including its finding and execution.
+	if _, _, err := auditstore.CompareReports(f.ctx, read.Payload.Data, read.Payload.Data); err != nil {
+		t.Fatalf("finalized report cannot be compared: %v", err)
+	}
 	var report struct {
 		Findings   map[string][]auditstore.ProjectFinding `json:"findings"`
 		Executions []json.RawMessage                      `json:"executions"`

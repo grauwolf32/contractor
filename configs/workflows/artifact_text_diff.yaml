@@ -1,0 +1,42 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: artifact-text-diff
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    before:
+      required: true
+      mediaTypes: [text/plain, text/markdown, text/vnd.likec4, application/yaml, application/json, text/x-diff]
+    after:
+      required: true
+      mediaTypes: [text/plain, text/markdown, text/vnd.likec4, application/yaml, application/json, text/x-diff]
+  outputs:
+    patch:
+      required: true
+      mediaTypes: [text/x-diff]
+      primary: true
+  entryStage: transform
+  stages:
+    transform:
+      objective: Compare two UTF-8 documents
+      operation:
+        ref: artifact-text-diff@1
+        arguments: {}
+      context:
+        artifacts:
+          before: {namespace: inputs, name: before, required: true}
+          after: {namespace: inputs, name: after, required: true}
+      result:
+        artifacts:
+          patch:
+            required: true
+            mediaTypes: [text/x-diff]
+            from: {namespace: transform, name: patch}
+      workflowOutputs:
+        patch: patch
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

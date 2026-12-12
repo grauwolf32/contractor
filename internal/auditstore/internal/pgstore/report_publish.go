@@ -19,7 +19,7 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 	}
 	tasks, executions := []json.RawMessage{}, []json.RawMessage{}
 	findings := map[string][]json.RawMessage{}
-	for _, state := range []string{"unreviewed", "confirmed", "proposed", "rejected", "duplicate", "needs-evidence"} {
+	for _, state := range auditstore.ReportSections() {
 		findings[state] = []json.RawMessage{}
 	}
 	used, gaps, attempts := 0, 0, 0
@@ -47,7 +47,7 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 		switch page.Kind {
 		case "tasks":
 			for _, entry := range page.Entries {
-				var task reportTaskEntry
+				var task auditstore.ReportTaskEntry
 				if strictjson.Decode(entry, &task) != nil || task.Task.AuditID != audit.AuditID || task.State != auditstore.TaskSettled {
 					return errReportInvalid
 				}

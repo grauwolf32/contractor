@@ -1,0 +1,50 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: artifact-archive
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes: ['*/*']
+    document:
+      required: false
+      mediaTypes: ['*/*']
+    report:
+      required: false
+      mediaTypes: ['*/*']
+    changes:
+      required: false
+      mediaTypes: ['*/*']
+  outputs:
+    archive:
+      required: true
+      mediaTypes: [application/zip]
+      primary: true
+  entryStage: transform
+  stages:
+    transform:
+      objective: Package selected artifacts with a reproducible manifest
+      operation:
+        ref: artifact-archive@1
+        arguments: {}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          document: {namespace: inputs, name: document, required: false}
+          report: {namespace: inputs, name: report, required: false}
+          changes: {namespace: inputs, name: changes, required: false}
+      result:
+        artifacts:
+          archive:
+            required: true
+            mediaTypes: [application/zip]
+            from: {namespace: transform, name: archive}
+      workflowOutputs:
+        archive: archive
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

@@ -1,0 +1,336 @@
+// Package transform binds deterministic document transformations to ordinary
+// exact Stage inputs, existing Run claims and atomic Artifact publication.
+package transform
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"maps"
+	"slices"
+
+	"github.com/grauwolf32/contractor/internal/apierror"
+	"github.com/grauwolf32/contractor/internal/artifactops"
+	"github.com/grauwolf32/contractor/internal/artifacts"
+	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
+	"github.com/grauwolf32/contractor/internal/auditdomain"
+	"github.com/grauwolf32/contractor/internal/auditstore"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
+	"github.com/grauwolf32/contractor/internal/operations"
+	postgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
+	"github.com/grauwolf32/contractor/internal/projectstore"
+	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/grauwolf32/contractor/internal/scanplan"
+	"github.com/grauwolf32/contractor/internal/stageresult"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type module struct {
+	ref     string
+	shape   contracts.TransformShape
+	pool    *pgxpool.Pool
+	storage *artifactpostgres.Storage
+}
+
+func Modules(pool *pgxpool.Pool, storage *artifactpostgres.Storage) []operations.Operation {
+	var modules []operations.Operation
+	for ref, shape := range contracts.ArtifactTransforms() {
+		modules = append(modules, &module{ref, shape, pool, storage})
+	}
+	return modules
+}
+
+func (m *module) Ref() string { return m.ref }
+
+func invalid() error {
+	return &operations.Failure{Code: "invalid_request", Message: "Invalid artifact operation inputs, limits or bindings"}
+}
+
+func failure(err error) error {
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, runstore.ErrConflict) {
+		return err
+	}
+	if kind, ok := apierror.Of(err); ok {
+		k := kind.ErrorKind()
+		return &operations.Failure{Code: k.Code(), Message: k.Message(), Retryable: k.Retryable()}
+	}
+	return err
+}
+
+// Both reading and writing check the persisted Stage and exact intent. Locks
+// are released during domain work. All outputs commit together, in slot order.
+func (m *module) fenced(ctx context.Context, c operations.Call, fn func(*artifacts.Service, *runstore.PostgresStore) error) error {
+	return postgres.InTx(ctx, m.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+		runs := runstore.NewPostgresTxStore(tx, m.storage)
+		owner, err := runs.ProjectContext(ctx, c.RunID)
+		if err == nil {
+			if _, err = projectstore.NewPostgresStore(tx).LockActiveProject(ctx, owner.OwnerID, owner.ProjectID); err != nil {
+				return err
+			}
+		} else if !errors.Is(err, runstore.ErrNotFound) {
+			return err
+		}
+		stage, err := runs.LockStageOperation(ctx, c.RunID, c.StageExecutionID, c.ClaimID)
+		if err != nil {
+			return err
+		}
+		spec, err := resolved.DecodeResolvedStageSnapshot(stage.StageSpecSnapshot)
+		if err != nil || stage.State != runstore.StageRunning || spec.Operation == nil || spec.Operation.Ref != m.ref || len(c.Arguments) != 0 || len(c.Outputs) != len(spec.Result.Artifacts) {
+			return invalid()
+		}
+		for k, slot := range spec.Result.Artifacts {
+			dest := c.Outputs[k]
+			if dest.Revision != nil || dest.Namespace != slot.From.Namespace || dest.Name != slot.From.Name {
+				return invalid()
+			}
+		}
+		selected := 0
+		for k, slot := range spec.Context.Artifacts {
+			pinned := stage.StageContext.Artifacts[k].Artifact
+			if pinned == nil && !slot.Required {
+				continue
+			}
+			if pinned == nil || !pinned.SameExact(c.Inputs[k]) || pinned.Namespace != slot.Namespace || pinned.Name != slot.Name {
+				return invalid()
+			}
+			selected++
+		}
+		if selected != len(c.Inputs) {
+			return invalid()
+		}
+		if err := fn(artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore); err != nil {
+			return err
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		_, err = runs.LockStageOperation(ctx, c.RunID, c.StageExecutionID, c.ClaimID)
+		return err
+	})
+}
+
+func (m *module) needsContent(slot string) bool {
+	switch m.ref {
+	case contracts.ArtifactManifest:
+		return false
+	case contracts.AnalysisProvenanceCheck:
+		return slot == "manifest"
+	default:
+		return true
+	}
+}
+
+func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageContentResult, error) {
+	empty := stageresult.StageContentResult{}
+	ctx, release, err := m.storage.AcquireTransfer(ctx)
+	if err != nil {
+		return empty, failure(err)
+	}
+	defer release()
+	names := slices.Sorted(maps.Keys(c.Inputs))
+	refs := make([]contracts.ArtifactRef, len(names))
+	for i, k := range names {
+		refs[i] = c.Inputs[k]
+	}
+	inputs := map[string]artifactops.Input{}
+	var members []contracts.MaterialDescriptor
+	err = m.fenced(ctx, c, func(service *artifacts.Service, runs *runstore.PostgresStore) error {
+		if m.ref == contracts.MaterialSetMerge {
+			var err error
+			members, err = mergeInputs(ctx, service, runs, c)
+			return err
+		}
+		store, err := service.Run(c.RunID)
+		if err != nil {
+			return err
+		}
+		exact, err := store.DescribeExact(ctx, refs)
+		if err != nil {
+			return err
+		}
+		// Reject the whole selection before fetching even the first payload.
+		var total int64
+		for i, item := range exact {
+			if !m.needsContent(names[i]) {
+				continue
+			}
+			limit := int64(contracts.MaxArtifactPayloadBytes)
+			switch m.ref {
+			case contracts.OpenAPIDiff:
+				limit = scanplan.MaxSourceBytes
+			case contracts.AnalysisProvenanceCheck:
+				limit = contracts.MaxMaterialDescriptorBytes
+			case contracts.WorkspaceOverlayMerge:
+				if names[i] != "source" {
+					limit = artifactops.MaxOverlayBytes
+				}
+			}
+			total += item.SizeBytes
+			if item.SizeBytes > limit || total > 2*contracts.MaxArtifactPayloadBytes {
+				return invalid()
+			}
+		}
+		for i, item := range exact {
+			in := artifactops.Input{Exact: item}
+			if m.needsContent(names[i]) {
+				read, err := store.ReadExact(ctx, item)
+				if err != nil {
+					return err
+				}
+				in.Data = read.Payload.Data
+			}
+			inputs[names[i]] = in
+		}
+		return nil
+	})
+	if err != nil {
+		return empty, failure(err)
+	}
+	outputs, err := m.compute(ctx, c.RunID, inputs, members)
+	if err != nil {
+		if ctx.Err() != nil {
+			return empty, ctx.Err()
+		}
+		if errors.Is(err, artifactops.ErrOverlayConflict) {
+			return empty, &operations.Failure{Code: "invalid_request", Message: "Workspace overlays contain conflicting changes"}
+		}
+		if errors.Is(err, artifactops.ErrManifestMismatch) {
+			return empty, &operations.Failure{Code: "invalid_request", Message: "The selected source or reports do not match the analysis manifest"}
+		}
+		return empty, invalid()
+	}
+	digests := map[string]string{}
+	for name, data := range outputs {
+		if len(data) > contracts.MaxArtifactPayloadBytes || m.shape.Outputs[name] == "" {
+			return empty, invalid()
+		}
+		digests[name] = contentdigest.Bytes(data)
+	}
+	if len(outputs) != len(m.shape.Outputs) {
+		return empty, invalid()
+	}
+	result := map[string]contracts.ArtifactRef{}
+	err = m.fenced(ctx, c, func(service *artifacts.Service, _ *runstore.PostgresStore) error {
+		store, err := service.Run(c.RunID)
+		if err != nil {
+			return err
+		}
+		if _, err := store.DescribeExact(ctx, refs); err != nil {
+			return err
+		}
+		scope, err := artifacts.RunScope(c.RunID)
+		if err != nil {
+			return err
+		}
+		for _, name := range slices.Sorted(maps.Keys(outputs)) {
+			dest := c.Outputs[name]
+			data := outputs[name]
+			media := m.shape.Outputs[name]
+			prior, err := store.Metadata(ctx, dest)
+			if err == nil {
+				if prior.Digest != digests[name] || prior.Size != int64(len(data)) || prior.MediaType != media {
+					return artifacts.ErrArtifactConflict
+				}
+				if _, err := store.ReadExact(ctx, prior.Exact()); err != nil {
+					return err
+				}
+				result[name] = prior.Ref
+				continue
+			}
+			if !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				return err
+			}
+			created, err := service.Create(ctx, scope, dest, artifacts.Payload{MediaType: media, Data: data})
+			if err != nil {
+				return err
+			}
+			result[name] = created.Ref
+		}
+		return nil
+	})
+	if err != nil {
+		return empty, failure(err)
+	}
+	return stageresult.StageContentResult{APIVersion: contracts.APIVersion, Outcome: stageresult.StageSucceeded, Summary: "Published the selected artifact transformation.", Artifacts: result}, nil
+}
+
+// Reuse the materializer's verified mapping back to the original selections.
+// A local view's nested JSON never becomes permission to read foreign bytes.
+func mergeInputs(ctx context.Context, service *artifacts.Service, runs *runstore.PostgresStore, c operations.Call) ([]contracts.MaterialDescriptor, error) {
+	run, err := runs.GetRun(ctx, c.RunID)
+	if err != nil {
+		return nil, err
+	}
+	workflow, err := resolved.DecodeResolvedWorkflowSnapshot(run.WorkflowSnapshot)
+	if err != nil {
+		return nil, invalid()
+	}
+	authority := artifacts.MaterialAuthority{OwnerID: run.OwnerID}
+	if run.ProjectID != nil {
+		authority.ProjectID = *run.ProjectID
+	}
+	specs := []artifacts.MaterialInput{}
+	for _, ref := range c.Inputs {
+		slot := workflow.Inputs[ref.Name]
+		if !slot.MaterialSet {
+			return nil, invalid()
+		}
+		specs = append(specs, artifacts.MaterialInput{Name: ref.Name, Ref: ref, Set: true, Required: true, MediaTypes: slot.MediaTypes})
+	}
+	checked, err := service.DescribeInputMaterials(ctx, c.RunID, authority, specs)
+	if err != nil {
+		return nil, err
+	}
+	budget := contracts.MaterialBudget{}
+	for _, selection := range checked {
+		for _, member := range selection.Members {
+			if err := budget.Add(member); err != nil {
+				return nil, invalid()
+			}
+		}
+	}
+	return budget.Materials(), nil
+}
+
+func (m *module) compute(ctx context.Context, id string, in map[string]artifactops.Input, members []contracts.MaterialDescriptor) (map[string][]byte, error) {
+	a, b := in["before"], in["after"]
+	out := map[string][]byte{}
+	var err error
+	switch m.ref {
+	case contracts.OpenAPIDiff:
+		out["diff"], out["report"], err = auditdomain.CompareOpenAPI(ctx, a.Data, a.Exact.MediaType, b.Data, b.Exact.MediaType)
+	case contracts.SourceDiff:
+		out["diff"], out["patch"], err = artifactops.SourceDiff(ctx, a, b)
+	case contracts.AuditReportDiff:
+		if a.Exact.MediaType != "application/json" || b.Exact.MediaType != "application/json" {
+			return nil, invalid()
+		}
+		out["diff"], out["report"], err = auditstore.CompareReports(ctx, a.Data, b.Data)
+	case contracts.ArtifactManifest:
+		out["manifest"], err = artifactops.Manifest(id, in)
+	case contracts.ArtifactTextDiff:
+		out["patch"], err = artifactops.TextDiff(in)
+	case contracts.DocumentCompose:
+		out["document"], err = artifactops.Compose(in)
+	case contracts.ArtifactArchive:
+		out["archive"], err = artifactops.Archive(ctx, id, in)
+	case contracts.WorkspaceOverlayMerge:
+		out["state"], err = artifactops.MergeOverlay(ctx, in)
+	case contracts.AnalysisProvenanceCheck:
+		if in["source"].Exact.MediaType != "application/zip" || in["dependency_report"].Exact.MediaType != "text/markdown" || in["project_report"].Exact.MediaType != "text/markdown" {
+			return nil, invalid()
+		}
+		out["provenance"], err = artifactops.Check(in)
+	case contracts.MaterialSetMerge:
+		out["materials"], err = json.Marshal(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: members})
+		if len(out["materials"]) > contracts.MaxMaterialDescriptorBytes {
+			return nil, invalid()
+		}
+	default:
+		return nil, invalid()
+	}
+	return out, err
+}

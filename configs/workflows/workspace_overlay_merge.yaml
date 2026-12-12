@@ -1,0 +1,46 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: workspace-overlay-merge
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes: [application/zip]
+    left:
+      required: true
+      mediaTypes: [application/vnd.contractor.workspace-overlay+json]
+    right:
+      required: true
+      mediaTypes: [application/vnd.contractor.workspace-overlay+json]
+  outputs:
+    state:
+      required: true
+      mediaTypes: [application/vnd.contractor.workspace-overlay+json]
+      primary: true
+  entryStage: transform
+  stages:
+    transform:
+      objective: Combine two cumulative text overlays from the same exact source
+      operation:
+        ref: workspace-overlay-merge@1
+        arguments: {}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          left: {namespace: inputs, name: left, required: true}
+          right: {namespace: inputs, name: right, required: true}
+      result:
+        artifacts:
+          state:
+            required: true
+            mediaTypes: [application/vnd.contractor.workspace-overlay+json]
+            from: {namespace: transform, name: state}
+      workflowOutputs:
+        state: state
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

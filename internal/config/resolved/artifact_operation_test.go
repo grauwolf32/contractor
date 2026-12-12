@@ -1,0 +1,61 @@
+package resolved
+
+import (
+	"testing"
+
+	"github.com/grauwolf32/contractor/internal/contracts"
+)
+
+func TestTransformStageRejectsWrongBindings(t *testing.T) {
+	for ref, shape := range contracts.ArtifactTransforms() {
+		t.Run(ref, func(t *testing.T) {
+			stage := ResolvedStage{
+				Objective: "Test transformation", Session: contracts.WorkerSessionIsolated,
+				Operation: &ServerOperationConfig{Ref: ref, Arguments: map[string]contracts.ToolArgumentBinding{}},
+				Context:   StageContext{Artifacts: map[string]ContextArtifact{}},
+				Result:    StageResultContract{Artifacts: map[string]ArtifactSlot{}},
+			}
+			for key := range shape.Inputs {
+				stage.Context.Artifacts[key] = ContextArtifact{Namespace: "inputs", Name: key, Required: true}
+			}
+			if shape.Inputs == nil {
+				stage.Context.Artifacts["source"] = ContextArtifact{Namespace: "inputs", Name: "source", Required: true}
+			}
+			for key, media := range shape.Outputs {
+				stage.Result.Artifacts[key] = ArtifactSlot{From: &ArtifactBinding{Namespace: "transformed", Name: key}, MediaTypes: []string{media}, Required: true}
+			}
+			if err := ValidateStageExecutor(stage); err != nil {
+				t.Fatal(err)
+			}
+			for key, slot := range stage.Result.Artifacts {
+				wrong := slot
+				wrong.MediaTypes = []string{"application/octet-stream"}
+				stage.Result.Artifacts[key] = wrong
+				if ValidateStageExecutor(stage) == nil {
+					t.Fatal("accepted wrong result media", key)
+				}
+				wrong = slot
+				wrong.From = &ArtifactBinding{Namespace: "outputs", Name: key}
+				stage.Result.Artifacts[key] = wrong
+				if ValidateStageExecutor(stage) == nil {
+					t.Fatal("accepted reserved output", key)
+				}
+				stage.Result.Artifacts[key] = slot
+			}
+			for key, input := range stage.Context.Artifacts {
+				if shape.Inputs != nil && !shape.Inputs[key] {
+					continue
+				}
+				delete(stage.Context.Artifacts, key)
+				if ValidateStageExecutor(stage) == nil {
+					t.Fatal("accepted missing required input", key)
+				}
+				stage.Context.Artifacts[key] = input
+			}
+			stage.Operation.Arguments["extra"] = contracts.ToolArgumentBinding{Source: "literal", Value: "text"}
+			if ValidateStageExecutor(stage) == nil {
+				t.Fatal("accepted undeclared argument")
+			}
+		})
+	}
+}

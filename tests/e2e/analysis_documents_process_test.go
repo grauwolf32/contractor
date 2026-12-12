@@ -21,6 +21,8 @@ func testAnalysisDocuments(t *testing.T) {
 	for _, c := range []struct{ domain, mode, workflow string }{
 		{"openapi", "absent", "openapi-from-analysis@2"},
 		{"likec4", "set", "likec4-from-analysis@2"},
+		{"openapi", "absent", "openapi-from-analysis@3"},
+		{"likec4", "set", "likec4-from-analysis@3"},
 		{"openapi", "single", "source-openapi-prepare-work@3"},
 	} {
 		t.Run(c.workflow+"-"+c.mode, func(t *testing.T) {
@@ -108,6 +110,29 @@ func testAnalysisDocuments(t *testing.T) {
 				inputs["dependency_report"] = uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "dependencies", "text/markdown", []byte(dependencyReport))
 				inputs["project_report"] = uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "project", "text/markdown", []byte(projectReport))
 			}
+			var manifestRun string
+			if c.workflow == "openapi-from-analysis@3" {
+				selection := map[string]artifactRef{
+					"source": source, "dependency_report": inputs["dependency_report"], "project_report": inputs["project_report"],
+				}
+				body, err := json.Marshal(map[string]any{"workflow": "artifact-manifest@1", "artifacts": selection})
+				if err != nil {
+					t.Fatal(err)
+				}
+				manifestRun = postProjectRun(t, h.client, h.baseURL, project.ProjectID, "make-manifest", body, false)
+				waitForFindingsRun(t, h, manifestRun, "succeeded")
+				manifest, _ := download(t, h.client, h.baseURL+"/v1/runs/"+manifestRun+"/outputs/manifest")
+				inputs["analysis_manifest"] = uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "manifest", "application/json", manifest)
+
+				// Substitute one report before reusing the original matching selection.
+				selection["analysis_manifest"] = inputs["analysis_manifest"]
+				selection["project_report"] = uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "changed", "text/markdown", []byte("Changed project"))
+				mismatch := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "reject-change", projectRunRequest(c.workflow, selection), false)
+				waitForFindingsRun(t, h, mismatch, "failed")
+				if h.gateway.CompletedStages() != 0 || len(h.gateway.Failures()) != 0 {
+					t.Fatal("mismatched analysis reached authoring")
+				}
+			}
 			var selected artifactRef
 			if c.mode != "absent" {
 				selected = uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "policy", "text/plain", []byte(document))
@@ -155,6 +180,17 @@ func testAnalysisDocuments(t *testing.T) {
 			model, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/"+c.domain)
 			if !strings.Contains(string(model), "Widget") {
 				t.Fatal("Ordinary domain output missing")
+			}
+			if strings.HasSuffix(c.workflow, "-from-analysis@3") {
+				raw, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/analysis_provenance")
+				var provenance struct{ Status, ManifestRunID string }
+				want := "unverified"
+				if manifestRun != "" {
+					want = "matched"
+				}
+				if json.Unmarshal(raw, &provenance) != nil || provenance.Status != want || provenance.ManifestRunID != manifestRun {
+					t.Fatal("unexpected analysis provenance", provenance)
+				}
 			}
 			if preparation {
 				raw, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/work")
