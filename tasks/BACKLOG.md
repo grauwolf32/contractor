@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 44 pending, 1 partial, 17 deferred. 2029 finished: 2007 completed, 22 archived.
+75 open tasks: 13 in progress, 43 pending, 1 partial, 18 deferred. 2033 finished: 2011 completed, 22 archived.
 
 ## In progress
 
@@ -47,7 +47,6 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V410-008](v410-008-sitemap-caido-history.yml) | feature | P2 | V410-007 | Import selected Caido history incrementally with durable checkpoints |
 | [V410-009](v410-009-sitemap-browser-collection.yml) | feature | P2 | V410-007 | Collect managed Playwright network observations into the sitemap |
 | [V412-004](v412-004-trusted-pentest-callback-proof.yml) | feature | P2 | V411-016 | Use existing Interactsh tools as bounded HTTP investigation evidence |
 
@@ -62,7 +61,7 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V410-006](v410-006-sitemap-workflow-composition.yml) | feature | P1 | — | Ship standalone sitemap discovery and reconciliation Workflows |
+| [V410-006](v410-006-sitemap-workflow-composition.yml) | feature | P1 | — | Complete standalone sitemap composition and exact snapshot handoff |
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
@@ -161,6 +160,7 @@ Accepted partial delivery; remaining gaps are recorded in each task.
 | [V61-009](v61-009-toolset-configuration-release.yml) | runtime-config | 2026-10-11 | Explicit user decision that external MCP tools are needed (for example for autonomous pentest Audits, proposal 0033); then port the branch onto main rather than reimplementing, renumber its migration and rerun the V61-009 release gate. |
 | [V62-008](v62-008-project-analysis-preparation.yml) | audits | 2026-09-20 | Explicit user approval of standalone analysis-report reuse and the additional two-Workflow chain. |
 | [V365-016](v365-016-fold-planner-execution-reports.yml) | persistence | 2026-10-04 | Explicit user approval of making Planner reports a mutable slot on stage_metrics. |
+| [V410-008](v410-008-sitemap-caido-history.yml) | http-tools | 2026-12-12 | The user explicitly selects incremental Caido history for a concrete consumer. |
 | [V425-001](v425-001-apfs-opaque-leaf-normalization.yml) | workspaces | 2026-11-02 | Explicit user decision to require separate macOS filename hardening; first rescope its acceptance and dedicated coverage rather than treating this Linux fixture as a required macOS test. |
 | [V425-002](v425-002-trailmark-mirror-path-max.yml) | code-analysis | 2026-11-02 | Explicit user decision to require separate macOS long-path support; first rescope its acceptance and dedicated coverage rather than treating this Linux fixture as a required macOS test. |
 | [V522-002](v522-002-deadlock-fixed-demo-comparison.yml) | evals | 2026-12-03 | The user explicitly resumes this comparison. Revalidate deployed source, configuration, model, debug delivery, network and capacity pins, then freeze the exact current closure before any new registration or dispatch. |
@@ -181,14 +181,14 @@ tasks in `introduced_by`.
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 29 | 8 | 29 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
-| Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 34 |
+| Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
-| Workflow catalog and document workflows (`workflows`) | 6 | 40 | 26 | 22 | 43 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 46 | 26 | 87 |
+| Workflow catalog and document workflows (`workflows`) | 6 | 41 | 26 | 22 | 43 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 48 | 26 | 88 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 62 | 94 | 49 | 98 |
+| Web UI (`ui`) | 1 | 62 | 95 | 49 | 99 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 64 | 17 | 41 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |

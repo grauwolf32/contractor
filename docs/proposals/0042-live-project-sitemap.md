@@ -2,11 +2,18 @@
 
 Proposal 0042 · Status: **Partially implemented; first-slice release gate pending.**
 Recorded on 2026-10-23; implementation task breakdown added on 2026-10-24.
-V410-001 through V410-005 delivered the store, tools, HTTP collection,
-structured imports and OpenAPI reconciliation. Workflow composition V410-006
-and release gate V410-007 remain pending; Caido history and browser collection
-are separate follow-ups. Task records own current status and verification;
-the pending gate does not establish first-slice release readiness.
+Status update on 2026-12-12. The bridge is the primary proxy. Caido remains
+optional. Incremental history (V410-008) is deferred until explicitly
+requested, including after the release gate. Historical provider plans below
+do not establish a dependency on Caido or require a new bridge integration.
+
+V410-001 through V410-005 delivered the store, tools, structured imports and
+Server operations. The [saved-document Workflows](../guides/project-workflows.md#compare-and-apply-a-saved-openapi-contract)
+use a full saved map and OpenAPI document. V410-006 retains the remaining
+standalone composition and separate selected snapshot handoff. V410-007
+remains the release gate. The optional browser follow-up, later Audit
+composition and [source comparison](0052-sitemap-transport-and-report-comparison.md)
+are independent of saved-document comparison.
 
 Review update, 2026-10-27: automatic HTTP/scanner contributions are bounded
 best effort, isolated from tool outcomes and Run contracts. Earlier generic
@@ -843,9 +850,9 @@ the pending first-slice release gate are distinguished in the table below.
 | [V410-003](../../tasks/done/v410-003-http-sitemap-collection.yml) | Collect HTTP observations into the live Project sitemap | V410-002 |
 | [V410-004](../../tasks/done/v410-004-sitemap-structured-imports.yml) | Import bounded scanner and selected Caido observations | V410-002 |
 | [V410-005](../../tasks/done/v410-005-sitemap-openapi-reconciliation.yml) | Reconcile exact OpenAPI declarations with live sitemap members | V410-002, V55-007 |
-| [V410-006](../../tasks/v410-006-sitemap-workflow-composition.yml) | Ship ordinary sitemap discovery and reconciliation Workflows | V410-003, V410-004, V410-005, V55-003, V62-004 |
+| [V410-006](../../tasks/v410-006-sitemap-workflow-composition.yml) | Complete standalone composition and exact snapshot handoff | V410-003, V410-004, V410-005, V55-003, V62-004 |
 | [V410-007](../../tasks/v410-007-sitemap-release-gate.yml) | Verify the first sitemap slice across scale and lifecycle boundaries | V410-006 |
-| [V410-008](../../tasks/v410-008-sitemap-caido-history.yml) | Import selected Caido history incrementally with durable checkpoints | V410-004, V410-007 |
+| [V410-008](../../tasks/v410-008-sitemap-caido-history.yml) | Deferred by user decision on 2026-12-12 | V410-004, V410-007 |
 | [V410-009](../../tasks/v410-009-sitemap-browser-collection.yml) | Collect managed Playwright network observations into the sitemap | V410-002, V410-007, V412-001 |
 
 V410-007 is the first-slice milestone exit. V410-010 owns shared history admission,

@@ -169,3 +169,69 @@ func TestOpenAPIJoinBoundsRulesAndComparison(t *testing.T) {
 		t.Fatalf("accepted over-bound source: %v", err)
 	}
 }
+
+func TestOpenAPIJoinReportIdentifiesStructuralVariants(t *testing.T) {
+	owner := Authority{SourceID: OwnerSourceID, Kind: "manual"}
+	rule := Rule{SourceID: owner.SourceID, Origin: "https://example.test", Method: "GET", Path: "/items",
+		Parameters: []string{}, Structural: []StructuralParameter{{Name: "view", Allowed: []string{"grid", "list"}}}}
+	document, _, err := Reduce(Empty(), Mutation{Operation: "replace-source", Source: &SourceUpdate{SourceID: owner.SourceID, Rules: []Rule{rule}}}, owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[int][]string{200: {"grid", "list", "grid"}, 201: {"list"}, 202: {}}
+	for status, values := range want {
+		path := "/items?extra=unretained"
+		for _, value := range values {
+			path += "&view=" + value
+		}
+		item := observation(path)
+		item.Status = status
+		document = applyObservations(t, document, httpAuthority("capture"), item)
+	}
+	joined := joinContract(t, document, `{"openapi":"3.1.0","paths":{"/items":{"get":{"responses":{"204":{}}}},"/other":{"get":{}}}}`)
+	data := jsonBytes(joined.summary)
+	var report JoinSummary
+	if err := json.Unmarshal(data, &report); err != nil || bytes.Contains(data, []byte("unretained")) || len(report.Differences) != 7 {
+		t.Fatalf("unexpected report: %s (%v)", data, err)
+	}
+	for _, d := range report.Differences {
+		if d.Kind == "declared-only" {
+			if d.Path != "/other" || d.MemberID != "" || d.Structural != nil {
+				t.Fatalf("declaration acquired a member: %+v", d)
+			}
+			continue
+		}
+		if len(d.Structural) != 1 || d.Structural[0].Name != "view" || d.MemberID != memberID(rule.Origin, rule.Method, rule.Path, d.Structural...) {
+			t.Fatalf("lost member: %+v", d)
+		}
+		if d.Kind == "statuses" {
+			if len(d.Statuses) != 1 || d.Extra != nil || !reflect.DeepEqual(d.Structural[0].Values, want[d.Statuses[0]]) {
+				t.Fatalf("incorrect selection for status: %+v", d)
+			}
+			delete(want, d.Statuses[0])
+		}
+	}
+	if len(want) > 0 {
+		t.Fatalf("missing differences: %v", want)
+	}
+}
+
+func TestComparisonBoundsWideStructuralSelections(t *testing.T) {
+	const origin = "https://example.test"
+	doc := Empty()
+	selection := []StructuralValue{}
+	for i := range 5 {
+		values := slices.Repeat([]string{strings.Repeat("a", MaxTagBytes)}, MaxTags)
+		selection = append(selection, StructuralValue{Name: fmt.Sprintf("option%d", i), Values: values})
+	}
+	for i := range 40 {
+		path := fmt.Sprintf("/items/%d", i)
+		member := Member{ID: memberID(origin, "GET", path, selection...), Path: path, Summaries: []Summary{{Outcome: "response", Status: 200}}}
+		doc.Groups = append(doc.Groups, Group{Origin: origin, Method: "GET", Route: path, Structural: selection, Members: []Member{member}})
+	}
+	report, err := compareContract(t.Context(), doc, nil, origin)
+	kept := len(report.Differences)
+	if err != nil || len(jsonBytes(report)) > MaxBatchBytes/2 || kept == 0 || kept >= 32 || kept+report.OmittedDifferences != len(doc.Groups) || report.ObservedOnly != len(doc.Groups) {
+		t.Fatalf("comparison size %d, kept %d, omitted %d: %v", len(jsonBytes(report)), kept, report.OmittedDifferences, err)
+	}
+}

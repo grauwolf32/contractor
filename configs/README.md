@@ -823,6 +823,15 @@ is automatically published; matches and empty scans both require interpretation
 against actual source, controls and truthful coverage gaps. These selectors
 provide capabilities; live quality is measured separately.
 
+## Saved sitemap and OpenAPI documents
+
+Use [sitemap-openapi-reconcile@1](workflows/sitemap_openapi_reconcile.yaml)
+to compare a full saved Project map and OpenAPI contract. Use
+[sitemap-openapi-apply@1](workflows/sitemap_openapi_apply.yaml) for an explicit
+guarded update. Both run entirely on Server. Distinct report slots keep their
+Project output bindings and recommendations independent. See the
+[Project Run example](../docs/guides/project-workflows.md#compare-and-apply-a-saved-openapi-contract).
+
 ## Controlled HTTP discovery followed by review
 
 `web-discovery-review@1` is an explicit one-task AuditProfile. Supply exact

@@ -21,13 +21,15 @@ type JoinOptions struct {
 }
 
 type JoinDifference struct {
-	Kind         string   `json:"kind"`
-	Method       string   `json:"method"`
-	Path         string   `json:"path"`
-	Missing      []string `json:"missing,omitempty"`
-	Extra        []string `json:"extra,omitempty"`
-	Statuses     []int    `json:"statuses,omitempty"`
-	OmittedNames int      `json:"omittedNames,omitempty"`
+	Kind         string            `json:"kind"`
+	Method       string            `json:"method"`
+	Path         string            `json:"path"`
+	MemberID     string            `json:"memberId,omitempty"`
+	Structural   []StructuralValue `json:"structural,omitempty"`
+	Missing      []string          `json:"missing,omitempty"`
+	Extra        []string          `json:"extra,omitempty"`
+	Statuses     []int             `json:"statuses,omitempty"`
+	OmittedNames int               `json:"omittedNames,omitempty"`
 }
 
 // JoinSummary compares retained behavior with declarations. Counts describe
@@ -255,20 +257,23 @@ func compareContract(ctx context.Context, document Document, operations []contra
 				continue
 			}
 			summary.Observed++
+			difference := func(kind string) JoinDifference {
+				return JoinDifference{Kind: kind, Method: group.Method, Path: member.Path, MemberID: member.ID, Structural: group.Structural}
+			}
 			route, ambiguous := matcher.routeFor(group.Origin, group.Method, member.Path)
 			if ambiguous {
 				summary.Ambiguous++
 				matcher.eachMatch(group.Origin, group.Method, member.Path, func(path string) {
 					uncertain[group.Method+" "+path] = true
 				})
-				add(JoinDifference{Kind: "ambiguous", Method: group.Method, Path: member.Path})
+				add(difference("ambiguous"))
 				continue
 			}
 			key := group.Method + " " + route
 			operation, found := declared[key]
 			if !found {
 				summary.ObservedOnly++
-				add(JoinDifference{Kind: "observed-only", Method: group.Method, Path: member.Path})
+				add(difference("observed-only"))
 				continue
 			}
 			seen[key] = true
@@ -297,10 +302,16 @@ func compareContract(ctx context.Context, document Document, operations []contra
 				}
 			}
 			if len(missing)+len(extra) > 0 {
-				add(JoinDifference{Kind: "parameters", Method: group.Method, Path: member.Path, Missing: missing[:min(len(missing), MaxBatch)], Extra: extra[:min(len(extra), MaxBatch)], OmittedNames: max(0, len(missing)-MaxBatch) + max(0, len(extra)-MaxBatch)})
+				entry := difference("parameters")
+				entry.Missing = missing[:min(len(missing), MaxBatch)]
+				entry.Extra = extra[:min(len(extra), MaxBatch)]
+				entry.OmittedNames = max(0, len(missing)-MaxBatch) + max(0, len(extra)-MaxBatch)
+				add(entry)
 			}
 			if len(statuses) > 0 {
-				add(JoinDifference{Kind: "statuses", Method: group.Method, Path: member.Path, Statuses: statuses})
+				entry := difference("statuses")
+				entry.Statuses = statuses
+				add(entry)
 			}
 		}
 	}

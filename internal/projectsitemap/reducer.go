@@ -629,17 +629,19 @@ func observe(d *Document, lookup *placementIndex, o Observation, a Authority) er
 		index := slices.IndexFunc(m.Annotations, func(value Annotation) bool { return value.Provenance == a.provenance() })
 		if index >= 0 {
 			previous := m.Annotations[index]
-			notes := strings.Split(previous.Note, "\n")
-			if annotation.Note != "" && !slices.Contains(notes, annotation.Note) {
-				notes = append(notes, annotation.Note)
+			// A source appends facts line by line. Manual edits replace their
+			// own text in edit and never pass through this set operation.
+			if annotation.Note == "" || annotation.Note == previous.Note {
+				annotation.Note = previous.Note
+			} else if previous.Note != "" {
+				lines := append(strings.Split(previous.Note, "\n"), strings.Split(annotation.Note, "\n")...)
+				slices.Sort(lines)
+				annotation.Note = strings.Trim(strings.Join(slices.Compact(lines), "\n"), "\n")
+				if len(annotation.Note) > MaxNoteBytes {
+					addGap(d, a.SourceID, "projection", 1)
+					annotation.Note = previous.Note
+				}
 			}
-			slices.Sort(notes)
-			merged := strings.Trim(strings.Join(notes, "\n"), "\n")
-			if len(merged) > MaxNoteBytes {
-				addGap(d, a.SourceID, "projection", 1)
-				merged = previous.Note
-			}
-			annotation.Note = merged
 			annotation.Tags = append(annotation.Tags, previous.Tags...)
 			slices.Sort(annotation.Tags)
 			annotation.Tags = slices.Compact(annotation.Tags)

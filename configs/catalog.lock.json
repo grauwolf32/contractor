@@ -418,6 +418,8 @@
     "workflows/security-analysis@6": "sha256:e66b203666c001320bfb8e78754392d8cdf5ee67c25ead80ef6027cdfe2512ce",
     "workflows/semgrep-scan@1": "sha256:596633276fa8c76731ef45280ea2073d058bd4eca2d5edd7f366c87ded5e9ef6",
     "workflows/semgrep-source-review@1": "sha256:300b4349f0a66fd3cedecc7e36b5b0b9edc7568d62f87ef9254a4e602832118b",
+    "workflows/sitemap-openapi-apply@1": "sha256:52abdadb3c76ce78ff888a302d85ac63a77f0beb05654bac9896dba04a7b7aa2",
+    "workflows/sitemap-openapi-reconcile@1": "sha256:13da82dd9d310dc73e68aaf797258f923d51ba5dcbc16c72f6abd5509eec5703",
     "workflows/source-findings-review@1": "sha256:56e1ec95b6d22fb04b3dbfb2e6576949d66b22d682d1b465c4b365cf09be332f",
     "workflows/source-findings-review@2": "sha256:6d1c6bc066ecb5ed36e5430ecdb8606f1a48ccf8ac14c45573bb797178419fda",
     "workflows/source-findings-review@3": "sha256:67c28dcf162e6add17dc2a5d83ee17db4dd400d9d16997e8359154f34320a5de",

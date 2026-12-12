@@ -37,17 +37,22 @@ scanner существенно улучшает карту. Особый слу�
 проверки. Существующие counters остаются allocation-local; суммарный лимит
 всего engagement независимо от числа allocations здесь не обещается.
 
+## Актуализация от 12 декабря 2026 года
+
+Пользователь выбрал bridge основным прокси. Caido остаётся дополнительным
+инструментом, синхронизация истории отложена. Выбор прокси сам по себе
+не определяет, из каких данных строить sitemap. Результатов сравнения пока нет.
+Сверка уже сохранённых документов выполняется отдельно, без прокси.
+
 ## Текущее устройство
 
 Согласно [SMT-R18–25](../spec/artifacts/project-sitemap.md), обычные HTTP/Caido
 tools передают metadata в существующий ограниченный sitemap collector.
-Опубликованные отчёты `ffuf-report@1` и `katana-report@1` можно автоматически
-спроецировать или явно импортировать через Runtime adapter. Server получает
-нормализованные observations и владеет общей identity, grouping и publication.
-
-В [REPORT_FORMATS](../../runtime/src/contractor_runtime/toolsets/common/report_observations.py)
-нет Nuclei. Существующего Nuclei report importer для sitemap удалять нечего;
-его экспериментальная проекция будет только сравниваемым вариантом в тестах.
+В [реестре форматов](../../runtime/src/contractor_runtime/toolsets/common/report_observations.py)
+есть `ffuf-report@1`, `katana-report@1` и `nuclei-report@1`. Последний добавлен
+в [V455-008](../../tasks/done/v455-008-scanner-project-findings.yml). Прежнее
+предположение об отсутствии этого адаптера устарело. За интерпретацию отчётов
+отвечает Runtime, за объединение и хранение общих данных отвечает Server.
 Finding, scanner match и зарегистрированный HTTP response — разные факты.
 
 [HTTPTransport](../../runtime/src/contractor_runtime/adapters/http_transport.py)
@@ -74,13 +79,8 @@ redirect/retry и отрицательные исходы. Python tools вызы
 metadata и публикует их по прежним best-effort правилам. Это направление
 агента, проверяемое экспериментом, а не новое требование спецификации.
 
-**Report projection.** Runtime adapter использует результаты, которые scanner
-сохранил после своих matchers, filters, crawl rules и output limits. Для ffuf
-и Katana используется текущая проекция. Для Nuclei тестовая проекция связывает
-match с действительно указанным в report запросом или URL; одного поля
-`matched-at` недостаточно для выдуманного метода, статуса, дополнительных
-запросов или физического request count. Непредставимые данные остаются
-явно отмеченным ограничением варианта.
+**Проекция отчёта.** Источником остаётся установленный адаптер формата.
+Поля, которых нет в сохранённом отчёте, остаются неизвестными.
 
 ```mermaid
 flowchart TD
@@ -145,10 +145,8 @@ per-attempt transport path без второго HTTP-клиента и без �
 Затем тот же набор target cases используется с настоящими ffuf и Katana:
 сохраняются их reports, текущая проекция и независимый target-side trace.
 Последний даёт основу для оценки отброшенных запросов, но не выдаётся за
-доказательство прохождения этих scanners через controlled transport. Для
-ffuf/Katana результат отдельно показывает `transport integrated: no` до
-появления соответствующих production adapters. Так основной сравнительный
-вывод не зависит от их ещё не готовой сетевой интеграции.
+доказательство прохождения этих scanners через controlled transport. Прежнее общее предположение об отсутствии интеграции для обоих инструментов
+устарело после V412-005.
 
 Перед запусками фиксируются Runtime revision, scanner versions, template и
 wordlist digests, fixture revision, начальная карта, настройки filters,

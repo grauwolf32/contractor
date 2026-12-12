@@ -2,7 +2,7 @@
 
 [Documentation index](../README.md) · [Local stack](local-stack.md)
 
-These examples use the current Memory-enabled versions in the
+These examples use Workflow versions from the
 [configuration catalog](../../configs/README.md). Start the local Server and set
 `CONTRACTOR_API_TOKEN` to its bearer token. Run commands from the repository
 root; the HTTP examples also need `curl`, `jq` and Git.
@@ -11,6 +11,7 @@ root; the HTTP examples also need `curl`, `jq` and Git.
 - [Engagement for an ordinary Run](#engagement-policy-for-an-ordinary-run)
 - [OpenAPI from source](#openapi-from-a-standalone-run-workspace)
 - [Runtime prerequisites](#runtime-workspace-requirements)
+- [Compare and apply a saved OpenAPI contract](#compare-and-apply-a-saved-openapi-contract)
 - [LikeC4 from source](#likec4-from-a-standalone-run-workspace)
 - [Reuse analysis reports](#reusing-explicit-analysis-reports)
 - [Budgets and cancellation](#worker-invocation-budgets)
@@ -242,6 +243,63 @@ separately enabled [Podman sandbox](../../runtime/PODMAN.md) and an explicit
 select it. Allocations, including Router siblings, exchange exact exported
 artifacts rather than sharing a live workspace. Keep the local `workRoot` private to the Runtime OS identity: a
 same-UID process with write access is part of that host's trust boundary.
+
+## Compare and apply a saved OpenAPI contract
+
+Use **All workflows** in an existing Project with a saved `sitemap/map` and an
+OpenAPI document. Both Workflows run on Server using saved bytes. They require
+no Runtime, model, proxy or connection to the API.
+
+| Workflow | Run outputs | Effect on `sitemap/map` |
+| --- | --- | --- |
+| `sitemap-openapi-reconcile@1` | `outputs/sitemap_comparison` and `outputs/sitemap` | Leaves the Project map unchanged |
+| `sitemap-openapi-apply@1` | `outputs/sitemap_publication` with the exact `publication` reference | Updates the selected contract in the Project map |
+
+First run the comparison. Select the full **sitemap/map** revision as
+`sitemap` and the saved JSON or YAML contract as `openapi`. A context snapshot
+with selected paths cannot stand in for the full map. Set `origin` to the
+absolute base URL including any prefix, for example `https://example.test/api`
+for a contract with `/items` and a saved path of `/api/items`. The OpenAPI
+`servers` list does not choose this value. Supply a stable `contract` name,
+for example `inventory`. Use the optional `deployment` to distinguish deployments
+of that contract. Changing either identity creates a distinct source.
+
+For the Project Run API, send a request like this to
+`POST /v1/projects/{projectId}/runs` with a fresh idempotency key and the
+actual saved revision IDs.
+
+```json
+{
+  "workflow": "sitemap-openapi-reconcile@1",
+  "parameters": {
+    "origin": "https://example.test/api",
+    "contract": "inventory",
+    "deployment": "staging"
+  },
+  "artifacts": {
+    "sitemap": {"namespace": "sitemap", "name": "map", "revision": "map-revision"},
+    "openapi": {"namespace": "contracts", "name": "api", "revision": "contract-revision"}
+  }
+}
+```
+
+Read the Run's report and review the separate map. The report counts retained
+members and declared operations. Each observation difference names the saved
+member and its structural selection where present. Check `omittedDifferences`
+and `limitations` before interpreting the summary. It holds at most 32 entries
+and 128 KiB. Both Workflows build a complete candidate map. A contract exceeding
+2 MiB, more than 256 total rules, or regrouping more than 64 members into one
+group can prevent the comparison and publication.
+
+To apply the reviewed contract, start a new Run with
+`sitemap-openapi-apply@1`, a new idempotency key and the **same original
+inputs and parameters**. Keep the original `sitemap/map` revision selected,
+even if `outputs/sitemap` appears as another compatible input. Independent
+observations can arrive during the review. The report compares the selected
+inputs and `publication` identifies the map actually saved. If the selected
+source or manual edits changed, review a fresh comparison before applying.
+Use each Run's own outputs for the latest result. Automatic copies under
+Project `outputs/` are create-only.
 
 ## LikeC4 from a standalone Run workspace
 

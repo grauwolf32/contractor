@@ -500,6 +500,12 @@ download remain available.
 The browser presents saved origins, routes and methods with search and filters,
 then concrete members, recorded outcomes/statuses/parameter names/timestamps,
 declarations, provenance, notes, tags and available exact evidence references.
+Search and route labels distinguish structural selections, preserving repeated
+values in order and distinguishing absent selectors from empty values. If a
+concrete manual declaration is stored separately, its details and filters use
+the saved member with the same origin, method, concrete path and structural
+selection. Show its grouping route and count the member once in totals. Do not
+infer a match from template syntax or reconstruct domain IDs.
 Saved suppression and omission facts stay visible. Observations and declarations
 remain distinct and establish no current reachability, authentication identity,
 physical request count, complete coverage or security verdict (SMT-R14).

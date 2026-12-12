@@ -20,7 +20,7 @@ goal: Establish whether actual HTTP observations or scanner-selected report resu
   Project sitemap context, including wildcard 200 responses, without confusing a response, a route,
   a scanner match and a finding or committing to removal before comparative evidence exists.
 demonstration: A real supported Nuclei invocation requests a real resource and wildcard-200 paths through
-  the production HTTPTransport/bridge. Test-local per-attempt observations and a test-local projection
+  the production HTTPTransport/bridge. Test-local per-attempt observations and the existing projection
   of its exact report populate isolated maps through the real SMT reducer and PostgreSQL. The comparison
   explains their differences against a private target oracle; real ffuf/Katana report cases extend the
   evidence without claiming their unimplemented controlled-transport integration (A1-A3).
@@ -34,6 +34,8 @@ context:
     experiment. The user requested a proposal and a task; this planning edit does not start implementation
     or run the experiment. The experiment design, finite matrix and preliminary hybrid recommendation
     in proposal 0052 are agent proposals, not measured findings or a user-selected production switch.
+    On 2026-12-12 the user confirmed the bridge as primary proxy. Caido is optional.
+    This does not select a sitemap data source or authorize execution of the experiment.
   proposal: docs/proposals/0052-sitemap-transport-and-report-comparison.md
   specification:
   - docs/spec/artifacts/project-sitemap.md#SMT-R18
@@ -50,14 +52,14 @@ context:
     HTTP requests and local limits; SMT owns identity/grouping/publication; ArtifactStore owns exact
     inputs/outputs and retention. Test harness owns ground truth and comparative measurements. No production
     source switch, parser on Server or new network/accounting subsystem is delivered here.
-  current_state: REPORT_FORMATS supports ffuf-report@1 and katana-report@1, not Nuclei. Controlled
-    HTTPTransport and its scanner proxy bridge currently have no sitemap observation sink. Nuclei is
-    integrated with controlled transport; ffuf/Katana are not. Do not claim an existing Nuclei sitemap
-    importer was removed or that a test-only projection is an available product capability.
+  current_state: >-
+    The original November assumptions about missing adapters are superseded. The installed report
+    formats include ffuf-report@1, katana-report@1 and nuclei-report@1 (V455-008). The existing
+    adapter owns interpretation of saved reports. The source comparison remains unmeasured.
   related_tasks:
   - V410-006 owns standalone catalog composition and remains independent of this optional experiment.
   - V410-007 owns the existing standalone release gate; this task adds no mandatory dependency to it.
-  - V412-005 owns the pending production ffuf controlled-transport integration. Do not absorb it here.
+  - V412-005 is complete. It is not pending work for this experiment.
   implementation_gate: Leave pending after this planning change. Execute as a bounded test-only experiment
     under ordinary task policy; if a required production execution hook is missing, describe the concrete
     prerequisite and smaller alternatives before growing scope. No deferred or Audit-gated task is
@@ -65,13 +67,13 @@ context:
 scope:
   in:
   - Add test-local per-attempt instrumentation around the real production HTTPTransport/bridge path
-    and a test-only Nuclei report projection; reuse existing collector/reducer/Artifact operations without
+    and the existing report projection; reuse existing collector/reducer/Artifact operations without
     implementing a second HTTP client, transport or production report importer.
   - Compare real Nuclei traffic and exact reports from the same invocation, including nonmatches and
     multi-request templates; project only fields actually established by the source.
   - Run real ffuf/Katana against the same controlled target cases using existing adapter options and
     report projections, with a target-side trace as an explicitly labelled comparison oracle while
-    controlled transport is unavailable to those engines.
+    recording actual support separately for each engine.
   - Cover the ten scenario classes in proposal 0052, including stable/dynamic soft-404, SPA fallback,
     auth/redirect responses, matcher controls, negative outcomes, truncation and overlapping sources.
   - Freeze a finite manifest before measurements, repeat paired observations without duplicate target
@@ -80,7 +82,7 @@ scope:
   - Publish a measured recommendation and enumerate concrete callers/semantics affected by any proposed
     future deletion; preserve report import needs for external/historical traffic.
   out:
-  - Production source removal or default switching, a production Nuclei sitemap importer, a new toolset,
+  - Production source removal or default switching, another production report importer, a new toolset,
     a generic scanner framework, new sitemap flags/identity/grouping or treating findings as map inputs.
   - Completing V412-005, a Katana controlled-transport integration, standalone engagement admission,
     unsupported scanner flags or a new target/network transport.

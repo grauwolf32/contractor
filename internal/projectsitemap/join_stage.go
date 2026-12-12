@@ -241,8 +241,10 @@ func manualIntent(document Document) string {
 			}
 		}
 		for _, member := range group.Members {
-			if len(member.Annotations) > 0 {
-				value.Annotations[member.ID] = member.Annotations
+			for _, annotation := range member.Annotations {
+				if annotation.Provenance.Kind == "manual" {
+					value.Annotations[member.ID] = append(value.Annotations[member.ID], annotation)
+				}
 			}
 		}
 	}

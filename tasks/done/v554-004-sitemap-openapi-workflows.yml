@@ -1,0 +1,75 @@
+schema_version: '1.0'
+id: V554-004
+title: Ship Project Workflows for reconciling and applying saved OpenAPI contracts
+milestone: project-sitemap-2026-10
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: [V410-005]
+languages: [yaml, go, markdown]
+goal: Owners can compare two saved documents and explicitly apply a contract to their Project map without writing a Workflow.
+demonstration: >-
+  Start the real Server with the shipped definitions. Reconcile a saved full map with a saved contract,
+  check the report and separate result without changing the map, then apply to the same Project and
+  verify the publication revision in the report. Repeating from the old contract generation fails.
+context:
+  specification: [docs/spec/artifacts/project-sitemap.md#SMT-R26, docs/spec/artifacts/project-sitemap.md#SMT-R29, docs/spec/execution/server-operations.md#SOP-R1]
+  authority: >-
+    User 2026-12-12 selected ready-to-use saved-document reconciliation and application in this pass.
+    Extract this part of V410-006. The bridge is the primary proxy and Caido is optional.
+    Use existing Server operations and separate names so a comparison cannot publish accidentally.
+scope:
+  in:
+    - Two immutable Workflow definitions, catalog lock, usage guide and production process test.
+  out:
+    - Selected subsets, new operations or parsers, external calls, live deployment and Audit composition.
+requirements:
+  - id: R1
+    text: Both definitions accept the full map, a JSON or YAML OpenAPI document, explicit origin and contract and optional deployment.
+  - id: R2
+    text: Reconcile exports report and sitemap. Apply exports a report with the actual Project revision and avoids a second copy of the map.
+failure_outcomes:
+  - operation: Existing Server operation and ordinary Run output publication
+    permanent: Invalid input and conflicting intent fail the Run without publication under SMT-R27 through SMT-R30.
+    retryable: The existing Server operation retry budget owns transient failures.
+    ambiguous: Reuse atomic operation acceptance and Project keyed receipt.
+    cancelled: Scheduler joins work and rolls back unaccepted writes.
+    timeout: Existing Server operation deadline.
+cardinality:
+  - collection: Inputs and outputs per Run
+    expected: Two exact inputs and one or two ordinary outputs.
+    maximum: One Stage, two inputs and two outputs.
+    bound: Existing sitemap and OpenAPI limits, including LIM-SMT-15 for the comparison.
+lifecycle:
+  - entity: Ordinary artifacts
+    delete: Existing Project and Run deletion rules.
+    cascade: No new persistence or ownership.
+    retention: Ordinary Run outputs and Project map revisions.
+acceptance_criteria:
+  - id: A1
+    given: A saved full map and a contract
+    when: The catalog reconcile Workflow runs without a Runtime or model
+    then: The report and separate joined map are readable and the Project revision is unchanged.
+  - id: A2
+    given: The same exact documents
+    when: The apply Workflow runs twice with distinct Run keys
+    then: Only the first publishes and its report names the actual Project revision. Stale input cannot overwrite it.
+tests:
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=e2e -run '^TestProjectSitemapServerOperationsAcrossProductionProcesses$' ./tests/e2e
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+implementation_commit: 6c2a6fb0fed9ed8f1846880fd83fa985ed0fec8c
+verification:
+  date: '2026-12-13'
+  result: passed
+  lint: Full make lint passed with one optional Podman storage fixture skipped.
+  evidence: >-
+    The locked catalog validated with both new identities. The production process gate passed
+    with real Server, Scheduler and disposable PostgreSQL without a Runtime or model. JSON without
+    deployment and YAML with deployment each proved an unchanged map on comparison, exact new
+    publication on apply and no output or overwrite on a stale second apply. Distinct report slots
+    preserve independent Project recommendations. No deployment or full sitemap release is claimed.

@@ -37,6 +37,9 @@ context:
     makes the exact disk-heavy cases registered by V448-002 optional even in full gates;
     only explicit CONTRACTOR_TEST_HEAVY_IO=1 enables them. Their skips are reported as
     unproven scale evidence, never as successful publication-volume verification.
+    On 2026-12-12 the user selected the bridge as primary proxy and Caido as optional.
+    The saved-document tests from V554-004 cover only part of the gate. They require no proxy.
+    Existing optional adapter regressions do not require a Caido deployment or history import.
   proposal: docs/proposals/0042-live-project-sitemap.md
   proposal_sections: 'Sections 10-12: measured publication amplification, limits, required cases and first
     useful delivery.'
@@ -311,4 +314,5 @@ implementation_decisions:
     authority and failure guarantee; optional V410-008/009 still follow this gate.
 demonstration: Run the standalone discovery/snapshot/reconciliation catalog from V410-006 against local
   fixtures and actual Server/Runtime/PostgreSQL, then the existing SMT scale/concurrency/lifecycle cases.
+  Use a full map for saved contract comparison and a separate selected snapshot for context handoff.
   The mandatory sitemap gate executes no Audit-specific case; V410-025 separately proves later Audit composition.

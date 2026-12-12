@@ -535,13 +535,13 @@ class SnapshotSitemapContext(_SitemapTool):
 
 class ImportSitemapSource(_SitemapTool):
     name = "import_sitemap_source"
-    description = """Import an explicitly selected exact source through an installed format adapter.
+    description = f"""Import the selected exact source through an installed format adapter.
 
     Each invocation reads the exact selected revision. Transport retries reuse
     the prepared observations; a new invocation fails if its source was removed.
 
     Args:
-        format: ffuf-report@1 or katana-report@1.
+        format: One of {", ".join(REPORT_FORMATS.values())}.
         artifact_ref: Selected current-Run material with namespace and name.
         idempotency_key: Reuse only for an identical ambiguous operation.
 
