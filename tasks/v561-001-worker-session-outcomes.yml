@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V561-001
+title: Settle Worker outcomes after session cleanup
+milestone: worker-session-modes
+epic: planner-worker
+kind: defect
+introduced_by: V28-002
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python]
+goal: Worker completion, state and metrics agree when session cleanup fails after a successful turn.
+context:
+  authority: User decision 2026-12-13 to fix the five functional defects in the Server and Runtime review in one pass.
+  review: Server and Runtime review of b3c9677d6, finding 1
+  specification: docs/spec/execution/worker.md#WRK-R76
+  severity: high
+  finding: >-
+    runtime/src/contractor_runtime/worker/runtime.py:449,469,524,572,585 records success before invocation.py:133 releases the session. An oversized isolated State or delete failure returns a retryable lifecycle error while the final phase stays successful.
+  siblings: >-
+    Session creation, State sync, history settlement, cleanup and cancellation share the invocation owner. Only tool_history_unavailable permits retry under ERR-R2 and WRK-R177.
+scope:
+  in:
+    - Use one lifecycle error classification and settle one final outcome without overriding cancellation or a prior failure.
+    - Exercise the original failure through the production path.
+  out:
+    - Performance work from the review, changes to public contracts, live dispatch and deployment.
+acceptance_criteria:
+  - id: A1
+    text: Worker completion, state and metrics agree when session cleanup fails after a successful turn.
+  - id: A2
+    text: Only unavailable tool history allows retry. Preserve fencing, identity, bounded cleanup, cancellation and prior failure precedence.
+  - id: A3
+    text: Reproduce the inconsistent phase and retry flag on the original ADK path and exercise cleanup failure, State overflow and creation failure.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
