@@ -5,7 +5,7 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V558-001, V429-038]
 languages: [typescript, go, markdown]
 goal: Readers can tell a selection from a full map and understand which revision and file references the saved JSON records.
@@ -74,3 +74,16 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: e498ae0d50200d67a998cc25818fb9e567083f3a
+verification:
+  date: '2026-12-13'
+  result: passed
+  evidence: >-
+    The existing PostgreSQL package suite and shared fixture passed 68 top-level Go tests.
+    The large disk fixture remained disabled under the heavy I/O opt-in rule.
+    make ui-verify passed with 2742 passing UI tests, one expected failure, 17 passing
+    static server tests and a successful build. All 19 Chromium cases passed using
+    contract-checked mock responses, including the saved snapshot at 390 and 1440 px in
+    light, dark and black themes. Source preserved the fixture and no reference reads,
+    map queries or writes were observed. make lint passed with one script test skipped.
+    This checks presentation of saved bytes only. File availability is never inferred.
