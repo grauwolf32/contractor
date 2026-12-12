@@ -45,20 +45,7 @@ func executionView(r evalstore.ExecutionObservation) ExecutionView {
 		out.Reason = &reason
 	}
 	if r.OrdinaryState != nil {
-		switch *r.OrdinaryState {
-		case "succeeded", "completed":
-			out.State = "succeeded"
-		case "failed":
-			out.State = "failed"
-		case "cancelled":
-			out.State = "cancelled"
-		case "initializing", "draft":
-			out.State = "accepted"
-		case "running", "active", "paused", "finalizing", "cancelling":
-			out.State = "running"
-		default:
-			out.State = "unknown"
-		}
+		out.State = evaldomain.ExecutionState(r.OrdinaryState)
 	}
 	if r.Deleted {
 		out.State = "unknown"

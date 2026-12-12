@@ -145,7 +145,7 @@ func TestPostgresFindingAnchorRuntimeIntakeReplayAndRetention(t *testing.T) {
 	}
 	// Direct calls publish one canonical Finding through structural equality.
 	for _, auditID := range []string{"anchor-audit-a", "anchor-audit-b"} {
-		rows, err := querystore.New(pool, artifactpgtest.NewStorage()).ListFindings(ctx, auditstore.FindingListParams{OwnerID: owner, AuditID: auditID, Limit: 10})
+		rows, _, err := querystore.New(pool, artifactpgtest.NewStorage()).ListFindings(ctx, auditstore.FindingListParams{OwnerID: owner, AuditID: auditID, Limit: 10})
 		if err != nil || len(rows) != 1 {
 			t.Fatalf("direct finding admission: %+v %v", rows, err)
 		}

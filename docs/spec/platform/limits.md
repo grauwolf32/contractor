@@ -959,8 +959,8 @@ its owning requirement.
 | `LIM-UI-1` | exactly 1 absolute apiBaseUrl | /runtime-config.json runtime config served by Node | Web UI build and Node static server | [UI-R9](../ui/ui.md) |
 | `LIM-UI-2` | 1 session re-read and 1 retry of a guarded request | unsafe request answered with 403 | SPA transport adapter (session handling) | [UI-R34](../ui/ui.md) |
 | `LIM-UI-3` | 1 card per logical Workflow name | Project and Catalog Workflow discovery cards | Web UI Workflow discovery | [UI-R61](../ui/ui.md) |
-| `LIM-UI-4` | up to 50 Audits (newest page) | Project Overview Audit read, shared by the cross-project lists and the Projects list counts | Web UI Project Overview | [UI-R112](../ui/ui.md) |
-| `LIM-UI-5` | 3 Audits waiting for review | Project Overview | Web UI Project Overview | [UI-R112](../ui/ui.md) |
+| `LIM-UI-4` | up to 50 Audits (newest page) | Project Overview Audit read | Web UI Project Overview | [UI-R112](../ui/ui.md) |
+| `LIM-UI-5` | 3 possible issues waiting for review | Project Overview | Web UI Project Overview | [UI-R112](../ui/ui.md) |
 | `LIM-UI-6` | 5 recent Runs | Project Overview | Web UI Project Overview | [UI-R112](../ui/ui.md) |
 | `LIM-UI-7` | 3 successful Runs | Project Overview | Web UI Project Overview | [UI-R112](../ui/ui.md) |
 | `LIM-UI-8` | 5 recent Artifacts, plus up to 3 each in sources and openapi | Project Overview Artifact sample | Web UI Project Overview | [UI-R112](../ui/ui.md) |
@@ -979,7 +979,7 @@ its owning requirement.
 | `LIM-UI-21` | No automatic content reads | New check descriptive Scope | Selected exact metadata only; content uses explicit Material Preview with its existing bounds | [UI-R230](../ui/ui.md) |
 | `LIM-UI-22` | 50 rows | One sitemap navigation or larger detail-collection page | Web UI sitemap Preview; local search/paging over one document within LIM-UI-12 | [UI-R236](../ui/ui.md) |
 | `LIM-UI-23` | 50 rows | One engagement route-navigation or nested-value page | Web UI engagement Preview; local search/paging over one document within LIM-UI-12 | [UI-R237](../ui/ui.md) |
-| `LIM-UI-24` | 20 candidate checks per page; 2 report transfers in flight per API client | Reports list availability reads | Project filter before paging; shared cancelable report-read queue; full content retained only by selected detail | [UI-R238](../ui/ui.md) |
+| `LIM-UI-24` | 20 candidate checks per page; 2 report transfers in flight per API client | Reports and Inbox availability reads | Project or recent-completion filter before paging; shared cancelable report-read queue; full content retained only by selected detail | [UI-R238](../ui/ui.md) |
 | `LIM-UI-25` | 16,000 syntax tree visits and rendered token spans combined; depth 64 | Syntax colouring of one retained code snippet | Web UI; beyond either budget show the complete escaped snippet without syntax spans | [UI-R248](../ui/ui.md) |
 | `LIM-UIJ-1` | 7 days | Audit Start/Continue time-limit dialog: seven-day preset, which is also the UI default for Start and for resuming after the time limit | Web UI (Audit time-limit dialog) | [journeys](../ui/journeys.md) |
 | `LIM-UIJ-2` | 24 hours | Audit Start/Continue time-limit dialog: 24-hour preset | Web UI (Audit time-limit dialog) | [UIJ-R77](../ui/journeys.md) |

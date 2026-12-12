@@ -81,7 +81,7 @@ func (h *auditHandlers) listOwnerFindings(w http.ResponseWriter, r *http.Request
 	}
 	if values, ok := query["severity"]; ok {
 		severity := auditstore.FindingSeverity(values[0])
-		if !severity.Valid() || params.NeedsReview {
+		if !severity.Valid() {
 			return errInvalidRequest
 		}
 		params.Severity = &severity

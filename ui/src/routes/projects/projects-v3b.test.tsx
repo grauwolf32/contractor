@@ -1,5 +1,5 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ARTIFACT_STORAGE_TIMESTAMPS,
   findingSummary,
@@ -17,9 +17,10 @@ import { createApplicationQueryClient } from "../../app/query-client";
 import { renderApplication } from "../../test/application";
 import { stageContract } from "../../test/builders-execution";
 import { fakeServer } from "../../test/fake-server";
-import { testAPI, testSession } from "../../test/render";
+import { renderWithAPI, testAPI, testSession } from "../../test/render";
 import {
   bytes,
+  conflict,
   failure,
   json,
   page,
@@ -27,6 +28,7 @@ import {
 } from "../../test/responses";
 import { auditFixture, projectFixture } from "../../test/shell-harness";
 import { makeFinding } from "../decisions/test-support";
+import { OVERVIEW_POLL_MS, usePossibleIssuesToReview } from "./overview-data";
 import { groupMaterialsByKind } from "../artifacts/kinds";
 
 const DIGEST = `sha256:${"a".repeat(64)}`;
@@ -123,6 +125,7 @@ const workflow: WorkflowSummary = {
 
 interface FakeServer {
   projects: Project[];
+  ownerFindings?: (url: URL) => Response;
   audits?: Record<string, Audit[]>;
   /** Checks of a project have a further page. */
   moreAudits?: boolean;
@@ -160,6 +163,8 @@ function serve(server: FakeServer) {
         return server.outputRead(request, url);
       if (path === "/v1/audits" && server.holdAudits?.())
         await new Promise(() => {});
+      if (path === "/v1/findings" && server.ownerFindings)
+        return server.ownerFindings(url);
       if (path === "/v1/findings")
         await Promise.all(
           Object.keys(server.findings ?? {}).map((id) =>
@@ -346,6 +351,90 @@ const projectB = projectFixture("project_b", { name: "Project B" });
 const projectC = projectFixture("project_c", { name: "Project C" });
 
 describe("Projects list pane", () => {
+  it.each([true, false])(
+    "keeps truncated counts visible even for empty windows (match %s)",
+    async (match) => {
+      renderAt(
+        {
+          projects: [projectA],
+          ownerFindings: (url) => {
+            const index = Number(url.searchParams.get("cursor") ?? 0);
+            return json(
+              page(
+                match
+                  ? [
+                      findingSummary(
+                        finding("project_a", "id_" + index, "Item"),
+                      ),
+                    ]
+                  : [],
+                String(index + 1),
+              ),
+            );
+          },
+        },
+        "/projects",
+      );
+      expect(
+        await screen.findByText(/Only some activity was loaded/),
+      ).toBeVisible();
+      const row = screen
+        .getByRole("link", { name: "Project A" })
+        .closest("li")!;
+      if (match) expect(row).toHaveTextContent("20+ possible issues to review");
+      else expect(row).not.toHaveTextContent("0 possible issues");
+    },
+  );
+
+  it("restarts the Overview from the head after a stale continuation and replaces the old revision", async () => {
+    // Control the observer's poll clock only. Network promises and React
+    // notifications must settle independently of that clock.
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      const cursors: (string | null)[] = [];
+      const server = fakeServer({
+        "GET /v1/projects/{projectId}/findings": ({ url }) => {
+          cursors.push(url.searchParams.get("cursor"));
+          if (cursors.length === 2) return conflict();
+          const first = cursors.length === 1;
+          return json({
+            ...page(
+              [
+                findingSummary(
+                  finding("project_a", first ? "old" : "new", "Item"),
+                ),
+              ],
+              first ? "stale" : undefined,
+            ),
+            projectRevision: first ? 1 : 2,
+          });
+        },
+      });
+      function Count() {
+        const data = usePossibleIssuesToReview("project_a");
+        return (
+          <p>
+            {data.partial ? "partial" : "complete"}{" "}
+            {data.items.map((v) => v.findingId).join(",")}
+          </p>
+        );
+      }
+      const view = renderWithAPI(<Count />, { server });
+      expect(await screen.findByText("partial old")).toBeVisible();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(OVERVIEW_POLL_MS);
+      });
+      expect(cursors).toEqual([null, "stale"]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(OVERVIEW_POLL_MS);
+      });
+      expect(await screen.findByText("complete new")).toBeVisible();
+      expect(cursors).toEqual([null, "stale", null]);
+      view.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("counts a project's possible issues as its overview does", async () => {
     const { router } = renderAt(
       {

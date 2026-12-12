@@ -70,21 +70,7 @@ func inventoryScaleFixture(t *testing.T) (context.Context, *pgxpool.Pool, string
 		}); err != nil {
 			t.Fatal(err)
 		}
-		// Collected common executions whose Runs are deleted.
-		if _, err := pool.Exec(ctx, `
-INSERT INTO audit_executions (lane_class, execution_id, audit_id, workflow_role,
-       submission_key, request_digest, run_id, state, terminal_outcome,
-       terminal_run_generation, terminal_run_sequence, terminal_observed_at, run_provenance, run_deleted_at)
-SELECT 'model', key.id, $1, 'observe', key.id, $2,
-       'run-' || key.id, 'collected', 'failed', 'generation', 1, clock_timestamp(),
-       jsonb_build_object('schema', 'contractor.audit.run-provenance.v1', 'runId', 'run-' || key.id),
-       clock_timestamp()
-  FROM generate_series(1, $3::integer) AS n,
-       LATERAL (SELECT substr(md5($4 || n), 1, 6) || (ARRAY['-', '.', '_', ':'])[n % 4 + 1]
-                       || substr(md5($4 || n), 7, 10) AS id) AS key`,
-			auditID, digest, count, string(rune('a'+index))); err != nil {
-			t.Fatal(err)
-		}
+		seedDeletedExecutions(t, ctx, pool, auditID, digest, count, string(rune('a'+index)))
 		if _, err := pool.Exec(ctx, `INSERT INTO audit_tasks(task_id,audit_id,source_key,source,document,batch_digest,ordinal,iteration,state,gap_code)
 SELECT x.execution_id,x.audit_id,'sha256:'||md5(x.execution_id)||md5(x.execution_id),'{"kind":"initial","key":"work"}',
  jsonb_build_object('schema','contractor.audit.task.v1','task_id',x.execution_id,'audit_id',x.audit_id,'workflow','observe','objective','Observe','inputs','{}'::jsonb,'parameters','{}'::jsonb),
@@ -147,14 +133,11 @@ func TestPostgresInventoryChildPagesProbeTheExecutionIDRange(t *testing.T) {
 		defer rows.Close()
 		var result []string
 		for rows.Next() {
-			var id string
-			var run, role, state, outcome *string
-			var round *int
-			var available bool
-			if err := rows.Scan(&id, &run, &role, &round, &state, &available, &outcome); err != nil {
+			child, _, err := inventoryChild(rows, nil)
+			if err != nil {
 				t.Fatal(err)
 			}
-			result = append(result, id)
+			result = append(result, child.IntentID)
 		}
 		if err := rows.Err(); err != nil {
 			t.Fatal(err)
@@ -219,4 +202,44 @@ func must[T any](value T, err error) T {
 		panic(err)
 	}
 	return value
+}
+
+func seedDeletedExecutions(t *testing.T, ctx context.Context, pool *pgxpool.Pool, auditID, digest string, count int, salt string) {
+	t.Helper()
+	// Collected common executions whose Runs are deleted.
+	if _, err := pool.Exec(ctx, `
+INSERT INTO audit_executions (lane_class, execution_id, audit_id, workflow_role,
+       submission_key, request_digest, run_id, state, terminal_outcome,
+       terminal_run_generation, terminal_run_sequence, terminal_observed_at, run_provenance, run_deleted_at)
+SELECT 'model', key.id, $1, 'observe', key.id, $2,
+       'run-' || key.id, 'collected', 'failed', 'generation', 1, clock_timestamp(),
+       jsonb_build_object('schema', 'contractor.audit.run-provenance.v1', 'runId', 'run-' || key.id),
+       clock_timestamp()
+  FROM generate_series(1, $3::integer) AS n,
+       LATERAL (SELECT substr(md5($4 || n), 1, 6) || (ARRAY['-', '.', '_', ':'])[n % 4 + 1]
+                       || substr(md5($4 || n), 7, 10) AS id) AS key`,
+		auditID, digest, count, salt); err != nil {
+		t.Fatal(err)
+	}
+
+}
+
+func TestSharedInventoryRetainsLiveRunStates(t *testing.T) {
+	for state, want := range map[string]string{"pending": "accepted", "waiting": "running", "running": "running"} {
+		t.Run(state, func(t *testing.T) {
+			f := newRecoveryFixture(t)
+			f.run(t, "run-ex", state)
+			ctx := t.Context()
+			mustTx(t, f.pool, func(s *Store) error { return f.recover(s).BindExecution(ctx, "run-ex") })
+			st := NewPostgresStore(f.pool, artifactpgtest.NewStorage())
+			page, err := st.InventoryPage(ctx, f.scope.OwnerID, f.experiment.ID, f.member, "", 50, nil)
+			if err != nil || len(page.Items) != 1 || page.Items[0].State != want || len(page.Gaps) != 1 || page.Complete {
+				t.Fatalf("page %+v: %v", page, err)
+			}
+			full, err := st.Inventory(ctx, f.scope.OwnerID, f.experiment.ID, f.member)
+			if err != nil || len(full.Entries) != 1 || full.Entries[0].State != want || len(full.Gaps) != 1 || full.Complete {
+				t.Fatalf("inventory %+v: %v", full, err)
+			}
+		})
+	}
 }

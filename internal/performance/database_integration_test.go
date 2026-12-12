@@ -376,7 +376,7 @@ func TestPostgresHistoryIncludesOverlappingFirstAggregateInterval(t *testing.T) 
 func TestPostgresHistoryIdempotencyTTLBoundsAndPlans(t *testing.T) {
 	working, store, _ := databaseFixture(t)
 	ctx := context.Background()
-	now := time.Now().UTC().Truncate(time.Minute)
+	now := time.Now().UTC().Truncate(time.Hour)
 	minute := Minute{Version: 1, Generation: "a", MinuteStart: now.Add(-time.Minute), Status: Partial, CoverageSeconds: 45}
 	for i := 0; i < 2; i++ {
 		if err := store.Flush(ctx, []Minute{minute}, now); err != nil {
@@ -448,7 +448,7 @@ FROM (SELECT 'fixture-'||g AS generation, $1::timestamptz - n * interval '1 minu
 		}
 	}
 	points, err = repo.Read(ctx, now.Add(-7*24*time.Hour), now, time.Hour)
-	if err != nil || len(points) == 0 || len(points) > 1000 {
+	if err != nil || len(points) != 3*168+2 {
 		t.Fatalf("seven-day read: points=%d err=%v", len(points), err)
 	}
 	for _, p := range points {
@@ -479,5 +479,11 @@ FROM (SELECT 'fixture-'||g AS generation, $1::timestamptz - n * interval '1 minu
 	points, err = late.Read(ctx, now.Add(-time.Hour), now, time.Minute)
 	if err != nil || len(points) != 0 {
 		t.Fatal("expired data visible while metrics off")
+	}
+	if _, err = working.Exec(ctx, `UPDATE performance_minutes SET payload=convert_to('{"version":1,"version":1}','UTF8') WHERE server_generation='a'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = repo.Read(ctx, now.Add(-time.Minute), now, time.Minute); err != errInvalidRecord {
+		t.Fatalf("corrupt history: %v", err)
 	}
 }

@@ -3,6 +3,8 @@ package evalstore
 import (
 	"context"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/grauwolf32/contractor/internal/evaldomain"
 )
 
@@ -23,20 +25,32 @@ type Inventory struct {
 	Gaps     []string
 }
 
-func ordinaryState(state string) string {
-	switch state {
-	case "succeeded", "completed":
-		return "succeeded"
-	case "failed":
-		return "failed"
-	case "cancelled":
-		return "cancelled"
-	case "initializing", "draft":
-		return "accepted"
-	case "running", "active", "paused", "finalizing", "cancelling":
-		return "running"
+// The full and paged inventories differ in order and gap detail only.
+func inventoryParent(kind, id string, state, project *string, available, closed bool) (InventoryEntry, bool, []string) {
+	entry := InventoryEntry{Execution: &evaldomain.ExecutionRef{Kind: kind, ID: id}, Available: available, State: evaldomain.ExecutionState(state), ProjectID: project}
+	if !available {
+		return entry, false, []string{"Parent execution was deleted or is unavailable."}
 	}
-	return "unknown"
+	if !closed || (entry.State != "succeeded" && entry.State != "failed" && entry.State != "cancelled") {
+		return entry, false, []string{"Parent execution inventory is still open."}
+	}
+	return entry, true, []string{}
+}
+
+func inventoryChild(row pgx.Row, parent *evaldomain.ExecutionRef) (InventoryEntry, string, error) {
+	child := InventoryEntry{Parent: parent}
+	var id, terminal, state *string
+	var phase string
+	if err := row.Scan(&child.IntentID, &id, &child.Workflow, &child.Iteration, &phase, &terminal, &state, &child.Available, &child.ProjectID); err != nil {
+		return InventoryEntry{}, "", err
+	}
+	child.State = evaldomain.ExecutionState(state)
+	if id != nil {
+		child.Execution = &evaldomain.ExecutionRef{Kind: "run", ID: *id}
+	} else if terminal != nil && *terminal == "submission-failed" {
+		child.State = "not_submitted"
+	}
+	return child, phase, nil
 }
 
 // Inventory reads every authoritative association, independent of Audit item
@@ -55,18 +69,9 @@ func (s *Store) Inventory(ctx context.Context, owner, id, member string) (Invent
 		out.Gaps = append(out.Gaps, "Member execution is not confirmed.")
 		return out, nil
 	}
-	parent := evaldomain.ExecutionRef{Kind: kind, ID: *ref}
-	entry := InventoryEntry{Execution: &parent, Available: available, State: "unknown", ProjectID: projectID}
-	if state != nil {
-		entry.State = ordinaryState(*state)
-	}
+	entry, complete, gaps := inventoryParent(kind, *ref, state, projectID, available, closed)
 	out.Entries = append(out.Entries, entry)
-	out.Complete = available && closed && (entry.State == "succeeded" || entry.State == "failed" || entry.State == "cancelled")
-	if !available {
-		out.Gaps = append(out.Gaps, "Parent execution was deleted or is unavailable.")
-	} else if !out.Complete {
-		out.Gaps = append(out.Gaps, "Parent execution inventory is still open.")
-	}
+	out.Complete, out.Gaps = complete, gaps
 	if kind != "audit" || !available {
 		return out, nil
 	}
@@ -76,29 +81,19 @@ func (s *Store) Inventory(ctx context.Context, owner, id, member string) (Invent
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var child InventoryEntry
-		var runID, terminal, runState *string
-		var phase string
-		if err = rows.Scan(&child.IntentID, &runID, &child.Workflow, &child.Iteration, &phase, &terminal, &runState, &child.Available, &child.ProjectID); err != nil {
+		child, phase, err := inventoryChild(rows, entry.Execution)
+		if err != nil {
 			return out, err
-		}
-		child.Parent = &parent
-		child.State = "unknown"
-		if runID != nil {
-			child.Execution = &evaldomain.ExecutionRef{Kind: "run", ID: *runID}
-		}
-		if runState != nil {
-			child.State = ordinaryState(*runState)
 		}
 		if phase != "collected" {
 			out.Gaps = append(out.Gaps, "Child dispatch or collection is unresolved: "+child.IntentID)
 			out.Complete = false
 		}
-		if runID != nil && !child.Available {
+		if child.Execution != nil && !child.Available {
 			out.Gaps = append(out.Gaps, "Owned child Run was deleted: "+child.IntentID)
 			out.Complete = false
 		}
-		if runID == nil && (terminal == nil || *terminal != "submission-failed") {
+		if child.Execution == nil && child.State != "not_submitted" {
 			out.Gaps = append(out.Gaps, "Child Run identity is unresolved: "+child.IntentID)
 			out.Complete = false
 		}
