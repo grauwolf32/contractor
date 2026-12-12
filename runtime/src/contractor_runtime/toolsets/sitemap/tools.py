@@ -535,7 +535,7 @@ class SnapshotSitemapContext(_SitemapTool):
 
 class ImportSitemapSource(_SitemapTool):
     name = "import_sitemap_source"
-    description = f"""Import an explicitly selected exact source through an installed format adapter.
+    description = f"""Import the selected exact source through an installed format adapter.
 
     Each invocation reads the exact selected revision. Transport retries reuse
     the prepared observations; a new invocation fails if its source was removed.
