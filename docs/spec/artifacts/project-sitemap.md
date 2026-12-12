@@ -385,9 +385,9 @@ collection and supplies the decision that depends on it.
 **SMT-R22.** Structured imports accept an explicit `ffuf-report@1`,
 `katana-report@1` or `nuclei-report@1` format and an exact current-Run ArtifactRef at
 the Runtime tool boundary. Runtime reads exact bytes through the ordinary
-ArtifactClient and
-performs bounded parsing off the event loop. Server knows neither report formats
-nor provider payloads; it receives the same normalized batch as any other producer.
+ArtifactClient and performs bounded parsing off the event loop. Server receives
+the same normalized batch as for any other producer. Runtime owns all format
+and payload interpretation.
 There is no import-specific file store, raw-file API or Server report parser. The
 `application/json` schemaVersion 1 tool report is limited to 512 KiB by SCN-R41;
 its retained results obey the owning 100-record and 128-KiB limits. The projected
@@ -506,9 +506,8 @@ It preserves concurrent observations but compares the selected predecessor's
 source generation/exact descriptor/policy and manual rules, annotations and
 suppression state. Only manual annotations participate in the edit precondition.
 Concurrent source-owned notes and tags survive application just like summaries.
-A conflict never refreshes the selected intent. Its output
-contains the map actually published; its comparison basis remains the pinned
-input map. An optional JSON report names exact input descriptors, comparison and
+A conflict never refreshes the selected intent. If requested, the map output
+contains the map actually published. Comparison uses the pinned input map. An optional JSON report names exact input descriptors, comparison and
 actual Project publication ref. No report or patch copy is mandatory for the
 underlying operations.
 
