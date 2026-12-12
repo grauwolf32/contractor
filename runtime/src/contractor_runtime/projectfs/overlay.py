@@ -452,20 +452,33 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         self._require_open()
         return WorkspaceChangesView(self)
 
-    async def rollback_changes(self, path: str = "") -> None:
+    async def rollback_changes(self, path: str = "") -> bool:
         normalized = normalize_project_path(path, allow_root=True)
         async with self._lock:
             self._require_open()
-            self._tree = await to_thread_until_done(
+            candidate = await to_thread_until_done(
                 self._rollback_candidate, normalized, name="workspace-rollback"
             )
+            if candidate is None:
+                return False
+            self._tree = candidate
             self._generation += 1
+            return True
 
-    def _rollback_candidate(self, normalized: str) -> ManagedWorkspaceTree:
+    def _rollback_candidate(self, normalized: str) -> ManagedWorkspaceTree | None:
         if normalized == "":
+            if _tree_projection(self._tree) == _tree_projection(self._checkpoint):
+                return None
             return self._checkpoint.clone()
-        if self._tree.kind(normalized) is None and self._checkpoint.kind(normalized) is None:
-            raise WorkspaceStorageError("workspace_not_found")
+        kind = self._tree.kind(normalized)
+        if kind == self._checkpoint.kind(normalized):
+            if kind is None:
+                raise WorkspaceStorageError("workspace_not_found")
+            if kind == "directory":
+                if not any(_iter_changed_paths(self._checkpoint, self._tree, normalized)):
+                    return None
+            elif _path_value(self._checkpoint, normalized) == _path_value(self._tree, normalized):
+                return None
         candidate = self._tree.clone()
         _remove_tree(candidate, normalized)
         if self._checkpoint.kind(normalized) is not None:
@@ -782,11 +795,15 @@ def _workspace_diff(
 def _changed_paths(
     before: ManagedWorkspaceTree, after: ManagedWorkspaceTree, root: str
 ) -> tuple[str, ...]:
-    return tuple(
-        path
-        for path in sorted(before.paths() | after.paths())
-        if _within(path, root) and _path_value(before, path) != _path_value(after, path)
-    )
+    return tuple(sorted(_iter_changed_paths(before, after, root)))
+
+
+def _iter_changed_paths(
+    before: ManagedWorkspaceTree, after: ManagedWorkspaceTree, root: str
+) -> Iterable[str]:
+    for path in before.paths() | after.paths():
+        if _within(path, root) and _path_value(before, path) != _path_value(after, path):
+            yield path
 
 
 @dataclass(slots=True)
@@ -891,6 +908,13 @@ def _path_diff(
     after_text = after.text_files.get(path)
     if before_text is None and after_text is None:
         return ()
+    if (before_text is None and after_text == "") or (after_text is None and before_text == ""):
+        # Empty files have no hunks. Git needs a mode header, followed by
+        # a separator so the next unified diff is not parsed as its content.
+        kind = "new file" if before_text is None else "deleted file"
+        old = json.dumps(f"a/{path}", ensure_ascii=False)
+        new = json.dumps(f"b/{path}", ensure_ascii=False)
+        return (f"diff --git {old} {new}\n{kind} mode 100644\n\n",)
     before_lines = [] if before_text is None else split_patch_lines(before_text)
     after_lines = [] if after_text is None else split_patch_lines(after_text)
     fromfile = "/dev/null" if before_text is None else f"a/{path}"

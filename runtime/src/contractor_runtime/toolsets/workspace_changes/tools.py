@@ -160,10 +160,10 @@ class _ChangesSession:
     async def rollback(self, path: str) -> dict[str, bool]:
         self._require_open()
         try:
-            await self._changes.rollback_changes(path)
+            changed = await self._changes.rollback_changes(path)
         except (ProjectPathError, WorkspaceStorageError) as error:
             raise _mapped(error) from None
-        return {"changed": True}
+        return {"changed": changed}
 
     def _encode_cursor(self, query: str, fingerprint: str, offset: int) -> str:
         return encode_cursor(
@@ -266,7 +266,7 @@ class RollbackChangesTool(_BaseChangesTool):
         path: Project-relative file or subtree; empty restores the whole workspace.
 
     Returns:
-        {"changed": true} after restoration succeeds.
+        Whether the selected content changed. An unchanged selection returns changed=false.
     """
 
     async def __call__(self, path: str = "") -> dict[str, Any]:

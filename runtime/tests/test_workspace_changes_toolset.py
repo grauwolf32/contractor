@@ -447,3 +447,42 @@ def test_change_page_observes_only_text_in_the_returned_page(tmp_path: Path) -> 
         assert changes.contractor_observation({}, second).modified == ("dir/file",)
 
     asyncio.run(scenario())
+
+
+def test_clean_rollback_preserves_export_and_empty_changes_survive_paging(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        session = await overlay("empty")
+        tools = await make_tools(
+            tmp_path, session.changes_view(), WorkerState(), ["rollback_changes", "diff"]
+        )
+        rollback = tools["rollback_changes"]
+        try:
+            await session.write_text("empty.txt", "")
+            first = await session.prepare_export()
+            assert b"new file mode" in first.diff
+            assert await rollback("type-dir") == {"changed": False}
+            assert await rollback("unchanged.txt") == {"changed": False}
+            await session.commit_export(first)
+            clean = await session.prepare_export()
+            assert await rollback() == {"changed": False}
+            await session.commit_export(clean)
+            await session.delete_path("empty.txt")
+            second = await session.prepare_export()
+            assert b"deleted file mode" in second.diff
+            chunks, cursor = [], ""
+            while True:
+                page = await tools["diff"](cursor=cursor, max_bytes=11)
+                chunks.append(page["text"])
+                cursor = page["nextCursor"]
+                if cursor is None:
+                    break
+            assert "".join(chunks).encode() == second.diff
+            assert await rollback("empty.txt") == {"changed": True}
+            assert await session.read_text("empty.txt") == ""
+            await session.write_text("new.txt", "")
+            assert await rollback() == {"changed": True}
+            assert not await session.change_entries()
+        finally:
+            await session.close()
+
+    asyncio.run(scenario())
