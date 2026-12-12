@@ -5,7 +5,7 @@ milestone: finding-correlation-2026-10
 epic: findings
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V541-004]
 languages: [go]
 goal: >-
@@ -87,3 +87,36 @@ tests:
     covers: [A1, A3]
   - command: make lint
     covers: [A1, A2, A3]
+
+implementation_commit: 25280d9f12ef244fdf548d34d9a6a779f3fce861
+implementation_notes:
+  matching: >-
+    The bounded domain review keeps the ordinary complete-link groups first.
+    A singleton can then join only if it matches each member. The additional
+    rule requires two shared title terms, one independent of the coordinate,
+    and support for at least half the remaining terms on each side including
+    an extra term in each opposite description. It uses one precise site and
+    one matching CWE outside the strict file family. Host comparison retains
+    Unicode EqualFold semantics. The service and wire shape are unchanged.
+  regression: >-
+    Before implementation, both new positive pairs failed through the domain
+    and PostgreSQL review. All 26 labelled pairs now pass on both paths.
+    Negative cases cover one-sided support, incidental location terms, other
+    methods and spans, missing or compound classifications and conflicting
+    subjects. Order, complete-link grouping and 64-member bounds are covered.
+  offline_replay: >-
+    Replayed the saved 2026-12-09 selection of 53 first-source claims locally
+    using the review excerpt limits. All eight prior groups retained their
+    members. Six remained identical, groups of six and two each gained one
+    candidate, and 34 findings appeared in groups versus 32 previously.
+    Reversed input returned the same review. Across 1378 isolated pairs,
+    115 qualified with descriptions blank and nine additional pairs qualified
+    with descriptions. These are unlabelled suggestions, not confirmed links
+    or a precision or recall measurement. No live call or assessment occurred.
+verification_results:
+  go: 720 auditdomain and 188 auditservice passing results with disposable PostgreSQL 17, zero skips.
+  ui: All five duplicate-review component tests passed.
+  api: make verify-public-api and make verify-public-api-postgres passed.
+  lint: make lint passed after regenerating the specification dependency fingerprint with make docs-dependencies.
+  cleanup: The temporary database was dropped and its isolated server stopped and removed.
+  delivery: Local branch codex/finding-duplicate-review, pending user merge and deployment.
