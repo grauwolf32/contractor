@@ -1,0 +1,76 @@
+schema_version: '1.0'
+id: V555-002
+title: Enforce complete claims and Run keys, bound cleanup work and describe the migrated schema accurately
+milestone: database-schema-verification-2026-10
+epic: persistence
+kind: defect
+introduced_by: V370-023
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- go
+- sql
+- python
+- javascript
+goal: Enforce complete claims and Run keys, bound cleanup work and describe the migrated schema accurately.
+context:
+  authority: User 2026-12-12 requested one implementation pass for the SQL and ERD review of c8abe34a9.
+  severity: high
+  finding: Review 1 and 5-9. internal/persistence/migrations/000001_baseline.sql:5699,6630 scans 8000
+    publications per unrelated revision. Lines 2944,3273,3945,4276,4291 admit partial claims and Run keys.
+    Line 5943 rewrites two counters per dataset revision. scripts/erd/template.html:325,331,446 and meta.json:119,633
+    misstate links, table counts or readers.
+  siblings: Audit and Eval claims (V370-007), Scheduler, Project deletion, Run idempotency, both publication
+    FKs, Eval INSERT and purge budgets, both ERD modes, generated data and descriptions (V373-002).
+  decision: Use one forward migration, reject incomplete stored shapes without inventing timestamps, replace
+    the target FK exception and reuse statement-level collection updates. Charge each touched collection
+    pair once per nonempty single-scope batch. Generate the ERD once from the migrated catalog.
+  history: git blame stops at the v2.1 baseline 14dddad61. Earlier tasks identify the original behavior.
+scope:
+  in:
+  - Use one forward migration, reject incomplete stored shapes without inventing timestamps, replace the
+    target FK exception and reuse statement-level collection updates. Charge each touched collection pair
+    once per nonempty single-scope batch. Generate the ERD once from the migrated catalog.
+  - Cover the real PostgreSQL paths and preserve caller-visible contracts.
+  out:
+  - Live deployment, demo data changes and changes to existing migration files.
+acceptance_criteria:
+- id: A1
+  text: All four occupied claims require explicit expiry. The Run key and digest are both present or both
+    absent. Invalid upgrades fail atomically.
+- id: A2
+  text: Publication references stay enforced. A batch of unrelated revision evictions avoids scanning
+    all Project receipts. The FK test needs no target exception.
+- id: A3
+  text: Dataset statements advance each affected collection exactly once. Empty statements charge nothing.
+    Deletion obeys row and stored-byte limits including trigger writes.
+- id: A4
+  text: ERD accurately describes PK, UNIQUE, partial uniqueness, deferred links and actual readers. Both
+    views match the migrated schema and usage scan.
+tests:
+- command: go test -count=1 -tags=integration -p 2 ./internal/persistence ./internal/persistence/postgres
+    ./internal/evalstore ./internal/artifacts/postgres ./internal/projectlifecycle
+  covers:
+  - A1
+  - A2
+  - A3
+  - A4
+- command: make docs-erd
+  covers:
+  - A1
+  - A2
+  - A3
+  - A4
+- command: python3 scripts/check_database_erd.py
+  covers:
+  - A1
+  - A2
+  - A3
+  - A4
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+  - A4
