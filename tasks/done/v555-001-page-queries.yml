@@ -6,7 +6,7 @@ epic: persistence
 kind: defect
 introduced_by: V370-027
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -50,3 +50,9 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: a3e279b393b321108bcdfbf247f4c8abb2ae45cb
+verification: PostgreSQL 17 integration suites passed for the page stores and public API. Both
+  custom and generic plan checks passed. On the synthetic review data an Audit page read 51 events
+  in five buffer accesses after six small pages. The mixed Project list read 52 for 51 results, the
+  Project Run list read nine for nine and the queue read 51 for 51. These are row and buffer counts
+  on local fixtures.
