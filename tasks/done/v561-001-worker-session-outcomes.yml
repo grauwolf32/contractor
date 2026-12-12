@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V28-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: Worker completion, state and metrics agree when session cleanup fails after a successful turn.
@@ -37,3 +37,23 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 083d64b6074b1063172729c39a186cdc678d1911
+verification:
+  decision: >-
+    The ADK session must receive its terminal revision while it still exists (WRK-R105/R106). If release then fails, fence the Worker and publish a new canonical revision for the same invocation. Only the matching success can be corrected. Failure classification is shared across creation, history, State sync and cleanup. Revisit if ADK stops mirroring the terminal snapshot.
+  regression: >-
+    Six focused cases failed before the fix. With two successive invocations, a cleanup error preserves the previous success count, reports one failure and leaves the matching final phase and revision. The original oversized-State, create and delete probes returned permanent failures. Prior timeout and cancellation retain precedence.
+  host: >-
+    make test-runtime with the host PATH had 7381 passes, 155 skips and 17 failures
+    confined to the unchanged test_ffuf_engagement.py. Rerunning the failing cases
+    against Runtime sources from d9d9069aa reproduced the same 17 failures.
+    A separate host run of test_adk_runtime, test_adk_runtime_history, test_metrics,
+    test_session_lifecycle, test_worker_history and test_worker_state with warnings
+    as errors had 283 passes and no skips. The full host gate remains red.
+  checks: >-
+    make lint passed. With the V550-002 isolated toolchain PATH, make test-runtime
+    passed including both report verifiers with 7360 passes and 193 skips. The 38
+    additional skips are in test_ffuf_engagement, test_sqlmap_engagement,
+    test_scan_katana_live, test_scan_sqlmap_live, test_scan_ffuf_live and
+    test_openapi_toolset. Skips provide no external engine coverage.
+    The full test selection and gate policies were unchanged.
