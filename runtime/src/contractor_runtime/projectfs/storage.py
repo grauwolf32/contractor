@@ -151,7 +151,7 @@ class WorkspaceChanges(Protocol):
         expected_fingerprint: str | None = None,
     ) -> WorkspaceDiff: ...
 
-    async def rollback_changes(self, path: str = "") -> None: ...
+    async def rollback_changes(self, path: str = "") -> bool: ...
 
 
 class WorkspaceReaderView:
@@ -248,8 +248,8 @@ class WorkspaceChangesView:
             expected_fingerprint=expected_fingerprint,
         )
 
-    async def rollback_changes(self, path: str = "") -> None:
-        await self.__changes.rollback_changes(path)
+    async def rollback_changes(self, path: str = "") -> bool:
+        return await self.__changes.rollback_changes(path)
 
 
 @dataclass(slots=True)

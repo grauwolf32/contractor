@@ -30,7 +30,11 @@ from contractor_runtime.projectfs.storage import (
     WorkspaceStorageError,
 )
 from contractor_runtime.redaction import runtime_secrets
-from contractor_runtime.strict_json import reject_json_constant, unique_json_object
+from contractor_runtime.strict_json import (
+    reject_json_constant,
+    strict_json_loads,
+    unique_json_object,
+)
 from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
@@ -249,8 +253,10 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     async def get_info(self) -> dict[str, Any]:
         async with self._lock:
             document, artifact = self._require_document()
-            value = await self._prepare(_targeted_copy, document["info"])
-            return {"artifact": artifact.model_dump(by_alias=True), "info": value}
+            return await self._prepare(
+                _targeted_copy,
+                {"artifact": artifact.model_dump(by_alias=True), "info": document["info"]},
+            )
 
     async def set_info(
         self,
@@ -281,8 +287,13 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     async def list_servers(self) -> dict[str, Any]:
         async with self._lock:
             document, artifact = self._require_document()
-            servers = await self._prepare(_targeted_copy, document.get("servers", []))
-            return {"artifact": artifact.model_dump(by_alias=True), "servers": servers}
+            return await self._prepare(
+                _targeted_copy,
+                {
+                    "artifact": artifact.model_dump(by_alias=True),
+                    "servers": document.get("servers", []),
+                },
+            )
 
     async def set_servers(self, servers: list[dict[str, Any]]) -> dict[str, Any]:
         async with self._lock:
@@ -295,8 +306,10 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     async def list_tags(self) -> dict[str, Any]:
         async with self._lock:
             document, artifact = self._require_document()
-            tags = await self._prepare(_targeted_copy, document.get("tags", []))
-            return {"artifact": artifact.model_dump(by_alias=True), "tags": tags}
+            return await self._prepare(
+                _targeted_copy,
+                {"artifact": artifact.model_dump(by_alias=True), "tags": document.get("tags", [])},
+            )
 
     async def set_tags(self, tags: list[dict[str, Any]]) -> dict[str, Any]:
         async with self._lock:
@@ -325,12 +338,14 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             document, artifact = self._require_document()
             if normalized not in document["paths"]:
                 raise ToolInputError("OpenAPI path is absent", code="openapi_path_not_found")
-            value = await self._prepare(_targeted_copy, document["paths"][normalized])
-            return {
-                "artifact": artifact.model_dump(by_alias=True),
-                "path": normalized,
-                "pathItem": value,
-            }
+            return await self._prepare(
+                _targeted_copy,
+                {
+                    "artifact": artifact.model_dump(by_alias=True),
+                    "path": normalized,
+                    "pathItem": document["paths"][normalized],
+                },
+            )
 
     async def upsert_path(
         self, path: str, path_item: dict[str, Any], evidence_files: list[str]
@@ -393,13 +408,15 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                 raise ToolInputError(
                     "OpenAPI component is absent", code="openapi_component_not_found"
                 )
-            value = await self._prepare(_targeted_copy, components[name])
-            return {
-                "artifact": artifact.model_dump(by_alias=True),
-                "section": normalized,
-                "name": name,
-                "component": value,
-            }
+            return await self._prepare(
+                _targeted_copy,
+                {
+                    "artifact": artifact.model_dump(by_alias=True),
+                    "section": normalized,
+                    "name": name,
+                    "component": components[name],
+                },
+            )
 
     async def upsert_component(
         self,
@@ -447,12 +464,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     async def read_document(self) -> dict[str, Any]:
         async with self._lock:
             document, artifact = self._require_document()
-            rendered = await self._prepare(_render_full_read, document)
-            return {
-                "artifact": artifact.model_dump(by_alias=True),
-                "mediaType": TARGET_MEDIA_TYPE,
-                "document": rendered,
-            }
+            return await self._prepare(_render_full_read, document, artifact)
 
     async def validate(self) -> dict[str, Any]:
         project_evidence_paths = await self._project_evidence_paths()
@@ -1660,6 +1672,23 @@ def _prepare_document(document: dict[str, Any]) -> bytes:
     return _dump_document(document)
 
 
+def _same_json(left: Any, right: Any) -> bool:
+    """Compare validated JSON values without treating booleans as 0 or 1."""
+    if isinstance(left, dict):
+        return (
+            isinstance(right, dict)
+            and left.keys() == right.keys()
+            and all(_same_json(value, right[key]) for key, value in left.items())
+        )
+    if isinstance(left, list):
+        return (
+            isinstance(right, list)
+            and len(left) == len(right)
+            and all(_same_json(a, b) for a, b in zip(left, right, strict=True))
+        )
+    return isinstance(left, bool) == isinstance(right, bool) and left == right
+
+
 def _prepare_mutation(
     document: dict[str, Any], modifier: Callable[[dict[str, Any]], None]
 ) -> tuple[dict[str, Any], bytes] | None:
@@ -1672,7 +1701,7 @@ def _prepare_mutation(
     working = copy.deepcopy(document)
     modifier(working)
     _validate_document(working, require_provenance=False)
-    if working == document:
+    if _same_json(working, document):
         return None
     return working, _dump_document(working)
 
@@ -1687,11 +1716,17 @@ def _checked_tags(value: Any) -> list[dict[str, Any]]:
     return _validate_tags(value)
 
 
-def _render_full_read(document: dict[str, Any]) -> str:
+def _render_full_read(document: dict[str, Any], artifact: ArtifactRef) -> dict[str, Any]:
     rendered = _dump_document(document)
     if len(rendered) > MAX_TARGETED_RESULT_BYTES:
         raise ToolInputError("OpenAPI document exceeds the full-read model output limit")
-    return rendered.decode("utf-8")
+    return _targeted_copy(
+        {
+            "artifact": artifact.model_dump(by_alias=True),
+            "mediaType": TARGET_MEDIA_TYPE,
+            "document": rendered.decode("utf-8"),
+        }
+    )
 
 
 def _dump_document(document: dict[str, Any]) -> bytes:
@@ -1763,8 +1798,8 @@ def _require_nonempty(field: str, value: Any) -> None:
         raise ToolInputError(f"{field} must be a non-empty string")
 
 
-def _targeted_copy(value: Any) -> Any:
-    """Return a copy of one document value that fits model output."""
+def _targeted_copy(value: dict[str, Any]) -> dict[str, Any]:
+    """Bound the complete model result, including JSON escaping and metadata."""
 
     if _encoded_size(value) > MAX_TARGETED_RESULT_BYTES:
         raise ToolInputError("targeted OpenAPI result exceeds the model output limit")
@@ -1918,28 +1953,29 @@ def _vacuum_report(returncode: int, stdout: bytes, source_text: str) -> dict[str
             "truncated": False,
         }
     try:
-        parsed = json.loads(stdout)
-    except (UnicodeDecodeError, json.JSONDecodeError):
+        parsed = strict_json_loads(stdout)
+    except (ValueError, RecursionError):
         return {
             "available": True,
             "executionError": "Vacuum returned invalid JSON",
             "issues": [],
             "truncated": False,
         }
-    if not isinstance(parsed, list):
+    if not isinstance(parsed, list) or any(
+        not isinstance(item, dict)
+        or type(item.get("severity")) is not int
+        or item["severity"] not in {0, 1, 2, 3}
+        or not isinstance(item.get("message"), str)
+        or not item["message"].strip()
+        for item in parsed
+    ):
         return {
             "available": True,
             "executionError": "Vacuum returned an unexpected JSON shape",
             "issues": [],
             "truncated": False,
         }
-    serious = [
-        item
-        for item in parsed
-        if isinstance(item, dict)
-        and type(item.get("severity")) is int
-        and item["severity"] in {0, 1}
-    ]
+    serious = [item for item in parsed if item["severity"] in {0, 1}]
     serious.sort(key=lambda item: item["severity"])
     truncated = len(serious) > MAX_VALIDATION_ISSUES
     source_lines = source_text.splitlines()

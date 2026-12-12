@@ -857,6 +857,15 @@ preparation through the external validator, and then waits for the lock, so
 the session is cleared only after every started preparation and validator has
 finished; close does not cancel a mutation, which completes or fails first.
 
+OpenAPI editing compares JSON values recursively. Boolean and numeric values
+are distinct even when the host language compares them as equal. Full and
+targeted reads must fit [LIM-RTA-16](../platform/limits.md) after UTF-8 JSON encoding of the entire result,
+including metadata and escaped text. An oversized selection fails explicitly.
+The Runtime validates the entire Vacuum diagnostic list before filtering.
+Each row requires a nonempty message and integer severity from 0 through 3.
+Only severities 0 and 1 block a clean validation on a well-formed list.
+Malformed output reports a validator error and cannot yield a valid result.
+
 Rationale: an OpenAPI document may reach 2 MiB
 ([LIM-SCN-39](../platform/limits.md)), and parsing or validating it on the
 loop stalls heartbeats and every other Task of the process. Python cannot

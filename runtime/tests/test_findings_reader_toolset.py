@@ -24,6 +24,7 @@ from google.adk.tools import FunctionTool
 from contractor_runtime.artifacts import ArtifactClient, ArtifactTransportError
 from contractor_runtime.contracts import API_VERSION, ArtifactRef, RuntimeSettings
 from contractor_runtime.factories import built_in_factories
+from contractor_runtime.toolsets.common.versions import ModelArtifacts
 from contractor_runtime.toolsets.run_artifacts.tools import ReadArtifactTool
 from contractor_runtime.toolsets.security_findings.collection import (
     COLLECTION_MEDIA_TYPE,
@@ -292,7 +293,9 @@ def test_shared_go_python_fixture_and_exact_consumer_reads():
         assert [method for method, *_ in preparation].count("PUT") == len(collection["documents"])
         result = await tools["list_findings"]()
         assert len(result["items"]) == 2 and result["next_cursor"] is None
-        reader = ReadArtifactTool(client, state.metrics, ())
+        reader = ReadArtifactTool(
+            ModelArtifacts(client, state.resources.selected_versions), state.metrics, ()
+        )
         for index, item in enumerate(result["items"]):
             entry = collection["entries"][index]
             assert item["receipt_id"] == entry["receipt_id"]

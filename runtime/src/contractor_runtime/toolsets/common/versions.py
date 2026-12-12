@@ -50,8 +50,7 @@ class SelectedVersions:
             raise ToolInputError("Ambiguous input material; select an unambiguous task input")
         if inputs:
             return next(iter(inputs.values()))
-        ref = self._current.get((namespace, name))
-        return ref if ref is not None and ref.revision is not None else None
+        return self.current(namespace, name)
 
     def resolve(self, value: Any) -> ArtifactRef:
         try:
@@ -99,6 +98,11 @@ class SelectedVersions:
         ref = refs.get((namespace, name))
         return ref.revision if ref else None
 
+    def current(self, namespace: str, name: str) -> ArtifactRef | None:
+        """Latest confirmed selection, including work since the response began."""
+        ref = self._current.get((namespace, name))
+        return ref if ref is not None and ref.revision is not None else None
+
     def admit_write(self, ref: ArtifactRef) -> None:
         key = (ref.namespace, ref.name)
         if key not in self._current:
@@ -129,9 +133,9 @@ class SelectedVersions:
 class ModelArtifacts:
     """Observe content reads/writes while keeping the underlying exact API strict.
 
-    Only opted-in model tool owners use this adapter. Metadata/list operations
-    are forwarded without granting a write base. Internal exact writes still
-    supply their precondition explicitly.
+    Transport reads (including cache hits) only supply bytes. The tool owner
+    selects the exact revision after successful validation and preparation.
+    Internal exact writes still supply their precondition explicitly.
     """
 
     def __init__(self, client: Any, versions: SelectedVersions) -> None:
@@ -151,14 +155,12 @@ class ModelArtifacts:
         )
         return metadata.artifact.require_exact()
 
-    async def read_artifact(self, ref: ArtifactRef, **kwargs: Any) -> Any:
-        value = await self.client.read_artifact(ref, **kwargs)
-        if kwargs.get("target") is None:
-            self.versions.observe(value.artifact)
-        return value
-
-    def observe_cached_read(self, ref: ArtifactRef) -> None:
-        observe = getattr(self.client, "observe_cached_read", None)
-        if callable(observe):
-            observe(ref)
-        self.versions.observe(ref)
+    def observed_exact_refs_since(self, cursor: int) -> tuple[ArtifactRef, ...]:
+        # A transport cursor can span overlapping tool calls. Do not let a
+        # successful sibling promote a failed download to a Worker write base.
+        observed = getattr(self.client, "observed_exact_refs_since", None)
+        if not callable(observed):
+            return ()
+        return tuple(
+            ref for ref in observed(cursor) if self.versions.current(ref.namespace, ref.name) == ref
+        )
