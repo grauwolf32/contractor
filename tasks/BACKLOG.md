@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 44 pending, 1 partial, 17 deferred. 2014 finished: 1992 completed, 22 archived.
+76 open tasks: 14 in progress, 44 pending, 1 partial, 17 deferred. 2014 finished: 1992 completed, 22 archived.
 
 ## In progress
 
@@ -24,6 +24,7 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V555-001](v555-001-page-queries.yml) | persistence | defect | P1 | Seek Audit events, Projects, Runs and the Run queue directly from their cursors |
 
 ## Pending
 
@@ -185,11 +186,11 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 40 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 86 |
-| Audits (`audits`) | 10 | 85 | 115 | 49 | 198 |
+| Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 62 | 91 | 49 | 95 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 64 | 17 | 41 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
-| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 29 | 55 | 23 |
+| PostgreSQL persistence and schema (`persistence`) | 5 | 0 | 30 | 55 | 23 |
 | Quality, CI and process (`quality`) | 11 | 2 | 40 | 166 | 33 |
