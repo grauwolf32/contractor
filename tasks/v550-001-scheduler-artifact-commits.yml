@@ -1,0 +1,54 @@
+schema_version: '1.0'
+id: V550-001
+title: Bound publication recovery and batch Stage artifact checks
+milestone: scheduler-result-and-report-correctness-2026-10
+epic: execution-core
+kind: defect
+introduced_by: V368-035
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Finish a successful Run despite repeated publication cancellations and bound SQL work for Stage
+  inputs and results.
+context:
+  authority: User request 2026-12-12 to group and implement all Server and Runtime review findings in
+    a single series.
+  review: Server and Runtime review of aa96f8a7d, reproduced on the paths shared with main 8d91136b1.
+  severity: high
+  finding: Review 1 and 10. internal/scheduler/postgres.go:708 loses the transient marker during cancelled
+    rollback. Six cancellations leave zero counted failures. stage_preparation.go:61 and postgres.go:59,103,542
+    issue individual metadata and revision reads.
+  siblings: First and subsequent Stage, saved continuation, candidate artifacts and summary, publication
+    source, savepoint and receipt errors. Preserve the outer commit reconciliation.
+  decision: Use PRJ-R58 counting and existing receipts. Keep current lookup separate from exact transaction
+    locks. Batch within ArtifactStore so the scheduler retains its own error mapping.
+scope:
+  in:
+  - Finish a successful Run despite repeated publication cancellations and bound SQL work for Stage inputs
+    and results.
+  - Add regression coverage on production paths with deterministic fixtures.
+  out:
+  - Changes to the public wire contract, deployment, live models and demo data.
+acceptance_criteria:
+- id: A1
+  text: PostgreSQL cancellation during publication counts once per owned attempt. Five failures leave
+    no receipt and the next replay records one exhausted output and succeeds.
+- id: A2
+  text: Bound SQL calls by batches for present aliases. Preserve optional missing bindings, exact revisions,
+    deterministic ordering, locks and invalid progression classification. Test counts on PostgreSQL.
+- id: A3
+  text: Retain permanent rejection and idempotent replay semantics. Exercise missing and stale references.
+tests:
+- command: go test -count=1 -tags=integration ./internal/scheduler ./internal/artifacts ./internal/artifacts/postgres
+    ./internal/runstore
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
