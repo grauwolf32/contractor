@@ -14,6 +14,8 @@ import { QueryView } from "../../app/query-view";
 import { RecordedTime } from "../../app/recorded-time";
 import { RefreshButton } from "../../app/refresh-button";
 import { Button } from "../../ui";
+import { useEvalProjects } from "../evals/queries";
+import { useProjectSearch } from "./project-search";
 import { EvaluationActivity } from "./evaluation-activity";
 import { EvaluationWorkspaceDialog } from "../evals/workspace-dialog";
 import { ProjectsRoute } from "./projects-route";
@@ -39,21 +41,33 @@ export function EvaluationListRoute() {
   const pages = useCursorStack();
   const [createOpen, setCreateOpen] = useState(false);
   const cursor = pages.cursor;
-  const query = useQuery({
+  const search = useProjectSearch(
+    "Search workspaces",
+    "Workspace search pages",
+  );
+  const inventory = useEvalProjects(search.searching);
+  const page = useQuery({
+    enabled: !search.searching,
     queryKey: queryKeys.projects.list("evaluation", cursor),
-    queryFn: () =>
-      listProjects(api, {
-        kind: "evaluation",
-        ...(cursor === undefined ? {} : { cursor }),
-      }),
+    queryFn: ({ signal }) =>
+      listProjects(
+        api,
+        {
+          kind: "evaluation",
+          ...(cursor === undefined ? {} : { cursor }),
+        },
+        signal,
+      ),
     refetchInterval: pollWhileAnyDeleting,
   });
 
+  const data = search.searching ? inventory.data : page.data?.items;
+  const { error, isFetching, refetch } = search.searching ? inventory : page;
+  const { visible, count, pagination } = search.results(data ?? []);
   return (
     <section className="route-page projects-page evals-page">
       <header className="route-header-row">
         <div>
-          <p className="eyebrow">Evaluation workspaces</p>
           <h2>Evaluation workspaces</h2>
           <p className="lede">
             Manage the workspaces that hold experiments, datasets and recorded
@@ -78,44 +92,58 @@ export function EvaluationListRoute() {
       ) : null}
 
       <div className="project-list-heading">
-        <div>
-          <p className="eyebrow">Project kind</p>
-          <h3>Workspaces</h3>
-        </div>
+        {search.field}
+        <span role="status" className="ui-caption">
+          {data !== undefined &&
+            (search.searching
+              ? `${count} of ${data.length}`
+              : `${count} shown`)}
+        </span>
         <RefreshButton
-          isFetching={query.isFetching}
-          onRefresh={() => void query.refetch()}
-          label="Refresh"
+          isFetching={isFetching}
+          onRefresh={() => void refetch()}
+          size="sm"
         />
       </div>
 
       <QueryView
-        query={query}
+        query={{
+          data: data === undefined ? undefined : visible,
+          error,
+          isFetching,
+          refetch,
+        }}
         loading={
           <p className="loading-copy" role="status">
             Loading workspaces…
           </p>
         }
         errorContext="Could not load evaluation workspaces"
-        onRetry={() => void query.refetch()}
-        isEmpty={(data) => data.items.length === 0}
+        onRetry={() => void refetch()}
+        isEmpty={(items) => items.length === 0}
         empty={
-          <div className="empty-state ui-panel">
-            <p className="eyebrow">Nothing here yet</p>
-            <h3>Create your first evaluation workspace</h3>
-            <p>
-              A workspace holds datasets and experiments. Create an experiment
-              inside it to compare two variants.
+          search.searching ? (
+            <p className="ui-caption">
+              No matching workspaces. Try a different name, description or ID.
             </p>
-            <Button variant="primary" onClick={() => setCreateOpen(true)}>
-              New workspace
-            </Button>
-          </div>
+          ) : (
+            <div className="empty-state ui-panel">
+              <p className="eyebrow">Nothing here yet</p>
+              <h3>Create your first evaluation workspace</h3>
+              <p>
+                A workspace holds datasets and experiments. Create an experiment
+                inside it to compare two variants.
+              </p>
+              <Button variant="primary" onClick={() => setCreateOpen(true)}>
+                New workspace
+              </Button>
+            </div>
+          )
         }
       >
-        {(data) => (
+        {(items) => (
           <div className="project-card-grid">
-            {data.items.map((project) => {
+            {items.map((project) => {
               const path = `/evals/workspaces/${encodeURIComponent(project.projectId)}`;
               return (
                 <article
@@ -168,10 +196,14 @@ export function EvaluationListRoute() {
         )}
       </QueryView>
 
-      <CursorControls
-        label="Workspace pages"
-        {...pages.controls(query.data?.page)}
-      />
+      {search.searching ? (
+        pagination
+      ) : (
+        <CursorControls
+          label="Workspace pages"
+          {...pages.controls(page.data?.page)}
+        />
+      )}
     </section>
   );
 }

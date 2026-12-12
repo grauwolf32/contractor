@@ -364,10 +364,18 @@ test("Project dashboard remains usable at 320px", async ({ page }) => {
   await installProjectAPI(page, mockedAPIOrigin(), []);
 
   await openProjectFromShell(page);
-  await page
-    .getByRole("navigation", { name: "Project sections" })
-    .getByRole("link", { name: "Materials", exact: true })
-    .click();
+  const tabs = page.getByRole("navigation", { name: "Project sections" });
+  await expect(tabs).toBeVisible();
+  const bounds = await tabs.boundingBox();
+  for (const section of ["Checks", "Materials"]) {
+    const tab = tabs.getByRole("link", { name: section, exact: true });
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-current", "page");
+    await expect.poll(() => tabs.boundingBox()).toEqual(bounds);
+    expect(
+      await tabs.evaluate((nav) => nav.scrollWidth <= nav.clientWidth),
+    ).toBe(true);
+  }
   await page.getByRole("button", { name: "Add material", exact: true }).click();
   await expect(page.getByRole("button", { name: "Other" })).toBeVisible();
   await page.getByRole("button", { name: "Other" }).click();

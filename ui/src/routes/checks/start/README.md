@@ -18,7 +18,7 @@ dialog ([build contract](../../../../../docs/design/ui/v3b-build-contract.md)
 - `type` selects a check type (an AuditProfile name, any scope variant). It
   is the list selection: rows link to it, J / K replace it. Without it the
   page selects the suggestion for the opening objective, else the first
-  ready check type, and narrow screens initially show the chooser. A name that is not
+  ready check type. On phones the selected type appears in a collapsed chooser above setup. A name that is not
   among the check types read so far gets a notice (while more pages exist,
   it suggests loading more).
 

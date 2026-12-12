@@ -11,7 +11,7 @@ import { saveBlob } from "../../app/download";
 import { ErrorNotice } from "../../app/error-notice";
 import { formatBytes } from "../../app/format";
 import { Icon } from "../../app/icon";
-import { Button, IconButton, IdChip } from "../../ui";
+import { Button, IconButton, IdChip, TechnicalDetails } from "../../ui";
 import { artifactDetailPath } from "../../app/artifact-path";
 import { ArtifactPreviewPanel } from "../artifacts/preview";
 import { HTTP_EXCHANGE_MEDIA_TYPE } from "../../api/artifacts";
@@ -71,19 +71,43 @@ export function EvidenceFile({
   label: string;
   caption?: string | undefined;
 }) {
-  return scope === undefined ? (
-    <div className="issues-evidence-file">
-      <EvidenceName evidence={evidence} label={label} caption={caption} />
-      <p className="ui-caption">Source is unavailable.</p>
+  const { namespace, name, revision } = evidence.ref;
+  const identifier = `${namespace}/${name}@${revision}`;
+  return (
+    <div className="issues-evidence-file" data-snippet={snippet || undefined}>
+      {scope === undefined ? (
+        <>
+          <EvidenceName evidence={evidence} label={label} caption={caption} />
+          <p className="ui-caption">Source is unavailable.</p>
+        </>
+      ) : (
+        <AvailableEvidence
+          evidence={evidence}
+          scope={scope}
+          label={label}
+          caption={caption}
+          identifier={identifier}
+          snippet={snippet}
+        />
+      )}
+      <div className="issues-evidence-footer">
+        <TechnicalDetails summary="Details">
+          <code>{identifier}</code>
+        </TechnicalDetails>
+        {scope !== undefined && (
+          <Link
+            to={artifactDetailPath(scope, evidence.ref)}
+            aria-label={
+              evidence.mediaType === HTTP_EXCHANGE_MEDIA_TYPE
+                ? "Open HTTP exchange"
+                : `Open artifact for ${label}`
+            }
+          >
+            Open artifact →
+          </Link>
+        )}
+      </div>
     </div>
-  ) : (
-    <AvailableEvidence
-      evidence={evidence}
-      scope={scope}
-      label={label}
-      caption={caption}
-      snippet={snippet}
-    />
   );
 }
 function EvidenceName({
@@ -103,10 +127,7 @@ function EvidenceName({
       <div>
         <strong>{label}</strong>
         <p className="ui-caption">
-          <code>
-            {evidence.ref.namespace}/{evidence.ref.name}@{evidence.ref.revision}
-          </code>{" "}
-          · {caption === undefined ? "" : `${caption} · `}
+          {caption === undefined ? "" : `${caption} · `}
           {evidence.mediaType} · {formatBytes(evidence.sizeBytes)}
         </p>
       </div>
@@ -118,10 +139,12 @@ function AvailableEvidence({
   scope,
   label,
   caption,
+  identifier,
   snippet,
 }: {
   evidence: Evidence;
   scope: ArtifactArchiveScope;
+  identifier: string;
   snippet: boolean;
   label: string;
   caption?: string | undefined;
@@ -161,9 +184,8 @@ function AvailableEvidence({
       mediaType: data.mediaType,
       sizeBytes: data.size,
     });
-  const identifier = `${evidence.ref.namespace}/${evidence.ref.name}@${evidence.ref.revision}`;
   return (
-    <div className="issues-evidence-file" data-snippet={snippet || undefined}>
+    <>
       <div className="issues-evidence-toolbar">
         <EvidenceName evidence={evidence} label={label} caption={caption} />
         <div className="issues-evidence-actions">
@@ -221,18 +243,6 @@ function AvailableEvidence({
           )}
         </div>
       )}
-      <div className="issues-evidence-footer">
-        <Link
-          to={artifactDetailPath(scope, evidence.ref)}
-          aria-label={
-            evidence.mediaType === HTTP_EXCHANGE_MEDIA_TYPE
-              ? "Open HTTP exchange"
-              : `Details for ${identifier}`
-          }
-        >
-          details →
-        </Link>
-      </div>
-    </div>
+    </>
   );
 }

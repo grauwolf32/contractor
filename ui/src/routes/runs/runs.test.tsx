@@ -1869,7 +1869,7 @@ describe("Run routes", () => {
     ).toBeInTheDocument();
     expect(view.container.querySelector(".result-summary")).not.toBeNull();
     expect(screen.getByText("Model calls")).toBeInTheDocument();
-    expect(screen.getByText("1600")).toBeInTheDocument();
+    expect(screen.getByText("1,600")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Allocation resource observations" }),
     ).toBeInTheDocument();
