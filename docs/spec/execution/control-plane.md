@@ -2044,7 +2044,7 @@ schemas cease to be dynamic; changing transport alone is insufficient reason.
 
 
 **CTL-R177.** Allocation bulk traffic uses the named `Artifact.Read`,
-`Artifact.Write` and `Artifact.SubmitFinding` gRPC methods. All three use the
+`Artifact.ReadPrefixBatch`, `Artifact.Write` and `Artifact.SubmitFinding` gRPC methods. All use the
 same actual TLS principal, process and allocation metadata checks as CTL-R176,
 before protobuf decoding. They share the existing four Artifact transfer
 permits, acquired before buffering a request or reading a stored payload, and
@@ -2054,7 +2054,10 @@ bindings.
 
 LIM-CTL-30 bounds chunks, headers and frames. A read sends exactly one typed
 metadata header, then chunks containing exactly `min(256 KiB, remaining)`
-bytes, and ends at its declared size. A write starts with exactly one typed
+bytes, and ends at its declared size. A prefix batch starts with one
+`batch_count` frame (including for zero) followed by exactly that many
+such reads and clean EOF. The count cannot exceed the requested limit.
+A single transfer deadline uses the aggregate payload size. A write starts with exactly one typed
 header, then the same chunk sequence, and must reach clean EOF before payload
 preparation or publication. A zero-byte payload has one header and no chunks.
 Missing/repeated headers, unknown fields, empty/short/extra chunks, invalid

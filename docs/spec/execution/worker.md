@@ -1070,7 +1070,10 @@ The operation semantics are:
   normalized managed-text file paths but does not mark their contents read;
   directory entries are not file coverage.
 - **WRK-R92.** Successful Edit and annotation mutations record the
-  affected managed-text file paths as modified.
+  affected managed-text file paths as modified. Writers report committed
+  paths in the same operation. Identical content and directory-only changes
+  contribute no files. Recursive copy records the destination files, move
+  records both sets of files and removal records the deleted files.
 - **WRK-R93.** `workspace-changes` records as modified only the file
   paths present in its returned bounded page.
 - **WRK-R94.** Code-analysis coverage remains its own typed response

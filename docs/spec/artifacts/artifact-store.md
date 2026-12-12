@@ -540,6 +540,15 @@ there is no unbounded listing.
   prefix in storage, and returns at most `limit` versionless refs ordered by
   name, without the model-visibility exclusion and without `nextCursor`.
   Underscores are literal, not SQL wildcards.
+- `Artifact.ReadPrefixBatch` accepts this same trusted, cursor-free prefix
+  query for the current Run. It returns those bindings with their exact
+  current metadata and payloads, ordered by strictly increasing binding name.
+  The store enforces the aggregate Artifact payload byte limit before payload
+  retrieval. One transfer permit covers the entire request through transmission.
+  The receiver checks the declared count, selection, ordering, exact revisions,
+  per-item and aggregate budgets, frame sequence and successful EOF before
+  publishing the batch. An interrupted or malformed batch has no partial result.
+  There is no Project selector or domain-specific interpretation of payloads.
 
 Missing or unpaired fields, unknown fields and invalid values are rejected
 with `invalid_request`.
@@ -1201,7 +1210,11 @@ async def list_artifact_page(
 
 async def list_artifact_prefix(
     namespace: NamespaceId, name_prefix: str, *, limit: int,
-) -> list[ArtifactRef]: ...  # trusted adapters such as Memory
+) -> list[ArtifactRef]: ...  # trusted metadata-only prefix enumeration
+
+async def read_artifact_prefix(
+    namespace: NamespaceId, name_prefix: str, *, limit: int, max_bytes: int,
+) -> list[ArtifactValue]: ...  # max_bytes per item, also bounded in aggregate
 ```
 
 Private allocation Artifact API (ART-R40 to ART-R48,
@@ -1212,6 +1225,7 @@ ART-R56, ART-R116, ART-R120):
 | Authentication | mTLS Runtime Agent principal plus `X-Contractor-Runtime-Instance-ID` |
 | Allocation identity | Required verified allocation metadata |
 | List | `Allocation.ListArtifacts` with `limit` and optional `namespace` and `cursor` (model-visible pages), or `limit` with `namespace` and `namePrefix` |
+| Batch read | `Artifact.ReadPrefixBatch` with the trusted prefix query, one count and the declared number of raw payloads (CTL-R177) |
 | Raw read | `Artifact.Read` with typed ArtifactRef, optional exact revision and explicit Project relation/operation (ART-R135); typed header followed by bounded chunks |
 | Metadata read | `Allocation.ReadArtifactMetadata` with typed ArtifactRef and the same Project-target selectors; typed ArtifactMetadataResult (ART-R116) |
 | Cached-read authorization | `Allocation.CheckArtifactAccess` with versionless ArtifactRef, Project relation and operation; empty typed success, no content lookup (ART-R135) |

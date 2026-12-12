@@ -24,6 +24,7 @@ from contractor_runtime.projectfs.storage import (
     WorkspaceChanges,
     WorkspaceChangesView,
     WorkspaceDiff,
+    WorkspaceMutation,
     WorkspaceSnapshot,
     WorkspaceSourceFile,
     WorkspaceSourceReader,
@@ -136,7 +137,7 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
                 current=self._tree.text_files[normalized],
             )
 
-    async def write_text(self, path: str, text: str) -> None:
+    async def write_text(self, path: str, text: str) -> WorkspaceMutation:
         normalized = normalize_project_path(path, allow_root=False)
         encoded = _validate_text(text, self._limits)
         async with self._lock:
@@ -163,16 +164,19 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
                 or total > self._limits.max_expanded_bytes
             ):
                 raise WorkspaceStorageError("workspace_limit_exceeded")
+            if tree.text_files.get(normalized) == text:
+                return WorkspaceMutation(False)
             tree.text_files[normalized] = text
             self._text_bytes = (tree, total)
             self._generation += 1
+            return WorkspaceMutation(True, (normalized,))
 
     async def _managed_text_bytes_async(self) -> int:
         if self._text_bytes is not None and self._text_bytes[0] is self._tree:
             return self._text_bytes[1]
         return await to_thread_until_done(self._managed_text_bytes, name="workspace-text-account")
 
-    async def update_text(self, path: str, transform: Callable[[str], str]) -> None:
+    async def update_text(self, path: str, transform: Callable[[str], str]) -> WorkspaceMutation:
         normalized = _normalized_path(path)
         async with self._lock:
             self._require_open()
@@ -194,9 +198,12 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
                 or total > self._limits.max_expanded_bytes
             ):
                 raise WorkspaceStorageError("workspace_limit_exceeded")
+            if updated == current:
+                return WorkspaceMutation(False)
             self._tree.text_files[normalized] = updated
             self._text_bytes = (self._tree, total)
             self._generation += 1
+            return WorkspaceMutation(True, (normalized,))
 
     def _transform_text(
         self, current: str, transform: Callable[[str], str]
@@ -204,20 +211,22 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         updated = transform(current)
         return updated, len(current.encode("utf-8")), len(_validate_text(updated, self._limits))
 
-    async def copy_path(self, source: str, destination: str, *, recursive: bool = False) -> None:
-        await self._copy_or_move(source, destination, recursive=recursive, move=False)
+    async def copy_path(
+        self, source: str, destination: str, *, recursive: bool = False
+    ) -> WorkspaceMutation:
+        return await self._copy_or_move(source, destination, recursive=recursive, move=False)
 
-    async def move_path(self, source: str, destination: str) -> None:
-        await self._copy_or_move(source, destination, recursive=True, move=True)
+    async def move_path(self, source: str, destination: str) -> WorkspaceMutation:
+        return await self._copy_or_move(source, destination, recursive=True, move=True)
 
     async def _copy_or_move(
         self, source: str, destination: str, *, recursive: bool, move: bool
-    ) -> None:
+    ) -> WorkspaceMutation:
         normalized_source = _normalized_path(source)
         normalized_destination = _normalized_path(destination)
         async with self._lock:
             self._require_open()
-            candidate, total = await to_thread_until_done(
+            candidate, total, result = await to_thread_until_done(
                 self._copy_move_candidate,
                 normalized_source,
                 normalized_destination,
@@ -228,10 +237,11 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
             self._tree = candidate
             self._text_bytes = (candidate, total)
             self._generation += 1
+            return result
 
     def _copy_move_candidate(
         self, source: str, destination: str, recursive: bool, move: bool
-    ) -> tuple[ManagedWorkspaceTree, int]:
+    ) -> tuple[ManagedWorkspaceTree, int, WorkspaceMutation]:
         original = self._tree
         candidate = original.clone()
         _copy_tree(candidate, source, destination, recursive=recursive)
@@ -255,9 +265,9 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
                     total -= len(original.text_files[path].encode("utf-8"))
         if total > self._limits.max_managed_text_bytes or total > self._limits.max_expanded_bytes:
             raise WorkspaceStorageError("workspace_limit_exceeded")
-        return candidate, total
+        return candidate, total, WorkspaceMutation.between(original, candidate)
 
-    async def make_directory(self, path: str, *, parents: bool = False) -> None:
+    async def make_directory(self, path: str, *, parents: bool = False) -> WorkspaceMutation:
         normalized = _normalized_path(path)
         async with self._lock:
             self._require_open()
@@ -265,11 +275,12 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
                 self._directory_candidate, normalized, parents, name="workspace-path-edit"
             )
             if edit is None:
-                return
+                return WorkspaceMutation(False)
             candidate, total = edit
             self._tree = candidate
             self._text_bytes = (candidate, total)
             self._generation += 1
+            return WorkspaceMutation(True)
 
     def _directory_candidate(
         self, path: str, parents: bool
@@ -298,18 +309,21 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         candidate.directories.update(created)
         return candidate, self._managed_text_bytes()
 
-    async def delete_path(self, path: str, *, recursive: bool = False) -> None:
+    async def delete_path(self, path: str, *, recursive: bool = False) -> WorkspaceMutation:
         normalized = _normalized_path(path)
         async with self._lock:
             self._require_open()
-            candidate, total = await to_thread_until_done(
+            candidate, total, result = await to_thread_until_done(
                 self._delete_candidate, normalized, recursive, name="workspace-path-edit"
             )
             self._tree = candidate
             self._text_bytes = (candidate, total)
             self._generation += 1
+            return result
 
-    def _delete_candidate(self, path: str, recursive: bool) -> tuple[ManagedWorkspaceTree, int]:
+    def _delete_candidate(
+        self, path: str, recursive: bool
+    ) -> tuple[ManagedWorkspaceTree, int, WorkspaceMutation]:
         original = self._tree
         kind = original.kind(path)
         if kind is None:
@@ -333,7 +347,7 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
             text = candidate.text_files.pop(removed, None)
             if text is not None:
                 total -= len(text.encode("utf-8"))
-        return candidate, total
+        return candidate, total, WorkspaceMutation.between(original, candidate)
 
     def _managed_text_bytes(self) -> int:
         if self._text_bytes is None or self._text_bytes[0] is not self._tree:
@@ -373,6 +387,8 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
     def _change_entries(self, root: str) -> tuple[WorkspaceChange, ...]:
         return tuple(
             WorkspaceChange(
+                managed_text=candidate in self._checkpoint.text_files
+                or candidate in self._tree.text_files,
                 path=candidate,
                 change=_change_kind(self._checkpoint, self._tree, candidate),
                 token=_change_token(self._checkpoint, self._tree, candidate),
@@ -386,6 +402,7 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         *,
         max_bytes: int = 65536,
         offset_bytes: int = 0,
+        expected_fingerprint: str | None = None,
     ) -> WorkspaceDiff:
         normalized = normalize_project_path(path, allow_root=True)
         if (
@@ -401,10 +418,17 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
             # difflib is superlinear in file size. The lock keeps both trees
             # unchanged until the thread returns, even when this call is cancelled.
             return await to_thread_until_done(
-                self._diff_page, normalized, max_bytes, offset_bytes, name="workspace-diff"
+                self._diff_page,
+                normalized,
+                max_bytes,
+                offset_bytes,
+                expected_fingerprint,
+                name="workspace-diff",
             )
 
-    def _diff_page(self, root: str, maximum: int, offset: int) -> WorkspaceDiff:
+    def _diff_page(
+        self, root: str, maximum: int, offset: int, expected_fingerprint: str | None
+    ) -> WorkspaceDiff:
         cached, self._diff_cache = self._diff_cache, None
         if (
             cached is not None
@@ -414,7 +438,9 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
         ):
             pager = cached[1]
         else:
-            pager = _DiffPager(root, _changed_paths(self._checkpoint, self._tree, root))
+            pager = _DiffPager.create(self._checkpoint, self._tree, root)
+        if expected_fingerprint is not None and pager.fingerprint != expected_fingerprint:
+            raise WorkspaceStorageError("workspace_cursor_invalid")
         result = pager.page(self._checkpoint, self._tree, offset, maximum)
         # Every mutation advances the generation, so a retained pager is only
         # resumed over the same trees it has already rendered.
@@ -749,7 +775,7 @@ def _workspace_diff(
     maximum: int,
     offset: int,
 ) -> WorkspaceDiff:
-    pager = _DiffPager(root, _changed_paths(before, after, root))
+    pager = _DiffPager.create(before, after, root)
     return pager.page(before, after, offset, maximum)
 
 
@@ -774,9 +800,18 @@ class _DiffPager:
 
     root: str
     paths: tuple[str, ...]
+    fingerprint: str
     rendered_paths: int = 0
     start: int = 0
     window: bytearray = field(default_factory=bytearray)
+
+    @classmethod
+    def create(
+        cls, before: ManagedWorkspaceTree, after: ManagedWorkspaceTree, root: str
+    ) -> _DiffPager:
+        paths = _changed_paths(before, after, root)
+        fingerprint = jcs_digest([[path, _change_token(before, after, path)] for path in paths])
+        return cls(root, paths, fingerprint)
 
     def page(
         self,
@@ -811,6 +846,7 @@ class _DiffPager:
             end = len(self.window)
         used = end - relative
         return WorkspaceDiff(
+            fingerprint=self.fingerprint,
             text=self.window[relative:end].decode("utf-8"),
             returned_bytes=used,
             truncated=truncated,

@@ -8620,6 +8620,7 @@ type ArtifactReadFrame struct {
 	//
 	//	*ArtifactReadFrame_Header
 	//	*ArtifactReadFrame_Chunk
+	//	*ArtifactReadFrame_BatchCount
 	Frame         isArtifactReadFrame_Frame `protobuf_oneof:"frame"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -8680,6 +8681,15 @@ func (x *ArtifactReadFrame) GetChunk() []byte {
 	return nil
 }
 
+func (x *ArtifactReadFrame) GetBatchCount() uint32 {
+	if x != nil {
+		if x, ok := x.Frame.(*ArtifactReadFrame_BatchCount); ok {
+			return x.BatchCount
+		}
+	}
+	return 0
+}
+
 type isArtifactReadFrame_Frame interface {
 	isArtifactReadFrame_Frame()
 }
@@ -8692,9 +8702,15 @@ type ArtifactReadFrame_Chunk struct {
 	Chunk []byte `protobuf:"bytes,2,opt,name=chunk,proto3,oneof"`
 }
 
+type ArtifactReadFrame_BatchCount struct {
+	BatchCount uint32 `protobuf:"varint,3,opt,name=batch_count,json=batchCount,proto3,oneof"`
+}
+
 func (*ArtifactReadFrame_Header) isArtifactReadFrame_Frame() {}
 
 func (*ArtifactReadFrame_Chunk) isArtifactReadFrame_Frame() {}
+
+func (*ArtifactReadFrame_BatchCount) isArtifactReadFrame_Frame() {}
 
 type ArtifactWriteHeader struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
@@ -10464,10 +10480,12 @@ const file_runtime_proto_rawDesc = "" +
 	"\v_media_typeB\a\n" +
 	"\x05_sizeB\x15\n" +
 	"\x13_binding_created_atB\x16\n" +
-	"\x14_revision_created_at\"\x84\x01\n" +
+	"\x14_revision_created_at\"\xa7\x01\n" +
 	"\x11ArtifactReadFrame\x12N\n" +
 	"\x06header\x18\x01 \x01(\v24.contractor.runtime.v1alpha1.ArtifactPayloadMetadataH\x00R\x06header\x12\x16\n" +
-	"\x05chunk\x18\x02 \x01(\fH\x00R\x05chunkB\a\n" +
+	"\x05chunk\x18\x02 \x01(\fH\x00R\x05chunk\x12!\n" +
+	"\vbatch_count\x18\x03 \x01(\rH\x00R\n" +
+	"batchCountB\a\n" +
 	"\x05frame\"\x92\x02\n" +
 	"\x13ArtifactWriteHeader\x12D\n" +
 	"\bartifact\x18\x01 \x01(\v2(.contractor.runtime.v1alpha1.ArtifactRefR\bartifact\x12\"\n" +
@@ -10581,9 +10599,10 @@ const file_runtime_proto_rawDesc = "" +
 	"\bFinalize\x126.contractor.runtime.v1alpha1.FinalizeAllocationRequest\x1a4.contractor.runtime.v1alpha1.AllocationFinalResponse\x12r\n" +
 	"\x05Abort\x123.contractor.runtime.v1alpha1.AbortAllocationRequest\x1a4.contractor.runtime.v1alpha1.AllocationFinalResponse\x12x\n" +
 	"\aRelease\x125.contractor.runtime.v1alpha1.ReleaseAllocationRequest\x1a6.contractor.runtime.v1alpha1.ReleaseAllocationResponse\x12j\n" +
-	"\tReadState\x12-.contractor.runtime.v1alpha1.StateReadRequest\x1a..contractor.runtime.v1alpha1.StateReadResponse2\xe6\x02\n" +
+	"\tReadState\x12-.contractor.runtime.v1alpha1.StateReadRequest\x1a..contractor.runtime.v1alpha1.StateReadResponse2\xdd\x03\n" +
 	"\bArtifact\x12i\n" +
-	"\x04Read\x12/.contractor.runtime.v1alpha1.ArtifactReadTarget\x1a..contractor.runtime.v1alpha1.ArtifactReadFrame0\x01\x12p\n" +
+	"\x04Read\x12/.contractor.runtime.v1alpha1.ArtifactReadTarget\x1a..contractor.runtime.v1alpha1.ArtifactReadFrame0\x01\x12u\n" +
+	"\x0fReadPrefixBatch\x120.contractor.runtime.v1alpha1.ArtifactListRequest\x1a..contractor.runtime.v1alpha1.ArtifactReadFrame0\x01\x12p\n" +
 	"\x05Write\x12/.contractor.runtime.v1alpha1.ArtifactWriteFrame\x1a4.contractor.runtime.v1alpha1.ArtifactPayloadMetadata(\x01\x12}\n" +
 	"\rSubmitFinding\x123.contractor.runtime.v1alpha1.FindingSubmissionFrame\x1a5.contractor.runtime.v1alpha1.FindingSubmissionReceipt(\x01B9Z7github.com/grauwolf32/contractor/api/v1alpha1/runtimepbb\x06proto3"
 
@@ -10948,35 +10967,37 @@ var file_runtime_proto_depIdxs = []int32{
 	36,  // 194: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:input_type -> contractor.runtime.v1alpha1.ReleaseAllocationRequest
 	28,  // 195: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:input_type -> contractor.runtime.v1alpha1.StateReadRequest
 	118, // 196: contractor.runtime.v1alpha1.Artifact.Read:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
-	135, // 197: contractor.runtime.v1alpha1.Artifact.Write:input_type -> contractor.runtime.v1alpha1.ArtifactWriteFrame
-	138, // 198: contractor.runtime.v1alpha1.Artifact.SubmitFinding:input_type -> contractor.runtime.v1alpha1.FindingSubmissionFrame
-	2,   // 199: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:output_type -> contractor.runtime.v1alpha1.SharedConfig
-	13,  // 200: contractor.runtime.v1alpha1.ControlPlane.Register:output_type -> contractor.runtime.v1alpha1.AgentRegistrationResponse
-	5,   // 201: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:output_type -> contractor.runtime.v1alpha1.HeartbeatResponse
-	23,  // 202: contractor.runtime.v1alpha1.Allocation.PlannerOperation:output_type -> contractor.runtime.v1alpha1.PlannerOperationResponse
-	27,  // 203: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:output_type -> contractor.runtime.v1alpha1.GatewayRecoveryResponse
-	85,  // 204: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:output_type -> contractor.runtime.v1alpha1.AuditEvidenceReceipt
-	94,  // 205: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:output_type -> contractor.runtime.v1alpha1.AuditJudgmentsResponse
-	105, // 206: contractor.runtime.v1alpha1.Allocation.MutateSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
-	109, // 207: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:output_type -> contractor.runtime.v1alpha1.SitemapSnapshotResponse
-	105, // 208: contractor.runtime.v1alpha1.Allocation.CollectSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
-	117, // 209: contractor.runtime.v1alpha1.Allocation.ListArtifacts:output_type -> contractor.runtime.v1alpha1.ArtifactListResponse
-	119, // 210: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:output_type -> contractor.runtime.v1alpha1.ArtifactMetadataResponse
-	120, // 211: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:output_type -> contractor.runtime.v1alpha1.ArtifactAccessResponse
-	124, // 212: contractor.runtime.v1alpha1.Allocation.ListFindings:output_type -> contractor.runtime.v1alpha1.FindingListResponse
-	126, // 213: contractor.runtime.v1alpha1.Allocation.ReadFinding:output_type -> contractor.runtime.v1alpha1.ProjectFinding
-	131, // 214: contractor.runtime.v1alpha1.Allocation.SelectFindings:output_type -> contractor.runtime.v1alpha1.FindingSelectionResponse
-	144, // 215: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:output_type -> contractor.runtime.v1alpha1.ResultArtifactFeedback
-	33,  // 216: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:output_type -> contractor.runtime.v1alpha1.PrepareAllocationResponse
-	77,  // 217: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
-	77,  // 218: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
-	37,  // 219: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:output_type -> contractor.runtime.v1alpha1.ReleaseAllocationResponse
-	29,  // 220: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:output_type -> contractor.runtime.v1alpha1.StateReadResponse
-	133, // 221: contractor.runtime.v1alpha1.Artifact.Read:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
-	132, // 222: contractor.runtime.v1alpha1.Artifact.Write:output_type -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
-	140, // 223: contractor.runtime.v1alpha1.Artifact.SubmitFinding:output_type -> contractor.runtime.v1alpha1.FindingSubmissionReceipt
-	199, // [199:224] is the sub-list for method output_type
-	174, // [174:199] is the sub-list for method input_type
+	116, // 197: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
+	135, // 198: contractor.runtime.v1alpha1.Artifact.Write:input_type -> contractor.runtime.v1alpha1.ArtifactWriteFrame
+	138, // 199: contractor.runtime.v1alpha1.Artifact.SubmitFinding:input_type -> contractor.runtime.v1alpha1.FindingSubmissionFrame
+	2,   // 200: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:output_type -> contractor.runtime.v1alpha1.SharedConfig
+	13,  // 201: contractor.runtime.v1alpha1.ControlPlane.Register:output_type -> contractor.runtime.v1alpha1.AgentRegistrationResponse
+	5,   // 202: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:output_type -> contractor.runtime.v1alpha1.HeartbeatResponse
+	23,  // 203: contractor.runtime.v1alpha1.Allocation.PlannerOperation:output_type -> contractor.runtime.v1alpha1.PlannerOperationResponse
+	27,  // 204: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:output_type -> contractor.runtime.v1alpha1.GatewayRecoveryResponse
+	85,  // 205: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:output_type -> contractor.runtime.v1alpha1.AuditEvidenceReceipt
+	94,  // 206: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:output_type -> contractor.runtime.v1alpha1.AuditJudgmentsResponse
+	105, // 207: contractor.runtime.v1alpha1.Allocation.MutateSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
+	109, // 208: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:output_type -> contractor.runtime.v1alpha1.SitemapSnapshotResponse
+	105, // 209: contractor.runtime.v1alpha1.Allocation.CollectSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
+	117, // 210: contractor.runtime.v1alpha1.Allocation.ListArtifacts:output_type -> contractor.runtime.v1alpha1.ArtifactListResponse
+	119, // 211: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:output_type -> contractor.runtime.v1alpha1.ArtifactMetadataResponse
+	120, // 212: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:output_type -> contractor.runtime.v1alpha1.ArtifactAccessResponse
+	124, // 213: contractor.runtime.v1alpha1.Allocation.ListFindings:output_type -> contractor.runtime.v1alpha1.FindingListResponse
+	126, // 214: contractor.runtime.v1alpha1.Allocation.ReadFinding:output_type -> contractor.runtime.v1alpha1.ProjectFinding
+	131, // 215: contractor.runtime.v1alpha1.Allocation.SelectFindings:output_type -> contractor.runtime.v1alpha1.FindingSelectionResponse
+	144, // 216: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:output_type -> contractor.runtime.v1alpha1.ResultArtifactFeedback
+	33,  // 217: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:output_type -> contractor.runtime.v1alpha1.PrepareAllocationResponse
+	77,  // 218: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
+	77,  // 219: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
+	37,  // 220: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:output_type -> contractor.runtime.v1alpha1.ReleaseAllocationResponse
+	29,  // 221: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:output_type -> contractor.runtime.v1alpha1.StateReadResponse
+	133, // 222: contractor.runtime.v1alpha1.Artifact.Read:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
+	133, // 223: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
+	132, // 224: contractor.runtime.v1alpha1.Artifact.Write:output_type -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
+	140, // 225: contractor.runtime.v1alpha1.Artifact.SubmitFinding:output_type -> contractor.runtime.v1alpha1.FindingSubmissionReceipt
+	200, // [200:226] is the sub-list for method output_type
+	174, // [174:200] is the sub-list for method input_type
 	174, // [174:174] is the sub-list for extension type_name
 	174, // [174:174] is the sub-list for extension extendee
 	0,   // [0:174] is the sub-list for field type_name
@@ -11121,6 +11142,7 @@ func file_runtime_proto_init() {
 	file_runtime_proto_msgTypes[132].OneofWrappers = []any{
 		(*ArtifactReadFrame_Header)(nil),
 		(*ArtifactReadFrame_Chunk)(nil),
+		(*ArtifactReadFrame_BatchCount)(nil),
 	}
 	file_runtime_proto_msgTypes[133].OneofWrappers = []any{
 		(*ArtifactWriteHeader_CreateOnly)(nil),

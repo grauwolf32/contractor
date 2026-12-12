@@ -691,6 +691,9 @@ message FindingSelectionResponse {
 // Allocation. One header precedes ordered bounded chunks; EOF precedes commit.
 service Artifact {
   rpc Read(ArtifactReadTarget) returns (stream ArtifactReadFrame);
+  // One batch_count, that many header and chunk sequences in name order,
+  // then OK EOF. Requires namespace, literal name_prefix and limit, no cursor.
+  rpc ReadPrefixBatch(ArtifactListRequest) returns (stream ArtifactReadFrame);
   rpc Write(stream ArtifactWriteFrame) returns (ArtifactPayloadMetadata);
   rpc SubmitFinding(stream FindingSubmissionFrame) returns (FindingSubmissionReceipt);
 }
@@ -706,6 +709,7 @@ message ArtifactReadFrame {
   oneof frame {
     ArtifactPayloadMetadata header = 1;
     bytes chunk = 2;
+    uint32 batch_count = 3;
   }
 }
 message ArtifactWriteHeader {

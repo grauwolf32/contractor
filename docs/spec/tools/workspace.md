@@ -842,7 +842,13 @@ If the next line exceeds the remaining budget, it starts the next page. A
 single line larger than the entire budget consumes that budget, uses only its
 bounded matching candidate and reports `incomplete`; continuation advances
 past it so later lines remain reachable. The line candidate remains bounded
-to 65536 characters, with `incomplete` when content is excluded. The budget
+to 65536 characters, with `incomplete` when content is excluded. Literal
+search can match the inspected prefix. Regex skips clipped lines because
+the artificial boundary can produce false matches. Both `grep` and
+`search_source` center excerpts of up to 500 characters on the first hit,
+showing its beginning for longer hits. `column` and `excerptStartColumn`
+(`textStartColumn` in archives) count original Unicode characters from 1.
+The budget
 counts newly visited lines, excluding relocation to a line cursor. Relocation
 checks cancellation and shares the elapsed deadline; after expiry, the page
 advances at least one line before returning its continuation.
@@ -869,6 +875,12 @@ advances at least one line before returning its continuation.
 | `diff(path="", cursor="", max_bytes=65536)` | Bounded deterministic `B -> F` unified diff. |
 | `rollback_changes(path="")` | Restore checkpoint for one path/subtree or the whole workspace. |
 
+Only the empty string starts a fresh cursor sequence in WSP-R132 and
+WSP-R134. Non-string cursors fail with `workspace_cursor_invalid`.
+Each diff page validates and signs the selected subtree identity from the
+same checkpoint and working tree used for rendering. An intervening change
+to the selected diff invalidates its cursor. Changes outside it do not.
+
 The signature defaults above are registered limits: the page size `limit=100`
 of `ls`, `glob`, `grep` and `changed_paths` (LIM-WSP-11), the `read_file` page
 `max_lines=200` (LIM-WSP-12) and the `diff` output bound `max_bytes=65536`
@@ -884,12 +896,29 @@ is exactly one logical root.
 **WSP-R137.** Read responses are bounded; truncation is explicit and
 resumable.
 
+`read_source` and `read_likec4` accept an optional `cursor` and return
+`nextCursor` for the first unread character, including within a split
+`partialLine`. Concatenation preserves original line endings and UTF-8 text.
+Pages retain the 128 KiB and 400 line limits. The default `start_line`
+resumes from the cursor. An explicit non-default line must match it.
+`list_openapi_paths` and `list_openapi_components` use the same cursor
+convention to return sorted pages of up to 500 names within 256 KiB for
+the entire JSON response. A name that cannot fit fails the call.
+All four continuations bind the tool session, exact selected revision
+and applicable file, listing and section. Invalid continuations fail as
+tool input errors. An empty string starts a read and null `nextCursor`
+indicates completion.
+
 **WSP-R138.** Mutations preflight the resulting file/count/managed-byte
 limits before changing state.
 
 **WSP-R139.** Line-oriented edits retain the existing CRLF style.
 
 **WSP-R140.** `edit` cannot silently choose among multiple matches.
+Both `edit` and `replace_likec4` check uniqueness including overlapping
+occurrences. Explicit replace-all and explicit counts replace disjoint
+occurrences left to right. Edit tools report `changed=false` for identical
+text or an existing directory. Worker observations follow WRK-R92 and WRK-R93.
 
 Which successful `read_file`, `grep`, `glob`, `ls`, edit, annotation and
 `workspace-changes` calls record paths as read, discovered or modified in Worker

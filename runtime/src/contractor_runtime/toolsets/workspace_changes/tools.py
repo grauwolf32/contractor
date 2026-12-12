@@ -13,8 +13,9 @@ from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics
 from contractor_runtime.digests import jcs_digest
 from contractor_runtime.observations import (
+    WorkspaceChangeResult,
     WorkspaceToolObservation,
-    workspace_changes_observation,
+    modified_observation,
 )
 from contractor_runtime.projectfs.paths import ProjectPathError
 from contractor_runtime.projectfs.storage import (
@@ -22,6 +23,7 @@ from contractor_runtime.projectfs.storage import (
     WorkspaceChanges,
     WorkspaceStorageError,
 )
+from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.cursors import (
     decode_cursor,
     encode_cursor,
@@ -100,8 +102,10 @@ class _ChangesSession:
             entries = await self._changes.change_entries()
         except (ProjectPathError, WorkspaceStorageError) as error:
             raise _mapped(error) from None
-        fingerprint = _change_fingerprint(entries)
-        offset = self._decode_cursor(cursor, "changed_paths", fingerprint) if cursor else 0
+        fingerprint = await to_thread_until_done(
+            _change_fingerprint, entries, name="workspace-change-fingerprint"
+        )
+        offset = self._decode_cursor(cursor, "changed_paths", fingerprint) if cursor != "" else 0
         if offset > len(entries):
             raise FilesystemToolError("workspace_cursor_invalid")
         page = entries[offset : offset + limit]
@@ -111,11 +115,14 @@ class _ChangesSession:
             if next_offset < len(entries)
             else None
         )
-        return {
-            "changes": [{"path": entry.path, "change": entry.change} for entry in page],
-            "nextCursor": next_cursor,
-            "truncated": next_cursor is not None,
-        }
+        return WorkspaceChangeResult(
+            {
+                "changes": [{"path": entry.path, "change": entry.change} for entry in page],
+                "nextCursor": next_cursor,
+                "truncated": next_cursor is not None,
+            },
+            tuple(entry.path for entry in page if entry.managed_text),
+        )
 
     async def diff(self, path: str, cursor: str, max_bytes: int) -> dict[str, Any]:
         self._require_open()
@@ -127,15 +134,18 @@ class _ChangesSession:
         ):
             raise FilesystemToolError("workspace_limit_exceeded")
         try:
-            entries = await self._changes.change_entries(path)
-            fingerprint = _change_fingerprint(entries)
             query = query_digest({"tool": "diff", "path": path})
-            offset = self._decode_cursor(cursor, query, fingerprint) if cursor else 0
-            result = await self._changes.diff(path, max_bytes=max_bytes, offset_bytes=offset)
+            document = _cursor_document(self._key, cursor, query) if cursor != "" else None
+            result = await self._changes.diff(
+                path,
+                max_bytes=max_bytes,
+                offset_bytes=document["offset"] if document else 0,
+                expected_fingerprint=document["fingerprint"] if document else None,
+            )
         except (ProjectPathError, WorkspaceStorageError) as error:
             raise _mapped(error) from None
         next_cursor = (
-            self._encode_cursor(query, fingerprint, result.next_offset)
+            self._encode_cursor(query, result.fingerprint, result.next_offset)
             if result.truncated and result.next_offset is not None
             else None
         )
@@ -161,11 +171,8 @@ class _ChangesSession:
         )
 
     def _decode_cursor(self, value: str, query: str, fingerprint: str) -> int:
-        try:
-            document = decode_cursor(self._key, value, _CURSOR_FIELDS)
-        except ValueError:
-            raise FilesystemToolError("workspace_cursor_invalid") from None
-        if document["query"] != query or document["fingerprint"] != fingerprint:
+        document = _cursor_document(self._key, value, query)
+        if document["fingerprint"] != fingerprint:
             raise FilesystemToolError("workspace_cursor_invalid")
         return document["offset"]
 
@@ -218,7 +225,7 @@ class ChangedPathsTool(_BaseChangesTool):
         tool_args: Mapping[str, Any],
         result: Any,
     ) -> WorkspaceToolObservation:
-        return workspace_changes_observation(tool_args, result)
+        return modified_observation(result)
 
     async def __call__(self, cursor: str = "", limit: int = MAX_PAGE_ITEMS) -> dict[str, Any]:
         return await self._invoke(lambda: self._session.changed_paths(cursor, limit))
@@ -264,6 +271,16 @@ class RollbackChangesTool(_BaseChangesTool):
 
     async def __call__(self, path: str = "") -> dict[str, Any]:
         return await self._invoke(lambda: self._session.rollback(path))
+
+
+def _cursor_document(key: bytes | bytearray, value: str, query: str) -> dict[str, Any]:
+    try:
+        document = decode_cursor(key, value, _CURSOR_FIELDS)
+    except ValueError:
+        raise FilesystemToolError("workspace_cursor_invalid") from None
+    if document["query"] != query:
+        raise FilesystemToolError("workspace_cursor_invalid")
+    return document
 
 
 def _change_fingerprint(entries: Sequence[WorkspaceChange]) -> str:

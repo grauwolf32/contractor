@@ -41,6 +41,8 @@ class _UnavailableTransport:
 
     read_artifact = _unavailable
 
+    read_prefix_batch = _unavailable
+
     write_artifact = _unavailable
 
     submit_finding = _unavailable

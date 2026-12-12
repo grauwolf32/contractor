@@ -248,3 +248,46 @@ async def make_tools(
         project_workspace=writer,
     )
     return dict(result)
+
+
+@pytest.mark.parametrize(
+    ("storage", "mode"), [("memory", "overlay"), ("local", "direct"), ("memory", "direct")]
+)
+def test_edit_effects_come_from_the_writer(tmp_path: Path, storage: str, mode: str) -> None:
+    async def scenario() -> None:
+        session, provider = await hydrated_workspace(tmp_path, storage, mode, "effects")
+        try:
+            tools = await make_tools(
+                tmp_path,
+                session.writer_view(),
+                WorkerState(),
+                sorted(EditFilesToolsetFactory.exported_tools),
+            )
+
+            async def check(
+                name: str, *args: Any, paths: tuple[str, ...] = (), changed: bool = True
+            ) -> None:
+                result = await tools[name](*args)
+                assert result == {"changed": changed}
+                assert tools[name].contractor_observation({}, result).modified == paths
+
+            await check("write_file", "cafe\u0301.txt", "ababa", paths=("café.txt",))
+            with pytest.raises(FilesystemToolError, match="match_invalid"):
+                await tools["edit"]("café.txt", "aba", "X")
+            assert await session.read_text("café.txt") == "ababa"
+            await check("edit", "café.txt", "aba", "X", True, paths=("café.txt",))
+            await check("write_file", "café.txt", "Xba", changed=False)
+            await check("edit", "café.txt", "X", "X", changed=False)
+            await check("append_file", "café.txt", "", changed=False)
+            await check("mkdir", "empty", changed=False)
+            await check("rm", "empty")
+            await check("write_file", "tree/b", "second", paths=("tree/b",))
+            copy = ("copy/b", "copy/child/file.txt")
+            moved = ("moved/b", "moved/child/file.txt")
+            await check("cp", "tree", "copy", True, paths=copy)
+            await check("mv", "copy", "moved", paths=copy + moved)
+            await check("rm", "moved", True, paths=moved)
+        finally:
+            await provider.cleanup(session.storage)
+
+    asyncio.run(scenario())
