@@ -227,3 +227,23 @@ func TestPostgresCopyRejectsChangedAuthorityAndLifecycleBeforePublication(t *tes
 		})
 	}
 }
+
+func TestPostgresCopyChecksClaimIdentityAcrossDelayedRenewal(t *testing.T) {
+	m, call, pool, _ := ownedCopy(t, true)
+	ctx := t.Context()
+	if _, err := pool.Exec(ctx, `UPDATE workflow_runs
+SET scheduler_claimed_at=clock_timestamp()-interval '10 minutes',
+    scheduler_claim_expires_at=clock_timestamp()-interval '1 minute'
+WHERE run_id=$1`, call.RunID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := dispatch(t, m, ctx, call); err != nil {
+		t.Fatalf("unchanged owner rejected after late renewal: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE workflow_runs SET scheduler_claim_id='replacement' WHERE run_id=$1`, call.RunID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := dispatch(t, m, ctx, call); !errors.Is(err, runstore.ErrConflict) {
+		t.Fatalf("replay by replaced owner returned %v", err)
+	}
+}
