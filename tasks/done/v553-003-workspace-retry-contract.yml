@@ -6,7 +6,7 @@ epic: ui
 kind: defect
 introduced_by: V497-031
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V497-031]
 languages: [typescript]
 goal: Keep public API verification meaningful for the integrated Studio and project navigation changes.
@@ -34,3 +34,7 @@ tests:
     covers: [A1]
   - command: make lint
     covers: [A1, A2]
+implementation_commit: 57218218156ece456df49567548f29feaca6d64a
+verification:
+  regression: The API registry check failed on the original test double from 6bc70c249. Both public API gates passed after replacing its 503 code. No code was added to the registry.
+  checks: UI verification passed with 2737 passing tests and one expected failure using four workers. Lint passed.
