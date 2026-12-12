@@ -51,19 +51,11 @@ func (p *PostgresPersistence) CreateStageWithContext(
 		if err != nil {
 			return err
 		}
-		artifactService := artifacts.NewService(p.storage.Repository(tx))
 		scope, err := artifacts.RunScope(params.RunID)
 		if err != nil {
 			return err
 		}
-		sorted := append([]ContextPin(nil), pins...)
-		sort.Slice(sorted, func(i, j int) bool { return sorted[i].Name < sorted[j].Name })
-		for _, pin := range sorted {
-			if err := artifactService.RequireExact(ctx, scope, pin.Ref); err != nil {
-				return fmt.Errorf("require StageContext artifact %q: %w", pin.Name, err)
-			}
-		}
-		return nil
+		return runstore.RequireContextPins(ctx, p.storage.TxRepository(tx), scope, pins)
 	})
 	if err != nil {
 		return runstore.StageExecution{}, err
@@ -86,24 +78,23 @@ func (p *PostgresPersistence) EnterFinalizingWithResult(
 		if _, err := lockClaimedRun(ctx, store, execution.RunID, finalizationRunStates...); err != nil {
 			return err
 		}
-		artifactService := artifacts.NewService(p.storage.Repository(tx))
 		scope, err := artifacts.RunScope(execution.RunID)
 		if err != nil {
 			return err
 		}
+		names := sortedArtifactNames(params.Candidate.Artifacts)
+		refs := make([]contracts.ArtifactRef, 0, len(names)+1)
 		if params.Candidate.Summarized {
 			if params.Candidate.SummaryArtifact == nil {
 				return fmt.Errorf("summarized candidate requires its saved summary artifact")
 			}
-			if err := artifactService.RequireExact(ctx, scope, *params.Candidate.SummaryArtifact); err != nil {
-				return fmt.Errorf("require saved summary: %w", err)
-			}
+			refs = append(refs, *params.Candidate.SummaryArtifact)
 		}
-		names := sortedArtifactNames(params.Candidate.Artifacts)
 		for _, name := range names {
-			if err := artifactService.RequireExact(ctx, scope, params.Candidate.Artifacts[name]); err != nil {
-				return fmt.Errorf("require StageResult artifact %q: %w", name, err)
-			}
+			refs = append(refs, params.Candidate.Artifacts[name])
+		}
+		if _, err := p.storage.TxRepository(tx).RequireRevisions(ctx, scope, refs); err != nil {
+			return fmt.Errorf("require StageResult artifacts: %w", err)
 		}
 		return store.EnterFinalizing(ctx, params)
 	})
@@ -534,22 +525,15 @@ func commitNextStage(
 	if created.StageExecutionID != progression.NextStage.Params.StageExecutionID {
 		return fmt.Errorf("created StageExecution identity differs from progression target")
 	}
-	artifactService := artifacts.NewService(storage.Repository(tx))
 	scope, err := artifacts.RunScope(progression.NextStage.Params.RunID)
 	if err != nil {
 		return err
 	}
-	pins := append([]ContextPin(nil), progression.NextStage.ContextPins...)
-	sort.Slice(pins, func(i, j int) bool { return pins[i].Name < pins[j].Name })
-	for _, pin := range pins {
-		if err := artifactService.RequireExact(ctx, scope, pin.Ref); err != nil {
-			if artifacts.IsExactReferenceRejection(err) {
-				return fmt.Errorf("%w: require StageContext artifact %q: %w", errInvalidRunState, pin.Name, err)
-			}
-			return fmt.Errorf("require StageContext artifact %q: %w", pin.Name, err)
-		}
+	err = runstore.RequireContextPins(ctx, storage.TxRepository(tx), scope, progression.NextStage.ContextPins)
+	if err != nil && artifacts.IsExactReferenceRejection(err) {
+		return fmt.Errorf("%w: %w", errInvalidRunState, err)
 	}
-	return nil
+	return err
 }
 
 // commitTerminalRun finishes the Run of a terminal progression. On success it
@@ -654,6 +638,9 @@ WHERE run_id = $1`, runID).Scan(&projectID, &publicationMode); err != nil {
 			continue
 		}
 		if metadataErr != nil {
+			if !exhausted && transientPublicationFailure(ctx, metadataErr) {
+				metadataErr = errors.Join(errTransientOutputPublication, metadataErr)
+			}
 			return fmt.Errorf("resolve exact Workflow output %q for Project publication: %w", name, metadataErr)
 		}
 		if !source.Frozen || source.Ref.Revision == nil {
@@ -666,6 +653,11 @@ WHERE run_id = $1`, runID).Scan(&projectID, &publicationMode); err != nil {
 			continue
 		}
 		if err := publishOneProjectOutput(ctx, tx, runID, *projectID, name, source.Ref, storage); err != nil {
+			// Include savepoint creation/release and receipt errors. The
+			// outer transaction has not attempted COMMIT at this point.
+			if transientPublicationFailure(ctx, err) {
+				return errors.Join(errTransientOutputPublication, err)
+			}
 			return err
 		}
 	}
@@ -705,16 +697,13 @@ func publishOneProjectOutput(
 		}
 		publishErr = fmt.Errorf("record successful publication: %w", recordErr)
 	}
+	if transientPublicationFailure(ctx, publishErr) {
+		// The entire terminal transaction must abort. Its owner rolls back
+		// with a fresh budget, even if ctx is already cancelled (PRJ-R58).
+		return fmt.Errorf("publish Project output %q: %w", outputName, publishErr)
+	}
 	if err := attempt.Rollback(ctx); err != nil && !errors.Is(err, pgx.ErrTxClosed) {
 		return fmt.Errorf("rollback Project output publication %q: %w", outputName, errors.Join(publishErr, err))
-	}
-	if transientPublicationFailure(ctx, publishErr) {
-		// A deadlock, serialization abort, lock or statement timeout or lost
-		// connection says nothing about the output. Abort the whole terminal
-		// transaction instead of recording a permanent failure: the Stage stays
-		// finalizing and finalization recovery replays the same terminal
-		// commit, which publishes the same exact source (PRJ-R58, PRJ-R59).
-		return fmt.Errorf("publish Project output %q: %w: %w", outputName, errTransientOutputPublication, publishErr)
 	}
 
 	params := runstore.RecordRunOutputPublicationParams{

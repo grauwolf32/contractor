@@ -1,0 +1,63 @@
+schema_version: '1.0'
+id: V550-003
+title: Handle coincident Runtime shutdown and encode Gateway requests once
+milestone: runtime-resource-bounds-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V433-001
+priority: P2
+status: completed
+depends_on: []
+languages:
+- python
+goal: Allow clean stop while heartbeat completes and keep repeated large JSON encoding off the event loop.
+context:
+  authority: User request 2026-12-12 to group and implement all Server and Runtime review findings in
+    a single series.
+  review: Server and Runtime review of aa96f8a7d, reproduced on the paths shared with main 8d91136b1.
+  severity: medium
+  finding: Review 2 and 9. runtime/src/contractor_runtime/cli.py:371 reports a normal heartbeat exit as
+    failure. llm/client.py:132 encodes a 1 MiB request four times on the loop after three 503s.
+  siblings: Heartbeat, watchdog, unexpected server exit, exception propagation. Gateway transport (V42-001),
+    coordinated recovery, auxiliary capacity sizing, header and cost accounting.
+  decision: Check actual task failures before interpreting successful completion. Keep transport bytes
+    local to a logical call and release response buffers between attempts. Use joined thread work.
+scope:
+  in:
+  - Allow clean stop while heartbeat completes and keep repeated large JSON encoding off the event loop.
+  - Add regression coverage on production paths with deterministic fixtures.
+  out:
+  - Changes to the public wire contract, deployment, live models and demo data.
+acceptance_criteria:
+- id: A1
+  text: Drive serve through coincident stop and heartbeat. Normal completion cleans up once and real failures
+    remain visible.
+- id: A2
+  text: With HTTPX retries and coordinated recovery, send identical bytes with correct per-attempt headers.
+    Test serialization count, loop thread and invalid input before sending.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+- command: make lint
+  covers:
+  - A1
+  - A2
+implementation_commit: 18382c495c8c0078b401cbea529659e41414f5fe
+verification:
+  regression: Coincident heartbeat and stop, permanent failure during stop, inflight cancellation and
+    cleanup are covered. A 1 MiB request incurs one off-loop encoding across four HTTPX sends. Coordinated
+    retries also reuse the encoded request.
+  locked_toolchain: 'make test-runtime passed at 157260d85 before integrating V549 with uv, Python, Go,
+    Node, Git, the required Nuclei dependency and system utilities on PATH. The earlier toolchain-only
+    trial (7276 passed and 236 skipped) was rejected by verify-runtime for missing required cases. 7319
+    passed and 193 skipped. Additional modules with skipped cases versus host: test_ffuf_engagement, test_openapi_toolset,
+    test_scan_ffuf_live, test_scan_katana_live, test_scan_sqlmap_live, test_sqlmap_engagement. These skips
+    do not establish external engine coverage.'
+  host: On the original host PATH make test-runtime had 7319 passes, 155 skips and 17 failures confined
+    to the unchanged test_ffuf_engagement.py. V548-001 reproduces those 17 failures on the common baseline
+    8d91136b1. The default host gate remains red. No external engine changes, test deselections or gate
+    changes in this task.
+  checks: All six original Runtime review probes passed. make lint passed. After integrating V549, 334
+    focused Runtime tests passed with warnings treated as errors.

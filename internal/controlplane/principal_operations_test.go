@@ -3,6 +3,7 @@ package controlplane
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -203,5 +204,26 @@ func TestOfflinePrincipalProjectionRejectsLiveFacts(t *testing.T) {
 	}
 	if err := projection.Validate(); err == nil || err.Error() != "offline Runtime Agent principal contains live facts" {
 		t.Fatalf("offline projection with live facts = %v", err)
+	}
+}
+
+func TestPrincipalPageObservesOneRegistryInstant(t *testing.T) {
+	r := newTestRegistry(t, newTestClock())
+	ids := make([]string, 128)
+	for i := range ids {
+		ids[i] = fmt.Sprintf("%064x", i+1)
+		id := fmt.Sprintf("agent-%d", i)
+		r.agents[id] = &agentEntry{principal: AuthenticatedPrincipal{RuntimeAgentID: ids[i]}, registration: testRegistration(id), principalClaimDeadline: time.Minute}
+	}
+	reads := 0
+	r.monotonicNow = func() time.Duration { reads++; return time.Second }
+	observations := r.PrincipalRuntimeObservations(ids)
+	if reads != 1 || len(observations) != len(ids) {
+		t.Fatalf("clock reads %d observations %d", reads, len(observations))
+	}
+	for i, id := range ids {
+		if observations[id] == nil || observations[id].InstanceID != fmt.Sprintf("agent-%d", i) {
+			t.Fatalf("wrong observation %d", i)
+		}
 	}
 }

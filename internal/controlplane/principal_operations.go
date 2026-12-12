@@ -86,7 +86,7 @@ type PrincipalCatalog interface {
 }
 
 type PrincipalRegistry interface {
-	PrincipalRuntimeObservation(string) (*RuntimeAgentObservation, bool)
+	PrincipalRuntimeObservations([]string) map[string]*RuntimeAgentObservation
 	ApplyPrincipalLabels(AuthenticatedPrincipal) error
 }
 
@@ -109,9 +109,14 @@ func (s *PrincipalOperations) List(
 	if err != nil {
 		return nil, false, err
 	}
+	ids := make([]string, len(rows))
+	for index, row := range rows {
+		ids[index] = row.Principal.RuntimeAgentID
+	}
+	live := s.registry.PrincipalRuntimeObservations(ids)
 	result := make([]RuntimeAgentPrincipalProjection, 0, len(rows))
 	for _, row := range rows {
-		projection, err := s.projectWithRequired(row.Principal, row.RequiredRuntimeAdapters)
+		projection, err := projectWithRequired(row.Principal, row.RequiredRuntimeAdapters, live[row.Principal.RuntimeAgentID])
 		if err != nil {
 			return nil, false, err
 		}
@@ -203,18 +208,18 @@ func (s *PrincipalOperations) project(
 	if err != nil {
 		return RuntimeAgentPrincipalProjection{}, err
 	}
-	return s.projectWithRequired(principal, required)
+	live := s.registry.PrincipalRuntimeObservations([]string{principal.RuntimeAgentID})
+	return projectWithRequired(principal, required, live[principal.RuntimeAgentID])
 }
 
-func (s *PrincipalOperations) projectWithRequired(
-	principal agentprincipal.Principal, required []string,
+func projectWithRequired(
+	principal agentprincipal.Principal, required []string, live *RuntimeAgentObservation,
 ) (RuntimeAgentPrincipalProjection, error) {
 	result := RuntimeAgentPrincipalProjection{
 		Principal: principal, RequiredRuntimeAdapters: append([]string{}, required...),
 		Availability: PrincipalOffline,
 	}
-	live, ok := s.registry.PrincipalRuntimeObservation(principal.RuntimeAgentID)
-	if !ok {
+	if live == nil {
 		return result, result.Validate()
 	}
 	result.Live = live

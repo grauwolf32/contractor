@@ -74,9 +74,39 @@ func TestPostgresSchedulerBoundsTerminalCommitReplaysAfterTransientPublicationFa
 	testPostgresSchedulerPublication(t, schedulerPublicationScenario{publicationFaults: faults, exhausted: true})
 }
 
+func TestPostgresSchedulerCountsCancelledOutputPublication(t *testing.T) {
+	testPostgresSchedulerPublication(t, schedulerPublicationScenario{
+		cancelPublication: true, exhausted: true,
+	})
+}
+
+// Cancel only the terminal transaction. The scheduler still owns the claim
+// and has a fresh operation budget to record the aborted publication.
+type publicationCancelKey struct{}
+type cancelPublicationTrace struct{ attempts int }
+
+func (trace *cancelPublicationTrace) TraceQueryStart(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryStartData) context.Context {
+	cancel, ok := ctx.Value(publicationCancelKey{}).(context.CancelFunc)
+	if ok && len(data.Args) == 15 && data.Args[10] == artifacts.LineageProjectOutputPublish {
+		trace.attempts++
+		cancel()
+	}
+	return ctx
+}
+func (*cancelPublicationTrace) TraceQueryEnd(context.Context, *pgx.Conn, pgx.TraceQueryEndData) {}
+
+type cancelPublicationPersistence struct{ *PostgresPersistence }
+
+func (p cancelPublicationPersistence) CommitResultProgression(ctx context.Context, v ResultProgression) error {
+	operation, cancel := context.WithCancel(ctx)
+	defer cancel()
+	return p.PostgresPersistence.CommitResultProgression(context.WithValue(operation, publicationCancelKey{}, cancel), v)
+}
+
 type schedulerPublicationScenario struct {
-	stageTimeout resolved.StageTimeoutSeconds
-	resume       bool
+	cancelPublication bool
+	stageTimeout      resolved.StageTimeoutSeconds
+	resume            bool
 	// publicationFaults are SQLSTATEs raised, in order, by the first Project
 	// output publication attempts.
 	publicationFaults []string
@@ -122,7 +152,8 @@ func testPostgresSchedulerPublication(t *testing.T, scenario schedulerPublicatio
 	resume := scenario.resume
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	pool := isolatedSchedulerPool(t, ctx)
+	trace := &cancelPublicationTrace{}
+	pool := isolatedSchedulerPoolWithOptions(t, ctx, postgrestest.Options{Configure: func(cfg *pgxpool.Config) { cfg.ConnConfig.Tracer = trace }})
 	workflow := loadSchedulerWorkflow(t)
 	workflow.StageTimeoutSeconds = scenario.stageTimeout
 	for name, stage := range workflow.Stages {
@@ -203,7 +234,11 @@ func testPostgresSchedulerPublication(t *testing.T, scenario schedulerPublicatio
 		t.Fatal(err)
 	}
 	sequence := 0
-	scheduler, err := New(store, transactions, resolver, allocator, workers, planners, Options{
+	var persistence AtomicPersistence = transactions
+	if scenario.cancelPublication {
+		persistence = cancelPublicationPersistence{transactions}
+	}
+	scheduler, err := New(store, persistence, resolver, allocator, workers, planners, Options{
 		PlannerSessions: sessions,
 		PollInterval:    time.Second, LeaseScanInterval: time.Second, ClaimDuration: time.Minute, OperationTimeout: 5 * time.Second,
 		PlannerTimeout: 20 * time.Second, FinalizationTimeout: 5 * time.Second, AbortTimeout: 5 * time.Second,
@@ -243,9 +278,19 @@ func testPostgresSchedulerPublication(t *testing.T, scenario schedulerPublicatio
 	if len(scenario.publicationFaults) > 0 {
 		installPublicationFaults(t, ctx, pool, scenario.publicationFaults)
 	}
-	for index, code := range scenario.publicationFaults {
+	failures := len(scenario.publicationFaults)
+	if scenario.cancelPublication {
+		failures = maxOutputPublicationFailures
+	}
+	for index := range failures {
+		code := "cancellation"
 		worked, err := scheduler.RunOnce(ctx)
-		if !worked || persistencepostgres.SQLState(err) != code {
+		matched := errors.Is(err, context.Canceled)
+		if !scenario.cancelPublication {
+			code = scenario.publicationFaults[index]
+			matched = persistencepostgres.SQLState(err) == code
+		}
+		if !worked || !matched || !errors.Is(err, errTransientOutputPublication) {
 			t.Fatalf("RunOnce with injected %s = (%v, %v)", code, worked, err)
 		}
 		run, err := store.GetRun(ctx, "run-1")
@@ -277,7 +322,7 @@ func testPostgresSchedulerPublication(t *testing.T, scenario schedulerPublicatio
 	}
 	publications, err := store.ListRunOutputPublications(ctx, "run-1")
 	if scenario.exhausted {
-		requireExhaustedPublication(t, ctx, pool, artifactService, projectID, len(scenario.publicationFaults), publications, err)
+		requireExhaustedPublication(t, ctx, pool, artifactService, projectID, failures, trace.attempts, publications, err)
 	} else {
 		requirePublishedOutput(t, ctx, store, artifactService, projectID, publications, err)
 	}
@@ -330,7 +375,7 @@ func testPostgresSchedulerPublication(t *testing.T, scenario schedulerPublicatio
 	}
 	// Each replay of the terminal commit reissues the same idempotent
 	// finalization; the Planner and preparation never run again.
-	expectedFinalizations := 1 + len(scenario.publicationFaults)
+	expectedFinalizations := 1 + failures
 	if invoker.calls != expectedAttempts || workers.prepareCalls != expectedAttempts ||
 		workers.finalizeCalls != expectedFinalizations || workers.releaseCalls != expectedAttempts {
 		t.Fatalf("semantic/lifecycle calls = invoker:%d workers:(%d,%d,%d)",
@@ -380,7 +425,7 @@ func requireExhaustedPublication(
 	pool *pgxpool.Pool,
 	artifactService *artifacts.Service,
 	projectID string,
-	faults int,
+	faults, cancellations int,
 	publications []runstore.RunOutputPublication,
 	err error,
 ) {
@@ -394,6 +439,12 @@ func requireExhaustedPublication(
 	projectArtifacts, _ := artifactService.Project(projectID)
 	if _, err := projectArtifacts.Metadata(ctx, contracts.ArtifactRef{Namespace: "outputs", Name: "result"}); !errors.Is(err, artifacts.ErrArtifactNotFound) {
 		t.Fatalf("exhausted publication created a Project output: %v", err)
+	}
+	if cancellations > 0 {
+		if cancellations != faults {
+			t.Fatalf("saw %d cancelled attempts, want %d", cancellations, faults)
+		}
+		return
 	}
 	var attempts int
 	if err := pool.QueryRow(ctx, `SELECT last_value FROM test_project_output_publication_attempts`).Scan(&attempts); err != nil || attempts != faults {
@@ -1517,7 +1568,12 @@ func testSchedulerRuntimeTransport() RuntimeTransportSettings {
 
 func isolatedSchedulerPool(t *testing.T, ctx context.Context) *pgxpool.Pool {
 	t.Helper()
-	pool := postgrestest.NewPool(t, ctx, "", postgrestest.Options{})
+	return isolatedSchedulerPoolWithOptions(t, ctx, postgrestest.Options{})
+}
+
+func isolatedSchedulerPoolWithOptions(t *testing.T, ctx context.Context, options postgrestest.Options) *pgxpool.Pool {
+	t.Helper()
+	pool := postgrestest.NewPool(t, ctx, "", options)
 	if _, err := persistencepostgres.ApplyMigrations(ctx, pool, persistencepostgres.MigrationBudgets{}); err != nil {
 		t.Fatal(err)
 	}

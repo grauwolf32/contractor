@@ -47,7 +47,7 @@ func (m Minute) validateFields() error {
 	if m.GPU != nil && m.GPU.Validate(m.MinuteStart.Add(time.Minute)) != nil {
 		return errInvalidRecord
 	}
-	if m.CPU != nil && (m.CPU.DurationSeconds <= 0 || m.CPU.DurationSeconds > 60) {
+	if m.CPU != nil && (m.CPU.DurationSeconds <= 0 || m.CPU.DurationSeconds > (time.Minute+2*sampleJitter).Seconds()) {
 		return errInvalidRecord
 	}
 	for _, g := range []*GaugeSummary{m.Process.RSSBytes, m.Process.HeapLiveBytes, m.Process.Goroutines, m.Pool.Acquired, m.Pool.Idle, m.Pool.Total, m.Pool.Max} {

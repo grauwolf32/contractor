@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
@@ -130,6 +131,14 @@ func scanExactReadBatch(rows pgx.Rows, requests []ExactReadRequest) ([]artifacts
 func (r *Repository) DescribeExact(
 	ctx context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef,
 ) ([]contracts.ExactArtifact, error) {
+	return r.describeBindings(ctx, scope, refs, true)
+}
+
+func (r *Repository) ResolveBindings(ctx context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef) ([]contracts.ExactArtifact, error) {
+	return r.describeBindings(ctx, scope, refs, false)
+}
+
+func (r *Repository) describeBindings(ctx context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef, exact bool) ([]contracts.ExactArtifact, error) {
 	if len(refs) > artifacts.MaxExactReadBatchSize {
 		return nil, blob.ErrTooLarge
 	}
@@ -139,45 +148,87 @@ func (r *Repository) DescribeExact(
 	if err := artifacts.ValidateScope(scope); err != nil {
 		return nil, err
 	}
-	namespaces, names, revisions := make([]string, len(refs)), make([]string, len(refs)), make([]string, len(refs))
-	for index, ref := range refs {
-		if err := artifacts.ValidateRef(ref); err != nil {
-			return nil, err
-		}
-		if ref.Revision == nil {
-			return nil, artifacts.ErrExactRevisionRequired
-		}
-		namespaces[index], names[index], revisions[index] = ref.Namespace, ref.Name, *ref.Revision
-	}
-	rows, err := r.db.Query(ctx, describeExactSQL, scope.Kind(), scope.ID(), namespaces, names, revisions)
+	namespaces, names, revisions, err := bindingArguments(refs, exact)
 	if err != nil {
-		return nil, fmt.Errorf("describe exact artifact batch: %w", err)
+		return nil, err
+	}
+	rows, err := r.db.Query(ctx, describeBindingsSQL, scope.Kind(), scope.ID(), namespaces, names, revisions)
+	if err != nil {
+		return nil, fmt.Errorf("describe artifact batch: %w", err)
 	}
 	defer rows.Close()
-	result := make([]contracts.ExactArtifact, 0, len(refs))
+	result := make([]contracts.ExactArtifact, len(refs))
+	var previous int64
 	for rows.Next() {
 		var ordinal int64
+		var revision string
 		var described contracts.ExactArtifact
-		if err := rows.Scan(&ordinal, &described.MediaType, &described.SizeBytes, &described.Digest); err != nil {
-			return nil, fmt.Errorf("scan exact artifact description: %w", err)
+		if err := rows.Scan(&ordinal, &revision, &described.MediaType, &described.SizeBytes, &described.Digest); err != nil {
+			return nil, fmt.Errorf("scan artifact description: %w", err)
 		}
-		if ordinal < 1 || ordinal > int64(len(refs)) {
+		if ordinal <= previous || ordinal > int64(len(refs)) {
 			return nil, blob.ErrIntegrity
 		}
-		if ordinal != int64(len(result)+1) {
+		if exact && ordinal != previous+1 {
 			return nil, artifacts.ErrArtifactNotFound
 		}
-		described.Ref = refs[len(result)].Clone()
-		if described.Validate() != nil {
+		ref := refs[ordinal-1]
+		described.Ref = artifactExactRef(ref.Namespace, ref.Name, revision)
+		if described.Validate() != nil || (ref.Revision != nil && !ref.SameExact(described.Ref)) {
 			return nil, blob.ErrIntegrity
 		}
-		result = append(result, described)
+		result[ordinal-1] = described
+		previous = ordinal
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate exact artifact descriptions: %w", err)
+		return nil, fmt.Errorf("iterate artifact descriptions: %w", err)
 	}
-	if len(result) != len(refs) {
+	if exact && previous != int64(len(refs)) {
 		return nil, artifacts.ErrArtifactNotFound
 	}
 	return result, nil
+}
+
+func bindingArguments(refs []artifacts.ArtifactRef, exact bool) ([]string, []string, []*string, error) {
+	namespaces, names, revisions := make([]string, len(refs)), make([]string, len(refs)), make([]*string, len(refs))
+	for i, ref := range refs {
+		if err := artifacts.ValidateRef(ref); err != nil {
+			return nil, nil, nil, err
+		}
+		if exact && ref.Revision == nil {
+			return nil, nil, nil, artifacts.ErrExactRevisionRequired
+		}
+		namespaces[i], names[i], revisions[i] = ref.Namespace, ref.Name, ref.Revision
+	}
+	return namespaces, names, revisions, nil
+}
+
+// RequireRevisions holds exact revisions through the caller's transaction.
+// The returned prefix length locates a missing alias in the ordered input.
+func (r *TxRepository) RequireRevisions(ctx context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef) (int, error) {
+	if err := artifacts.ValidateScope(scope); err != nil {
+		return 0, err
+	}
+	locked := 0
+	for batch := range slices.Chunk(refs, artifacts.MaxExactReadBatchSize) {
+		ns, names, revisions, err := bindingArguments(batch, true)
+		if err != nil {
+			return locked, err
+		}
+		rows, err := r.tx.Query(ctx, lockRevisionsSQL, scope.Kind(), scope.ID(), ns, names, revisions)
+		if err != nil {
+			return locked, fmt.Errorf("lock artifact revisions: %w", err)
+		}
+		ordinals, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+		if err != nil {
+			return locked, fmt.Errorf("read locked revisions: %w", err)
+		}
+		for i := range batch {
+			if i >= len(ordinals) || ordinals[i] != int64(i+1) {
+				return locked, artifacts.ErrArtifactNotFound
+			}
+			locked++
+		}
+	}
+	return locked, nil
 }

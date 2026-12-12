@@ -931,7 +931,11 @@ stack profiles.
 
 **OPS-R112.** CPU utilization is
 `delta(user + system CPU seconds) / monotonic elapsed seconds`, displayed in
-used CPU cores. It is not host load or a percentage of a container CPU limit.
+used CPU cores. Sample the counters together with the monotonic endpoint.
+Process coverage reports this measured duration even when UTC timestamps
+are aligned to scheduled ticks. Minute CPU sums the same durations, allowing
+the scheduling tolerance at both endpoints. UTC window membership and
+HTTP coverage are unaffected.
 
 **OPS-R113.** Pool readings come from the application's existing
 `pgxpool.Stat()` in memory: acquired, idle, total and max connections,

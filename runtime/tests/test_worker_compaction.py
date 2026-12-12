@@ -32,6 +32,7 @@ from contractor_runtime.contracts import (
     ResolvedModelPolicy,
     WorkerSessionMode,
 )
+from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.factories import WorkerBuildContext
 from contractor_runtime.reasoning import (
     MAX_REASONING_PART_BYTES,
@@ -665,6 +666,7 @@ def output_limited() -> LlmResponse:
     [
         (text_result(""), "empty_output"),
         (text_result("not json"), "invalid_output"),
+        (text_result('{"summary":"A","summary":"B"}'), "invalid_output"),
         (json_result({"summary": "S", "refs": []}), "invalid_output"),
         (json_result({"summary": "   "}), "invalid_output"),
         (oversized_summary(), "summary_too_large"),
@@ -1179,9 +1181,16 @@ def test_history_pages_split_large_multibyte_groups_and_resume_exactly() -> None
         plan = await coordinator.plan()
         coordinator.commit(plan, "S1", coordinator.marker(plan, sdk_invocation_id="sdk-1"))
         projection = coordinator._archive.groups[0].projection  # type: ignore[union-attr]
+        with pytest.raises(ToolInputError) as error:
+            coordinator.history_page("inv-1", 1, 1)
+        assert error.value.code == "invalid_history_position"
         rebuilt, position, pages = "", 0, 0
         while True:
             page = coordinator.history_page("inv-1", 1, position)
+            if position:
+                assert coordinator.history_page("inv-1", 1, position) == page
+                with pytest.raises(ToolInputError):
+                    coordinator.history_page("inv-1", 2, position)
             pages += 1
             assert page_bytes(page) <= MAX_HISTORY_PAGE_BYTES
             [item] = page["groups"]
@@ -1429,6 +1438,15 @@ def test_compactor_input_keeps_newest_reasoning_within_its_total_bound() -> None
         assert plan.document.count('"functionCall"') == 12
         header = json.loads(plan.document.split("\n", 1)[1])["checkpoint"]
         assert header[REASONING_TRUNCATED_MEMBER] is True
+        expected = json.loads(plan.document.split("\n", 1)[1])["history"]
+        assert (await coordinator.plan()).document == plan.document
+        coordinator.commit(plan, "S1", coordinator.marker(plan, sdk_invocation_id="sdk-1"))
+        await add_group(coordinator, 14)
+        second = await coordinator.plan()
+        coordinator.commit(second, "S2", coordinator.marker(second, sdk_invocation_id="sdk-2"))
+        expected.extend(json.loads(second.document.split("\n", 1)[1])["history"])
+        for group in expected:
+            assert coordinator.history_page("inv-1", group["group"], 0)["groups"][0] == group
 
     asyncio.run(scenario())
 
@@ -1906,6 +1924,7 @@ def test_oversized_summary_repairs_once_from_same_history_and_commits_once(tmp_p
     [
         (oversized_summary(), "summary_too_large"),
         (text_result("not json"), "invalid_output"),
+        (text_result('{"summary":"A","summary":"B"}'), "invalid_output"),
         (output_limited(), "output_limit_exceeded"),
         (summary(SECRET), "unsafe_output"),
     ],
@@ -1945,6 +1964,7 @@ def test_failed_size_repair_never_calls_third_time_or_commits(tmp_path, second, 
     "response,cause",
     [
         (text_result("not json"), "invalid_output"),
+        (text_result('{"summary":"A","summary":"B"}'), "invalid_output"),
         (output_limited(), "output_limit_exceeded"),
         (summary(SECRET + "x" * MAX_COMPACTION_SUMMARY_BYTES), "unsafe_output"),
     ],
@@ -2148,3 +2168,32 @@ def test_size_repair_rechecks_original_deadline_and_invocation_budget(tmp_path, 
             await finish(runtime)
 
     run_with_advanceable_clock(scenario())
+
+
+def test_finalizer_rejects_duplicate_result_even_if_last_value_matches(tmp_path):
+    async def scenario():
+        req = stage_request()
+        final = (
+            '{"subtaskId":' + json.dumps(req.subtask_id) + ',"result":"First.","result":"Ready."}'
+        )
+        model = scripted_model(
+            [usage(text_result("Ready."), 100), text_result(final)],
+            model="worker-model",
+            auto_result_finalizer=False,
+        )
+        compactor = scripted_model([], model=COMPACTOR_MODEL)
+        runtime = await compact_runtime(
+            tmp_path,
+            WorkerState(),
+            {"step": recording_step([])},
+            model,
+            compactor,
+        )
+        try:
+            result = await runtime.invoke(req)
+            assert result.failure is not None
+            assert result.failure.code == "worker_result_invalid"
+        finally:
+            await finish(runtime)
+
+    asyncio.run(scenario())

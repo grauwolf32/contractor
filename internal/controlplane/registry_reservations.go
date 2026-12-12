@@ -240,6 +240,7 @@ func (r *InMemoryRegistry) reserveAll(
 			initialLeaseExpiresAt:     entry.confirmedLeaseExpiresAt,
 		}
 		entry.allocationIDs[allocationID] = struct{}{}
+		r.allocationKeys = nil
 		r.allocations[allocationID] = storedReservation{
 			reservation: reservation, phase: AllocationPreparing, writeGate: &sync.RWMutex{},
 		}
