@@ -47,23 +47,19 @@ func (m *Module) Run(ctx context.Context, call operations.Call) (stageresult.Sta
 	if m.pool == nil || m.storage == nil {
 		return empty, &operations.Failure{Code: "server_operation_unavailable", Message: "Artifact copy storage is unavailable"}
 	}
-	admitted, release, err := m.storage.AcquireTransfer(ctx)
-	if err != nil {
-		return empty, err
-	}
-	defer release()
+	// Fork reuses the pinned blob without reading its payload (BLB-R26).
 	var copied contracts.ArtifactRef
-	err = postgres.InTx(admitted, m.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+	err := postgres.InTx(ctx, m.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		store := runstore.NewPostgresTxStore(tx, m.storage)
-		owner, err := store.ProjectContext(admitted, call.RunID)
+		owner, err := store.ProjectContext(ctx, call.RunID)
 		if err == nil {
-			if _, err = projectstore.NewPostgresStore(tx).LockActiveProject(admitted, owner.OwnerID, owner.ProjectID); err != nil {
+			if _, err = projectstore.NewPostgresStore(tx).LockActiveProject(ctx, owner.OwnerID, owner.ProjectID); err != nil {
 				return err
 			}
 		} else if !errors.Is(err, runstore.ErrNotFound) {
 			return err
 		}
-		stage, err := store.LockStageOperation(admitted, call.RunID, call.StageExecutionID, call.ClaimID)
+		stage, err := store.LockStageOperation(ctx, call.RunID, call.StageExecutionID, call.ClaimID)
 		if err != nil {
 			return err
 		}
@@ -80,7 +76,7 @@ func (m *Module) Run(ctx context.Context, call operations.Call) (stageresult.Sta
 		if err != nil {
 			return err
 		}
-		fork, err := artifacts.NewService(m.storage.TxRepository(tx)).Fork(admitted, artifacts.Fork{
+		fork, err := artifacts.NewService(m.storage.TxRepository(tx)).Fork(ctx, artifacts.Fork{
 			Source: scope, SourceRef: call.Inputs["source"], Target: scope, TargetRef: output,
 			Kind: artifacts.LineageInputFork, Replay: true,
 		})
@@ -88,10 +84,10 @@ func (m *Module) Run(ctx context.Context, call operations.Call) (stageresult.Sta
 			return err
 		}
 		copied = fork.TargetRef
-		if err := admitted.Err(); err != nil {
+		if err := ctx.Err(); err != nil {
 			return err
 		}
-		_, err = store.LockStageOperation(admitted, call.RunID, call.StageExecutionID, call.ClaimID)
+		_, err = store.LockStageOperation(ctx, call.RunID, call.StageExecutionID, call.ClaimID)
 		return err
 	})
 	if err != nil {

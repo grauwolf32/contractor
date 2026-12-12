@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/configload"
@@ -146,6 +147,29 @@ func TestPostgresCopyPreservesPinnedBytesAndReplaysOneRevision(t *testing.T) {
 				t.Fatalf("copy replay appended revisions: %d %v", revisions, err)
 			}
 		})
+	}
+}
+
+func TestPostgresCopyAndReplayWithoutTransferCapacity(t *testing.T) {
+	m, call, _, store := ownedCopy(t, true)
+	ctx := t.Context()
+	for range 4 {
+		_, release, err := m.storage.AcquireTransfer(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer release()
+	}
+	if _, err := store.Read(ctx, call.Inputs["source"]); !errors.Is(err, blob.ErrTransferCapacity) {
+		t.Fatalf("expected full payload reads to be blocked, got %v", err)
+	}
+	first, err := dispatch(t, m, ctx, call)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replay, err := dispatch(t, m, ctx, call)
+	if err != nil || !first.Artifacts["copied"].SameExact(replay.Artifacts["copied"]) {
+		t.Fatalf("metadata replay changed the exact target: %+v %v", replay, err)
 	}
 }
 
