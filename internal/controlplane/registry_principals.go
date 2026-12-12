@@ -101,36 +101,41 @@ func equalAuthenticatedPrincipal(left, right AuthenticatedPrincipal) bool {
 	return true
 }
 
-// PrincipalRuntimeObservation returns only a current live or allocation-bound
-// process incarnation. Expired unallocated registry history is not projected
-// as durable liveness.
-func (r *InMemoryRegistry) PrincipalRuntimeObservation(
-	runtimeAgentID string,
-) (*RuntimeAgentObservation, bool) {
-	if err := validateAuthenticatedPrincipal(AuthenticatedPrincipal{
-		RuntimeAgentID: runtimeAgentID, Labels: []string{}, LabelRevision: 1,
-	}); err != nil {
-		return nil, false
+// PrincipalRuntimeObservations resolves one catalog page under a single
+// liveness clock. Expired unallocated instances are not durable liveness.
+func (r *InMemoryRegistry) PrincipalRuntimeObservations(ids []string) map[string]*RuntimeAgentObservation {
+	selected := make(map[string]*agentEntry, len(ids))
+	for _, id := range ids {
+		if validateAuthenticatedPrincipal(AuthenticatedPrincipal{RuntimeAgentID: id, Labels: []string{}, LabelRevision: 1}) == nil {
+			selected[id] = nil
+		}
+	}
+	if len(selected) == 0 {
+		return nil
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	monotonicNow := r.monotonicNow()
-	var selected *agentEntry
+	now := r.monotonicNow()
 	for _, entry := range r.agents {
-		if entry.principal.RuntimeAgentID != runtimeAgentID {
+		id := entry.principal.RuntimeAgentID
+		prior, wanted := selected[id]
+		if !wanted {
 			continue
 		}
-		r.expireEntry(entry, monotonicNow)
-		if len(entry.allocationIDs) == 0 && !principalInstanceIsLive(entry, monotonicNow) {
+		r.expireEntry(entry, now)
+		if len(entry.allocationIDs) == 0 && !principalInstanceIsLive(entry, now) {
 			continue
 		}
-		if selected == nil || selected.lastSeenAt.Before(entry.lastSeenAt) {
-			selected = entry
+		if prior == nil || prior.lastSeenAt.Before(entry.lastSeenAt) {
+			selected[id] = entry
 		}
 	}
-	if selected == nil {
-		return nil, false
+	observations := make(map[string]*RuntimeAgentObservation, len(selected))
+	for id, entry := range selected {
+		if entry != nil {
+			live := r.runtimeObservation(entry)
+			observations[id] = &live
+		}
 	}
-	result := r.runtimeObservation(selected)
-	return &result, true
+	return observations
 }

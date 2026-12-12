@@ -106,6 +106,7 @@ func (r *InMemoryRegistry) RegisterAuthenticated(
 	}
 	entry.reconciliationRequired = r.entryNeedsReconciliationLocked(entry)
 	r.agents[normalized.InstanceID] = entry
+	r.agentKeys = nil
 	r.recordOperationsChangeLocked(OperationsRuntimeAgent, normalized.InstanceID)
 	r.retireInactiveAgentsLocked()
 	return snapshotAgent(entry), nil
@@ -274,6 +275,7 @@ func (r *InMemoryRegistry) retireInactiveAgentsLocked() {
 			continue
 		}
 		delete(r.agents, instanceID)
+		r.agentKeys = nil
 		r.recordOperationsChangeLocked(OperationsRuntimeAgent, instanceID)
 	}
 }
@@ -289,6 +291,7 @@ func (r *InMemoryRegistry) retireInactiveAgentLocked(instanceID string) bool {
 		}
 	}
 	delete(r.agents, instanceID)
+	r.agentKeys = nil
 	r.recordOperationsChangeLocked(OperationsRuntimeAgent, instanceID)
 	return true
 }

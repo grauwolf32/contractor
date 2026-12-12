@@ -2,13 +2,13 @@ package controlplane
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"slices"
 
 	"github.com/grauwolf32/contractor/internal/agentprincipal"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 )
 
@@ -108,31 +108,42 @@ func matchingLocationCandidates(required []string, candidates []AgentSnapshot) [
 func (a *PlacementAllocator) refreshCandidatePrincipals(ctx context.Context, candidates []AgentSnapshot, attempt *placementAttemptCache) (bool, error) {
 	repository := agentprincipal.NewRepository(a.pool)
 	changed := false
-	for _, candidate := range candidates {
-		id := candidate.Principal.RuntimeAgentID
-		if attempt.refreshedPrincipals[id] {
+	// Reuse the per-attempt seen set across idle and busy passes. The
+	// transaction still locks and checks the selected principals afresh.
+	for batch := range slices.Chunk(candidates, pagelimit.MaxRows) {
+		ids := make([]string, 0, len(batch))
+		principals := make([]AuthenticatedPrincipal, 0, len(batch))
+		for _, candidate := range batch {
+			id := candidate.Principal.RuntimeAgentID
+			if !attempt.refreshedPrincipals[id] {
+				attempt.refreshedPrincipals[id] = true
+				ids = append(ids, id)
+				principals = append(principals, candidate.Principal)
+			}
+		}
+		if len(ids) == 0 {
 			continue
 		}
-		current, err := repository.Get(ctx, id)
-		if errors.Is(err, runtimeconfig.ErrNotFound) {
-			attempt.refreshedPrincipals[id] = true
-			changed = a.registry.MarkPrincipalMissing(id) || changed
-			continue
-		}
+		current, err := repository.GetMany(ctx, ids)
 		if err != nil {
 			return false, err
 		}
-		attempt.refreshedPrincipals[id] = true
-		principal := AuthenticatedPrincipal{
-			RuntimeAgentID: id, Labels: current.Labels, LabelRevision: current.LabelRevision,
+		for _, previous := range principals {
+			id := previous.RuntimeAgentID
+			row, ok := current[id]
+			if !ok {
+				changed = a.registry.MarkPrincipalMissing(id) || changed
+				continue
+			}
+			principal := AuthenticatedPrincipal{RuntimeAgentID: id, Labels: row.Labels, LabelRevision: row.LabelRevision}
+			if equalAuthenticatedPrincipal(previous, principal) {
+				continue
+			}
+			if err := a.registry.ApplyPrincipalLabels(principal); err != nil {
+				return false, err
+			}
+			changed = true
 		}
-		if equalAuthenticatedPrincipal(candidate.Principal, principal) {
-			continue
-		}
-		if err := a.registry.ApplyPrincipalLabels(principal); err != nil {
-			return false, err
-		}
-		changed = true
 	}
 	return changed, nil
 }

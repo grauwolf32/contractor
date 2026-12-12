@@ -63,11 +63,14 @@ type InMemoryRegistry struct {
 	modelStageHold             time.Duration
 	principalDeletions         map[string]struct{}
 	pendingLosses              []AllocationLoss
-	operationsGeneration       string
-	operationsRevision         uint64
-	operationsHistory          operationsChanges
-	operationsWatchers         map[uint64]chan struct{}
-	nextOperationsWatcher      uint64
+	// Ordered keys are valid until membership changes. Heartbeats update
+	// values in place and never require a new key sort.
+	agentKeys, allocationKeys []string
+	operationsGeneration      string
+	operationsRevision        uint64
+	operationsHistory         operationsChanges
+	operationsWatchers        map[uint64]chan struct{}
+	nextOperationsWatcher     uint64
 }
 
 // agentEntry owns process liveness and bounded allocation membership. Per-allocation

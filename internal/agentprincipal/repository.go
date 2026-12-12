@@ -49,6 +49,36 @@ func (r *Repository) Get(ctx context.Context, runtimeAgentID string) (Principal,
 	return scanPrincipal(r.db.QueryRow(ctx, principalSelect+` WHERE runtime_agent_id = $1`, runtimeAgentID))
 }
 
+// GetMany reads one bounded, unlocked page for optimistic placement. A
+// missing ID is omitted so the registry can retire that principal alone.
+func (r *Repository) GetMany(ctx context.Context, ids []string) (map[string]Principal, error) {
+	if !pagelimit.ValidPage(len(ids)) {
+		return nil, invalid("Runtime Agent principal read set is invalid")
+	}
+	for _, id := range ids {
+		if err := validateRuntimeAgentID(id); err != nil {
+			return nil, err
+		}
+	}
+	rows, err := r.db.Query(ctx, principalSelect+` WHERE runtime_agent_id = ANY($1::text[])`, ids)
+	if err != nil {
+		return nil, persistencepostgres.WrapError("read Runtime Agent principals", err)
+	}
+	defer rows.Close()
+	result := make(map[string]Principal, len(ids))
+	for rows.Next() {
+		principal, err := scanPrincipal(rows)
+		if err != nil {
+			return nil, err
+		}
+		result[principal.RuntimeAgentID] = principal
+	}
+	if err := rows.Err(); err != nil {
+		return nil, persistencepostgres.WrapError("iterate Runtime Agent principals", err)
+	}
+	return result, nil
+}
+
 func (r *Repository) List(ctx context.Context, afterRuntimeAgentID string, limit int) ([]Principal, error) {
 	if afterRuntimeAgentID != "" {
 		if err := validateRuntimeAgentID(afterRuntimeAgentID); err != nil {

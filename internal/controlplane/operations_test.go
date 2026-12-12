@@ -565,3 +565,66 @@ func TestOperationsHistoryKeepsTheLatestChangesInOrderWithoutCopying(t *testing.
 		t.Fatalf("%d watchers remain after cancel", watchers)
 	}
 }
+
+// Count projected records, independent of machine speed. Updating an agent
+// without changing membership must keep the key order and expose fresh data.
+func TestOperationsPageProjectsOnlyRequestedCollection(t *testing.T) {
+	registry := newTestRegistry(t, newTestClock())
+	for i := range maximumOperationsItems - 1 {
+		id := fmt.Sprintf("agent-%05d", i)
+		registry.agents[id] = &agentEntry{registration: testRegistration(id)}
+	}
+	empty, err := registry.SnapshotOperationsPage(OperationsAllocation, "", 51)
+	if err != nil || empty.RuntimeAgents != nil || len(empty.Allocations) != 0 || registry.agentKeys != nil {
+		t.Fatal("empty allocation page read agent inventory")
+	}
+	for _, after := range []string{"", "agent-05000", "agent-09998"} {
+		page, err := registry.SnapshotOperationsPage(OperationsRuntimeAgent, after, 51)
+		if err != nil || page.Validate() != nil || page.Allocations != nil || len(page.RuntimeAgents) > 51 || cap(page.RuntimeAgents) > 51 {
+			t.Fatalf("invalid page after %q: %v", after, err)
+		}
+		if after == "agent-09998" {
+			if len(page.RuntimeAgents) != 0 {
+				t.Fatal("unexpected trailing items")
+			}
+		} else if len(page.RuntimeAgents) != 51 || page.RuntimeAgents[0].InstanceID <= after {
+			t.Fatal("page did not advance")
+		}
+	}
+	if _, err := registry.SnapshotOperationsPage(OperationsRuntimeAgent, "", maximumOperationsItems); err == nil {
+		t.Fatal("accepted oversized page")
+	}
+	registerReady(t, registry, "agent-last")
+	page, err := registry.SnapshotOperationsPage(OperationsRuntimeAgent, "agent-09998", 2)
+	if err != nil || len(page.RuntimeAgents) != 1 || page.RuntimeAgents[0].InstanceID != "agent-last" {
+		t.Fatal("stale registration order")
+	}
+}
+
+func BenchmarkOperationsAgentPage(b *testing.B) {
+	for _, n := range []int{50, 1000, 10000} {
+		b.Run(fmt.Sprintf("agents=%d", n), func(b *testing.B) {
+			r, err := NewRegistry(RegistryOptions{})
+			if err != nil {
+				b.Fatal(err)
+			}
+			for i := range n {
+				id := fmt.Sprintf("a-%05d", i)
+				r.agents[id] = &agentEntry{registration: testRegistration(id)}
+			}
+			b.ReportAllocs()
+			for b.Loop() {
+				x, err := r.SnapshotOperationsPage(OperationsRuntimeAgent, "", 51)
+				if err != nil {
+					b.Fatal(err)
+				}
+				if err := x.Validate(); err != nil {
+					b.Fatal(err)
+				}
+				if len(x.RuntimeAgents) != min(n, 51) {
+					b.Fatal("wrong number of agents")
+				}
+			}
+		})
+	}
+}

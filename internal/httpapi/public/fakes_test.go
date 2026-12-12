@@ -352,6 +352,22 @@ func (f *fakeOperationsReader) SnapshotOperations() controlplane.OperationsSnaps
 	return result
 }
 
+func (f *fakeOperationsReader) SnapshotOperationsPage(resource controlplane.OperationsResource, after string, fetch int) (controlplane.OperationsSnapshot, error) {
+	all := f.SnapshotOperations()
+	page := controlplane.OperationsSnapshot{Cursor: all.Cursor}
+	switch resource {
+	case controlplane.OperationsRuntimeAgent:
+		i := sort.Search(len(all.RuntimeAgents), func(i int) bool { return all.RuntimeAgents[i].InstanceID > after })
+		page.RuntimeAgents = all.RuntimeAgents[i:min(i+fetch, len(all.RuntimeAgents))]
+	case controlplane.OperationsAllocation:
+		i := sort.Search(len(all.Allocations), func(i int) bool { return all.Allocations[i].AllocationID > after })
+		page.Allocations = all.Allocations[i:min(i+fetch, len(all.Allocations))]
+	default:
+		return page, controlplane.ErrInvalidRequest
+	}
+	return page, nil
+}
+
 func (f *fakeOperationsReader) set(snapshot controlplane.OperationsSnapshot) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
