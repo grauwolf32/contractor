@@ -28,11 +28,9 @@ SELECT audit.audit_id, audit.revision, statement_timestamp(), audit.task_iterati
        ) AS findings
  WHERE audit.owner_id=$1 AND audit.audit_id=$2`
 
-// listEventsBeforeSQL reads up to $4 events of Audit $1 numbered at most $2
-// and, when $3 is set, below $3, newest first.
-// Used by QueryStore.ListEventsPage.
+// listEventsBeforeSQL uses the same primary-key range for initial and
+// continuation pages, including when PostgreSQL reuses a generic plan.
 const listEventsBeforeSQL = `
 SELECT audit_id, sequence_number, kind, entity_id, entity_revision, summary, created_at
  FROM audit_events WHERE audit_id=$1 AND sequence_number <= $2
- AND ($3::bigint IS NULL OR sequence_number < $3)
- ORDER BY sequence_number DESC LIMIT $4`
+ ORDER BY sequence_number DESC LIMIT $3`

@@ -37,6 +37,14 @@ the registry names them, whose SQL the ownership scan of
 package that reaches a table only through a migration function or trigger is
 not listed.
 
+The arrow points from the referencing table to the referenced PK or UNIQUE
+key. The sheet lists unique constraints and standalone unique indexes with
+their predicates. An unconditional unique key contained in the referencing
+columns proves at most one matching child. A nullable column alone does not
+prove the relationship optional. The catalog also supplies the deletion action
+and whether a check can be deferred or starts deferred. The diagram and both
+layouts share one list of foreign keys.
+
 Regenerate the page with every migration and whenever a package starts or
 stops using a table. `make lint` runs two checks that need no database:
 [`scripts/check_database_erd.py`](../check_database_erd.py) fails when the

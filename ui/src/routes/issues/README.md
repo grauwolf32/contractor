@@ -101,8 +101,9 @@ and bytes use the exact retained Project or available Run revision. At most the
 first two saved text/plain files show snippets by default, each admitted by its
 authoritative metadata up to 64 KiB; code stays escaped in the shared preview.
 Larger and structured/HTTP evidence requires explicit Preview/Download. The
-`details →` link occupies a footer below the divider. Missing scope has no action, failed metadata has Retry and
-there is no source-scope fallback. A source location is a coordinate, not invented
+footer keeps the full identifier in a collapsed Details disclosure alongside the
+direct artifact link. The identifier remains readable when the source is unavailable.
+Failed metadata has Retry and there is no source-scope fallback. A source location is a coordinate, not invented
 code. Credential-looking captured HTTP headers retain per-value show/hide controls.
 
 Explicit previews of retained `contractor.trace-finding-evidence.v1` JSON use the

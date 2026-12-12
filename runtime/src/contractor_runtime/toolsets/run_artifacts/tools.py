@@ -17,7 +17,6 @@ from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import (
     ArtifactAPIError,
-    ArtifactClient,
     ArtifactTransportError,
     ArtifactValue,
 )
@@ -248,7 +247,7 @@ class ReadArtifactTool(ArtifactTool):
 
     def __init__(
         self,
-        client: ArtifactClient,
+        client: ModelArtifacts,
         metrics: ToolMetrics,
         secrets: tuple[str, ...],
         *,
@@ -441,6 +440,7 @@ class ReadArtifactTool(ArtifactTool):
                     call.succeed(
                         {key: item for key, item in result.items() if key != ARTIFACT_IMAGE_PART}
                     )
+                    self._client.versions.observe(value.artifact)
                     reservation.commit()
                     return result
             except ArtifactAPIError as error:
@@ -516,6 +516,7 @@ class ReadArtifactTool(ArtifactTool):
                     "partialLine": partial_line,
                 }
             )
+            self._client.versions.observe(value.artifact)
             return result
 
 

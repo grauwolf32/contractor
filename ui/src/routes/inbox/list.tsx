@@ -42,6 +42,28 @@ import { formatNumber, plural } from "../../app/format";
 
 const UNAVAILABLE = "Some of this could not be loaded. Try again above.";
 
+function SectionJumps() {
+  return (
+    <nav aria-label="Inbox sections" className="inbox-jumps">
+      {Object.entries(SECTIONS).map(([id, section]) => (
+        <Button
+          key={id}
+          variant="ghost"
+          size="xs"
+          aria-label={`Jump to ${section.title}`}
+          onClick={() => {
+            const heading = document.getElementById(`inbox-${id}`);
+            heading?.focus({ preventScroll: true });
+            heading?.scrollIntoView?.({ block: "start" });
+          }}
+        >
+          {section.title}
+        </Button>
+      ))}
+    </nav>
+  );
+}
+
 /** Called when the user clicks a row, before its link selects the item. */
 type ChooseRow = (row: InboxRow) => void;
 
@@ -327,7 +349,11 @@ function Section({
   const pending = data.pending[id];
   return (
     <ListSection
-      title={section.title}
+      title={
+        <span tabIndex={-1} id={`inbox-${id}`}>
+          {section.title}
+        </span>
+      }
       count={pending && count === 0 ? undefined : count}
       aside={section.aside}
     >
@@ -472,6 +498,7 @@ export function InboxList({
     <ListPane
       title="Inbox"
       subtitle={subtitle}
+      toolbar={<SectionJumps />}
       actions={
         // The lists refresh every 20 seconds; this reads them now.
         <IconButton

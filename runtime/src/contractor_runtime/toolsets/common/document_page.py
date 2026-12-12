@@ -16,9 +16,13 @@ class DocumentPage:
     query: str
     line: int
     offset: int
+    member: int = 0
 
-    def cursor(self, offset: int, *, line: int = 1) -> str:
-        return encode_cursor(self.key, {"query": self.query, "line": line, "offset": offset})
+    def cursor(self, offset: int, *, line: int = 1, member: int | None = None) -> str:
+        position = {"query": self.query, "line": line, "offset": offset}
+        if member is not None:
+            position["member"] = member
+        return encode_cursor(self.key, position)
 
     def finish_text(self, window: dict[str, Any]) -> dict[str, Any]:
         cursor = None
@@ -34,14 +38,26 @@ class DocumentCursors:
     def __init__(self) -> None:
         self._key = secrets.token_bytes(32)
 
-    def page(self, cursor: str, selection: dict[str, Any], start_line: int = 1) -> DocumentPage:
+    def page(
+        self,
+        cursor: str,
+        selection: dict[str, Any],
+        start_line: int = 1,
+        *,
+        multi_file: bool = False,
+    ) -> DocumentPage:
         query = query_digest(selection)
         if cursor == "":
             return DocumentPage(self._key, query, start_line, 0)
+        fields = {"query": str, "line": int, "offset": int}
+        if multi_file:
+            fields["member"] = int
         try:
-            position = decode_cursor(self._key, cursor, {"query": str, "line": int, "offset": int})
+            position = decode_cursor(self._key, cursor, fields)
         except ValueError:
             raise ToolInputError("invalid document cursor") from None
         if position["query"] != query or start_line not in (1, position["line"]):
             raise ToolInputError("cursor does not match the selected document or range")
-        return DocumentPage(self._key, query, position["line"], position["offset"])
+        return DocumentPage(
+            self._key, query, position["line"], position["offset"], position.get("member", 0)
+        )

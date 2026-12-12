@@ -42,6 +42,34 @@ MIGRATIONS = [("000001_baseline.sql", BASELINE), ("000002_later.sql", LATER)]
 TABLES = ["audits", "do_block_table", "workflow_runs"]
 
 
+class GeneratedPageTest(unittest.TestCase):
+    def test_template_and_catalog_links_in_both_layouts(self) -> None:
+        builder = check.load_builder()
+        html = builder.OUTPUT.read_text()
+        match = check.DATA.search(html)
+        self.assertIsNotNone(match)
+        self.assertEqual(html, (builder.HERE / "template.html").read_text().replace("__DATA__", match[1]))
+        data = json.loads(match[1])
+        tables = {t["name"]: t for t in data["tables"]}
+        for mode in ("keys", "all"):
+            view = data["layouts"][mode]
+            self.assertEqual(tables.keys(), view["nodes"].keys())
+            self.assertEqual(len(view["routes"]), len(data["fks"]))
+            self.assertTrue(all(len(route) >= 2 for route in view["routes"]))
+
+        links = {fk["name"]: fk for fk in data["fks"]}
+        project = links["workflow_runs_project_owner_fkey"]
+        self.assertFalse(project["targetPK"])
+        self.assertIn(set(project["tc"]), [set(key) for key in tables["projects"]["uniq"]])
+        self.assertFalse(project["maxOne"])
+        claim = links["audit_controller_claims_audit_id_fkey"]
+        self.assertTrue(claim["targetPK"] and claim["maxOne"])
+        task = links["audit_tasks_last_execution_fk"]
+        self.assertTrue(task["deferrable"] and task["deferred"])
+        indexes = {idx["name"]: idx for idx in tables["workflow_runs"]["uniqueIndexes"]}
+        self.assertIn("request_idempotency_key IS NOT NULL", indexes["workflow_runs_owner_idempotency_key"]["predicate"])
+
+
 class MigratedTablesTest(unittest.TestCase):
     def test_statements_apply_in_order_and_skip_what_is_not_executed(self) -> None:
         self.assertEqual(check.migrated_tables(MIGRATIONS), set(TABLES))

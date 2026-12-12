@@ -1763,6 +1763,15 @@ Successful results retain the actual revision. Raw removed arguments are
 rejected by the model-tool boundary, including null values. Server/private API
 preconditions remain explicit and strict (ART-R58).
 
+Downloading or caching bytes does not select a base. The tool selects after
+validating the requested window, image, archive or document. A failed or
+cancelled read leaves the previous base intact. A first in-place conversion
+of a supported seed format may use the exact revision validated in that load
+when no frozen or sibling selection exists. It writes with that precondition
+and publishes only the confirmed converted revision. A stale base still
+requires an explicit fresh read. This exception is limited to conversion of
+the loaded content, since a generic replacement does not derive from it.
+
 At every main-model request Runtime freezes the current bases for all sibling
 operations from that response. A sibling cannot use another sibling's newly
 written revision to authorize an overwrite. Document mutations retain their

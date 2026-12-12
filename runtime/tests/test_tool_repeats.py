@@ -10,6 +10,7 @@ from test_adk_runtime import CapturingScriptedLlm, create_runtime, stage_request
 from test_run_artifacts_toolset import FakeArtifactClient
 
 from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.toolsets.common.versions import ModelArtifacts
 from contractor_runtime.toolsets.run_artifacts.tools import ReadArtifactTool
 from contractor_runtime.worker.repeats import ToolRepeatPlugin
 
@@ -17,7 +18,11 @@ from contractor_runtime.worker.repeats import ToolRepeatPlugin
 def test_exact_reads_are_refused_and_work_continues(tmp_path):
     async def scenario():
         state = WorkerState()
-        read = ReadArtifactTool(FakeArtifactClient(), state.metrics, ())
+        read = ReadArtifactTool(
+            ModelArtifacts(FakeArtifactClient(), state.resources.selected_versions),
+            state.metrics,
+            (),
+        )
         args = {
             "cursor": read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="source", revision="revision-read")
@@ -71,7 +76,12 @@ def test_exact_reads_are_refused_and_work_continues(tmp_path):
 
 def test_reservations_failure_interruption_and_checkpoint():
     async def scenario():
-        read = ReadArtifactTool(FakeArtifactClient(), WorkerState().metrics, ())
+        state = WorkerState()
+        read = ReadArtifactTool(
+            ModelArtifacts(FakeArtifactClient(), state.resources.selected_versions),
+            state.metrics,
+            (),
+        )
         tool = SimpleNamespace(func=read)
         args = {
             "cursor": read._cursors.issue(
@@ -110,7 +120,11 @@ def test_reservations_failure_interruption_and_checkpoint():
 def test_raw_rejection_breaks_series_without_bypassing_validation(tmp_path):
     async def scenario():
         state = WorkerState()
-        read = ReadArtifactTool(FakeArtifactClient(), state.metrics, ())
+        read = ReadArtifactTool(
+            ModelArtifacts(FakeArtifactClient(), state.resources.selected_versions),
+            state.metrics,
+            (),
+        )
         args = {
             "cursor": read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="source", revision="revision-read")

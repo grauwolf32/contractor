@@ -91,16 +91,24 @@ class DocumentSession[D]:
             document = await self._prepare(self._decode_seed, value.data, value.media_type)
             same_binding = namespace == self._namespace and name == target_name
             if same_binding and value.media_type == self.media_type:
+                self._client.versions.observe(value.artifact)
                 self._remember(document, target_name, value.artifact)
                 return self._document_state(
                     value.artifact, target_name, len(value.data), changed=False, copied=False
                 )
             data = await self._prepare(self._serialize, document)
+            if not same_binding:
+                # Reserve both slots before publishing. Failed copies must not
+                # grant the source revision or displace an earlier selection.
+                self._client.versions.admit_write(value.artifact)
             written = await self._write(
                 data,
                 target_name=target_name,
                 expected_revision=(value.artifact.revision if same_binding else expected_revision),
+                converting_seed=same_binding,
             )
+            if not same_binding:
+                self._client.versions.observe(value.artifact)
             self._remember(document, target_name, written.artifact)
             return self._document_state(
                 written.artifact, target_name, len(data), changed=True, copied=True
@@ -164,13 +172,24 @@ class DocumentSession[D]:
         *,
         target_name: str,
         expected_revision: str | None,
+        converting_seed: bool = False,
     ) -> Any:
         """Write bytes that a preparation rendered from a validated document."""
 
         require_model_visible_binding(self._namespace, target_name)
-        if self._client.versions.base(self._namespace, target_name) != expected_revision:
+        versions = self._client.versions
+        base = versions.base(self._namespace, target_name)
+        # A first in-place conversion may use only the revision decoded by
+        # this load. No sibling may have selected or written the target.
+        initial_conversion = (
+            converting_seed
+            and base is None
+            and versions.current(self._namespace, target_name) is None
+        )
+        if base != expected_revision and not initial_conversion:
             raise ToolInputError(
-                "Document changed in this response; reload before editing", code="document_changed"
+                "Document changed; read the current artifact and reload before editing",
+                code="document_changed",
             )
         target = ArtifactRef(namespace=self._namespace, name=target_name)
         self._client.versions.admit_write(target)

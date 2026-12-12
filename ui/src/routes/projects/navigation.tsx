@@ -9,7 +9,7 @@ import {
 } from "./project-sections";
 import { ProjectSectionActionsContext } from "./section-actions-context";
 
-/** Slim toolbar for a project section: rendered on the tab-bar row. */
+/** Section actions sit beside the tabs or below them in narrow panes. */
 export function ProjectSectionActions({ children }: { children: ReactNode }) {
   const slot = useContext(ProjectSectionActionsContext);
   if (slot === undefined)
@@ -66,9 +66,9 @@ export function ProjectNavigation({
     if (hash !== "") return;
     const pane = bar.current?.closest<HTMLElement>(".ui-panes-detail");
     if (pane !== null && pane !== undefined) pane.scrollTop = 0;
-    document
-      .getElementById("main-content")
-      ?.scrollIntoView?.({ block: "start" });
+    // The global bar precedes main on phones. Scrolling main into view
+    // hid it only on long sections, moving the tabs by the height of the bar.
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
   }, [hash, pathname]);
 
   // Reveal only along the horizontal axis: scrollIntoView would also move

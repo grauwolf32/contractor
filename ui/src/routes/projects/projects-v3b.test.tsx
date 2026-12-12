@@ -125,6 +125,7 @@ const workflow: WorkflowSummary = {
 
 interface FakeServer {
   projects: Project[];
+  projectPage?: (url: URL) => Response;
   ownerFindings?: (url: URL) => Response;
   audits?: Record<string, Audit[]>;
   /** Checks of a project have a further page. */
@@ -183,7 +184,8 @@ function serve(server: FakeServer) {
           throw new Error("unexpected POST /v1/projects");
         return server.createProject(request);
       }
-      if (path === "/v1/projects") return json(page(server.projects));
+      if (path === "/v1/projects")
+        return server.projectPage?.(url) ?? json(page(server.projects));
       let match = /^\/v1\/projects\/([^/]+)$/.exec(path);
       if (match !== null && request.method === "PATCH") {
         if (server.updateProject === undefined)
@@ -580,6 +582,23 @@ describe("Projects list pane", () => {
     const before = listReads();
     await user.click(screen.getByRole("button", { name: "Refresh projects" }));
     await waitFor(() => expect(listReads()).toBeGreaterThan(before));
+  });
+
+  it("distinguishes generated names and keeps the full value searchable", async () => {
+    const name = `eval-${"a".repeat(24)}bcdef012${"b".repeat(32)}`;
+    const { user } = renderAt(
+      { projects: [projectFixture("project_eval", { name }), projectA] },
+      "/projects",
+    );
+    const link = await screen.findByRole("link", { name });
+    expect(within(link).getByTitle(name)).toBeVisible();
+    expect(within(link).getByText("eval-aaaaaaa…bbbbbbbb")).toBeVisible();
+    await user.type(
+      screen.getByRole("searchbox", { name: "Filter projects" }),
+      "bcdef012",
+    );
+    expect(await screen.findByRole("link", { name })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Project A" })).toBeNull();
   });
 
   it("filters the loaded projects by name", async () => {
@@ -1551,6 +1570,71 @@ describe("Evaluation workspaces", () => {
   const evaluation = projectFixture("evaluation_a", {
     kind: "evaluation",
     name: "Regression eval",
+  });
+
+  it("retries an incomplete workspace search and finds the second page", async () => {
+    const other = projectFixture("evaluation_b", {
+      kind: "evaluation",
+      name: "Payments",
+    });
+    let unavailable = true;
+    const { user } = renderAt(
+      {
+        projects: [evaluation, other],
+        projectPage: (url) => {
+          if (!url.searchParams.has("cursor"))
+            return json(page([evaluation], "second"));
+          return unavailable
+            ? failure(503, "unavailable", "Try later")
+            : json(page([other]));
+        },
+      },
+      "/evals/workspaces",
+    );
+    await screen.findByRole("link", { name: "Regression eval" });
+    const search = screen.getByRole("searchbox", { name: "Search workspaces" });
+    await user.type(search, "Payments");
+    const retry = await screen.findByRole("button", { name: "Try again" });
+    expect(screen.queryByText(/No matching workspaces/)).toBeNull();
+    unavailable = false;
+    await user.click(retry);
+    expect(await screen.findByRole("link", { name: "Payments" })).toBeVisible();
+    await user.clear(search);
+    expect(
+      await screen.findByRole("link", { name: "Regression eval" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Payments" })).toBeNull();
+  });
+
+  it("finds workspaces by name, description or ID and restores browsing on clear", async () => {
+    const other = projectFixture("evaluation_b", {
+      kind: "evaluation",
+      name: "Payments",
+      description: "Nightly samples",
+    });
+    const { user } = renderAt(
+      { projects: [evaluation, other] },
+      "/evals/workspaces",
+    );
+    const search = await screen.findByRole("searchbox", {
+      name: "Search workspaces",
+    });
+    await screen.findByRole("link", { name: "Regression eval" });
+    for (const term of ["PAYMENTS", "Nightly", "evaluation_b"]) {
+      await user.clear(search);
+      await user.type(search, term);
+      expect(await screen.findByText("1 of 2")).toBeVisible();
+      expect(screen.getByRole("link", { name: "Payments" })).toBeVisible();
+      expect(
+        screen.queryByRole("link", { name: "Regression eval" }),
+      ).toBeNull();
+    }
+    await user.type(search, "_missing");
+    expect(await screen.findByText(/No matching workspaces/)).toBeVisible();
+    await user.clear(search);
+    expect(
+      await screen.findByRole("link", { name: "Regression eval" }),
+    ).toBeVisible();
   });
 
   it("keep their list, sections and wording", async () => {

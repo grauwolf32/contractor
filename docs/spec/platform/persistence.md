@@ -812,6 +812,11 @@ led by some of the key's columns that selects few rows, or a trigger of the
 referenced table that rejects every deletion and key change, so the probe
 never runs.
 
+History eviction checks output publication targets by the full Project
+binding revision key. Only publications with a target revision need an
+index entry. One Project may accumulate receipts from many Runs, so its
+identity alone cannot bound the probe.
+
 ### Row triggers
 
 **PER-R22.** A row trigger fires only when what it guards or checks can
@@ -952,7 +957,8 @@ Project, a RuntimeConfig version, a Runtime credential, an Audit execution,
 an Eval member) keeps the key on that
 row, and an operation that journals an outbound call keeps its journal
 (`credential_operations`, `eval_suboperations`); neither is a keyed mutation
-here.
+here. A Run stores its request idempotency key and digest together. An
+unkeyed Run leaves both columns null.
 
 Every transaction advisory lock key, of a keyed mutation or of any other
 serialization, is built from a namespace and parts by one builder that writes
@@ -973,7 +979,9 @@ controller ([AUX-R74](../audits/execution.md)) and the Eval coordinator
 ([EVM-R108](../evals/managed-evals.md)), keeps one claim row per subject in
 its own claim table or on its primary resource row, with one shape: the subject, an
 epoch, and the holder with the start and the end of its lease, all three set
-or none. These controllers lease, prove and release claims through one helper.
+or none. The end must be strictly later than the start. The same three-field
+constraint applies to Scheduler Run claims and Project deletion claims.
+The Audit and Eval controllers lease, prove and release claims through one helper.
 A lease advances the epoch. A write proves that its holder still holds the
 claim at its epoch and that the lease has not ended; only a release or a
 purge by the holder accepts its holder's ended lease, because no other holder

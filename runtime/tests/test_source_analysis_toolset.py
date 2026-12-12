@@ -524,16 +524,17 @@ def test_search_deadline_is_checked_between_lines(
         client.seed("inputs", "source", "application/zip", make_zip({"big.py": "hit\n" * 50}))
         tools = await make_tools(tmp_path, client, WorkerState())
         await tools["open_source_archive"]("inputs", "source")
-        session = tools["search_source"]._session
-        ticks = iter([0.0, 0.0, 0.0])
-        monkeypatch.setattr(
-            source_tools_module,
-            "time",
-            SimpleNamespace(monotonic=lambda: next(ticks, 1e9)),
-        )
-        result = session._search_files(tuple(session._files.values()), "hit", False, False, 100)
-        assert len(result["matches"]) == 1
-        assert result["truncated"]
+        search = tools["search_source"]
+        with monkeypatch.context() as patch:
+            patch.setattr(source_tools_module, "MAX_SEARCH_SECONDS", 0)
+            result = await search("hit")
+            assert len(result["matches"]) == 1
+            assert result["truncated"] and result["nextCursor"]
+            again = await search("hit", cursor=result["nextCursor"])
+            assert [row["line"] for row in again["matches"]] == [2]
+        rest = await search("hit", cursor=again["nextCursor"])
+        assert [row["line"] for row in rest["matches"]] == list(range(3, 51))
+        assert not rest["truncated"] and rest["nextCursor"] is None
 
     asyncio.run(scenario())
 
@@ -641,8 +642,12 @@ def test_source_path_selection_runs_off_the_event_loop_at_the_entry_bound(
                     offset += limit
                     page = await tools["list_source_files"](pattern, offset, limit)
                 assert offset + len(page["files"]) == len(matched)
-                assert found == session._search_files(matched, "line", False, False, 100)
-                assert found["scannedFiles"] == min(len(matched), 100)
+                assert [row["path"] for row in found["matches"]] == [
+                    item.path for item in matched[:100]
+                ]
+                assert found["scannedFiles"] == min(len(matched), 101)
+                assert found["truncated"] == (len(matched) > 100)
+                assert bool(found["nextCursor"]) == found["truncated"]
         finally:
             await tools["list_source_files"].close()
 
@@ -1013,7 +1018,6 @@ class ReadOnlyArtifactClient:
         return ArtifactRef(namespace=namespace, name=name, revision=revision)
 
     async def read_artifact_metadata(self, ref):
-        from types import SimpleNamespace
 
         candidates = [key for key in self.history if key[:2] == (ref.namespace, ref.name)]
         if ref.revision is not None:
@@ -1135,5 +1139,96 @@ def test_source_cursor_recovers_all_text_including_oversized_eof(tmp_path: Path)
             joined += page["text"]
         assert not page["truncated"] and joined == text
         await read.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("regex", [False, True])
+def test_archive_search_exact_limit_and_continuation_inside_one_file(tmp_path, regex, monkeypatch):
+    starts = []
+    spans = source_tools_module.line_spans
+
+    def track_start(text, start=0):
+        starts.append(start)
+        return spans(text, start)
+
+    monkeypatch.setattr(source_tools_module, "line_spans", track_start)
+
+    async def scenario():
+        client = ReadOnlyArtifactClient()
+        for name, count in (("exact", 100), ("more", 201)):
+            client.seed(
+                "inputs",
+                name,
+                "application/zip",
+                make_zip(
+                    {
+                        "notes.txt": "é Hit\r\n" * count + "unrelated\n",
+                    }
+                ),
+            )
+        tools = await make_tools(tmp_path, client, WorkerState())
+        search = tools["search_source"]
+        await tools["open_source_archive"]("inputs", "exact")
+        exact = await search("hit", regex=regex)
+        assert len(exact["matches"]) == 100
+        assert not exact["truncated"] and exact["nextCursor"] is None
+
+        await tools["open_source_archive"]("inputs", "more")
+        first = await search("hit", regex=regex)
+        cursor = first["nextCursor"]
+        assert first["truncated"] and cursor
+        for changes in (
+            {"query": "other"},
+            {"path_pattern": "*"},
+            {"case_sensitive": True},
+            {"regex": not regex},
+            {"cursor": cursor + "a"},
+            {"cursor": None},
+        ):
+            with pytest.raises(ToolInputError, match="cursor"):
+                await search(**{"query": "hit", "regex": regex, "cursor": cursor, **changes})
+        second = await search("hit", regex=regex, cursor=cursor)
+        last = await search("hit", regex=regex, cursor=second["nextCursor"])
+        assert [row["line"] for page in (first, second, last) for row in page["matches"]] == list(
+            range(1, 202)
+        )
+        assert not last["truncated"] and last["nextCursor"] is None
+        width = len("é Hit\r\n")
+        assert starts == [0, 0, 100 * width, 200 * width]
+        await tools["open_source_archive"]("inputs", "exact")
+        with pytest.raises(ToolInputError, match="cursor"):
+            await search("hit", regex=regex, cursor=cursor)
+        await search.close()
+
+    asyncio.run(scenario())
+
+
+def test_archive_search_resumes_scan_budget_and_counts_oversize_members(tmp_path, monkeypatch):
+    async def scenario():
+        client = ReadOnlyArtifactClient()
+        client.seed(
+            "inputs",
+            "source",
+            "application/zip",
+            make_zip({"a.txt": "hit\n", "b.txt": "hit!\n", "c.txt": "hit\n"}),
+        )
+        tools = await make_tools(tmp_path, client, WorkerState())
+        await tools["open_source_archive"]("inputs", "source")
+        monkeypatch.setattr(source_tools_module, "MAX_SEARCH_SCANNED_BYTES", 4)
+        search = tools["search_source"]
+        first = await search("hit")
+        assert first["truncated"] and first["nextCursor"] and first["scannedBytes"] == 4
+        second = await search("hit", cursor=first["nextCursor"])
+        assert [row["path"] for page in (first, second) for row in page["matches"]] == [
+            "a.txt",
+            "c.txt",
+        ]
+        assert first["skippedFiles"] == 1 and not second["skippedFiles"]
+        skipped = await search("hit", "b.txt")
+        assert skipped["truncated"] and skipped["skippedFiles"] == 1
+        assert skipped["nextCursor"] is None and not skipped["matches"]
+        assert second["scannedBytes"] == 4 and second["nextCursor"] is None
+        await search.close()
 
     asyncio.run(scenario())

@@ -288,7 +288,7 @@ func purgeCoverageViolations(ctx context.Context, db pg.DBTX) ([]string, error) 
 			if len(written) == 0 {
 				continue
 			}
-			if d, ok := purgeDeleteTriggers[tr.name]; ok && d.table == next.table && next.event == triggerDelete {
+			if d, ok := purgeDeleteTriggers[tr.name]; ok && d == next.table && next.event == triggerDelete {
 				declared[tr.name] = true
 			} else {
 				violations = append(violations, fmt.Sprintf(
@@ -307,7 +307,7 @@ func purgeCoverageViolations(ctx context.Context, db pg.DBTX) ([]string, error) 
 		if !declared[name] {
 			violations = append(violations, fmt.Sprintf(
 				"the purge counts trigger %s on %s, which is no writing deletion trigger of a purged table",
-				name, purgeDeleteTriggers[name].table))
+				name, purgeDeleteTriggers[name]))
 		}
 	}
 	changed := map[string]bool{}

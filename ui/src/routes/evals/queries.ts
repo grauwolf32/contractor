@@ -19,17 +19,22 @@ export function useEvalOwner() {
   return `${api.apiBaseUrl}/${session?.principal.userId ?? ""}`;
 }
 
-export function useEvalProjects() {
+export function useEvalProjects(enabled = true) {
   const api = usePublicAPI();
   return useQuery({
     queryKey: queryKeys.evals.projects,
+    enabled,
     queryFn: ({ signal }) =>
       evalInventory(
         (cursor) =>
-          listProjects(api, {
-            kind: "evaluation",
-            ...(cursor ? { cursor } : {}),
-          }),
+          listProjects(
+            api,
+            {
+              kind: "evaluation",
+              ...(cursor ? { cursor } : {}),
+            },
+            signal,
+          ),
         signal,
       ),
   });

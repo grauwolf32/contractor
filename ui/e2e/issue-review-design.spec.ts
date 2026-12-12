@@ -191,7 +191,7 @@ for (const theme of ["light", "dark", "black"]) {
             .locator(".issues-evidence-toolbar")
             .boundingBox();
           const details = file.locator(".issues-evidence-footer a");
-          await expect(details).toHaveText("details →");
+          await expect(details).toHaveText("Open artifact →");
           expect((await details.boundingBox())!.y).toBeGreaterThanOrEqual(
             toolbar!.y + toolbar!.height,
           );

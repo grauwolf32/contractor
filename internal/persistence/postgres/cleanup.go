@@ -17,9 +17,8 @@ const CleanupBatchRows = 1000
 // proposal receipts (LIM-DEL-3) apply. Rows and Bytes are what the pass has
 // charged so far.
 //
-// What a unit costs is the caller's to state, not measured here: a constant
-// count of the row mutations that deleting one row makes, its own and those
-// of its triggers, and an SQL expression of the bytes it is charged, usually
+// What a unit costs is the caller's to state, not measured here: the size
+// of a row and any fixed charge of a nonempty statement. Row size is usually
 // the stored size of the columns it holds (pg_column_size, which counts a
 // compressed or out-of-line value at its stored size) plus any constant the
 // caller adds for rows its triggers rewrite. A pass that has charged nothing
@@ -51,12 +50,13 @@ func (b *CleanupBudget) Charge(rows, bytes int64) {
 // what each costs. Table and Filter select the rows; Filter binds Args from
 // $5. Order is the SQL order in which they are taken, which an index should
 // serve; empty takes them in whatever order the plan finds them. RowBytes is
-// the SQL expression of the bytes one row is charged and RowCost the row
-// mutations deleting it makes, both stated by the caller as CleanupBudget
-// describes.
+// the SQL expression of the bytes one row is charged. A trigger that writes the
+// same rows once per nonempty statement supplies StatementRows and
+// StatementBytes. The byte expression must be constant within the filter.
 type BoundedDelete struct {
 	Table, Filter, Order, RowBytes string
-	RowCost                        int64
+	StatementRows                  int64
+	StatementBytes                 string
 	Args                           []any
 }
 
@@ -66,24 +66,29 @@ type BoundedDelete struct {
 // reports whether no matching row is left: false when the budget stopped the
 // statement, also when it had no room for a single row.
 func DeleteWithinBudget(ctx context.Context, db DBTX, budget *CleanupBudget, d BoundedDelete) (bool, error) {
-	if budget == nil || d.Table == "" || d.RowBytes == "" || d.Filter == "" || d.RowCost < 1 ||
+	if budget == nil || d.Table == "" || d.RowBytes == "" || d.Filter == "" || d.StatementRows < 0 || (d.StatementRows == 0) != (d.StatementBytes == "") ||
 		budget.RowLimit < 1 || budget.RowLimit > CleanupBatchRows || budget.ByteLimit < 1 {
 		return false, errors.New("bounded cleanup arguments are invalid")
 	}
 	rows := budget.RowLimit - budget.Rows
-	if rows < d.RowCost {
+	if rows <= d.StatementRows {
 		return false, nil
 	}
-	candidate := fmt.Sprintf(unorderedCandidateSQL, d.Table, d.RowBytes, d.Filter)
-	if d.Order != "" {
-		candidate = fmt.Sprintf(orderedCandidateSQL, d.Table, d.RowBytes, d.Filter, d.Order)
+	if d.StatementBytes == "" {
+		d.StatementBytes = "0"
 	}
-	params := append([]any{rows, budget.ByteLimit - budget.Bytes, budget.Rows == 0, d.RowCost}, d.Args...)
+	candidate := fmt.Sprintf(unorderedCandidateSQL, d.Table, d.RowBytes, d.Filter, d.StatementBytes)
+	if d.Order != "" {
+		candidate = fmt.Sprintf(orderedCandidateSQL, d.Table, d.RowBytes, d.Filter, d.StatementBytes, d.Order)
+	}
+	params := append([]any{rows, budget.ByteLimit - budget.Bytes, budget.Rows == 0, d.StatementRows}, d.Args...)
 	var deleted, bytes, read int64
 	err := db.QueryRow(ctx, fmt.Sprintf(boundedDeleteSQL, d.Table, candidate), params...).Scan(&deleted, &bytes, &read)
 	if err != nil {
 		return false, err
 	}
-	budget.Charge(deleted*d.RowCost, bytes)
+	if deleted > 0 {
+		budget.Charge(deleted+d.StatementRows, bytes)
+	}
 	return deleted == read, nil
 }

@@ -15,6 +15,7 @@ from test_run_artifacts_toolset import FakeArtifactClient
 from test_worker_compaction import COMPACTOR_MODEL, compact_runtime, summary, usage
 
 from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.toolsets.common.versions import ModelArtifacts
 from contractor_runtime.toolsets.run_artifacts.tools import ReadArtifactTool
 from contractor_runtime.worker.guidance import GUIDANCE_PREAMBLE, MAX_GUIDANCE_BYTES
 
@@ -38,7 +39,11 @@ def test_current_capacity_and_checkpoint_reread(tmp_path, mode):
 
     async def scenario():
         state = WorkerState()
-        read = ReadArtifactTool(FakeArtifactClient(), state.metrics, ())
+        read = ReadArtifactTool(
+            ModelArtifacts(FakeArtifactClient(), state.resources.selected_versions),
+            state.metrics,
+            (),
+        )
         args = {
             "cursor": read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="source", revision="revision-read")
