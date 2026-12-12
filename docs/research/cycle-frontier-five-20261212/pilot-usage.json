@@ -1,0 +1,51 @@
+{
+  "input": 15252,
+  "output": 734,
+  "calls": 4,
+  "total": 15986,
+  "scope": "Trace-verified setup pilot only; not included in formal Eval denominator",
+  "native_cost": {
+    "scope": "run",
+    "scopeId": "run_5b668fffa895d4477e06fea794487e89",
+    "currency": "USD",
+    "amount": "0.0017454",
+    "calls": "4",
+    "pricedCalls": "4",
+    "reports": "2",
+    "unknownReports": "0",
+    "basis": "estimated",
+    "coverage": "complete",
+    "pending": false,
+    "historicalGap": false,
+    "asOf": "2026-12-12T12:35:40.755653Z",
+    "updatedAt": "2026-12-12T12:35:36.395874Z",
+    "checksAmount": "0",
+    "standaloneAmount": "0.0017454",
+    "activity": [
+      {
+        "key": "finalization",
+        "label": "Finalization",
+        "calls": "1",
+        "amount": "0.0000707",
+        "basis": "estimated"
+      },
+      {
+        "key": "worker",
+        "label": "Worker analysis",
+        "calls": "3",
+        "amount": "0.0016747",
+        "basis": "estimated"
+      }
+    ],
+    "models": [
+      {
+        "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+        "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+        "calls": "4",
+        "amount": "0.0017454",
+        "basis": "estimated"
+      }
+    ],
+    "executions": []
+  }
+}
