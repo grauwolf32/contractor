@@ -19,6 +19,10 @@ context:
     on an unchanged 1000-call metrics snapshot.
   siblings: Size retained tool details and errors using the same compact UTF-8 measure as the report reducer.
     Preserve State prefix and report retention order, snapshot isolation and stale-revision retries.
+  decision: >-
+    Save compact UTF-8 sizes when the reducer admits each record. State keeps its own prefix order
+    and measures only the envelope again. A new encoding or list format requires checking the size
+    equivalence tests.
 scope:
   in:
   - Reuse admitted record sizes and exact list arithmetic instead of encoding retained metric details
@@ -42,3 +46,17 @@ tests:
   covers:
   - A1
   - A2
+
+execution:
+  change: b007cf6bcf4c3b138be8cf19fa8e90f24f1a726f
+  focused: >-
+    All 54 tests in test_worker_state.py and test_metrics.py passed with warnings as errors.
+    Repeated sizing of a 1000-call local fixture encoded one 294-byte envelope instead of 21 probes
+    totaling 46457301 bytes. Both outputs retained 993 calls in 4191271 bytes. Escaped UTF-8,
+    truncation, errors, eviction and isolation are covered.
+  remaining: >-
+    Full make test-runtime failed on macOS before and after integrating main through b7aedaa66.
+    The latter run reported 7332 passed, 155 skipped and 17 failed, all in the unchanged
+    tests/test_ffuf_engagement.py. Both runs reported the same failed cases. V548-001 also
+    records 17 failures in this module on the original 8d91136b1 sources. No checks were disabled
+    or reclassified. Keep this task open until the required Runtime suite passes.
