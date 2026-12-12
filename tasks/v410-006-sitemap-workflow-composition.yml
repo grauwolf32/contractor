@@ -1,6 +1,6 @@
 schema_version: '1.0'
 id: V410-006
-title: Ship standalone sitemap discovery and reconciliation Workflows
+title: Complete standalone sitemap composition and exact snapshot handoff
 milestone: project-sitemap-2026-10
 epic: workflows
 kind: feature
@@ -28,7 +28,13 @@ context:
     integration. On 2026-11-03 the user chose shared scan tools for ffuf/Katana/Nuclei without a new
     discovery toolset, requested a transport-versus-report sitemap experiment before removing sources,
     and explicitly declined a required single/shared allocation guarantee. This update changes planning,
-    not implementation.
+    not implementation. User decision 2026-12-12 makes the bridge the primary proxy and Caido optional.
+    V554-004 delivers the requested saved-document Workflows separately. Reuse those definitions.
+  saved_documents: >-
+    The existing Project Run guide and process test cover sitemap-openapi-reconcile@1 and
+    sitemap-openapi-apply@1. Both consume a full exact map. Selected snapshots serve separate
+    context consumers under SMT-R16. A2 is integration coverage, not another catalog implementation.
+    The rest of the composition and the independent release gate are still open.
   proposal: docs/proposals/0042-live-project-sitemap.md
   proposal_sections: 'Sections 1-2, 5-6 and 12: independent HTTP/OpenAPI Workflows and exact artifacts.'
   specification:
@@ -53,7 +59,7 @@ context:
     compare transport observations with scanner-report filtering, including wildcard 200/soft-404,
     before any source is removed. That experiment and missing scanner transport adapters are not new
     prerequisites of this standalone catalog slice; keep current supported paths and truthful capability
-    closure. No existing Nuclei sitemap report importer is assumed.
+    closure. V455-008 added nuclei-report@1 to the shared Runtime report registry.
   code:
   - configs/workflows
   - configs/agent-templates
@@ -67,8 +73,8 @@ context:
     deployment.
 scope:
   in:
-  - Ship ordinary standalone discovery and explicit OpenAPI source-import/reconciliation Workflows using
-    existing tools, passthrough/tool Workers and exact declared inputs/outputs.
+  - Complete ordinary standalone composition using existing catalog Workflows and exact declared
+    inputs and outputs. Reuse the two saved-document definitions from V554-004 unchanged.
   - Provide Project Run examples for HTTP-only discovery and exact OpenAPI/report import, including a
     useful flow without any selected schema.
   - Demonstrate exact snapshot handoff between ordinary Runs through existing Artifact input/publication
@@ -167,7 +173,7 @@ acceptance_criteria:
     HTTP/scanner results and ordinary Run outcomes remain valid; no collection state or generic completeness
     flag appears.
 - id: A2
-  given: An exact OpenAPI/map pair and the shipped reconciliation Workflow
+  given: An exact OpenAPI document and full sitemap/map revision and the shipped reconciliation Workflow
   when: The actual supported ordinary Workflow execution path invokes deterministic reconciliation without
     requiring an LLM
   then: The existing SMT operation materializes only declared outputs and any explicit guarded publication
@@ -188,12 +194,11 @@ acceptance_criteria:
 - id: A5
   given: Shipped catalog and separate testdata fixtures
   when: Configuration and composition gates run
-  then: All closures resolve, tests do not read live configs and the standalone path passes without Audit
+  then: All closures resolve, ordinary unit tests use testdata and the standalone path passes without Audit
     profiles, pending Audit dependencies or paid/live model calls.
 deliverables:
 - path: configs/workflows
-  description: Standalone discovery and deterministic sitemap/OpenAPI reconciliation Workflows, templates
-    and exact input/output contracts.
+  description: Remaining standalone composition, reusing the existing deterministic sitemap/OpenAPI Workflows.
 - path: docs/guides
   description: Project Run examples for discovery, exact snapshot handoff and standalone reconciliation,
     with explicit failure/retention behavior.
@@ -242,7 +247,7 @@ execution:
   released_on: '2026-10-26'
   previous_branch: codex/v410-sitemap
   note: Returned to pending at the user's request to finish V410-002 and pause. Implementation of this
-    task has not started; the prior batch reservation is released.
+    task was unstarted at release. Saved-document delivery was split into V554-004 on 2026-12-12.
 implementation_decisions:
 - date: 2026-10-26
   decision: 'Superseded by the 2026-10-27 review: Required sitemap persistence is checked by deterministic
@@ -259,6 +264,7 @@ implementation_decisions:
     standalone Runs and existing exact Artifact handoff here; V410-025 owns the lean-Audit integration.
     Preserve existing SMT/Artifact contracts so sitemap can proceed independently.
 demonstration: Against a local controlled HTTP target, run discovery in an ordinary Project Run without
-  OpenAPI. Select an exact sitemap snapshot and supply it with an exact OpenAPI input to the model-free
-  reconciliation Workflow. Read its declared result through ordinary Artifact APIs. Actual Server/Runtime/PostgreSQL
-  prove the path; no Audit is created (A1-A3).
+  OpenAPI. Pass an exact selected snapshot to another ordinary Run as context. Separately, supply
+  the full exact sitemap/map revision and an exact OpenAPI document to sitemap-openapi-reconcile@1.
+  Read its outputs through ordinary Artifact APIs. Verify the distinct handoffs through real components
+  without an Audit (A1-A3).

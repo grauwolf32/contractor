@@ -18,7 +18,7 @@ goal: An Audit invokes the released sitemap Workflows as ordinary exploratory ta
   snapshots for consumers and publishes a useful derived artifact to Project through common Artifact operations,
   without special preparation or round-specific routing.
 demonstration: Through actual Server/Scheduler/Runtime/PostgreSQL, run an Audit with discovery and a dependent
-  snapshot/reconciliation consumer from the V410-006 catalog. Consume the exact selected revision after
+  context snapshot consumer. Any reconciliation uses a full map separately. Consume the selected revision after
   pause/restart while the live map advances. Publish one derived result to Project and prove its required
   bytes survive source Audit deletion. No hypothesis or generator is needed (A1-A3).
 context:
@@ -28,7 +28,8 @@ context:
     scope split from V410-006/007; independent sitemap delivery does not wait for it. User clarification
     on 2026-11-01 keeps V64-004 to one self-contained artifact. Composite handling stays with a separate
     actual consumer. This existing sitemap composition task is that concrete follow-up; it does not block
-    the basic Audit slice and does not create a universal dependency subsystem.'
+    the basic Audit slice and does not create a universal dependency subsystem. User decision 2026-12-12
+    keeps Caido optional and selects saved-document Workflows independently of this Audit integration.'
   specification:
   - docs/spec/artifacts/project-sitemap.md
   - docs/spec/artifacts/artifact-store.md

@@ -5,7 +5,14 @@ milestone: sitemap-caido-history-2026-10
 epic: http-tools
 kind: feature
 priority: P2
-status: pending
+status: deferred
+deferral:
+  date: '2026-12-12'
+  previous_status: pending
+  reason: >-
+    The bridge is the primary proxy. Caido remains an optional tool. No current sitemap delivery
+    requires incremental provider history or a checkpoint store.
+  reactivate_when: The user explicitly selects incremental Caido history for a concrete consumer.
 depends_on:
 - V410-004
 - V410-007
@@ -24,6 +31,8 @@ context:
     belongs only to explicit snapshots through snapshotInputs; current operation and exact-file authority remain.
     The user decision on 2026-10-31 splits the sitemap lane for parallel work with Audit; keep this optional
     follow-up after independent V410-007, without V410-025 or V64 prerequisites.
+    User decision 2026-12-12 makes the bridge primary and Caido optional. Defer this history
+    integration independently of the release gate and preserve existing optional tools.
   proposal: docs/proposals/0042-live-project-sitemap.md
   proposal_sections: 'Sections 5 and 9-12: provider continuation, source selection, checkpointed imports and independent
     optional delivery.'
