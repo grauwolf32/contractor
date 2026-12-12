@@ -5,7 +5,8 @@ milestone: audit-maintenance-2026-10
 epic: audits
 kind: defect
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: aa02743d513b9ba8246fd8c885f16e967fe0641c
 depends_on: []
 languages: [python, markdown, json, yaml]
 goal: A generator receives a precise safe correction for malformed proposal JSON instead of an opaque rejection that provoked a full response of repetitive reasoning.
@@ -43,3 +44,11 @@ tests:
   covers: [A1, A2, A3]
 - command: Same-demo short native qualification on unchanged Qwen with maxConcurrentRuns1 and original results preserved
   covers: [A3]
+
+execution:
+  evidence: tasks/evidence/v547-009-proposal-json-correction-20261212.json
+  qualification: docs/research/proposal-json-repair-20261212/qualification.json
+  verification: Focused78passed; fullRuntime7331passed/151declared skips including650compaction cases; make lint passed after target formatting. Separate frozen qualification2Audits/4released succeededRuns,2accepted checks,327121tokens with complete phases/traces; same Qwen/concurrency1, no old position repeated.
+  preservation: All167oldRun state/output/revision/Stage identities re-read unchanged and released; original experiment finished/current. Original cloud-llm binding restored by CAS and owned home inhibitor released; configured models unchanged.
+  delivery: Runtime fix deployed as experimental releasec5b51fe765c04d3e693de89d3fc5a8340057fa81 on existing demo; four source hashes/execution paths verified, no migrations. Research/release branches not merged into main.
+  limits: Two explicitly prompted benign cases do not establish general model recovery or long-project quality; selected_materials_json has deterministic coverage only, qualification compaction calls0. Long-series correctness/uniqueness remains unadjudicated.

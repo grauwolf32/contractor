@@ -1,6 +1,6 @@
 {
   "task": "V547-009",
-  "status": "verified locally; live qualification pending",
+  "status": "verified and deployed; separate same-model qualification passed; old results preserved",
   "observedFailure": {
     "runId": "run_baeae370654082d9c63eaafcac7d70bd",
     "field": "work_json",
@@ -29,7 +29,50 @@
   },
   "lint": {
     "initial": "failed4line-length errors; target formatting fixed",
-    "final": "running"
+    "final": "passed"
   },
-  "qualification": "Two newly authored benign cases, max4Runs/4Mworker tokens, same configured Qwen and admission1; no old position repeated. Frozen protocol separate."
+  "qualification": {
+    "evidence": "docs/research/proposal-json-repair-20261212/qualification.json",
+    "audits": 2,
+    "runs": 4,
+    "acceptedChecks": 2,
+    "passed": true,
+    "tokens": 327121,
+    "tokenUsageUnavailable": 0,
+    "model": "lm_studio/qwen4-35b-a3b-abliterated",
+    "concurrency": 1,
+    "compactionCalls": 0,
+    "oldPositionsReplayed": 0,
+    "allTracesReconciled": true
+  },
+  "implementationCommit": "aa02743d513b9ba8246fd8c885f16e967fe0641c",
+  "deployedCommit": "c5b51fe765c04d3e693de89d3fc5a8340057fa81",
+  "preservation": {
+    "at": "2026-12-12T06:40:51.507016+00:00",
+    "oldRuns": 167,
+    "comparedFields": [
+      "runId",
+      "state",
+      "outputs",
+      "stageExecutionIds from attempts"
+    ],
+    "allOldIdentitiesUnchanged": true,
+    "allOldRunsReleased": true,
+    "mismatches": [],
+    "modelsUnchanged": true,
+    "maxConcurrentRuns": 1,
+    "cloudLabelOriginalConfigRestored": true,
+    "homeInhibitorReleased": true
+  },
+  "documentationVerification": {
+    "mapBuild": "passed",
+    "mapCheck": "passed",
+    "browserTests": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "taskRecordsConsistent": 2069,
+    "gitDiffCheck": "passed"
+  }
 }
