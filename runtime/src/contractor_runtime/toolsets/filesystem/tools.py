@@ -17,13 +17,13 @@ from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.core.async_tasks import join_owned_task
-from contractor_runtime.core.lines import line_spans
+from contractor_runtime.core.lines import LINE_BREAK_BYTES, line_spans
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,
     ToolMetrics,
     instrumented_call,
 )
-from contractor_runtime.digests import jcs_digest
+from contractor_runtime.digests import jcs_digest, sha256_digest
 from contractor_runtime.observations import (
     WorkspaceToolObservation,
     filesystem_tool_observation,
@@ -41,6 +41,7 @@ from contractor_runtime.projectfs.storage import (
     WorkspaceTextFile,
 )
 from contractor_runtime.threads import consume_task_exception, to_thread_until_done
+from contractor_runtime.toolsets.common.artifact_read_cache import LineIndex
 from contractor_runtime.toolsets.common.cursors import (
     decode_cursor,
     encode_cursor,
@@ -113,6 +114,17 @@ class _Cursor:
     offset: int
     line: int = 0
 
+    def encode(self, key: bytearray) -> str:
+        return encode_cursor(
+            key,
+            {
+                "snapshot": self.snapshot,
+                "query": self.query,
+                "offset": self.offset,
+                "line": self.line,
+            },
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class _ListingPage:
@@ -134,6 +146,7 @@ class _GrepScanResult:
 
 
 _CURSOR_FIELDS = {"snapshot": str, "query": str, "offset": int, "line": int}
+_NEWLINES = {b"\r\n": "crlf", b"\r": "cr", b"\n": "lf"}
 
 
 class _FilesystemSession:
@@ -194,7 +207,7 @@ class _FilesystemSession:
         }
 
     async def read_file(
-        self, path: str, start_line: int, max_lines: int, with_line_numbers: bool = False
+        self, path: str, start_line: int, max_lines: int, with_line_numbers: bool, cursor: str
     ) -> dict[str, Any]:
         normalized = _path(path, allow_root=False)
         if (
@@ -209,16 +222,33 @@ class _FilesystemSession:
             raise FilesystemToolError("workspace_limit_exceeded")
         if type(with_line_numbers) is not bool:
             raise FilesystemToolError("workspace_limit_exceeded")
+        if not isinstance(cursor, str):
+            raise FilesystemToolError("workspace_cursor_invalid")
+        query = query_digest(
+            {"tool": "read_file", "path": normalized, "withLineNumbers": with_line_numbers}
+        )
+        position = self._decode_cursor(cursor) if cursor else None
+        if position is not None:
+            if position.query != query or start_line not in (1, position.line):
+                raise FilesystemToolError("workspace_cursor_invalid")
+            start_line = position.line
         text = await self._read_text(normalized)
-        return await to_thread_until_done(
+        page, digest, offset = await to_thread_until_done(
             _read_file_window,
             text,
             normalized,
             start_line,
             max_lines,
             with_line_numbers,
+            position,
             name="filesystem-read-cpu",
         )
+        page["nextCursor"] = (
+            _Cursor(digest, query, offset, page["nextLine"]).encode(self._cursor_key)
+            if page["truncated"]
+            else None
+        )
+        return page
 
     async def grep(
         self,
@@ -339,15 +369,7 @@ class _FilesystemSession:
     def _encode_cursor(
         self, snapshot: WorkspaceSnapshot, query: str, offset: int, line: int
     ) -> str:
-        return encode_cursor(
-            self._cursor_key,
-            {
-                "snapshot": _snapshot_token(snapshot),
-                "query": query,
-                "offset": offset,
-                "line": line,
-            },
-        )
+        return _Cursor(_snapshot_token(snapshot), query, offset, line).encode(self._cursor_key)
 
     def _decode_cursor(self, value: str) -> _Cursor:
         try:
@@ -427,19 +449,24 @@ class ReadWorkspaceFileTool(_BaseFilesystemTool):
     name = "read_file"
     description = """Read numbered UTF-8 lines from a project workspace file.
 
-    Read the current content before editing. Returned line numbers are metadata;
-    pass only the text to editing tools. Output is limited to 128 KiB.
+    Read the current content before editing. Pass only source text to editing tools.
+    Output is limited to 128 KiB. When truncated, pass nextCursor as cursor to
+    continue. A truncated row continues on the same line. Join its fragments
+    without display prefixes and use the newline from its final fragment.
 
     Args:
         path: Project-relative file path.
-        start_line: First line to read, 1-based and inclusive; defaults to 1.
+        start_line: First line to read, 1-based and inclusive. Defaults to 1.
+            Omit with cursor to resume at its exact position.
             A value above totalLines + 1 fails with workspace_line_invalid.
         max_lines: Maximum lines to return, from 1 to 400; defaults to 200.
         with_line_numbers: Prefix each text value with its absolute "N | " line
             number; defaults to false. Prefixes count toward the byte limit.
+        cursor: Opaque nextCursor from the same file and numbering mode.
+            Empty starts a fresh read. Restart if the file changed.
 
     Returns:
-        Numbered lines, totalLines, nextLine, returnedBytes and truncated.
+        Lines, totalLines, nextLine, nextCursor, returnedBytes and truncated.
         Binary files are unsupported.
     """
 
@@ -449,9 +476,10 @@ class ReadWorkspaceFileTool(_BaseFilesystemTool):
         start_line: int = 1,
         max_lines: int = DEFAULT_READ_LINES,
         with_line_numbers: bool = False,
+        cursor: str = "",
     ) -> dict[str, Any]:
         return await self._call(
-            self._session.read_file(path, start_line, max_lines, with_line_numbers)
+            self._session.read_file(path, start_line, max_lines, with_line_numbers, cursor)
         )
 
 
@@ -610,25 +638,89 @@ def _read_file_window(
     start_line: int,
     max_lines: int,
     with_line_numbers: bool,
-) -> dict[str, Any]:
-    if len(text.encode("utf-8")) > MAX_READ_SCAN_BYTES:
+    position: _Cursor | None,
+) -> tuple[dict[str, Any], str, int]:
+    """Return one page, its file digest and the next byte offset within nextLine."""
+    if len(text) > MAX_READ_SCAN_BYTES:
         raise FilesystemToolError("workspace_limit_exceeded")
-    selected, total_lines, used, line_truncated = _read_line_window(
-        text, start_line, max_lines, with_line_numbers=with_line_numbers
-    )
-    if start_line > total_lines + 1:
+    data = text.encode("utf-8")
+    if len(data) > MAX_READ_SCAN_BYTES:
+        raise FilesystemToolError("workspace_limit_exceeded")
+    digest = sha256_digest(data)
+    if position is not None and position.snapshot != digest:
+        raise FilesystemToolError("workspace_cursor_invalid")
+
+    # Index this read only. The block index counts lines without retaining one
+    # object per newline or decoding a whole oversized line for every fragment.
+    lines = LineIndex(data)
+    if start_line > lines.total_lines + 1:
         raise FilesystemToolError("workspace_line_invalid")
-    next_line = start_line + len(selected)
-    truncated = next_line <= total_lines or line_truncated
-    return {
+    selected, used, next_offset = _read_rows(
+        data, lines, start_line, max_lines, with_line_numbers, position.offset if position else 0
+    )
+    next_line = start_line if next_offset else start_line + len(selected)
+    truncated = next_line <= lines.total_lines
+    page = {
         "path": path,
         "startLine": start_line,
         "lines": selected,
-        "totalLines": total_lines,
-        "nextLine": next_line if next_line <= total_lines else None,
+        "totalLines": lines.total_lines,
+        "nextLine": next_line if truncated else None,
         "returnedBytes": used,
         "truncated": truncated,
     }
+    return page, digest, next_offset
+
+
+def _read_rows(
+    data: bytes,
+    lines: LineIndex,
+    start_line: int,
+    max_lines: int,
+    with_line_numbers: bool,
+    offset: int,
+) -> tuple[list[dict[str, Any]], int, int]:
+    if start_line > lines.total_lines:
+        return [], 0, 0
+    # Seek once, then walk forward. Repeated index lookups rescan dense blocks.
+    line_start, _ = lines.line_span(start_line)
+    selected: list[dict[str, Any]] = []
+    used = 0
+    for number in range(start_line, start_line + max_lines):
+        prefix = f"{number} | " if with_line_numbers else ""
+        remaining = MAX_READ_BYTES - used - len(prefix)  # Prefix is ASCII.
+        if remaining < 0:
+            break
+        start = line_start + offset
+        # A complete CRLF just beyond the content budget still belongs to this row.
+        separator = LINE_BREAK_BYTES.search(data, start, start + remaining + 2)
+        end = separator.start() if separator else len(data)
+        partial = end - start > remaining
+        if partial:
+            if selected:
+                # A later row gets the full budget on the next page.
+                break
+            end = start + remaining
+            while end > start and data[end] & 0xC0 == 0x80:
+                end -= 1
+            if end == start:
+                break
+        selected.append(
+            {
+                "number": number,
+                "text": prefix + lines.text(start, end),
+                "newline": _NEWLINES[separator[0]] if separator and not partial else "none",
+                "truncated": partial,
+            }
+        )
+        used += len(prefix) + end - start
+        if partial:
+            return selected, used, end - line_start
+        if not separator or separator.end() == len(data) or used == MAX_READ_BYTES:
+            break
+        line_start = separator.end()
+        offset = 0
+    return selected, used, 0
 
 
 def _scan_grep(
@@ -735,101 +827,6 @@ def _grep_line_bytes(text: str, start: int, end: int) -> int:
     return size
 
 
-def _read_line_window(
-    text: str, start_line: int, max_lines: int, *, with_line_numbers: bool = False
-) -> tuple[list[dict[str, Any]], int, int, bool]:
-    selected: list[dict[str, Any]] = []
-    total = 0
-    used = 0
-    line_truncated = False
-    start = 0
-    index = 0
-    length = len(text)
-    while index < length:
-        character = text[index]
-        if character not in "\r\n":
-            index += 1
-            continue
-        newline = "lf" if character == "\n" else "cr"
-        end = index
-        index += 1
-        if character == "\r" and index < length and text[index] == "\n":
-            newline = "crlf"
-            index += 1
-        total += 1
-        if _should_collect_line(selected, total, start_line, max_lines, used, line_truncated):
-            used, line_truncated = _collect_line(
-                selected,
-                total,
-                text[start:end],
-                newline,
-                used,
-                line_truncated,
-                with_line_numbers=with_line_numbers,
-            )
-        start = index
-    if start < length:
-        total += 1
-        if _should_collect_line(selected, total, start_line, max_lines, used, line_truncated):
-            used, line_truncated = _collect_line(
-                selected,
-                total,
-                text[start:],
-                "none",
-                used,
-                line_truncated,
-                with_line_numbers=with_line_numbers,
-            )
-    return selected, total, used, line_truncated
-
-
-def _collect_line(
-    selected: list[dict[str, Any]],
-    number: int,
-    text: str,
-    newline: str,
-    used: int,
-    already_truncated: bool,
-    *,
-    with_line_numbers: bool = False,
-) -> tuple[int, bool]:
-    remaining = MAX_READ_BYTES - used
-    if with_line_numbers:
-        prefix = f"{number} | "
-        prefix_bytes = len(prefix.encode("utf-8"))
-        if prefix_bytes > remaining or (prefix_bytes == remaining and text):
-            return used, True
-        text = prefix + text
-    encoded = text.encode("utf-8")
-    truncated = len(encoded) > remaining
-    visible = _utf8_prefix(encoded, remaining) if truncated else text
-    selected.append(
-        {
-            "number": number,
-            "text": visible,
-            "newline": newline,
-            "truncated": truncated,
-        }
-    )
-    return used + len(visible.encode("utf-8")), already_truncated or truncated
-
-
-def _should_collect_line(
-    selected: list[dict[str, Any]],
-    number: int,
-    start_line: int,
-    max_lines: int,
-    used: int,
-    truncated: bool,
-) -> bool:
-    return (
-        number >= start_line
-        and len(selected) < max_lines
-        and used < MAX_READ_BYTES
-        and not truncated
-    )
-
-
 def _grep_matcher(pattern: str, regex: bool, case_sensitive: bool) -> Callable[[str], bool]:
     if regex:
         try:
@@ -853,10 +850,6 @@ def _grep_matcher(pattern: str, regex: bool, case_sensitive: bool) -> Callable[[
 def _snapshot_token(snapshot: WorkspaceSnapshot) -> str:
     document = {"managedDigest": snapshot.digest, "binaryPaths": list(snapshot.binary_paths)}
     return jcs_digest(document)
-
-
-def _utf8_prefix(value: bytes, maximum: int) -> str:
-    return value[:maximum].decode("utf-8", errors="ignore")
 
 
 def _listing_metric(result: Mapping[str, Any]) -> Mapping[str, Any]:
