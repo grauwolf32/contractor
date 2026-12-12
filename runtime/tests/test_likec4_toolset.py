@@ -382,7 +382,7 @@ def test_read_never_reports_a_later_line_as_partially_returned(tmp_path: Path) -
     asyncio.run(scenario())
 
 
-def test_read_likec4_keeps_its_prefix_only_long_line_interface(tmp_path: Path) -> None:
+def test_read_likec4_continues_long_lines_and_checks_revision(tmp_path: Path) -> None:
     async def scenario() -> None:
         tools = await make_tools(
             tmp_path, MemoryArtifactClient(), WorkerState(), namespace="architecture"
@@ -391,7 +391,23 @@ def test_read_likec4_keeps_its_prefix_only_long_line_interface(tmp_path: Path) -
         schema = _tools([types.Tool(function_declarations=[declaration])])[0]["function"][
             "parameters"
         ]
-        assert set(schema["properties"]) == {"max_lines", "start_line"}
+        assert set(schema["properties"]) == {"max_lines", "start_line", "cursor"}
+        text = "start\r\n" + "界🦊" * 52000 + "\r\nlast"
+        await tools["write_likec4"](text)
+        read = tools["read_likec4"]
+        page = await read(max_lines=1)
+        cursor = page["nextCursor"]
+        joined = page["text"]
+        while page["nextCursor"]:
+            page = await read(cursor=page["nextCursor"])
+            assert page["text"] and len(page["text"].encode()) <= 128 * 1024
+            joined += page["text"]
+        assert joined == text and not page["truncated"]
+        with pytest.raises(ValueError, match="cursor"):
+            await read(start_line=3, cursor=cursor)
+        await tools["append_likec4"]("more")
+        with pytest.raises(ValueError, match="cursor"):
+            await read(cursor=cursor)
 
     asyncio.run(scenario())
 

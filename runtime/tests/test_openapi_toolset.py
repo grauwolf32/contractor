@@ -737,6 +737,30 @@ def test_path_and_component_listings_fit_the_model_output_limit(tmp_path: Path) 
             assert result["truncated"] is True
             assert result[key] == sorted(result[key])
         assert paths["paths"][0].startswith("/0000/")
+        for first, key, expected in (
+            (paths, "paths", document["paths"]),
+            (components, "components", document["components"]["schemas"]),
+        ):
+            result = first
+            seen = list(result[key])
+            while result["nextCursor"]:
+                cursor = result["nextCursor"]
+                result = (
+                    await tools["list_openapi_paths"](cursor)
+                    if key == "paths"
+                    else await tools["list_openapi_components"]("schemas", cursor)
+                )
+                assert (
+                    result[key]
+                    and openapi_module._encoded_size(result)
+                    <= openapi_module.MAX_TARGETED_RESULT_BYTES
+                )
+                seen.extend(result[key])
+            assert not result["truncated"] and seen == sorted(expected)
+        with pytest.raises(ValueError, match="cursor"):
+            await tools["list_openapi_components"]("responses", components["nextCursor"])
+        with pytest.raises(ValueError, match="cursor"):
+            await tools["list_openapi_paths"](components["nextCursor"])
 
     asyncio.run(scenario())
 
@@ -2490,3 +2514,25 @@ def test_local_validation_rejects_external_references(reference: str) -> None:
             {"components": {"nested": [{"$ref": reference}]}}
         )
     openapi_module._require_internal_references({"$ref": "#/components/schemas/Item"})
+
+
+def test_openapi_name_cursor_stops_at_item_limit_and_rejects_stale_pages(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        document = minimal_document("Many paths")
+        document["paths"] = {f"/p{i}": valid_path_item() for i in range(520)}
+        client.seed("inputs", "seed", "application/yaml", yaml.safe_dump(document).encode())
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
+        await tools["load_openapi"]("inputs", "seed")
+        listing = tools["list_openapi_paths"]
+        first = await listing()
+        assert len(first["paths"]) == 500
+        cursor = first["nextCursor"]
+        last = await listing(cursor)
+        assert not last["truncated"] and last["nextCursor"] is None
+        assert first["paths"] + last["paths"] == sorted(document["paths"])
+        await tools["set_openapi_info"]("New revision")
+        with pytest.raises(ValueError, match="cursor"):
+            await listing(cursor)
+
+    asyncio.run(scenario())

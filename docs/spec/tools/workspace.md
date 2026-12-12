@@ -896,6 +896,19 @@ is exactly one logical root.
 **WSP-R137.** Read responses are bounded; truncation is explicit and
 resumable.
 
+`read_source` and `read_likec4` accept an optional `cursor` and return
+`nextCursor` for the first unread character, including within a split
+`partialLine`. Concatenation preserves original line endings and UTF-8 text.
+Pages retain the 128 KiB and 400 line limits. The default `start_line`
+resumes from the cursor. An explicit non-default line must match it.
+`list_openapi_paths` and `list_openapi_components` use the same cursor
+convention to return sorted pages of up to 500 names within 256 KiB for
+the entire JSON response. A name that cannot fit fails the call.
+All four continuations bind the tool session, exact selected revision
+and applicable file, listing and section. Invalid continuations fail as
+tool input errors. An empty string starts a read and null `nextCursor`
+indicates completion.
+
 **WSP-R138.** Mutations preflight the resulting file/count/managed-byte
 limits before changing state.
 

@@ -27,6 +27,7 @@ from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
     _unconfigured_client,
 )
+from contractor_runtime.toolsets.common.document_page import DocumentPage
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
     validate_target_name,
@@ -174,11 +175,14 @@ class _LikeC4Session(DocumentSession[str]):
                 copied=False,
             )
 
-    async def read(self, *, start_line: int, max_lines: int) -> dict[str, Any]:
+    async def read(self, *, start_line: int, max_lines: int, cursor: str) -> dict[str, Any]:
         _validate_line_window(start_line, max_lines)
         async with self._lock:
             content, artifact = self._require_document()
-            window = await self._prepare(_read_window, content, start_line, max_lines)
+            page = self._cursors.page(
+                cursor, {"artifact": artifact.model_dump(by_alias=True)}, start_line
+            )
+            window = await self._prepare(_read_window, content, page, max_lines)
             return {
                 "artifact": artifact.model_dump(by_alias=True),
                 "mediaType": TARGET_MEDIA_TYPE,
@@ -347,13 +351,14 @@ class ReadLikeC4Tool(_BaseLikeC4Tool):
     name = "read_likec4"
     description = """Read a line window from the current LikeC4 document.
 
-    Load or write the document first. Output is limited to 128 KiB. Continue at
-    endLine + 1; partialLine means one line alone exceeds the limit and only its
-    prefix is returned.
+    Load or write the document first. Output is limited to 128 KiB. Pass
+    nextCursor to continue even within a split line (partialLine). A null
+    nextCursor means the document is complete.
 
     Args:
         start_line: First line to read, 1-based and inclusive; defaults to 1.
         max_lines: Maximum lines to return, from 1 to 400; defaults to 200.
+        cursor: Opaque nextCursor from this selection. Omit start_line when resuming.
 
     Returns:
         Exact artifact metadata, text, startLine, endLine, totalLines, truncated
@@ -364,10 +369,11 @@ class ReadLikeC4Tool(_BaseLikeC4Tool):
         self,
         start_line: int = 1,
         max_lines: int = DEFAULT_READ_LINES,
+        cursor: str = "",
     ) -> dict[str, Any]:
         return await self._call(
             {"start_line": start_line, "max_lines": max_lines},
-            self._session.read(start_line=start_line, max_lines=max_lines),
+            self._session.read(start_line=start_line, max_lines=max_lines, cursor=cursor),
             lambda result: {
                 "artifact": result["artifact"],
                 "utf8Size": result["utf8Size"],
@@ -718,26 +724,31 @@ def _replace_candidate(
     return candidate, _validate_document(candidate), replacement_count, occurrences
 
 
-def _read_window(content: str, start_line: int, max_lines: int) -> dict[str, Any]:
+def _read_window(content: str, page: DocumentPage, max_lines: int) -> dict[str, Any]:
+    start_line = page.line
     lines = split_lines(content, keepends=True)
     total_lines = len(lines)
     if total_lines > 0 and start_line > total_lines:
         raise ToolInputError("start_line exceeds LikeC4 document line count")
+    if page.offset:
+        lines[start_line - 1] = lines[start_line - 1][page.offset :]
     visible, end_line, partial_line = bounded_line_window(
         lines,
         start_line=start_line,
         max_lines=max_lines,
         max_bytes=MAX_VISIBLE_UTF8_BYTES,
     )
-    return {
-        "utf8Size": len(content.encode("utf-8")),
-        "totalLines": total_lines,
-        "startLine": start_line,
-        "endLine": end_line,
-        "text": visible,
-        "truncated": partial_line or end_line < total_lines,
-        "partialLine": partial_line,
-    }
+    return page.finish_text(
+        {
+            "utf8Size": len(content.encode("utf-8")),
+            "totalLines": total_lines,
+            "startLine": start_line,
+            "endLine": end_line,
+            "text": visible,
+            "truncated": partial_line or end_line < total_lines,
+            "partialLine": partial_line,
+        }
+    )
 
 
 def _validate_line_window(start_line: int, max_lines: int) -> None:
