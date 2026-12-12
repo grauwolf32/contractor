@@ -6,7 +6,7 @@ epic: execution-core
 kind: chore
 introduced_by: V106-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -52,3 +52,8 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: c8eb85f80a15b50b9831e9de17aa9b1085a43dad
+verification: PostgreSQL placement counts for 0, 1, 128 and 201 idle principals are 0, 1, 1 and 2. Live
+  list handlers project only their own collection and up to limit plus one rows. Ordered IDs rebuild on
+  membership changes, so a cold read still sorts up to 10000 keys per collection. A 128-principal page
+  shares one registry clock.

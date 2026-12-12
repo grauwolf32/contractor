@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-78 open tasks: 16 in progress, 44 pending, 1 partial, 17 deferred. 1998 finished: 1976 completed, 22 archived.
+77 open tasks: 15 in progress, 44 pending, 1 partial, 17 deferred. 1999 finished: 1977 completed, 22 archived.
 
 ## In progress
 
@@ -25,7 +25,6 @@ the epics are in [epics.yml](epics.yml).
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V550-002](v550-002-worker-checkpoints.yml) | planner-worker | defect | P2 | Keep exact Worker history and validate model JSON before continuing |
 | [V550-003](v550-003-runtime-event-loop.yml) | execution-core | defect | P2 | Handle coincident Runtime shutdown and encode Gateway requests once |
-| [V550-004](v550-004-control-plane-reads.yml) | execution-core | chore | P2 | Batch placement reads and page Operations in the registry |
 | [V550-005](v550-005-cpu-sample-intervals.yml) | operations | defect | P2 | Measure CPU over actual process sample intervals |
 
 ## Pending
@@ -176,7 +175,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 5 | 55 | 86 | 56 | 123 |
+| Run execution core (`execution-core`) | 4 | 55 | 86 | 56 | 123 |
 | Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 73 | 58 | 118 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 7 | 9 | 3 | 15 |
