@@ -655,5 +655,238 @@
       "truncated": true
     },
     "candidate": false
+  },
+  {
+    "name": "reciprocal-support-same-operation",
+    "left": {
+      "title": "Invoice preview includes private customer details",
+      "description": "Billing records appear in the export.",
+      "locations": [
+        {
+          "url": "https://APP.test/report?view=short",
+          "method": "GET"
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "right": {
+      "title": "Invoice export shows customer billing records",
+      "description": "The preview includes private details.",
+      "locations": [
+        {
+          "url": "https://app.test/report?view=full",
+          "method": "GET"
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "candidate": true,
+    "corroborated": true
+  },
+  {
+    "name": "one-sided-description-support",
+    "left": {
+      "title": "Invoice preview includes private customer details",
+      "description": "Billing records appear in the export.",
+      "locations": [
+        {
+          "url": "https://APP.test/report?view=short",
+          "method": "GET"
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "right": {
+      "title": "Invoice export shows customer billing records",
+      "description": "Invoice customer data.",
+      "locations": [
+        {
+          "url": "https://app.test/report?view=full",
+          "method": "GET"
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "same-path-different-method",
+    "left": {
+      "title": "Invoice preview includes private customer details",
+      "description": "Billing records appear in the export.",
+      "locations": [
+        {
+          "url": "https://APP.test/report?view=short",
+          "method": "GET"
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "right": {
+      "title": "Invoice export shows customer billing records",
+      "description": "The preview includes private details.",
+      "locations": [
+        {
+          "url": "https://app.test/report",
+          "method": "POST"
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "only-coordinate-terms-shared",
+    "left": {
+      "title": "Invoice preview includes private customer details",
+      "description": "Billing records appear in the export.",
+      "locations": [
+        {
+          "url": "https://app.test/invoice/customer",
+          "method": "GET"
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "right": {
+      "title": "Invoice export shows customer billing records",
+      "description": "The preview includes private details.",
+      "locations": [
+        {
+          "url": "https://app.test/invoice/customer",
+          "method": "GET"
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "candidate": false
+  },
+  {
+    "name": "reciprocal-support-same-source-span",
+    "left": {
+      "title": "Customer details appear in archived report",
+      "description": "The account summary lists customer addresses.",
+      "locations": [
+        {
+          "file": "reports/render.go",
+          "line": 82
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "right": {
+      "title": "Customer addresses in account report summary",
+      "description": "The archived report includes customer details.",
+      "locations": [
+        {
+          "file": "reports/render.go",
+          "range": {
+            "start_line": 82,
+            "end_line": 82
+          }
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "candidate": true,
+    "corroborated": true
+  },
+  {
+    "name": "same-file-different-span",
+    "left": {
+      "title": "Customer details appear in archived report",
+      "description": "The account summary lists customer addresses.",
+      "locations": [
+        {
+          "file": "reports/render.go",
+          "line": 82
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "right": {
+      "title": "Customer addresses in account report summary",
+      "description": "The archived report includes customer details.",
+      "locations": [
+        {
+          "file": "reports/render.go",
+          "line": 83
+        }
+      ],
+      "standardRefs": [
+        {
+          "scheme": "CWE",
+          "version": "4.20",
+          "requirement_id": "CWE-200"
+        }
+      ]
+    },
+    "candidate": false
   }
 ]
