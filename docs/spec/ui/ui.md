@@ -518,6 +518,22 @@ routes. Domain grouping and identities remain unchanged. Selection follows
 UI-R231; phone layouts offer a Browse routes disclosure and use the same
 typography, theme tokens and shared controls as other material previews.
 
+Materials label the full document **Sitemap** and
+`application/vnd.contractor.project-sitemap-context+json` **Sitemap snapshot**,
+including copied and output materials. For a snapshot within LIM-UI-12, preview
+only the saved group, concrete path and input reference counts. Show the
+original map revision under Technical details, separate from the revision of
+the snapshot itself. Explain the full-map requirement for OpenAPI comparison
+and updates and, when there are file references, their lifetime under SMT-R16
+and ART-R80. A reference does not indicate current availability or grant access.
+Do not resolve references, follow links or read the original map.
+
+Check the stored snapshot version, exact source, selection bounds, embedded
+document and selected IDs before showing counts. Malformed or unsupported
+data and inconsistent revisions use the invalid notice with Source and exact
+download. Ordinary JSON keeps its existing treatment. The publisher owns
+the meaning of the selection and construction of domain IDs.
+
 Rationale: this is a presentation over ordinary exact Artifact bytes, with no
 new sitemap read API, mutable editor, retention hold or background collection.
 Larger documents retain the ordinary download path. Reopen the byte ceiling

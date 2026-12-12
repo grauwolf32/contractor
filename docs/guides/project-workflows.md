@@ -303,6 +303,11 @@ Project `outputs/` are create-only.
 
 ### What a saved selection keeps
 
+In **Materials**, look for **Sitemap** for a full map or **Sitemap snapshot**
+for a saved selection. Open the snapshot preview to see how many route groups,
+concrete paths and file references it contains. Expand **Technical details** for the
+original map revision. The preview reads only the saved document.
+
 A selected snapshot (`application/vnd.contractor.project-sitemap-context+json`)
 records the chosen entries and their source revision. It stays a selection
 even when it contains every group. Both OpenAPI Workflows reject that file

@@ -2,10 +2,12 @@ import { test, expect, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import shared from "../../api/testdata/project-sitemap-context.json" with { type: "json" };
 import fixture from "../src/test/fixtures/sitemap-preview.json" with { type: "json" };
 import { artifactMetadata, project } from "../src/test/builders";
 import {
   SITEMAP_MEDIA_TYPE,
+  SITEMAP_CONTEXT_MEDIA_TYPE,
   MAXIMUM_PREVIEW_BYTES,
 } from "../src/api/artifacts";
 import {
@@ -25,11 +27,21 @@ const empty = {
   markers: [],
   gaps: [],
 };
-async function install(page: Page, source = JSON.stringify(fixture)) {
-  const writes: string[] = [];
+const snapshotPath =
+  "/projects/project_shop/artifacts/outputs/selection?revision=sitemap-r1";
+async function install(
+  page: Page,
+  source = JSON.stringify(fixture),
+  mediaType = SITEMAP_MEDIA_TYPE,
+) {
+  const unexpected: string[] = [];
+  const snapshot = mediaType === SITEMAP_CONTEXT_MEDIA_TYPE;
+  const namespace = snapshot ? "outputs" : "sitemap";
+  const name = snapshot ? "selection" : "map";
+  const binding = `/artifacts/${namespace}/${name}`;
   await mockAPI(page, async (route, request, url) => {
     if (request.method() !== "GET") {
-      writes.push(request.method() + " " + url.pathname);
+      unexpected.push(request.method() + " " + url.pathname);
       return fulfillError(route, 403, "forbidden");
     }
     if (url.pathname === "/v1/projects/project_shop")
@@ -45,28 +57,34 @@ async function install(page: Page, source = JSON.stringify(fixture)) {
       )
     )
       return fulfillJSON(route, { items: [], page: { hasMore: false } });
-    const metadata = artifactMetadata("sitemap", "map", {
-      artifact: { namespace: "sitemap", name: "map", revision: "sitemap-r1" },
-      mediaType: SITEMAP_MEDIA_TYPE,
+    const metadata = artifactMetadata(namespace, name, {
+      artifact: { namespace, name, revision: "sitemap-r1" },
+      mediaType,
       size: Buffer.byteLength(source),
       canUploadNewVersion: false,
     });
-    if (url.pathname.endsWith("/sitemap/map/metadata"))
+    if (url.pathname.endsWith(binding + "/metadata"))
       return fulfillJSON(route, metadata);
-    if (url.pathname.endsWith("/sitemap/map/versions"))
+    if (url.pathname.endsWith(binding + "/versions"))
       return fulfillJSON(route, {
         items: [metadata],
         page: { hasMore: false },
       });
-    if (url.pathname.endsWith("/sitemap/map/lineage"))
+    if (url.pathname.endsWith(binding + "/lineage"))
       return fulfillJSON(route, { items: [], page: { hasMore: false } });
-    if (url.pathname.endsWith("/sitemap/map")) {
+    if (url.pathname.endsWith(binding)) {
       expect(url.searchParams.get("revision")).toBe("sitemap-r1");
-      return fulfillContent(route, source, SITEMAP_MEDIA_TYPE);
+      return fulfillContent(route, source, mediaType);
     }
+    if (
+      snapshot &&
+      (url.pathname.includes("/artifacts/") ||
+        url.pathname.includes("/sitemap"))
+    )
+      unexpected.push(request.url());
     return fulfillError(route, 404, "not_found");
   });
-  return writes;
+  return unexpected;
 }
 async function load(page: Page) {
   await page.goto(path);
@@ -79,6 +97,63 @@ async function browse(page: Page, width: number) {
 
 for (const theme of ["light", "dark", "black"])
   for (const width of [1440, 390]) {
+    test(`saved selection ${theme} ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.addInitScript(
+        (theme) => localStorage.setItem("contractor.theme", theme),
+        theme,
+      );
+      const source = JSON.stringify(shared.snapshot);
+      const unexpected = await install(page, source, shared.mediaType);
+      await page.goto(snapshotPath);
+      const preview = page.getByRole("region", { name: "Saved selection" });
+      await expect(
+        preview.getByRole("heading", { name: "Sitemap snapshot" }),
+      ).toBeVisible();
+      for (const [term, value] of [
+        ["Route groups", "1"],
+        ["Concrete paths", "0"],
+        ["File references", "1"],
+      ] as const) {
+        await expect(
+          preview.getByText(term, { exact: true }).locator("..").locator("dd"),
+        ).toHaveText(value);
+      }
+      await expect(preview).toContainText("may no longer be available");
+      await expect(preview.getByRole("link")).toHaveCount(0);
+      const original = preview.getByText(shared.snapshot.source.revision, {
+        exact: true,
+      });
+      await expect(original).toBeHidden();
+      await preview.getByText("Technical details", { exact: true }).click();
+      await expect(original).toBeVisible();
+      if (process.env.CONTRACTOR_SITEMAP_CAPTURE_DIR) {
+        await mkdir(process.env.CONTRACTOR_SITEMAP_CAPTURE_DIR, {
+          recursive: true,
+        });
+        await preview.screenshot({
+          path: join(
+            process.env.CONTRACTOR_SITEMAP_CAPTURE_DIR,
+            `snapshot-${theme}-${width}.png`,
+          ),
+        });
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      await expect(
+        page.getByRole("button", {
+          name: "Download this revision",
+          exact: true,
+        }),
+      ).toBeEnabled();
+      await page.getByRole("tab", { name: "Source", exact: true }).click();
+      await expect(page.locator(".materials-preview-shell pre")).toHaveText(
+        source,
+      );
+      expect(unexpected).toEqual([]);
+    });
+
     test(`saved sitemap ${theme} ${width}px`, async ({ page }, info) => {
       await page.setViewportSize({ width, height: 1000 });
       await page.addInitScript(
@@ -173,6 +248,36 @@ for (const theme of ["light", "dark", "black"])
       expect(external).toEqual([]);
     });
   }
+
+test("invalid and oversized snapshots retain ordinary Source and download limits", async ({
+  page,
+}) => {
+  const source = JSON.stringify({
+    ...shared.snapshot,
+    selection: { revision: "another-map" },
+  });
+  await install(page, source, shared.mediaType);
+  await page.goto(snapshotPath);
+  await expect(page.getByRole("alert")).toContainText(
+    "snapshot is invalid or unsupported",
+  );
+  await expect(page.getByText("File references")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Source", exact: true }).click();
+  await expect(page.locator(".materials-preview-shell pre")).toHaveText(source);
+  await install(
+    page,
+    JSON.stringify(shared.snapshot).padEnd(MAXIMUM_PREVIEW_BYTES + 1),
+    shared.mediaType,
+  );
+  await page.goto(snapshotPath);
+  await expect(
+    page.getByRole("button", { name: "Download this revision", exact: true }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole("tab", { name: "Source", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByText("File references")).toHaveCount(0);
+});
 
 test("empty, unsupported and oversized sitemap retain exact Source/download behavior", async ({
   page,

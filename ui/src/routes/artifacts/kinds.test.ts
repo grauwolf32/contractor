@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import materialKindCases from "../../../../api/testdata/material-kind-order.json";
 
 import {
+  SITEMAP_CONTEXT_MEDIA_TYPE,
+  SITEMAP_MEDIA_TYPE,
   HTTP_EXCHANGE_MEDIA_TYPE,
   ENGAGEMENT_MEDIA_TYPE,
   type ArtifactMetadata,
@@ -44,6 +46,22 @@ const gitSource = {
 };
 
 describe("material kinds", () => {
+  it.each([
+    [SITEMAP_MEDIA_TYPE, "Sitemap"],
+    [SITEMAP_CONTEXT_MEDIA_TYPE, "Sitemap snapshot"],
+  ])(
+    "labels %s by its declared format without changing storage order",
+    (mediaType, label) => {
+      for (const namespace of ["docs", "outputs"]) {
+        const file = item(namespace, mediaType);
+        expect(materialKindLabel(file)).toBe(label);
+        expect(formatLabel(mediaType)).toBe(label);
+        expect(materialKindOf(file)).toBe(
+          materialKindOf(item(namespace, "application/json")),
+        );
+      }
+    },
+  );
   it("matches the shared storage order for every named and generic format", () => {
     for (const entry of materialKindCases) {
       const kind = materialKindOf(
