@@ -597,6 +597,12 @@ instead of repeating it.
 
 | `FAIL-SMT-3` | Automatic HTTP observation batching, publication and cleanup | Submission never awaits storage/network. Bounded private RAM may lose data on overflow/crash. Go projects before identities, receipt digest and persistence. Invalid ingress, denial/fencing and protected history are permanent. Retryable storage outcomes and ambiguous transport use at most three identical keyed requests within the original 15-second budget; only publication repeats. An evicted receipt replay never republishes. Server-exhausted transaction conflicts receive no extra Runtime retries; The gRPC `RetryInfo` delay stays within the remaining allowance. Definite refusal/exhaustion disables the allocation publisher. A fresh read attempts its local flush, then reads committed data even after automatic failure. Pre-fence invocation checkpoint and cancellation/release join admitted publisher work. Automatic failure is a technical log only: no altered target/Worker/Run outcome, Runtime collection report or generic completeness marker. Accepted Project data remains. | [SMT-R18](../artifacts/project-sitemap.md) through [SMT-R21](../artifacts/project-sitemap.md) |
 
+## Server document transformations
+
+| ID | Operation | Success | Permanent | Retryable / ambiguous | Cancelled / timeout | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FAIL-SOP-1` | Compare, verify, merge or package exact Run artifacts | Publish all declared results atomically | Invalid selection, malformed data, incompatible input, limit, merge or binding conflict. No partial output | Existing transient store and Stage retry budget. After a lost acknowledgement reconcile each exact binding by media, size and verified content | Synchronous cancellation and admitted Stage deadline. Check lifecycle and claim in the publication transaction. Already committed results survive | [SOP-R14](../execution/server-operations.md) |
+
 ## Common Audit document validation
 
 | ID | Operation | Success | Permanent | Retryable / ambiguous | Cancelled / timeout | Owner |

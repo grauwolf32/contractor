@@ -17,8 +17,15 @@ import (
 // regression covers both exact Planner variants; this proof uses all four real
 // modeling templates and their ordinary dedicated mutations/validators.
 func testWorkspaceDocuments(t *testing.T) {
-	for _, c := range []struct{ domain, mode string }{{"openapi", "absent"}, {"openapi", "single"}, {"likec4", "set"}} {
-		t.Run(c.domain+"-"+c.mode, func(t *testing.T) {
+	for _, c := range []struct{ domain, mode, version string }{
+		{"openapi", "absent", "3"}, {"openapi", "single", "3"}, {"likec4", "set", "3"},
+		{"openapi", "absent", "4"}, {"likec4", "set", "4"},
+	} {
+		name := c.domain + "-" + c.mode
+		if c.version == "4" {
+			name += "-4"
+		}
+		t.Run(name, func(t *testing.T) {
 			const document = "Selected product terminology and architecture intent; implementation still requires source evidence."
 			stages := domainGatewayStages()
 			if c.domain == "openapi" {
@@ -95,7 +102,7 @@ func testWorkspaceDocuments(t *testing.T) {
 				}
 				h.gateway.blockNextRequest()
 			}
-			rid := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "model-documents", projectRunRequest(c.domain+"-from-workspace@3", inputs), false)
+			rid := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "model-documents", projectRunRequest(c.domain+"-from-workspace@"+c.version, inputs), false)
 			if c.mode != "absent" {
 				select {
 				case <-h.gateway.blockedRequest():
@@ -116,6 +123,35 @@ func testWorkspaceDocuments(t *testing.T) {
 			waitForFindingsRun(t, h, rid, "succeeded")
 			if h.gateway.CompletedStages() != 4 || len(h.gateway.Failures()) != 0 {
 				t.Fatal("modeling document handoff failed", h.gateway.Failures())
+			}
+			if c.version == "4" {
+				get := func(slot string) []byte {
+					data, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/"+slot)
+					return data
+				}
+				var manifest struct {
+					RunID   string
+					Entries map[string]contracts.ExactArtifact
+				}
+				if err := json.Unmarshal(get("analysis_manifest"), &manifest); err != nil || manifest.RunID != rid || len(manifest.Entries) != 3 {
+					t.Fatal("missing analysis sources", err)
+				}
+				for _, slot := range []string{"dependency_report", "project_report"} {
+					if manifest.Entries[slot].Digest != contentdigest.Bytes(get(slot)) {
+						t.Fatal("unmatched report digest", slot)
+					}
+				}
+				if c.domain == "openapi" {
+					var diff struct {
+						BaselineAvailable bool
+						Added             []string
+					}
+					if json.Unmarshal(get("openapi_change_diff"), &diff) != nil || !diff.BaselineAvailable || len(diff.Added) != 1 || len(get("openapi_change_report")) == 0 {
+						t.Fatal("missing OpenAPI change")
+					}
+				} else if !strings.Contains(string(get("likec4_change_patch")), "@@") {
+					t.Fatal("missing LikeC4 changes")
+				}
 			}
 		})
 	}

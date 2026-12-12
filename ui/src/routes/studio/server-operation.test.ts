@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import transforms from "../../../../api/testdata/server-operation-transforms.json";
 import cases from "../../../../api/testdata/server-operation-stage-cases.json";
 import snapshot from "../../../../api/testdata/server-operation-memory-snapshot.json";
 import copied from "../../../../api/testdata/server-operation-artifact-copy.json";
@@ -14,6 +15,15 @@ const source = readFileSync(
 );
 
 describe("shared server operation stage contract", () => {
+  it.each(Object.entries(transforms))("accepts %s", (ref, workflow) => {
+    const draft = readDraft(workflow);
+    expect(
+      validateDraft(draft).filter((problem) => problem.severity === "error"),
+    ).toEqual([]);
+    expect(
+      buildGraph(draft).nodes.find((n) => n.type === "stage")?.subtitle,
+    ).toContain(ref);
+  });
   it("accepts and displays exact artifact copying without Workers", () => {
     const draft = readDraft(copied.workflow);
     expect(

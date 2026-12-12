@@ -5,9 +5,15 @@ import {
   isConfigSelector,
 } from "../../api/workflows";
 import { at, record, textValue, type Draft, type Path } from "./document";
-import { schemaViolation } from "../../api/contract";
+import { schemaEnum, schemaViolation } from "../../api/contract";
 import { validateAdvanced } from "./advanced-validation";
 import { plannerFacts } from "./planners";
+
+const SERVER_OPERATIONS = schemaEnum(
+  "ServerOperationConfig",
+  "properties",
+  "ref",
+);
 
 export interface Problem {
   severity: "error" | "warning";
@@ -237,16 +243,7 @@ export function validateDraft(draft: Draft): Problem[] {
             p,
             "A server operation cannot select a planner, instructions, Workers or a shared session.",
           );
-        if (
-          ![
-            "artifact-copy@1",
-            "sitemap-openapi-join@1",
-            "sitemap-apply-openapi@1",
-            "openapi-prepare-work@1",
-            "publish-findings@1",
-            "memory-snapshot@1",
-          ].includes(textValue(record(stage.operation).ref))
-        )
+        if (!SERVER_OPERATIONS.includes(textValue(record(stage.operation).ref)))
           error(
             [...p, "operation", "ref"],
             "Select a registered server operation.",

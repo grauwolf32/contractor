@@ -953,3 +953,35 @@ registry is needed. Earlier Audit/Eval pins stay exact. The small pilot has no
 native human score and does not establish universal superiority. Keep the
 configured model and local Qwen admission1; use the existing bounded budget
 context and pre-save validation. Other profile families are not changed.
+
+## Compare and package exact documents
+
+The following standalone Workflows run on Server without a Runtime or model.
+Each name also selects the corresponding Stage operation. Select exact input
+artifacts through ordinary Run creation.
+
+| Workflow | Supply | Receive |
+| --- | --- | --- |
+| `openapi-diff@1` | `before` and `after` YAML or JSON | JSON operation changes and a Markdown report |
+| `source-diff@1` | `before` and `after` source ZIPs | File status and digests, with a unified patch for text files |
+| `audit-report-diff@1` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
+| `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Exact content manifest |
+| `artifact-text-diff@1` | `before` and `after` text | Unified patch |
+| `document-compose@1` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
+| `material-set-merge@1` | Exact material sets `left` and `right` | Reusable selection with duplicates collapsed |
+| `artifact-archive@1` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |
+| `workspace-overlay-merge@1` | Exact managed text ZIP `source` and two cumulative states `left`, `right` | Canonical merged state, or failure on conflict |
+| `analysis-provenance-check@1` | `source`, `dependency_report`, `project_report`, `manifest` | Confirmation that all three selected contents match the supplied manifest |
+
+Use `openapi-from-workspace@4` or `likec4-from-workspace@4` (also the
+`-streamline@4` variants) to publish both analysis reports and their
+`analysis_manifest`. Select the same source, those reports and that manifest
+in `openapi-from-analysis@3` or `likec4-from-analysis@3`. A mismatch stops the
+Run before authoring. Omitting the manifest records `unverified`. A matching
+manifest identifies content and gives no independent assurance of authorship.
+
+All six successors compare the final validated document to the optional seed.
+OpenAPI publishes `openapi_change_diff` and `openapi_change_report`. LikeC4
+publishes `likec4_change_patch`. Omitting the seed explicitly reports the
+missing baseline. Existing versions remain available under their exact pins.
+See [Server operation limits and formats](../docs/spec/execution/server-operations.md).

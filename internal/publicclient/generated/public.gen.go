@@ -5334,20 +5334,46 @@ func (e ServerOperationConfigArguments3Source) Valid() bool {
 
 // Defines values for ServerOperationConfigRef.
 const (
-	ServerOperationConfigRefArtifactCopy1        ServerOperationConfigRef = "artifact-copy@1"
-	ServerOperationConfigRefMemorySnapshot1      ServerOperationConfigRef = "memory-snapshot@1"
-	ServerOperationConfigRefOpenapiPrepareWork1  ServerOperationConfigRef = "openapi-prepare-work@1"
-	ServerOperationConfigRefPublishFindings1     ServerOperationConfigRef = "publish-findings@1"
-	ServerOperationConfigRefSitemapApplyOpenapi1 ServerOperationConfigRef = "sitemap-apply-openapi@1"
-	ServerOperationConfigRefSitemapOpenapiJoin1  ServerOperationConfigRef = "sitemap-openapi-join@1"
+	ServerOperationConfigRefAnalysisProvenanceCheck1 ServerOperationConfigRef = "analysis-provenance-check@1"
+	ServerOperationConfigRefArtifactArchive1         ServerOperationConfigRef = "artifact-archive@1"
+	ServerOperationConfigRefArtifactCopy1            ServerOperationConfigRef = "artifact-copy@1"
+	ServerOperationConfigRefArtifactManifest1        ServerOperationConfigRef = "artifact-manifest@1"
+	ServerOperationConfigRefArtifactTextDiff1        ServerOperationConfigRef = "artifact-text-diff@1"
+	ServerOperationConfigRefAuditReportDiff1         ServerOperationConfigRef = "audit-report-diff@1"
+	ServerOperationConfigRefDocumentCompose1         ServerOperationConfigRef = "document-compose@1"
+	ServerOperationConfigRefMaterialSetMerge1        ServerOperationConfigRef = "material-set-merge@1"
+	ServerOperationConfigRefMemorySnapshot1          ServerOperationConfigRef = "memory-snapshot@1"
+	ServerOperationConfigRefOpenapiDiff1             ServerOperationConfigRef = "openapi-diff@1"
+	ServerOperationConfigRefOpenapiPrepareWork1      ServerOperationConfigRef = "openapi-prepare-work@1"
+	ServerOperationConfigRefPublishFindings1         ServerOperationConfigRef = "publish-findings@1"
+	ServerOperationConfigRefSitemapApplyOpenapi1     ServerOperationConfigRef = "sitemap-apply-openapi@1"
+	ServerOperationConfigRefSitemapOpenapiJoin1      ServerOperationConfigRef = "sitemap-openapi-join@1"
+	ServerOperationConfigRefSourceDiff1              ServerOperationConfigRef = "source-diff@1"
+	ServerOperationConfigRefWorkspaceOverlayMerge1   ServerOperationConfigRef = "workspace-overlay-merge@1"
 )
 
 // Valid indicates whether the value is a known member of the ServerOperationConfigRef enum.
 func (e ServerOperationConfigRef) Valid() bool {
 	switch e {
+	case ServerOperationConfigRefAnalysisProvenanceCheck1:
+		return true
+	case ServerOperationConfigRefArtifactArchive1:
+		return true
 	case ServerOperationConfigRefArtifactCopy1:
 		return true
+	case ServerOperationConfigRefArtifactManifest1:
+		return true
+	case ServerOperationConfigRefArtifactTextDiff1:
+		return true
+	case ServerOperationConfigRefAuditReportDiff1:
+		return true
+	case ServerOperationConfigRefDocumentCompose1:
+		return true
+	case ServerOperationConfigRefMaterialSetMerge1:
+		return true
 	case ServerOperationConfigRefMemorySnapshot1:
+		return true
+	case ServerOperationConfigRefOpenapiDiff1:
 		return true
 	case ServerOperationConfigRefOpenapiPrepareWork1:
 		return true
@@ -5356,6 +5382,10 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefSitemapApplyOpenapi1:
 		return true
 	case ServerOperationConfigRefSitemapOpenapiJoin1:
+		return true
+	case ServerOperationConfigRefSourceDiff1:
+		return true
+	case ServerOperationConfigRefWorkspaceOverlayMerge1:
 		return true
 	default:
 		return false

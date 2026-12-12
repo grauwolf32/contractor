@@ -49,6 +49,9 @@ func ValidateStageExecutor(stage ResolvedStage) error {
 			return fmt.Errorf("Server operation output requires an ordinary explicit artifact binding")
 		}
 	}
+	if shape, ok := contracts.ArtifactTransforms()[operation.Ref]; ok {
+		return validateTransform(stage, shape)
+	}
 	if operation.Ref == contracts.PublishFindingsOperation {
 		pair := len(stage.Context.Artifacts) == 2 && stage.Context.Artifacts["candidates"].Required && stage.Context.Artifacts["evidence"].Required
 		set := len(stage.Context.Artifacts) == 1 && stage.Context.Artifacts["materials"].Required

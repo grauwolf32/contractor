@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 43 pending, 1 partial, 18 deferred. 2036 finished: 2014 completed, 22 archived.
+75 open tasks: 13 in progress, 43 pending, 1 partial, 18 deferred. 2039 finished: 2017 completed, 22 archived.
 
 ## In progress
 
@@ -183,12 +183,12 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
-| Workflow catalog and document workflows (`workflows`) | 6 | 41 | 26 | 22 | 43 |
+| Workflow catalog and document workflows (`workflows`) | 6 | 42 | 27 | 22 | 44 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 48 | 27 | 88 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
-| Web UI (`ui`) | 1 | 64 | 95 | 49 | 99 |
+| Web UI (`ui`) | 1 | 64 | 96 | 49 | 100 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 64 | 17 | 41 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |

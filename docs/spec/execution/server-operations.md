@@ -162,3 +162,81 @@ newly authored analysis, and publishes that text through its selected text write
 A new Worker-visible copy API or independent copy receipt is not required. Reopen
 this boundary only if an actual caller cannot express its source and destination
 through ordinary Stage bindings.
+
+## Document and artifact transformations
+
+**SOP-R14.** The operations below take an empty arguments map and ordinary
+visible exact Stage inputs. Results are required, use the media types below and
+have distinct explicit bindings. The Server verifies input selection, result
+bindings, operation and claim against the persisted Stage. It calculates results
+outside write transactions. The operation publishes its complete output set in a
+single fenced transaction under SOP-R5–R9. An identical existing binding must
+verify against the exact stored bytes, media and size on replay. A different
+binding conflicts permanently. Invalid content, incompatible formats, incomplete
+input sets and work beyond [LIM-SOP-1](../platform/limits.md) or
+[LIM-SOP-2](../platform/limits.md) fail permanently. Outputs use ordinary Run
+retention and publication. A reference inside a document conveys no authority.
+See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
+
+| Operation | Exact inputs | Results |
+| --- | --- | --- |
+| `openapi-diff@1` | `before` (optional), `after` OpenAPI documents | JSON `diff`, Markdown `report` |
+| `source-diff@1` | `before`, `after` source ZIPs | JSON `diff`, unified text `patch` |
+| `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
+| `artifact-manifest@1` | Named artifacts | JSON `manifest` |
+| `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
+| `document-compose@1` | Named Markdown sections | Markdown `document` |
+| `material-set-merge@1` | `left`, `right` from distinct declared material-set inputs | JSON `materials` |
+| `artifact-archive@1` | Named artifacts | ZIP `archive` |
+| `workspace-overlay-merge@1` | `source` managed text ZIP, `left`, `right` overlay states | Canonical workspace overlay `state` |
+| `analysis-provenance-check@1` | `source` ZIP, `dependency_report` and `project_report` Markdown, optional JSON `manifest` | JSON `provenance` |
+
+**SOP-R15.** OpenAPI comparison uses the same bounded parser and resolver as
+SOP-R10 on single documents. Match method and literal path across revisions,
+compare resolved records including operation IDs, and preserve resolution gaps.
+The existing inventory key includes the whole document digest and stays local
+to that inventory. The output describes operation changes. No compatibility
+verdict follows. With no before document, record that comparison is unavailable
+and leave the change lists empty.
+
+**SOP-R16.** Source comparison reads ordinary regular files from each archive
+in memory under the relative path rules. Reject ambiguous paths, unsupported
+members and oversized expansions. Compare file contents by path, reporting
+added, removed and modified files with applicable digests in sorted order.
+A binary change (invalid UTF-8 or NUL) appears only in JSON. Text comparison
+emits a deterministic zero-context replacement hunk between shared whole-line
+boundaries, including missing-final-newline markers. Added and deleted empty
+files have explicit Git mode records with the regular-file default 100644.
+Source comparison does not track mode changes. Equal texts give an empty patch. An
+absent text baseline gives a comment stating that no baseline was selected.
+
+**SOP-R17.** Audit comparison accepts two supplied machine reports under
+[REV-R78](../audits/review-and-reports.md) from the same Project. Check technical
+progress against the supplied rows and compare assessment counts, attempts,
+gaps and limitations. Preserve profile and baseline differences and both stop
+reasons. No semantic coverage or compliance inference follows. An exported
+document is owner-supplied data. The operation cannot resolve Audit IDs,
+retained result refs or reserved Project namespaces.
+
+**SOP-R18.** Named inputs require at least one mandatory slot. A
+`contractor.artifact-manifest.v1` records the originating Run and each selected
+slot's exact local descriptor. Analysis verification compares digests, media
+and lengths across Run-local forks. It reports `unverified` when omitted,
+`matched` for a complete match and fails on a supplied mismatch. Matching
+bytes do not certify the producer or accuracy of an owner-supplied manifest.
+Archive output contains `manifest.json` and `artifacts/<slot>` in stable order
+with fixed ZIP metadata. Composition orders sections by slot, includes a
+contents list and cites each selected revision and digest.
+
+**SOP-R19.** Material merge revalidates the two Run views and their original
+member lineage under [ART-R143](../artifacts/artifact-store.md), then emits one
+flat `contractor.material-set.v1` of original, distinct exact selections in
+canonical order under LIM-ART-14. A later consumer independently checks its
+own authority and availability. Selection alone creates no retention hold.
+
+**SOP-R20.** Overlay merge requires the exact managed text source projection
+and two canonical Runtime states of that base. Verify both base and result
+digests and canonical operations. Accept identical edits and independent edits.
+Reject contradictory edits to a path and file/directory or parent conflicts
+without publishing a partial merge. The merged cumulative state must import
+through the ordinary Runtime workspace decoder under its configured bounds.

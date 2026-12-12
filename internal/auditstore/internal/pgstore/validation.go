@@ -57,22 +57,6 @@ func validateJSONObject(field string, value json.RawMessage, maximum int) error 
 	return nil
 }
 
-func validateLimits(value auditstore.Limits) error {
-	if value.MaxRounds < 1 || value.MaxRounds > 32 || value.BatchSize < 1 || value.BatchSize > 64 ||
-		value.MaxItemsPerRound < 1 || value.MaxItemsPerRound > 10_000 ||
-		value.MaxItemsTotal < 1 || value.MaxItemsTotal > 100_000 ||
-		value.MaxSubmittedRuns < 1 || value.MaxSubmittedRuns > 1_000_000 ||
-		value.MaxItemRunAttempts < 1 || value.MaxItemRunAttempts > 10 ||
-		value.MaxEvidenceBytes < 1 || value.MaxEvidenceBytes > 1<<30 {
-		return invalidf("Audit limits are invalid")
-	}
-	if value.BatchSize > value.MaxItemsPerRound || value.MaxItemsPerRound > value.MaxItemsTotal ||
-		value.MaxSubmittedRuns < (value.MaxItemsTotal+value.BatchSize-1)/value.BatchSize {
-		return invalidf("Audit limits are inconsistent")
-	}
-	return nil
-}
-
 func validateCreate(params auditstore.CreateDraftParams) error {
 	if err := validateID("auditID", params.AuditID); err != nil {
 		return err
@@ -98,7 +82,7 @@ func validateCreate(params auditstore.CreateDraftParams) error {
 	if err := validateJSONObject("input selection", params.InputSelection, 8<<20); err != nil {
 		return err
 	}
-	if err := validateLimits(params.Limits); err != nil {
+	if err := params.Limits.Validate(); err != nil {
 		return err
 	}
 	return validateIdempotency(params.IdempotencyKey, params.RequestDigest)

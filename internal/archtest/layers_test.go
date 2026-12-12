@@ -146,6 +146,7 @@ var layers = []layerSpec{
 		role: "pure domain cores without database access",
 		packages: []string{
 			"internal/auditdomain",
+			"internal/artifactops",
 			"internal/findinganalysis",
 			"internal/findingexport/...",
 			"internal/auditpriority",
@@ -209,6 +210,7 @@ var layers = []layerSpec{
 			"internal/operations/sitemapjoin",
 			"internal/operations/openapiwork",
 			"internal/operations/artifactcopy",
+			"internal/operations/transform",
 			"internal/operations/memorysnapshot",
 			"internal/operations/publishfindings",
 			"internal/rundeletion",

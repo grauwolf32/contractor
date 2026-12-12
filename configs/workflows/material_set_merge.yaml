@@ -1,0 +1,44 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: material-set-merge
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    left:
+      required: true
+      mediaTypes: ['*/*']
+      materialSet: true
+    right:
+      required: true
+      mediaTypes: ['*/*']
+      materialSet: true
+  outputs:
+    materials:
+      required: true
+      mediaTypes: [application/json]
+      primary: true
+  entryStage: transform
+  stages:
+    transform:
+      objective: Combine verified exact material selections
+      operation:
+        ref: material-set-merge@1
+        arguments: {}
+      context:
+        artifacts:
+          left: {namespace: inputs, name: left, required: true}
+          right: {namespace: inputs, name: right, required: true}
+      result:
+        artifacts:
+          materials:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: transform, name: materials}
+      workflowOutputs:
+        materials: materials
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
