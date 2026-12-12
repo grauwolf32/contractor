@@ -931,6 +931,11 @@ indicates completion.
 limits before changing state.
 
 **WSP-R139.** Line-oriented edits retain the existing CRLF style.
+In files with mixed line endings, `edit` matches and replaces literal text.
+Uniform files normalize both arguments to the file's line ending.
+`replace_range` uses the selected lines' style, preserves mixed input in a
+mixed range and restores a missing terminator from the last replaced line
+when the replacement is nonempty.
 
 **WSP-R140.** `edit` cannot silently choose among multiple matches.
 Both `edit` and `replace_likec4` check uniqueness including overlapping
