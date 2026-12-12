@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 44 pending, 1 partial, 17 deferred. 1997 finished: 1975 completed, 22 archived.
+76 open tasks: 14 in progress, 44 pending, 1 partial, 17 deferred. 1997 finished: 1975 completed, 22 archived.
 
 ## In progress
 
@@ -24,6 +24,7 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-001](v549-001-eval-inventory.yml) | evals | defect | P2 | Unify Eval execution projections and bound completeness checks |
+| [V549-002](v549-002-finding-windows.yml) | findings | defect | P2 | Apply common Finding predicates after candidate pagination |
 
 ## Pending
 
@@ -182,7 +183,7 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 34 |
-| Findings tools and collections (`findings`) | 0 | 28 | 25 | 18 | 45 |
+| Findings tools and collections (`findings`) | 1 | 28 | 26 | 18 | 46 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 39 | 23 | 22 | 39 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 45 | 26 | 85 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 197 |

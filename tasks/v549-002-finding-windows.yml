@@ -1,0 +1,56 @@
+schema_version: '1.0'
+id: V549-002
+title: Apply common Finding predicates after candidate pagination
+milestone: project-facts-2026-11
+epic: findings
+kind: defect
+introduced_by: V471-001
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+- sql
+- typescript
+goal: Remove the duplicate SQL predicate path and accept the documented filter intersection. Keep revision
+  checks, bounded candidates and cursors intact.
+context:
+  authority: User request 2026-12-12 to correct all findings from the review of 8d91136b1 in this batch.
+  severity: medium
+  finding: internal/httpapi/public/owner_audit_lists.go:83 rejects needs_review with severity while the
+    Audit list accepts it. internal/auditservice/workspace.go:48 clears parameters for redundant SQL filtering.
+    ui/src/test/owner-lists.ts:56 prefilters test rows.
+  siblings: Audit, owner and Project lists share the domain predicate, including informational records
+    and sparse empty pages. The test HTTP handler must advance by the candidate window.
+scope:
+  in:
+  - Remove the duplicate SQL predicate path and accept the documented filter intersection. Keep revision
+    checks, bounded candidates and cursors intact.
+  - Regression coverage using existing production readers and fixtures.
+  out:
+  - Deployment, live evaluations and changes to existing business data.
+acceptance_criteria:
+- id: A1
+  text: Given a high severity record needing review, both filters work together through PostgreSQL and
+    HTTP. Informational records stay outside review.
+- id: A2
+  text: A sparse first window can be empty, return a cursor and reach a later match. Exercise the service
+    with a real store and reproduce this in UI fixtures.
+tests:
+- command: go test -count=1 -tags=integration ./internal/auditstore/... ./internal/auditservice ./internal/findingintake
+    ./internal/httpapi/public
+  covers:
+  - A1
+  - A2
+- command: make verify-public-api
+  covers:
+  - A1
+  - A2
+- command: make ui-verify
+  covers:
+  - A1
+  - A2
+- command: make lint
+  covers:
+  - A1
+  - A2
