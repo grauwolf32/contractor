@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-79 open tasks: 17 in progress, 43 pending, 1 partial, 18 deferred. 2039 finished: 2017 completed, 22 archived.
+80 open tasks: 18 in progress, 43 pending, 1 partial, 18 deferred. 2039 finished: 2017 completed, 22 archived.
 
 ## In progress
 
@@ -28,6 +28,7 @@ the epics are in [epics.yml](epics.yml).
 | [V561-002](v561-002-artifact-copy-admission.yml) | projects-artifacts | defect | P1 | Fork exact artifacts without transfer admission |
 | [V561-003](v561-003-gateway-probe-expiry.yml) | execution-core | defect | P2 | Reject expired Gateway probe success |
 | [V561-004](v561-004-operation-claim-ownership.yml) | execution-core | defect | P2 | Use the Scheduler claim rule for Server operations |
+| [V561-005](v561-005-empty-file-patch-paths.yml) | workflows | defect | P3 | Quote Unicode paths in empty file changes for Git |
 
 ## Pending
 
@@ -187,7 +188,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
-| Workflow catalog and document workflows (`workflows`) | 6 | 42 | 27 | 22 | 44 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 42 | 28 | 22 | 45 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 49 | 27 | 90 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |
