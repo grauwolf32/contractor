@@ -376,11 +376,13 @@ before considering a unique MIME match. Incomplete or cyclic pagination
 displays an error with an explicit retry and supplies no partial match
 (FAIL-PRJ-3).
 
-**PRJ-R35.** A unique candidate may be prepopulated as a
+**PRJ-R35.** A unique candidate for one required role may be prepopulated as a
 format-compatible suggestion; it is not a reviewed input.
 
 **PRJ-R36.** Multiple candidates require an explicit user
-choice.
+choice. Opening setup from an exact Project material supplies that choice
+for a single matching required role, or a single optional match when no
+required role matches. Multiple possible roles require assignment (UIJ-R123).
 
 **PRJ-R37.** The Run draft distinguishes three layers:
 

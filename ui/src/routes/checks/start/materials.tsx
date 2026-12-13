@@ -155,6 +155,7 @@ export function MaterialsCard({ model }: { model: StartCheck }) {
     preview: boolean;
     context: string;
   }>();
+  const [showOptional, setShowOptional] = useState(false);
   const [adding, setAdding] = useState(false);
   const context = `${model.projectId}:${model.selection?.profile.ref.digest ?? ""}`;
   const activeSlot =
@@ -165,6 +166,67 @@ export function MaterialsCard({ model }: { model: StartCheck }) {
   const paths = projectPaths(model.projectId);
   const usesTarget = model.scopeFields.has("target");
   const shared = sharedMaterials(slots);
+  const optional = slots.filter(
+    (slot) =>
+      !slot.input.required &&
+      !slot.selection &&
+      model.exact?.program?.seed_source?.input !== slot.name,
+  );
+  function revisionActions(slot: InputSlot) {
+    const original = model.repeat?.audit.inputs[slot.name]?.ref;
+    if (!original) return null;
+    const oldKey = materialKey({ artifact: original });
+    const latest = materials.items?.find(
+      ({ artifact, current }) =>
+        current &&
+        artifact.namespace === original.namespace &&
+        artifact.name === original.name,
+    );
+    const changed = slot.selection !== oldKey;
+    const missing =
+      !slot.selected && !!slot.selection && !model.previous.pending;
+    return (
+      <div className="ui-toolbar">
+        <span className="ui-caption">
+          Original · {original.name} @ {original.revision}
+          {changed ? ` → ${slot.selected?.artifact.revision ?? "removed"}` : ""}
+        </span>
+        {missing && <span role="alert">Original revision unavailable.</span>}
+        {missing && model.previous.retry && (
+          <Button size="sm" onClick={model.previous.retry}>
+            Retry original revisions
+          </Button>
+        )}
+        {missing && !slot.input.required && (
+          <Button size="sm" onClick={() => model.chooseMaterial(slot.name, "")}>
+            Remove unavailable material
+          </Button>
+        )}
+        {changed &&
+          slot.candidates.some((item) => materialKey(item) === oldKey) && (
+            <Button
+              size="sm"
+              onClick={() => model.chooseMaterial(slot.name, oldKey)}
+            >
+              Use original revision
+            </Button>
+          )}
+        {latest &&
+          slot.candidates.includes(latest) &&
+          materialKey(latest) !== slot.selection &&
+          materialKey(latest) !== oldKey && (
+            <Button
+              size="sm"
+              onClick={() =>
+                model.chooseMaterial(slot.name, materialKey(latest))
+              }
+            >
+              Use latest · {latest.artifact.revision}
+            </Button>
+          )}
+      </div>
+    );
+  }
   return (
     <section
       className="start-card start-materials-card"
@@ -212,28 +274,31 @@ export function MaterialsCard({ model }: { model: StartCheck }) {
       )}
       {slots.length === 0 && !usesTarget ? null : (
         <ul role="list" className="start-material-list">
-          {slots.map((slot) => (
-            <MaterialSlot
-              key={slot.name}
-              slot={slot}
-              complete={materials.complete}
-              onChoose={() =>
-                setPicker({ input: slot.name, preview: false, context })
-              }
-              onPreview={() =>
-                setPicker({ input: slot.name, preview: true, context })
-              }
-              onClear={() => model.chooseMaterial(slot.name, "")}
-            >
-              {model.exact?.program?.seed_source?.input === slot.name ? (
-                <AssertionMaterialEditor
-                  key={`${model.projectId}:${model.exact.ref.digest}`}
-                  model={model}
-                  input={slot.name}
-                />
-              ) : null}
-            </MaterialSlot>
-          ))}
+          {slots
+            .filter((slot) => showOptional || !optional.includes(slot))
+            .map((slot) => (
+              <MaterialSlot
+                key={slot.name}
+                slot={slot}
+                complete={materials.complete}
+                onChoose={() =>
+                  setPicker({ input: slot.name, preview: false, context })
+                }
+                onPreview={() =>
+                  setPicker({ input: slot.name, preview: true, context })
+                }
+                onClear={() => model.chooseMaterial(slot.name, "")}
+              >
+                {revisionActions(slot)}
+                {model.exact?.program?.seed_source?.input === slot.name ? (
+                  <AssertionMaterialEditor
+                    key={`${model.projectId}:${model.exact.ref.digest}`}
+                    model={model}
+                    input={slot.name}
+                  />
+                ) : null}
+              </MaterialSlot>
+            ))}
           {usesTarget ? (
             <LiveTargetMaterial
               url={model.project?.httpTarget?.url}
@@ -241,6 +306,17 @@ export function MaterialsCard({ model }: { model: StartCheck }) {
             />
           ) : null}
         </ul>
+      )}
+      {optional.length > 0 && (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={showOptional}
+          onClick={() => setShowOptional(!showOptional)}
+        >
+          {showOptional ? "Hide" : "Show"} additional materials (
+          {optional.length})
+        </Button>
       )}
       {shared.map((labels) => (
         <p

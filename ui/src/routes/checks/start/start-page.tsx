@@ -1,9 +1,12 @@
 import { MaterialsCard } from "./materials";
 import { ExecutionParameters } from "./execution-parameters";
 import { useState, useSyncExternalStore } from "react";
-import { useNavigate } from "react-router";
+import type { RepeatSetup } from "./reuse";
+import type { ArtifactMetadata } from "../../../api/artifacts";
+import { startCheckPath } from "../../projects/project-sections";
+import { Link, useNavigate } from "react-router";
 
-import { EmptyState, useListNavigation } from "../../../ui";
+import { Button, EmptyState, useListNavigation } from "../../../ui";
 import {
   ObjectiveField,
   SetupBody,
@@ -11,6 +14,8 @@ import {
   SetupHeader,
   SetupOptions,
 } from "./setup";
+import { checkPath } from "../../../modules/checks/links";
+import { RecordedTime } from "../../../app/recorded-time";
 import { TypeList } from "./type-list";
 import { useStartCheck } from "./use-start-check";
 import { WebScanSetup } from "./web-scan-setup";
@@ -25,17 +30,21 @@ const narrowWidth = () => window.innerWidth <= 820;
 export function StartCheckPage({
   projectId,
   initialObjective,
+  material,
+  repeat,
 }: {
+  material?: ArtifactMetadata | undefined;
+  repeat?: RepeatSetup;
   projectId: string;
   initialObjective: string;
 }) {
   const navigate = useNavigate();
-  const model = useStartCheck(projectId, initialObjective);
+  const model = useStartCheck(projectId, initialObjective, repeat, material);
   const narrow = useSyncExternalStore(subscribeWidth, narrowWidth);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState("");
   const ordered = model.ordered.filter((row) =>
-    `${row.presentation.label} ${row.presentation.description}`
+    `${row.family.name} ${row.presentation.label} ${row.presentation.description}`
       .toLowerCase()
       .includes(search.trim().toLowerCase()),
   );
@@ -46,7 +55,7 @@ export function StartCheckPage({
     model.catalog.query.isError;
   const showPicker = !narrow || needsChoice || pickerOpen;
   const { containerProps } = useListNavigation({
-    enabled: showPicker,
+    enabled: !repeat && showPicker,
     count: model.listReady ? ordered.length : 0,
     index: ordered.findIndex((row) => row.selected),
     onMove: (index) => {
@@ -64,7 +73,21 @@ export function StartCheckPage({
       <header className="start-page-heading">
         <div>
           <h1>Start a check</h1>
-          <p>Choose what to review. Set up the materials and scope.</p>
+          {repeat ? (
+            <p>
+              New check from {repeat.audit.profile.name}@
+              {repeat.audit.profile.version}. Review the original materials,
+              settings and new time limit.{" "}
+              <Link to={startCheckPath(projectId)}>Start from scratch</Link>
+            </p>
+          ) : material ? (
+            <p>
+              Using {material.artifact.name} · {material.artifact.revision}.{" "}
+              <Link to={startCheckPath(projectId)}>Clear material</Link>
+            </p>
+          ) : (
+            <p>Choose what to review. Set up the materials and scope.</p>
+          )}
         </div>
         <span className="start-project-badge">
           {model.project?.name ?? "Project"}
@@ -77,49 +100,89 @@ export function StartCheckPage({
         <ObjectiveField model={model} />
       </fieldset>
       <div className="start-workbench">
-        <details
-          className="start-type-picker"
-          open={showPicker}
-          onToggle={(event) => {
-            if (narrow && !needsChoice) setPickerOpen(event.currentTarget.open);
-          }}
-        >
-          <summary>
-            Change check type{" "}
-            <span>
-              {selection?.presentation.label ?? "Choose a check type"}
-            </span>
-          </summary>
-          <section
-            aria-label="Check types"
-            onClickCapture={(event) => {
-              if (
-                narrow &&
-                !event.metaKey &&
-                !event.ctrlKey &&
-                !event.shiftKey &&
-                !event.altKey &&
-                event.target instanceof Element &&
-                event.target.closest("a.ui-row-control")
-              ) {
-                setPickerOpen(false);
-                const summary = event.currentTarget
-                  .closest("details")
-                  ?.querySelector("summary");
-                summary?.focus({ preventScroll: true });
-                summary?.scrollIntoView?.({ block: "start" });
+        {repeat ? (
+          <aside
+            className="start-card start-repeat"
+            aria-label="Previous check"
+          >
+            <h3>Previous check</h3>
+            <Link to={checkPath(projectId, repeat.audit.auditId)}>
+              <RecordedTime value={repeat.audit.createdAt} />
+            </Link>
+            <p className="ui-caption">
+              Restore the original input choices or switch them to current
+              revisions of the same materials. Other edits stay in place.
+            </p>
+            <Button
+              size="sm"
+              disabled={!!model.launch.pending || !model.listReady}
+              onClick={() => model.restoreInputs(false)}
+            >
+              Use original revisions
+            </Button>
+            <Button
+              size="sm"
+              disabled={
+                !!model.launch.pending ||
+                !model.materials.complete ||
+                !model.listReady
               }
+              onClick={() => model.restoreInputs(true)}
+            >
+              Use latest available revisions
+            </Button>
+            {!model.materials.complete && (
+              <span className="ui-caption">
+                Load all materials to compare revisions.
+              </span>
+            )}
+          </aside>
+        ) : (
+          <details
+            className="start-type-picker"
+            open={showPicker}
+            onToggle={(event) => {
+              if (narrow && !needsChoice)
+                setPickerOpen(event.currentTarget.open);
             }}
           >
-            <TypeList
-              model={model}
-              rows={ordered}
-              search={search}
-              onSearch={setSearch}
-              containerProps={containerProps}
-            />
-          </section>
-        </details>
+            <summary>
+              Change check type{" "}
+              <span>
+                {selection?.presentation.label ?? "Choose a check type"}
+              </span>
+            </summary>
+            <section
+              aria-label="Check types"
+              onClickCapture={(event) => {
+                if (
+                  narrow &&
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.shiftKey &&
+                  !event.altKey &&
+                  event.target instanceof Element &&
+                  event.target.closest("a.ui-row-control")
+                ) {
+                  setPickerOpen(false);
+                  const summary = event.currentTarget
+                    .closest("details")
+                    ?.querySelector("summary");
+                  summary?.focus({ preventScroll: true });
+                  summary?.scrollIntoView?.({ block: "start" });
+                }
+              }}
+            >
+              <TypeList
+                model={model}
+                rows={ordered}
+                search={search}
+                onSearch={setSearch}
+                containerProps={containerProps}
+              />
+            </section>
+          </details>
+        )}
         <section className="start-setup" aria-label="Set up the check">
           {!model.listReady ? (
             model.catalog.query.data === undefined &&
@@ -132,6 +195,10 @@ export function StartCheckPage({
                 Loading check types…
               </p>
             )
+          ) : material && !selection ? (
+            <EmptyState title="No matching check types">
+              Choose another material or load more check types.
+            </EmptyState>
           ) : selection === undefined ? (
             <EmptyState title="No check type to set up">
               This server lists no check types yet.

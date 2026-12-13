@@ -74,9 +74,10 @@ export interface CheckTypeCatalog {
   detailsSettled: boolean;
 }
 
-function useProfilePages() {
+function useProfilePages(enabled: boolean) {
   const api = usePublicAPI();
   return useInfiniteQuery({
+    enabled,
     queryKey: [...queryKeys.auditProfiles.all, "pages"],
     initialPageParam: INITIAL_CURSOR,
     queryFn: ({ pageParam, signal }) =>
@@ -88,12 +89,17 @@ function useProfilePages() {
   });
 }
 
-export function useCheckTypeCatalog(): CheckTypeCatalog {
+export function useCheckTypeCatalog(pinned?: AuditProfile): CheckTypeCatalog {
   const api = usePublicAPI();
-  const query = useProfilePages();
+  const query = useProfilePages(pinned === undefined);
   const families = useMemo(
-    () => groupFamilies(query.data?.pages.flatMap((page) => page.items) ?? []),
-    [query.data],
+    () =>
+      groupFamilies(
+        pinned
+          ? [pinned]
+          : (query.data?.pages.flatMap((page) => page.items) ?? []),
+      ),
+    [query.data, pinned],
   );
   const rows = useMemo(() => groupRows(families), [families]);
   const reads = useQueries({
@@ -117,7 +123,9 @@ export function useCheckTypeCatalog(): CheckTypeCatalog {
 }
 
 /** The exact profile version the form submits, with its workflows. */
-export function useProfileDetail(profile: AuditProfile | undefined) {
+export function useProfileDetail(
+  profile: Pick<AuditProfile, "ref"> | undefined,
+) {
   const api = usePublicAPI();
   const name = profile?.ref.name ?? "";
   const version = profile?.ref.version ?? "";

@@ -5,7 +5,8 @@ milestone: architecture-simplification-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: e76d205be3adfe860811aac8549ee7f96acfedc4
 depends_on: []
 languages: [go, typescript, yaml, markdown]
 goal: >-
@@ -181,11 +182,5 @@ tests:
     covers: [A3, A4]
   - command: make lint
     covers: [A1, A2, A3, A4, A5]
-acceptance_progress: >-
-  The authenticated browser journey checked and corrected a draft, verified discovery returned
-  404, published, reopened and verified 200. Both API gates, 52 spec documents, lint, UI verification
-  and all six Go packages with race and integration tags passed against disposable PostgreSQL.
-  No Go test skips in the final 2550 cases. All 339 operations browser cases passed.
-  The full make test-ui-stack gate remains open. In a separate widget test the requested
-  check type is listed after the first page. The test waited for a form field without
-  loading more check types. There is no waiver.
+verification_notes: >-
+  The authenticated Studio journey rejected the missing template, validated a corrected applied draft, confirmed 404 before publication and reopened the published version with 200. Both public API gates, six integration and race packages on disposable PostgreSQL (2554 passes and no skips), the spec check, UI verification, lint and the full browser stack passed. All 13 separate Studio Chromium cases passed across both widths and three themes.

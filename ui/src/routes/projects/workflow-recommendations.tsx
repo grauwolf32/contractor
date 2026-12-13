@@ -1,4 +1,7 @@
-import { useLocation, useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
+import { useLaunchMaterial } from "../artifacts/launch-material";
+import { projectPath } from "./project-sections";
+import type { ArtifactMetadata } from "../../api/artifacts";
 import { WorkflowRunDrawer } from "../workflows/run-drawer";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useMemo, useState } from "react";
@@ -14,6 +17,7 @@ import { artifactOptionKey } from "../../run-drafts/validation";
 import { ErrorNotice } from "../../app/error-notice";
 import { WorkflowRunForm } from "../workflows/run-form";
 import {
+  workflowDescription,
   workflowDisplayName,
   workflowSelector,
 } from "../workflows/presentation";
@@ -44,10 +48,12 @@ function selector(item: WorkflowCompatibility): string {
 function ProjectWorkflowLauncher({
   projectId,
   selection,
+  material,
   onClose,
 }: {
   projectId: string;
   selection: WorkflowCompatibility;
+  material: ArtifactMetadata | undefined;
   onClose: () => void;
 }) {
   const api = usePublicAPI();
@@ -76,7 +82,30 @@ function ProjectWorkflowLauncher({
       ).values(),
     );
   }, [selection]);
+  const [role, setRole] = useState<string>();
+  const roles = Object.entries(selection.candidates).filter(
+    ([, items]) => material && items.includes(material),
+  );
+  const needsRole =
+    material &&
+    !Object.values(selection.preselected).includes(
+      artifactOptionKey(material.artifact),
+    );
   function renderForm(onSubmittingChange?: (pending: boolean) => void) {
+    if (needsRole && !role)
+      return (
+        <section className="run-draft-section">
+          <h3>Where should this material go?</h3>
+          <p className="ui-caption">{artifactOptionKey(material.artifact)}</p>
+          <div className="ui-toolbar">
+            {roles.map(([name]) => (
+              <Button key={name} onClick={() => setRole(name)}>
+                Use as {name.replaceAll("_", " ")}
+              </Button>
+            ))}
+          </div>
+        </section>
+      );
     return (
       <QueryView
         query={workflow}
@@ -92,8 +121,20 @@ function ProjectWorkflowLauncher({
             key={`${projectId}:${selector(selection)}`}
             workflow={data}
             projectId={projectId}
-            initialArtifactSelections={selection.preselected}
-            initialArtifacts={initialArtifacts}
+            initialArtifactSelections={
+              role && material
+                ? {
+                    ...selection.preselected,
+                    [role]: artifactOptionKey(material.artifact),
+                  }
+                : selection.preselected
+            }
+            initialArtifacts={
+              role && material
+                ? [...initialArtifacts, material]
+                : initialArtifacts
+            }
+            {...(material ? { launchMaterial: material } : {})}
             presentation="drawer"
             {...(onSubmittingChange ? { onSubmittingChange } : {})}
           />
@@ -123,13 +164,21 @@ export function ProjectWorkflowRecommendations({
   );
   const workflows = useWorkflowInventory();
   const artifacts = useProjectArtifactInventory(projectId);
+  const [filters, setFilters] = useSearchParams();
+  const source = useLaunchMaterial(projectId, filters);
+  const material = source?.data;
   const artifactItems = artifacts.data;
   const compatibility = useMemo(
-    () => buildWorkflowCompatibility(workflows.data ?? [], artifactItems ?? []),
-    [artifactItems, workflows.data],
+    () =>
+      buildWorkflowCompatibility(
+        workflows.data ?? [],
+        artifactItems ?? [],
+        material,
+      ),
+    [artifactItems, workflows.data, material],
   );
   const { families, selectVersion } = useWorkflowFamilies(workflows.data ?? []);
-  const [filters, setFilters] = useSearchParams();
+
   const location = useLocation();
   const filter: WorkflowFilter =
     WORKFLOW_FILTERS.find(
@@ -170,18 +219,36 @@ export function ProjectWorkflowRecommendations({
   );
   const visible = selectedItems.filter(
     ({ versions, matching }) =>
+      (material === undefined ||
+        Object.values(matching.candidates).some((items) =>
+          items.includes(material),
+        )) &&
       (filter === "all" ||
         (filter === "recommended"
-          ? matching.compatible && !matching.suppressed
+          ? matching.compatible &&
+            (material !== undefined || !matching.suppressed)
           : !matching.compatible)) &&
       versions.some((w) =>
-        `${workflowDisplayName(w)} ${w.ref.name} ${w.presentation?.description ?? ""}`
+        `${workflowDisplayName(w)} ${w.ref.name} ${workflowDescription(w)}`
           .toLowerCase()
           .includes(search.toLowerCase()),
       ),
   );
 
-  if (workflows.isPending || artifacts.isPending) {
+  if (source?.isError)
+    return (
+      <section>
+        <ErrorNotice
+          error={source.error}
+          context="This revision could not be opened."
+        />
+        <Button onClick={() => void source.refetch()}>Retry</Button>{" "}
+        <Link to={projectPath(projectId, "workflows")}>
+          Browse all workflows
+        </Link>
+      </section>
+    );
+  if (source?.isPending || workflows.isPending || artifacts.isPending) {
     return (
       <section
         className="projects-workflows"
@@ -233,6 +300,12 @@ export function ProjectWorkflowRecommendations({
           {plural(workflows.data?.length ?? 0, "version")}
         </span>
       </ProjectSectionActions>
+      {material && (
+        <p className="ui-caption">
+          Using <code>{artifactOptionKey(material.artifact)}</code> ·{" "}
+          <Link to={projectPath(projectId, "workflows")}>Clear material</Link>
+        </p>
+      )}
       <div className="projects-toolbar">
         <FilterChips
           label="Workflow filters"
@@ -308,6 +381,7 @@ export function ProjectWorkflowRecommendations({
         <ProjectWorkflowLauncher
           projectId={projectId}
           selection={selection}
+          material={material}
           onClose={() => setSelection(null)}
         />
       )}

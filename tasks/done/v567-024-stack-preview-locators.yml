@@ -6,7 +6,8 @@ epic: ui
 kind: chore
 introduced_by: V497-025
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 7b2b5ef175778a0a9de85a53862168d908a69222
 depends_on: []
 languages: [typescript]
 goal: Verify the exact visible observation and captured proof when several previews coexist.
@@ -49,9 +50,5 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
-acceptance_progress: >-
-  Both exact preview locators passed in the full 339-case operations run, including all six
-  Audit variants. UI verification and lint also passed.
-  The full make test-ui-stack gate remains open. In a separate widget test the requested
-  check type is listed after the first page. The test waited for a form field without
-  loading more check types. There is no waiver.
+verification_notes: >-
+  The six Audit cases and the exact retained capture checks passed in both full browser runs. The expanded record contained both expected cards and the exact code preview remained visible. All 340 cases before catalog retirement and 234 after it passed without retries or skips. UI verification and lint passed.
