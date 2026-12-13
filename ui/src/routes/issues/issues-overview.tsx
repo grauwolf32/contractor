@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import type { To } from "react-router";
 import type { CrossProjectIssue } from "../../api/cross-project";
-import { plural } from "../../app/format";
 import { findingStateLabel, severityLabel } from "../../app/vocabulary";
+import { FilterChips } from "../../ui";
 import { Overview } from "../../widgets/portfolio/overview";
-import type { IssueFilters } from "./links";
+import { loadedCount } from "../../widgets/portfolio/series";
+import { issueFilterLabel, type IssueFilters } from "./links";
 import { reviewPriority } from "./list-view";
 import { ratingLabel, ratings, ratingBadge } from "./ratings";
 import { RatingPanel } from "./rating-panel";
@@ -49,24 +50,21 @@ export function IssuesOverview({
     ratings("reviewed", list.reviewed, partial),
   ];
   const max = Math.max(1, ...groups.flatMap((g) => g.rows.map((r) => r.count)));
-  const filter =
-    filters.state === "reviewed"
-      ? "Human review"
-      : filters.state === "all"
-        ? "All issues"
-        : filters.state === "unassessed"
-          ? "Not assessed"
-          : filters.state === "needs-review"
-            ? "Needs review"
-            : filters.state === "proposed"
-              ? "Reopened"
-              : findingStateLabel(filters.state).label;
+  const filter = issueFilterLabel(filters.state);
+  const included = (["info-only", "rejected", "duplicate"] as const)
+    .filter((state) => partial || counts[state] > 0 || filters.state === state)
+    .map((state) => ({
+      value: state,
+      label: issueFilterLabel(state),
+      count: loadedCount(counts[state], partial),
+    }));
   const ordered = [...issues].sort(
     (a, b) =>
       reviewPriority(b) - reviewPriority(a) ||
       Date.parse(a.finding.createdAt) - Date.parse(b.finding.createdAt),
   );
   const select = (state: IssueFilters["state"]) => ({
+    heading: issueFilterLabel(state),
     pressed: state === filters.state,
     value: counts[state],
     onClick: () => onChange({ state: filters.state === state ? "all" : state }),
@@ -84,35 +82,42 @@ export function IssuesOverview({
       tiles={[
         {
           ...select("needs-review"),
-          heading: "Needs review",
           caption: partial ? "Awaiting a decision" : older + " aged 7+ days",
           icon: "issues",
           tone: "amber",
         },
         {
           ...select("needs-evidence"),
-          heading: "Needs evidence",
           caption: "More context needed",
           icon: "history",
           tone: "blue",
         },
         {
           ...select("confirmed"),
-          heading: "Confirmed",
           caption: "Analyst decisions",
           icon: "check",
           tone: "green",
         },
         {
           ...select("all"),
-          heading: "All issues",
-          caption: partial
-            ? "All loaded states"
-            : plural(counts.duplicate, "duplicate"),
+          caption: partial ? "Loaded records" : "All states",
           icon: "list",
           tone: "blue",
         },
       ]}
+      totalsFooter={
+        included.length > 0 && (
+          <div className="issues-included">
+            <span>Also in total</span>
+            <FilterChips<IssueFilters["state"]>
+              label="Also in total"
+              options={included}
+              value={filters.state}
+              onChange={(state) => onChange({ state })}
+            />
+          </div>
+        )
+      }
       project={filters.project !== undefined}
       onProject={(id) => onChange({ project: id })}
       breakdown={{
@@ -129,7 +134,10 @@ export function IssuesOverview({
             ))}
           </div>
         ),
-        lines: groups.map((g) => g.brief),
+        lines: [
+          ...included.map(({ label, count }) => label + " · " + count),
+          ...groups.map((g) => g.brief),
+        ],
       }}
       feed="Highest severity first"
       timeLabel="Created"

@@ -25,11 +25,7 @@ import {
   useGuardedNavigate,
   usePageLocationNow,
 } from "../../app/page-location";
-import {
-  FINDING_STATE_LABELS,
-  severityLabel,
-  verdictLabel,
-} from "../../app/vocabulary";
+import { severityLabel, verdictLabel } from "../../app/vocabulary";
 import {
   Button,
   EmptyState,
@@ -58,6 +54,7 @@ import { IssueDetail } from "./issue-detail";
 import { ratingLabel } from "./ratings";
 import { IssueRow } from "./issue-row";
 import {
+  issueFilterLabel,
   issuePath,
   issueSearch,
   matchesIssueFilters,
@@ -75,6 +72,7 @@ import "./issues.css";
  */
 const EMPTY_TITLES: Readonly<Record<StateFilter, string>> = {
   reviewed: "No issues reviewed by an analyst.",
+  "info-only": "No unreviewed informational records.",
   proposed: "No reopened issues.",
   "needs-review": "That is everything that needs review.",
   unassessed: "No unassessed issues.",
@@ -359,30 +357,21 @@ function IssuesWorkspace() {
     index.projects.find((candidate) => candidate.projectId === projectId)
       ?.name ?? projectId;
 
-  function chipCount(state: StateFilter) {
-    return list.pending
-      ? undefined
-      : loadedCount(list.counts[state], list.partial);
-  }
-  const chips: FilterChipOption<StateFilter>[] = [
-    {
-      value: "needs-review",
-      label: "Needs review",
-      count: chipCount("needs-review"),
-    },
-    { value: "reviewed", label: "Human review", count: chipCount("reviewed") },
-    ...FINDING_STATES.map((state) => ({
-      value: state,
-      label: FINDING_STATE_LABELS[state].label,
-      count: chipCount(state),
-    })),
-    {
-      value: "unassessed",
-      label: "Not assessed",
-      count: chipCount("unassessed"),
-    },
-    { value: "all", label: "All", count: chipCount("all") },
+  const states: StateFilter[] = [
+    "needs-review",
+    "reviewed",
+    "info-only",
+    ...FINDING_STATES,
+    "unassessed",
+    "all",
   ];
+  const chips: FilterChipOption<StateFilter>[] = states.map((state) => ({
+    value: state,
+    label: state === "all" ? "All" : issueFilterLabel(state),
+    count: list.pending
+      ? undefined
+      : loadedCount(list.counts[state], list.partial),
+  }));
   const projectOptions = [...index.projects].sort((left, right) =>
     left.name.localeCompare(right.name),
   );

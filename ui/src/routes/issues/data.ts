@@ -57,6 +57,7 @@ export function useIssueList(
     for (const state of [
       ...FINDING_STATES,
       "unassessed",
+      "info-only",
       "all",
     ] as StateFilter[])
       counts[state] = group(state).length;
