@@ -14,7 +14,7 @@ import { Icon } from "../../app/icon";
 import { SpendSummary } from "./spend-summary";
 import { parseSpendView } from "./spend-view";
 import { SpendTable } from "./spend-table";
-import { AnalyticsControls } from "./analytics-controls";
+import { AnalyticsControls } from "../../ui/analytics-controls";
 
 export function RunSpendPanel() {
   const api = usePublicAPI();

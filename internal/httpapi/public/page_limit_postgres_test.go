@@ -225,6 +225,8 @@ func TestPostgresPublicPagedListsAcceptTheLargestPage(t *testing.T) {
 		"listRunArtifacts":                  "/v1/runs/" + runID + "/artifacts",
 		"listRunFindingProposals":           "/v1/runs/" + runID + "/finding-proposals",
 		"listRunArtifactVersions":           "/v1/runs/" + runID + "/artifacts/builder/result/versions",
+		"getCheckEfficiency":                "/v1/check-efficiency",
+		"getReviewAnalytics":                "/v1/review-analytics",
 		"getRunPerformance":                 "/v1/run-performance",
 		"getRunSpend":                       "/v1/run-spend",
 		"getRunFailures":                    "/v1/run-failures",

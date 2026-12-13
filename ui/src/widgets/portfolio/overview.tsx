@@ -11,19 +11,33 @@ import "./overview.css";
 export function OverviewLink({
   listUrl,
   selected,
+  analytics,
 }: {
   listUrl: string;
+  analytics: "review" | "efficiency";
   selected: boolean;
 }) {
   return (
-    <span className={selected ? undefined : "pf-present"}>
+    <>
       <ButtonLink
         size="sm"
-        to={listUrl + (listUrl.includes("?") ? "&" : "?") + "summary=1"}
+        to={
+          analytics === "review"
+            ? "/issues?view=review"
+            : "/checks?view=efficiency"
+        }
       >
-        Overview
+        {analytics === "review" ? "Review analytics" : "Efficiency"}
       </ButtonLink>
-    </span>
+      <span className={selected ? undefined : "pf-present"}>
+        <ButtonLink
+          size="sm"
+          to={listUrl + (listUrl.includes("?") ? "&" : "?") + "summary=1"}
+        >
+          Overview
+        </ButtonLink>
+      </span>
+    </>
   );
 }
 

@@ -1,0 +1,70 @@
+schema_version: "1.0"
+id: V497-046
+title: Measure issue review and check efficiency
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 8eb060416248c14ca5d50d887534c69fc786248d
+depends_on: [V497-045]
+languages: [go, typescript]
+goal: Compare review throughput and attributed decisions with Check spend.
+demonstration: Trace pending reviews and the spend behind confirmed results.
+context:
+  authority: User request on 2026-12-13 to implement the approved Review analytics and Check efficiency previews with server aggregation, merge and deploy.
+  specification: docs/spec/ui/ui.md#UI-R102
+  decision: Use current decisions, original receipt attribution and parent ledger costs. No new storage.
+scope:
+  in: [Server projections, authenticated API, Issues, Checks, desktop and phone, demo]
+  out: [Changing collection or scoring, new executions, billing changes]
+requirements:
+  - id: R1
+    text: Compare equal UTC periods, show latest decisions, severity agreement and current open age.
+  - id: R2
+    text: Attribute each Issue once to its first Check and suppress cost ratios for incomplete prices.
+failure_outcomes:
+  - operation: Read analytics
+    permanent: Reject invalid filters and invalid signed pages with 400.
+    retryable: Existing API transient errors and explicit retry.
+    ambiguous: Read only.
+    cancelled: Propagate request cancellation.
+    timeout: Ten second query budget.
+cardinality:
+  - collection: Owner terminal Checks
+    expected: Hundreds
+    maximum: Two windows of thirty complete UTC days
+    bound: One statement and a signed page of results with capped project choices.
+  - collection: Owner Issues
+    expected: Hundreds
+    maximum: Retained project backlog and two UTC windows
+    bound: One statement with bounded group dimensions and a signed page.
+lifecycle:
+  - entity: Analytics
+    delete: Retained source records govern visibility.
+    cascade: No new materialized state.
+    retention: Follow existing Checks and Issue retention.
+acceptance_criteria:
+  - id: A1
+    given: Multiple owners, open Issues and multiple windows
+    when: Selecting day, severity or age
+    then: Counts and timings match each selection and page.
+  - id: A2
+    given: Multiple Checks with missing prices or shared Issues
+    when: Reviewing both dashboards
+    then: Aggregate and detail views reconcile and disclose missing measurements.
+tests:
+  - command: make verify-public-api
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+verification:
+  result: >-
+    make lint and make verify-public-api passed. An isolated PostgreSQL cluster
+    passed the auditstore, auditservice, public HTTP and public client suites.
+    The public tests cover 201 Issues, cursor isolation and a 10.25 to 2 numeric
+    page boundary, original attribution, latest severity and partial prices.
+    UI generation, lint, types, unit and server tests, build, 8 analytics and 25
+    existing queue and review browser scenarios passed. The two rounding tests
+    also passed separately. The demo candidate served the new build on an
+    isolated port. No schema migration or new execution was needed.

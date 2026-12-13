@@ -1,3 +1,96 @@
+.runs-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+.runs-surface {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+  color: var(--text);
+  container-type: inline-size;
+}
+
+.runs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding: 1.125rem var(--space-5) var(--space-3-5);
+}
+
+.runs-head-text {
+  min-width: 0;
+}
+
+.runs-title {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.runs-subtitle {
+  max-width: 62ch;
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.runs-views {
+  display: flex;
+  gap: var(--space-1);
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.runs-view-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.runs-view-link:hover,
+.runs-view-link[aria-current="page"] {
+  color: var(--text);
+}
+
+.runs-view-link[aria-current="page"]::after {
+  position: absolute;
+  right: 0.75rem;
+  bottom: -1px;
+  left: 0.75rem;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--sel-bar);
+  content: "";
+}
+
+.runs-view-link:focus-visible {
+  outline-offset: -2px;
+}
+
+@container (max-width: 46rem) {
+  .runs-head {
+    padding-inline: var(--space-4);
+  }
+  .runs-views {
+    padding-inline: var(--space-2);
+  }
+}
 /* Contractor data surfaces with the Open Design Dashboard hierarchy. */
 #analytics .picker,
 #analytics .controls,

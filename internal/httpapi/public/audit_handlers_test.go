@@ -634,3 +634,10 @@ func (f *fakeAuditManagement) ReviewFindingDuplicates(context.Context, string, s
 func (f *fakeAuditManagement) ConfirmFindingDuplicates(context.Context, auditservice.ConfirmFindingDuplicatesParams) (auditservice.ConfirmFindingDuplicatesResult, error) {
 	return auditservice.ConfirmFindingDuplicatesResult{}, f.err
 }
+
+func (f *fakeAuditManagement) ReviewAnalytics(_ context.Context, p auditstore.AnalyticsQuery) (auditstore.ReviewAnalytics, error) {
+	return auditstore.ReviewAnalytics{AsOf: p.AsOf, Items: []auditstore.ReviewIssue{}, Daily: []auditstore.ReviewDay{}, Ages: []auditstore.ReviewBucket{}, Backlog: []auditstore.ReviewBucket{}, Matrix: []auditstore.ReviewPair{}, Projects: []auditstore.AnalyticsProject{}}, f.err
+}
+func (f *fakeAuditManagement) CheckEfficiency(_ context.Context, p auditstore.AnalyticsQuery) (auditstore.CheckEfficiency, error) {
+	return auditstore.CheckEfficiency{AsOf: p.AsOf, Items: []auditstore.EfficiencyRow{}, Types: []auditstore.EfficiencyRow{}, ByProject: []auditstore.EfficiencyRow{}, Projects: []auditstore.AnalyticsProject{}}, f.err
+}

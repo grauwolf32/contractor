@@ -49,6 +49,7 @@ import { auditProfileLabel } from "../../modules/checks/labels";
 import { useIssueList, type IssueList } from "./data";
 import { loadedCount } from "../../widgets/portfolio/series";
 import { OverviewLink } from "../../widgets/portfolio/overview";
+import { ReviewDashboard } from "./review-dashboard";
 import { IssuesOverview } from "./issues-overview";
 import { IssueDetail } from "./issue-detail";
 import { ratingLabel } from "./ratings";
@@ -176,6 +177,7 @@ interface FocusRequest {
 export function IssuesRoute() {
   const [params] = useSearchParams();
   const { findingId } = useParams();
+  if (!findingId && params.get("view") === "review") return <ReviewDashboard />;
   return findingId && params.get("from") === "facts" ? (
     <ProjectFactsRoute />
   ) : (
@@ -390,6 +392,7 @@ function IssuesWorkspace() {
       titleRef={listTitle}
       actions={
         <OverviewLink
+          analytics="review"
           listUrl={"/issues" + search}
           selected={selectedKey !== undefined}
         />

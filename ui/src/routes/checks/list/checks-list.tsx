@@ -210,7 +210,11 @@ export function ChecksListPane({
       subtitle={subtitle}
       actions={
         <div className="ui-toolbar">
-          <OverviewLink listUrl={listUrl} selected={selectedId !== undefined} />
+          <OverviewLink
+            analytics="efficiency"
+            listUrl={listUrl}
+            selected={selectedId !== undefined}
+          />
           <ButtonLink variant="primary" size="sm" to={startHref}>
             Start a check
           </ButtonLink>

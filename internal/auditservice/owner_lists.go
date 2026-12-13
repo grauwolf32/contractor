@@ -15,3 +15,11 @@ func (s *Service) ListOwnerFindings(ctx context.Context, params auditstore.Owner
 	}
 	return rows, nil
 }
+
+func (s *Service) CheckEfficiency(ctx context.Context, p auditstore.AnalyticsQuery) (auditstore.CheckEfficiency, error) {
+	return s.reads().CheckEfficiency(ctx, p)
+}
+
+func (s *Service) ReviewAnalytics(ctx context.Context, p auditstore.AnalyticsQuery) (auditstore.ReviewAnalytics, error) {
+	return s.reads().ReviewAnalytics(ctx, p)
+}
