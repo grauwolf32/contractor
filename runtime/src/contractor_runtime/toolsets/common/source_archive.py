@@ -1,4 +1,4 @@
-"""Shared bounded source ZIP interpretation for source readers and static scanners."""
+"""Shared source path policy and bounded ZIP handling for non-model consumers."""
 
 from __future__ import annotations
 
@@ -106,10 +106,7 @@ def _extract_archive(
                     if _is_ignored_path(normalized, is_dir=True):
                         ignored_count += 1
                     continue
-                if (
-                    _is_ignored_path(normalized)
-                    or PurePosixPath(normalized).suffix.lower() in BINARY_EXTENSIONS
-                ):
+                if omitted_source_file(normalized):
                     ignored_count += 1
                     continue
                 try:
@@ -213,6 +210,10 @@ def _read_member_bounded(
     if len(payload) != info.file_size:
         raise ValueError("source ZIP member size differs from its declaration")
     return payload
+
+
+def omitted_source_file(path: str) -> bool:
+    return _is_ignored_path(path) or PurePosixPath(path).suffix.lower() in BINARY_EXTENSIONS
 
 
 def _is_ignored_path(path: str, *, is_dir: bool = False) -> bool:

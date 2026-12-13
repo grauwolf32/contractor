@@ -264,6 +264,10 @@ func projectAllocationWorkspace(
 	}
 	for _, source := range workspace.Sources {
 		pinned, exists := context.Artifacts[source.Artifact]
+		// An explicit optional absence is distinct from a missing snapshot pin.
+		if exists && !pinned.Required && pinned.Artifact == nil && workspace.AllowsOptionalSource() {
+			return nil, nil
+		}
 		if !exists || pinned.Artifact == nil {
 			return nil, fmt.Errorf("workspace source %q has no exact StageContext pin", source.Artifact)
 		}

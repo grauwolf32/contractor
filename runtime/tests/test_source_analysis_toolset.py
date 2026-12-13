@@ -16,16 +16,27 @@ from typing import Any
 
 import pytest
 from fakes.worker_state import WorkerState
+from test_projectfs_zip import settings as workspace_settings
 
 import contractor_runtime.projectfs.paths as paths_module
 import contractor_runtime.toolsets.common.source_archive as source_archive_module
 import contractor_runtime.toolsets.source_analysis.tools as source_tools_module
 from contractor_runtime.artifacts import ArtifactValue
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
-from contractor_runtime.contracts.settings import default_source_archive_limits
+from contractor_runtime.contracts import (
+    AllocationWorkspaceSource,
+    AllocationWorkspaceSpec,
+    ArtifactRef,
+    RuntimeSettings,
+)
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.lines import split_lines
 from contractor_runtime.factories import built_in_factories
+from contractor_runtime.projectfs import (
+    MemoryWorkspaceProvider,
+    WorkspacePreparationError,
+    hydrate_workspace,
+)
+from contractor_runtime.projectfs.config import WorkspaceLimits
 from contractor_runtime.toolsets.common.source_archive import (
     MAX_ARCHIVE_ENTRIES,
     MAX_FILE_UNCOMPRESSED_BYTES,
@@ -61,9 +72,16 @@ def test_source_read_prepares_only_the_requested_window_off_loop(tmp_path, monke
     async def scenario():
         client = ReadOnlyArtifactClient()
         payload = b"x\n" * (MAX_FILE_UNCOMPRESSED_BYTES // 2)
-        client.seed("inputs", "source", "application/zip", make_zip({"large.py": payload}))
+        # Store repeated lines without compression to stay inside the workspace ratio limit.
+        from test_projectfs_zip import archive_infos
+
+        client.seed(
+            "inputs",
+            "source",
+            "application/zip",
+            archive_infos([(zipfile.ZipInfo("large.py"), payload)]),
+        )
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
         try:
             result = await tools["read_source"]("large.py", start_line=2, max_lines=1)
             assert result.pop("nextCursor")
@@ -92,7 +110,6 @@ def test_source_read_streamed_windows_keep_response_semantics(tmp_path, content)
         client = ReadOnlyArtifactClient()
         client.seed("inputs", "source", "application/zip", make_zip({"source.py": content}))
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
         lines = split_lines(content, keepends=True)
         try:
             for start in [1, 2, len(lines) + 1]:
@@ -144,7 +161,6 @@ def test_cancelled_source_read_keeps_preparation_owned_until_close(tmp_path, mon
         client = ReadOnlyArtifactClient()
         client.seed("inputs", "source", "application/zip", make_zip({"source.py": "x\n"}))
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
         reading = asyncio.create_task(tools["read_source"]("source.py"))
         closing = None
         try:
@@ -156,7 +172,7 @@ def test_cancelled_source_read_keeps_preparation_owned_until_close(tmp_path, mon
             await asyncio.sleep(0)
             await asyncio.sleep(0)
             assert not closing.done()
-            assert (tmp_path / "source/source.py").exists()
+            assert "source.py" in tools["read_source"]._session._files
             assert not finished.is_set()
         finally:
             release.set()
@@ -228,20 +244,16 @@ def test_source_archive_tools_return_bounded_file_line_evidence(tmp_path: Path) 
                     ".git/config": "private repository metadata",
                     "node_modules/pkg/index.js": "ignored dependency",
                     "assets/logo.png": b"\x89PNG\x00binary",
+                    "assets/placeholder.png": "text with a binary extension",
                 }
             ),
         )
         state = WorkerState()
         tools = await make_tools(tmp_path, client, state)
 
-        opened = await tools["open_source_archive"]("inputs", "source")
-        assert opened["artifact"] == {
-            "namespace": "inputs",
-            "name": "source",
-            "revision": source.revision,
-        }
-        assert opened["fileCount"] == 2
-        assert opened["ignoredCount"] == 3
+        assert "open_source_archive" not in tools
+        assert client.known_exact_refs == (source,)
+        assert state.resources.selected_versions.base("inputs", "source") is None
         assert client.read_calls == 1
 
         listed = await tools["list_source_files"]()
@@ -260,18 +272,16 @@ def test_source_archive_tools_return_bounded_file_line_evidence(tmp_path: Path) 
         assert read["text"] == "app = FastAPI()\n@app.get('/health')\n"
         assert read["startLine"] == 2 and read["endLine"] == 3 and read["truncated"]
 
-        # Opening the same exact revision is idempotent and does not fetch it again.
-        assert await tools["open_source_archive"]("inputs", "source") == opened
+        # Reading the prepared tree never downloads the source again.
         assert client.read_calls == 1
 
         serialized_metrics = repr(state.metrics.snapshot())
         assert "FastAPI" not in serialized_metrics
         assert "@app.get" not in serialized_metrics
         assert SECRET not in serialized_metrics
-        assert state.metrics.counters["tool_calls.open_source_archive"] == 2
-
+        assert state.metrics.counters["tool_calls.read_source"] == 1
         source_path = tmp_path / "source"
-        assert source_path.is_dir()
+        assert not source_path.exists()
         for tool in tools.values():
             await tool.close()
         assert not source_path.exists()
@@ -296,10 +306,8 @@ def test_shared_source_check_capture_matches_preview_proof(tmp_path: Path) -> No
         # A newer alias must not replace the explicitly selected source revision.
         client.seed("inputs", "source", "application/zip", make_zip({"other.py": "pass\n"}))
         state = WorkerState()
-        state.resources.selected_versions.observe(ref)
-        tools = await make_tools(tmp_path, client, state)
+        tools = await make_tools(tmp_path, client, state, sources=[(ref, "")])
         try:
-            await tools["open_source_archive"]("inputs", "source")
             prepared = SourcePreparer(client, state.resources, "source-check", "finding-check", 5)
             selected = CodeSource(kind="code", file="app.py", start_line=4, end_line=6)
             captured = await prepared._prepare_code(selected, "invocation", "call", 0)
@@ -336,9 +344,6 @@ def test_source_files_named_like_ignored_directories_remain_visible(tmp_path: Pa
             ),
         )
         tools = await make_tools(tmp_path, client, WorkerState())
-        opened = await tools["open_source_archive"]("inputs", "named-files")
-        assert opened["fileCount"] == 6
-        assert opened["ignoredCount"] == 5
         named = {"scripts/build", "bin/target", "docs/coverage", "src/dist", "vendor"}
         listed = await tools["list_source_files"]()
         assert {item["path"] for item in listed["files"]} == named | {"src/app.py"}
@@ -353,8 +358,8 @@ def test_source_files_named_like_ignored_directories_remain_visible(tmp_path: Pa
             "application/zip",
             make_zip({"vendor/lib/x.go": "ignored", "src/app.py": "visible"}),
         )
-        reopened = await tools["open_source_archive"]("inputs", "vendor-directory")
-        assert reopened["fileCount"] == 1 and reopened["ignoredCount"] == 1
+        await tools["read_source"].close()
+        tools = await make_tools(tmp_path, client, WorkerState())
         assert [item["path"] for item in (await tools["list_source_files"]())["files"]] == [
             "src/app.py"
         ]
@@ -373,13 +378,14 @@ def test_source_files_named_like_ignored_directories_remain_visible(tmp_path: Pa
         "C:/drive.py",
     ],
 )
-def test_open_rejects_unsafe_paths_without_escape(tmp_path: Path, unsafe_path: str) -> None:
+def test_workspace_preparation_rejects_unsafe_paths_without_escape(
+    tmp_path: Path, unsafe_path: str
+) -> None:
     async def scenario() -> None:
         client = ReadOnlyArtifactClient()
         client.seed("inputs", "source", "application/zip", make_zip({unsafe_path: "unsafe"}))
-        tools = await make_tools(tmp_path, client, WorkerState())
-        with pytest.raises(ValueError, match="unsafe member path"):
-            await tools["open_source_archive"]("inputs", "source")
+        with pytest.raises(WorkspacePreparationError, match="workspace_source_invalid"):
+            await make_tools(tmp_path, client, WorkerState())
         assert not (tmp_path / "source").exists()
         assert not (tmp_path.parent / "escape.py").exists()
         assert not any(path.name.startswith(".source-staging-") for path in tmp_path.iterdir())
@@ -387,7 +393,9 @@ def test_open_rejects_unsafe_paths_without_escape(tmp_path: Path, unsafe_path: s
     asyncio.run(scenario())
 
 
-def test_open_rejects_links_invalid_zip_media_and_versionless_refs(tmp_path: Path) -> None:
+def test_workspace_preparation_rejects_links_invalid_zip_media_and_versionless_refs(
+    tmp_path: Path,
+) -> None:
     async def scenario() -> None:
         symlink = zipfile.ZipInfo("link")
         symlink.create_system = 3
@@ -397,43 +405,53 @@ def test_open_rejects_links_invalid_zip_media_and_versionless_refs(tmp_path: Pat
             output.writestr(symlink, "../../outside")
 
         client = ReadOnlyArtifactClient()
-        client.seed("inputs", "link", "application/zip", archive.getvalue())
-        client.seed("inputs", "bad", "application/zip", b"not-a-zip")
-        client.seed("inputs", "text", "text/plain", make_zip({"ok.py": "ok"}))
-        tools = await make_tools(tmp_path, client, WorkerState())
-
-        with pytest.raises(ValueError, match="link or special"):
-            await tools["open_source_archive"]("inputs", "link")
-        with pytest.raises(ValueError, match="valid bounded ZIP"):
-            await tools["open_source_archive"]("inputs", "bad")
-        with pytest.raises(ValueError, match="application/zip"):
-            await tools["open_source_archive"]("inputs", "text")
-        with pytest.raises(TypeError, match="revision"):
-            await tools["open_source_archive"]("inputs", "text", revision=None)
+        for name, media, data in (
+            ("link", "application/zip", archive.getvalue()),
+            ("bad", "application/zip", b"not-a-zip"),
+            ("text", "text/plain", make_zip({"ok.py": "ok"})),
+        ):
+            ref = client.seed("inputs", name, media, data)
+            with pytest.raises(WorkspacePreparationError, match="workspace_source_invalid"):
+                await make_tools(tmp_path, client, WorkerState(), sources=[(ref, "")])
+        with pytest.raises(ValueError):
+            AllocationWorkspaceSource(
+                artifact=ArtifactRef(namespace="inputs", name="source"), target=""
+            )
 
     asyncio.run(scenario())
 
 
-def test_failed_reopen_preserves_previous_exact_tree_and_valid_reopen_replaces_it(
-    tmp_path: Path,
-) -> None:
+def test_workspace_exposes_both_pinned_trees_without_switches(tmp_path: Path) -> None:
     async def scenario() -> None:
         client = ReadOnlyArtifactClient()
-        client.seed("inputs", "first", "application/zip", make_zip({"one.py": "one"}))
-        client.seed("inputs", "broken", "application/zip", b"broken")
-        client.seed("inputs", "second", "application/zip", make_zip({"two.go": "two"}))
-        tools = await make_tools(tmp_path, client, WorkerState())
-
-        await tools["open_source_archive"]("inputs", "first")
-        with pytest.raises(ValueError):
-            await tools["open_source_archive"]("inputs", "broken")
-        assert (await tools["read_source"]("one.py"))["text"] == "one"
-
-        await tools["open_source_archive"]("inputs", "second")
-        assert [item["path"] for item in (await tools["list_source_files"]())["files"]] == [
-            "two.go"
+        sources = [
+            (
+                client.seed(
+                    "inputs", name, "application/zip", make_zip({"docs/a.txt": name + "\n"})
+                ),
+                name,
+            )
+            for name in ("before", "after")
         ]
-        assert not (tmp_path / "source" / "one.py").exists()
+        state = WorkerState()
+        tools = await make_tools(tmp_path, client, state, sources=sources)
+        try:
+            assert client.read_calls == 2
+            assert not (tmp_path / "source").exists()
+            assert [item["path"] for item in (await tools["list_source_files"]())["files"]] == [
+                "after/docs/a.txt",
+                "before/docs/a.txt",
+            ]
+            for ref, name in sources:
+                path = name + "/docs/a.txt"
+                assert (await tools["read_source"](path))["text"] == name + "\n"
+                assert (await tools["search_source"](name))["matches"][0]["path"] == path
+                proof = await state.resources.source_evidence(path, 1, 1)
+                assert proof["source"]["file"] == "docs/a.txt"
+                assert proof["source"]["artifact"] == ref.model_dump()
+            assert client.read_calls == 2
+        finally:
+            await tools["read_source"].close()
 
     asyncio.run(scenario())
 
@@ -448,9 +466,6 @@ def test_search_and_read_validation_is_bounded(tmp_path: Path) -> None:
             make_zip({"main.py": "alpha\nbeta\ngamma\n"}),
         )
         tools = await make_tools(tmp_path, client, WorkerState())
-        with pytest.raises(ValueError, match="called first"):
-            await tools["list_source_files"]()
-        await tools["open_source_archive"]("inputs", "source")
         with pytest.raises(ValueError, match="valid regular expression"):
             await tools["search_source"]("(", regex=True)
         with pytest.raises(ValueError, match="start_line"):
@@ -469,7 +484,6 @@ def test_search_and_read_number_lines_like_read_file(tmp_path: Path) -> None:
         client = ReadOnlyArtifactClient()
         client.seed("inputs", "source", "application/zip", make_zip({"main.py": content}))
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
 
         found = await tools["search_source"]("seven")
         assert [(item["path"], item["line"]) for item in found["matches"]] == [("main.py", 4)]
@@ -507,7 +521,6 @@ def test_single_star_matches_only_top_level_files(
             make_zip({"main.py": "hit\n", "src/a.py": "hit\n", "src/x/a.py": "hit\n"}),
         )
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
         listed = await tools["list_source_files"](pattern)
         assert [item["path"] for item in listed["files"]] == expected
         found = await tools["search_source"]("hit", pattern)
@@ -523,7 +536,6 @@ def test_search_deadline_is_checked_between_lines(
         client = ReadOnlyArtifactClient()
         client.seed("inputs", "source", "application/zip", make_zip({"big.py": "hit\n" * 50}))
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
         search = tools["search_source"]
         with monkeypatch.context() as patch:
             patch.setattr(source_tools_module, "MAX_SEARCH_SECONDS", 0)
@@ -545,6 +557,7 @@ def test_search_deadline_is_checked_between_lines(
         ("**/*.py", ["main.py", "src/a.py", "src/x/a.py"]),
         ("src/**/*.py", ["src/a.py", "src/x/a.py"]),
         ("src/*.py", ["src/a.py"]),
+        ("app/[id]/*.{ts,tsx}", ["app/[id]/a.ts", "app/[id]/b.tsx"]),
     ],
 )
 def test_source_globs_treat_double_star_as_recursive(
@@ -564,10 +577,18 @@ def test_source_globs_treat_double_star_as_recursive(
             "inputs",
             "source",
             "application/zip",
-            make_zip({"main.py": "hit\n", "src/a.py": "hit\n", "src/x/a.py": "hit\n"}),
+            make_zip(
+                {
+                    "main.py": "hit\n",
+                    "src/a.py": "hit\n",
+                    "src/x/a.py": "hit\n",
+                    "app/[id]/a.ts": "hit",
+                    "app/[id]/b.tsx": "hit",
+                    "app/d/a.ts": "hit",
+                }
+            ),
         )
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
         monkeypatch.setattr(paths_module, "normalize_project_glob", counted)
         listed = await tools["list_source_files"](pattern)
         assert [item["path"] for item in listed["files"]] == expected
@@ -597,18 +618,12 @@ def test_source_path_selection_runs_off_the_event_loop_at_the_entry_bound(
     # The operation deadline is wall-clock time. This test checks where the
     # matching runs, not how fast, so a loaded machine must not expire it.
     settings.request_timeout_seconds = 600
-    if entries > MAX_ARCHIVE_ENTRIES:
-        # LIM-GIT-16: the Server may raise the entry bound to 50,000.
-        settings.source_archive_limits = default_source_archive_limits().model_copy(
-            update={"max_entries": entries}
-        )
 
     async def scenario() -> None:
         client = ReadOnlyArtifactClient()
         client.seed("inputs", "source", "application/zip", archive)
         tools = await make_tools(tmp_path, client, WorkerState(), settings)
-        opened = await tools["open_source_archive"]("inputs", "source")
-        assert opened["fileCount"] == entries
+        assert len(tools["list_source_files"]._session._files) == entries
         session = tools["list_source_files"]._session
         # The inline implementation this change replaced, computed before the
         # probe records matching threads.
@@ -667,17 +682,8 @@ def test_cancelled_path_selection_keeps_the_session_until_its_thread_returns(
             make_zip({"main.py": "hit\n", "src/a.py": "hit\n"}),
         )
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
-        source = tmp_path / "source"
         probe = OffLoopProbe(monkeypatch)
-        removed_after_selection: list[bool] = []
-        remove = source_tools_module._remove_path
-
-        def recorded_remove(path: Path) -> None:
-            removed_after_selection.append(probe.finished.is_set())
-            remove(path)
-
-        monkeypatch.setattr(source_tools_module, "_remove_path", recorded_remove)
+        files = tools[name]._session._files
         call = (
             tools["list_source_files"]("**/*")
             if name == "list_source_files"
@@ -694,14 +700,13 @@ def test_cancelled_path_selection_keeps_the_session_until_its_thread_returns(
             await asyncio.sleep(0.02)
             # close() waits for the guard, which owns the still running thread.
             assert not closing.done()
-            assert source.is_dir()
+            assert "main.py" in files
             probe.release.set()
             await closing
         finally:
             probe.release.set()
         assert probe.finished.is_set()
-        assert removed_after_selection == [True]
-        assert not source.exists()
+        assert not files
         assert probe.match_threads
         assert threading.get_ident() not in probe.match_threads
 
@@ -715,7 +720,6 @@ def test_invalid_selection_is_rejected_before_a_worker_step(
         client = ReadOnlyArtifactClient()
         client.seed("inputs", "source", "application/zip", make_zip({"main.py": "hit\n"}))
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
         probe = OffLoopProbe(monkeypatch)
         listing, search = tools["list_source_files"], tools["search_source"]
         rejected: tuple[Callable[[], Awaitable[object]], ...] = (
@@ -750,24 +754,11 @@ def test_source_tools_enforce_shared_memory_binding_visibility(tmp_path: Path) -
             "application/zip",
             make_zip({"main.py": "print('ok')\n"}),
         )
-        # Simulate provenance accumulated by another trusted wrapper sharing
-        # this allocation client.
-        await client.read_artifact(hidden)
-        tools = await make_tools(tmp_path, client, WorkerState())
-        calls_before = client.read_calls
-
         with pytest.raises(ValueError, match="purpose-specific"):
-            await tools["open_source_archive"](hidden.namespace, hidden.name)
-        assert client.read_calls == calls_before
-        assert not (tmp_path / "source").exists()
-
-        opened = await tools["open_source_archive"](allowed.namespace, allowed.name)
-        assert opened["fileCount"] == 1
-        observed = {
-            (ref.namespace, ref.name) for tool in tools.values() for ref in tool.known_exact_refs
-        }
-        assert (hidden.namespace, hidden.name) not in observed
-        assert (allowed.namespace, allowed.name) in observed
+            await make_tools(tmp_path, client, WorkerState(), sources=[(hidden, "")])
+        tools = await make_tools(tmp_path, client, WorkerState(), sources=[(allowed, "")])
+        assert (await tools["list_source_files"]())["total"] == 1
+        assert all(not hasattr(tool, "_client") for tool in tools.values())
 
     asyncio.run(scenario())
 
@@ -796,9 +787,7 @@ def test_entry_resource_limits_are_rejected_before_extraction() -> None:
 
 def test_factory_descriptor_and_subset_are_exact(tmp_path: Path) -> None:
     async def scenario() -> None:
-        factory = SourceAnalysisToolsetFactory(
-            lambda _allocation, _settings: ReadOnlyArtifactClient()
-        )
+        factory = SourceAnalysisToolsetFactory()
         selected = await factory.create_selected(
             selected=["read_source"],
             allocation_id="allocation-1",
@@ -809,9 +798,12 @@ def test_factory_descriptor_and_subset_are_exact(tmp_path: Path) -> None:
             resources=WorkerState().resources,
         )
         assert set(selected) == {"read_source"}
+        with pytest.raises(ToolInputError, match="absent"):
+            await selected["read_source"]("missing")
+        await selected["read_source"].close()
         with pytest.raises(ValueError, match="unknown selected tools"):
             await factory.create_selected(
-                selected=["execute_source"],
+                selected=["open_source_archive"],
                 allocation_id="allocation-1",
                 run_id="run-1",
                 namespace="analysis",
@@ -822,7 +814,6 @@ def test_factory_descriptor_and_subset_are_exact(tmp_path: Path) -> None:
 
     asyncio.run(scenario())
     assert built_in_factories(tmp_path).toolsets["source-analysis@1"].exported_tools == {
-        "open_source_archive",
         "list_source_files",
         "search_source",
         "read_source",
@@ -834,18 +825,46 @@ async def make_tools(
     client: ReadOnlyArtifactClient,
     state: WorkerState,
     settings: RuntimeSettings | None = None,
+    *,
+    sources: list[tuple[ArtifactRef, str]] | None = None,
 ) -> dict[str, object]:
-    factory = SourceAnalysisToolsetFactory(lambda _allocation, _settings: client)
-    selected = await factory.create_selected(
-        selected=["open_source_archive", "list_source_files", "search_source", "read_source"],
-        allocation_id="allocation-1",
-        run_id="run-1",
-        namespace="analysis",
-        runtime_settings=settings or runtime_settings(),
-        workspace=AllocationWorkspace(root=tmp_path.parent, path=tmp_path),
-        resources=state.resources,
+    factory = SourceAnalysisToolsetFactory()
+    if sources is None:
+        namespace, name, revision = next(reversed(client.history))
+        sources = [(ArtifactRef(namespace=namespace, name=name, revision=revision), "")]
+    limits = WorkspaceLimits(
+        max_files=100000,
+        max_expanded_bytes=128 * 1024 * 1024,
+        max_managed_text_bytes=96 * 1024 * 1024,
+        max_file_bytes=16 * 1024 * 1024,
     )
-    return dict(selected)
+    provider = MemoryWorkspaceProvider(workspace_settings("memory", limits=limits))
+    spec = AllocationWorkspaceSpec(
+        mode="overlay",
+        sources=[AllocationWorkspaceSource(artifact=ref, target=target) for ref, target in sources],
+    )
+    session = await hydrate_workspace(
+        provider=provider,
+        spec=spec,
+        artifact_reader=client,
+        allocation_id="allocation-1",
+        timeout_seconds=600,
+    )
+    try:
+        selected = await factory.create_selected(
+            selected=sorted(factory.exported_tools),
+            allocation_id="allocation-1",
+            run_id="run-1",
+            namespace="analysis",
+            runtime_settings=settings or runtime_settings(),
+            workspace=AllocationWorkspace(root=tmp_path.parent, path=tmp_path),
+            resources=state.resources,
+            project_workspace=session.source_view(),
+        )
+        return dict(selected)
+    finally:
+        await session.close()
+        await provider.cleanup(session.storage)
 
 
 def runtime_settings() -> RuntimeSettings:
@@ -1041,8 +1060,9 @@ class ReadOnlyArtifactClient:
         )
 
 
-def test_server_source_limits_reach_factory_and_extraction(tmp_path: Path) -> None:
-    from contractor_runtime.contracts.settings import SourceArchiveLimits
+def test_source_reader_uses_workspace_limits_independently_of_archive_adapter(
+    tmp_path: Path,
+) -> None:
 
     payload = b"# source line\n" * ((5 * 1024 * 1024) // len(b"# source line\n") + 1)
     archive = make_zip({"large.py": payload})
@@ -1051,29 +1071,9 @@ def test_server_source_limits_reach_factory_and_extraction(tmp_path: Path) -> No
 
     async def scenario() -> None:
         client = ReadOnlyArtifactClient()
-        ref = client.seed("inputs", "source", "application/zip", archive)
-        settings = runtime_settings()
-        settings.source_archive_limits = SourceArchiveLimits(
-            max_expanded_bytes=128 * 1024 * 1024,
-            max_file_bytes=16 * 1024 * 1024,
-            max_entries=10000,
-        )
-        work = tmp_path / "configured"
-        work.mkdir()
-        factory = SourceAnalysisToolsetFactory(lambda _allocation, _settings: client)
-        selected = await factory.create_selected(
-            selected=["open_source_archive", "read_source"],
-            allocation_id="allocation-1",
-            run_id="run-1",
-            namespace="analysis",
-            runtime_settings=settings,
-            workspace=AllocationWorkspace(root=tmp_path, path=work),
-            resources=WorkerState().resources,
-        )
-        result = await selected["open_source_archive"](ref.namespace, ref.name)
-        assert result["fileCount"] == 1
-        assert result["totalUncompressedBytes"] == len(payload)
-        assert (work / "source" / "large.py").read_bytes() == payload
+        client.seed("inputs", "source", "application/zip", archive)
+        selected = await make_tools(tmp_path, client, WorkerState())
+        assert (await selected["list_source_files"]())["files"][0]["size"] == len(payload)
         result = await selected["read_source"]("large.py", max_lines=2)
         assert result["text"] == "# source line\n" * 2
         assert result["truncated"] is True
@@ -1106,7 +1106,6 @@ def test_source_excerpts_include_late_matches(tmp_path: Path) -> None:
         content = "ß" * 700 + "BLUEberry" + "z" * 800
         client.seed("inputs", "source", "application/zip", make_zip({"main.py": content}))
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
         for regex in (True, False):
             (hit,) = (await tools["search_source"]("blueberry", regex=regex))["matches"]
             assert hit["column"] == 701 and hit["textTruncated"]
@@ -1122,7 +1121,6 @@ def test_source_cursor_recovers_all_text_including_oversized_eof(tmp_path: Path)
         client = ReadOnlyArtifactClient()
         client.seed("inputs", "source", "application/zip", make_zip({"a": text, "b": "other"}))
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
         read = tools["read_source"]
         page = await read("a")
         assert page["partialLine"]
@@ -1156,8 +1154,9 @@ def test_archive_search_exact_limit_and_continuation_inside_one_file(tmp_path, r
 
     async def scenario():
         client = ReadOnlyArtifactClient()
+        refs = {}
         for name, count in (("exact", 100), ("more", 201)):
-            client.seed(
+            refs[name] = client.seed(
                 "inputs",
                 name,
                 "application/zip",
@@ -1167,14 +1166,16 @@ def test_archive_search_exact_limit_and_continuation_inside_one_file(tmp_path, r
                     }
                 ),
             )
-        tools = await make_tools(tmp_path, client, WorkerState())
-        search = tools["search_source"]
-        await tools["open_source_archive"]("inputs", "exact")
-        exact = await search("hit", regex=regex)
+        exact_tools = await make_tools(
+            tmp_path, client, WorkerState(), sources=[(refs["exact"], "")]
+        )
+        exact_search = exact_tools["search_source"]
+        exact = await exact_search("hit", regex=regex)
         assert len(exact["matches"]) == 100
         assert not exact["truncated"] and exact["nextCursor"] is None
 
-        await tools["open_source_archive"]("inputs", "more")
+        tools = await make_tools(tmp_path, client, WorkerState(), sources=[(refs["more"], "")])
+        search = tools["search_source"]
         first = await search("hit", regex=regex)
         cursor = first["nextCursor"]
         assert first["truncated"] and cursor
@@ -1196,9 +1197,9 @@ def test_archive_search_exact_limit_and_continuation_inside_one_file(tmp_path, r
         assert not last["truncated"] and last["nextCursor"] is None
         width = len("é Hit\r\n")
         assert starts == [0, 0, 100 * width, 200 * width]
-        await tools["open_source_archive"]("inputs", "exact")
         with pytest.raises(ToolInputError, match="cursor"):
-            await search("hit", regex=regex, cursor=cursor)
+            await exact_search("hit", regex=regex, cursor=cursor)
+        await exact_search.close()
         await search.close()
 
     asyncio.run(scenario())
@@ -1214,7 +1215,6 @@ def test_archive_search_resumes_scan_budget_and_counts_oversize_members(tmp_path
             make_zip({"a.txt": "hit\n", "b.txt": "hit!\n", "c.txt": "hit\n"}),
         )
         tools = await make_tools(tmp_path, client, WorkerState())
-        await tools["open_source_archive"]("inputs", "source")
         monkeypatch.setattr(source_tools_module, "MAX_SEARCH_SCANNED_BYTES", 4)
         search = tools["search_source"]
         first = await search("hit")

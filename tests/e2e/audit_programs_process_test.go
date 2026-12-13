@@ -163,39 +163,48 @@ DELETE FROM artifact_bindings
 	}
 }
 
-// Keep each removed identity paired with its staged file. All selectors of
-// the two removed standard versions must leave the fixture together.
-var removedAuditProgramProfiles = map[string]string{
-	"openapi-operation-observe@1":      "openapi_operation_observe.yaml",
-	"openapi-operation-observe@2":      "openapi_operation_observe_v2.yaml",
-	"openapi-operation-trace@1":        "openapi_operation_trace.yaml",
-	"openapi-operation-trace@2":        "openapi_operation_trace_v2.yaml",
-	"owasp-asvs-5-0-l1-source-pilot@3": "owasp_asvs_5_0_l1_source_pilot.yaml",
-	"owasp-asvs-5-0-l1-source-pilot@4": "owasp_asvs_5_0_l1_source_pilot_v4.yaml",
-	"owasp-asvs-5-0-l1-source-pilot@5": "owasp_asvs_5_0_l1_source_pilot_v5.yaml",
-	"owasp-asvs-5-0-l1-source-pilot@6": "owasp_asvs_5_0_l1_source_pilot_v6.yaml",
-	"owasp-asvs-5-0-l1-source-pilot@7": "owasp_asvs_5_0_l1_source_pilot_v7.yaml",
-	"owasp-top10-2025-source-risk@3":   "owasp_top10_2025_source_risk.yaml",
-	"owasp-top10-2025-source-risk@4":   "owasp_top10_2025_source_risk_v4.yaml",
-	"owasp-top10-2025-source-risk@5":   "owasp_top10_2025_source_risk_v5.yaml",
-	"owasp-top10-2025-source-risk@6":   "owasp_top10_2025_source_risk_v6.yaml",
-	"owasp-top10-2025-source-risk@7":   "owasp_top10_2025_source_risk_v7.yaml",
+var removedAuditProgramProfiles = map[string]bool{
+	"owasp-asvs-5-0-l1-source-pilot@7": true,
+	"owasp-top10-2025-source-risk@7":   true,
+	"owasp-asvs-5-0-l1-source-pilot@6": true,
+	"owasp-top10-2025-source-risk@6":   true,
+	"owasp-asvs-5-0-l1-source-pilot@5": true,
+	"owasp-top10-2025-source-risk@5":   true,
+	"openapi-operation-observe@2":      true,
+	"openapi-operation-trace@2":        true,
+	"owasp-asvs-5-0-l1-source-pilot@4": true,
+	"owasp-top10-2025-source-risk@4":   true,
+	"openapi-operation-observe@1":      true,
+	"openapi-operation-trace@1":        true,
+	"owasp-asvs-5-0-l1-source-pilot@3": true,
+	"owasp-top10-2025-source-risk@3":   true,
 }
 
 func removeAuditProgramAuthoringEntries(t *testing.T, configRoot string) {
 	t.Helper()
-	for _, name := range removedAuditProgramProfiles {
-		if err := os.Remove(filepath.Join(configRoot, "audit-profiles", name)); err != nil {
-			t.Fatal(err)
-		}
-	}
+	// Remove every consumer of the two removed standards from the staged catalog.
+	// Leave the separate planner instruction files intact.
 	for _, relative := range []string{
+		"audit-profiles/openapi_operation_observe_v2.yaml",
+		"audit-profiles/openapi_operation_trace_v2.yaml",
+		"audit-profiles/owasp_asvs_5_0_l1_source_pilot_v7.yaml",
+		"audit-profiles/owasp_top10_2025_source_risk_v7.yaml",
+		"audit-profiles/owasp_asvs_5_0_l1_source_pilot_v6.yaml",
+		"audit-profiles/owasp_top10_2025_source_risk_v6.yaml",
+		"audit-profiles/owasp_asvs_5_0_l1_source_pilot_v5.yaml",
+		"audit-profiles/owasp_top10_2025_source_risk_v5.yaml",
+		"audit-profiles/owasp_asvs_5_0_l1_source_pilot_v4.yaml",
+		"audit-profiles/owasp_top10_2025_source_risk_v4.yaml",
 		"agent-templates/audit_asvs_source_verifier_v4.yaml",
 		"agent-templates/audit_risk_source_checker_v4.yaml",
 		"instructions/audit-asvs-source-verifier-worker-v4.md",
 		"instructions/audit-risk-source-checker-worker-v4.md",
 		"workflows/audit_asvs_source_verification_v4.yaml",
 		"workflows/audit_top10_source_risk_v4.yaml",
+		"audit-profiles/openapi_operation_observe.yaml",
+		"audit-profiles/openapi_operation_trace.yaml",
+		"audit-profiles/owasp_asvs_5_0_l1_source_pilot.yaml",
+		"audit-profiles/owasp_top10_2025_source_risk.yaml",
 		"audit-standards/owasp-asvs-5.0.0",
 		"audit-standards/owasp-web-top10-2025",
 		"agent-templates/audit_asvs_source_verifier.yaml",
@@ -230,7 +239,7 @@ func assertAuditProgramCatalogUnavailable(t *testing.T, client *http.Client, bas
 	}
 	for _, profile := range page.Items {
 		identity := profile.Ref.Name + "@" + profile.Ref.Version
-		if _, removed := removedAuditProgramProfiles[identity]; removed {
+		if removedAuditProgramProfiles[identity] {
 			t.Fatalf("replaced Audit program profile remains current: %+v", profile)
 		}
 		if _, required := remainingProfiles[identity]; required {

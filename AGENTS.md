@@ -95,6 +95,14 @@ These are settled decisions. Do not reopen them without the user.
   or instruction path. `config lock` adds identities but refuses to rewrite
   existing digests; release validation requires the lock. Run snapshots and
   Eval pins remain exact.
+- **ZIP is an artifact storage and transfer format.** When an agent needs
+  files from an artifact, declare the pinned input in the Workflow workspace.
+  Runtime validates and extracts it during allocation preparation, before the
+  first model call. Agents use the prepared files. Never ask a model to open,
+  unpack, switch or repack ZIPs, or give it a tool for that purpose. Mount
+  multiple inputs at distinct paths. Runtime owns packaging on output and
+  workspace cleanup on allocation release. See WSP-R1 and WSP-R161–WSP-R166
+  in `docs/spec/tools/workspace.md`.
 - **No `assert` in production Python.** Use `if not cond: raise RuntimeError(...)`
   (Ruff `S101` enforces it outside `runtime/tests/`). In Go, never call
   `os.Exit` below `main`; honour context cancellation.

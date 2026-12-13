@@ -23,7 +23,7 @@ spec:
         - stage: check
           agent: checker
           ref: {toolsetId: source-analysis, version: "1"}
-          tools: [open_source_archive, read_source]
+          tools: [read_source]
   workflows:
     seed:
       kind: check

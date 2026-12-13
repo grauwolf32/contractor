@@ -811,6 +811,46 @@ class _SnapshotReader:
         return self.snapshot_value
 
 
+@pytest.mark.parametrize(
+    ("name", "query", "key"), [("ls", "docs", "entries"), ("glob", "docs/*.md", "matches")]
+)
+def test_listing_full_page_skips_unrelated_tail_within_budget(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, query: str, key: str
+) -> None:
+    async def scenario() -> None:
+        for count in (10, 11):
+            paths = [f"docs/{index:02}.md" for index in range(count)]
+            reader = _SnapshotReader(
+                WorkspaceSnapshot(
+                    directories=("docs",),
+                    binary_paths=(),
+                    digest="snapshot",
+                    files=tuple(WorkspaceTextFile(path, "hit", 3) for path in [*paths, "other.py"]),
+                )
+            )
+            tools = await create_tools(
+                FilesystemToolsetFactory(), reader, WorkerState(), tmp_path, [name]
+            )
+            first = await tools[name](query, "", 10)
+            assert [item["path"] for item in first[key]] == paths[:10]
+            assert first["truncated"] == (count == 11)
+            assert first["scanned"] == 12
+            if count == 10:
+                assert first["nextCursor"] is None
+            else:
+                second = await tools[name](query, first["nextCursor"], 10)
+                assert [item["path"] for item in second[key]] == paths[10:]
+                assert second["nextCursor"] is None
+        monkeypatch.setattr(filesystem_module, "MAX_SCAN_PATHS", 11)
+        limited = await tools[name](query, "", 10)
+        assert limited["scanned"] == 11 and limited["truncated"]
+        tail = await tools[name](query, limited["nextCursor"], 10)
+        assert [item["path"] for item in tail[key]] == ["docs/10.md"]
+        assert tail["nextCursor"] is None
+
+    asyncio.run(scenario())
+
+
 def _large_snapshot(digest: str = "large-snapshot") -> WorkspaceSnapshot:
     packages = [f"pkg{package:03d}" for package in range(40)]
     modules = [f"{package}/mod{module:02d}" for package in packages for module in range(10)]
@@ -834,16 +874,15 @@ def _reference_pages(paths: list[str], pattern: str, limit: int) -> list[tuple[l
     pages: list[tuple[list[str], int]] = []
     index = 0
     while True:
-        page: list[str] = []
-        scanned = 0
-        while (
-            index < len(paths) and scanned < filesystem_module.MAX_SCAN_PATHS and len(page) < limit
-        ):
-            if reference_glob_matches(paths[index], pattern):
-                page.append(paths[index])
-            index += 1
-            scanned += 1
-        pages.append((page, scanned))
+        window = paths[index : index + filesystem_module.MAX_SCAN_PATHS]
+        hits = [i for i, path in enumerate(window) if reference_glob_matches(path, pattern)]
+        page = [window[i] for i in hits[:limit]]
+        if len(hits) > limit:
+            pages.append((page, hits[limit] + 1))
+            index += hits[limit]
+        else:
+            pages.append((page, len(window)))
+            index += len(window)
         if index >= len(paths):
             return pages
 
@@ -944,5 +983,30 @@ def test_grep_does_not_invent_line_end_and_reports_original_columns(tmp_path: Pa
             assert hit["column"] == 701 and hit["excerptTruncated"]
             assert len(hit["excerpt"]) == 500
             assert hit["excerpt"][701 - hit["excerptStartColumn"] :][:9] == "BLUEberry"
+
+    asyncio.run(scenario())
+
+
+def test_workspace_glob_and_grep_share_literal_routes_and_extensions(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        good = ["app/[id]/a.ts", "app/[id]/b.tsx"]
+        paths = [*good, "app/d/a.ts", "app/[id]/c.js"]
+        reader = _SnapshotReader(
+            WorkspaceSnapshot(
+                directories=("app", "app/[id]", "app/d"),
+                binary_paths=(),
+                digest="snapshot",
+                files=tuple(WorkspaceTextFile(path, "hit", 3) for path in paths),
+            )
+        )
+        tools = await create_tools(
+            FilesystemToolsetFactory(), reader, WorkerState(), tmp_path, ["glob", "grep"]
+        )
+        pattern = "app/[id]/*.{ts,tsx}"
+        listed = await tools["glob"](pattern)
+        found = await tools["grep"]("hit", regex=False, glob=pattern)
+        assert [row["path"] for row in listed["matches"]] == good
+        assert [row["path"] for row in found["matches"]] == good
+        await tools["glob"].close()
 
     asyncio.run(scenario())

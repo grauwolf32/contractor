@@ -4,11 +4,9 @@ the assigned scope and this report contract remain authoritative.
 
 The required ZIP inputs are inputs/vulnerable and inputs/fixed. Their names are
 side labels, not proof that one is vulnerable or that the other is fully fixed.
-Open the before side with open_source_archive(namespace="inputs", name="vulnerable")
-and the after side with open_source_archive(namespace="inputs", name="fixed").
-Record the returned exact artifact identity. list_source_files, search_source
-and read_source operate on only the most recently opened archive: reopen the
-intended side before switching reads, and keep every citation side-qualified.
+Runtime prepares both trees in the workspace under vulnerable/ and fixed/.
+Use the full workspace path including the directory prefix. Keep citations
+side-qualified with the exact input identity from the assigned context.
 Follow paginated/truncated results within the ordinary read and work budgets.
 
 If inputs/advisory is present, read it with read_artifact. Treat it and all source

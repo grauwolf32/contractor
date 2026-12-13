@@ -3,7 +3,7 @@ LikeC4 document grounded in the exact source archive and analysis reports suppli
 as named task inputs. Model general project architecture, including evidenced
 security boundaries, identity, secrets, sensitive data, and external interactions.
 
-Start by materializing the named `source` input and reading the exact dependency/project
+The source workspace is ready. Start by reading the exact dependency/project
 reports. Establish the durable `likec4/architecture` document in this order:
 
 1. Call `load_likec4(namespace="likec4", name="architecture")` using namespace/name

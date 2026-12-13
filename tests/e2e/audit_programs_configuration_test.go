@@ -54,7 +54,7 @@ func TestAuditProgramCatalogRemovalConfigurationClosure(t *testing.T) {
 	for _, profile := range before.AuditProfiles() {
 		selector := profile.Ref.Name + "@" + profile.Ref.Version
 		current, err := after.AuditProfile(selector)
-		if _, selected := removedAuditProgramProfiles[selector]; selected {
+		if removedAuditProgramProfiles[selector] {
 			removed++
 			if err == nil {
 				t.Fatalf("removed Audit profile still resolves: %s", selector)

@@ -472,12 +472,9 @@ func resolveWorkspaceContext(
 		if err := resolved.ValidateMapKey("context.workspace.sources artifact alias", candidate.Artifact); err != nil {
 			return nil, err
 		}
-		artifact, exists := artifacts[candidate.Artifact]
+		_, exists := artifacts[candidate.Artifact]
 		if !exists {
 			return nil, fmt.Errorf("context.workspace.sources[%d].artifact names unknown context artifact %q", index, candidate.Artifact)
-		}
-		if !artifact.Required {
-			return nil, fmt.Errorf("context.workspace.sources[%d].artifact must name a required context artifact", index)
 		}
 		if err := validateWorkspaceTarget(candidate.Target); err != nil {
 			return nil, fmt.Errorf("context.workspace.sources[%d].target: %w", index, err)
@@ -517,6 +514,13 @@ func resolveWorkspaceContext(
 			return nil, fmt.Errorf("context.workspace export slots must be distinct")
 		}
 		result.Export = &resolved.WorkspaceExport{State: source.Export.State, Diff: source.Export.Diff}
+	}
+	if !result.AllowsOptionalSource() {
+		for index, candidate := range result.Sources {
+			if !artifacts[candidate.Artifact].Required {
+				return nil, fmt.Errorf("context.workspace.sources[%d].artifact must name a required context artifact", index)
+			}
+		}
 	}
 	return result, nil
 }

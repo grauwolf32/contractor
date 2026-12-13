@@ -198,7 +198,7 @@ def validate_spec(
                 status_code=422,
             )
         if (
-            toolset_ref == "workspace-changes@1"
+            toolset_ref in {"workspace-changes@1", "source-analysis@1"}
             and spec.workspace is not None
             and spec.workspace.mode != "overlay"
         ):

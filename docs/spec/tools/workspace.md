@@ -169,6 +169,14 @@ stateDiagram-v2
 logical workspace and which workspace results are expected, and selects
 `direct` or `overlay` semantics.
 
+ZIP is the storage and transfer format for artifact packages. When an agent
+needs their files, Runtime validates and extracts the pinned inputs into
+the private workspace during allocation preparation, before the first model
+request. The agent works with the extracted content. No model-visible
+operation or instruction may require the model to open, unpack, switch or
+assemble a ZIP. Runtime owns packaging of generated artifact files. Separate
+inputs use disjoint targets (WSP-R13).
+
 **WSP-R2.** Scheduler pins exact Run artifacts for the workspace
 ([Scheduler](../execution/scheduler.md)), and the Control Plane sends one
 immutable construction manifest to each allocation.
@@ -210,14 +218,21 @@ the workspace (`filesystem@1`, `edit-files@1`, `workspace-changes@1`,
 `code-analysis@1`, `taint-annotations@1` or `code-execution@1`, the Toolsets
 whose shared descriptor declares a workspace need,
 [TLS-R38](toolsets.md)) is invalid for a Stage without `context.workspace`; a
-workspace without these Toolsets is valid.
+workspace without these Toolsets is valid. A Stage selecting
+`source-analysis@1` also declares a workspace, always in overlay mode. The
+read-only source view can be empty under the optional-source rule below.
 
 **WSP-R11.** `context.workspace` has the `WorkspaceContext` shape of
 [Workspace context](#workspace-context): a `mode`, 1 to 32 sources (LIM-WSP-1),
 an optional `state` input and an optional `export`.
 
 **WSP-R12.** Every source alias and the optional state alias exist in
-`context.artifacts`. Source aliases must be required. State requiredness is
+`context.artifacts`. Source aliases must be required except for a single
+overlay source with no state or export, a `source-analysis@1` reader, and
+no Toolset or sandbox requiring workspace availability. Only explicit absence
+of that optional pin omits the allocation workspace. List and search then
+return no files and reads report a missing path. A missing snapshot entry
+or an invalid supplied source fails preparation. State requiredness is
 inherited from its artifact entry, so an optional absent state stays absent
 from AllocationSpec.
 
@@ -750,31 +765,43 @@ validated against one `WorkspaceReader.file_paths` projection, the same logical 
 through `filesystem@1`, and `openapi@1` must not inspect `AllocationWorkspace`
 scratch.
 
+A partial OpenAPI path or component update preserves prior source paths in
+order and appends distinct new paths. Validate both sets against that single
+projection. The combined list must fit 100 paths before publication. An explicit
+`replace_evidence=true` supplies the full replacement set, allowing correction
+of stale evidence. Replacing a reference replaces the object as a whole.
+A pure OpenAPI 3.0 reference remains free of sibling fields.
+
 **WSP-R130.** Selecting `openapi@1` without a project workspace is rejected
 by Server configuration validation and Runtime allocation preparation. OpenAPI
 provenance never reads allocation-private scratch or a separately opened archive.
 
-The allocation-private `source-analysis@1` reader uses the Server-selected
-`RuntimeSettings.sourceArchiveLimits` admission budgets
-([GIT-R93](../artifacts/git-import.md)). Project workspace storage limits and
-code-analysis parser budgets remain independent.
+**WSP-R179.** The Scheduler projects exact workspace sources. Runtime
+hydrates them during allocation preparation before creating the Worker.
+`source-analysis@1` exposes only `list_source_files`, `search_source` and
+`read_source`. The model cannot select or switch an archive. An invalid
+source fails the entire preparation under FAIL-WSP-1. Two sources can contain
+the same member name under disjoint targets. Paths in tool results include the
+target prefix. Captured original evidence retains the exact originating
+artifact and its member path without the mount prefix.
 
-**WSP-R179.** The allocation-private `source-analysis@1` reader selects the
-paths of `list_source_files` and `search_source` off the asyncio event-loop
-thread (WSP-R74). It validates the pattern, page and search arguments on the
-calling task first and rejects them with the existing input errors. Under the
-session lock it takes the opened archive's immutable file table, which holds
-up to `sourceArchiveLimits.maxEntries` paths
-([LIM-GIT-16](../platform/limits.md)). One worker-thread step of the session's
-operation guard then compiles the glob once, matches every path, sorts the
-matches and selects the list page, or selects the search's files and scans
-their contents. Cancelling the call does not let `close` remove the extracted
-tree until that thread returns (WSP-R75, FAIL-WSP-3); the guard's operation
-deadline bounds the step and fences the session when it expires. Results,
-ordering, totals and truncation do not depend on where the step runs.
+The source reader receives the immutable original text tree from the overlay
+owner, before imported state or edits. It omits dependency and build trees,
+VCS metadata and known binary extensions by original member path. It never
+fetches ZIP bytes or extracts a second copy into allocation scratch. Use the
+ordinary filesystem reader when edits must be visible. Revisit this boundary
+only if a caller needs to compare original and effective text in one operation.
+
+Workspace limits bound the complete tree and the index. Runtime builds the
+index off the event loop and reuses the original strings. The calling task
+validates pattern, page and search arguments. Under the session guard one
+worker thread compiles the glob once, matches paths, sorts matches and selects
+the list page or scans the selected files (WSP-R74). Cancellation keeps the
+operation owned through cleanup. A deadline fences the session (WSP-R75,
+FAIL-WSP-3). Release closes the reader before removing the workspace.
 
 `search_source` pages in path and line order. A signed `nextCursor` binds the
-exact archive, query, glob, case and regex options to the first unread file
+allocation source snapshot, query, glob, case and regex options to the first unread file
 and line, including its character offset to avoid recounting the prefix.
 Changing the page size is allowed. Invalid or mismatched cursors
 fail before scanning. A full page looks ahead for another match within the
@@ -783,7 +810,7 @@ the requested count is complete. A time or byte boundary resumes at the first
 unscanned position, with at least one line of forward progress on a nonempty
 first member after relocation. The session guard still owns the deadline.
 
-Files are verified whole. A member larger than the entire scan budget is
+Files are charged in full. A member larger than the entire scan budget is
 counted in `skippedFiles` and skipped so later files remain reachable. A page
 reports `truncated` if it skipped files or has a continuation. A null cursor
 ends pagination. For omitted members use `list_source_files` and `read_source`.
@@ -819,7 +846,16 @@ snapshot boundary; neither its Tree-sitter operations nor its local-only
 Trailmark allocation child receives the provider's physical root
 ([CAN-R5 and CAN-R6](code-analysis.md)).
 
-**WSP-R132.** `filesystem@1` provides these tools:
+**WSP-R132.** Workspace listing and search and the source tools
+`list_source_files` and `search_source` share one path matcher. A segment
+allows one group of 2 to 16 nonempty alternatives such as `*.{ts,tsx}`.
+Alternatives compile per segment without expanding combinations across the path.
+A complete named route segment such as `[id]`, `[...slug]` or `[[...slug]]`
+is literal. Ranges, negated classes and classes inside filenames such as
+`file[ab].ts` retain fnmatch semantics. A standalone `**` matches zero or
+more segments.
+
+`filesystem@1` provides these tools:
 
 | Tool | Contract |
 |---|---|
@@ -827,6 +863,11 @@ Trailmark allocation child receives the provider's physical root
 | `glob(pattern, cursor="", limit=100)` | Sorted relative path matches; bounded scan and pagination. |
 | `read_file(path, start_line=1, max_lines=200, with_line_numbers=False, cursor="")` | Read UTF-8 lines with their original line endings and an optional absolute `N \| ` display prefix. A fresh read at `start_line == totalLines + 1` returns an empty page. Larger values fail with `workspace_line_invalid`. |
 | `grep(pattern, regex, path="", glob="**/*", case_sensitive=true, cursor="", limit=100)` | Bounded text matches with line and truncated excerpt. Required `regex` explicitly selects regular expressions (`true`) or literal text (`false`); no implicit mode or syntax inference. Successful results include the effective `regex` and `caseSensitive` booleans, including empty results. |
+
+On a full `ls` or `glob` page, inspect the remaining paths within the same
+scan budget. Count each inspected path in `scanned`. Continue at the next
+matching path, or the first uninspected path if the budget runs out. Reaching
+the end with no further match returns a complete page with no cursor.
 
 `read_file` reads only the selected file on each call (WSP-R63). Under
 LIM-WSP-12, `returnedBytes` counts UTF-8 bytes of displayed text, including
@@ -880,8 +921,8 @@ advances at least one line before returning its continuation.
 | `append_file(path, content)` | Append text preserving existing newline style. |
 | `mkdir(path, parents=false)` | Create a directory. |
 | `rm(path, recursive=false)` | Remove a file or explicit tree. |
-| `cp(source, destination, recursive=false)` | Copy within the one workspace root. |
-| `mv(source, destination)` | Move within the one workspace root. |
+| `cp(source, destination, recursive=false)` | Supply a new full destination path under an existing parent. Copying a directory requires `recursive=true`. |
+| `mv(source, destination)` | Supply a new full destination path under an existing parent. An existing directory alone is invalid. |
 | `insert_line(path, line, content)` | Insert at a 1-based line boundary. |
 | `edit(path, old, new, replace_all=false)` | Require exactly one match unless `replace_all`; no fuzzy edits. |
 | `replace_range(path, start_line, end_line, content)` | Replace an inclusive 1-based line range. |
@@ -1088,9 +1129,12 @@ private session (LIFE-WSP-1).
 but retains workspace data until release, for idempotent finalization and
 replay (LIFE-WSP-1).
 
-**WSP-R163.** Release closes handles and deletes the private local
-directory or memory namespace, then makes the one Runtime slot idle
-(LIFE-WSP-1).
+**WSP-R163.** Each workspace belongs to one allocation. Release closes
+handles and deletes the private local directory or memory namespace before
+the slot becomes idle (LIFE-WSP-1). An allocation may finish while its Run
+continues. The workspace lifetime is independent of stored artifact retention
+and the optional process cache of encoded ZIP bytes (RTA-R119). A later
+allocation always receives a freshly prepared tree.
 
 **WSP-R164.** Abort or lease loss blocks new workspace operations, cancels
 work, performs no export and deletes the session (LIFE-WSP-1).

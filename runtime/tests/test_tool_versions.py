@@ -132,11 +132,10 @@ def test_failed_window_never_selects_an_unseen_revision_even_on_cache_hits(tmp_p
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("kind", ["openapi", "likec4", "source", "text"])
+@pytest.mark.parametrize("kind", ["openapi", "likec4", "text"])
 def test_failed_load_does_not_select_an_existing_target(tmp_path, kind):
     import test_likec4_toolset as likec4
     import test_openapi_toolset as openapi
-    import test_source_analysis_toolset as source
 
     async def scenario():
         client, state = MemoryArtifactClient(), WorkerState()
@@ -146,12 +145,9 @@ def test_failed_load_does_not_select_an_existing_target(tmp_path, kind):
         name, media, loader = {
             "openapi": ("openapi", "application/json", "load_openapi"),
             "likec4": ("architecture", "text/plain", "load_likec4"),
-            "source": ("source", "application/zip", "open_source_archive"),
             "text": ("report", "text/markdown", "read_artifact"),
         }[kind]
-        if kind == "source":
-            tools.update(await source.make_tools(tmp_path, client, state))
-        elif kind in ("likec4", "openapi"):
+        if kind in ("likec4", "openapi"):
             module = likec4 if kind == "likec4" else openapi
             tools.update(await module.make_tools(tmp_path, client, state, namespace=ns))
         client.seed(ns, name, media, b"\xff")

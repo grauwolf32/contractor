@@ -26,6 +26,7 @@ from contractor_runtime.projectfs.storage import (
     WorkspaceDiff,
     WorkspaceMutation,
     WorkspaceSnapshot,
+    WorkspaceSourceEntry,
     WorkspaceSourceFile,
     WorkspaceSourceReader,
     WorkspaceSourceView,
@@ -119,6 +120,20 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
 
     def source_view(self) -> WorkspaceSourceReader:
         return WorkspaceSourceView(self)
+
+    async def source_files(self) -> tuple[WorkspaceSourceEntry, ...]:
+        def snapshot() -> tuple[WorkspaceSourceEntry, ...]:
+            entries = []
+            for path, (ref, member) in self._source_origins.items():
+                text = self._source.text_files[path]
+                entries.append(
+                    WorkspaceSourceEntry(path, text, len(text.encode("utf-8")), member, ref)
+                )
+            return tuple(entries)
+
+        async with self._lock:
+            self._require_open()
+            return await to_thread_until_done(snapshot, name="workspace-source-files")
 
     async def capture_source_file(self, path: str) -> WorkspaceSourceFile:
         normalized = _normalized_path(path)

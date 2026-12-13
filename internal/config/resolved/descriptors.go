@@ -286,7 +286,7 @@ func builtInDescriptors() descriptorTable {
 				ActiveCheckTools: []string{"scan_ffuf", "scan_katana", "scan_naabu", "scan_nuclei", "scan_sqlmap"},
 			},
 			"source-analysis@1": {
-				Tools: []string{"list_source_files", "open_source_archive", "read_source", "search_source"},
+				Tools: []string{"list_source_files", "read_source", "search_source"},
 			},
 			"text-artifacts@1": {
 				Tools: []string{"write_report", "write_text_artifact"},

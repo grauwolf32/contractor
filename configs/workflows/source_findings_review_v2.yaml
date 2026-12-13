@@ -36,6 +36,11 @@ spec:
           template: source_findings_reviewer@4
           namespace: source-findings
       context:
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: source
+              target: ""
         artifacts:
           source: {namespace: inputs, name: source, required: true}
       result:

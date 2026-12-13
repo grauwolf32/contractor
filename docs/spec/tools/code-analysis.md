@@ -267,13 +267,12 @@ including imported overlay state and edits already committed by earlier tools
 in the allocation.
 
 **CAN-R19.** `code-analysis@1` is intentionally separate
-from `source-analysis@1`. `source-analysis@1` explicitly opens and searches one
-ZIP artifact and can be used without a hydrated project workspace;
-`code-analysis@1` never accepts an ArtifactRef and always analyzes the current
-effective workspace snapshot.
+from `source-analysis@1`. The latter reads the pinned original workspace
+sources prepared at allocation time (WSP-R179). Structural analysis uses the
+current effective workspace snapshot. Neither operation accepts a ZIP selection.
 
 **CAN-R20.** Adding structural tools does not change the
-behaviour or version of existing archive-oriented templates.
+behaviour of the read-only source tools.
 
 ### Snapshot semantics
 

@@ -50,6 +50,13 @@ spec:
           template: patch_diff_researcher@1
           namespace: patch-research
       context:
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: vulnerable
+              target: "vulnerable"
+            - artifact: fixed
+              target: "fixed"
         artifacts:
           vulnerable:
             namespace: inputs

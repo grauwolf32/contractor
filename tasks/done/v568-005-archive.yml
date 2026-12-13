@@ -1,0 +1,57 @@
+schema_version: "1.0"
+id: V568-005
+title: Prepare pinned source trees at allocation time
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V2-002
+priority: P2
+status: completed
+implementation_commit: d95e9f8b9cdbfbf20f46b817163bc600c477a088
+depends_on: []
+languages: [go, python, markdown]
+goal: Prepare all declared sources in the project workspace before creating the Worker.
+context:
+  authority: >-
+    On 2026-12-13 the user required Runtime to unpack ZIPs during allocation setup and
+    explicitly requested correcting existing templates in place. This supersedes the
+    proposal to keep an agent-selected archive and improve switch diagnostics.
+    User decision 2026-12-13 to record the general rule in the repository. ZIP is
+    an artifact storage and transfer format. Agents work with extracted content.
+  specification: docs/spec/tools/workspace.md#WSP-R179
+  severity: medium
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/source_analysis/tools.py:157 lets a model
+    replace its source tree, and failed switches leave the previous tree active.
+  siblings: >-
+    The existing project workspace owner hydrates all pinned sources, checks limits,
+    joins work on cancellation and cleans up on failure. Keep the three read operations
+    on the immutable overlay source tree with original binding and member provenance.
+  decision: >-
+    Add no second extraction path. A single source uses the workspace root, two use
+    separate target directories. Revisit only if consumers need mutable overlay data,
+    already available through filesystem. Land V568-010 with this change because
+    switching the factory and its mandatory catalog selections separately breaks validation.
+scope:
+  in:
+    - Remove archive opening from the tool surface, factory, descriptors, tests and guidance.
+    - Record the ZIP boundary, workspace lifetime and separate archive cache in the repository guide and specification.
+    - Reject undeclared or incompatible workspaces. Explicit optional absence yields an empty read-only view. Preserve bounded pagination and evidence.
+  out:
+    - External services, deployment and unrelated non-model ZIP consumers.
+acceptance_criteria:
+  - id: A1
+    text: After allocation preparation a first read, list or search succeeds without a model open or a second archive download.
+  - id: A2
+    text: Invalid inputs stop preparation before model use. Two same-name members under different targets retain separate origins.
+  - id: A3
+    text: Exercise cancellation, path bounds, session isolation and workspace cleanup through real preparation and reader paths.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_unconfigured_artifact_clients.py
+    covers: [A1]
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_source_analysis_toolset.py tests/test_tool_input_errors.py tests/test_tool_operation_ownership.py tests/test_tool_versions.py tests/test_adk_migration_contracts.py tests/test_projectfs_*.py tests/test_allocation*.py tests/test_claim_workspace_sources.py tests/test_workspace_process_e2e.py
+    covers: [A1, A2, A3]
+  - command: go test ./internal/config/... ./internal/runservice
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2, A3]

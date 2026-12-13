@@ -479,8 +479,9 @@ handler, service and Git client use the same whole-import timeout.
 
 **GIT-R93.** Scheduler sends the effective expanded-byte, file-byte and entry
 budgets as `RuntimeSettings.sourceArchiveLimits` on every prepared allocation.
-The Runtime source archive reader validates declared and streamed sizes with
-those values. Omission of this optional process setting means the registered
+Runtime adapters that consume source archives directly validate declared
+and streamed sizes with those values. Allocation workspace extraction uses
+the workspace provider limits (WSP-R46), including for read-only source tools. Omission of this optional process setting means the registered
 source defaults; a supplied object requires all three members. The Go and
 Python validators and wire schema share the RuntimeSettings bounds fixture.
 A process setting change applies to newly prepared allocations after restart;
