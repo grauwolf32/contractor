@@ -475,11 +475,16 @@ describe("Issues", () => {
       within(panel).getByRole("heading", { name: "Captured HTTP exchanges" }),
     ).toBeVisible();
     expect(within(panel).getByText("orders/views.py:42")).toBeVisible();
-    expect(
-      within(panel).getByText("GET https://shop.example/orders/1"),
-    ).toBeVisible();
+    const requestUrl = within(panel).getByText(
+      "https://shop.example/orders/1",
+      { selector: ".issues-attempt-request" },
+    );
+    expect(requestUrl).toBeVisible();
+    expect(requestUrl.previousElementSibling).toHaveTextContent("GET");
     expect(within(panel).getByText("HTTP 200")).toBeVisible();
-    expect(within(panel).getByText('{"note":"probe"}')).toBeVisible();
+    const body = within(panel).getByText('"note"').closest("pre");
+    expect(body).toBeVisible();
+    expect(body?.textContent).toBe('{"note":"probe"}');
     expect(
       within(panel).getByText("Accept", { selector: "dt" }).nextElementSibling,
     ).toHaveTextContent("application/json");
@@ -498,7 +503,11 @@ describe("Issues", () => {
     expect(
       within(panel).getByRole("button", { name: "Show Set-Cookie value" }),
     ).toBeVisible();
-    expect(within(panel).getByText(/Response body ·/)).toBeVisible();
+    expect(
+      within(panel).getByText(/Response body/, {
+        selector: ".issues-evidence-name p",
+      }),
+    ).toBeVisible();
 
     // Arrow keys move between the tabs.
     within(tabs).getByRole("tab", { name: "Evidence 4" }).focus();

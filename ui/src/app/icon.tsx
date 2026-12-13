@@ -150,6 +150,13 @@ const shapes = {
     </>
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  expand: <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />,
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
   close: <path d="M6 6l12 12M18 6 6 18" />,
   filter: <path d="M3 5h18M6 12h12m-9 7h6" />,
   plus: <path d="M12 5v14M5 12h14" />,

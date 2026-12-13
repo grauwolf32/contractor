@@ -1966,7 +1966,9 @@ nor payload is read automatically except for the bounded saved source snippets:
 at most the first two evidence files may display text/plain snippets, each up to
 64 KiB after authoritative metadata admission. Larger or structured/HTTP evidence
 remains explicit. Preview reuses the shared Artifact size/format bounds; failure
-is visible and retryable, without another-scope fallback. Absent
+is visible and retryable, without another-scope fallback. An expanded reader
+uses the same mounted preview, including its selected tab and wrapping state.
+Escape returns focus to the expand button without another file read. Absent
 scope has no fabricated action or bytes; source locations do not imply readable
 source snippets. Captured HTTP credential values keep independent show/hide
 controls. Sorting and presentation introduce no new business persistence or
@@ -2005,6 +2007,12 @@ no API request is sent by a renderer and no synthetic preview data ships in UI.
   literal text, CRLF/LF endings and downloads remain unchanged. Beyond that
   display bound the complete source stays in a single text node, with an
   explanation that numbering is hidden.
+
+  The shared JSON reader colours keys, strings, numbers and literals. Formatting
+  changes only whitespace outside strings. Preserve repeated keys, number lexemes
+  and escapes, and keep the original Source and download available. Invalid or
+  oversized input remains plain text. The same colours apply to saved JSON bodies
+  within the existing message display limit.
 
 **UI-R248.** The shared material preview recognizes JSON declaring the current
   `contractor.trace-finding-evidence.v1` format (FND-R231). It presents only the

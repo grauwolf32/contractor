@@ -194,14 +194,18 @@ describe("Scan report preview", () => {
     "keeps an unregistered %s report as raw evidence",
     async (tool) => {
       const source = report({}, tool);
-      const { container } = render(
+      render(
         <LoadedArtifactPreview mediaType="application/json" source={source} />,
       );
-      expect(await screen.findByText(source)).toBeVisible();
+      const preview = await screen.findByLabelText("Source", {
+        selector: "pre",
+      });
+      expect(preview).toBeVisible();
+      expect(preview.textContent).toBe(source);
       expect(
         screen.queryByRole("region", { name: "Scanner execution" }),
       ).toBeNull();
-      expect(container.querySelector("pre")?.textContent).toBe(source);
+      expect(preview.querySelector(".json-key")).toBeVisible();
     },
   );
 
@@ -212,7 +216,9 @@ describe("Scan report preview", () => {
         source='{"status":"completed"}'
       />,
     );
-    expect(await screen.findByText('{"status":"completed"}')).toBeVisible();
+    const preview = await screen.findByLabelText("Source", { selector: "pre" });
+    expect(preview).toBeVisible();
+    expect(preview.textContent).toBe('{"status":"completed"}');
     expect(
       screen.queryByRole("region", { name: "Scanner execution" }),
     ).toBeNull();

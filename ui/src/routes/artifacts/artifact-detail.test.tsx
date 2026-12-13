@@ -419,7 +419,11 @@ describe("Material detail", () => {
       expect(
         screen.queryByText("Historical revisions are read-only."),
       ).toBeNull();
-      expect(await screen.findByText(source)).toBeVisible();
+      const preview = await screen.findByLabelText("Source", {
+        selector: "pre",
+      });
+      expect(preview).toBeVisible();
+      expect(preview.textContent).toBe(source);
       expect(document.querySelector("script")).toBeNull();
     },
   );

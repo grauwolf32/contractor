@@ -13,6 +13,7 @@ import {
   type ArtifactPreviewPlan,
 } from "./plan";
 import { Button } from "../../ui";
+import { looksLikeJSON } from "./json-display";
 import { SourcePreview } from "./source-preview";
 import { PanelTabs } from "./tabs";
 import "./preview.css";
@@ -303,10 +304,14 @@ export function LoadedArtifactPreview({
   if (plan === undefined) {
     return <p className="artifact-renderer-loading">Preparing preview…</p>;
   }
+  const json =
+    mediaType === "application/json" ||
+    mediaType.endsWith("+json") ||
+    (mediaType === "text/plain" && looksLikeJSON(source));
   if (plan.kind === "source") {
     return (
       <div className="materials-preview-source">
-        <SourcePreview source={source} />
+        <SourcePreview source={source} json={json} />
       </div>
     );
   }
@@ -353,7 +358,7 @@ export function LoadedArtifactPreview({
           {
             id: "source",
             label: "Source",
-            panel: <SourcePreview source={source} />,
+            panel: <SourcePreview source={source} json={json} />,
           },
         ]}
       />

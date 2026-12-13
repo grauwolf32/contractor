@@ -1,0 +1,265 @@
+.issues-evidence-file {
+  container: evidence-card / inline-size;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.issues-evidence-file + .issues-evidence-file {
+  margin-top: var(--space-3);
+}
+.issues-evidence-toolbar,
+.issues-evidence-footer,
+.issues-evidence-actions,
+.issues-evidence-name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-3);
+}
+.issues-evidence-toolbar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+}
+.issues-evidence-name {
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}
+.issues-evidence-name > div {
+  min-width: 0;
+}
+.issues-evidence-name strong {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.issues-evidence-name p {
+  margin: var(--space-0-5) 0 0;
+  font-size: var(--text-xs);
+}
+.issues-file-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--accent);
+  background: var(--sel);
+}
+.issues-file-icon[data-kind="source"] {
+  color: var(--chart-violet);
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.issues-file-icon[data-kind="api"] {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.issues-evidence-actions {
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+.issues-evidence-actions .ui-btn[aria-expanded="true"] {
+  border-color: var(--accent-line);
+  background: var(--sel);
+  color: var(--accent);
+}
+.issues-evidence-copy .ui-id-chip-value {
+  display: none;
+}
+.issues-evidence-copy .ui-id-chip {
+  padding: 0;
+  background: transparent;
+}
+.issues-evidence-copy .ui-id-chip-copy {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.issues-evidence-footer {
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--space-2-5) var(--space-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.issues-evidence-footer .ui-tech-label {
+  text-decoration: none;
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.issues-evidence-footer a {
+  flex: none;
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+}
+.issues-evidence-footer :is(summary, a):hover {
+  text-decoration: underline;
+}
+@container evidence-card (max-width: 29rem) {
+  .issues-evidence-toolbar {
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+  .issues-evidence-actions {
+    flex-basis: 100%;
+  }
+  .issues-evidence-actions .ui-btn[aria-expanded] {
+    margin-inline-end: auto;
+  }
+  .issues-evidence-footer {
+    padding-inline: var(--space-3);
+  }
+}
+
+.issues-evidence-preview {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  background: var(--surface-subtle);
+  overflow-wrap: anywhere;
+}
+.issues-evidence-preview > :not(.artifact-preview-panel) {
+  margin: var(--space-3);
+}
+.issues-evidence-preview .artifact-preview-panel {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 0;
+  margin: 0;
+  background: transparent;
+}
+.issues-evidence-preview
+  .artifact-preview-panel:has(
+    > :is(.materials-preview-shell, .materials-preview-source)
+  ) {
+  position: relative;
+  padding: 0;
+}
+.issues-evidence-preview .materials-preview-shell {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.issues-evidence-preview .materials-preview-loaded {
+  position: absolute;
+  top: var(--space-1-5);
+  right: var(--space-2);
+  z-index: 1;
+  margin: 0;
+}
+.issues-evidence-preview .materials-preview-shell > .materials-tabs,
+.issues-evidence-preview
+  .materials-preview-loaded
+  ~ .materials-preview-source
+  .materials-source-tools {
+  min-height: 2.75rem;
+  padding-right: var(--space-12);
+}
+.issues-evidence-preview .materials-tabs {
+  background: var(--surface);
+}
+.issues-evidence-preview .materials-tab {
+  font-weight: 550;
+}
+.issues-evidence-preview .materials-tab[aria-selected="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.issues-evidence-preview .materials-tabs-note {
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.issues-evidence-preview pre.artifact-preview {
+  margin: 0;
+  max-height: 25rem;
+  color: var(--code-ink);
+  font-size: var(--text-xs);
+  border-radius: 0;
+}
+.issues-evidence-file[data-snippet] .artifact-preview {
+  max-height: 14rem;
+}
+.issues-evidence-preview .materials-preview-source .artifact-preview {
+  border: 0;
+}
+.issues-evidence-preview .result-preview {
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+.issues-evidence-preview .result-preview h3 {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+@container evidence-card (max-width: 25rem) {
+  .issues-evidence-preview .materials-tabs-note {
+    display: none;
+  }
+  .issues-evidence-preview .result-preview {
+    padding: var(--space-3);
+  }
+}
+
+.ui-dialog-backdrop.issues-reader-backdrop {
+  padding: min(4vw, 4dvh);
+}
+.ui-dialog.issues-reader-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 74rem);
+  min-width: 0;
+  max-height: 92dvh;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xl);
+}
+.issues-reader-dialog .ui-dialog-heading {
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  overflow-wrap: anywhere;
+}
+.issues-reader-dialog .ui-dialog-heading h2 {
+  font-size: var(--text-base);
+  line-height: 1.35;
+  max-height: 3em;
+  overflow: auto;
+}
+.issues-reader-dialog .eyebrow {
+  margin: 0 0 var(--space-1);
+  font-weight: 500;
+}
+.issues-reader-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.issues-reader-body .issues-evidence-preview pre.artifact-preview {
+  max-height: 65dvh;
+  font-size: var(--text-sm);
+}
+.issues-reader-body .result-preview {
+  padding: var(--space-5);
+}
+@media (max-width: 820px) {
+  .ui-dialog-backdrop.issues-reader-backdrop {
+    padding: 0;
+  }
+  .ui-dialog.issues-reader-dialog {
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .issues-reader-dialog .ui-dialog-heading,
+  .issues-reader-body .result-preview {
+    padding: var(--space-3);
+  }
+  .issues-reader-body .materials-tabs-note {
+    display: none;
+  }
+}
