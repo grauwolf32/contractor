@@ -1,5 +1,10 @@
 # Shipped workflow improvements: bounded demo comparison
 
+**Archived experiment.** This protocol describes the completed comparison.
+Its aliases predate explicit workspace declarations. Keep the archived inputs
+out of current catalogs. Run `make test-eval-history` from the repository root
+to verify their byte identity.
+
 V544-009 follows delivery of V544-004 through V544-008. Product selectors stay
 opt-in. This campaign does not promote defaults or authenticate human scores.
 The existing demo is the only execution stand; no Server/Runtime/database copies
@@ -50,8 +55,9 @@ Publish report/evidence and update the research map together after every new
 series, interruption or changed outcome. Report familiar authored fixtures,
 missing usage/price/trace scopes and inability to generalize explicitly.
 
-The four isolated Workflow aliases and two Audit caller wrappers live in `configs/evals/workflow-improvements` and are
-published only for this campaign. HTTP uses the ordinary one-task Audit caller,
+The four isolated Workflow aliases and two Audit caller wrappers are retained
+in [the archived catalog](testdata/catalog/). They were specific to this
+campaign. HTTP uses the ordinary one-task Audit caller,
 so task context and evidence authority are produced by Server, never fabricated
 in an ordinary Run input. Both wrappers preserve the complete same program apart
 from their exact Workflow ref. Controls accept an unused optional rulepack or
