@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V570-008
+title: Archive the accepted Inbox and Reports prototypes outside the source tree
+milestone: ui-journey-usability
+epic: ui
+kind: chore
+introduced_by: V497-037
+priority: P2
+status: in_progress
+depends_on: [V497-038, V497-040]
+languages: [typescript, javascript, css, markdown]
+goal: Remove the standalone comparisons without changing the shipped Inbox and Reports pages.
+context:
+  authority: >-
+    User 2026-12-13 approved archiving the two accepted design studies and
+    selected focused verification for small changes.
+  finding: >-
+    V497-037 and V497-039 added 29 files under ui/design-previews. V497-038
+    and V497-040 delivered the approved pages. Only historical task commands
+    refer to the preview checkers. They describe their original implementation commits.
+  decision: >-
+    Save an independent ZIP with repository-relative paths before removing
+    the tracked sources. Restore at the checkout root to reproduce the preview
+    commands against their matching UI. Preserve historical verification records.
+scope:
+  in:
+    - Both standalone prototypes and their local build and preview scripts.
+  out:
+    - Application source, end-to-end scenarios, dependencies and generated clients.
+acceptance_criteria:
+  - id: A1
+    text: Archive integrity and all 29 file names and bytes match the source commit. No live build depends on the prototypes.
+  - id: A2
+    text: All five application Inbox and Reports test files run successfully after removal.
+tests:
+  - command: git diff --exit-code 013716d05 -- ui/src ui/e2e ui/package.json ui/pnpm-lock.yaml
+    covers: [A1]
+  - command: cd ui && corepack pnpm exec vitest run src/routes/inbox src/routes/reports
+    covers: [A2]
+  - command: runtime/.venv/bin/python scripts/check_tasks.py
+    covers: [A1, A2]
+archive:
+  name: contractor-ui-design-previews-013716d05.zip
+  source_commit: 013716d0568287b85576c4812a2325d5d46dfd21
+  sha256: 5a78383cd2372129904663bddb6718f41ddf255161a1058ae79b9cf26685ff88
+  files: 29
+  uncompressed_bytes: 141678
