@@ -29,7 +29,10 @@ import {
   StatusGlyph,
   useListNavigation,
 } from "../../ui";
-import { type ProjectActivity, useProjectActivity } from "./project-activity";
+import {
+  type ProjectActivity,
+  type useProjectActivity,
+} from "./project-activity";
 import { useProjectSearch } from "./project-search";
 import { projectPath } from "./project-sections";
 import { compactId, plural } from "../../app/format";
@@ -159,10 +162,12 @@ function rowStatus(
  * paging, deletion in progress (polled every second) and "New project".
  */
 export function ProjectListPane({
+  activity,
   selectedId,
   keyboard,
   onNewProject,
 }: {
+  activity: ReturnType<typeof useProjectActivity>;
   selectedId: string | undefined;
   /** J / K move through the projects (off where a section has its own list). */
   keyboard: boolean;
@@ -185,7 +190,7 @@ export function ProjectListPane({
       }),
     refetchInterval: pollWhileAnyDeleting,
   });
-  const activity = useProjectActivity();
+
   const query = searching
     ? {
         data:
